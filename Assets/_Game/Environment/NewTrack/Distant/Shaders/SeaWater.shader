@@ -170,10 +170,17 @@ Shader "VRRacing/SeaWater"
             HLSLPROGRAM
             #pragma vertex SV
             #pragma fragment SF
+            #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            struct A { float4 positionOS : POSITION; };
+            struct A { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 positionCS : SV_POSITION; };
-            V SV(A v) { V o; o.positionCS = TransformObjectToHClip(v.positionOS.xyz); return o; }
+            V SV(A v)
+            {
+                V o = (V)0;
+                UNITY_SETUP_INSTANCE_ID(v);
+                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
+                return o;
+            }
             half4 SF(V i) : SV_Target { return 0; }
             ENDHLSL
         }

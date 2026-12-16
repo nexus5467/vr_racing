@@ -46,7 +46,10 @@ Shader "VRRacing/MirrorScreen"
             SAMPLER(sampler_LeftTex);
             TEXTURE2D(_RightTex);
             SAMPLER(sampler_RightTex);
-            float4 _Tint;
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _Tint;
+            CBUFFER_END
 
             Varyings vert (Attributes input)
             {

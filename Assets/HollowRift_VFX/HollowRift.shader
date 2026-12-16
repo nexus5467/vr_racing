@@ -62,12 +62,14 @@ Shader "Custom/URP/HollowRift"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
@@ -75,6 +77,7 @@ Shader "Custom/URP/HollowRift"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float2 parallaxOffset : TEXCOORD1;
+                UNITY_VERTEX_OUTPUT_STEREO
             };
 
             CBUFFER_START(UnityPerMaterial)
@@ -364,7 +367,10 @@ Shader "Custom/URP/HollowRift"
 
             Varyings vert(Attributes input)
             {
-                Varyings output;
+                Varyings output = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+
                 float3 worldOrigin = TransformObjectToWorld(float3(0, 0, 0));
 
                 if (_EnableBillboard > 0.5)
@@ -384,7 +390,7 @@ Shader "Custom/URP/HollowRift"
                     output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 }
 
-                float3 viewDirWS = normalize(worldOrigin - _WorldSpaceCameraPos);
+                float3 viewDirWS = normalize(worldOrigin - GetCameraPositionWS());
                 float yaw = atan2(viewDirWS.x, viewDirWS.z);
                 float pitch = viewDirWS.y;
                 output.parallaxOffset = float2(yaw * 0.25, pitch * 0.35) * _ParallaxStrength;
@@ -395,6 +401,7 @@ Shader "Custom/URP/HollowRift"
 
             half4 frag(Varyings input) : SV_Target
             {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float2 p = input.uv - 0.5;
                 float r = length(p);
                 float angle = atan2(p.y, p.x);

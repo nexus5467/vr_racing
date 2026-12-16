@@ -40,6 +40,7 @@ Shader "Custom/URP/HollowTeleportVR"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             struct Attributes
@@ -179,7 +180,7 @@ Shader "Custom/URP/HollowTeleportVR"
 
             Varyings vert(Attributes input)
             {
-                Varyings output;
+                Varyings output = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
@@ -473,6 +474,12 @@ Shader "Custom/URP/HollowTeleportVR"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
+                float prog = saturate(_Progress);
+                if (prog <= 0.0001)
+                {
+                    return half4(0.0, 0.0, 0.0, saturate(_Blackout));
+                }
+
                 float2 uv = input.screenPos.xy / max(input.screenPos.w, 0.0001);
                 float aspect = _ScreenParams.x / max(_ScreenParams.y, 1.0);
                 float2 p = uv - 0.5;
@@ -480,7 +487,6 @@ Shader "Custom/URP/HollowTeleportVR"
 
                 float r = length(p);
                 float ang = atan2(p.y, p.x);
-                float prog = saturate(_Progress);
 
                 float3 finalCol = 0.0;
                 float finalAlpha = 0.0;
