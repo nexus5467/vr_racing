@@ -12,9 +12,13 @@ namespace VRRacing.EditorTools
         const string OutDir = "Assets/_Game/Vehicles/Ferrari812/Extracted";
         const string FerrariPrefabPath = "Assets/_Import/Ferrari812/Ferrari812_Race.prefab";
 
-        [MenuItem("VR Racing/Ferrari Extract Wheel+Dash")]
+        [MenuItem("VR Racing/Deprecated (Do Not Run)/Ferrari Extract Wheel+Dash")]
         public static void Extract()
         {
+            if (EditorUtility.DisplayDialog("已废弃工具警告",
+                "FERRARI_HANDOFF.md 已标注该脚本的切件逻辑有误且已被新版替换。是否取消执行？",
+                "取消（推荐）", "仍要执行"))
+                return;
             var interior = AssetDatabase.LoadAssetAtPath<Mesh>($"{PartsDir}/interior_car.asset");
             if (interior == null) { Debug.LogError("[Ferrari] interior_car.asset not found"); return; }
 
@@ -62,9 +66,13 @@ namespace VRRacing.EditorTools
             AssetDatabase.Refresh();
         }
 
-        [MenuItem("VR Racing/Ferrari Apply SteeringWheel To Prefab")]
+        [MenuItem("VR Racing/Deprecated (Do Not Run)/Ferrari Apply SteeringWheel To Prefab")]
         public static void ApplySteeringWheel()
         {
+            if (EditorUtility.DisplayDialog("已废弃工具警告",
+                "FERRARI_HANDOFF.md 已标注不要执行该菜单，否则会覆盖已修好的法拉利方向盘与坐姿。是否取消执行？",
+                "取消（推荐）", "仍要执行"))
+                return;
             var wheelMesh = AssetDatabase.LoadAssetAtPath<Mesh>($"{OutDir}/Ferrari_SteeringWheel.asset");
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(FerrariPrefabPath);
             if (wheelMesh == null) { Debug.LogError("[Ferrari] Extract first!"); return; }
@@ -143,9 +151,13 @@ namespace VRRacing.EditorTools
             Debug.Log("[Ferrari] Prefab saved! Open scene to check.");
         }
 
-        [MenuItem("VR Racing/Ferrari Delete S34 Colliders")]
+        [MenuItem("VR Racing/Deprecated (Do Not Run)/Ferrari Delete S34 Colliders")]
         public static void DeleteS34Colliders()
         {
+            if (EditorUtility.DisplayDialog("已废弃工具警告",
+                "FERRARI_HANDOFF.md 已标注碰撞体改造已完成。是否取消执行？",
+                "取消（推荐）", "仍要执行"))
+                return;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(FerrariPrefabPath);
             if (prefab == null) { Debug.LogError("Prefab not found"); return; }
 
@@ -167,7 +179,7 @@ namespace VRRacing.EditorTools
             Debug.Log($"[Ferrari] Deleted {deleted} S34 collider objects");
         }
 
-        [MenuItem("VR Racing/Ferrari Measure Seat")]
+        [MenuItem("VR Racing/Deprecated (Do Not Run)/Ferrari Measure Seat")]
         public static void MeasureSeat()
         {
             var interior = AssetDatabase.LoadAssetAtPath<Mesh>($"{PartsDir}/interior_car.asset");

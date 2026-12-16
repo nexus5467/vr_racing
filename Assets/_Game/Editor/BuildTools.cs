@@ -1,27 +1,129 @@
+using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace VRRacing.EditorTools
 {
-    public static class BuildTools
+    public class BuildTools : IPreprocessBuildWithReport
     {
-        const string ScenePath = "Assets/Scenes/RaceTest.unity";
-        const string PlayerPath = "Builds/Windows/VRRacing.exe";
+        static readonly string[] PcvrScenes =
+        {
+            "Assets/Scenes/RaceTest_NewTrack_2500.unity",
+            "Assets/Scenes/Bridge_Standalone.unity",
+            "Assets/Scenes/Ocean_Tunnel_Track.unity"
+        };
+
+        static readonly string[] RequiredRuntimeShaders =
+        {
+            "Custom/URP/HollowTeleportVR",
+            "Custom/URP/HollowRift",
+            "Custom/URP/HollowBubble",
+            "VRRacing/MirrorScreen"
+        };
+
+        const string ReleasePlayerPath = "Builds/Windows/VRRacing.exe";
+        const string DevPlayerPath = "Builds/Windows_Dev/VRRacing_Dev.exe";
+
+        public int callbackOrder => 0;
+
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            EnsureRequiredShadersIncluded();
+        }
+
+        [MenuItem("VR Racing/Build/Ensure Runtime Shaders Included")]
+        public static void EnsureRequiredShadersIncluded()
+        {
+            GraphicsSettings graphicsSettings = GraphicsSettings.GetGraphicsSettings();
+            if (graphicsSettings == null)
+                return;
+
+            var serialized = new SerializedObject(graphicsSettings);
+            SerializedProperty arrayProp = serialized.FindProperty("m_AlwaysIncludedShaders");
+            if (arrayProp == null || !arrayProp.isArray)
+                return;
+
+            var existing = new HashSet<Shader>();
+            for (int i = 0; i < arrayProp.arraySize; i++)
+            {
+                var s = arrayProp.GetArrayElementAtIndex(i).objectReferenceValue as Shader;
+                if (s != null)
+                    existing.Add(s);
+            }
+
+            int added = 0;
+            foreach (string shaderName in RequiredRuntimeShaders)
+            {
+                Shader shader = Shader.Find(shaderName);
+                if (shader == null)
+                {
+                    Debug.LogWarning($"[BuildTools] Required shader not found: {shaderName}");
+                    continue;
+                }
+
+                if (existing.Add(shader))
+                {
+                    int idx = arrayProp.arraySize;
+                    arrayProp.InsertArrayElementAtIndex(idx);
+                    arrayProp.GetArrayElementAtIndex(idx).objectReferenceValue = shader;
+                    added++;
+                }
+            }
+
+            if (added > 0)
+            {
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+                Debug.Log($"[BuildTools] Added {added} runtime shader(s) to GraphicsSettings AlwaysIncludedShaders.");
+            }
+        }
 
         [MenuItem("VR Racing/Build Windows Player")]
         public static void BuildWindowsPlayer()
         {
+            BuildPcvr(ReleasePlayerPath, BuildOptions.None);
+        }
+
+        [MenuItem("VR Racing/Build Windows Player (Development)")]
+        public static void BuildWindowsPlayerDevelopment()
+        {
+            BuildPcvr(DevPlayerPath, BuildOptions.Development);
+        }
+
+        static void BuildPcvr(string outputPath, BuildOptions buildOptions)
+        {
+            EnsureRequiredShadersIncluded();
+
+            var validScenes = new List<string>(PcvrScenes.Length);
+            foreach (string scenePath in PcvrScenes)
+            {
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) != null)
+                    validScenes.Add(scenePath);
+                else
+                    Debug.LogError($"[BuildTools] Missing scene in PCVR build list: {scenePath}");
+            }
+
+            if (validScenes.Count == 0)
+            {
+                Debug.LogError("[BuildTools] No valid scenes found; aborting build.");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+                return;
+            }
+
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath },
-                locationPathName = PlayerPath,
+                scenes = validScenes.ToArray(),
+                locationPathName = outputPath,
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.Development
+                options = buildOptions
             };
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
-            Debug.Log($"[BuildTools] result={report.summary.result}, size={report.summary.totalSize / (1024 * 1024)}MB, " +
+            Debug.Log($"[BuildTools] result={report.summary.result}, scenes={validScenes.Count}, " +
+                      $"size={report.summary.totalSize / (1024 * 1024)}MB, " +
                       $"errors={report.summary.totalErrors}, time={report.summary.totalTime}");
 
             if (Application.isBatchMode)
