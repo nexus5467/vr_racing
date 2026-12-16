@@ -37,7 +37,7 @@ namespace VRRacing.EditorTools
         [MenuItem("VR Racing/Build/Ensure Runtime Shaders Included")]
         public static void EnsureRequiredShadersIncluded()
         {
-            GraphicsSettings graphicsSettings = GraphicsSettings.GetGraphicsSettings();
+            UnityEngine.Object graphicsSettings = GraphicsSettings.GetGraphicsSettings();
             if (graphicsSettings == null)
                 return;
 

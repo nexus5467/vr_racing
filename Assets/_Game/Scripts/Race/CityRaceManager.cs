@@ -429,7 +429,7 @@ namespace VRRacing
                 ProgressPointSetter?.SetValue(ctrl, path.GetRoutePoint(prog), null);
 
                 var cc = go.GetComponent<PG.CarController>();
-                if (cc != null && cc.CarControl != ctrl)
+                if (cc != null && !ReferenceEquals(cc.CarControl, ctrl))
                     cc.CarControl = ctrl;
 
                 PlaceCar(go, basePos + dir * slots[i][0] + right * slots[i][1], yaw);
