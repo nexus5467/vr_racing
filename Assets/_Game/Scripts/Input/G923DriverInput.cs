@@ -1,0 +1,265 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+
+namespace VRRacing
+{
+    public class G923DriverInput : MonoBehaviour, IDriverInputSource
+    {
+        [Header("Device")]
+        [SerializeField] string productFilter = "G923";
+        [SerializeField] bool acceptAnyJoystick;
+        [SerializeField] float rescanInterval = 1f;
+
+        [Header("Axes")]
+        [SerializeField] string steerAxis = "stick/x";
+        [SerializeField] string throttleAxis = "z";
+        [SerializeField] string brakeAxis = "rz";
+        [SerializeField] bool invertSteer;
+
+        [Header("Steering")]
+        [SerializeField] RacingSettings settings;
+
+        [Header("Deadzones")]
+        [SerializeField, Range(0f, 0.5f)] float pedalDeadzone = 0.02f;
+
+        [Header("Pedal axis")]
+        [Tooltip("G923 pedals report +1 at rest and move toward -1 when pressed. Until a pedal axis reports a value it is held at zero.")]
+        [SerializeField] float pedalRestValue = 1f;
+
+        [Header("Buttons")]
+        [Tooltip("Optional control name on the wheel, e.g. buttonSouth. Empty disables.")]
+        [SerializeField] string handbrakeButton = "";
+        [SerializeField] string boostButton = "";
+
+        Joystick wheel;
+        AxisControl steerControl;
+        AxisControl throttleControl;
+        AxisControl brakeControl;
+        ButtonControl handbrakeControl;
+        ButtonControl boostControl;
+
+        float nextScan;
+        float nextDump;
+        bool loggedMissing;
+        static readonly bool DumpAxes = Environment.GetCommandLineArgs().Contains("-wheeldebug");
+
+        bool active;
+
+        float steerRaw;
+        float steerInput;
+        float throttleRaw;
+        float brakeRaw;
+        float throttleInput;
+        float brakeInput;
+
+        public RacingSettings Settings
+        {
+            get => settings;
+            set => settings = value;
+        }
+
+        public float SteerRawValue => steerRaw;
+        public float SteerInputValue => steerInput;
+        public float ThrottleRawValue => throttleRaw;
+        public float BrakeRawValue => brakeRaw;
+        public float ThrottleInputValue => throttleInput;
+        public float BrakeInputValue => brakeInput;
+        public float PedalRestValue => pedalRestValue;
+
+        // RacingHud 按踏板分别读取静止值。G923 两个踏板共用同一个静止位，这里分开暴露，
+        // 既满足 HUD 的引用，也不改变 Read() 的换算逻辑。
+        public float ThrottleRestValue => pedalRestValue;
+        public float BrakeRestValue => pedalRestValue;
+
+        public bool IsActive => active;
+
+        // The game owns the steering range: the wheel is set to this range, so the axis spans
+        // exactly this many degrees and needs no further scaling.
+        public float SteeringRangeDegrees => settings != null ? settings.SteeringRangeDegrees : 360f;
+        public bool WheelBound => wheel != null && wheel.added;
+        public string BoundProduct => wheel != null ? wheel.description.product : "none";
+        public string SteerPath => steerControl != null ? steerControl.path : "-";
+        public string ThrottlePath => throttleControl != null ? throttleControl.path : "-";
+        public string BrakePath => brakeControl != null ? brakeControl.path : "-";
+
+        public string DisplayName => wheel != null ? wheel.description.product : "G923 (offline)";
+        public bool IsAvailable => wheel != null && wheel.added;
+
+        public void Rescan()
+        {
+            wheel = null;
+            nextScan = 0f;
+            EnsureBound();
+        }
+
+        public DriverInput Read()
+        {
+            EnsureBound();
+
+            if (wheel == null)
+                return default;
+
+            if (DumpAxes && Time.unscaledTime >= nextDump)
+            {
+                nextDump = Time.unscaledTime + 1f;
+                DumpAllAxes();
+            }
+
+            steerRaw = steerControl.ReadValue();
+            throttleRaw = throttleControl.ReadValue();
+            brakeRaw = brakeControl.ReadValue();
+
+            // The HID device reports 0 on every axis until it sends its first state event. Real
+            // pedals essentially never sit at exactly 0 on both axes at once (rest is +1), so
+            // requiring both to be non-zero is the activation signal.
+            if (!active && Mathf.Abs(throttleRaw) > 0.001f && Mathf.Abs(brakeRaw) > 0.001f)
+            {
+                active = true;
+                Debug.Log($"[G923DriverInput] activated: throttle={throttleRaw:0.000}, " +
+                          $"brake={brakeRaw:0.000}, rest={pedalRestValue:0.000}");
+            }
+
+            float steerTravel = steerRaw;
+            if (invertSteer)
+                steerTravel = -steerTravel;
+
+            steerInput = Mathf.Clamp(steerTravel, -1f, 1f);
+
+            throttleInput = active ? ToPedal(throttleRaw, pedalRestValue) : 0f;
+            brakeInput = active ? ToPedal(brakeRaw, pedalRestValue) : 0f;
+
+            return new DriverInput
+            {
+                Throttle = throttleInput,
+                Brake = brakeInput,
+                Steer = steerInput,
+                Handbrake = handbrakeControl != null && handbrakeControl.isPressed,
+                Boost = boostControl != null && boostControl.isPressed
+            };
+        }
+
+        void OnEnable()
+        {
+            nextScan = 0f;
+            loggedMissing = false;
+            EnsureBound();
+        }
+
+        float ToPedal(float raw, float rest)
+        {
+            float span = Mathf.Max(1f - rest, 1f + rest);
+            if (span < 0.0001f)
+                return 0f;
+
+            float travel = Mathf.Abs(raw - rest) / span;
+            return ApplyDeadzone(Mathf.Clamp01(travel), pedalDeadzone);
+        }
+
+        static float ApplyDeadzone(float value, float deadzone)
+        {
+            float magnitude = Mathf.Abs(value);
+            if (magnitude <= deadzone)
+                return 0f;
+
+            return Mathf.Sign(value) * (magnitude - deadzone) / (1f - deadzone);
+        }
+
+        void EnsureBound()
+        {
+            if (wheel != null && wheel.added)
+                return;
+
+            if (Time.unscaledTime < nextScan)
+                return;
+
+            nextScan = Time.unscaledTime + rescanInterval;
+
+            foreach (Joystick joystick in InputSystem.devices.OfType<Joystick>())
+            {
+                bool matchesProduct = string.IsNullOrEmpty(productFilter) ||
+                                      (joystick.description.product != null &&
+                                       joystick.description.product.IndexOf(productFilter, StringComparison.OrdinalIgnoreCase) >= 0);
+
+                if (!matchesProduct && !acceptAnyJoystick)
+                    continue;
+
+                AxisControl steer = FindAxis(joystick, steerAxis) ?? FindAny(joystick, "stick/x", "x");
+                AxisControl throttle = FindAxis(joystick, throttleAxis) ?? FindAny(joystick, "z", "rz");
+                AxisControl brake = FindAxis(joystick, brakeAxis) ?? FindAny(joystick, "rz", "z");
+
+                if (steer == null || throttle == null || brake == null)
+                    continue;
+
+                wheel = joystick;
+                steerControl = steer;
+                throttleControl = throttle;
+                brakeControl = brake;
+                handbrakeControl = FindButton(joystick, handbrakeButton);
+                boostControl = FindButton(joystick, boostButton);
+                loggedMissing = false;
+                active = false;
+
+                Debug.Log($"[G923DriverInput] bound '{joystick.description.product}' " +
+                          $"({joystick.description.interfaceName}): {steer.path}, {throttle.path}, {brake.path} | " +
+                          $"steering range={SteeringRangeDegrees:0} | " +
+                          $"pedal rest={pedalRestValue:0.000}");
+
+                return;
+            }
+
+            if (!loggedMissing)
+            {
+                loggedMissing = true;
+                Debug.Log("[G923DriverInput] no matching wheel found, waiting for rescan.");
+            }
+        }
+
+        void DumpAllAxes()
+        {
+            var builder = new System.Text.StringBuilder(512);
+            builder.Append("[G923Dump] ");
+
+            foreach (AxisControl axis in wheel.allControls.OfType<AxisControl>())
+                builder.Append(axis.path).Append('=').Append(axis.ReadValue().ToString("0.000")).Append("  ");
+
+            Debug.Log(builder.ToString());
+        }
+
+        static AxisControl FindAxis(Joystick joystick, string suffix)
+        {
+            if (string.IsNullOrEmpty(suffix))
+                return null;
+
+            string ending = "/" + suffix;
+            return joystick.allControls
+                .OfType<AxisControl>()
+                .FirstOrDefault(axis => axis.path.EndsWith(ending, StringComparison.Ordinal));
+        }
+
+        static AxisControl FindAny(Joystick joystick, params string[] suffixes)
+        {
+            foreach (string suffix in suffixes)
+            {
+                AxisControl axis = FindAxis(joystick, suffix);
+                if (axis != null)
+                    return axis;
+            }
+
+            return null;
+        }
+
+        static ButtonControl FindButton(Joystick joystick, string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return null;
+
+            string ending = "/" + name;
+            return joystick.allControls
+                .OfType<ButtonControl>()
+                .FirstOrDefault(button => button.path.EndsWith(ending, StringComparison.Ordinal));
+        }
+    }
+}

@@ -1,0 +1,27 @@
+{
+  "summary": {
+    "version": "OCEAN-v3-ABYSS-CAVE",
+    "trunk_in_m": 1347.3,
+    "s_enter_sea_m": 573.7,
+    "split_y_m": -50.0,
+    "branch_left_m": 1312.2,
+    "branch_right_m": 1226.0,
+    "rejoin_y_m": -62.0,
+    "trunk_out_m": 1629.3,
+    "cave_s_start_m": 595.8,
+    "cave_s_end_m": 887.6,
+    "cave_len_m": 291.9,
+    "abyss_min_y_m": -102.2,
+    "total_via_left_m": 4288.8,
+    "total_via_right_m": 4202.6,
+    "est_time_left_s": 77.1,
+    "est_time_right_s": 72.2,
+    "in_min_grade_pct": -12.53,
+    "in_min_radius_m": 170.6,
+    "left_min_radius_m": 62.6,
+    "right_min_radius_m": 116.2,
+    "out_min_grade_pct": -10.41,
+    "out_min_radius_m": 262.2,
+    "min_inter_branch_3d_m": 30.7
+  }
+}

@@ -1,0 +1,262 @@
+// 赛道面层着色器：UV0 = 真实米数（铺贴纹理），UV1 = (归一化横向 0..1, 沿路米数)
+// 用 UV1 直接在路面画出路缘石带与中心线，不需要额外的标记几何。
+Shader "VRRacing/TrackSurface"
+{
+    Properties
+    {
+        [MainTexture] _BaseMap("Albedo (RGB)", 2D) = "white" {}
+        [MainColor] _BaseColor("Base Color", Color) = (1,1,1,1)
+        _BumpMap("Normal Map", 2D) = "bump" {}
+        _BumpScale("Normal Scale", Range(0, 2)) = 0.6
+        _Smoothness("Smoothness", Range(0, 1)) = 0.15
+        _Metallic("Metallic", Range(0, 1)) = 0
+        _TileScale("Tile Scale (1 / meters)", Float) = 0.125
+
+        [Toggle(_MARKINGS)] _Markings("Draw Curbs & Center Line", Float) = 0
+        [Toggle] _KerbMode("Kerb Stripes (red / white)", Float) = 0
+        _CurbWidth("Curb Width (fraction of half width)", Range(0, 0.2)) = 0.018
+        _CurbStripeLength("Curb Stripe Length (m)", Float) = 3.0
+        _CurbColorA("Curb Color A", Color) = (0.72, 0.09, 0.09, 1)
+        _CurbColorB("Curb Color B", Color) = (0.88, 0.88, 0.86, 1)
+        _LineColor("Center Line Color", Color) = (0.90, 0.90, 0.88, 1)
+        _LineHalfWidth("Center Line Half Width", Range(0.001, 0.05)) = 0.008
+        _LineDash("Center Line Dash (m)", Float) = 14.0
+    }
+
+    SubShader
+    {
+        Tags
+        {
+            "RenderType" = "Opaque"
+            "RenderPipeline" = "UniversalPipeline"
+            "Queue" = "Geometry"
+        }
+        LOD 300
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+        TEXTURE2D(_BaseMap);    SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_BumpMap);    SAMPLER(sampler_BumpMap);
+
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            float4 _BumpMap_ST;
+            half4  _BaseColor;
+            half   _BumpScale;
+            half   _Smoothness;
+            half   _Metallic;
+            float  _TileScale;
+            float  _Markings;
+            float  _KerbMode;
+            float  _CurbWidth;
+            float  _CurbStripeLength;
+            half4  _CurbColorA;
+            half4  _CurbColorB;
+            half4  _LineColor;
+            float  _LineHalfWidth;
+            float  _LineDash;
+        CBUFFER_END
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma shader_feature_local _MARKINGS
+
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fog
+            #pragma multi_compile_instancing
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS   : NORMAL;
+                float4 tangentOS  : TANGENT;
+                float2 uv         : TEXCOORD0;
+                float2 uv1        : TEXCOORD1;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv         : TEXCOORD0;
+                float2 uv1        : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
+                float3 normalWS   : TEXCOORD3;
+                float4 tangentWS  : TEXCOORD4;
+                float  fogCoord   : TEXCOORD5;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+
+                VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
+                VertexNormalInputs n = GetVertexNormalInputs(input.normalOS, input.tangentOS);
+
+                o.positionCS = p.positionCS;
+                o.positionWS = p.positionWS;
+                o.normalWS = n.normalWS;
+                o.tangentWS = float4(n.tangentWS, input.tangentOS.w * GetOddNegativeScale());
+                o.uv = input.uv;
+                o.uv1 = input.uv1;
+                o.fogCoord = ComputeFogFactor(p.positionCS.z);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+
+                float2 uvA = i.uv * _TileScale;
+                float2 uvN = i.uv * _TileScale;
+
+                half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvA) * _BaseColor;
+                half3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvN), _BumpScale);
+
+                // ---- 实体路缘石：沿路方向红白交替 ----
+                float facingUp = i.normalWS.y;
+                if (_KerbMode > 0.5 && facingUp > 0.55)
+                {
+                    float alongK = i.uv1.y;                     // 米
+                    float stripeK = frac(alongK / max(_CurbStripeLength, 0.01));
+                    albedo.rgb = stripeK < 0.5 ? _CurbColorA.rgb : _CurbColorB.rgb;
+                    nTS = half3(0, 0, 1);
+                }
+                // ---- 路面标线 / 中心线（仅水平朝上的面） ----
+                else if (_Markings > 0.5 && facingUp > 0.55)
+                {
+                    float across = i.uv1.x;          // 0..1 横向
+                    float along = i.uv1.y;           // 米
+                    float edge = min(across, 1.0 - across);
+
+                    // 路缘石：靠两侧边缘
+                    if (edge < _CurbWidth)
+                    {
+                        float stripe = frac(along / max(_CurbStripeLength, 0.01));
+                        half3 curb = stripe < 0.5 ? _CurbColorA.rgb : _CurbColorB.rgb;
+                        // 边缘轻微变暗，做出立体感
+                        curb *= lerp(0.78, 1.0, saturate(edge / _CurbWidth));
+                        albedo.rgb = curb;
+                        nTS = half3(0, 0, 1);
+                    }
+                    // 中心线（虚线）
+                    else if (abs(across - 0.5) < _LineHalfWidth)
+                    {
+                        float dash = frac(along / max(_LineDash, 0.01));
+                        if (dash < 0.32)
+                        {
+                            albedo.rgb = _LineColor.rgb;
+                            nTS = half3(0, 0, 1);
+                        }
+                    }
+                }
+
+                SurfaceData surf = (SurfaceData)0;
+                surf.albedo = albedo.rgb;
+                surf.alpha = 1.0;
+                surf.metallic = _Metallic;
+                surf.smoothness = _Smoothness;
+                surf.normalTS = nTS;
+                surf.occlusion = 1.0;
+                surf.specular = 0.0;
+
+                half3 normalWS = NormalizeNormalPerPixel(i.normalWS);
+                half3 tangentWS = SafeNormalize(i.tangentWS.xyz);
+                half3 bitangentWS = cross(normalWS, tangentWS) * i.tangentWS.w;
+                normalWS = TransformTangentToWorld(nTS, half3x3(tangentWS, bitangentWS, normalWS));
+                normalWS = NormalizeNormalPerPixel(normalWS);
+
+                InputData inputData = (InputData)0;
+                inputData.positionWS = i.positionWS;
+                inputData.normalWS = normalWS;
+                inputData.viewDirectionWS = SafeNormalize(GetCameraPositionWS() - i.positionWS);
+                inputData.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
+                inputData.fogCoord = i.fogCoord;
+                inputData.bakedGI = SampleSH(normalWS);
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+
+                half4 color = UniversalFragmentPBR(inputData, surf);
+                color.rgb = MixFog(color.rgb, inputData.fogCoord);
+                return color;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma vertex ShadowVert
+            #pragma fragment ShadowFrag
+
+            // 路面是大平面，不需要精确的 shadow bias，沿法线推一点即可
+            float3 _LightDirection;
+
+            struct A { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
+            struct V { float4 positionCS : SV_POSITION; };
+
+            V ShadowVert(A input)
+            {
+                V o;
+                float3 posWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 nrmWS = TransformObjectToWorldNormal(input.normalOS);
+                posWS += nrmWS * 0.02;
+                o.positionCS = TransformWorldToHClip(posWS);
+                return o;
+            }
+
+            half4 ShadowFrag(V input) : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct A { float4 positionOS : POSITION; };
+            struct V { float4 positionCS : SV_POSITION; };
+
+            V DepthVert(A input)
+            {
+                V o;
+                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                return o;
+            }
+            half4 DepthFrag(V input) : SV_Target { return 0; }
+            ENDHLSL
+        }
+    }
+    FallBack "Universal Render Pipeline/Lit"
+}

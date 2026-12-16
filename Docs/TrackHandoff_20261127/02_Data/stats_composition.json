@@ -1,0 +1,87 @@
+{
+  "rings": {
+    "R_Deck": {
+      "verts": 1800,
+      "tris": 3600
+    },
+    "R_BigWall": {
+      "verts": 884,
+      "tris": 1756
+    },
+    "R_Concentric_Outer": {
+      "verts": 800,
+      "tris": 1600
+    },
+    "R_Concentric_Inner": {
+      "verts": 640,
+      "tris": 1280
+    },
+    "R_Mid": {
+      "verts": 880,
+      "tris": 1760
+    },
+    "R_Far_A": {
+      "verts": 440,
+      "tris": 880
+    },
+    "R_Far_B": {
+      "verts": 440,
+      "tris": 880
+    },
+    "R_Far_C": {
+      "verts": 440,
+      "tris": 880
+    },
+    "B_Beam_00": {
+      "verts": 8,
+      "tris": 12
+    },
+    "B_Beam_01": {
+      "verts": 8,
+      "tris": 12
+    },
+    "B_Beam_02": {
+      "verts": 8,
+      "tris": 12
+    },
+    "B_Beam_03": {
+      "verts": 8,
+      "tris": 12
+    },
+    "Fig_0": {
+      "verts": 68,
+      "tris": 128
+    },
+    "Fig_1": {
+      "verts": 68,
+      "tris": 128
+    }
+  },
+  "beams": 4,
+  "fog": "single exp-height volume",
+  "total_tris": 12940,
+  "camera": {
+    "lens_mm": 28.0,
+    "pos": [
+      0.0,
+      -30.0,
+      46.0
+    ],
+    "target": [
+      -20.0,
+      900.0,
+      210.0
+    ],
+    "res": "1600x900"
+  },
+  "blend": "D:\\Unity\\vr_racing\\Docs\\Feasibility\\RingWall_Prototype\\composition.blend",
+  "timings_sec": {
+    "materials": 0.06,
+    "geometry": 0.08,
+    "scene_setup": 0.01,
+    "stats": 0.0,
+    "render": 59.45,
+    "save": 0.01
+  },
+  "render": "D:\\Unity\\vr_racing\\Docs\\Feasibility\\RingWall_Prototype\\render_composition.png"
+}

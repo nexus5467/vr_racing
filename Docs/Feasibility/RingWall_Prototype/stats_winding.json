@@ -1,0 +1,82 @@
+{
+  "rings": {
+    "M_Arch": {
+      "verts": 2056,
+      "tris": 4108
+    },
+    "N_Tunnel0": {
+      "verts": 1800,
+      "tris": 3596
+    },
+    "N_Tunnel1": {
+      "verts": 1800,
+      "tris": 3596
+    },
+    "N_Tunnel2": {
+      "verts": 1800,
+      "tris": 3596
+    },
+    "L_Fore": {
+      "verts": 1672,
+      "tris": 3340
+    },
+    "P_Far": {
+      "verts": 1544,
+      "tris": 3084
+    },
+    "Q_Far": {
+      "verts": 1544,
+      "tris": 3084
+    },
+    "K_Link": {
+      "verts": 1737,
+      "tris": 3470
+    },
+    "R_Shard": {
+      "verts": 1089,
+      "tris": 2174
+    },
+    "S_Shard": {
+      "verts": 1233,
+      "tris": 2462
+    },
+    "Fig_0": {
+      "verts": 68,
+      "tris": 128
+    },
+    "Fig_1": {
+      "verts": 68,
+      "tris": 128
+    }
+  },
+  "profile": "band 24x132 (thick x width)",
+  "fog": "exp-height volume",
+  "total_tris": 32766,
+  "camera": {
+    "mode": "hero",
+    "lens_mm": 30.0,
+    "pos": [
+      0.0,
+      -360.0,
+      128.0
+    ],
+    "target": [
+      60.0,
+      720.0,
+      320.0
+    ],
+    "res": "1600x900"
+  },
+  "blend": "D:\\Unity\\vr_racing\\Docs\\Feasibility\\RingWall_Prototype\\winding_rings.blend",
+  "fbx": "D:\\Unity\\vr_racing\\Docs\\Feasibility\\RingWall_Prototype\\winding_rings.fbx",
+  "fbx_mb": 0.94,
+  "timings_sec": {
+    "materials": 0.06,
+    "geometry": 0.21,
+    "scene_setup": 0.02,
+    "stats": 0.01,
+    "render": 59.56,
+    "save": 0.03,
+    "export": 0.3
+  }
+}

@@ -1,0 +1,201 @@
+{
+ "source": "design_h550w_v11.json",
+ "fbx": "entry_h550w_v11.fbx",
+ "sections": 10695,
+ "sections_design": 1893,
+ "subdiv": {
+  "tol_fold_mm": 1.5,
+  "max_sub_per_3m": 32,
+  "fold_max_mm": 1.5,
+  "fold_p95_mm": 1.44,
+  "max_step_m": 0.656
+ },
+ "sample_m": 2.9991,
+ "length_m": 5674.3,
+ "quads": 256662,
+ "width_range_m": [
+  18.37,
+  20.0
+ ],
+ "width_end_m": 19.26,
+ "max_section_turn_deg": 1.77,
+ "radius_min_m": 151.1,
+ "bank_deg": {
+  "v_design": 25.814,
+  "cap": 5.0,
+  "mean": 5.18,
+  "max": 17.95,
+  "end": 17.95,
+  "end_blend_m": 300.0
+ },
+ "unity_start": [
+  641.527,
+  550.0,
+  1043.408
+ ],
+ "unity_end": [
+  -302.939,
+  51.536,
+  -34.571
+ ],
+ "along_end_m": 5670.0,
+ "objects": [
+  "Entry_Deck",
+  "Entry_Body",
+  "Entry_Wall_L",
+  "Entry_Wall_R",
+  "Entry_Kerb_L",
+  "Entry_Kerb_R"
+ ],
+ "uv_layers": [
+  "UVMap",
+  "UV1"
+ ],
+ "uv_convention": {
+  "uv0_top": "u=横向米(0=驾驶员左侧,与主赛道一致), v=沿路米(接缝处=0)",
+  "uv0_side": "u=沿路米(接缝处=0), v=高度米",
+  "uv1_top": "u=横向归一化(0=左,1=右), v=沿路米(接缝处=0)"
+ },
+ "end_ring_port_frame": {
+  "Entry_Deck": [
+   [
+    -10.63,
+    -0.0,
+    0.0
+   ],
+   [
+    10.63,
+    0.0,
+    -0.0
+   ],
+   [
+    10.63,
+    -1.2,
+    -0.0
+   ],
+   [
+    -10.63,
+    -1.2,
+    0.0
+   ]
+  ],
+  "Entry_Body": [
+   [
+    -10.61,
+    -1.2,
+    -0.0
+   ],
+   [
+    10.61,
+    -1.2,
+    -0.0
+   ],
+   [
+    10.61,
+    -6.2,
+    0.0
+   ],
+   [
+    -10.61,
+    -6.2,
+    0.0
+   ]
+  ],
+  "Entry_Wall_L": [
+   [
+    -10.63,
+    1.15,
+    0.0
+   ],
+   [
+    -10.21,
+    1.15,
+    0.0
+   ],
+   [
+    -10.21,
+    -1.3,
+    -0.0
+   ],
+   [
+    -10.63,
+    -1.3,
+    -0.0
+   ]
+  ],
+  "Entry_Wall_R": [
+   [
+    10.21,
+    1.15,
+    0.0
+   ],
+   [
+    10.63,
+    1.15,
+    -0.0
+   ],
+   [
+    10.63,
+    -1.3,
+    -0.0
+   ],
+   [
+    10.21,
+    -1.3,
+    -0.0
+   ]
+  ],
+  "Entry_Kerb_L": [
+   [
+    -10.22,
+    0.075,
+    -0.0
+   ],
+   [
+    -9.63,
+    0.075,
+    -0.0
+   ],
+   [
+    -9.63,
+    -0.35,
+    0.0
+   ],
+   [
+    -10.22,
+    -0.35,
+    -0.0
+   ]
+  ],
+  "Entry_Kerb_R": [
+   [
+    9.63,
+    0.075,
+    -0.0
+   ],
+   [
+    10.22,
+    0.075,
+    -0.0
+   ],
+   [
+    10.22,
+    -0.35,
+    -0.0
+   ],
+   [
+    9.63,
+    -0.35,
+    -0.0
+   ]
+  ]
+ },
+ "unity_materials": {
+  "Entry_Deck": "M_Track_Asphalt",
+  "Entry_Body": "M_Track_BodySide",
+  "Entry_Wall_L": "M_Track_Rail",
+  "Entry_Wall_R": "M_Track_Rail",
+  "Entry_Kerb_L": "M_Track_Kerb",
+  "Entry_Kerb_R": "M_Track_Kerb"
+ }
+}

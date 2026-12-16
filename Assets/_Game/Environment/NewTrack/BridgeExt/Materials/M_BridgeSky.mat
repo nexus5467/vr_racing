@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:yousandi.cn,2023:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_BridgeSky
+  m_Shader: {fileID: 4800000, guid: a2964ad820332754d904fb38aa69c36c, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Blend: 0
+    - _CloudAmount: 1
+    - _CloudCover: 0.47
+    - _CloudScale: 0.9
+    - _GalaxyTiltX: 62
+    - _GalaxyTiltY: 100
+    - _GalaxyWidth: 0.2
+    - _HorizonWarmAmount: 0.1
+    - _MeteorAmount: 1.35
+    - _MeteorLength: 1
+    - _MeteorSpeed: 1
+    - _MeteorTimeOffset: 0
+    - _NightAmount: 1
+    - _RingAmount: 1
+    - _RingAzimuth: 228
+    - _RingCloudIntensity: 1.22
+    - _RingInnerDeg: 41
+    - _RingOuterDeg: 67
+    - _RingPinkIntensity: 1.32
+    - _RingPolarFromDown: 52
+    - _RingRimIntensity: 1.25
+    - _RingSparkle: 1.15
+    - _StarBrightness: 1.35
+    - _SunDiscBoost: 2.2
+    - _SunEdge: 0.1
+    - _SunGlow: 0.55
+    - _SunGlowPower: 180
+    - _SunGlowRange: 16
+    - _SunRadiusDeg: 1.5
+    m_Colors:
+    - _CloudLight: {r: 1, g: 0.988, b: 0.972, a: 1}
+    - _CloudShadow: {r: 0.69, g: 0.753, b: 0.827, a: 1}
+    - _FogColor: {r: 0.66, g: 0.71, b: 0.72, a: 1}
+    - _GalaxyBlue: {r: 0.24, g: 0.5, b: 0.96, a: 1}
+    - _GalaxyCore: {r: 0.96, g: 0.97, b: 1, a: 1}
+    - _GalaxyDust: {r: 0.005, g: 0.007, b: 0.022, a: 1}
+    - _GalaxyPink: {r: 0.96, g: 0.1, b: 0.44, a: 1}
+    - _HorizonColor: {r: 0.784, g: 0.847, b: 0.91, a: 1}
+    - _HorizonWarm: {r: 1, g: 0.86, b: 0.68, a: 1}
+    - _MeteorColorA: {r: 0.42, g: 0.9, b: 1, a: 1}
+    - _MeteorColorB: {r: 1, g: 0.42, b: 0.8, a: 1}
+    - _MeteorColorC: {r: 1, g: 0.88, b: 0.58, a: 1}
+    - _NightHorizon: {r: 0.48, g: 0.34, b: 0.42, a: 1}
+    - _NightMid: {r: 0.018, g: 0.028, b: 0.085, a: 1}
+    - _NightZenith: {r: 0.007, g: 0.005, b: 0.02, a: 1}
+    - _RingInnerBlue: {r: 0.04, g: 0.17, b: 0.42, a: 1}
+    - _RingOuterPink: {r: 0.86, g: 0.14, b: 0.44, a: 1}
+    - _SunColor: {r: 1, g: 0.957, b: 0.878, a: 1}
+    - _SunDir: {r: 0.642396, g: 0.766044, b: -0.022433, a: 1}
+    - _ZenithColor: {r: 0.28999996, g: 0.525, b: 0.784, a: 1}
+  m_BuildTextureStacks: []

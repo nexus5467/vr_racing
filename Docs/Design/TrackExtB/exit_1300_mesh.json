@@ -1,0 +1,202 @@
+{
+ "source": "design_exit_final.json",
+ "fbx": "exit_1300.fbx",
+ "sections": 2993,
+ "sections_design": 435,
+ "subdiv": {
+  "tol_fold_mm": 1.5,
+  "max_sub_per_node": 22,
+  "fold_max_mm": 1.5,
+  "fold_p95_mm": 1.47,
+  "max_step_m": 0.656
+ },
+ "length_m": 1300.7,
+ "quads": 83562,
+ "width_m": [
+  20.0,
+  20.0
+ ],
+ "girder_depth_m": {
+  "at_port": 5.0,
+  "min": 0.45,
+  "back_to_full_at_s": 185.0
+ },
+ "bank_deg": {
+  "at_port": 11.35,
+  "max": 11.35
+ },
+ "unity_start": [
+  -202.345,
+  60.632,
+  62.039
+ ],
+ "unity_end": [
+  -1473.1379,
+  42.0,
+  -143.9319
+ ],
+ "along_range_m": [
+  2502.662,
+  3803.352
+ ],
+ "objects": [
+  "Exit_Deck",
+  "Exit_Body",
+  "Exit_Wall_L",
+  "Exit_Wall_R",
+  "Exit_Kerb_L",
+  "Exit_Kerb_R",
+  "Exit_Fence"
+ ],
+ "uv_layers": [
+  "UVMap",
+  "UV1"
+ ],
+ "uv_convention": {
+  "uv0_top": "u=横向米(0=驾驶员左侧,与主赛道一致), v=沿路米(接续主赛道 B 口 2502.662)",
+  "uv0_side": "u=沿路米(接续), v=高度米",
+  "uv1_top": "u=横向归一化(0=左,1=右), v=沿路米(接续)"
+ },
+ "start_ring_port_frame": {
+  "Exit_Deck": [
+   [
+    -11.0,
+    0.0,
+    -0.0
+   ],
+   [
+    11.0,
+    -0.0,
+    0.0
+   ],
+   [
+    11.0,
+    -1.2,
+    0.0
+   ],
+   [
+    -11.0,
+    -1.2,
+    0.0
+   ]
+  ],
+  "Exit_Body": [
+   [
+    -10.98,
+    -1.2,
+    0.0
+   ],
+   [
+    10.98,
+    -1.2,
+    0.0
+   ],
+   [
+    10.98,
+    -6.2,
+    -0.0
+   ],
+   [
+    -10.98,
+    -6.2,
+    -0.0
+   ]
+  ],
+  "Exit_Wall_L": [
+   [
+    -11.0,
+    1.15,
+    -0.0
+   ],
+   [
+    -10.58,
+    1.15,
+    0.0
+   ],
+   [
+    -10.58,
+    -1.3,
+    -0.0
+   ],
+   [
+    -11.0,
+    -1.3,
+    -0.0
+   ]
+  ],
+  "Exit_Wall_R": [
+   [
+    10.58,
+    1.15,
+    -0.0
+   ],
+   [
+    11.0,
+    1.15,
+    -0.0
+   ],
+   [
+    11.0,
+    -1.3,
+    -0.0
+   ],
+   [
+    10.58,
+    -1.3,
+    -0.0
+   ]
+  ],
+  "Exit_Kerb_L": [
+   [
+    -10.59,
+    0.075,
+    0.0
+   ],
+   [
+    -10.0,
+    0.075,
+    0.0
+   ],
+   [
+    -10.0,
+    -0.35,
+    -0.0
+   ],
+   [
+    -10.59,
+    -0.35,
+    -0.0
+   ]
+  ],
+  "Exit_Kerb_R": [
+   [
+    10.0,
+    0.075,
+    0.0
+   ],
+   [
+    10.59,
+    0.075,
+    0.0
+   ],
+   [
+    10.59,
+    -0.35,
+    -0.0
+   ],
+   [
+    10.0,
+    -0.35,
+    -0.0
+   ]
+  ]
+ },
+ "unity_materials": {
+  "Exit_Deck": "M_Track_Asphalt",
+  "Exit_Body": "M_Track_BodySide",
+  "Exit_Wall_L": "M_Track_Rail",
+  "Exit_Wall_R": "M_Track_Rail",
+  "Exit_Kerb_L": "M_Track_Kerb",
+  "Exit_Kerb_R": "M_Track_Kerb"
+ }
+}

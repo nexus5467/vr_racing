@@ -1,0 +1,91 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace VRRacing
+{
+    [RequireComponent(typeof(PG.CarController))]
+    public class UvcpDriverAdapter : MonoBehaviour, PG.ICarControl
+    {
+        [SerializeField] DriverInputRouter router;
+        [SerializeField] RacingSettings settings;
+
+        PG.CarController car;
+        DriverInput input;
+        Transform visualSteerWheel;
+        float visualSteerWheelStartX;
+
+        public DriverInput LastInput => input;
+        public RacingSettings Settings
+        {
+            get => settings;
+            set => settings = value;
+        }
+
+        public bool SuppressUvcpHandbrake { get; set; }
+
+        public float Acceleration => input.Throttle;
+        public float BrakeReverse => input.Brake;
+        public float Horizontal => input.Steer;
+        public float Pitch => 0f;
+        public bool HandBrake => !SuppressUvcpHandbrake && input.Handbrake;
+        public bool Boost => input.Boost;
+
+        void Awake()
+        {
+            car = GetComponent<PG.CarController>();
+            car.IsPlayerVehicle = true;
+
+            // UVCP rotates the visual wheel by (steerAngle / MaxSteerAngle) * SteerWheelMaxAngle.
+            // The prefabs ship with 120, which visually saturates before the 180-degree input lock.
+            if (settings != null && car.SteerWheelMaxAngle > 0f)
+                car.SteerWheelMaxAngle = settings.VisualSteerWheelAngle;
+
+            if (router == null)
+                router = GetComponent<DriverInputRouter>();
+
+            visualSteerWheel = car.SteerWheel;
+            if (visualSteerWheel != null)
+                visualSteerWheelStartX = visualSteerWheel.localRotation.eulerAngles.x;
+        }
+
+        void OnEnable()
+        {
+            car.CarControl = this;
+        }
+
+        void OnDisable()
+        {
+            if (car != null && ReferenceEquals(car.CarControl, this))
+                car.CarControl = null;
+        }
+
+        void Update()
+        {
+            if (router != null)
+                input = router.Read();
+
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+            {
+                car.ResetVehicle();
+                Debug.Log("[UvcpDriverAdapter] vehicle reset");
+            }
+        }
+
+        // UVCP drives the visual wheel from CurrentSteerAngle, which is reduced by its
+        // speed-based steer limit, so full lock rarely reaches the wheel's max angle. The
+        // in-car wheel follows the driver input instead: the game's steering range maps
+        // full lock to half the range (360 degrees -> 180 at full lock).
+        void LateUpdate()
+        {
+            if (visualSteerWheel == null)
+                return;
+
+            float maxAngle = settings != null ? settings.VisualSteerWheelAngle : 180f;
+            float angle = Mathf.Clamp(input.Steer * maxAngle, -maxAngle, maxAngle);
+            visualSteerWheel.localRotation =
+                Quaternion.AngleAxis(visualSteerWheelStartX, Vector3.right) *
+                Quaternion.AngleAxis(angle, Vector3.back);
+        }
+    }
+}

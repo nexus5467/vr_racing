@@ -1,0 +1,233 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.SceneManagement;
+
+public class HollowRiftTeleportVR : MonoBehaviour
+{
+    [Header("触发设置")]
+    [Tooltip("留空会自动寻找场景里的 Player Car 或主相机")]
+    public Transform playerTransform;
+    [Tooltip("靠近裂隙多近时触发传送（米）")]
+    public float triggerDistance = 3.5f;
+    [Tooltip("Play 模式下按此按键可直接原地试跑传送特效")]
+    public KeyCode testHotkey = KeyCode.T;
+
+    [Header("裂隙前摇与爆发联动")]
+    [Tooltip("前摇蓄力时微微收缩的比例")]
+    public float chargeShrinkScale = 0.85f;
+    [Tooltip("爆发时瞬间扩张的倍数")]
+    public float expandScaleMultiplier = 2.4f;
+    public float expandBoilSpeed = 4.2f;
+
+    [Header("节奏时长（秒）")]
+    [Tooltip("对齐原版 5 帧节奏，推荐 0.95 ~ 1.05 秒")]
+    public float transitionDuration = 1.0f;
+    public float blackHoldDuration = 0.25f;
+    public float fadeOutDuration = 0.45f;
+
+    [Header("传送目的地（二选一，都留空则仅播放特效）")]
+    public string targetSceneName = "";
+    public Transform teleportDestination;
+    public UnityEvent onTeleportBlackout;
+
+    private bool _isPlaying;
+    private Material _overlayMat;
+    private GameObject _overlayQuad;
+    private Material _riftCoreMat;
+    private Vector3 _initialScale;
+    private float _initialBoilSpeed = 1.85f;
+    private float _initialBoilAmp = 1.25f;
+
+    private static readonly int PropProgress = Shader.PropertyToID("_Progress");
+    private static readonly int PropBlackout = Shader.PropertyToID("_Blackout");
+    private static readonly int PropSpeed = Shader.PropertyToID("_Speed");
+    private static readonly int PropBoilAmp = Shader.PropertyToID("_BoilAmplitude");
+
+    private void Start()
+    {
+        _initialScale = transform.localScale;
+
+        Transform core = transform.Find("RiftCore_Billboard");
+        if (core != null)
+        {
+            var r = core.GetComponent<Renderer>();
+            if (r != null)
+            {
+                _riftCoreMat = r.material;
+                if (_riftCoreMat.HasProperty(PropSpeed)) _initialBoilSpeed = _riftCoreMat.GetFloat(PropSpeed);
+                if (_riftCoreMat.HasProperty(PropBoilAmp)) _initialBoilAmp = _riftCoreMat.GetFloat(PropBoilAmp);
+            }
+        }
+
+        if (playerTransform == null)
+        {
+            GameObject car = GameObject.Find("Player Car");
+            if (car != null) playerTransform = car.transform;
+        }
+    }
+
+    private void Update()
+    {
+        if (_isPlaying) return;
+
+        if (Input.GetKeyDown(testHotkey))
+        {
+            TriggerTeleport();
+            return;
+        }
+
+        Transform target = playerTransform != null ? playerTransform : (Camera.main != null ? Camera.main.transform : null);
+        if (target != null && Vector3.Distance(transform.position, target.position) <= triggerDistance)
+        {
+            TriggerTeleport();
+        }
+    }
+
+    [ContextMenu("Test Trigger Teleport")]
+    public void TriggerTeleport()
+    {
+        if (!_isPlaying)
+            StartCoroutine(TeleportSequence());
+    }
+
+    private void EnsureVROverlay()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) cam = FindObjectOfType<Camera>();
+        if (cam == null) return;
+
+        if (_overlayMat == null)
+        {
+            Shader shader = Shader.Find("Custom/URP/HollowTeleportVR");
+            if (shader == null)
+            {
+                Debug.LogError("未找到 Shader: Custom/URP/HollowTeleportVR");
+                return;
+            }
+            _overlayMat = new Material(shader);
+        }
+
+        if (_overlayQuad == null)
+        {
+            _overlayQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            _overlayQuad.name = "VR_HollowTeleportOverlay";
+            Destroy(_overlayQuad.GetComponent<Collider>());
+
+            var renderer = _overlayQuad.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = _overlayMat;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.allowOcclusionWhenDynamic = false;
+        }
+
+        _overlayQuad.transform.SetParent(cam.transform, false);
+        _overlayQuad.transform.localPosition = new Vector3(0f, 0f, Mathf.Max(cam.nearClipPlane + 0.25f, 0.35f));
+        _overlayQuad.transform.localRotation = Quaternion.identity;
+        _overlayQuad.transform.localScale = new Vector3(2.8f, 2.8f, 1f);
+        _overlayQuad.SetActive(true);
+    }
+
+    private IEnumerator TeleportSequence()
+    {
+        _isPlaying = true;
+        EnsureVROverlay();
+        if (_overlayMat == null)
+        {
+            _isPlaying = false;
+            yield break;
+        }
+
+        _overlayMat.SetFloat(PropProgress, 0f);
+        _overlayMat.SetFloat(PropBlackout, 0f);
+
+        float elapsed = 0f;
+        while (elapsed < transitionDuration)
+        {
+            elapsed += Time.deltaTime;
+            float p = Mathf.Clamp01(elapsed / transitionDuration);
+            _overlayMat.SetFloat(PropProgress, p);
+
+            // 阶段 1 (0 ~ 0.24)：先微微收紧蓄力，同时狂拉沸腾速度
+            if (p < 0.24f)
+            {
+                float t1 = p / 0.24f;
+                float s = Mathf.Lerp(1f, chargeShrinkScale, t1 * t1);
+                transform.localScale = _initialScale * s;
+            }
+            // 阶段 2 (0.24 ~ 0.58)：猛然向外炸开
+            else if (p < 0.58f)
+            {
+                float t2 = (p - 0.24f) / 0.34f;
+                float easeOut = 1f - Mathf.Pow(1f - t2, 3f);
+                float s = Mathf.Lerp(chargeShrinkScale, expandScaleMultiplier, easeOut);
+                transform.localScale = _initialScale * s;
+            }
+
+            if (_riftCoreMat != null)
+            {
+                if (_riftCoreMat.HasProperty(PropSpeed))
+                    _riftCoreMat.SetFloat(PropSpeed, Mathf.Lerp(_initialBoilSpeed, expandBoilSpeed, Mathf.Clamp01(p * 1.8f)));
+                if (_riftCoreMat.HasProperty(PropBoilAmp))
+                    _riftCoreMat.SetFloat(PropBoilAmp, Mathf.Lerp(_initialBoilAmp, 1.9f, Mathf.Clamp01(p * 1.8f)));
+            }
+
+            yield return null;
+        }
+
+        // 硬切纯黑并执行传送
+        _overlayMat.SetFloat(PropProgress, 1f);
+        _overlayMat.SetFloat(PropBlackout, 1f);
+        onTeleportBlackout?.Invoke();
+
+        if (!string.IsNullOrEmpty(targetSceneName))
+        {
+            yield return new WaitForSeconds(blackHoldDuration);
+            SceneManager.LoadSceneAsync(targetSceneName);
+            yield break;
+        }
+        else if (teleportDestination != null && playerTransform != null)
+        {
+            var rb = playerTransform.GetComponent<Rigidbody>();
+            if (rb != null)
+            {
+                rb.velocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
+            playerTransform.SetPositionAndRotation(teleportDestination.position, teleportDestination.rotation);
+        }
+
+        // 恢复裂隙状态
+        transform.localScale = _initialScale;
+        if (_riftCoreMat != null)
+        {
+            if (_riftCoreMat.HasProperty(PropSpeed)) _riftCoreMat.SetFloat(PropSpeed, _initialBoilSpeed);
+            if (_riftCoreMat.HasProperty(PropBoilAmp)) _riftCoreMat.SetFloat(PropBoilAmp, _initialBoilAmp);
+        }
+
+        yield return new WaitForSeconds(blackHoldDuration);
+
+        // 黑屏平滑淡出恢复视野（SmoothStep 缓动曲线，VR 视野更柔和）
+        _overlayMat.SetFloat(PropProgress, 0f);
+        float fadeT = 0f;
+        while (fadeT < fadeOutDuration)
+        {
+            fadeT += Time.deltaTime;
+            float t = Mathf.Clamp01(fadeT / Mathf.Max(fadeOutDuration, 0.01f));
+            _overlayMat.SetFloat(PropBlackout, Mathf.SmoothStep(1f, 0f, t));
+            yield return null;
+        }
+        
+        _overlayMat.SetFloat(PropBlackout, 0f);
+        if (_overlayQuad != null) _overlayQuad.SetActive(false);
+
+        yield return new WaitForSeconds(1.0f);
+        _isPlaying = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (_overlayQuad != null) Destroy(_overlayQuad);
+        if (_overlayMat != null) Destroy(_overlayMat);
+    }
+}

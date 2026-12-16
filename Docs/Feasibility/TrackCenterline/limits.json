@@ -1,0 +1,160 @@
+{
+  "vehicle": {
+    "mass_kg": 1400.0,
+    "wheelbase_m": 2.664,
+    "track_m": 1.64,
+    "wheel_radius_m": 0.34,
+    "front_load_frac": 0.586,
+    "rear_load_frac": 0.414,
+    "com_height_m": 0.237,
+    "max_steer_deg": 40.0,
+    "max_torque_nm": 500.0,
+    "gears": [
+      2.3,
+      1.6,
+      1.2,
+      1.0,
+      0.85,
+      0.73,
+      0.68
+    ],
+    "final_drive": 3.8,
+    "mu_long_front_rear": [
+      1.2,
+      2.0
+    ],
+    "mu_lat_front_rear": [
+      2.1,
+      3.0
+    ],
+    "drive": "RWD (rear 2 wheels)"
+  },
+  "derived": {
+    "launch_drive_force_n": 10411.0,
+    "rear_traction_force_n": 11373.0,
+    "launch_accel_g": 0.76,
+    "top_speed_kmh_gearing": 347.0,
+    "static_front_load_n": 8048.0,
+    "static_rear_load_n": 5686.0
+  },
+  "hard_limits": {
+    "grade_traction_deg": 63.4,
+    "grade_torque_deg": 49.3,
+    "grade_creep_deg": 47.7,
+    "bank_friction_deg": 64.5,
+    "bank_creep_deg": 49.1,
+    "min_radius_standstill_m": 3.17,
+    "min_radius_at_60kmh_m": 6.01
+  },
+  "speed_vs_radius": [
+    {
+      "speed_kmh": 30,
+      "steer_limit_deg": 31.2,
+      "geometric_radius_m": 4.4,
+      "grip_radius_design_m": 5.9,
+      "grip_radius_absolute_m": 3.4
+    },
+    {
+      "speed_kmh": 60,
+      "steer_limit_deg": 23.9,
+      "geometric_radius_m": 6.0,
+      "grip_radius_design_m": 23.6,
+      "grip_radius_absolute_m": 13.5
+    },
+    {
+      "speed_kmh": 90,
+      "steer_limit_deg": 18.1,
+      "geometric_radius_m": 8.2,
+      "grip_radius_design_m": 53.1,
+      "grip_radius_absolute_m": 30.3
+    },
+    {
+      "speed_kmh": 120,
+      "steer_limit_deg": 13.5,
+      "geometric_radius_m": 11.1,
+      "grip_radius_design_m": 94.4,
+      "grip_radius_absolute_m": 53.9
+    },
+    {
+      "speed_kmh": 160,
+      "steer_limit_deg": 9.2,
+      "geometric_radius_m": 16.5,
+      "grip_radius_design_m": 167.8,
+      "grip_radius_absolute_m": 95.9
+    },
+    {
+      "speed_kmh": 200,
+      "steer_limit_deg": 6.4,
+      "geometric_radius_m": 23.8,
+      "grip_radius_design_m": 262.2,
+      "grip_radius_absolute_m": 149.8
+    },
+    {
+      "speed_kmh": 250,
+      "steer_limit_deg": 4.6,
+      "geometric_radius_m": 33.0,
+      "grip_radius_design_m": 409.7,
+      "grip_radius_absolute_m": 234.1
+    }
+  ],
+  "radius_vs_speed": [
+    {
+      "radius_m": 25,
+      "v_at_30deg_bank_kmh": 43.0,
+      "v_grip_limit_design_kmh": 62.0
+    },
+    {
+      "radius_m": 50,
+      "v_at_30deg_bank_kmh": 61.0,
+      "v_grip_limit_design_kmh": 87.0
+    },
+    {
+      "radius_m": 80,
+      "v_at_30deg_bank_kmh": 77.0,
+      "v_grip_limit_design_kmh": 110.0
+    },
+    {
+      "radius_m": 120,
+      "v_at_30deg_bank_kmh": 94.0,
+      "v_grip_limit_design_kmh": 135.0
+    },
+    {
+      "radius_m": 160,
+      "v_at_30deg_bank_kmh": 108.0,
+      "v_grip_limit_design_kmh": 156.0
+    },
+    {
+      "radius_m": 220,
+      "v_at_30deg_bank_kmh": 127.0,
+      "v_grip_limit_design_kmh": 183.0
+    },
+    {
+      "radius_m": 300,
+      "v_at_30deg_bank_kmh": 148.0,
+      "v_grip_limit_design_kmh": 214.0
+    },
+    {
+      "radius_m": 430,
+      "v_at_30deg_bank_kmh": 178.0,
+      "v_grip_limit_design_kmh": 256.0
+    }
+  ],
+  "crest_radius": [
+    {
+      "speed_kmh": 80,
+      "min_crest_radius_m": 50.0
+    },
+    {
+      "speed_kmh": 120,
+      "min_crest_radius_m": 113.0
+    },
+    {
+      "speed_kmh": 160,
+      "min_crest_radius_m": 201.0
+    },
+    {
+      "speed_kmh": 200,
+      "min_crest_radius_m": 315.0
+    }
+  ]
+}

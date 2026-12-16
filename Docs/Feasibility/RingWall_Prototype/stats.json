@@ -1,0 +1,54 @@
+{
+  "wall_shell": {
+    "verts": 23104,
+    "tris": 46080
+  },
+  "ground": {
+    "verts": 4,
+    "tris": 2
+  },
+  "total_tris_scene_geometry": 46082,
+  "textures": {
+    "stone_basecolor": "2048x2048 PNG",
+    "stone_roughness": "2048x2048 PNG",
+    "stone_normal": "2048x2048 PNG"
+  },
+  "render_setup": {
+    "engine": "CYCLES CPU",
+    "resolution": "1600x900",
+    "samples": 96,
+    "camera_lens_mm": 35.0,
+    "camera_pos": [
+      0.0,
+      -1180.0,
+      620.0
+    ],
+    "inner_radius_m": 400.0,
+    "wall_thickness_m": 55.0,
+    "wall_arc_deg": 360.0,
+    "wall_height_m": 240.0,
+    "exposed_height_m": 215.0
+  },
+  "viewport_spaces": 10,
+  "fbx": "D:\\Unity\\vr_racing\\Docs\\Feasibility\\RingWall_Prototype\\ring_prototype.fbx",
+  "timings_sec": {
+    "textures_stone": 1.74,
+    "materials": 0.01,
+    "geometry": 0.39,
+    "scene_setup": 0.0,
+    "render": 83.89,
+    "save_files": 0.16
+  },
+  "texture_files": [
+    "D:\\Unity\\vr_racing\\Docs\\Feasibility\\RingWall_Prototype\\textures\\T_Stone_BaseColor.png",
+    "D:\\Unity\\vr_racing\\Docs\\Feasibility\\RingWall_Prototype\\textures\\T_Stone_Roughness.png",
+    "D:\\Unity\\vr_racing\\Docs\\Feasibility\\RingWall_Prototype\\textures\\T_Stone_Normal.png"
+  ],
+  "texture_bytes": {
+    "T_Stone_BaseColor.png": 2358760,
+    "T_Stone_Roughness.png": 1378005,
+    "T_Stone_Normal.png": 818170
+  },
+  "blend": "D:\\Unity\\vr_racing\\Docs\\Feasibility\\RingWall_Prototype\\ring_prototype.blend",
+  "render": "D:\\Unity\\vr_racing\\Docs\\Feasibility\\RingWall_Prototype\\render_hero.png"
+}

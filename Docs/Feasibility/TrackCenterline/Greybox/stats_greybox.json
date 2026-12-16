@@ -1,0 +1,58 @@
+{
+  "format": "track-greybox/0.2",
+  "segment_length_m": 2500.0,
+  "removed_arc_m": 141.3,
+  "clear_width_m": [
+    16.0,
+    20.0
+  ],
+  "deck_width_m": [
+    18.0,
+    22.0
+  ],
+  "max_bank_deg": 30.0,
+  "bbox_m": [
+    598.0,
+    526.0,
+    62.0
+  ],
+  "tris": 76848,
+  "objects": [
+    "Road_Deck",
+    "Ring_Body",
+    "Kerb_L",
+    "Kerb_R",
+    "Guardrail_L",
+    "Guardrail_R",
+    "PORT_A_Frame_L",
+    "PORT_A_Frame_R",
+    "PORT_A_Frame_Top",
+    "PORT_B_Frame_L",
+    "PORT_B_Frame_R",
+    "PORT_B_Frame_Top"
+  ],
+  "ports": [
+    {
+      "name": "PORT_A",
+      "position_m": [
+        302.939,
+        34.571,
+        10.736
+      ],
+      "grade_pct": -7.59,
+      "bank_deg": 17.95
+    },
+    {
+      "name": "PORT_B",
+      "position_m": [
+        202.345,
+        -62.039,
+        19.832
+      ],
+      "grade_pct": -5.37,
+      "bank_deg": 11.35
+    }
+  ],
+  "fbx": "track_centerline_greybox.fbx",
+  "render_seconds": 0.4
+}

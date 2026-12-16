@@ -1,0 +1,44 @@
+{
+  "Road_Deck": {
+    "sections": 1600,
+    "length_m": 2502.7,
+    "width_min_m": 18.0,
+    "width_max_m": 22.0,
+    "height_m": 1.2
+  },
+  "Ring_Body": {
+    "sections": 1600,
+    "length_m": 2516.0,
+    "width_min_m": 17.96,
+    "width_max_m": 21.96,
+    "height_m": 5.0
+  },
+  "Kerb_L": {
+    "sections": 1600,
+    "length_m": 2398.0,
+    "width_min_m": 0.59,
+    "width_max_m": 0.59,
+    "height_m": 0.42
+  },
+  "Kerb_R": {
+    "sections": 1600,
+    "length_m": 2605.5,
+    "width_min_m": 0.59,
+    "width_max_m": 0.59,
+    "height_m": 0.42
+  },
+  "Guardrail_L": {
+    "sections": 1600,
+    "length_m": 2392.3,
+    "width_min_m": 0.42,
+    "width_max_m": 0.42,
+    "height_m": 2.45
+  },
+  "Guardrail_R": {
+    "sections": 1600,
+    "length_m": 2610.8,
+    "width_min_m": 0.42,
+    "width_max_m": 0.42,
+    "height_m": 2.45
+  }
+}

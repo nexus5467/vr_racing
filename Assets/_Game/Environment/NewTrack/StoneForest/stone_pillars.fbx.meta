@@ -1,0 +1,1341 @@
+fileFormatVersion: 2
+guid: Di8dsiurUSl3OXfwuIYe2WbcNySzwtIpPnh9u9vq0eDPXrU3ms1Tv0I=
+ModelImporter:
+  serializedVersion: 22361
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    rigImportErrors: 
+    rigImportWarnings: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    aCLCompressionLevel: 3
+    aCLCurvePrecision: 0.01
+    aCLFastSampleMode: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+    tuanjieGIEnable: 0
+    tuanjieGIGenSDFFactor: 1
+    tuanjieGIGenSDFBias: 0.25
+    tuanjieGIDoubleSidedMode: 0
+    tuanjieGIGenFacetNums: 12
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    totalVerticesCount: 43561
+    totalTrianglesCount: 22129
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  virtualGeometry:
+    virtualGeometry: 0
+    useTransparent: 0
+    setVGForeachMesh: 0
+    isFirstUse: 1
+    virtualGeometrySettings:
+      generateGeometryBuffer: 0
+      surfaceCompensation: 0
+      allMeshUse: 1
+      ignoreSimpleMesh: 0
+      transformScaleState: 0
+      isPossibleOverflow: 0
+      hasBoneData: 0
+      isBoneCountOverflow: 0
+    virtualGeometryPlatformSettings: []
+    selectedVGMeshes:
+    - index: 0
+      meshName: Pillar_000
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 1
+      meshName: Pillar_001
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 2
+      meshName: Pillar_002
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 3
+      meshName: Pillar_003
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 4
+      meshName: Pillar_004
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 5
+      meshName: Pillar_005
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 6
+      meshName: Pillar_006
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 7
+      meshName: Pillar_007
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 8
+      meshName: Pillar_008
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 9
+      meshName: Pillar_009
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 10
+      meshName: Pillar_010
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 11
+      meshName: Pillar_011
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 12
+      meshName: Pillar_012
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 13
+      meshName: Pillar_013
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 14
+      meshName: Pillar_014
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 15
+      meshName: Pillar_015
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 16
+      meshName: Pillar_016
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 17
+      meshName: Pillar_017
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 18
+      meshName: Pillar_018
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 19
+      meshName: Pillar_019
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 20
+      meshName: Pillar_020
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 21
+      meshName: Pillar_021
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 22
+      meshName: Pillar_022
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 23
+      meshName: Pillar_023
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 24
+      meshName: Pillar_024
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 25
+      meshName: Pillar_025
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 26
+      meshName: Pillar_026
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 27
+      meshName: Pillar_027
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 28
+      meshName: Pillar_028
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 29
+      meshName: Pillar_029
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 30
+      meshName: Pillar_030
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 31
+      meshName: Pillar_031
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 32
+      meshName: Pillar_032
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 33
+      meshName: Pillar_033
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 34
+      meshName: Pillar_034
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 35
+      meshName: Pillar_035
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 36
+      meshName: Pillar_036
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 37
+      meshName: Pillar_037
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 38
+      meshName: Pillar_038
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 39
+      meshName: Pillar_039
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 40
+      meshName: Pillar_040
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 41
+      meshName: Pillar_041
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 42
+      meshName: Pillar_042
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 43
+      meshName: Pillar_043
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 44
+      meshName: Pillar_044
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 45
+      meshName: Pillar_045
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 46
+      meshName: Pillar_046
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 47
+      meshName: Pillar_047
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 48
+      meshName: Pillar_048
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 49
+      meshName: Pillar_049
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 50
+      meshName: Pillar_050
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 51
+      meshName: Pillar_051
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 52
+      meshName: Pillar_052
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 53
+      meshName: Pillar_053
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 54
+      meshName: Pillar_054
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 55
+      meshName: Pillar_055
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 56
+      meshName: Pillar_056
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 57
+      meshName: Pillar_057
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 58
+      meshName: Pillar_058
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 59
+      meshName: Pillar_059
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 60
+      meshName: Pillar_060
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 61
+      meshName: Pillar_061
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 62
+      meshName: Pillar_062
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 63
+      meshName: Pillar_063
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 64
+      meshName: Pillar_064
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 65
+      meshName: Pillar_065
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 66
+      meshName: Pillar_066
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 67
+      meshName: Pillar_067
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 68
+      meshName: Pillar_068
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 69
+      meshName: Pillar_069
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 70
+      meshName: Pillar_070
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 71
+      meshName: Pillar_071
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 72
+      meshName: Pillar_072
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 73
+      meshName: Pillar_073
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 74
+      meshName: Pillar_074
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 75
+      meshName: Pillar_075
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 76
+      meshName: Pillar_076
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 77
+      meshName: Pillar_077
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 78
+      meshName: Pillar_078
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 79
+      meshName: Pillar_079
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 80
+      meshName: Pillar_080
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 81
+      meshName: Pillar_081
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 82
+      meshName: Pillar_082
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 83
+      meshName: Pillar_083
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 84
+      meshName: Pillar_084
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 85
+      meshName: Pillar_085
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 86
+      meshName: Pillar_086
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 87
+      meshName: Pillar_087
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 88
+      meshName: Pillar_088
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 89
+      meshName: Pillar_089
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 90
+      meshName: Pillar_090
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 91
+      meshName: Pillar_091
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 92
+      meshName: Pillar_092
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 93
+      meshName: Pillar_093
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 94
+      meshName: Pillar_094
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 95
+      meshName: Pillar_095
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 96
+      meshName: Pillar_096
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 97
+      meshName: Pillar_097
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 98
+      meshName: Pillar_098
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 99
+      meshName: Pillar_099
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 100
+      meshName: Pillar_100
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 101
+      meshName: Pillar_101
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 102
+      meshName: Pillar_102
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 103
+      meshName: Pillar_103
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 104
+      meshName: Pillar_104
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 105
+      meshName: Pillar_105
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 106
+      meshName: Pillar_106
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 107
+      meshName: Pillar_107
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 108
+      meshName: Pillar_108
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 109
+      meshName: Pillar_109
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 110
+      meshName: Pillar_110
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 111
+      meshName: Pillar_111
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 112
+      meshName: Pillar_112
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 113
+      meshName: Pillar_113
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 114
+      meshName: Pillar_114
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 115
+      meshName: Pillar_115
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 116
+      meshName: Pillar_116
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 117
+      meshName: Pillar_117
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 118
+      meshName: Pillar_118
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 119
+      meshName: Pillar_119
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 120
+      meshName: Pillar_120
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 121
+      meshName: Pillar_121
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 122
+      meshName: Pillar_122
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 123
+      meshName: Pillar_123
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 124
+      meshName: Pillar_124
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 125
+      meshName: Pillar_125
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 126
+      meshName: Pillar_126
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 127
+      meshName: Pillar_127
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 128
+      meshName: Pillar_128
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 129
+      meshName: Pillar_129
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 130
+      meshName: Pillar_130
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 131
+      meshName: Pillar_131
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 132
+      meshName: Pillar_132
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 133
+      meshName: Pillar_133
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 134
+      meshName: Pillar_134
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 135
+      meshName: Pillar_135
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 136
+      meshName: Pillar_136
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 137
+      meshName: Pillar_137
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 138
+      meshName: Pillar_138
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 139
+      meshName: Pillar_139
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 140
+      meshName: Pillar_140
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 141
+      meshName: Pillar_141
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 142
+      meshName: Pillar_142
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 143
+      meshName: Pillar_143
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 144
+      meshName: Pillar_144
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 145
+      meshName: Pillar_145
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 146
+      meshName: Pillar_146
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 147
+      meshName: Pillar_147
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 148
+      meshName: Pillar_148
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 149
+      meshName: Pillar_149
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    supportVGMeshes:
+    - index: 0
+      meshName: Pillar_000
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 1
+      meshName: Pillar_001
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 2
+      meshName: Pillar_002
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 3
+      meshName: Pillar_003
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 4
+      meshName: Pillar_004
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 5
+      meshName: Pillar_005
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 6
+      meshName: Pillar_006
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 7
+      meshName: Pillar_007
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 8
+      meshName: Pillar_008
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 9
+      meshName: Pillar_009
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 10
+      meshName: Pillar_010
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 11
+      meshName: Pillar_011
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 12
+      meshName: Pillar_012
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 13
+      meshName: Pillar_013
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 14
+      meshName: Pillar_014
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 15
+      meshName: Pillar_015
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 16
+      meshName: Pillar_016
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 17
+      meshName: Pillar_017
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 18
+      meshName: Pillar_018
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 19
+      meshName: Pillar_019
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 20
+      meshName: Pillar_020
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 21
+      meshName: Pillar_021
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 22
+      meshName: Pillar_022
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 23
+      meshName: Pillar_023
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 24
+      meshName: Pillar_024
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 25
+      meshName: Pillar_025
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 26
+      meshName: Pillar_026
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 27
+      meshName: Pillar_027
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 28
+      meshName: Pillar_028
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 29
+      meshName: Pillar_029
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 30
+      meshName: Pillar_030
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 31
+      meshName: Pillar_031
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 32
+      meshName: Pillar_032
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 33
+      meshName: Pillar_033
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 34
+      meshName: Pillar_034
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 35
+      meshName: Pillar_035
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 36
+      meshName: Pillar_036
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 37
+      meshName: Pillar_037
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 38
+      meshName: Pillar_038
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 39
+      meshName: Pillar_039
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 40
+      meshName: Pillar_040
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 41
+      meshName: Pillar_041
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 42
+      meshName: Pillar_042
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 43
+      meshName: Pillar_043
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 44
+      meshName: Pillar_044
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 45
+      meshName: Pillar_045
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 46
+      meshName: Pillar_046
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 47
+      meshName: Pillar_047
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 48
+      meshName: Pillar_048
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 49
+      meshName: Pillar_049
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 50
+      meshName: Pillar_050
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 51
+      meshName: Pillar_051
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 52
+      meshName: Pillar_052
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 53
+      meshName: Pillar_053
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 54
+      meshName: Pillar_054
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 55
+      meshName: Pillar_055
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 56
+      meshName: Pillar_056
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 57
+      meshName: Pillar_057
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 58
+      meshName: Pillar_058
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 59
+      meshName: Pillar_059
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 60
+      meshName: Pillar_060
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 61
+      meshName: Pillar_061
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 62
+      meshName: Pillar_062
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 63
+      meshName: Pillar_063
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 64
+      meshName: Pillar_064
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 65
+      meshName: Pillar_065
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 66
+      meshName: Pillar_066
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 67
+      meshName: Pillar_067
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 68
+      meshName: Pillar_068
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 69
+      meshName: Pillar_069
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 70
+      meshName: Pillar_070
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 71
+      meshName: Pillar_071
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 72
+      meshName: Pillar_072
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 73
+      meshName: Pillar_073
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 74
+      meshName: Pillar_074
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 75
+      meshName: Pillar_075
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 76
+      meshName: Pillar_076
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 77
+      meshName: Pillar_077
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 78
+      meshName: Pillar_078
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 79
+      meshName: Pillar_079
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 80
+      meshName: Pillar_080
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 81
+      meshName: Pillar_081
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 82
+      meshName: Pillar_082
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 83
+      meshName: Pillar_083
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 84
+      meshName: Pillar_084
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 85
+      meshName: Pillar_085
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 86
+      meshName: Pillar_086
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 87
+      meshName: Pillar_087
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 88
+      meshName: Pillar_088
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 89
+      meshName: Pillar_089
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 90
+      meshName: Pillar_090
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 91
+      meshName: Pillar_091
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 92
+      meshName: Pillar_092
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 93
+      meshName: Pillar_093
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 94
+      meshName: Pillar_094
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 95
+      meshName: Pillar_095
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 96
+      meshName: Pillar_096
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 97
+      meshName: Pillar_097
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 98
+      meshName: Pillar_098
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 99
+      meshName: Pillar_099
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 100
+      meshName: Pillar_100
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 101
+      meshName: Pillar_101
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 102
+      meshName: Pillar_102
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 103
+      meshName: Pillar_103
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 104
+      meshName: Pillar_104
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 105
+      meshName: Pillar_105
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 106
+      meshName: Pillar_106
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 107
+      meshName: Pillar_107
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 108
+      meshName: Pillar_108
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 109
+      meshName: Pillar_109
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 110
+      meshName: Pillar_110
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 111
+      meshName: Pillar_111
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 112
+      meshName: Pillar_112
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 113
+      meshName: Pillar_113
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 114
+      meshName: Pillar_114
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 115
+      meshName: Pillar_115
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 116
+      meshName: Pillar_116
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 117
+      meshName: Pillar_117
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 118
+      meshName: Pillar_118
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 119
+      meshName: Pillar_119
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 120
+      meshName: Pillar_120
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 121
+      meshName: Pillar_121
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 122
+      meshName: Pillar_122
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 123
+      meshName: Pillar_123
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 124
+      meshName: Pillar_124
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 125
+      meshName: Pillar_125
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 126
+      meshName: Pillar_126
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 127
+      meshName: Pillar_127
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 128
+      meshName: Pillar_128
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 129
+      meshName: Pillar_129
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 130
+      meshName: Pillar_130
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 131
+      meshName: Pillar_131
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 132
+      meshName: Pillar_132
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 133
+      meshName: Pillar_133
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 134
+      meshName: Pillar_134
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 135
+      meshName: Pillar_135
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 136
+      meshName: Pillar_136
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 137
+      meshName: Pillar_137
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 138
+      meshName: Pillar_138
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 139
+      meshName: Pillar_139
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 140
+      meshName: Pillar_140
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 141
+      meshName: Pillar_141
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 142
+      meshName: Pillar_142
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 143
+      meshName: Pillar_143
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 144
+      meshName: Pillar_144
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 145
+      meshName: Pillar_145
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 146
+      meshName: Pillar_146
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 147
+      meshName: Pillar_147
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 148
+      meshName: Pillar_148
+      lodLevel: 0
+      meshGeometryBuffer: 0
+    - index: 149
+      meshName: Pillar_149
+      lodLevel: 0
+      meshGeometryBuffer: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  overrideDefaultPose: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    namedPoseList:
+    - name: Default
+      skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    defaultPoseIndex: -1
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

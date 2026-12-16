@@ -1,0 +1,66 @@
+{
+  "length_m": 4855.0,
+  "bbox_m": [
+    1100.0,
+    966.0,
+    113.0
+  ],
+  "height_range_m": [
+    -57.0,
+    56.4
+  ],
+  "min_radius_m": 177.4,
+  "min_radius_at_m": 2591.0,
+  "max_grade_pct": 9.0,
+  "max_grade_at_m": 861.0,
+  "min_crest_radius_m": 8274.0,
+  "speed_kmh": {
+    "min": 114.0,
+    "max": 198.0,
+    "avg": 173.0
+  },
+  "lap_time_s": 104.0,
+  "lateral_accel_max_g": 0.58,
+  "min_crossing_clearance_m": 61.0,
+  "crossings": [
+    {
+      "s_low_m": 208.0,
+      "s_high_m": 3060.0,
+      "z_a_m": 45.0,
+      "z_b_m": -18.5,
+      "clearance_m": 63.5,
+      "upper": "a"
+    },
+    {
+      "s_low_m": 1626.0,
+      "s_high_m": 3603.0,
+      "z_a_m": -38.7,
+      "z_b_m": 22.3,
+      "clearance_m": 61.0,
+      "upper": "b"
+    },
+    {
+      "s_low_m": 2110.0,
+      "s_high_m": 4589.0,
+      "z_a_m": -51.2,
+      "z_b_m": 56.1,
+      "clearance_m": 107.3,
+      "upper": "b"
+    }
+  ],
+  "plan_scale_m": 189.6,
+  "z_amplitude_m": 84.7,
+  "design_min_crossing_clearance_m": 61.3,
+  "height_harmonics": [
+    0.666,
+    2.103,
+    0.008,
+    4.321,
+    0.046,
+    1.358
+  ],
+  "lobe_radius_range_m": [
+    142.0,
+    578.0
+  ]
+}

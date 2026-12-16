@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:yousandi.cn,2023:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_BridgeSea
+  m_Shader: {fileID: 4800000, guid: e420a99301c70ed4190347e32028903e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Alpha: 0
+    - _BridgeRefl: 0.12
+    - _FadeEnd: 2900
+    - _FadeStart: 1500
+    - _GalaxyReflStrength: 0.78
+    - _NightAmount: 1
+    - _RingAzimuth: 228
+    - _RingInnerDeg: 41
+    - _RingOuterDeg: 67
+    - _RingPolarFromDown: 52
+    - _StrokeDensity: 9
+    - _StrokeFadeFar: 2900
+    - _StrokeFadeNear: 1400
+    - _StrokePitch: 11
+    - _StrokeSeg: 100
+    - _StrokeSharp: 1.8
+    - _StrokeSpeed: 0.05
+    - _StrokeStrength: 0.22
+    - _StrokeWobble: 1
+    - _SunStreak: 0.06
+    - _SunStreakAngle: 2.2
+    - _SunStreakHalfWidth: 180
+    - _SunStreakLength: 1200
+    - _SunStreakMinWidth: 6
+    - _SunStreakWidth: 6
+    - _WaterSparkle: 0.42
+    m_Colors:
+    - _DeepColor: {r: 0.16, g: 0.36, b: 0.54, a: 1}
+    - _HorizonColor: {r: 0.68, g: 0.77, b: 0.9, a: 1}
+    - _NearColor: {r: 0.28, g: 0.52, b: 0.68, a: 1}
+    - _NightDeepColor: {r: 0.005, g: 0.009, b: 0.03, a: 1}
+    - _NightHorizonColor: {r: 0.024, g: 0.028, b: 0.068, a: 1}
+    - _NightNearColor: {r: 0.012, g: 0.018, b: 0.054, a: 1}
+    - _RingReflCyan: {r: 0.28, g: 0.54, b: 0.96, a: 1}
+    - _RingReflPink: {r: 0.86, g: 0.13, b: 0.44, a: 1}
+    - _RingReflWhite: {r: 0.94, g: 0.93, b: 1, a: 1}
+    - _SunColor: {r: 1, g: 0.941, b: 0.851, a: 1}
+    - _SunDir: {r: 0.642396, g: 0.766044, b: -0.022433, a: 1}
+  m_BuildTextureStacks: []

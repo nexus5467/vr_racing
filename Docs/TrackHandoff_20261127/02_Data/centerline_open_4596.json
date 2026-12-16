@@ -1,0 +1,148 @@
+{
+  "format": "track-centerline-open/1",
+  "design": {
+    "plan_scale_m": 189.6,
+    "z_amplitude_m": 84.7,
+    "height_harmonics": [
+      0.666,
+      2.103,
+      0.008,
+      4.321,
+      0.046,
+      1.358
+    ],
+    "v_design_m_s": 35.0,
+    "bank_max_deg": 30.0,
+    "clear_width_typical_m": 16.0,
+    "clear_width_straight_m": 20.0,
+    "width_radius_range_m": [
+      240.0,
+      500.0
+    ],
+    "shoulder_m": 1.0,
+    "barrier_height_m": 1.05,
+    "rail_width_m": 0.28,
+    "deck_thickness_m": 1.2,
+    "body_width_rule": "deck_width - 4.0 m",
+    "body_depth_m": 5.0
+  },
+  "segment": {
+    "length_m": 4596.0,
+    "removed_arc_m": 259.8,
+    "start_s_m": 648.3,
+    "sample_count": 3786,
+    "ds_m": 1.214
+  },
+  "metrics": {
+    "min_radius_m": 177.4,
+    "max_grade_pct": 9.0,
+    "height_range_m": [
+      -57.0,
+      56.3
+    ],
+    "bbox_m": [
+      1100.2,
+      966.2,
+      113.3
+    ],
+    "width_range_m": [
+      16.0,
+      20.0
+    ],
+    "crossings": [
+      {
+        "s_a_m": 4416.0,
+        "s_b_m": 2412.0,
+        "clearance_m": 63.5
+      },
+      {
+        "s_a_m": 978.0,
+        "s_b_m": 2955.0,
+        "clearance_m": 61.0
+      },
+      {
+        "s_a_m": 1462.0,
+        "s_b_m": 3941.0,
+        "clearance_m": 107.3
+      }
+    ]
+  },
+  "ports": [
+    {
+      "name": "PORT_A",
+      "role": "entry",
+      "position_m": [
+        556.902,
+        63.554,
+        19.737
+      ],
+      "tangent": [
+        0.500246,
+        0.862565,
+        -0.075731
+      ],
+      "up": [
+        -0.230511,
+        0.216968,
+        0.948573
+      ],
+      "right": [
+        0.834637,
+        -0.457062,
+        0.307368
+      ],
+      "grade_pct": -7.59,
+      "bank_deg": 17.95,
+      "elevation_m": 19.737,
+      "curvature_radius_m": 385.4,
+      "curvature_sign": "left",
+      "clear_width_m": 19.26,
+      "shoulder_m": 1.0,
+      "deck_width_m": 21.26,
+      "barrier_height_m": 1.05,
+      "outward": [
+        -0.500246,
+        -0.862565,
+        0.075731
+      ]
+    },
+    {
+      "name": "PORT_B",
+      "role": "exit",
+      "position_m": [
+        371.976,
+        -114.048,
+        36.457
+      ],
+      "tangent": [
+        0.863082,
+        0.502208,
+        -0.053638
+      ],
+      "up": [
+        -0.053505,
+        0.196518,
+        0.979039
+      ],
+      "right": [
+        0.502222,
+        -0.842121,
+        0.196482
+      ],
+      "grade_pct": -5.37,
+      "bank_deg": 11.35,
+      "elevation_m": 36.457,
+      "curvature_radius_m": 622.2,
+      "curvature_sign": "left",
+      "clear_width_m": 20.0,
+      "shoulder_m": 1.0,
+      "deck_width_m": 22.0,
+      "barrier_height_m": 1.05,
+      "outward": [
+        0.863082,
+        0.502208,
+        -0.053638
+      ]
+    }
+  ]
+}

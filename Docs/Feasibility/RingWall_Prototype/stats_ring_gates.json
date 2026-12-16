@@ -1,0 +1,118 @@
+{
+  "format": "ring-gates/1",
+  "total_tris": 75596,
+  "gates": [
+    {
+      "name": "Gate_00_200m",
+      "s_m": 200,
+      "R": 107.74291284924114,
+      "thick": 24.494406897703502,
+      "width": 48.0,
+      "center_z": 81.4,
+      "road_z": -6.2,
+      "center_xyz": [
+        279.1,
+        214.2,
+        81.4
+      ],
+      "crown_m": 189.2,
+      "open_width_m": 76.0,
+      "leg_bottom_z": -26.3,
+      "buried_m": 0.0,
+      "air_gap_m": 6.7,
+      "tris": 25052
+    },
+    {
+      "name": "Gate_01_700m",
+      "s_m": 700,
+      "R": 118.13105076414921,
+      "thick": 23.63031814381286,
+      "width": 50.0,
+      "center_z": 73.3,
+      "road_z": -25.5,
+      "center_xyz": [
+        -124.3,
+        16.9,
+        73.3
+      ],
+      "crown_m": 191.5,
+      "open_width_m": 76.0,
+      "leg_bottom_z": -44.4,
+      "buried_m": 11.4,
+      "air_gap_m": 0.0,
+      "tris": 220
+    },
+    {
+      "name": "Gate_02_1200m",
+      "s_m": 1200,
+      "R": 109.6359118027634,
+      "thick": 23.992081534368786,
+      "width": 46.0,
+      "center_z": 69.7,
+      "road_z": -20.0,
+      "center_xyz": [
+        85.4,
+        -205.2,
+        69.7
+      ],
+      "crown_m": 179.3,
+      "open_width_m": 76.0,
+      "leg_bottom_z": -39.7,
+      "buried_m": 6.7,
+      "air_gap_m": 0.0,
+      "tris": 220
+    },
+    {
+      "name": "Gate_03_1700m",
+      "s_m": 1700,
+      "R": 116.47758584841682,
+      "thick": 24.770138277279276,
+      "width": 48.0,
+      "center_z": 114.2,
+      "road_z": 17.3,
+      "center_xyz": [
+        -106.5,
+        183.3,
+        114.2
+      ],
+      "crown_m": 230.7,
+      "open_width_m": 76.0,
+      "leg_bottom_z": -2.3,
+      "buried_m": 0.0,
+      "air_gap_m": 30.7,
+      "tris": 25052
+    },
+    {
+      "name": "Gate_04_2250m",
+      "s_m": 2250,
+      "R": 116.76722479496715,
+      "thick": 22.944025324377293,
+      "width": 50.0,
+      "center_z": 126.9,
+      "road_z": 29.1,
+      "center_xyz": [
+        -37.6,
+        -100.8,
+        126.9
+      ],
+      "crown_m": 243.7,
+      "open_width_m": 76.0,
+      "leg_bottom_z": 10.5,
+      "buried_m": 0.0,
+      "air_gap_m": 43.5,
+      "tris": 25052
+    }
+  ],
+  "ground_z": -33.0,
+  "camera": "drive",
+  "timings_sec": {
+    "centerline": 0.009,
+    "geometry": 0.376,
+    "material": 0.003,
+    "scene": 0.11,
+    "camera": 0.001,
+    "stats": 0.017,
+    "render": 32.358,
+    "save": 0.115
+  }
+}

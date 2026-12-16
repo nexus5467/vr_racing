@@ -1,0 +1,32 @@
+{
+ "source": "design_h550w.json",
+ "fbx": "entry_h550w.fbx",
+ "sections": 1894,
+ "sample_m": 3.0,
+ "length_m": 5677.4,
+ "triangles": 45444,
+ "width_range_m": [
+  16.0,
+  20.0
+ ],
+ "bank_max_deg": 30.0,
+ "radius_min_m": 90.4,
+ "unity_start": [
+  641.527,
+  550.0,
+  1043.408
+ ],
+ "unity_end": [
+  -302.939,
+  51.536,
+  -34.571
+ ],
+ "objects": [
+  "Entry_Deck",
+  "Entry_Body",
+  "Entry_Wall_L",
+  "Entry_Wall_R",
+  "Entry_Kerb_L",
+  "Entry_Kerb_R"
+ ]
+}
