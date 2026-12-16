@@ -730,6 +730,10 @@ Shader "VRRacing/BridgeSky"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
+                // 石林段 _Blend=0 时跳过全部星空/行星环/流星计算，避免浪费 VR 片元算力
+                if (_Blend <= 0.001)
+                    return half4(_FogColor.rgb, 1.0);
+
                 float3 d = normalize(i.dir);
                 float  y = d.y;
 
