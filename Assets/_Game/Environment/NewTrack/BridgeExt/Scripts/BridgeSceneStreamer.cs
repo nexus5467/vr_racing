@@ -95,6 +95,17 @@ namespace VRRacing.BridgeExt
         Scene _bridgeScene;
         bool _loadStarted, _loadDone, _swapped;
         readonly List<Renderer> _hidden = new List<Renderer>();
+        Material _runtimeBridgeSky;
+        float _nextPlayerFindTime;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        GUIStyle _debugGuiStyle;
+#endif
+
+        /// <summary>
+        /// 供下游流式器（如 OceanTunnelStreamer）临时接管全局氛围时暂停本组件插值，
+        /// 避免禁用组件触发 OnDisable -> RestoreAtmosphere 把氛围闪回石林。
+        /// </summary>
+        public bool PausedByExternalStreamer { get; set; }
 
         // 石林原值（Awake 时抓，退出/还原时写回）
         Color _origFogColor;
@@ -134,8 +145,13 @@ namespace VRRacing.BridgeExt
             _origAmbEq = RenderSettings.ambientEquatorColor;
             _origAmbGnd = RenderSettings.ambientGroundColor;
 
-            // 材质是资产，可能会残留上次退出时的值 —— 强制归零
-            if (bridgeSky != null) bridgeSky.SetFloat(ID_BLEND, 0f);
+            // 天空盒使用运行时实例化副本，杜绝异常退出污染磁盘上的 M_BridgeSky 材质资产
+            if (bridgeSky != null)
+            {
+                _runtimeBridgeSky = new Material(bridgeSky) { name = bridgeSky.name + " (Runtime)" };
+                _runtimeBridgeSky.SetFloat(ID_BLEND, 0f);
+                bridgeSky.SetFloat(ID_BLEND, 0f);
+            }
             if (bridgeSea != null) bridgeSea.SetFloat(ID_ALPHA, 0f);
 
             // 防脏自检（2026-12-01）：
@@ -152,9 +168,28 @@ namespace VRRacing.BridgeExt
             }
         }
 
+        void OnEnable()
+        {
+            VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged += OnPlayerVehicleChanged;
+        }
+
+        void OnPlayerVehicleChanged(PG.CarController car)
+        {
+            if (car != null) player = car.transform;
+        }
+
         void Update()
         {
-            if (player == null) return;
+            if (player == null)
+            {
+                if (Time.unscaledTime >= _nextPlayerFindTime)
+                {
+                    _nextPlayerFindTime = Time.unscaledTime + 0.5f;
+                    var go = GameObject.Find("Player Car");
+                    if (go != null) player = go.transform;
+                }
+                if (player == null) return;
+            }
 
             // 沿出口切线方向的投影距离；负=还没到接缝，正=已过接缝
             distanceToSeam = Vector3.Dot(player.position - seamPoint, seamForward);
@@ -162,7 +197,8 @@ namespace VRRacing.BridgeExt
             if (!_loadStarted && distanceToSeam > -preloadDistance) StartCoroutine(LoadBridgeAsync());
             if (_loadDone && !_swapped && distanceToSeam > -swapDistance) Swap();
 
-            ApplyAtmosphere(distanceToSeam);
+            if (!PausedByExternalStreamer)
+                ApplyAtmosphere(distanceToSeam);
         }
 
         // ---------------------------------------------------------------- 氛围
@@ -177,11 +213,12 @@ namespace VRRacing.BridgeExt
             float seaT = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(atmoStart, seaDoneAt, along));
             seaAlpha = seaT;
 
-            if (bridgeSky != null)
+            Material activeSky = _runtimeBridgeSky != null ? _runtimeBridgeSky : bridgeSky;
+            if (activeSky != null)
             {
-                bridgeSky.SetFloat(ID_BLEND, t);
+                activeSky.SetFloat(ID_BLEND, t);
                 // blend=0 与石林天空视觉等价，所以可以放心提前挂上去
-                var want = t > 0.001f ? bridgeSky : _origSkybox;
+                var want = t > 0.001f ? activeSky : _origSkybox;
                 if (RenderSettings.skybox != want) RenderSettings.skybox = want;
             }
 
@@ -223,6 +260,7 @@ namespace VRRacing.BridgeExt
             RenderSettings.ambientSkyColor = _origAmbSky;
             RenderSettings.ambientEquatorColor = _origAmbEq;
             RenderSettings.ambientGroundColor = _origAmbGnd;
+            if (_runtimeBridgeSky != null) _runtimeBridgeSky.SetFloat(ID_BLEND, 0f);
             if (bridgeSky != null) bridgeSky.SetFloat(ID_BLEND, 0f);
             if (bridgeSea != null) bridgeSea.SetFloat(ID_ALPHA, 0f);
             atmoT = 0f;
@@ -337,17 +375,40 @@ namespace VRRacing.BridgeExt
             state = "restored";
         }
 
-        void OnDisable() { RestoreAtmosphere(); }
-        void OnDestroy() { RestoreAtmosphere(); }
+        void OnDisable()
+        {
+            VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
+            if (!PausedByExternalStreamer)
+                RestoreAtmosphere();
+        }
 
+        void OnApplicationQuit()
+        {
+            RestoreAtmosphere();
+        }
+
+        void OnDestroy()
+        {
+            VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
+            RestoreAtmosphere();
+            if (_runtimeBridgeSky != null)
+            {
+                Destroy(_runtimeBridgeSky);
+                _runtimeBridgeSky = null;
+            }
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         void OnGUI()
         {
-            // 调试浮层：看清当前距离与状态
-            var style = new GUIStyle(GUI.skin.label) { fontSize = 14 };
+            // 调试浮层：仅编辑器与开发构建显示
+            if (_debugGuiStyle == null)
+                _debugGuiStyle = new GUIStyle(GUI.skin.label) { fontSize = 14 };
             GUI.Label(new Rect(12, 12, 620, 90),
                 $"BridgeStreamer  state={state}  along={distanceToSeam:F0} m\n" +
                 $"预加载 {preloadDistance} m / 切换 {swapDistance} m\n" +
-                $"氛围 t={atmoT:F2}  海面 α={seaAlpha:F2}  fogDens={RenderSettings.fogDensity:F5}", style);
+                $"氛围 t={atmoT:F2}  海面 α={seaAlpha:F2}  fogDens={RenderSettings.fogDensity:F5}", _debugGuiStyle);
         }
+#endif
     }
 }

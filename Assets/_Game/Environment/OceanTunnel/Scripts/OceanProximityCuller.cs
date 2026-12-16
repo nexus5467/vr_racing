@@ -26,6 +26,21 @@ namespace VRRacing.OceanTunnel
         float _nextCheckTime;
         bool _initialized;
 
+        void OnEnable()
+        {
+            VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged += OnPlayerVehicleChanged;
+        }
+
+        void OnDisable()
+        {
+            VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
+        }
+
+        void OnPlayerVehicleChanged(PG.CarController car)
+        {
+            if (car != null) _player = car.transform;
+        }
+
         void FindPlayer()
         {
             if (_player != null) return;

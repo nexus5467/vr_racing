@@ -37,6 +37,21 @@ public class PortalBoxTrigger : MonoBehaviour
         if (rift == null) rift = GetComponent<HollowRiftTeleportVR>();
     }
 
+    private void OnEnable()
+    {
+        VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged += OnPlayerVehicleChanged;
+    }
+
+    private void OnDisable()
+    {
+        VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
+    }
+
+    private void OnPlayerVehicleChanged(PG.CarController car)
+    {
+        if (car != null) playerTransform = car.transform;
+    }
+
     private void Update()
     {
         if (rift == null) return;

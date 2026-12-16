@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace VRRacing
 {
@@ -39,6 +40,13 @@ namespace VRRacing
         static int activeCount;
         static bool sdkInitialized;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            activeCount = 0;
+            sdkInitialized = false;
+        }
+
         PG.CarController car;
         bool ready;
         bool effectsPlaying;
@@ -47,6 +55,7 @@ namespace VRRacing
         bool loggedEffects;
         bool loggedPlaying;
         float nextReadyCheck;
+        float readyRetryDelay = 1f;
         float nextEffectWarn;
         float effectsStartTime;
 
@@ -72,12 +81,24 @@ namespace VRRacing
             warnedUpdate = false;
             loggedEffects = false;
             loggedPlaying = false;
+            readyRetryDelay = 1f;
+            nextReadyCheck = 0f;
+            InputSystem.onDeviceChange += OnDeviceChange;
 
             if (activeCount == 1)
                 sdkInitialized = InitializeSdk();
 
             if (sdkInitialized)
                 Acquire();
+        }
+
+        void OnDeviceChange(InputDevice device, InputDeviceChange change)
+        {
+            if (change == InputDeviceChange.Added || change == InputDeviceChange.Reconnected)
+            {
+                readyRetryDelay = 1f;
+                nextReadyCheck = 0f;
+            }
         }
 
         // The driver needs a window handle to associate force effects with the foreground
@@ -190,6 +211,8 @@ namespace VRRacing
 
         void OnDisable()
         {
+            InputSystem.onDeviceChange -= OnDeviceChange;
+
             if (ready)
             {
                 StopEffects();
@@ -205,6 +228,22 @@ namespace VRRacing
             }
         }
 
+        void OnApplicationQuit()
+        {
+            if (ready)
+            {
+                StopEffects();
+                ready = false;
+            }
+
+            if (sdkInitialized)
+            {
+                LogitechGSDK.LogiSteeringShutdown();
+                sdkInitialized = false;
+                activeCount = 0;
+            }
+        }
+
         void Update()
         {
             if (!sdkInitialized)
@@ -215,8 +254,12 @@ namespace VRRacing
                 if (Time.unscaledTime < nextReadyCheck)
                     return;
 
-                nextReadyCheck = Time.unscaledTime + 1f;
                 Acquire();
+                if (!ready)
+                {
+                    nextReadyCheck = Time.unscaledTime + readyRetryDelay;
+                    readyRetryDelay = Mathf.Min(readyRetryDelay * 2f, 30f);
+                }
                 return;
             }
 

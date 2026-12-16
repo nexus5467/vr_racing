@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace VRRacing
 {
@@ -75,11 +76,19 @@ namespace VRRacing
         static int activeCount;
         static uint noiseState = 0x9E3779B9u;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            activeCount = 0;
+            IsDrivingForces = false;
+        }
+
         readonly float[] textureBuffer = new float[128];
 
         PG.CarController car;
         TrueForceNative.Session session;
         float nextAttempt;
+        float currentRetryDelay;
         float nextMotionLog;
         float nextRangeCheck;
         float texturePhase;
@@ -121,14 +130,32 @@ namespace VRRacing
         void OnEnable()
         {
             activeCount++;
+            currentRetryDelay = Mathf.Max(1f, retryInterval);
+            nextAttempt = 0f;
+            InputSystem.onDeviceChange += OnDeviceChange;
             Subscribe();
         }
 
         void OnDisable()
         {
+            InputSystem.onDeviceChange -= OnDeviceChange;
             Unsubscribe();
             Close();
-            activeCount--;
+            activeCount = Mathf.Max(0, activeCount - 1);
+        }
+
+        void OnApplicationQuit()
+        {
+            Close();
+        }
+
+        void OnDeviceChange(InputDevice device, InputDeviceChange change)
+        {
+            if (change == InputDeviceChange.Added || change == InputDeviceChange.Reconnected)
+            {
+                currentRetryDelay = Mathf.Max(1f, retryInterval);
+                nextAttempt = 0f;
+            }
         }
 
         void Update()
@@ -144,8 +171,12 @@ namespace VRRacing
             {
                 if (activeCount == 1 && Time.unscaledTime >= nextAttempt)
                 {
-                    nextAttempt = Time.unscaledTime + retryInterval;
                     TryOpen();
+                    if (session == null)
+                    {
+                        nextAttempt = Time.unscaledTime + currentRetryDelay;
+                        currentRetryDelay = Mathf.Min(currentRetryDelay * 2f, 60f);
+                    }
                 }
 
                 return;
@@ -159,6 +190,7 @@ namespace VRRacing
                 EnsureOperatingRange();
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (Time.unscaledTime >= nextMotionLog)
             {
                 nextMotionLog = Time.unscaledTime + 5f;
@@ -173,6 +205,7 @@ namespace VRRacing
                           $" wheels={DescribeWheels()}" +
                           $" grounded={lastGrounded:0.00} rumble={surfaceRumble:0.00} bump={lastBump:0.00}");
             }
+#endif
         }
 
         // Entering TrueForce mode resets the wheel to 879 degrees and the legacy Logitech SDK

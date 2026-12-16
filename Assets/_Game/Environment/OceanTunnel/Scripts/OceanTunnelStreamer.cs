@@ -60,8 +60,12 @@ namespace VRRacing.OceanTunnel
         static readonly int ID_DEPTH = Shader.PropertyToID("_Depth");
 
         bool _loadStarted, _loadDone, _inBiosphere, _staggerStarted, _staggerDone;
-        MonoBehaviour _bridgeStreamer;
+        bool _oceanObjectsCached;
+        VRRacing.BridgeExt.BridgeSceneStreamer _bridgeStreamer;
         bool _pausedBridgeStreamer;
+        bool _searchedBridgeStreamer;
+        float _nextPlayerFindTime;
+        Material _runtimeUnderwaterSkybox;
         readonly List<Renderer> _hiddenBridgeRends = new List<Renderer>();
         readonly List<(Light light, float origIntensity)> _dimmedSurfaceLights = new List<(Light, float)>();
 
@@ -85,32 +89,51 @@ namespace VRRacing.OceanTunnel
         void Awake()
         {
             portDForward = portDForward.normalized;
-            FindPlayer();
+            if (underwaterSkybox != null)
+            {
+                _runtimeUnderwaterSkybox = new Material(underwaterSkybox) { name = underwaterSkybox.name + " (Runtime)" };
+                _runtimeUnderwaterSkybox.SetFloat(ID_DEPTH, 0f);
+                underwaterSkybox.SetFloat(ID_DEPTH, 0f);
+            }
+            FindPlayer(true);
             FindBridgeStreamer();
         }
 
-        void FindPlayer()
+        void OnEnable()
+        {
+            VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged += OnPlayerVehicleChanged;
+        }
+
+        void OnDisable()
+        {
+            VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
+        }
+
+        void OnPlayerVehicleChanged(PG.CarController car)
+        {
+            if (car != null) player = car.transform;
+        }
+
+        void FindPlayer(bool force = false)
         {
             if (player != null) return;
+            if (!force && Time.unscaledTime < _nextPlayerFindTime) return;
+            _nextPlayerFindTime = Time.unscaledTime + 0.5f;
             var go = GameObject.Find("Player Car");
             if (go != null) player = go.transform;
         }
 
         void FindBridgeStreamer()
         {
-            if (_bridgeStreamer != null) return;
-            foreach (var mb in FindObjectsOfType<MonoBehaviour>())
-            {
-                if (mb != null && mb.GetType().Name == "BridgeSceneStreamer")
-                {
-                    _bridgeStreamer = mb;
-                    break;
-                }
-            }
+            if (_bridgeStreamer != null || _searchedBridgeStreamer) return;
+            _searchedBridgeStreamer = true;
+            _bridgeStreamer = FindObjectOfType<VRRacing.BridgeExt.BridgeSceneStreamer>();
         }
 
         void CacheOceanSceneObjects()
         {
+            if (_oceanObjectsCached) return;
+            _oceanObjectsCached = true;
             if (_oceanDirLight == null)
             {
                 var lgo = FindInOceanScene("Ocean_DirectionalLight");
@@ -189,7 +212,7 @@ namespace VRRacing.OceanTunnel
                 StartCoroutine(LoadOceanAsync());
             }
 
-            if (_loadDone) CacheOceanSceneObjects();
+            if (_loadDone && !_oceanObjectsCached) CacheOceanSceneObjects();
 
             // 在车真正俯冲贴近海面（y < 4.5m）时才分帧唤醒深海批次，确保海面上方两侧纯星河海水、零沙滩穿帮
             if (_loadDone && !_staggerStarted && alongFromD > 640f && player.position.y < 4.5f)
@@ -203,9 +226,10 @@ namespace VRRacing.OceanTunnel
             {
                 if (!_hasSnapshot) SnapshotAtmosphere();
 
-                if (_bridgeStreamer != null && _bridgeStreamer.enabled)
+                // 使用 PausedByExternalStreamer 暂停桥氛围插值，避免触发 BridgeSceneStreamer.OnDisable() 闪回石林氛围
+                if (_bridgeStreamer != null && !_bridgeStreamer.PausedByExternalStreamer)
                 {
-                    _bridgeStreamer.enabled = false;
+                    _bridgeStreamer.PausedByExternalStreamer = true;
                     _pausedBridgeStreamer = true;
                 }
 
@@ -323,11 +347,12 @@ namespace VRRacing.OceanTunnel
 
         void ApplyUnderwaterBiosphere(float t, float dT)
         {
-            if (underwaterSkybox != null)
+            Material activeSky = _runtimeUnderwaterSkybox != null ? _runtimeUnderwaterSkybox : underwaterSkybox;
+            if (activeSky != null)
             {
-                underwaterSkybox.SetFloat(ID_DEPTH, dT);
-                if (t > 0.12f && RenderSettings.skybox != underwaterSkybox)
-                    RenderSettings.skybox = underwaterSkybox;
+                activeSky.SetFloat(ID_DEPTH, dT);
+                if (t > 0.12f && RenderSettings.skybox != activeSky)
+                    RenderSettings.skybox = activeSky;
             }
 
             Color targetFog = Color.Lerp(midFogColor, abyssFogColor, dT);
@@ -454,12 +479,14 @@ namespace VRRacing.OceanTunnel
                 _hasSnapshot = false;
             }
 
+            if (_runtimeUnderwaterSkybox != null)
+                _runtimeUnderwaterSkybox.SetFloat(ID_DEPTH, 0f);
             if (underwaterSkybox != null)
                 underwaterSkybox.SetFloat(ID_DEPTH, 0f);
 
             if (_pausedBridgeStreamer && _bridgeStreamer != null)
             {
-                _bridgeStreamer.enabled = true;
+                _bridgeStreamer.PausedByExternalStreamer = false;
                 _pausedBridgeStreamer = false;
             }
 
@@ -468,9 +495,20 @@ namespace VRRacing.OceanTunnel
             depthT = 0f;
         }
 
-        void OnDestroy()
+        void OnApplicationQuit()
         {
             ExitBiosphereRestore();
+        }
+
+        void OnDestroy()
+        {
+            VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
+            ExitBiosphereRestore();
+            if (_runtimeUnderwaterSkybox != null)
+            {
+                Destroy(_runtimeUnderwaterSkybox);
+                _runtimeUnderwaterSkybox = null;
+            }
         }
     }
 }

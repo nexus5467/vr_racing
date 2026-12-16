@@ -44,6 +44,7 @@ namespace VRRacing
         float nextScan;
         float nextDump;
         bool loggedMissing;
+        bool deviceScanDirty = true;
         static readonly bool DumpAxes = Environment.GetCommandLineArgs().Contains("-wheeldebug");
 
         bool active;
@@ -90,7 +91,8 @@ namespace VRRacing
 
         public void Rescan()
         {
-            wheel = null;
+            ClearBinding();
+            deviceScanDirty = true;
             nextScan = 0f;
             EnsureBound();
         }
@@ -145,7 +147,34 @@ namespace VRRacing
         {
             nextScan = 0f;
             loggedMissing = false;
+            deviceScanDirty = true;
+            InputSystem.onDeviceChange += OnDeviceChange;
             EnsureBound();
+        }
+
+        void OnDisable()
+        {
+            InputSystem.onDeviceChange -= OnDeviceChange;
+        }
+
+        void OnDeviceChange(InputDevice device, InputDeviceChange change)
+        {
+            if (wheel != null && !wheel.added)
+                ClearBinding();
+
+            deviceScanDirty = true;
+            nextScan = 0f;
+        }
+
+        void ClearBinding()
+        {
+            wheel = null;
+            steerControl = null;
+            throttleControl = null;
+            brakeControl = null;
+            handbrakeControl = null;
+            boostControl = null;
+            active = false;
         }
 
         float ToPedal(float raw, float rest)
@@ -169,16 +198,27 @@ namespace VRRacing
 
         void EnsureBound()
         {
-            if (wheel != null && wheel.added)
-                return;
-
-            if (Time.unscaledTime < nextScan)
-                return;
-
-            nextScan = Time.unscaledTime + rescanInterval;
-
-            foreach (Joystick joystick in InputSystem.devices.OfType<Joystick>())
+            if (wheel != null)
             {
+                if (wheel.added)
+                    return;
+
+                ClearBinding();
+                deviceScanDirty = true;
+            }
+
+            if (!deviceScanDirty && Time.unscaledTime < nextScan)
+                return;
+
+            deviceScanDirty = false;
+            nextScan = Time.unscaledTime + Mathf.Max(rescanInterval, 5f);
+
+            var devices = InputSystem.devices;
+            for (int i = 0; i < devices.Count; i++)
+            {
+                if (!(devices[i] is Joystick joystick))
+                    continue;
+
                 bool matchesProduct = string.IsNullOrEmpty(productFilter) ||
                                       (joystick.description.product != null &&
                                        joystick.description.product.IndexOf(productFilter, StringComparison.OrdinalIgnoreCase) >= 0);
@@ -234,9 +274,13 @@ namespace VRRacing
                 return null;
 
             string ending = "/" + suffix;
-            return joystick.allControls
-                .OfType<AxisControl>()
-                .FirstOrDefault(axis => axis.path.EndsWith(ending, StringComparison.Ordinal));
+            var controls = joystick.allControls;
+            for (int i = 0; i < controls.Count; i++)
+            {
+                if (controls[i] is AxisControl axis && axis.path.EndsWith(ending, StringComparison.Ordinal))
+                    return axis;
+            }
+            return null;
         }
 
         static AxisControl FindAny(Joystick joystick, params string[] suffixes)
@@ -257,9 +301,13 @@ namespace VRRacing
                 return null;
 
             string ending = "/" + name;
-            return joystick.allControls
-                .OfType<ButtonControl>()
-                .FirstOrDefault(button => button.path.EndsWith(ending, StringComparison.Ordinal));
+            var controls = joystick.allControls;
+            for (int i = 0; i < controls.Count; i++)
+            {
+                if (controls[i] is ButtonControl button && button.path.EndsWith(ending, StringComparison.Ordinal))
+                    return button;
+            }
+            return null;
         }
     }
 }

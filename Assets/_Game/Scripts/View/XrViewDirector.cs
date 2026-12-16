@@ -23,7 +23,7 @@ namespace VRRacing
         bool desktopOverride;
         bool lastDeviceActive;
 
-        public bool XrActive => XRSettings.isDeviceActive && !desktopOverride;
+        public bool XrActive => XRSettings.isDeviceActive && !desktopOverride && (settings == null || settings.VrEnabled);
         public bool DesktopCockpit => desktopCockpit;
 
         public Camera ActiveCamera
@@ -84,7 +84,7 @@ namespace VRRacing
 
         void Apply()
         {
-            bool xr = XrActive && (settings == null || settings.VrEnabled);
+            bool xr = XrActive;
 
             if (vrRigRoot != null)
                 vrRigRoot.SetActive(xr);

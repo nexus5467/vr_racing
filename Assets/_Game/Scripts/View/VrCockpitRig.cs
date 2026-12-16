@@ -27,7 +27,9 @@ namespace VRRacing
 
         PG.CarController car;
         ButtonControl recenterButton;
+        bool recenterButtonDirty = true;
         Vector3 headLocalOffset;
+        float headYawOffsetDeg;
         bool hasHeadOffset;
         bool wasRigActive;
         float rigActiveTime;
@@ -41,7 +43,11 @@ namespace VRRacing
         public Transform PlayerTarget
         {
             get => playerTarget;
-            set => playerTarget = value;
+            set
+            {
+                playerTarget = value;
+                EnsurePlayerRigidbodyInterpolated();
+            }
         }
 
         public RacingSettings Settings
@@ -83,23 +89,45 @@ namespace VRRacing
 
         void OnEnable()
         {
+            recenterButtonDirty = true;
             InputSystem.onDeviceChange += OnDeviceChange;
+            Application.onBeforeRender += OnBeforeRender;
         }
 
         void OnDisable()
         {
             InputSystem.onDeviceChange -= OnDeviceChange;
+            Application.onBeforeRender -= OnBeforeRender;
         }
 
         void OnDeviceChange(UnityEngine.InputSystem.InputDevice device, InputDeviceChange change)
         {
             recenterButton = null;
+            recenterButtonDirty = true;
         }
 
         void Start()
         {
-            if (car != null && car.RB != null)
-                car.RB.interpolation = RigidbodyInterpolation.Interpolate;
+            EnsurePlayerRigidbodyInterpolated();
+        }
+
+        void EnsurePlayerRigidbodyInterpolated()
+        {
+            Rigidbody targetRb = null;
+            if (playerTarget != null)
+                targetRb = playerTarget.GetComponentInParent<Rigidbody>();
+            if (targetRb == null && car != null)
+                targetRb = car.RB;
+            if (targetRb != null && targetRb.interpolation != RigidbodyInterpolation.Interpolate)
+                targetRb.interpolation = RigidbodyInterpolation.Interpolate;
+        }
+
+        void OnBeforeRender()
+        {
+            if (rigRoot == null || playerTarget == null || !rigRoot.gameObject.activeInHierarchy)
+                return;
+
+            ApplyRigTransform();
         }
 
         void LateUpdate()
@@ -112,6 +140,7 @@ namespace VRRacing
             {
                 hasHeadOffset = false;
                 rigActiveTime = Time.unscaledTime;
+                EnsurePlayerRigidbodyInterpolated();
             }
             wasRigActive = rigActive;
 
@@ -132,15 +161,29 @@ namespace VRRacing
             if (!hasHeadOffset)
                 TryCalibrateHeadOffset();
 
+            ApplyRigTransform();
+        }
+
+        void ApplyRigTransform()
+        {
             Vector3 seatPosition = playerTarget.position;
             Quaternion seatRotation = playerTarget.rotation;
 
             if (!Mathf.Approximately(tiltWeight, 1f))
             {
-                Quaternion heading = Quaternion.Euler(0f, seatRotation.eulerAngles.y, 0f);
+                Vector3 flatForward = seatRotation * Vector3.forward;
+                flatForward.y = 0f;
+                Quaternion heading = flatForward.sqrMagnitude > 1e-4f
+                    ? Quaternion.LookRotation(flatForward.normalized, Vector3.up)
+                    : Quaternion.Euler(0f, seatRotation.eulerAngles.y, 0f);
                 Quaternion tilt = Quaternion.Inverse(heading) * seatRotation;
                 seatRotation = heading * Quaternion.Slerp(Quaternion.identity, tilt, tiltWeight);
             }
+
+            Quaternion yawCorrection = hasHeadOffset
+                ? Quaternion.Euler(0f, -headYawOffsetDeg, 0f)
+                : Quaternion.identity;
+            Quaternion rigRotation = seatRotation * yawCorrection;
 
             // The headset eye sits well above the rig root (the Camera Offset is ~1.36 m), so the
             // rig is pushed down until the eye lands on the target instead of the rig origin.
@@ -148,7 +191,7 @@ namespace VRRacing
                 ? headLocalOffset
                 : (viewCamera != null ? rigRoot.InverseTransformPoint(viewCamera.transform.position) : Vector3.zero);
 
-            rigRoot.SetPositionAndRotation(seatPosition - seatRotation * headOffset, seatRotation);
+            rigRoot.SetPositionAndRotation(seatPosition - rigRotation * headOffset, rigRotation);
         }
 
         ButtonControl FindRecenterButton()
@@ -156,17 +199,32 @@ namespace VRRacing
             if (recenterButton != null && recenterButton.device != null && recenterButton.device.added)
                 return recenterButton;
 
+            if (!recenterButtonDirty)
+                return null;
+
+            recenterButtonDirty = false;
+            recenterButton = null;
+
             if (string.IsNullOrEmpty(recenterButtonName))
                 return null;
 
             string ending = "/" + recenterButtonName;
-            foreach (Joystick joystick in InputSystem.devices.OfType<Joystick>())
+            var devices = InputSystem.devices;
+            for (int d = 0; d < devices.Count; d++)
             {
-                recenterButton = joystick.allControls
-                    .OfType<ButtonControl>()
-                    .FirstOrDefault(control => control.path.EndsWith(ending, StringComparison.Ordinal));
-                if (recenterButton != null)
-                    return recenterButton;
+                if (!(devices[d] is Joystick joystick))
+                    continue;
+
+                var controls = joystick.allControls;
+                for (int c = 0; c < controls.Count; c++)
+                {
+                    if (controls[c] is ButtonControl btn &&
+                        btn.path.EndsWith(ending, StringComparison.Ordinal))
+                    {
+                        recenterButton = btn;
+                        return recenterButton;
+                    }
+                }
             }
 
             return null;
@@ -187,8 +245,13 @@ namespace VRRacing
                 return;
 
             headLocalOffset = rigRoot.InverseTransformPoint(viewCamera.transform.position);
+            Vector3 localForward = rigRoot.InverseTransformDirection(viewCamera.transform.forward);
+            localForward.y = 0f;
+            headYawOffsetDeg = localForward.sqrMagnitude > 1e-4f
+                ? Mathf.Atan2(localForward.x, localForward.z) * Mathf.Rad2Deg
+                : 0f;
             hasHeadOffset = true;
-            Debug.Log($"[VrCockpitRig] eye offset calibrated: {headLocalOffset}");
+            Debug.Log($"[VrCockpitRig] eye offset calibrated: pos={headLocalOffset}, yaw={headYawOffsetDeg:0.0}deg");
         }
     }
 }

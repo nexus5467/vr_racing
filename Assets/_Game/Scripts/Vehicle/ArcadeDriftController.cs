@@ -137,7 +137,7 @@ namespace VRRacing
 
         void FixedUpdate()
         {
-            if (_car == null || _rb == null || _car.CarControl == null) return;
+            if (_car == null || _rb == null || _car.CarControl == null || !_car.IsPlayerVehicle) return;
 
             SaveOriginalsIfNeeded();
 

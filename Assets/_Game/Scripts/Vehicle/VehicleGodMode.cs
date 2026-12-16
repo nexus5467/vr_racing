@@ -38,6 +38,7 @@ namespace VRRacing
 
         readonly Dictionary<PG.VehicleDamageController, float> originals =
             new Dictionary<PG.VehicleDamageController, float>();
+        readonly List<PG.VehicleDamageController> staleKeys = new List<PG.VehicleDamageController>();
 
         float nextScanTime;
 
@@ -47,6 +48,7 @@ namespace VRRacing
             set => godMode = value;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         void Awake()
         {
             if (s_FactorField == null)
@@ -92,6 +94,18 @@ namespace VRRacing
 
         void Apply()
         {
+            if (originals.Count > 0)
+            {
+                staleKeys.Clear();
+                foreach (var kv in originals)
+                {
+                    if (kv.Key == null)
+                        staleKeys.Add(kv.Key);
+                }
+                for (int i = 0; i < staleKeys.Count; i++)
+                    originals.Remove(staleKeys[i]);
+            }
+
             PG.VehicleDamageController[] controllers =
                 FindObjectsOfType<PG.VehicleDamageController>();
 
@@ -139,5 +153,6 @@ namespace VRRacing
 
             originals.Clear();
         }
+#endif
     }
 }

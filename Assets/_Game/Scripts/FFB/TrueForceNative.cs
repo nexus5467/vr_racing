@@ -39,6 +39,9 @@ namespace VRRacing
             public string DllDirectory;
 
             bool closed;
+            float[] pinnedSamples;
+            GCHandle pinnedHandle;
+            bool isPinned;
 
             internal Session()
             {
@@ -49,6 +52,13 @@ namespace VRRacing
                 if (closed)
                     return;
                 closed = true;
+
+                if (isPinned)
+                {
+                    pinnedHandle.Free();
+                    isPinned = false;
+                    pinnedSamples = null;
+                }
 
                 if (wheel != IntPtr.Zero)
                 {
@@ -89,18 +99,20 @@ namespace VRRacing
 
             public int PushTexture(float[] samples, int count, double sampleRate)
             {
-                if (sdk == null || count <= 0)
+                if (sdk == null || samples == null || count <= 0)
                     return 0;
 
-                GCHandle pinned = GCHandle.Alloc(samples, GCHandleType.Pinned);
-                try
+                if (!isPinned || !ReferenceEquals(pinnedSamples, samples))
                 {
-                    return sdk.SetTorqueTf(wheel, pinned.AddrOfPinnedObject(), count, sampleRate);
+                    if (isPinned)
+                        pinnedHandle.Free();
+
+                    pinnedSamples = samples;
+                    pinnedHandle = GCHandle.Alloc(samples, GCHandleType.Pinned);
+                    isPinned = true;
                 }
-                finally
-                {
-                    pinned.Free();
-                }
+
+                return sdk.SetTorqueTf(wheel, pinnedHandle.AddrOfPinnedObject(), count, sampleRate);
             }
 
 

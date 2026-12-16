@@ -30,10 +30,12 @@ namespace VRRacing
         [Header("Recording")]
         [SerializeField] float recordInterval = 0.1f;
         [SerializeField] int maxRecordedSamples = 40000;
+        [SerializeField] float hudRefreshInterval = 0.066f;
 
         readonly StringBuilder builder = new StringBuilder(512);
         readonly List<string> records = new List<string>(1024);
         float nextRecord;
+        float nextHudRefresh;
         string saveStatus = "LOG: click SAVE or press F8";
 
         public bool Visible
@@ -69,12 +71,18 @@ namespace VRRacing
                 ? viewDirector.XrActive
                 : XRSettings.isDeviceActive;
 
-            if (worldCanvas != null)
+            if (worldCanvas != null && worldCanvas.gameObject.activeSelf != xrActive)
                 worldCanvas.gameObject.SetActive(xrActive);
-            if (overlayCanvas != null)
+            if (overlayCanvas != null && overlayCanvas.gameObject.activeSelf != !xrActive)
                 overlayCanvas.gameObject.SetActive(!xrActive);
 
-            UpdateText();
+            if (Time.unscaledTime >= nextHudRefresh)
+            {
+                nextHudRefresh = Time.unscaledTime + Mathf.Max(0.016f, hudRefreshInterval);
+                UpdateText();
+            }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             HandleSaveInput();
 
             if (Time.unscaledTime >= nextRecord)
@@ -82,6 +90,7 @@ namespace VRRacing
                 nextRecord = Time.unscaledTime + recordInterval;
                 RecordSample();
             }
+#endif
         }
 
         void UpdateText()
@@ -133,10 +142,11 @@ namespace VRRacing
             builder.Append(PedalStateText()).Append('\n');
             builder.Append(saveStatus);
 
-            if (worldText != null)
-                worldText.text = builder.ToString();
-            if (overlayText != null)
-                overlayText.text = builder.ToString();
+            string text = builder.ToString();
+            if (worldText != null && (worldCanvas == null || worldCanvas.gameObject.activeSelf))
+                worldText.text = text;
+            if (overlayText != null && (overlayCanvas == null || overlayCanvas.gameObject.activeSelf))
+                overlayText.text = text;
         }
 
         string ActiveSourceName()

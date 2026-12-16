@@ -29,6 +29,9 @@ namespace VRRacing
         [SerializeField] float nearClip = 0.05f;
         [SerializeField] float farClip = 3000f;
 
+        static readonly int LeftTexId = Shader.PropertyToID("_LeftTex");
+        static readonly int RightTexId = Shader.PropertyToID("_RightTex");
+
         readonly List<Renderer> hiddenRenderers = new List<Renderer>();
         readonly Plane[] frustumPlanes = new Plane[6];
 
@@ -105,13 +108,19 @@ namespace VRRacing
             float ipd = settings != null ? settings.MirrorIpd : 0.064f;
 
             HideVehicle(true);
-            RenderEye(leftCamera, source, -ipd * 0.5f, left);
-            if (!mono)
-                RenderEye(rightCamera, source, ipd * 0.5f, right);
-            HideVehicle(false);
+            try
+            {
+                RenderEye(leftCamera, source, -ipd * 0.5f, left);
+                if (!mono)
+                    RenderEye(rightCamera, source, ipd * 0.5f, right);
+            }
+            finally
+            {
+                HideVehicle(false);
+            }
 
-            material.SetTexture("_LeftTex", left);
-            material.SetTexture("_RightTex", right);
+            material.SetTexture(LeftTexId, left);
+            material.SetTexture(RightTexId, right);
         }
 
         Camera ResolveCamera()

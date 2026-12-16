@@ -1,6 +1,8 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class HollowRiftTeleportVR : MonoBehaviour
@@ -31,6 +33,9 @@ public class HollowRiftTeleportVR : MonoBehaviour
     public Transform teleportDestination;
     public UnityEvent onTeleportBlackout;
 
+    [Header("着色器引用（可选，留空自动查找并由 BuildTools 保底收录）")]
+    [SerializeField] private Shader teleportOverlayShader;
+
     private bool _isPlaying;
     private Material _overlayMat;
     private GameObject _overlayQuad;
@@ -38,15 +43,40 @@ public class HollowRiftTeleportVR : MonoBehaviour
     private Vector3 _initialScale;
     private float _initialBoilSpeed = 1.85f;
     private float _initialBoilAmp = 1.25f;
+    private VRRacing.XrViewDirector _viewDirector;
+    private float _nextPlayerFindTime;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private Key _mappedTestKey = Key.T;
+#endif
 
     private static readonly int PropProgress = Shader.PropertyToID("_Progress");
     private static readonly int PropBlackout = Shader.PropertyToID("_Blackout");
     private static readonly int PropSpeed = Shader.PropertyToID("_Speed");
     private static readonly int PropBoilAmp = Shader.PropertyToID("_BoilAmplitude");
 
+    private void OnEnable()
+    {
+        VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged += OnPlayerVehicleChanged;
+    }
+
+    private void OnDisable()
+    {
+        VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
+    }
+
+    private void OnPlayerVehicleChanged(PG.CarController car)
+    {
+        if (car != null) playerTransform = car.transform;
+    }
+
     private void Start()
     {
         _initialScale = transform.localScale;
+        _viewDirector = FindObjectOfType<VRRacing.XrViewDirector>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (!Enum.TryParse(testHotkey.ToString(), true, out _mappedTestKey))
+            _mappedTestKey = Key.T;
+#endif
 
         Transform core = transform.Find("RiftCore_Billboard");
         if (core != null)
@@ -71,10 +101,20 @@ public class HollowRiftTeleportVR : MonoBehaviour
     {
         if (_isPlaying) return;
 
-        if (Input.GetKeyDown(testHotkey))
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (testHotkey != KeyCode.None && Keyboard.current != null &&
+            Keyboard.current[_mappedTestKey].wasPressedThisFrame)
         {
             TriggerTeleport();
             return;
+        }
+#endif
+
+        if (playerTransform == null && Time.unscaledTime >= _nextPlayerFindTime)
+        {
+            _nextPlayerFindTime = Time.unscaledTime + 0.5f;
+            GameObject car = GameObject.Find("Player Car");
+            if (car != null) playerTransform = car.transform;
         }
 
         Transform target = playerTransform != null ? playerTransform : (Camera.main != null ? Camera.main.transform : null);
@@ -91,15 +131,27 @@ public class HollowRiftTeleportVR : MonoBehaviour
             StartCoroutine(TeleportSequence());
     }
 
+    private Camera ResolveActiveCamera()
+    {
+        if (_viewDirector == null)
+            _viewDirector = FindObjectOfType<VRRacing.XrViewDirector>();
+        if (_viewDirector != null && _viewDirector.ActiveCamera != null)
+            return _viewDirector.ActiveCamera;
+        if (Camera.main != null)
+            return Camera.main;
+        return FindObjectOfType<Camera>();
+    }
+
     private void EnsureVROverlay()
     {
-        Camera cam = Camera.main;
-        if (cam == null) cam = FindObjectOfType<Camera>();
+        Camera cam = ResolveActiveCamera();
         if (cam == null) return;
 
         if (_overlayMat == null)
         {
-            Shader shader = Shader.Find("Custom/URP/HollowTeleportVR");
+            Shader shader = teleportOverlayShader != null
+                ? teleportOverlayShader
+                : Shader.Find("Custom/URP/HollowTeleportVR");
             if (shader == null)
             {
                 Debug.LogError("未找到 Shader: Custom/URP/HollowTeleportVR");
@@ -193,6 +245,9 @@ public class HollowRiftTeleportVR : MonoBehaviour
             {
                 rb.velocity = Vector3.zero;
                 rb.angularVelocity = Vector3.zero;
+                rb.position = teleportDestination.position;
+                rb.rotation = teleportDestination.rotation;
+                rb.WakeUp();
             }
             playerTransform.SetPositionAndRotation(teleportDestination.position, teleportDestination.rotation);
         }
@@ -227,7 +282,9 @@ public class HollowRiftTeleportVR : MonoBehaviour
 
     private void OnDestroy()
     {
+        VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
         if (_overlayQuad != null) Destroy(_overlayQuad);
         if (_overlayMat != null) Destroy(_overlayMat);
+        if (_riftCoreMat != null) Destroy(_riftCoreMat);
     }
 }

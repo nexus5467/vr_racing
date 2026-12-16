@@ -11,6 +11,7 @@ namespace VRRacing.OceanTunnel
     /// 3) 入场飞掠完成后，平滑衔接转入深渊大环绕巡游（OceanCreaturePatrol）；
     /// 4) 若玩家传回桥面/远离深渊（> resetDistance），自动重置，保证每次试跑都能再次吃到完整压轴镜头！
     /// </summary>
+    [DefaultExecutionOrder(50)]
     public class OceanLeviathanEncounter : MonoBehaviour
     {
         [Header("触发点（设在海底山丘岩洞出口处）")]
@@ -45,6 +46,21 @@ namespace VRRacing.OceanTunnel
             _patrol = GetComponent<OceanCreaturePatrol>();
             if (_patrol != null) _patrol.enabled = false;
             ResetToWaiting();
+        }
+
+        void OnEnable()
+        {
+            VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged += OnPlayerVehicleChanged;
+        }
+
+        void OnDisable()
+        {
+            VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
+        }
+
+        void OnPlayerVehicleChanged(PG.CarController car)
+        {
+            if (car != null) _player = car.transform;
         }
 
         void FindPlayer()

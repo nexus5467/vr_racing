@@ -31,11 +31,31 @@ namespace VRRacing
         [Tooltip("Keyboard fallback with the same effect.")]
         [SerializeField] Key switchKey = Key.C;
 
+        public static event Action<PG.CarController> PlayerVehicleChanged;
+
         PG.CarController currentCar;
         ButtonControl switchButton;
+        bool switchButtonDirty = true;
         int currentIndex;
 
         public PG.CarController CurrentCar => currentCar;
+
+        void OnEnable()
+        {
+            switchButtonDirty = true;
+            InputSystem.onDeviceChange += OnDeviceChange;
+        }
+
+        void OnDisable()
+        {
+            InputSystem.onDeviceChange -= OnDeviceChange;
+        }
+
+        void OnDeviceChange(UnityEngine.InputSystem.InputDevice device, InputDeviceChange change)
+        {
+            switchButton = null;
+            switchButtonDirty = true;
+        }
 
         void Start()
         {
@@ -74,28 +94,49 @@ namespace VRRacing
             Vector3 position = currentCar != null ? currentCar.transform.position : transform.position;
             Quaternion rotation = currentCar != null ? currentCar.transform.rotation : transform.rotation;
 
+            PG.CarController oldCar = currentCar;
+            bool hadArcadeDrift = oldCar != null && oldCar.GetComponent<ArcadeDriftController>() != null;
+
+            // Deactivate the old car first so Logitech/TrueForce FFB activeCount drops to 0 cleanly
+            // before the new car enables and acquires the wheel session immediately.
+            if (oldCar != null)
+            {
+                var oldSfx = oldCar.VehicleSFX;
+                if (oldSfx != null)
+                    oldSfx.RemoveStudioListiner();
+
+                oldCar.gameObject.SetActive(false);
+            }
+
             GameObject carObject = Instantiate(prefab, position + Vector3.up * 0.05f, rotation);
             carObject.name = "Player Car";
             carObject.SetActive(false);
 
-            var wheelInput = carObject.AddComponent<G923DriverInput>();
+            var wheelInput = carObject.GetComponent<G923DriverInput>() ?? carObject.AddComponent<G923DriverInput>();
             wheelInput.Settings = settings;
 
-            carObject.AddComponent<KeyboardDriverInput>();
-            carObject.AddComponent<DriverInputRouter>();
+            if (carObject.GetComponent<KeyboardDriverInput>() == null)
+                carObject.AddComponent<KeyboardDriverInput>();
+            if (carObject.GetComponent<DriverInputRouter>() == null)
+                carObject.AddComponent<DriverInputRouter>();
 
-            var adapter = carObject.AddComponent<UvcpDriverAdapter>();
+            var adapter = carObject.GetComponent<UvcpDriverAdapter>() ?? carObject.AddComponent<UvcpDriverAdapter>();
             adapter.Settings = settings;
 
-            carObject.AddComponent<VehicleTelemetry>();
+            if (carObject.GetComponent<VehicleTelemetry>() == null)
+                carObject.AddComponent<VehicleTelemetry>();
 
-            var tuner = carObject.AddComponent<VehicleSubstepTuner>();
+            var tuner = carObject.GetComponent<VehicleSubstepTuner>() ?? carObject.AddComponent<VehicleSubstepTuner>();
             tuner.Settings = settings;
 
-            var ffb = carObject.AddComponent<LogitechForceFeedback>();
+            var ffb = carObject.GetComponent<LogitechForceFeedback>() ?? carObject.AddComponent<LogitechForceFeedback>();
             ffb.Settings = settings;
 
-            carObject.AddComponent<TrueForceHaptics>().Settings = settings;
+            var tf = carObject.GetComponent<TrueForceHaptics>() ?? carObject.AddComponent<TrueForceHaptics>();
+            tf.Settings = settings;
+
+            if (hadArcadeDrift && carObject.GetComponent<ArcadeDriftController>() == null)
+                carObject.AddComponent<ArcadeDriftController>();
 
             carObject.SetActive(true);
 
@@ -104,22 +145,17 @@ namespace VRRacing
             {
                 Debug.LogError($"[PlayerVehicleSwitcher] {prefab.name} has no CarController");
                 Destroy(carObject);
+                if (oldCar != null)
+                    oldCar.gameObject.SetActive(true);
                 return;
             }
 
-            PG.CarController oldCar = currentCar;
             currentCar = newCar;
             newCar.StartEngine();
             Bind(newCar);
 
             if (oldCar != null)
-            {
-                var oldSfx = oldCar.VehicleSFX;
-                if (oldSfx != null)
-                    oldSfx.RemoveStudioListiner();
-
                 Destroy(oldCar.gameObject);
-            }
 
             Debug.Log($"[PlayerVehicleSwitcher] switched to {prefab.name} ({currentIndex + 1}/{carPrefabs.Length})");
         }
@@ -158,6 +194,8 @@ namespace VRRacing
 
             if (cockpitCamera != null && playerTarget != null)
                 cockpitCamera.Target = playerTarget;
+
+            PlayerVehicleChanged?.Invoke(car);
         }
 
         static void Attach(Transform child, Transform mount)
@@ -184,17 +222,32 @@ namespace VRRacing
             if (switchButton != null && switchButton.device != null && switchButton.device.added)
                 return switchButton;
 
+            if (!switchButtonDirty)
+                return null;
+
+            switchButtonDirty = false;
+            switchButton = null;
+
             if (string.IsNullOrEmpty(switchButtonName))
                 return null;
 
             string ending = "/" + switchButtonName;
-            foreach (Joystick joystick in InputSystem.devices.OfType<Joystick>())
+            var devices = InputSystem.devices;
+            for (int d = 0; d < devices.Count; d++)
             {
-                switchButton = joystick.allControls
-                    .OfType<ButtonControl>()
-                    .FirstOrDefault(control => control.path.EndsWith(ending, StringComparison.Ordinal));
-                if (switchButton != null)
-                    return switchButton;
+                if (!(devices[d] is Joystick joystick))
+                    continue;
+
+                var controls = joystick.allControls;
+                for (int c = 0; c < controls.Count; c++)
+                {
+                    if (controls[c] is ButtonControl control &&
+                        control.path.EndsWith(ending, StringComparison.Ordinal))
+                    {
+                        switchButton = control;
+                        return switchButton;
+                    }
+                }
             }
 
             return null;
