@@ -25,7 +25,9 @@ namespace VRRacing.EditorTools
         };
 
         const string BridgeSkyMatPath = "Assets/_Game/Environment/NewTrack/BridgeExt/Materials/M_BridgeSky.mat";
-        const string BridgeSkyCubePath = "Assets/_Game/Environment/NewTrack/BridgeExt/Textures/Cubemap_BridgeSky_Static.asset";
+        const string BridgeSkyTexPath = "Assets/_Game/Environment/NewTrack/BridgeExt/Textures/BridgeSky_Static_HDR.exr";
+        const string LegacyBridgeSkyCubePath = "Assets/_Game/Environment/NewTrack/BridgeExt/Textures/Cubemap_BridgeSky_Static.asset";
+        const string BridgeSkyBakerShaderPath = "Assets/_Game/Editor/Shaders/BridgeSkyBaker.shader";
         const string BakedPillarsDir = "Assets/_Game/Environment/NewTrack/StoneForest/BakedPillars";
         const string CityRouteAssetPath = "Assets/_Game/Resources/CityRaceRoute.asset";
         const string CityMergedWallMeshPath = "Assets/_Game/Environment/NewTrack/CityStreet/Meshes/City_AirWalls_Merged.asset";
@@ -145,9 +147,9 @@ namespace VRRacing.EditorTools
         }
 
         // ====================================================================
-        // 2. 烘焙 BridgeSky 静态宇宙行星环天空盒到 HDR Cubemap（>90% 片元省算力）
+        // 2. 离线烘焙 BridgeSky 静态宇宙星河全景 HDR 贴图（EXR + BC6H 压缩，节省 >95% 天空盒片元算力）
         // ====================================================================
-        [MenuItem("VR Racing/Optimize/2. Bake BridgeSky HDR Cubemap (>90% Sky GPU Save)")]
+        [MenuItem("VR Racing/Optimize/2. Bake BridgeSky HDR Sky Texture (>90% Sky GPU Save)")]
         public static void BakeBridgeSkyCubemap()
         {
             Material skyMat = AssetDatabase.LoadAssetAtPath<Material>(BridgeSkyMatPath);
@@ -157,72 +159,188 @@ namespace VRRacing.EditorTools
                 return;
             }
 
-            const int faceSize = 1024;
-            Material prevSkybox = RenderSettings.skybox;
+            Shader bakerShader = AssetDatabase.LoadAssetAtPath<Shader>(BridgeSkyBakerShaderPath);
+            if (bakerShader == null)
+                bakerShader = Shader.Find("Hidden/VRRacing/BridgeSkyBaker");
+
+            if (bakerShader == null || !bakerShader.isSupported)
+            {
+                Debug.LogError($"[PcvrOptimize] 未找到或不支持烘焙 Shader：{BridgeSkyBakerShaderPath}。请确认 Console 中无 Shader 编译错误后重试。");
+                return;
+            }
+
+            const int width = 4096;
+            const int height = 2048;
+            bool useHalf = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBHalf);
+            RenderTextureFormat rtFormat = useHalf ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.ARGBFloat;
+            TextureFormat texFormat = useHalf ? TextureFormat.RGBAHalf : TextureFormat.RGBAFloat;
+
+            bool prevAsync = ShaderUtil.allowAsyncCompilation;
+            RenderTexture prevActive = RenderTexture.active;
             Material bakeClone = null;
-            GameObject camGo = null;
+            RenderTexture rt = null;
+            Texture2D tex = null;
 
             try
             {
-                bakeClone = new Material(skyMat);
-                bakeClone.DisableKeyword("_USE_BAKED_SKY_CUBEMAP");
-                bakeClone.SetFloat("_UseBakedSky", 0f);
+                // 禁止异步着色器占位（防止 Blit 渲染成青色编译占位色）
+                ShaderUtil.allowAsyncCompilation = false;
+
+                bakeClone = new Material(bakerShader);
+                bakeClone.CopyPropertiesFromMaterial(skyMat);
                 bakeClone.SetFloat("_Blend", 1f);
-                bakeClone.SetFloat("_MeteorAmount", 0f); // 流星保留在运行时动态绘制，Cubemap 只烘静态星空与行星环
+                bakeClone.SetFloat("_NightAmount", 1f);
+                bakeClone.SetFloat("_MeteorAmount", 0f); // 流星保持运行时实时动画，贴图只烘静态星空与行星环
+                bakeClone.SetFloat("_UseBakedSky", 0f);
 
-                RenderSettings.skybox = bakeClone;
-
-                camGo = new GameObject("__BridgeSkyBakerCam__") { hideFlags = HideFlags.HideAndDontSave };
-                var cam = camGo.AddComponent<Camera>();
-                cam.clearFlags = CameraClearFlags.Skybox;
-                cam.cullingMask = 0; // 只渲染天空盒，不画场景任何物体
-                cam.allowHDR = true;
-                cam.allowMSAA = false;
-                cam.nearClipPlane = 0.1f;
-                cam.farClipPlane = 10f;
-
-                var cubemap = new Cubemap(faceSize, TextureFormat.RGBAHalf, false)
+                rt = new RenderTexture(width, height, 0, rtFormat, RenderTextureReadWrite.Linear)
                 {
-                    name = "Cubemap_BridgeSky_Static",
-                    filterMode = FilterMode.Trilinear,
-                    wrapMode = TextureWrapMode.Clamp
+                    useMipMap = false,
+                    autoGenerateMips = false,
+                    wrapMode = TextureWrapMode.Clamp,
+                    filterMode = FilterMode.Bilinear
                 };
+                rt.Create();
 
-                bool ok = cam.RenderToCubemap(cubemap, 63);
-                if (!ok)
+                Graphics.Blit(Texture2D.whiteTexture, rt, bakeClone, 0);
+
+                RenderTexture.active = rt;
+                tex = new Texture2D(width, height, texFormat, false, true);
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
+                RenderTexture.active = prevActive;
+
+                // 像素自检 + 上下半球方向校验（地平线上应有高光主弧/星云，地平线下为深海暗色 belowSea）
+                Color[] pixels = tex.GetPixels();
+                float upperMax = 0f, lowerMax = 0f;
+                double upperSum = 0.0, lowerSum = 0.0;
+                int upperCount = 0, lowerCount = 0;
+
+                int yLowStart = height * 5 / 100;
+                int yLowEnd = height * 45 / 100;
+                int yHighStart = height * 55 / 100;
+                int yHighEnd = height * 95 / 100;
+
+                for (int y = yLowStart; y < yLowEnd; y += 4)
                 {
-                    Debug.LogError("[PcvrOptimize] Camera.RenderToCubemap 渲染失败。");
-                    UnityEngine.Object.DestroyImmediate(cubemap);
+                    int row = y * width;
+                    for (int x = 0; x < width; x += 4)
+                    {
+                        Color c = pixels[row + x];
+                        float lum = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+                        if (lum > lowerMax) lowerMax = lum;
+                        lowerSum += lum;
+                        lowerCount++;
+                    }
+                }
+
+                for (int y = yHighStart; y < yHighEnd; y += 4)
+                {
+                    int row = y * width;
+                    for (int x = 0; x < width; x += 4)
+                    {
+                        Color c = pixels[row + x];
+                        float lum = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+                        if (lum > upperMax) upperMax = lum;
+                        upperSum += lum;
+                        upperCount++;
+                    }
+                }
+
+                float upperAvg = upperCount > 0 ? (float)(upperSum / upperCount) : 0f;
+                float lowerAvg = lowerCount > 0 ? (float)(lowerSum / lowerCount) : 0f;
+                float peakLum = Mathf.Max(upperMax, lowerMax);
+                float darkAvg = Mathf.Min(upperAvg, lowerAvg);
+
+                if (peakLum < 0.30f || darkAvg > 0.25f || Mathf.Abs(upperMax - lowerMax) < 0.20f)
+                {
+                    Debug.LogError(
+                        $"[PcvrOptimize] BridgeSky 烘焙像素自检未通过（可能是全灰/全黑/青色占位），已中止写入以避免破坏材质！\n" +
+                        $"  upperMax={upperMax:F3}, upperAvg={upperAvg:F3}, lowerMax={lowerMax:F3}, lowerAvg={lowerAvg:F3}");
                     return;
                 }
 
-                cubemap.Apply(false, false);
+                bool flippedVertically = false;
+                if (lowerMax > upperMax)
+                {
+                    // DX11 RenderTexture ReadPixels 若发生上下翻转，自动把星空翻回上半球（v > 0.5）
+                    int halfH = height / 2;
+                    for (int y = 0; y < halfH; y++)
+                    {
+                        int topRow = (height - 1 - y) * width;
+                        int botRow = y * width;
+                        for (int x = 0; x < width; x++)
+                        {
+                            Color tmp = pixels[botRow + x];
+                            pixels[botRow + x] = pixels[topRow + x];
+                            pixels[topRow + x] = tmp;
+                        }
+                    }
+                    tex.SetPixels(pixels);
+                    tex.Apply(false, false);
+                    flippedVertically = true;
+                }
 
-                string texDir = Path.GetDirectoryName(BridgeSkyCubePath);
+                string texDir = Path.GetDirectoryName(BridgeSkyTexPath);
                 if (!string.IsNullOrEmpty(texDir) && !Directory.Exists(texDir))
                     Directory.CreateDirectory(texDir);
 
-                Cubemap existing = AssetDatabase.LoadAssetAtPath<Cubemap>(BridgeSkyCubePath);
-                if (existing != null)
-                {
-                    AssetDatabase.DeleteAsset(BridgeSkyCubePath);
-                }
-                AssetDatabase.CreateAsset(cubemap, BridgeSkyCubePath);
+                byte[] exrBytes = tex.EncodeToEXR(Texture2D.EXRFlags.CompressZIP);
+                File.WriteAllBytes(BridgeSkyTexPath, exrBytes);
 
-                // 挂载烘焙后的 Cubemap 并开启快路径，同时确保磁盘 _Blend 保持 0（严守洁净红线）
-                skyMat.SetTexture("_BakedSkyCube", cubemap);
+                AssetDatabase.ImportAsset(BridgeSkyTexPath, ImportAssetOptions.ForceSynchronousImport);
+                var ti = AssetImporter.GetAtPath(BridgeSkyTexPath) as TextureImporter;
+                if (ti != null)
+                {
+                    ti.textureType = TextureImporterType.Default;
+                    ti.sRGBTexture = false;
+                    ti.mipmapEnabled = false;
+                    ti.streamingMipmaps = false;
+                    ti.npotScale = TextureImporterNPOTScale.None;
+                    ti.maxTextureSize = 4096;
+                    ti.wrapModeU = TextureWrapMode.Repeat;
+                    ti.wrapModeV = TextureWrapMode.Clamp;
+                    ti.filterMode = FilterMode.Bilinear;
+                    ti.anisoLevel = 0;
+                    ti.textureCompression = TextureImporterCompression.CompressedHQ; // Windows PC 自动使用 BC6H HDR（约 8 MB 显存）
+                    ti.SaveAndReimport();
+                }
+
+                // 清理旧版失败的 100 MB Cubemap .asset（如存在）
+                if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(LegacyBridgeSkyCubePath) != null)
+                {
+                    AssetDatabase.DeleteAsset(LegacyBridgeSkyCubePath);
+                }
+
+                Texture2D bakedTex = AssetDatabase.LoadAssetAtPath<Texture2D>(BridgeSkyTexPath);
+                if (bakedTex == null)
+                {
+                    Debug.LogError($"[PcvrOptimize] 烘焙 EXR 导入失败：{BridgeSkyTexPath}");
+                    return;
+                }
+
+                // 挂载烘焙后的全景 HDR 贴图并开启快路径，同时确保磁盘 _Blend 保持 0（严守洁净红线）
+                skyMat.SetTexture("_BakedSkyTex", bakedTex);
                 skyMat.SetFloat("_UseBakedSky", 1f);
                 skyMat.EnableKeyword("_USE_BAKED_SKY_CUBEMAP");
                 skyMat.SetFloat("_Blend", 0f);
                 EditorUtility.SetDirty(skyMat);
                 AssetDatabase.SaveAssets();
 
-                Debug.Log($"[PcvrOptimize] BridgeSky HDR Cubemap ({faceSize}x{faceSize} RGBAHalf) 烘焙完成并启用快路径！流星保持实时动画，M_BridgeSky._Blend 已归零。");
+                double diskMb = exrBytes.Length / (1024.0 * 1024.0);
+                Debug.Log(
+                    $"[PcvrOptimize] BridgeSky HDR 全景贴图（{width}x{height} EXR, 磁盘 {diskMb:F1} MB, BC6H 显存 ~8 MB）烘焙完成并启用快路径！\n" +
+                    $"  像素自检通过：skyPeakLum={peakLum:F2}, belowSeaAvg={darkAvg:F3}, autoFlipY={flippedVertically}；流星保持实时动画，M_BridgeSky._Blend 已归零。");
             }
             finally
             {
-                RenderSettings.skybox = prevSkybox;
-                if (camGo != null) UnityEngine.Object.DestroyImmediate(camGo);
+                ShaderUtil.allowAsyncCompilation = prevAsync;
+                RenderTexture.active = prevActive;
+                if (tex != null) UnityEngine.Object.DestroyImmediate(tex);
+                if (rt != null)
+                {
+                    rt.Release();
+                    UnityEngine.Object.DestroyImmediate(rt);
+                }
                 if (bakeClone != null) UnityEngine.Object.DestroyImmediate(bakeClone);
             }
         }
