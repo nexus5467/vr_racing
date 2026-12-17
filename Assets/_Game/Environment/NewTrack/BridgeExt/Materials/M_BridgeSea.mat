@@ -53,7 +53,7 @@ Material:
     - _WaterSparkle: 0.42
     m_Colors:
     - _DeepColor: {r: 0.16, g: 0.36, b: 0.54, a: 1}
-    - _HorizonColor: {r: 0.68, g: 0.77, b: 0.9, a: 1}
+    - _HorizonColor: {r: 0.5770624, g: 0.6865779, b: 0.807346, a: 1}
     - _NearColor: {r: 0.28, g: 0.52, b: 0.68, a: 1}
     - _NightDeepColor: {r: 0.005, g: 0.009, b: 0.03, a: 1}
     - _NightHorizonColor: {r: 0.024, g: 0.028, b: 0.068, a: 1}
