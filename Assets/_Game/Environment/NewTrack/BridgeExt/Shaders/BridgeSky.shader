@@ -83,6 +83,10 @@ Shader "VRRacing/BridgeSky"
         _MeteorColorB ("Meteor Rose Pink", Color) = (1.0, 0.42, 0.80, 1)
         _MeteorColorC ("Meteor Warm Gold", Color) = (1.0, 0.88, 0.58, 1)
         _MeteorTimeOffset ("Meteor Time Offset", Float) = 0
+
+        [Header(PCVR Baked Sky Fast Path)]
+        [Toggle(_USE_BAKED_SKY_CUBEMAP)] _UseBakedSky ("Use Baked Static Sky Cubemap", Float) = 0
+        [NoScaleOffset] _BakedSkyCube ("Baked Static Cosmic Sky (HDR)", CUBE) = "black" {}
     }
 
     SubShader
@@ -105,7 +109,11 @@ Shader "VRRacing/BridgeSky"
             // 单通道实例化立体渲染（OpenXR m_renderMode = SinglePassInstanced）
             // 缺这三个宏时右眼拿不到 per-eye 的 VP 矩阵，右眼天空会变成 clear color。
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _USE_BAKED_SKY_CUBEMAP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            TEXTURECUBE(_BakedSkyCube);
+            SAMPLER(sampler_BakedSkyCube);
 
             struct Attributes
             {
@@ -172,6 +180,7 @@ Shader "VRRacing/BridgeSky"
                 half4 _MeteorColorB;
                 half4 _MeteorColorC;
                 float _MeteorTimeOffset;
+                float _UseBakedSky;
             CBUFFER_END
 
             Varyings vert(Attributes input)
@@ -737,36 +746,51 @@ Shader "VRRacing/BridgeSky"
                 float3 d = normalize(i.dir);
                 float  y = d.y;
 
-                // ---------- 白天天空底色 ----------
-                float t = saturate(y);
-                float3 bridgeSky = lerp(_HorizonColor.rgb, _ZenithColor.rgb, pow(t, 0.55));
-
-                float3 sdir = normalize(_SunDir.xyz);
-                float  sd   = dot(d, sdir);
-
-                // ---------- 云 ----------
-                if (_CloudAmount > 0.001 && _NightAmount < 0.999)
+                // PCVR 烘焙天空盒快路径：1 次 Cubemap 采样 + 实时流星，节省 >90% 天空盒片元算力
+                #if defined(_USE_BAKED_SKY_CUBEMAP)
+                if (_NightAmount >= 0.999)
                 {
-                    float2 cuv = d.xz / max(y, 0.02) * _CloudScale;
-                    float  base = fbm4(cuv * 0.55 + float2(3.1, 1.7));
-                    float  det  = fbm4(cuv * 2.30 - float2(9.4, 4.2));
-                    float  n    = base * 0.70 + det * 0.30;
-
-                    float cover = smoothstep(_CloudCover, _CloudCover + 0.20, n);
-                    cover *= smoothstep(0.035, 0.22, y);
-
-                    float3 dFlat = normalize(float3(d.x, 0.0, d.z) + 1e-5);
-                    float3 sFlat = normalize(float3(sdir.x, 0.0, sdir.z) + 1e-5);
-                    float  lit   = saturate(dot(dFlat, sFlat) * 0.5 + 0.5);
-                    float  shade = (0.55 + 0.50 * saturate(det)) * (0.94 + 0.12 * lit);
-                    float3 cloudCol = lerp(_CloudShadow.rgb, _CloudLight.rgb, saturate(shade));
-
-                    bridgeSky = lerp(bridgeSky, cloudCol, cover * _CloudAmount);
+                    float3 bakedNight = SAMPLE_TEXTURECUBE(_BakedSkyCube, sampler_BakedSkyCube, d).rgb;
+                    if (_MeteorAmount > 0.001)
+                    {
+                        float3 meteors = evalLoopingMeteors(d, saturate(y));
+                        bakedNight += softFilmicShoulder(max(meteors, 0.0));
+                    }
+                    float3 colBaked = lerp(_FogColor.rgb, bakedNight, saturate(_Blend));
+                    return half4(colBaked, 1.0);
                 }
+                #endif
 
-                // ---------- 地平线暖带 ----------
+                float3 bridgeSky = float3(0.0, 0.0, 0.0);
+
+                // ---------- 白天天空底色 / 云 / 地平线暖带（仅非纯夜空时计算） ----------
                 if (_NightAmount < 0.999)
                 {
+                    float t = saturate(y);
+                    bridgeSky = lerp(_HorizonColor.rgb, _ZenithColor.rgb, pow(t, 0.55));
+
+                    float3 sdir = normalize(_SunDir.xyz);
+                    float  sd   = dot(d, sdir);
+
+                    if (_CloudAmount > 0.001)
+                    {
+                        float2 cuv = d.xz / max(y, 0.02) * _CloudScale;
+                        float  base = fbm4(cuv * 0.55 + float2(3.1, 1.7));
+                        float  det  = fbm4(cuv * 2.30 - float2(9.4, 4.2));
+                        float  n    = base * 0.70 + det * 0.30;
+
+                        float cover = smoothstep(_CloudCover, _CloudCover + 0.20, n);
+                        cover *= smoothstep(0.035, 0.22, y);
+
+                        float3 dFlat = normalize(float3(d.x, 0.0, d.z) + 1e-5);
+                        float3 sFlat = normalize(float3(sdir.x, 0.0, sdir.z) + 1e-5);
+                        float  lit   = saturate(dot(dFlat, sFlat) * 0.5 + 0.5);
+                        float  shade = (0.55 + 0.50 * saturate(det)) * (0.94 + 0.12 * lit);
+                        float3 cloudCol = lerp(_CloudShadow.rgb, _CloudLight.rgb, saturate(shade));
+
+                        bridgeSky = lerp(bridgeSky, cloudCol, cover * _CloudAmount);
+                    }
+
                     float2 dh = d.xz; float2 sh = sdir.xz;
                     float hl = length(dh) * length(sh);
                     float az = hl > 1e-5 ? saturate(dot(dh, sh) / hl) : 0.0;

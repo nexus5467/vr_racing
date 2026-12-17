@@ -214,6 +214,8 @@ Shader "VRRacing/StonePBR"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
+                float4 pillarData : TEXCOORD1; // 离线烘焙的柱轴心(xyz)+半径(w)，替代 MaterialPropertyBlock 恢复 SRP Batcher
+                float2 pillarMeta : TEXCOORD2; // x = seamAngleRad，y = 1 表示已烘焙
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -223,6 +225,8 @@ Shader "VRRacing/StonePBR"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS   : TEXCOORD1;
                 float  fogCoord   : TEXCOORD2;
+                float4 pillarData : TEXCOORD3;
+                float2 pillarMeta : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -239,6 +243,8 @@ Shader "VRRacing/StonePBR"
                 o.positionWS = p.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.fogCoord = ComputeFogFactor(p.positionCS.z);
+                o.pillarData = input.pillarData;
+                o.pillarMeta = input.pillarMeta;
                 return o;
             }
 
@@ -247,42 +253,58 @@ Shader "VRRacing/StonePBR"
                 UNITY_SETUP_INSTANCE_ID(i);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
-                float3 p  = i.positionWS;
-                float3 n0 = normalize(i.normalWS);
-                float3 b  = TriBlend(n0);
+                float3 p    = i.positionWS;
+                float3 n0   = normalize(i.normalWS);
+                float3 b    = TriBlend(n0);
+                float3 camP = GetCameraPositionWS();
+                float  camD = distance(p, camP);
 
-                // ---------- 反照率：基频 + 细节亮度倍频 ----------
-                // 柱子走柱面投影（_PillarCenter.w = 半径，由 PillarCylinderUV 写入）：
-                // 三平面在棱柱的斜折面上会混进一路近退化的拉伸投影，形成 45° 竖条亮线；
-                // 柱面投影绕轴连续，折面之间不再有投影切换。柱顶（法线朝上）仍用 Y 平面投影。
-                float  cylR   = _PillarCenter.w;
-                bool   cyled  = cylR > 0.05;
-                float2 cuv    = float2(0, 0);
-                float3 cT     = float3(1, 0, 0);
-                float  yw     = saturate(b.y);
-                float3 alb, det;
+                // 优先读取离线烘焙进顶点的柱轴心/半径（无 MPB，完整走 SRP Batcher 与静态合批）；
+                // 未烘焙的旧网格自动回退到 MaterialPropertyBlock 的 _PillarCenter/_PillarAngle。
+                bool   useBakedPillar = i.pillarMeta.y > 0.5 && i.pillarData.w > 0.05;
+                float4 pillarCenter   = useBakedPillar ? i.pillarData : _PillarCenter;
+                float  pillarAngle    = useBakedPillar ? i.pillarMeta.x : _PillarAngle;
+
+                // ---------- 反照率：基频 + 近中景细节亮度倍频（远景跳过细节采样降 VR 带宽与闪烁） ----------
+                float  cylR      = pillarCenter.w;
+                bool   cyled     = cylR > 0.05;
+                float2 cuv       = float2(0, 0);
+                float3 cT        = float3(1, 0, 0);
+                float  yw        = saturate(b.y);
+                float  detFade   = 1.0 - smoothstep(110.0, 160.0, camD);
+                float3 alb;
                 if (cyled)
                 {
-                    float3 d  = p - _PillarCenter.xyz;
-                    cuv = CylUV(p, _PillarCenter.xyz, cylR, _PillarAngle);
+                    float3 d = p - pillarCenter.xyz;
+                    cuv = CylUV(p, pillarCenter.xyz, cylR, pillarAngle);
                     float rl = length(d.xz);
                     if (rl > 1e-3) cT = float3(-d.z, 0.0, d.x) / rl;
-                    yw = smoothstep(0.55, 1.0, b.y);   // 只有明显朝上的面才交给 Y 投影
+                    yw = smoothstep(0.55, 1.0, b.y);
                     float3 aS = SAMPLE_TEXTURE2D(_AlbedoTex, sampler_AlbedoTex, cuv * _TileBase).rgb;
                     float3 aY = SAMPLE_TEXTURE2D(_AlbedoTex, sampler_AlbedoTex, p.xz * _TileBase).rgb;
-                    float3 dS = SAMPLE_TEXTURE2D(_AlbedoTex, sampler_AlbedoTex, cuv * _TileDetail).rgb;
-                    float3 dY = SAMPLE_TEXTURE2D(_AlbedoTex, sampler_AlbedoTex, p.xz * _TileDetail).rgb;
                     alb = lerp(aS, aY, yw);
-                    det = lerp(dS, dY, yw);
+
+                    if (detFade > 0.001 && _DetailStrength > 0.001)
+                    {
+                        float3 dS = SAMPLE_TEXTURE2D(_AlbedoTex, sampler_AlbedoTex, cuv * _TileDetail).rgb;
+                        float3 dY = SAMPLE_TEXTURE2D(_AlbedoTex, sampler_AlbedoTex, p.xz * _TileDetail).rgb;
+                        float3 det = lerp(dS, dY, yw);
+                        float  dl  = dot(det, float3(0.2126, 0.7152, 0.0722));
+                        float  detailMul = 1.0 + (dl - _DetailMean) * _DetailStrength * 2.0 * detFade;
+                        alb *= saturate(detailMul);
+                    }
                 }
                 else
                 {
                     alb = TriAlbedo(p, b, _TileBase);
-                    det = TriAlbedo(p, b, _TileDetail);
+                    if (detFade > 0.001 && _DetailStrength > 0.001)
+                    {
+                        float3 det = TriAlbedo(p, b, _TileDetail);
+                        float  dl  = dot(det, float3(0.2126, 0.7152, 0.0722));
+                        float  detailMul = 1.0 + (dl - _DetailMean) * _DetailStrength * 2.0 * detFade;
+                        alb *= saturate(detailMul);
+                    }
                 }
-                float  dl  = dot(det, float3(0.2126, 0.7152, 0.0722));
-                float  detailMul = 1.0 + (dl - _DetailMean) * _DetailStrength * 2.0;
-                alb *= saturate(detailMul);
 
                 float lum = dot(alb, float3(0.2126, 0.7152, 0.0722));
 
@@ -297,24 +319,24 @@ Shader "VRRacing/StonePBR"
                 // 层理/砌缝共用的弯曲扰动（让缝不是死平的一条直线）
                 float warp = (VNoise(p * 0.0035) - 0.5) * 22.0;
 
-                // ---------- 砌块错缝：横向石缝 + 每层色差 + 缝口 AO ----------
-                float camD  = distance(p, GetCameraPositionWS());
+                // ---------- 砌块错缝：横向石缝 + 每层色差 + 缝口 AO（远景跳过） ----------
                 float cfade = 1.0 - smoothstep(_CourseFadeNear, _CourseFadeFar, camD);
                 float cH    = max(_CourseH, 0.01);
-                float cy0   = (p.y + warp * 0.55) / cH;
-                // 每层厚度/错位加一点随机：层线不能是等距平行的，否则一眼假
-                float cid0  = floor(cy0);
-                float cjit  = Hash31(float3(cid0 * 0.53, cid0 * 2.11, 3.7));
-                float cy    = cy0 + (cjit - 0.5) * 0.28;
-                float cf    = frac(cy);
-                float cface = CourseFace(cf);
-                float joint = (1.0 - cface) * cfade;
-                float cid   = floor(cy);
-                float chash = Hash31(float3(cid * 0.37, cid * 1.91, 5.7));
-                // 每层石头色差：有的层偏冷有的偏暖，一眼就能看出是"一块块砌的"
-                col *= lerp(1.0, 0.78 + 0.44 * chash, _CourseTint * cfade);
-                // 缝里压暗（下沿更重，模拟上一层压出来的阴影）
-                col *= 1.0 - joint * _CourseAO * lerp(1.15, 0.85, cf);
+                float cy    = 0.0;
+                if (cfade > 0.001)
+                {
+                    float cy0   = (p.y + warp * 0.55) / cH;
+                    float cid0  = floor(cy0);
+                    float cjit  = Hash31(float3(cid0 * 0.53, cid0 * 2.11, 3.7));
+                    cy          = cy0 + (cjit - 0.5) * 0.28;
+                    float cf    = frac(cy);
+                    float cface = CourseFace(cf);
+                    float joint = (1.0 - cface) * cfade;
+                    float cid   = floor(cy);
+                    float chash = Hash31(float3(cid * 0.37, cid * 1.91, 5.7));
+                    col *= lerp(1.0, 0.78 + 0.44 * chash, _CourseTint * cfade);
+                    col *= 1.0 - joint * _CourseAO * lerp(1.15, 0.85, cf);
+                }
 
                 // ---------- 沉积层理：只留很轻的层次分隔 ----------
                 float sy   = (p.y + warp) * _StrataFreq;
@@ -330,25 +352,32 @@ Shader "VRRacing/StonePBR"
                 float up = saturate(n0.y);
                 col = lerp(col, col * 0.60 + _DustColor.rgb * 0.40, pow(up, 2.5) * _DustAmount);
 
-                // ---------- 法线：真实贴图起伏 ----------
-                float3 nPert;
-                if (cyled)
+                // ---------- 法线：真实贴图起伏（远景 >260m 跳过法线采样降 VR 带宽与闪烁） ----------
+                float normFade = 1.0 - smoothstep(180.0, 260.0, camD);
+                float3 n = n0;
+                if (normFade > 0.001 && _NormalStrength > 0.001)
                 {
-                    float3 nS = PlaneNormal(cuv, n0, cT, _TileBase);
-                    // 柱顶法线本身朝上，柱面 UV 在轴心处退化，直接保留原法线
-                    nPert = normalize(lerp(nS, n0, saturate(b.y * 1.5)));
+                    float3 nPert;
+                    if (cyled)
+                    {
+                        float3 nS = PlaneNormal(cuv, n0, cT, _TileBase);
+                        nPert = normalize(lerp(nS, n0, saturate(b.y * 1.5)));
+                    }
+                    else
+                    {
+                        nPert = TriNormal(p, n0, b, _TileBase);
+                    }
+                    n = normalize(n0 + (nPert - n0) * (_NormalStrength * normFade));
                 }
-                else
-                {
-                    nPert = TriNormal(p, n0, b, _TileBase);
-                }
-                float3 n = normalize(n0 + (nPert - n0) * _NormalStrength);
 
                 // 砌缝倒角：缝上下沿的法线往 ∓Y 掰一点，光打上去能看到一道棱
-                float eC = 1.0 / (cH * 4.0);
-                float fA = CourseFace(frac(cy + eC));
-                float fB = CourseFace(frac(cy - eC));
-                n = normalize(n + float3(0.0, -(fA - fB) * _CourseBevel * cfade, 0.0));
+                if (cfade > 0.001 && _CourseBevel > 0.001)
+                {
+                    float eC = 1.0 / (cH * 4.0);
+                    float fA = CourseFace(frac(cy + eC));
+                    float fB = CourseFace(frac(cy - eC));
+                    n = normalize(n + float3(0.0, -(fA - fB) * _CourseBevel * cfade, 0.0));
+                }
 
                 // ---------- 粗糙度 ----------
                 float smoothness = lerp(_SmoothnessMin, _SmoothnessMax, saturate(lum * 1.6 + macro * 0.4));
@@ -365,7 +394,7 @@ Shader "VRRacing/StonePBR"
                 InputData inputData = (InputData)0;
                 inputData.positionWS            = p;
                 inputData.normalWS              = n;
-                inputData.viewDirectionWS       = SafeNormalize(GetCameraPositionWS() - p);
+                inputData.viewDirectionWS       = SafeNormalize(camP - p);
                 inputData.shadowCoord           = TransformWorldToShadowCoord(p);
                 inputData.fogCoord              = i.fogCoord;
                 inputData.bakedGI               = SampleSH(n);
