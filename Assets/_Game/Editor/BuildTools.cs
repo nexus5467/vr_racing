@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -97,6 +98,18 @@ namespace VRRacing.EditorTools
         {
             EnsureRequiredShadersIncluded();
 
+            // 当前机器仅安装 Windows Mono 后端；若项目设置仍指向 IL2CPP 则自动切到 Mono，避免直接失败
+            if (PlayerSettings.GetScriptingBackend(BuildTargetGroup.Standalone) != ScriptingImplementation.Mono2x)
+            {
+                PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.Mono2x);
+                Debug.Log("[BuildTools] Switched Standalone Scripting Backend to Mono2x.");
+            }
+
+            string fullOutputPath = Path.GetFullPath(outputPath);
+            string outputDir = Path.GetDirectoryName(fullOutputPath);
+            if (!string.IsNullOrEmpty(outputDir) && !Directory.Exists(outputDir))
+                Directory.CreateDirectory(outputDir);
+
             var validScenes = new List<string>(PcvrScenes.Length);
             foreach (string scenePath in PcvrScenes)
             {
@@ -116,7 +129,7 @@ namespace VRRacing.EditorTools
             var options = new BuildPlayerOptions
             {
                 scenes = validScenes.ToArray(),
-                locationPathName = outputPath,
+                locationPathName = fullOutputPath,
                 target = BuildTarget.StandaloneWindows64,
                 options = buildOptions
             };
@@ -124,10 +137,26 @@ namespace VRRacing.EditorTools
             BuildReport report = BuildPipeline.BuildPlayer(options);
             Debug.Log($"[BuildTools] result={report.summary.result}, scenes={validScenes.Count}, " +
                       $"size={report.summary.totalSize / (1024 * 1024)}MB, " +
-                      $"errors={report.summary.totalErrors}, time={report.summary.totalTime}");
+                      $"errors={report.summary.totalErrors}, time={report.summary.totalTime}, path={fullOutputPath}");
 
-            if (Application.isBatchMode)
+            if (!Application.isBatchMode)
+            {
+                if (report.summary.result == BuildResult.Succeeded)
+                {
+                    EditorUtility.RevealInFinder(fullOutputPath);
+                }
+                else
+                {
+                    EditorUtility.DisplayDialog(
+                        "Windows 打包失败",
+                        $"结果: {report.summary.result}（错误数: {report.summary.totalErrors}）\n请查看 Unity Console 窗口中的红字报错。",
+                        "确定");
+                }
+            }
+            else
+            {
                 EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+            }
         }
     }
 }
