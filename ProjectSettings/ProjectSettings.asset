@@ -42,7 +42,7 @@ PlayerSettings:
     height: 1
   m_SplashScreenLogos: []
   m_VirtualRealitySplashScreen: {fileID: 0}
-  expectedBundleIdentifier: com.Unity-Technologies.VR-Template
+  expectedBundleIdentifier: com.VRRacing.PCVR
   integrityHash: 
   m_HolographicTrackingLossScreen: {fileID: 0}
   defaultScreenWidth: 1024
@@ -213,7 +213,7 @@ PlayerSettings:
   androidMaxAspectRatio: 2.1
   applicationIdentifier:
     Android: com.unity.template.vr
-    Standalone: com.Unity-Technologies.VR-Template
+    Standalone: com.VRRacing.PCVR
   buildNumber:
     Standalone: 0
     VisionOS: 0
