@@ -25,15 +25,18 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _BaseAlpha: 0.065
+    - _BaseAlpha: 0.045
+    - _CausticFadeTopY: -12
     - _CausticScale: 0.14
-    - _CausticSpeed: 0.55
-    - _CausticStrength: 0.58
-    - _FresnelAlpha: 0.46
-    - _FresnelPower: 3.3
-    - _SpecStrength: 0.58
+    - _CausticSpeed: 0.48
+    - _CausticStrength: 0.34
+    - _CausticZeroX: -7545
+    - _CausticZeroY: -94
+    - _FresnelAlpha: 0.3
+    - _FresnelPower: 3.1
+    - _SpecStrength: 0.26
     m_Colors:
-    - _BaseTint: {r: 0.16, g: 0.62, b: 0.88, a: 1}
-    - _CausticColor: {r: 0.54999995, g: 0.95, b: 1, a: 1}
-    - _FresnelColor: {r: 0.42, g: 0.9, b: 1, a: 1}
+    - _BaseTint: {r: 0.04, g: 0.14, b: 0.28, a: 1}
+    - _CausticColor: {r: 0.44, g: 0.66, b: 0.94, a: 1}
+    - _FresnelColor: {r: 0.22, g: 0.48, b: 0.76, a: 1}
   m_BuildTextureStacks: []

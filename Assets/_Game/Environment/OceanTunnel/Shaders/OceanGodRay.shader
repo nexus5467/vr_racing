@@ -1,13 +1,17 @@
-// 水下丁达尔体积光柱着色器（URP 14 + OpenXR SPSI 立体渲染）
-// 柔边加法光束 + 掠射角软消隐（绝无硬边穿帮）+ 缓慢流动水波闪烁感 + 深度/距离自适应柔和过渡！
+// 水下星辉体积光柱着色器 v2（URP 14 + OpenXR SPSI 立体渲染）
+// 柔边星月散射光束：仅在浅中层水体可见，随深度指数衰减并在岩洞入口（y <= -88m / x <= -7520）前彻底消隐，
+// 杜绝深渊漆黑海盆中出现违和的“白天太阳光柱”。
 Shader "VRRacing/OceanGodRay"
 {
     Properties
     {
-        _Color ("Sunbeam Color", Color) = (0.34, 0.88, 1.0, 1)
-        _Intensity ("Intensity", Range(0, 2.0)) = 0.28
-        _EdgeFadePower ("Soft Edge Fresnel Power", Range(0.5, 5.0)) = 1.9
-        _Speed ("Shimmer Speed", Float) = 0.45
+        _Color ("Starlight Beam Color", Color) = (0.30, 0.48, 0.82, 1)
+        _Intensity ("Intensity", Range(0, 2.0)) = 0.16
+        _EdgeFadePower ("Soft Edge Fresnel Power", Range(0.5, 5.0)) = 2.1
+        _Speed ("Shimmer Speed", Float) = 0.35
+        _FadeTopY ("Beam Full Depth Y", Float) = -12.0
+        _FadeZeroY ("Beam Zero Depth Y", Float) = -88.0
+        _FadeZeroX ("Beam Zero X (Cave Entrance)", Float) = -7520.0
     }
 
     SubShader
@@ -40,6 +44,9 @@ Shader "VRRacing/OceanGodRay"
                 float _Intensity;
                 float _EdgeFadePower;
                 float _Speed;
+                float _FadeTopY;
+                float _FadeZeroY;
+                float _FadeZeroX;
             CBUFFER_END
 
             struct Attributes
@@ -76,6 +83,13 @@ Shader "VRRacing/OceanGodRay"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
+                // 随深度指数衰减并在岩洞入口前彻底消隐（深渊与岩洞内不再出现上方光柱）
+                float depthFade = smoothstep(_FadeZeroY, _FadeTopY, i.positionWS.y);
+                float caveMask  = smoothstep(_FadeZeroX, _FadeZeroX + 320.0, i.positionWS.x);
+                float envMask   = depthFade * depthFade * caveMask;
+                if (envMask <= 0.001)
+                    return half4(0.0, 0.0, 0.0, 0.0);
+
                 float3 n = normalize(i.normalWS);
                 float3 v = normalize(_WorldSpaceCameraPos - i.positionWS);
                 // 边缘柔化：越靠近圆柱/锥体侧边越透明，完全没有纸片边缘感
@@ -94,7 +108,7 @@ Shader "VRRacing/OceanGodRay"
                 float nearFade = smoothstep(14.0, 38.0, dist);
                 float farFade  = 1.0 - smoothstep(160.0, 380.0, dist);
 
-                float alpha = saturate(facing * vertFade * streak * nearFade * farFade * _Intensity);
+                float alpha = saturate(facing * vertFade * streak * nearFade * farFade * envMask * _Intensity);
                 return half4(_Color.rgb, alpha);
             }
             ENDHLSL

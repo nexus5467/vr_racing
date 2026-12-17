@@ -1,20 +1,23 @@
-// 海底全景透明玻璃隧道着色器 v2（URP 14 + OpenXR SPSI 立体渲染）
-// 修复 -50~-102m 深潜后的焦散衰减区间，加入双层色散动态水波焦散 + 水下日光高光条纹 + 冰青菲涅尔折射边，
-// 正视依然保持极清通透（不遮挡鱼群、沉船与利维坦），掠射与拱顶充满真实水下玻璃光影质感！
+// 海底全景透明玻璃隧道着色器 v3（URP 14 + OpenXR SPSI 立体渲染）
+// 写实星月夜海玻璃质感：浅中层带有柔和冷银星辉水波焦散，随下潜按指数曲线平滑消散，
+// 抵达海底岩洞入口（y <= -94m 或 x <= -7545）后波纹与顶部高光彻底归零，保留微弱亚克力边缘菲涅尔反光凸显深海空间感。
 Shader "VRRacing/OceanTunnelGlass"
 {
     Properties
     {
-        _BaseTint ("Glass Base Tint", Color) = (0.14, 0.64, 0.88, 1)
-        _BaseAlpha ("Base Opacity (center)", Range(0.0, 0.4)) = 0.065
-        _FresnelColor ("Fresnel Edge Color", Color) = (0.48, 0.94, 1.0, 1)
-        _FresnelPower ("Fresnel Power", Range(1.0, 8.0)) = 2.8
-        _FresnelAlpha ("Fresnel Opacity", Range(0.0, 0.85)) = 0.46
-        _CausticColor ("Caustic Shimmer Color", Color) = (0.62, 0.98, 1.0, 1)
-        _CausticStrength ("Caustic Strength", Range(0.0, 2.0)) = 0.55
+        _BaseTint ("Glass Base Tint", Color) = (0.04, 0.14, 0.28, 1)
+        _BaseAlpha ("Base Opacity (center)", Range(0.0, 0.4)) = 0.045
+        _FresnelColor ("Fresnel Edge Color", Color) = (0.22, 0.48, 0.76, 1)
+        _FresnelPower ("Fresnel Power", Range(1.0, 8.0)) = 3.0
+        _FresnelAlpha ("Fresnel Opacity", Range(0.0, 0.85)) = 0.30
+        _CausticColor ("Caustic Shimmer Color", Color) = (0.44, 0.66, 0.94, 1)
+        _CausticStrength ("Caustic Strength", Range(0.0, 2.0)) = 0.34
         _CausticScale ("Caustic Scale", Float) = 0.13
-        _CausticSpeed ("Caustic Speed", Float) = 0.65
-        _SpecStrength ("Sunlight Specular Strength", Range(0.0, 2.0)) = 0.55
+        _CausticSpeed ("Caustic Speed", Float) = 0.48
+        _SpecStrength ("Starlight Specular Strength", Range(0.0, 2.0)) = 0.26
+        _CausticFadeTopY ("Caustic Full Depth Y", Float) = -12.0
+        _CausticZeroY ("Caustic Zero Depth Y (Cave Entrance)", Float) = -94.0
+        _CausticZeroX ("Caustic Zero X (Cave Entrance)", Float) = -7545.0
     }
 
     SubShader
@@ -53,6 +56,9 @@ Shader "VRRacing/OceanTunnelGlass"
                 float _CausticScale;
                 float _CausticSpeed;
                 float _SpecStrength;
+                float _CausticFadeTopY;
+                float _CausticZeroY;
+                float _CausticZeroX;
             CBUFFER_END
 
             struct Attributes
@@ -103,26 +109,34 @@ Shader "VRRacing/OceanTunnelGlass"
                 float ndotv = saturate(dot(n, v));
                 float fres = pow(saturate(1.0 - ndotv), _FresnelPower);
 
-                // 适配 OCEAN-v3 深度（-10m ~ -105m）：中层 -50m 焦散清晰明快，深渊 -102m 柔和微弱
-                float depthFactor = saturate((i.positionWS.y + 108.0) / 72.0);
-                float topMask = smoothstep(0.08, 0.78, abs(n.y));
-                float t = _Time.y * _CausticSpeed;
-                float2 cp = i.positionWS.xz * _CausticScale;
+                // 按水深 + 岩洞入口位置衰减：入水浅层柔和可见，抵达岩洞入口 (y <= -94m 或 x <= -7545) 彻底归零
+                float depthT = smoothstep(_CausticZeroY, _CausticFadeTopY, i.positionWS.y);
+                float caveMask = smoothstep(_CausticZeroX, _CausticZeroX + 320.0, i.positionWS.x);
+                float caustMask = depthT * depthT * caveMask;
 
-                // 轻微 RGB 色散焦散（真实亚克力厚玻璃折射光感）
-                float cR = causticPattern(cp + float2(0.06, 0.02), t) + causticPattern(cp * 1.65 + 4.2, -t * 0.82) * 0.6;
-                float cG = causticPattern(cp, t) + causticPattern(cp * 1.65 + 4.2, -t * 0.82) * 0.6;
-                float cB = causticPattern(cp - float2(0.06, 0.03), t) + causticPattern(cp * 1.65 + 4.2, -t * 0.82) * 0.6;
-                float3 caustRGB = float3(cR, cG, cB) * topMask * (0.22 + 0.78 * depthFactor);
+                float3 caustRGB = float3(0.0, 0.0, 0.0);
+                float spec = 0.0;
+                if (caustMask > 0.001)
+                {
+                    float topMask = smoothstep(0.08, 0.78, abs(n.y));
+                    float t = _Time.y * _CausticSpeed;
+                    float2 cp = i.positionWS.xz * _CausticScale;
 
-                // 顶部日光透射玻璃高光条纹
-                float3 sunDir = normalize(float3(-0.22, 0.93, 0.28));
-                float3 hDir = normalize(sunDir + v);
-                float spec = pow(saturate(dot(n, hDir)), 36.0) * _SpecStrength * (0.2 + 0.8 * depthFactor);
+                    // 轻微 RGB 色散焦散（星月夜海柔和波光）
+                    float cR = causticPattern(cp + float2(0.05, 0.02), t) + causticPattern(cp * 1.65 + 4.2, -t * 0.82) * 0.55;
+                    float cG = causticPattern(cp, t) + causticPattern(cp * 1.65 + 4.2, -t * 0.82) * 0.55;
+                    float cB = causticPattern(cp - float2(0.05, 0.03), t) + causticPattern(cp * 1.65 + 4.2, -t * 0.82) * 0.55;
+                    caustRGB = float3(cR, cG, cB) * topMask * caustMask;
+
+                    // 浅层顶部星月透射微弱高光（同样在岩洞前归零）
+                    float3 starDir = normalize(float3(-0.20, 0.94, 0.25));
+                    float3 hDir = normalize(starDir + v);
+                    spec = pow(saturate(dot(n, hDir)), 36.0) * _SpecStrength * caustMask;
+                }
 
                 float3 col = lerp(_BaseTint.rgb, _FresnelColor.rgb, fres * 0.85);
                 col += caustRGB * _CausticColor.rgb * _CausticStrength;
-                col += float3(0.68, 0.96, 1.0) * spec;
+                col += _CausticColor.rgb * spec;
 
                 float dist = length(_WorldSpaceCameraPos - i.positionWS);
                 float distFade = 1.0 - smoothstep(170.0, 420.0, dist);

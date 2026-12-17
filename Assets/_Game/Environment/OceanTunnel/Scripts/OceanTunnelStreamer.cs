@@ -35,22 +35,29 @@ namespace VRRacing.OceanTunnel
         public float diveStartY = 2.2f;
         public float diveFullY = -8.5f;
 
-        [Header("三段深度氛围（-48m 中层 -> -74m 深海裂谷 -> -102m 深渊海盆）")]
-        public Color midFogColor = new Color(0.045f, 0.34f, 0.58f);
-        public float midFogDensity = 0.0056f;
-        public Color abyssFogColor = new Color(0.008f, 0.036f, 0.105f);
-        public float abyssFogDensity = 0.0095f;
+        [Header("三段深度氛围（写实星月夜海 -> -74m 深海裂谷 -> -96m 岩洞/深渊海盆）")]
+        public Color midFogColor = new Color(0.045f, 0.105f, 0.215f);
+        public float midFogDensity = 0.0062f;
+        public Color abyssFogColor = new Color(0.012f, 0.026f, 0.062f);
+        public float abyssFogDensity = 0.0108f;
 
-        public Color midAmbientSky = new Color(0.20f, 0.58f, 0.80f);
-        public Color midAmbientEq  = new Color(0.09f, 0.32f, 0.54f);
-        public Color midAmbientGnd = new Color(0.03f, 0.11f, 0.22f);
-        public Color abyssAmbientSky = new Color(0.025f, 0.09f, 0.22f);
-        public Color abyssAmbientEq  = new Color(0.014f, 0.05f, 0.13f);
-        public Color abyssAmbientGnd = new Color(0.006f, 0.018f, 0.05f);
+        public Color midAmbientSky = new Color(0.11f, 0.20f, 0.36f);
+        public Color midAmbientEq  = new Color(0.055f, 0.105f, 0.21f);
+        public Color midAmbientGnd = new Color(0.022f, 0.042f, 0.095f);
+        public Color abyssAmbientSky = new Color(0.020f, 0.042f, 0.095f);
+        public Color abyssAmbientEq  = new Color(0.012f, 0.026f, 0.060f);
+        public Color abyssAmbientGnd = new Color(0.006f, 0.012f, 0.028f);
 
-        [Header("海底光基准强度（入水前严格为 0，绝不照白斜拉桥）")]
-        public float oceanLightMidIntensity = 1.45f;
-        public float oceanLightAbyssIntensity = 0.52f;
+        [Header("海底星辉光基准强度（入水前严格为 0，绝不照白斜拉桥）")]
+        public float oceanLightMidIntensity = 0.58f;
+        public float oceanLightAbyssIntensity = 0.14f;
+
+        [Header("深海自动车灯（入水自动开启，下潜增强远光，离水还原）")]
+        public bool autoHeadlightsUnderwater = true;
+        public float underwaterHeadlightMinIntensity = 95f;
+        public float underwaterHeadlightMaxIntensity = 220f;
+        public float underwaterHeadlightRange = 145f;
+        public Color underwaterHeadlightColor = new Color(0.95f, 0.98f, 1.0f);
 
         [Header("状态（只读）")]
         [SerializeField] string state = "idle";
@@ -68,6 +75,20 @@ namespace VRRacing.OceanTunnel
         Material _runtimeUnderwaterSkybox;
         readonly List<Renderer> _hiddenBridgeRends = new List<Renderer>();
         readonly List<(Light light, float origIntensity)> _dimmedSurfaceLights = new List<(Light, float)>();
+
+        struct HeadlightSnapshot
+        {
+            public Light Light;
+            public bool OrigActive;
+            public bool OrigEnabled;
+            public float OrigIntensity;
+            public float OrigRange;
+            public Color OrigColor;
+        }
+        readonly List<HeadlightSnapshot> _playerHeadlights = new List<HeadlightSnapshot>();
+        Transform _headlightOwner;
+        PG.CarLighting _playerCarLighting;
+        bool _turnedOnMainLights;
 
         // 分批激活的水下生态组（严格先隐藏，钻入入水罩后分帧唤醒）
         readonly List<GameObject> _underwaterBatches = new List<GameObject>();
@@ -111,6 +132,7 @@ namespace VRRacing.OceanTunnel
 
         void OnPlayerVehicleChanged(PG.CarController car)
         {
+            RestorePlayerHeadlights();
             if (car != null) player = car.transform;
         }
 
@@ -235,8 +257,10 @@ namespace VRRacing.OceanTunnel
 
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(diveStartY, diveFullY, player.position.y));
                 underwaterT = t;
-                // -48m 中层浅蓝 (0.0) -> -75m 深海靛蓝 (0.5) -> -102m 深渊黑蓝 (1.0)
-                depthT = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-46f, -100f, player.position.y));
+                // -42m 星月夜海中层 (0.0) -> -96m / 岩洞入口 x=-7555 进入深渊黑蓝 (1.0)
+                float yDepthT = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-42f, -96f, player.position.y));
+                float caveDepthT = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-7220f, -7555f, player.position.x));
+                depthT = Mathf.Max(yDepthT, caveDepthT);
 
                 ApplyUnderwaterBiosphere(t, depthT);
 
@@ -392,6 +416,81 @@ namespace VRRacing.OceanTunnel
                 float targetOceanInt = Mathf.Lerp(oceanLightMidIntensity, oceanLightAbyssIntensity, dT);
                 _oceanDirLight.intensity = targetOceanInt * t;
             }
+
+            if (autoHeadlightsUnderwater && t > 0.12f)
+            {
+                ApplyPlayerHeadlights(t, dT);
+            }
+        }
+
+        void ApplyPlayerHeadlights(float t, float dT)
+        {
+            if (player == null) return;
+
+            if (_headlightOwner != player)
+            {
+                RestorePlayerHeadlights();
+                _headlightOwner = player;
+                _playerCarLighting = player.GetComponentInChildren<PG.CarLighting>(true);
+
+                var spots = player.GetComponentsInChildren<Light>(true);
+                for (int i = 0; i < spots.Length; i++)
+                {
+                    var l = spots[i];
+                    if (l == null || l.type != LightType.Spot) continue;
+                    _playerHeadlights.Add(new HeadlightSnapshot
+                    {
+                        Light = l,
+                        OrigActive = l.gameObject.activeSelf,
+                        OrigEnabled = l.enabled,
+                        OrigIntensity = l.intensity,
+                        OrigRange = l.range,
+                        OrigColor = l.color
+                    });
+                }
+            }
+
+            if (!_turnedOnMainLights && _playerCarLighting != null)
+            {
+                _playerCarLighting.SetActiveMainLights(true);
+                _turnedOnMainLights = true;
+            }
+
+            float beamIntensity = Mathf.Lerp(underwaterHeadlightMinIntensity, underwaterHeadlightMaxIntensity, dT) * Mathf.Clamp01((t - 0.12f) / 0.35f);
+            for (int i = 0; i < _playerHeadlights.Count; i++)
+            {
+                var h = _playerHeadlights[i];
+                if (h.Light == null) continue;
+                if (!h.Light.gameObject.activeSelf) h.Light.gameObject.SetActive(true);
+                if (!h.Light.enabled) h.Light.enabled = true;
+                h.Light.intensity = Mathf.Max(h.OrigIntensity, beamIntensity);
+                h.Light.range = Mathf.Max(h.OrigRange, underwaterHeadlightRange);
+                h.Light.color = underwaterHeadlightColor;
+            }
+        }
+
+        void RestorePlayerHeadlights()
+        {
+            if (_turnedOnMainLights && _playerCarLighting != null)
+            {
+                _playerCarLighting.SetActiveMainLights(false);
+            }
+            _turnedOnMainLights = false;
+
+            for (int i = 0; i < _playerHeadlights.Count; i++)
+            {
+                var h = _playerHeadlights[i];
+                if (h.Light == null) continue;
+                h.Light.intensity = h.OrigIntensity;
+                h.Light.range = h.OrigRange;
+                h.Light.color = h.OrigColor;
+                h.Light.enabled = h.OrigEnabled;
+                if (h.Light.gameObject.activeSelf != h.OrigActive)
+                    h.Light.gameObject.SetActive(h.OrigActive);
+            }
+            _playerHeadlights.Clear();
+            _playerCarLighting = null;
+            _headlightOwner = null;
         }
 
         void SetOceanUnderwaterOnlyObjects(bool on)
@@ -446,6 +545,7 @@ namespace VRRacing.OceanTunnel
 
         void ExitBiosphereRestore()
         {
+            RestorePlayerHeadlights();
             SetBridgeVisible(true);
             SetOceanUnderwaterOnlyObjects(false);
             SetUnderwaterBatchesActive(false);

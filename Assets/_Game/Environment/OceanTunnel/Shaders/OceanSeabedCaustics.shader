@@ -1,19 +1,23 @@
-// 海底沙床动态水波焦散着色器（URP 14 + OpenXR SPSI 立体渲染）
-// 结合 Davis3D WavySand 法线凹凸 + 主光/阴影接收 + 双层色散动态 T_Caustics 焦散光网 + 完整水下指数雾融合！
+// 海底沙床动态水波焦散着色器 v2（URP 14 + OpenXR SPSI 立体渲染）
+// 写实星月夜海：浅中层柔和星辉水波焦散随下潜平滑归零（岩洞入口 y <= -94m / x <= -7545 彻底消失），
+// 并完整支持 URP Additional Lights，让深渊段玩家车头大灯扫过海床与岩壁时真实照亮！
 Shader "VRRacing/OceanSeabedCaustics"
 {
     Properties
     {
         _BaseMap ("Sand Albedo", 2D) = "white" {}
-        _BaseColor ("Sand Tint", Color) = (0.48, 0.64, 0.68, 1)
+        _BaseColor ("Sand Tint", Color) = (0.26, 0.36, 0.46, 1)
         _BumpMap ("Sand Normal", 2D) = "bump" {}
         _BumpScale ("Normal Scale", Range(0, 2.5)) = 1.15
         _CausticMap ("Caustics Texture", 2D) = "black" {}
-        _CausticColor ("Caustics Color", Color) = (0.52, 0.96, 1.0, 1)
-        _CausticStrength ("Caustics Intensity", Range(0, 3.0)) = 1.35
+        _CausticColor ("Caustics Color", Color) = (0.40, 0.64, 0.92, 1)
+        _CausticStrength ("Caustics Intensity", Range(0, 3.0)) = 0.80
         _CausticScale ("Caustics World Scale", Float) = 0.042
-        _CausticSpeed ("Caustics Speed", Float) = 0.065
+        _CausticSpeed ("Caustics Speed", Float) = 0.052
         _Smoothness ("Wet Sand Sheen", Range(0, 1)) = 0.28
+        _CausticFadeTopY ("Caustic Full Depth Y", Float) = -12.0
+        _CausticZeroY ("Caustic Zero Depth Y (Cave Entrance)", Float) = -94.0
+        _CausticZeroX ("Caustic Zero X (Cave Entrance)", Float) = -7545.0
     }
 
     SubShader
@@ -36,6 +40,7 @@ Shader "VRRacing/OceanSeabedCaustics"
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _SHADOWS_SOFT
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -54,6 +59,9 @@ Shader "VRRacing/OceanSeabedCaustics"
                 float _CausticScale;
                 float _CausticSpeed;
                 float _Smoothness;
+                float _CausticFadeTopY;
+                float _CausticZeroY;
+                float _CausticZeroX;
             CBUFFER_END
 
             struct Attributes
@@ -133,11 +141,30 @@ Shader "VRRacing/OceanSeabedCaustics"
                 float3 amb = SampleSH(pertN) * 0.85;
                 float3 lit = albedo * (amb + mainLight.color * (ndotl * atten)) + mainLight.color * spec * 0.35;
 
-                // 随深度动态衰减的双层色散水波焦散（-50m 珊瑚区璀璨夺目，-72m 柔和幽蓝，-102m 深渊微弱神秘）
-                float depthVis = saturate((i.positionWS.y + 106.0) / 62.0);
-                float upMask = smoothstep(0.15, 0.75, pertN.y);
-                float3 caust = SampleChromaticCaustics(i.positionWS.xz, _Time.y * _CausticSpeed);
-                lit += albedo * caust * _CausticColor.rgb * _CausticStrength * upMask * (0.14 + 0.86 * depthVis) * (0.35 + 0.65 * atten);
+                // 接收 URP Additional Lights（玩家车头大灯/洞穴荧光灯扫过海床沙地与岩壁时真实照亮）
+                #if defined(_ADDITIONAL_LIGHTS)
+                uint addCount = GetAdditionalLightsCount();
+                for (uint li = 0u; li < addCount; li++)
+                {
+                    Light addL = GetAdditionalLight(li, i.positionWS);
+                    float addNdotL = saturate(dot(pertN, addL.direction));
+                    float3 addHalf = normalize(addL.direction + viewDir);
+                    float addSpec = pow(saturate(dot(pertN, addHalf)), 20.0) * _Smoothness * addNdotL;
+                    float3 addRad = addL.color * (addL.distanceAttenuation * addL.shadowAttenuation);
+                    lit += albedo * addRad * addNdotL + addRad * addSpec * 0.25;
+                }
+                #endif
+
+                // 随水深指数衰减 + 岩洞入口彻底归零（y <= -94m 或 x <= -7545 时完全消失并跳过纹理采样）
+                float depthT = smoothstep(_CausticZeroY, _CausticFadeTopY, i.positionWS.y);
+                float caveMask = smoothstep(_CausticZeroX, _CausticZeroX + 320.0, i.positionWS.x);
+                float caustMask = depthT * depthT * caveMask;
+                if (caustMask > 0.001)
+                {
+                    float upMask = smoothstep(0.15, 0.75, pertN.y);
+                    float3 caust = SampleChromaticCaustics(i.positionWS.xz, _Time.y * _CausticSpeed);
+                    lit += albedo * caust * _CausticColor.rgb * _CausticStrength * upMask * caustMask * (0.35 + 0.65 * atten);
+                }
 
                 lit = MixFog(lit, i.fogFactor);
                 return half4(lit, 1.0);

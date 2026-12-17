@@ -104,9 +104,12 @@ Material:
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1.25
+    - _CausticFadeTopY: -12
     - _CausticScale: 0.042
-    - _CausticSpeed: 0.065
-    - _CausticStrength: 1.45
+    - _CausticSpeed: 0.052
+    - _CausticStrength: 0.8
+    - _CausticZeroX: -7545
+    - _CausticZeroY: -94
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
@@ -133,9 +136,9 @@ Material:
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.46, g: 0.65, b: 0.7, a: 1}
-    - _CausticColor: {r: 0.54, g: 0.98, b: 1, a: 1}
-    - _Color: {r: 0.45999992, g: 0.58, b: 0.6399999, a: 1}
+    - _BaseColor: {r: 0.26, g: 0.36, b: 0.46, a: 1}
+    - _CausticColor: {r: 0.4, g: 0.64, b: 0.92, a: 1}
+    - _Color: {r: 0.26, g: 0.36, b: 0.46, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

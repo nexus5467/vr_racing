@@ -25,9 +25,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _EdgeFadePower: 1.85
-    - _Intensity: 0.22
-    - _Speed: 0.45
+    - _EdgeFadePower: 2.1
+    - _FadeTopY: -12
+    - _FadeZeroX: -7520
+    - _FadeZeroY: -88
+    - _Intensity: 0.1
+    - _Speed: 0.35
     m_Colors:
-    - _Color: {r: 0.24, g: 0.62, b: 0.96, a: 1}
+    - _Color: {r: 0.2, g: 0.32, b: 0.62, a: 1}
   m_BuildTextureStacks: []
