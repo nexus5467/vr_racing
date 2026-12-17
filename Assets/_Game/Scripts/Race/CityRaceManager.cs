@@ -24,6 +24,13 @@ namespace VRRacing
         static readonly string[] AiNames = { "AI Car 1", "AI Car 2", "AI Car 3" };
 
         static readonly Vector3 SpawnPos = new Vector3(1551.34f, 0f, 252.03f);
+        static readonly Vector3 CityRegionCenter = new Vector3(1420f, 3f, 390f);
+
+        const float CityHibernateDistSq = 950f * 950f;
+        const float CityWakeDistSq = 700f * 700f;
+        const float CityHibernateAltitudeY = 120f;
+        const float CityWakeAltitudeY = 80f;
+        const string RouteResourceName = "CityRaceRoute";
 
         const float WaypointLift = 0.55f;
         const float CarY = 3.4f;
@@ -116,11 +123,79 @@ namespace VRRacing
         }
 
         bool skipAutoStart;
+        bool aiActive;
+        bool aiHibernated;
+        float nextCullCheckTime;
+        Transform playerTransform;
+        readonly GameObject[] cachedAiCars = new GameObject[3];
+
+        void OnEnable()
+        {
+            PlayerVehicleSwitcher.PlayerVehicleChanged += OnPlayerVehicleChanged;
+        }
+
+        void OnDisable()
+        {
+            PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
+        }
+
+        void OnPlayerVehicleChanged(PG.CarController car)
+        {
+            if (car != null) playerTransform = car.transform;
+        }
 
         void Start()
         {
             if (!skipAutoStart)
                 StartCoroutine(RunStartSequence(0.5f));
+        }
+
+        void Update()
+        {
+            if (!aiActive || Time.unscaledTime < nextCullCheckTime)
+                return;
+
+            nextCullCheckTime = Time.unscaledTime + 0.5f;
+
+            if (playerTransform == null)
+            {
+                var pgo = FindIncludingInactive(PlayerName);
+                if (pgo != null) playerTransform = pgo.transform;
+                if (playerTransform == null) return;
+            }
+
+            Vector3 p = playerTransform.position;
+            float dx = p.x - CityRegionCenter.x;
+            float dz = p.z - CityRegionCenter.z;
+            float distSq = dx * dx + dz * dz;
+
+            if (!aiHibernated && (distSq > CityHibernateDistSq || p.y > CityHibernateAltitudeY))
+            {
+                SetAiCarsActive(false);
+                aiHibernated = true;
+                Debug.Log("[CityRaceManager] 玩家已离开城市赛段，自动休眠 3 辆 AI 法拉利以释放 CPU/GPU 开销。");
+            }
+            else if (aiHibernated && distSq < CityWakeDistSq && p.y < CityWakeAltitudeY)
+            {
+                aiHibernated = false;
+                SetAiCarsActive(true);
+                Debug.Log("[CityRaceManager] 玩家返回城市赛段，已唤醒 3 辆 AI 车。");
+            }
+        }
+
+        void SetAiCarsActive(bool active)
+        {
+            for (int i = 0; i < AiNames.Length; i++)
+            {
+                if (cachedAiCars[i] == null)
+                    cachedAiCars[i] = FindIncludingInactive(AiNames[i]);
+                if (cachedAiCars[i] != null && cachedAiCars[i].activeSelf != active)
+                    cachedAiCars[i].SetActive(active);
+            }
+
+            var pathGo = FindIncludingInactive(PathRootName);
+            if (pathGo != null && pathGo.activeSelf != active)
+                pathGo.SetActive(active);
         }
 
         IEnumerator RunStartSequence(float initialDelay)
@@ -131,6 +206,8 @@ namespace VRRacing
             try
             {
                 SetupRace();
+                aiActive = true;
+                aiHibernated = false;
             }
             catch (Exception e)
             {
@@ -205,7 +282,23 @@ namespace VRRacing
             }
         }
 
-        static bool BuildRouteFromAirWalls(out List<Vector3> route, out List<float> speeds)
+        static bool TryLoadBakedRoute(out List<Vector3> route, out List<float> speeds)
+        {
+            var asset = Resources.Load<CityRaceRouteAsset>(RouteResourceName);
+            if (asset != null && asset.Points != null && asset.SpeedLimits != null &&
+                asset.Points.Length >= 2 && asset.Points.Length == asset.SpeedLimits.Length)
+            {
+                route = new List<Vector3>(asset.Points);
+                speeds = new List<float>(asset.SpeedLimits);
+                return true;
+            }
+
+            route = null;
+            speeds = null;
+            return false;
+        }
+
+        public static bool BuildRouteFromAirWalls(out List<Vector3> route, out List<float> speeds)
         {
             route = new List<Vector3>();
             speeds = new List<float>();
@@ -327,17 +420,23 @@ namespace VRRacing
             basePos = new Vector3(SpawnPos.x, CarY, SpawnPos.z);
         }
 
-        static void SetupRace()
+        void SetupRace()
         {
-            if (!BuildRouteFromAirWalls(out List<Vector3> pts, out List<float> speeds))
+            string routeSource = "baked";
+            if (!TryLoadBakedRoute(out List<Vector3> pts, out List<float> speeds))
             {
-                Debug.LogWarning("[CityRaceManager] 空气墙不足，回退到兜底中心线。");
-                pts = new List<Vector3>(FallbackCenter.Length);
-                speeds = new List<float>(FallbackCenter.Length);
-                for (int i = 0; i < FallbackCenter.Length; i++)
+                routeSource = "airwalls";
+                if (!BuildRouteFromAirWalls(out pts, out speeds))
                 {
-                    pts.Add(new Vector3(FallbackCenter[i][0], 2.84f + WaypointLift, FallbackCenter[i][1]));
-                    speeds.Add(15f);
+                    routeSource = "fallback";
+                    Debug.LogWarning("[CityRaceManager] 空气墙不足，回退到兜底中心线。");
+                    pts = new List<Vector3>(FallbackCenter.Length);
+                    speeds = new List<float>(FallbackCenter.Length);
+                    for (int i = 0; i < FallbackCenter.Length; i++)
+                    {
+                        pts.Add(new Vector3(FallbackCenter[i][0], 2.84f + WaypointLift, FallbackCenter[i][1]));
+                        speeds.Add(15f);
+                    }
                 }
             }
 
@@ -374,11 +473,16 @@ namespace VRRacing
             Vector3 SlotPos(int slot) => basePos + dir * slots[slot][0] + right * slots[slot][1];
 
             var player = FindIncludingInactive(PlayerName);
-            if (player != null) PlaceCar(player, SlotPos(0), yaw);
+            if (player != null)
+            {
+                playerTransform = player.transform;
+                PlaceCar(player, SlotPos(0), yaw);
+            }
 
             for (int i = 0; i < AiNames.Length; i++)
             {
                 var go = FindIncludingInactive(AiNames[i]);
+                cachedAiCars[i] = go;
                 if (go == null)
                 {
                     Debug.LogWarning("[CityRaceManager] 未找到 " + AiNames[i]);
@@ -398,7 +502,7 @@ namespace VRRacing
                 }
             }
 
-            Debug.Log($"[CityRaceManager] 运行时发车完成：路线 {path.Length:F0} m / {pts.Count} 点，3 辆 AI 已放出，yaw={yaw:F1}");
+            Debug.Log($"[CityRaceManager] 运行时发车完成（{routeSource}）：路线 {path.Length:F0} m / {pts.Count} 点，3 辆 AI 已放出，yaw={yaw:F1}");
         }
 
         static void AlignProgress()

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 namespace VRRacing
@@ -27,7 +28,11 @@ namespace VRRacing
         [SerializeField] int mirrorLayer = 5;
         [SerializeField] float fieldOfView = 70f;
         [SerializeField] float nearClip = 0.05f;
-        [SerializeField] float farClip = 3000f;
+        [SerializeField] float farClip = 350f;
+        [Tooltip("PCVR 性能上限：即使场景序列化保留旧值 3000m，后视镜最远渲染距离也会被限制在此值内。")]
+        [SerializeField] float maxMirrorFarClip = 400f;
+        [Tooltip("注视后视镜时的最小刷新间隔（秒，默认 ~45Hz，0 表示每帧刷新）。")]
+        [SerializeField] float centerUpdateInterval = 0.022f;
 
         static readonly int LeftTexId = Shader.PropertyToID("_LeftTex");
         static readonly int RightTexId = Shader.PropertyToID("_RightTex");
@@ -41,6 +46,8 @@ namespace VRRacing
         readonly RenderTexture[] rightTextures = new RenderTexture[3];
         Material material;
         float nextPeripheralUpdate;
+        float nextCenterUpdate;
+        bool isRenderingMirror;
 
         public RacingSettings Settings
         {
@@ -67,18 +74,35 @@ namespace VRRacing
             CacheHiddenRenderers();
         }
 
-        void LateUpdate()
+        void OnEnable()
         {
+            RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
+        }
+
+        void OnDisable()
+        {
+            RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+        }
+
+        void OnBeginCameraRendering(ScriptableRenderContext context, Camera renderingCamera)
+        {
+            if (isRenderingMirror)
+                return;
+
             MirrorMode mode = settings != null ? settings.MirrorMode : MirrorMode.Off;
             bool visibleMode = mode != MirrorMode.Off;
 
-            if (mirrorRenderer != null)
+            if (mirrorRenderer != null && mirrorRenderer.enabled != visibleMode)
                 mirrorRenderer.enabled = visibleMode;
             if (!visibleMode)
                 return;
 
+            // 桌面追尾视角看不到座舱内后视镜，直接跳过渲染省出 2 次额外相机提交
+            if (viewDirector != null && !viewDirector.XrActive && !viewDirector.DesktopCockpit)
+                return;
+
             Camera source = ResolveCamera();
-            if (source == null || material == null)
+            if (source == null || renderingCamera != source || material == null)
                 return;
 
             if (!IsVisible(source))
@@ -96,6 +120,12 @@ namespace VRRacing
                     return;
                 nextPeripheralUpdate = Time.unscaledTime + Mathf.Max(0f, interval);
             }
+            else if (centerUpdateInterval > 0f)
+            {
+                if (Time.unscaledTime < nextCenterUpdate)
+                    return;
+                nextCenterUpdate = Time.unscaledTime + centerUpdateInterval;
+            }
 
             EnsureCameras();
             EnsureTextures(tier, mono);
@@ -107,16 +137,18 @@ namespace VRRacing
 
             float ipd = settings != null ? settings.MirrorIpd : 0.064f;
 
+            isRenderingMirror = true;
             HideVehicle(true);
             try
             {
-                RenderEye(leftCamera, source, -ipd * 0.5f, left);
+                RenderEye(context, leftCamera, source, -ipd * 0.5f, left);
                 if (!mono)
-                    RenderEye(rightCamera, source, ipd * 0.5f, right);
+                    RenderEye(context, rightCamera, source, ipd * 0.5f, right);
             }
             finally
             {
                 HideVehicle(false);
+                isRenderingMirror = false;
             }
 
             material.SetTexture(LeftTexId, left);
@@ -177,7 +209,7 @@ namespace VRRacing
             cameraComponent.allowHDR = false;
             cameraComponent.allowMSAA = false;
             cameraComponent.nearClipPlane = nearClip;
-            cameraComponent.farClipPlane = farClip;
+            cameraComponent.farClipPlane = Mathf.Min(farClip, Mathf.Max(50f, maxMirrorFarClip));
             cameraComponent.fieldOfView = fieldOfView;
             cameraComponent.cullingMask = ~(1 << mirrorLayer);
 
@@ -213,7 +245,7 @@ namespace VRRacing
             return texture;
         }
 
-        void RenderEye(Camera mirrorCamera, Camera source, float eyeOffset, RenderTexture target)
+        void RenderEye(ScriptableRenderContext context, Camera mirrorCamera, Camera source, float eyeOffset, RenderTexture target)
         {
             if (mirrorCamera == null)
                 return;
@@ -234,12 +266,13 @@ namespace VRRacing
             mirrorCamera.targetTexture = target;
             mirrorCamera.transform.SetPositionAndRotation(reflectedPosition, reflectedRotation);
             mirrorCamera.fieldOfView = fieldOfView;
+            mirrorCamera.farClipPlane = Mathf.Min(farClip, Mathf.Max(50f, maxMirrorFarClip));
             mirrorCamera.aspect = target.width / (float)target.height;
             mirrorCamera.ResetProjectionMatrix();
 
             Vector4 clipPlane = CameraSpacePlane(mirrorCamera, mirrorPosition, mirrorNormal);
             mirrorCamera.projectionMatrix = mirrorCamera.CalculateObliqueMatrix(clipPlane);
-            mirrorCamera.Render();
+            UniversalRenderPipeline.RenderSingleCamera(context, mirrorCamera);
         }
 
         static Vector4 CameraSpacePlane(Camera cameraComponent, Vector3 position, Vector3 normal)
