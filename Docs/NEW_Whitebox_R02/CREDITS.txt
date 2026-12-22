@@ -1,0 +1,43 @@
+Credit lines for Sports Cars (CC BY 4.0). Copy the lines for the models you use.
+
+"Hypercar" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Track Day Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Mid-Engine Sports Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"V12 Grand Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Widebody Drift Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Targa Sports Car" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Classic V8 Fastback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Drag Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Super Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Electric Sports Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Rally Hatchback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Pocket Rocket Hatch" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+
+If you use the whole pack, one line is enough:
+"Sports Cars" by vinish.dev (https://vinish.dev/free-3d-models/sports-cars/), CC BY 4.0
+
+https://creativecommons.org/licenses/by/4.0/
+Changes in the VR12 adaptation: coordinate conversion, wheel orientation normalization, material batching with palettes, URP materials, altered glass transparency and camera mount suggestions and removal of 112 duplicate lamp lens triangles on Rally Hatchback. Original models and textures by vinish.dev. Cockpit previews are renders of the models. No endorsement implied.
+
+R02 changes: whitebox-only surface remapping, physical switches, dials, paddles,
+steering markers, console geometry, normalized transforms and optional driver markers.
+Dials, display plots and switch faces are static scale studies. No working telemetry.
+No original Ferrari mesh or HollowRift content is included. The optional editor
+menu locates the project's own portal in the current scene.
+
+Additional sources: Poly Haven (CC0, https://polyhaven.com/license).
+Selected components, mesh reduction, reassembly, rescaling, placement,
+geometry-only material replacement. No endorsement is implied.
+
+Coastal Cliff 04 / Rob Tuytel, Rico Cilliers / https://polyhaven.com/a/coastal_cliff_04
+Fire Hydrant / Gonçalo Felício / https://polyhaven.com/a/fire_hydrant
+Modular Factory Facade / James Ray Cock / https://polyhaven.com/a/modular_factory_facade
+Modular Street Seating / Stuart Attenborrow / https://polyhaven.com/a/modular_street_seating
+Modular Urban Apartments Facade / James Ray Cock / https://polyhaven.com/a/modular_urban_apartments_facade
+Mountainside / Dario Barresi, Rico Cilliers / https://polyhaven.com/a/mountainside
+Namaqualand Rocks 01 / Greg Zaal, Jenelle van Heerden / https://polyhaven.com/a/namaqualand_rocks_01
+Planter Box 02 / James Ray Cock / https://polyhaven.com/a/planter_box_02
+Power Box 01 / Rico Cilliers, Yann Kervran / https://polyhaven.com/a/power_box_01
+Rock Face 02 / Dario Barresi, Rico Cilliers / https://polyhaven.com/a/rock_face_02
+Street Lamp 02 / Josh Dean / https://polyhaven.com/a/street_lamp_02
+Utility Box 01 / James Ray Cock / https://polyhaven.com/a/utility_box_01

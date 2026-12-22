@@ -1,0 +1,17 @@
+prefab,mesh_instances,dual_lod,all_high_tris,all_low_tris_before_culling
+City,288,21,1413653,467506
+Forest,1732,1309,3816008,1044457
+Finale,722,176,3796909,2746901
+Car_ClassicV8Fastback,10,0,160304,160304
+Car_DragCoupe,10,0,158631,158631
+Car_ElectricSportsSaloon,9,0,138868,138868
+Car_Hypercar,10,0,144682,144682
+Car_MidEngineSportsCoupe,10,0,141941,141941
+Car_PocketRocketHatch,10,0,129802,129802
+Car_RallyHatchback,10,0,158932,158932
+Car_SuperSaloon,10,0,156267,156267
+Car_TargaSportsCar,10,0,146879,146879
+Car_TrackDayCoupe,10,0,144789,144789
+Car_V12GrandCoupe,10,0,144814,144814
+Car_WidebodyDriftCoupe,10,0,144218,144218
+F812_AddOn,1,0,796,796
