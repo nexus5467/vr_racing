@@ -95,6 +95,8 @@ namespace VRRacing.Desktop
             car = driver;
             view = cameras;
             material = new Material(shader) { name = type + " interior materials" };
+            var bar = type == Car.Motorbike && driver is PG.BikeController rider ? rider.Handlebar : null;
+            R12Coach.Fit(driver, cameras, 12 + (int)type, bar);
             var details = new Model();
             Transform chassis = transform;
             switch (type)

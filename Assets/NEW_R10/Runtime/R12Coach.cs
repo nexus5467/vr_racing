@@ -1,0 +1,136 @@
+using System;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+using VRRacing.Finale;
+
+namespace VRRacing.Desktop
+{
+    // A common material and packed source, with just the current vehicle expanded.
+    [DefaultExecutionOrder(1936)]
+    public sealed class R12Coach : MonoBehaviour
+    {
+        static readonly int Grain = Shader.PropertyToID("_R12Grain");
+        // R11Cabins order, followed by the seven heritage variants.
+        static readonly int[] Accent = {
+            0xd33426,0xc4834b,0xe55326,0x62c6d0,0x9574cd,0xdf9d46,0xeeb438,
+            0xd54830,0x995450,0x5eb0a7,0x4e99be,0xc09063,0xd54872,0xe0602b,
+            0xb3624e,0xd5c641,0x8297a4,0xe89541,0xf6be46,0xc67b4d};
+        static readonly int[] Trim = {
+            0x393336,0x673b25,0x393338,0x465662,0x373046,0x4b392d,0x4e4133,
+            0x313d36,0x572e33,0x253836,0x28313b,0x68402c,0x42374d,0x382c2a,
+            0x522b35,0x272c30,0x303a47,0x474437,0x3d3834,0x493730};
+        byte[] raw;
+        readonly long[] offsets = new long[20];
+        readonly Mesh[] meshes = new Mesh[2];
+        readonly MeshRenderer[] parts = new MeshRenderer[2];
+        Material finish;
+        Texture2D surface;
+        XrViewDirector cameras;
+        public int Index {get;private set;}=-1;
+        public int Count => (parts[0]?1:0)+(parts[1]?1:0);
+        public bool Visible => parts[0] && parts[0].enabled;
+
+        // Called by the same vehicle identification code that selects the active instruments.
+        public static bool Fit(PG.CarController car,XrViewDirector view,int index,Transform steering=null)
+        {
+            var fleet=R10Fleet.Instance;
+            if(!fleet||!car||!view||index<0||index>=20)return false;
+            var kit=fleet.GetComponent<R12Coach>();
+            if(!kit)kit=fleet.gameObject.AddComponent<R12Coach>();
+            if(!kit.finish&&!kit.Prepare())return false;
+            kit.cameras=view;
+            kit.Select(car.transform,steering,index);
+            return kit.Visible||kit.Count>0;
+        }
+
+        bool Prepare()
+        {
+            var geometry=Resources.Load<TextAsset>("R12Cabins");
+            var grain=Resources.Load<TextAsset>("R12Grain");
+            var shader=Resources.Load<Shader>("R12Finish");
+            if(!geometry||!grain||!shader||!shader.isSupported)return false;
+            raw=geometry.bytes;
+            Resources.UnloadAsset(geometry);
+            using(var r=new BinaryReader(new MemoryStream(raw,false))){
+                if(r.ReadInt32()!=0x32424143||r.ReadInt32()!=20)throw new InvalidDataException("R12 header");
+                for(int i=0;i<20;i++){
+                    offsets[i]=r.BaseStream.Position;
+                    for(int j=0;j<2;j++){
+                        var n=r.ReadInt32();var count=r.ReadInt32();
+                        if(n<0||n>65535||count<0||count>400000||count%3!=0||(n==0)!=(count==0))
+                            throw new InvalidDataException("R12 part");
+                        r.BaseStream.Seek(n*16+count*2,SeekOrigin.Current);
+                    }
+                }
+                if(r.BaseStream.Position!=raw.Length)throw new InvalidDataException("R12 length");
+            }
+            surface=new Texture2D(512,512,TextureFormat.RGBA32,true,true){
+                name="R12 leather, brushed, veneer, weave",filterMode=FilterMode.Trilinear,
+                wrapMode=TextureWrapMode.Repeat,anisoLevel=2
+            };
+            surface.SetPixelData(grain.bytes,0);
+            surface.Apply(true,true);
+            Resources.UnloadAsset(grain);
+            Shader.SetGlobalTexture(Grain,surface);
+            finish=new Material(shader){name="R12 Interior"};
+            Debug.Log("R12 ready 20 cockpit sets");
+            return true;
+        }
+        static Color Tint(int hex) => new Color32((byte)(hex>>16),(byte)(hex>>8),(byte)hex,255);
+
+        void Select(Transform body,Transform steering,int id)
+        {
+            Clear();
+            Index=id;
+            finish.SetColor("_Accent",Tint(Accent[id]));
+            finish.SetColor("_Trim",Tint(Trim[id]));
+            using(var r=new BinaryReader(new MemoryStream(raw,false))){
+                r.BaseStream.Position=offsets[id];
+                for(int k=0;k<2;k++){
+                    int n=r.ReadInt32();int count=r.ReadInt32();
+                    if(n==0)continue;
+                    Transform parent=k==0?body:steering;
+                    if(!parent){Debug.LogWarning("R12 moving part has no steering pivot");continue;}
+                    var p=new Vector3[n];var normals=new Vector3[n];var uv=new Vector2[n];
+                    for(int j=0;j<n;j++){
+                        p[j]=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
+                        normals[j]=new Vector3(r.ReadSByte(),r.ReadSByte(),r.ReadSByte())*(1f/127f);
+                        uv[j]=new Vector2(r.ReadByte(),0);
+                    }
+                    var triangles=new int[count];
+                    for(int j=0;j<count;j++)triangles[j]=r.ReadUInt16();
+                    var mesh=new Mesh{name=k==0?"R12 cabin":"R12 steering",vertices=p,normals=normals,uv=uv,triangles=triangles};
+                    meshes[k]=mesh;
+                    mesh.UploadMeshData(true);
+                    var part=new GameObject(mesh.name){layer=body.gameObject.layer};
+                    part.transform.SetParent(parent,false);
+                    part.AddComponent<MeshFilter>().sharedMesh=mesh;
+                    var mr=part.AddComponent<MeshRenderer>();parts[k]=mr;
+                    mr.sharedMaterial=finish;mr.shadowCastingMode=ShadowCastingMode.Off;mr.receiveShadows=false;
+                    mr.lightProbeUsage=LightProbeUsage.Off;mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
+                }
+            }
+            LateUpdate();
+        }
+        void LateUpdate()
+        {
+            bool inside=cameras&&(cameras.DesktopCockpit||cameras.XrActive);
+            foreach(var r in parts)if(r&&r.enabled!=inside)r.enabled=inside;
+        }
+        void Clear()
+        {
+            for(int i=0;i<parts.Length;i++){
+                if(parts[i]){parts[i].enabled=false;Destroy(parts[i].gameObject);}
+                if(meshes[i])Destroy(meshes[i]);
+                parts[i]=null;meshes[i]=null;
+            }
+        }
+        void OnDestroy()
+        {
+            Clear();
+            if(surface){Shader.SetGlobalTexture(Grain,null);Destroy(surface);}
+            if(finish)Destroy(finish);
+        }
+    }
+}

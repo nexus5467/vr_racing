@@ -22,6 +22,7 @@ Shader "VRRacing/R11/Cabins"
    #pragma fragment Frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
 
    CBUFFER_START(UnityPerMaterial)
    float4 _Telemetry, _InputData, _TrimColour, _WheelAccent;
@@ -140,25 +141,22 @@ Shader "VRRacing/R11/Cabins"
     float2 hand=float2(sin(angle),cos(angle));
     float needle=1-smoothstep(.018,.033,segment(p,-.15*hand,.69*hand));
     float hub=1-smoothstep(.041,.076,r);
-    float tag=rev?labelAt(uv,float2(.5,.265),float2(.34,.113),int4(23275,4843,23549,0),3)
-     :labelAt(uv,float2(.5,.265),float2(.41,.113),int4(23277,23549,4772,23533),4);
-    float digitRow=numeral(float2(uv.x,(uv.y-.135)/.105),mark,2.7);
-    dial=lerp(dial,tint*.75,max(tag,digitRow));
+    // One legible digital repeater inside each analog dial.
+    float reading=numeral(float2(uv.x,(uv.y-.195)/.155),mark,4.3);
+    dial=lerp(dial,tint*.86,reading);
     return lerp(dial,float3(.97,.30,.11),max(needle,hub));
    }
 
    float3 upholstery(CabinData i,float3 n)
    {
-    float2 grainUv=(i.local.xy+i.local.z*float2(.53,-.71))*float2(519,487);
-    float2 grainCell=floor(grainUv);
-    float speck=frac(52.9829189*frac(dot(grainCell,float2(.06711056,.00583715))));
-    float soft=1-smoothstep(.28,1.3,length(fwidth(grainUv)));
-    float weave=sin(grainUv.x*.33+grainUv.y*.34)*sin(grainUv.x*.37-grainUv.y*.32);
-    float3 grain=1+soft*lerp(.19*(speck-.5),.105*weave,_Weave);
-    float lit=.80+.20*saturate(.43+.37*n.y+.20*dot(n,GetMainLight().direction));
+    float2 grainUv=(i.local.xy+i.local.z*float2(.53,-.71))*4.5;
+    float4 relief=SAMPLE_TEXTURE2D(_R12Grain,sampler_R12Grain,grainUv)-.5;
+    float grain=1+lerp(.36*relief.r,.43*relief.a,_Weave);
+    float lit=.52+.46*saturate(.37+.55*n.y+.16*dot(n,GetMainLight().direction));
     float3 eye=normalize(GetCameraPositionWS()-i.world);
-    float fresnel=pow(1-saturate(dot(n,eye)),3);
-    return _TrimColour.rgb*grain*lit*(.32+.68*R10Night())+float3(.026,.028,.031)*fresnel;
+    float fresnel=pow(1-saturate(abs(dot(n,eye))),3);
+    float3 bounce=R10Env(reflect(-eye,n),4.45+.24*relief.r);
+    return _TrimColour.rgb*grain*lit*(.32+.68*R10Night())+(.006+.035*fresnel)*bounce+float3(.019,.023,.026)*fresnel;
    }
 
    float3 steeringFinish(CabinData i,float3 n,int model)
@@ -264,6 +262,10 @@ Shader "VRRacing/R11/Cabins"
     if(face==12)return half4(fascia(i,model),1);
     if(face==13)return half4(vent(i,model),1);
     float3 panel=float3(.008,.011,.015)+.010*pow(saturate(uv.y),3);
+    float3 viewer=normalize(GetCameraPositionWS()-i.world);
+    float reflectivity=pow(1-abs(dot(n,viewer)),3);
+    float cover=1-smoothstep(.015,.25,min(min(uv.x,uv.y),min(1-uv.x,1-uv.y)));
+    panel+=R10Env(reflect(-viewer,n),2.32)*(.007+.022*reflectivity+.015*cover);
     float2 inset=abs(uv-.5)-float2(.408,.365);
     float frame=smoothstep(.001,.039,max(inset.x,inset.y));
     panel=lerp(panel,tint*.112,frame);

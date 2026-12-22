@@ -20,6 +20,7 @@ Shader "VRRacing/R11/Heritage"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             #include "../Shaders/Light.hlsl"
+   TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
 
             CBUFFER_START(UnityPerMaterial)
             float4 _Data, _Motion;
@@ -240,17 +241,18 @@ Shader "VRRacing/R11/Heritage"
                 float3 coat = input.color.rgb;
                 float2 weave = (input.local.xy + input.local.z*float2(.79,-.63)) * 590;
                 float mask = 1 - smoothstep(.6,1.3,length(fwidth(weave)));
-                float grit = (Hash(floor(weave))-.5)*mask;
+                float4 relief=SAMPLE_TEXTURE2D(_R12Grain,sampler_R12Grain,weave*.00732)-.5;
+                float grit = relief.r;
                 float reflected = .013;
                 if (kind == 1 || kind == 3)
                 {
                     float pattern = ((sin(weave.x * 1.65) * sin(weave.y * 1.75))*.5+.5)*mask;
-                    coat *= 1 + grit*.37 + (pattern-.25)*(kind == 3 ? .38 : .21);
+                    coat *= 1 + relief.a*.38 + (pattern-.25)*(kind == 3 ? .19 : .12);
                     reflected = kind == 3 ? .047 : .009;
                 }
                 else if (kind == 2 || kind == 5)
                 {
-                    float lines = (Hash(float2(0,floor(weave.y*2.2)))-.5)*mask;
+                    float lines = relief.g;
                     coat *= 1 + .27*lines;
                     reflected = kind == 2 ? .10 : .049;
                 }

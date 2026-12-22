@@ -1,0 +1,7 @@
+[BuildTools] result=Succeeded, scenes=3, size=1873MB, errors=0, time=00:00:30.2140334
+[XrViewDirector] XR device active=False, using=desktop cockpit
+R09 desktop mix active, 3 score layers, 7 regions, Velvet12
+R12 ready 20 cockpit sets
+R11 active, 17 reflections, loaded 812=True
+R10 street groups 108
+[CityRaceManager] 运行时发车完成（baked）：路线 1183 m / 144 点，3 辆 AI 已放出，yaw=-38.5

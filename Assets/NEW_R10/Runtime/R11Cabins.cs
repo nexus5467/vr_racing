@@ -47,6 +47,11 @@ namespace VRRacing.Desktop
         PG.CarController car;
         XrViewDirector view;
         Rigidbody body;
+        MeshFilter dashFilter;
+        Mesh stockFace, fittedFace;
+        MeshRenderer thumbKeys;
+        bool keysHidden;
+        bool detailed;
         Mesh assembly, stockBody, fittedBody, stockWheel, fittedWheel;
         Material instruments, upperTrim, lowerTrim, rimTrim, spokeTrim;
         MeshRenderer generated, originalDials, originalConsole, originalDash, bodyRenderer, wheelRenderer, centerMark;
@@ -108,6 +113,9 @@ namespace VRRacing.Desktop
             instruments = new Material(shader) { name = Models[model] + " instrument materials" };
             instruments.SetFloat("_CabinStyle", model);
 
+            bool detail = R12Coach.Fit(driver, cameras, model + 1, wheel);
+            detailed = detail;
+            if (detail) FitTunnel(dash, console);
             var colour = Housings[model];
             var parts = new Parts(transform.worldToLocalMatrix, colour, Markings[model]);
             Transform center = console.transform;
@@ -127,10 +135,15 @@ namespace VRRacing.Desktop
                 Part(pod, dialX + x, y, width, height, .061f, face);
             void Knob(float x, float y, float scale) =>
                 Part(center, x, y, scale, scale, .022f, Face.Knob, true);
-            void Fascia(float x, float y, float z, float width, float height, float depth) =>
+            void Fascia(float x, float y, float z, float width, float height, float depth)
+            {
+                if (detail && width > .355f && height < .16f && y < -.103f) return;
                 parts.Add(center, new Vector3(x, y, z), width, height, depth, Face.Fascia, false);
-            void Vent(float x, float y, float z, float width, float height, bool circular = false) =>
-                parts.Add(center, new Vector3(x, y, z), width, height, .052f, Face.Vent, circular);
+            }
+            void Vent(float x, float y, float z, float width, float height, bool circular = false)
+            {
+                if (!detail) parts.Add(center, new Vector3(x, y, z), width, height, .052f, Face.Vent, circular);
+            }
 
             if (dials)
             {
@@ -285,6 +298,50 @@ namespace VRRacing.Desktop
             return material;
         }
 
+        // The old selector is split between the body and cabin meshes. Only remove
+        // triangles completely inside the volume occupied by the new console.
+        bool[] RecessMask(Transform source, MeshRenderer console, Vector3[] vertices)
+        {
+            var inside = new bool[vertices.Length];
+            if (!detailed) return inside;
+            var m = car.transform.worldToLocalMatrix * source.localToWorldMatrix;
+            var p = car.transform.InverseTransformPoint(console.transform.position);
+            for (int j = 0; j < vertices.Length; j++)
+            {
+                var d = m.MultiplyPoint3x4(vertices[j]) - p;
+                inside[j] = Mathf.Abs(d.x) < .119f && d.y > -.538f && d.y < -.197f &&
+                    d.z > -.484f && d.z < -.066f;
+            }
+            return inside;
+        }
+
+        static bool InRecess(bool[] mask, int a, int b, int c) => mask[a] && mask[b] && mask[c];
+
+        void FitTunnel(MeshRenderer dash, MeshRenderer console)
+        {
+            dashFilter = dash.GetComponent<MeshFilter>();
+            if (!dashFilter || !dashFilter.sharedMesh || !dashFilter.sharedMesh.isReadable) return;
+            stockFace = dashFilter.sharedMesh;
+            var mask = RecessMask(dashFilter.transform, console, stockFace.vertices);
+            for (int j = 0; j < stockFace.subMeshCount; j++)
+            {
+                var sub = stockFace.GetSubMesh(j);
+                if (sub.topology != MeshTopology.Triangles) continue;
+                int start = sub.baseVertex;
+                var indices = stockFace.GetTriangles(j, false);
+                var keep = new List<int>(indices.Length);
+                for (int k = 0; k < indices.Length; k += 3)
+                {
+                    if (InRecess(mask, indices[k] + start, indices[k+1] + start, indices[k+2] + start)) continue;
+                    keep.Add(indices[k]); keep.Add(indices[k+1]); keep.Add(indices[k+2]);
+                }
+                if (keep.Count == indices.Length) continue;
+                if (!fittedFace) fittedFace = Instantiate(stockFace);
+                fittedFace.SetTriangles(keep,j,false,start);
+            }
+            if (fittedFace) fittedFace.UploadMeshData(true);
+        }
+
         void FitBody(MeshRenderer shell, MeshRenderer console, MeshRenderer dials, int model)
         {
             if (!shell) return;
@@ -299,6 +356,7 @@ namespace VRRacing.Desktop
             if (!stockBody.isReadable) return;
 
             var vertices = stockBody.vertices;
+            var tunnelZone = RecessMask(bodyFilter.transform, console, vertices);
             var consoleZone = PanelVertices(console, bodyFilter.transform, vertices, new Vector3(.021f, .028f, .094f));
             var dialZone = PanelVertices(dials, bodyFilter.transform, vertices, new Vector3(.009f, .012f, .076f));
             for (int slot = 0; slot < stockBody.subMeshCount; slot++)
@@ -314,7 +372,7 @@ namespace VRRacing.Desktop
                     int c = indices[i + 2] + subMesh.baseVertex;
                     bool inConsole = consoleZone[a] && consoleZone[b] && consoleZone[c];
                     bool inDials = slot != dashboard && dialZone[a] && dialZone[b] && dialZone[c];
-                    if (inConsole || inDials) continue;
+                    if (inConsole || inDials || InRecess(tunnelZone, a, b, c)) continue;
                     keep.Add(indices[i]);
                     keep.Add(indices[i + 1]);
                     keep.Add(indices[i + 2]);
@@ -368,10 +426,14 @@ namespace VRRacing.Desktop
             if (fittedWheelMaterials.Length > 2) fittedWheelMaterials[2] = spokeTrim;
             foreach (var part in wheel.GetComponentsInChildren<MeshRenderer>(true))
             {
+                if (detailed && part.name.StartsWith("ThumbKeys", StringComparison.Ordinal))
+                {
+                    thumbKeys = part;
+                    keysHidden = part.forceRenderingOff;
+                }
                 if (!part.name.StartsWith("CenterMark", StringComparison.Ordinal)) continue;
                 centerMark = part;
                 markHidden = part.forceRenderingOff;
-                break;
             }
             if (!stockWheel.isReadable) return;
             var positions = stockWheel.vertices;
@@ -464,6 +526,8 @@ namespace VRRacing.Desktop
             if (wheelFilter && fittedWheel) wheelFilter.sharedMesh = cockpit ? fittedWheel : stockWheel;
             if (wheelRenderer && fittedWheelMaterials != null)
                 wheelRenderer.sharedMaterials = cockpit ? fittedWheelMaterials : stockWheelMaterials;
+            if (dashFilter && fittedFace) dashFilter.sharedMesh = cockpit ? fittedFace : stockFace;
+            if (thumbKeys) thumbKeys.forceRenderingOff = cockpit || keysHidden;
             if (centerMark) centerMark.forceRenderingOff = cockpit || markHidden;
         }
 
@@ -477,6 +541,7 @@ namespace VRRacing.Desktop
             Destroy(rimTrim);
             Destroy(spokeTrim);
             Destroy(fittedWheel);
+            Destroy(fittedFace);
             Destroy(fittedBody);
         }
 

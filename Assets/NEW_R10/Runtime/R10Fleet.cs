@@ -149,6 +149,7 @@ namespace VRRacing.Desktop
                 return;
             }
             body=car.transform;
+            R12Coach.Fit(car,view,0);
             var panel=new GameObject("812 live cluster");panel.transform.SetParent(body,false);
             panel.AddComponent<R10Cluster>().Fit(car,view);
             var filter=shell.GetComponent<MeshFilter>();

@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><title>VR Racing · R12 座舱图鉴</title>
+<style>
+:root{color-scheme:dark;--acc:#f4b579;--dim:#a0adb9;--line:#27303a}*{box-sizing:border-box}body{margin:0;background:#0c1014;color:#ebedf1;font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif}main{width:min(1500px,95%);margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{padding:17px 0;border-bottom:1px solid var(--line)}.logo,small,.number{font:600 13px/1.6 Consolas,monospace;letter-spacing:.1em;color:var(--acc)}.logo{color:white;font-size:17px;font-style:italic}.logo i{display:inline-block;width:6px;height:14px;transform:skew(-18deg);background:var(--acc);box-shadow:10px 0 var(--acc),20px 0 var(--acc);margin-right:35px}.row{margin:14px 0}
+a{color:#b9c5cf;text-decoration:none}a:hover{color:white}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3.2vw,44px);font-weight:620;letter-spacing:-.018em;line-height:1.18}h2{font-size:25px;padding:6px 0}h3{font-size:18px;font-weight:550}p{color:#b7c3cd}button{background:#171e25;border:1px solid #33404d;color:#e0e7eb;padding:8px 13px;border-radius:6px;cursor:pointer;font:inherit;font-size:14px}button:hover,button:focus-visible{border-color:var(--acc)}button[aria-pressed=true]{color:#171616;background:var(--acc);border-color:var(--acc);font-weight:650}
+.group{display:flex;gap:6px;flex-wrap:wrap}section{border-bottom:1px solid var(--line);padding:10px 0 24px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:17px}.display{min-width:0}.rail{display:flex;flex-direction:column;gap:4px;overflow:auto;max-height:min(56vw,835px);scrollbar-color:#596570 #12171d;scrollbar-width:thin}.rail button{border:1px solid transparent;text-align:left;display:flex;align-items:center;padding:8px;gap:11px;font-size:14px}.rail span{font:12px Consolas;color:var(--dim)}.rail button[aria-pressed=true] span{color:#644528}
+#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#1e252b;--split:0%}
+#stage img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;user-select:none}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}#divider{position:absolute;left:var(--split);height:100%;width:2px;background:white;pointer-events:none}#divider b{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:36px;height:36px;text-align:center;background:white;color:#171719;line-height:34px}#stage label{position:absolute;left:12px;top:12px;background:#070a0fc9;color:white;padding:4px 10px;font:600 13px Consolas;border-radius:4px}#stage label.last{left:auto;right:12px;color:var(--acc)}
+#split{cursor:ew-resize;position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0}#stage:not(.compare) .dual{display:none}#stage:focus-within{outline:2px solid var(--acc)}
+.details{margin:16px 0 3px;padding-left:15px;border-left:2px solid var(--acc)}.details p{margin-top:4px}#movies{padding-top:26px}video{width:100%;max-height:78vh;display:block;background:#0a0e12;border-radius:7px;margin-bottom:13px}footer{padding:20px 0 35px;font-size:14px}.meta{color:var(--dim);font-size:13px}
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}.rail{flex-direction:row;grid-row:1;padding-bottom:5px}.rail button{white-space:nowrap}.row{gap:10px}.group{gap:5px}button{padding:7px 10px}.layout{gap:9px}nav{gap:10px}header{font-size:13px}#stage label{font-size:10px}}
+</style></head>
+<body><main>
+<header><div class=logo><i></i>VR RACING　<small>NEW R12</small></div><nav><a href="#garage">座舱图鉴</a><a href="#movies">实机视频</a><a href="快速上手.txt">驾驶操作</a></nav></header>
+<section id="garage">
+<div class=row><div><small id=seq></small><h1 id=title></h1></div><div class=group><button id=prev aria-label=上一辆>←</button><button id=next aria-label=下一辆>→</button><button id=toggle>对比 R11</button><button id=jump>看这辆车的环视</button></div></div>
+<div class=layout><div class=display>
+<div id=stage><img id=fresh alt=R12><img class=dual id=old alt=R11><label class=dual>R11</label><label class=last>R12</label><div id=divider class=dual><b>↔</b></div><input class=dual type=range id=split min=0 max=100 value=50 aria-label=新旧分界></div>
+<div class=row><div class=group id=poses><button>中控</button><button>车门一侧</button><button>方向盘</button><button>正前方</button><button>低头</button><button>行驶中</button></div><a target=_blank id=full>原图 ↗</a></div>
+<div class=details><h3 id=variant></h3><p id=desc></p></div>
+<p class=meta id=hint></p></div><div class=rail id=rail></div></div>
+</section><section id=movies><small>MOTION　/　20 CARS</small><div class=row><h2>驾驶座上看细节</h2><div class=group id=clips><button>座舱环视 · 70 秒</button><button>试驾 · 40 秒</button></div></div>
+<video id=v controls playsinline preload=metadata poster="Frames/Core00.jpg"></video><div class=row><p id=status></p><a id=file target=_blank>单独打开 ↗</a></div><p id=notes class=meta></p></section>
+<footer class=row><span>电脑端驾驶位按住鼠标右键观察，松开回正。C 换车，V 切换视角。</span><nav><a href="README.md">制作说明</a><a href="Reports/garage.csv">试驾记录</a><a href="CREDITS.txt">素材来源</a></nav></footer>
+</main><script>
+const data=[["812", "V12 敞篷 GT", "用细金属圈包住四个涡轮风口。红色饰线从副驾碳纤维饰板延伸到门板，中央三键桥两边各加了一道有缝线的护边。"], ["Classic V8", "经典快背", "双圆表加深表圈和遮光檐，胡桃木饰面下是机械旋钮，镂空辐条方向盘配金属导槽和木质球头。"], ["Drag Coupe", "直线加速", "中央是加长的 T 形换挡杆，旁边一排带隔板的拨杆。红橙色门带与方向盘旋钮呼应。"], ["Electric Sports Saloon", "电动运动轿车", "一体式宽屏保留眼前净空，细长风道和冷色饰边连起台面与车门。中控采用旋转选择器。"], ["Hypercar", "超级跑车", "窄条风口带水平拨片，双臂旋钮和扁平轮圈随手转动。中控下层排列行驶选择键和拨杆。"], ["Mid-engine Sports Coupe", "中置跑车", "双涡轮风口分别建了径向叶片和中央拨片。下方有双旋钮和带皮质防尘套的机械挡杆。"], ["Pocket Rocket", "小型钢炮", "两只小圆风口配短挡杆，暖色中控和门衬都沿用车身紧凑的比例。"], ["Rally Hatchback", "拉力掀背", "领航行程表下方是带保护片的开关组，长挡杆旁保留独立手刹，车门改用醒目的红色拉带。"], ["Super Saloon", "性能轿车", "深红色包覆配金属饰边，宽条风口和旋转选择器旁增加独立的温度调节与车窗开关。"], ["Targa", "开放式车顶跑车", "三枚独立表圈配木质饰条、金属辐条和短行程开槽挡座。"], ["Track Day", "赛道日", "低表罩给换挡灯留出视野，方向盘设有两侧旋钮。蓝色织带车门与中控拨杆用于区分赛道版本。"], ["V12 Grand Coupe", "长途双门 GT", "双圆表与木纹面板配暖金属包边，中央保留数字转速，旋钮式选择器和扶手沿纵向排布。"], ["Widebody Drift", "宽体漂移", "侧滑角仪表、独立竖杆、红色换挡头和织带拉手组成漂移套件。"], ["PG86 Drift", "漂移版", "右舵快拆方向盘配金属拨杆组。保留原挡杆位置和独立手刹，用织带与防滑表面替换门板空白。"], ["PG86 Stock", "原厂版", "酒红软包配暖色金属拉手，副驾驶侧是饰板、风口和独立扶手。"], ["S34 Race", "赛车版", "窄仪表和驾驶者一侧的副表延续原布局，门上采用黄色拉带，副驾台面增加带隔板的拨键。"], ["S34 Stock", "原厂版", "沿用三联副表与原厂方向盘。车门内侧增加银色曲柄、扶手和车窗开关。"], ["GMS 4×4", "越野车", "俯仰仪旁放置粗框风口和横向扶手，门上有独立抓手，挡把外圈与中控旋钮采用暖金属色。"], ["Motorbike", "摩托车", "双圆表下加装金属联板压盖，独立的开关盒、胶套、手柄和线束跟随车把旋转。油箱盖留在车身。"], ["Truck", "重型卡车", "利用高坐姿下方空间布置成组按键和红黄拉钮，副驾有双风口，门内加大扶手与拉手。"]], $=k=>document.getElementById(k),pad=n=>String(n).padStart(2,'0'),modes=['Core','Door','Wheel','Interior','Shift','Drive'];
+let at=0,pose=0,compare=false,clip=-1;
+function active(id,n){[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',n===i))}
+function draw(i,p=pose){
+ at=(i+20)%20;pose=p;
+ const [title,kind,info]=data[at];$('seq').textContent='COCKPIT　 /　'+pad(at+1)+'　—　20';$('title').textContent=title;$('variant').textContent=kind;$('desc').textContent=info;
+ active('rail',at);active('poses',pose);
+ const r=$('rail'),b=r.children[at];r.scrollLeft=b.offsetLeft-r.offsetLeft-(r.clientWidth-b.clientWidth)/2;r.scrollTop=b.offsetTop-r.offsetTop-(r.clientHeight-b.clientHeight)/2;
+ const file=modes[pose]+pad(at)+'.jpg';$('fresh').src=$('full').href='Frames/'+file;
+ if(pose<4)$('old').src='Frames/Old'+file;
+ $('toggle').disabled=pose>=4;
+ $('stage').classList.toggle('compare',pose<4&&compare);
+ $('toggle').setAttribute('aria-pressed',compare&&pose<4);
+ $('toggle').textContent=pose>=4?'仅 R12':compare?'关闭对比':'对比 R11';
+ $('hint').textContent=pose<4&&compare?'拖动分界线查看同机位对比。左侧为 R11，右侧为 R12。':'方向键左右换车。驾驶位照片来自游戏相机，低头和行驶仅提供 R12 画面。';
+ $('stage').style.setProperty('--split',$('split').value+'%');
+}
+data.forEach(([title],i)=>{const b=document.createElement('button');b.innerHTML='<span>'+pad(i+1)+'</span>'+title;b.onclick=()=>draw(i);$('rail').append(b)});
+[...$('poses').children].forEach((b,i)=>b.onclick=()=>draw(at,i));
+$('next').onclick=()=>draw(at+1);$('prev').onclick=()=>draw(at-1);$('toggle').onclick=()=>{compare=!compare;draw(at)};
+$('split').oninput=e=>$('stage').style.setProperty('--split',e.target.value+'%');
+document.addEventListener('keydown',e=>{if(['INPUT','VIDEO'].includes(e.target.tagName)||scrollY>=$('movies').offsetTop-120)return;if(e.key==='ArrowLeft')draw(at-1);if(e.key==='ArrowRight')draw(at+1)});
+const v=$('v');
+function movie(i){if(i===clip)return;clip=i;v.pause();active('clips',i);v.src=$('file').href=['NEW_R12_Tour_70s.mp4','NEW_R12_Drive_40s.mp4'][i];$('notes').textContent=i?'每车 2 秒，城市起步与转向。无声，30 帧／秒。':'每车 3.5 秒，停在原地从门侧移向中控。配乐来自项目原曲 Headland，24 帧／秒。';$('status').textContent='01  /  812'}
+v.ontimeupdate=()=>{const n=Math.min(19,Math.floor(v.currentTime/(clip?2:3.5)));$('status').textContent=pad(n+1)+'  /  '+data[n][0]+'　'+data[n][1]};
+[...$('clips').children].forEach((b,i)=>b.onclick=()=>movie(i));
+$('jump').onclick=()=>{movie(0);v.currentTime=at*3.5;$('movies').scrollIntoView();v.play().catch(()=>{})};
+draw(0);movie(0);
+</script></body></html>

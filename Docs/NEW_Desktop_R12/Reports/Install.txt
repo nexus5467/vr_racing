@@ -1,0 +1,22 @@
+R12 actual 0 ok=True kit=0 count=1
+R12 actual 1 ok=True kit=1 count=2
+R12 actual 2 ok=True kit=2 count=2
+R12 actual 3 ok=True kit=3 count=2
+R12 actual 4 ok=True kit=4 count=2
+R12 actual 5 ok=True kit=5 count=2
+R12 actual 6 ok=True kit=6 count=2
+R12 actual 7 ok=True kit=7 count=2
+R12 actual 8 ok=True kit=8 count=2
+R12 actual 9 ok=True kit=9 count=2
+R12 actual 10 ok=True kit=10 count=2
+R12 actual 11 ok=True kit=11 count=2
+R12 actual 12 ok=True kit=12 count=2
+R12 actual 13 ok=True kit=13 count=1
+R12 actual 14 ok=True kit=14 count=1
+R12 actual 15 ok=True kit=15 count=1
+R12 actual 16 ok=True kit=16 count=1
+R12 actual 17 ok=True kit=17 count=1
+R12 actual 18 ok=True kit=18 count=2
+R12 actual 19 ok=True kit=19 count=1
+R12 feed True / (9.00, -7.00) enabled=True target=Player Target cockpit=True
+R12 mouse yaw/pitch distance=43.53 return=0.00
