@@ -41,6 +41,9 @@ namespace VRRacing.Desktop
             if(!kit.finish&&!kit.Prepare())return false;
             kit.cameras=view;
             kit.Select(car.transform,steering,index);
+            var motion=fleet.GetComponent<R13Cockpit>();
+            if(!motion)motion=fleet.gameObject.AddComponent<R13Cockpit>();
+            motion.Install(car,view,index,kit.finish);
             return kit.Visible||kit.Count>0;
         }
 
@@ -53,14 +56,15 @@ namespace VRRacing.Desktop
             raw=geometry.bytes;
             Resources.UnloadAsset(geometry);
             using(var r=new BinaryReader(new MemoryStream(raw,false))){
-                if(r.ReadInt32()!=0x32424143||r.ReadInt32()!=20)throw new InvalidDataException("R12 header");
+                if(r.ReadInt32()!=0x33424143||r.ReadInt32()!=20)throw new InvalidDataException("R12 header");
                 for(int i=0;i<20;i++){
                     offsets[i]=r.BaseStream.Position;
+                    r.BaseStream.Seek(15*12,SeekOrigin.Current);
                     for(int j=0;j<2;j++){
                         var n=r.ReadInt32();var count=r.ReadInt32();
                         if(n<0||n>65535||count<0||count>400000||count%3!=0||(n==0)!=(count==0))
                             throw new InvalidDataException("R12 part");
-                        r.BaseStream.Seek(n*16+count*2,SeekOrigin.Current);
+                        r.BaseStream.Seek(n*18+count*2,SeekOrigin.Current);
                     }
                 }
                 if(r.BaseStream.Position!=raw.Length)throw new InvalidDataException("R12 length");
@@ -87,6 +91,9 @@ namespace VRRacing.Desktop
             finish.SetColor("_Trim",Tint(Trim[id]));
             using(var r=new BinaryReader(new MemoryStream(raw,false))){
                 r.BaseStream.Position=offsets[id];
+                var pivots=new Vector4[15];
+                for(int j=0;j<15;j++)pivots[j]=new Vector4(r.ReadSingle(),r.ReadSingle(),r.ReadSingle(),0);
+                finish.SetVectorArray("_R13Pivots",pivots);
                 for(int k=0;k<2;k++){
                     int n=r.ReadInt32();int count=r.ReadInt32();
                     if(n==0)continue;
@@ -96,13 +103,14 @@ namespace VRRacing.Desktop
                     for(int j=0;j<n;j++){
                         p[j]=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
                         normals[j]=new Vector3(r.ReadSByte(),r.ReadSByte(),r.ReadSByte())*(1f/127f);
-                        uv[j]=new Vector2(r.ReadByte(),0);
+                        int slot=r.ReadByte();float ao=r.ReadByte()/256f;int channel=r.ReadByte();
+                        uv[j]=new Vector2(slot,channel+ao);
                     }
                     var triangles=new int[count];
                     for(int j=0;j<count;j++)triangles[j]=r.ReadUInt16();
                     var mesh=new Mesh{name=k==0?"R12 cabin":"R12 steering",vertices=p,normals=normals,uv=uv,triangles=triangles};
                     meshes[k]=mesh;
-                    mesh.UploadMeshData(true);
+                    var box=mesh.bounds;box.Expand(.19f);mesh.bounds=box;mesh.UploadMeshData(true);
                     var part=new GameObject(mesh.name){layer=body.gameObject.layer};
                     part.transform.SetParent(parent,false);
                     part.AddComponent<MeshFilter>().sharedMesh=mesh;

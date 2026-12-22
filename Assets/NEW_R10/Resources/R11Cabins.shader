@@ -22,6 +22,7 @@ Shader "VRRacing/R11/Cabins"
    #pragma fragment Frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "../Shaders/R13Light.hlsl"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
 
    CBUFFER_START(UnityPerMaterial)
@@ -156,7 +157,9 @@ Shader "VRRacing/R11/Cabins"
     float3 eye=normalize(GetCameraPositionWS()-i.world);
     float fresnel=pow(1-saturate(abs(dot(n,eye))),3);
     float3 bounce=R10Env(reflect(-eye,n),4.45+.24*relief.r);
-    return _TrimColour.rgb*grain*lit*(.32+.68*R10Night())+(.006+.035*fresnel)*bounce+float3(.019,.023,.026)*fresnel;
+    float3 light=R13Cabin(i.world,n,eye,0);
+    float grip=_TrimMode>1.5?1-smoothstep(.037,.104,abs(i.local.y)):0;
+    return (_TrimColour.rgb*grain*lit*(.32+.68*R10Night())+(.012+.045*fresnel+.029*grip)*bounce+float3(.017,.023,.026)*fresnel)*light;
    }
 
    float3 steeringFinish(CabinData i,float3 n,int model)
@@ -257,11 +260,11 @@ Shader "VRRacing/R11/Cabins"
     if(face==0)
     {
      float roughness=(.26+.29*saturate(n.y))*(.56+.44*saturate(n.y*.5+.5));
-     return half4(tint*roughness*(.42+.58*R10Night()),1);
+     return half4(tint*roughness*(.42+.58*R10Night())*R13Occlusion(i.world,n),1);
     }
-    if(face==12)return half4(fascia(i,model),1);
+    if(face==12)return half4(fascia(i,model)*R13Occlusion(i.world,n),1);
     if(face==13)return half4(vent(i,model),1);
-    float3 panel=float3(.008,.011,.015)+.010*pow(saturate(uv.y),3);
+    float3 panel=float3(.006,.009,.013)+.008*pow(saturate(uv.y),3);
     float3 viewer=normalize(GetCameraPositionWS()-i.world);
     float reflectivity=pow(1-abs(dot(n,viewer)),3);
     float cover=1-smoothstep(.015,.25,min(min(uv.x,uv.y),min(1-uv.x,1-uv.y)));

@@ -10,6 +10,7 @@ Shader "VRRacing/NewR10/Trim" {
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "../Shaders/R13Light.hlsl"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
    CBUFFER_START(UnityPerMaterial)
    float _MaterialKind;
@@ -61,6 +62,11 @@ Shader "VRRacing/NewR10/Trim" {
        *(1-smoothstep(.47,.56,q.z))*max(dash,pillar);
       coat=lerp(baseTrim,coat,leatherZone);
     }
+    float3 indirect=R13Cabin(i.ws,n,v,0);
+    float localAO=1-smoothstep(.72,.88,abs(q.x));
+    coat*=lerp(1,indirect,localAO);
+    float2 dial=(q.xy-float2(-.38,.87))*float2(5.3,7.8);
+    coat+=float3(.041,.009,.002)*exp2(-dot(dial,dial))*exp2(-7*abs(q.z-.15))*(.25+_R13Glow.x);
     return half4(coat,1);
    }
    ENDHLSL

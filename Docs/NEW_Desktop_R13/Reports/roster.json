@@ -1,0 +1,102 @@
+[
+  {
+    "id": 0,
+    "car": "NEW_R08_Ferrari812_Race",
+    "active": true
+  },
+  {
+    "id": 1,
+    "car": "NEW_R08_ClassicV8Fastback_Race",
+    "active": true
+  },
+  {
+    "id": 2,
+    "car": "NEW_R08_DragCoupe_Race",
+    "active": false
+  },
+  {
+    "id": 3,
+    "car": "NEW_R08_ElectricSportsSaloon_Race",
+    "active": true
+  },
+  {
+    "id": 4,
+    "car": "NEW_R08_Hypercar_Race",
+    "active": true
+  },
+  {
+    "id": 5,
+    "car": "NEW_R08_MidEngineSportsCoupe_Race",
+    "active": false
+  },
+  {
+    "id": 6,
+    "car": "NEW_R08_PocketRocketHatch_Race",
+    "active": true
+  },
+  {
+    "id": 7,
+    "car": "NEW_R08_RallyHatchback_Race",
+    "active": true
+  },
+  {
+    "id": 8,
+    "car": "NEW_R08_SuperSaloon_Race",
+    "active": false
+  },
+  {
+    "id": 9,
+    "car": "NEW_R08_TargaSportsCar_Race",
+    "active": true
+  },
+  {
+    "id": 10,
+    "car": "NEW_R08_TrackDayCoupe_Race",
+    "active": true
+  },
+  {
+    "id": 11,
+    "car": "NEW_R08_V12GrandCoupe_Race",
+    "active": false
+  },
+  {
+    "id": 12,
+    "car": "NEW_R08_WidebodyDriftCoupe_Race",
+    "active": true
+  },
+  {
+    "id": 13,
+    "car": "PG86_Drift",
+    "active": true
+  },
+  {
+    "id": 14,
+    "car": "PG86_Stock",
+    "active": false
+  },
+  {
+    "id": 15,
+    "car": "S34_Race",
+    "active": true
+  },
+  {
+    "id": 16,
+    "car": "S34_Stock",
+    "active": false
+  },
+  {
+    "id": 17,
+    "car": "GMS_4x4",
+    "active": true
+  },
+  {
+    "id": 18,
+    "car": "Motorbike",
+    "active": false
+  },
+  {
+    "id": 19,
+    "car": "Truck",
+    "active": false
+  }
+]

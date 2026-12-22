@@ -20,6 +20,7 @@ Shader "VRRacing/R11/Heritage"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             #include "../Shaders/Light.hlsl"
+   #include "../Shaders/R13Light.hlsl"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
 
             CBUFFER_START(UnityPerMaterial)
@@ -263,7 +264,7 @@ Shader "VRRacing/R11/Heritage"
 
                 float3 ambient = R10Night();
                 float3 gloss = R10Env(reflect(-viewDirection, normal), kind == 2 ? 2.7 : 4.2);
-                return coat * light * (.55+.45*ambient) + gloss * reflected * (.41+.59*pow(1-facing, 2));
+                return (coat * light * (.55+.45*ambient) + gloss * reflected * (.41+.59*pow(1-facing, 2)))*R13Cabin(input.world,normal,viewDirection,0);
             }
 
             half4 Frag(Fragment input) : SV_Target

@@ -355,7 +355,9 @@ namespace VRRacing.Desktop
             if (dashboard < fittedBodyMaterials.Length) fittedBodyMaterials[dashboard] = upperTrim;
             if (!stockBody.isReadable) return;
 
+            var glass = R10Fleet.Instance.GetComponent<R13Cockpit>();
             var vertices = stockBody.vertices;
+            bool blades = glass && glass.Parked != null && glass.Parked.Length == vertices.Length;
             var tunnelZone = RecessMask(bodyFilter.transform, console, vertices);
             var consoleZone = PanelVertices(console, bodyFilter.transform, vertices, new Vector3(.021f, .028f, .094f));
             var dialZone = PanelVertices(dials, bodyFilter.transform, vertices, new Vector3(.009f, .012f, .076f));
@@ -370,6 +372,7 @@ namespace VRRacing.Desktop
                     int a = indices[i] + subMesh.baseVertex;
                     int b = indices[i + 1] + subMesh.baseVertex;
                     int c = indices[i + 2] + subMesh.baseVertex;
+                    if (blades && glass.HideBlade(slot,a,b,c)) continue;
                     bool inConsole = consoleZone[a] && consoleZone[b] && consoleZone[c];
                     bool inDials = slot != dashboard && dialZone[a] && dialZone[b] && dialZone[c];
                     if (inConsole || inDials || InRecess(tunnelZone, a, b, c)) continue;

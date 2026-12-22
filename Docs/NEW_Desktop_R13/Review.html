@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><title>VR Racing · R13 座舱与机械联动</title>
+<style>
+:root{color-scheme:dark;--acc:#86d9d1;--dim:#a0adb9;--line:#27303a}*{box-sizing:border-box}body{margin:0;background:#0c1014;color:#ebedf1;font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif}main{width:min(1500px,95%);margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{padding:17px 0;border-bottom:1px solid var(--line)}.logo,small,.number{font:600 13px/1.6 Consolas,monospace;letter-spacing:.1em;color:var(--acc)}.logo{color:white;font-size:17px;font-style:italic}.logo i{display:inline-block;width:6px;height:14px;transform:skew(-18deg);background:var(--acc);box-shadow:10px 0 var(--acc),20px 0 var(--acc);margin-right:35px}.row{margin:14px 0}
+a{color:#b9c5cf;text-decoration:none}a:hover{color:white}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3.2vw,44px);font-weight:620;letter-spacing:-.018em;line-height:1.18}h2{font-size:25px;padding:6px 0}h3{font-size:18px;font-weight:550}p{color:#b7c3cd}button{background:#171e25;border:1px solid #33404d;color:#e0e7eb;padding:8px 13px;border-radius:6px;cursor:pointer;font:inherit;font-size:14px}button:hover,button:focus-visible{border-color:var(--acc)}button[aria-pressed=true]{color:#171616;background:var(--acc);border-color:var(--acc);font-weight:650}
+.group{display:flex;gap:6px;flex-wrap:wrap}section{border-bottom:1px solid var(--line);padding:10px 0 24px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:17px}.display{min-width:0}.rail{display:flex;flex-direction:column;gap:4px;overflow:auto;max-height:min(56vw,835px);scrollbar-color:#596570 #12171d;scrollbar-width:thin}.rail button{border:1px solid transparent;text-align:left;display:flex;align-items:center;padding:8px;gap:11px;font-size:14px}.rail span{font:12px Consolas;color:var(--dim)}.rail button[aria-pressed=true] span{color:#644528}
+#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#1e252b;--split:0%}
+#stage img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;user-select:none}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}#divider{position:absolute;left:var(--split);height:100%;width:2px;background:white;pointer-events:none}#divider b{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:36px;height:36px;text-align:center;background:white;color:#171719;line-height:34px}#stage label{position:absolute;left:12px;top:12px;background:#070a0fc9;color:white;padding:4px 10px;font:600 13px Consolas;border-radius:4px}#stage label.last{left:auto;right:12px;color:var(--acc)}
+#split{cursor:ew-resize;position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0}#stage:not(.compare) .dual{display:none}#stage:focus-within{outline:2px solid var(--acc)}
+.details{margin:16px 0 3px;padding-left:15px;border-left:2px solid var(--acc)}.details p{margin-top:4px}#movies{padding-top:26px}video{width:100%;max-height:78vh;display:block;background:#0a0e12;border-radius:7px;margin-bottom:13px}footer{padding:20px 0 35px;font-size:14px}.meta{color:var(--dim);font-size:13px}
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}.rail{flex-direction:row;grid-row:1;padding-bottom:5px}.rail button{white-space:nowrap}.row{gap:10px}.group{gap:5px}button{padding:7px 10px}.layout{gap:9px}nav{gap:10px}header{font-size:13px}#stage label{font-size:10px}}
+</style></head>
+<body><main>
+<header><div class=logo><i></i>VR RACING　<small>NEW R13</small></div><nav><a href="#garage">座舱与机械联动</a><a href="#movies">实机视频</a><a href="快速上手.txt">驾驶操作</a></nav></header>
+<section id="garage">
+<div class=row><div><small id=seq></small><h1 id=title></h1></div><div class=group><button id=prev aria-label=上一辆>←</button><button id=next aria-label=下一辆>→</button><button id=toggle>对比 R12</button><button id=jump>看这辆车的联动</button></div></div>
+<div class=layout><div class=display>
+<div id=stage><img id=fresh alt=R13><img class=dual id=old alt=R12><label class=dual>R12</label><label class=last>R13</label><div id=divider class=dual><b>↔</b></div><input class=dual type=range id=split min=0 max=100 value=50 aria-label=新旧分界></div>
+<div class=row><div class=group id=poses><button>中控</button><button>车门一侧</button><button>方向盘</button><button>正前方</button><button>低头</button><button>外镜</button><button>镜片近景</button><button>雨滴</button><button>雨刮</button><button>试驾</button><button>制动</button></div><a target=_blank id=full>原图 ↗</a></div>
+<div class=details><h3 id=variant></h3><p id=desc></p></div>
+<p class=meta id=hint></p></div><div class=rail id=rail></div></div>
+</section><section id=movies><small>MOTION　/　12 CARS</small><div class=row><h2>驾驶座上看细节</h2><div class=group id=clips><button>机械联动 · 42 秒</button><button>雨刮 · 24 秒</button></div></div>
+<video id=v controls playsinline preload=metadata poster="Frames/Core00.jpg"></video><div class=row><p id=status></p><a id=file target=_blank>单独打开 ↗</a></div><p id=notes class=meta></p></section>
+<footer class=row><span>电脑端驾驶位按住鼠标右键观察，松开回正。C 换车，V 切换视角。</span><nav><a href="README.md">制作说明</a><a href="Reports/garage.csv">试驾记录</a><a href="CREDITS.txt">素材来源</a></nav></footer>
+</main><script>
+const data=[["812", "V12 敞篷 GT", "抬头看仪表罩与四个风口的接触阴影，低头看换挡桥。两侧拨片跟随实际挡位变化，脚下油门和制动分别运动。"], ["Classic V8", "经典快背", "金属导槽中的挡杆按实际挡位位置移动，木纹和金属表圈分别使用清漆反光和拉丝细纹。"], ["Electric Sports Saloon", "电动运动轿车", "旋钮指示前进、空挡和倒车，动力输入显示仍取自车辆控制器。宽屏周围压低反光，保留白色数字。"], ["Hypercar", "超级跑车", "单臂长雨刮适配倾角较大的前挡。换挡时拨片短行程回弹，中央选择键显示行驶方向。"], ["Pocket Rocket", "小型钢炮", "紧凑的仪表罩下补了阴影。小型机械挡杆与防尘套联动，左右外镜按分区显示车后场景。"], ["Rally Hatchback", "拉力掀背", "序列式换挡回中，手刹单独拉起。检查领航表周围的遮光、拨杆护栏和门板织带。"], ["Targa", "开放式车顶跑车", "复古表圈、门饰条和木纹挡杆在不同光照下分开反光，挡杆通过金属导槽切换位置。"], ["Track Day", "赛道日", "低表罩配换挡灯、短行程拨片和按压式选择键，保留平顶方向盘。前挡使用单臂长雨刮。"], ["Widebody Drift", "宽体漂移", "横向角度显示和手刹联动。手刹单独转动，挡杆短行程回中，脚部留有深色衬板。"], ["PG86 Drift", "漂移版", "右舵驾驶位，反向布置雨刮。红色织带、快拆方向盘和直立手刹区别于原厂版本。"], ["S34 Race", "赛车版", "右舵赛车，挡杆回中，手刹独立运动。观察黄色门带与方向盘旋钮周围的阴影。"], ["GMS 4×4", "越野车", "高坐姿越野车，保留两块竖向外镜和俯仰仪。短前挡调整了雨刮扫幅。"]], $=k=>document.getElementById(k),pad=n=>String(n).padStart(2,'0'),modes=['Core','Door','Wheel','Interior','Shift','Side','Close','Wet','Wipe','Drive','Brake'];
+let at=0,pose=0,compare=false,clip=-1;
+function active(id,n){[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',n===i))}
+function draw(i,p=pose){
+ at=(i+12)%12;pose=p;
+ const [title,kind,info]=data[at];$('seq').textContent='COCKPIT　 /　'+pad(at+1)+'　—　12';$('title').textContent=title;$('variant').textContent=kind;$('desc').textContent=info;
+ active('rail',at);active('poses',pose);
+ const r=$('rail'),b=r.children[at];r.scrollLeft=b.offsetLeft-r.offsetLeft-(r.clientWidth-b.clientWidth)/2;r.scrollTop=b.offsetTop-r.offsetTop-(r.clientHeight-b.clientHeight)/2;
+ const file=modes[pose]+pad(at)+'.jpg';$('fresh').src=$('full').href='Frames/'+file;
+ if(pose<5)$('old').src='Frames/Old'+file;
+ $('toggle').disabled=pose>=5;
+ $('stage').classList.toggle('compare',pose<5&&compare);
+ $('toggle').setAttribute('aria-pressed',compare&&pose<5);
+ $('toggle').textContent=pose>=5?'仅 R13':compare?'关闭对比':'对比 R12';
+ $('hint').textContent=pose<5&&compare?'拖动分界线查看同机位对比。左侧为 R12，右侧为 R13。':'方向键左右换车。驾驶位照片来自游戏相机，前五个机位可拖动对比，其他机位为 R13 实拍。';
+ $('stage').style.setProperty('--split',$('split').value+'%');
+}
+data.forEach(([title],i)=>{const b=document.createElement('button');b.innerHTML='<span>'+pad(i+1)+'</span>'+title;b.onclick=()=>draw(i);$('rail').append(b)});
+[...$('poses').children].forEach((b,i)=>b.onclick=()=>draw(at,i));
+$('next').onclick=()=>draw(at+1);$('prev').onclick=()=>draw(at-1);$('toggle').onclick=()=>{compare=!compare;draw(at)};
+$('split').oninput=e=>$('stage').style.setProperty('--split',e.target.value+'%');
+document.addEventListener('keydown',e=>{if(['INPUT','VIDEO'].includes(e.target.tagName)||scrollY>=$('movies').offsetTop-120)return;if(e.key==='ArrowLeft')draw(at-1);if(e.key==='ArrowRight')draw(at+1)});
+const v=$('v');
+function movie(i){if(i===clip)return;clip=i;v.pause();active('clips',i);v.src=$('file').href=['NEW_R13_Controls_42s.mp4','NEW_R13_Rain_24s.mp4'][i];$('notes').textContent=i?'每车 2 秒，前挡表面的扫动和水珠回积。配合项目雨声，30 帧／秒。':'每车 3.5 秒，短程自动起步、转向与制动，配乐来自项目原曲 Headland，20 帧／秒。';$('status').textContent='01  /  812'}
+v.ontimeupdate=()=>{const n=Math.min(11,Math.floor(v.currentTime/(clip?2:3.5)));$('status').textContent=pad(n+1)+'  /  '+data[n][0]+'　'+data[n][1]};
+[...$('clips').children].forEach((b,i)=>b.onclick=()=>movie(i));
+$('jump').onclick=()=>{movie(0);v.currentTime=at*3.5;$('movies').scrollIntoView();v.play().catch(()=>{})};
+draw(0);movie(0);
+</script></body></html>

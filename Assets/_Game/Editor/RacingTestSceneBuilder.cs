@@ -611,6 +611,10 @@ namespace VRRacing.EditorTools
             var prefabs = new List<GameObject>(DrivableCarPaths.Length);
             foreach (string path in DrivableCarPaths)
             {
+                // Keep all original mount definitions, but restrict the default cycling list.
+                var model = System.IO.Path.GetFileNameWithoutExtension(path);
+                if (model == "Motorbike" || model == "Truck" || model == "PG86_Stock" || model == "S34_Stock")
+                    continue;
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (prefab == null)
                     Debug.LogWarning($"[RacingTestSceneBuilder] missing car prefab: {path}");

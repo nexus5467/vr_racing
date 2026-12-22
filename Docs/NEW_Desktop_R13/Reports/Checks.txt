@@ -1,0 +1,99 @@
+R13 cabin ready. Volume=True
+R12 actual 0 ok=True kit=0 count=1
+R13 optical 0 changed=7338/8229/7798 parked=0
+R13 glass 0 mirrors=3 film=1 update=True count=2
+R13 rig 0 range=0/1 changes=1 signal=(0.960, 0.720, 1.000, 0.993) distance=2.000
+STUDY car NEW_R08_Ferrari812_Race 16.12 contacts=4 steer=8.74 mix=Velvet12
+R12 actual 1 ok=True kit=1 count=2
+R13 optical 1 changed=4249/10029/9718 parked=180
+R13 glass 1 mirrors=3 film=646 update=True count=72
+R13 rig 1 range=0/1 changes=1 signal=(0.960, 0.720, 1.000, 0.993) distance=2.000
+STUDY car NEW_R08_ClassicV8Fastback_Race 38.53 contacts=4 steer=6.74 mix=Hammer8
+R12 actual 3 ok=True kit=3 count=2
+R13 optical 3 changed=3154/666/7877 parked=180
+R13 glass 3 mirrors=3 film=844 update=True count=141
+R13 rig 3 range=0/1 changes=1 signal=(0.960, 0.720, 1.000, 0.993) distance=2.000
+STUDY car NEW_R08_ElectricSportsSaloon_Race 38.53 contacts=4 steer=6.74 mix=ArcMotor
+R12 actual 4 ok=True kit=4 count=2
+R13 optical 4 changed=3147/10696/10850 parked=90
+R13 glass 4 mirrors=3 film=840 update=True count=210
+R13 rig 4 range=0/1 changes=1 signal=(0.960, 0.720, 1.000, 0.993) distance=2.000
+STUDY car NEW_R08_Hypercar_Race 38.53 contacts=4 steer=6.74 mix=Velvet12
+R12 actual 6 ok=True kit=6 count=2
+R13 optical 6 changed=2498/1009/7209 parked=187
+R13 glass 6 mirrors=3 film=570 update=True count=279
+R13 rig 6 range=0/1 changes=1 signal=(0.960, 0.720, 1.000, 0.993) distance=2.000
+STUDY car NEW_R08_PocketRocketHatch_Race 38.53 contacts=4 steer=6.74 mix=Sprint4
+R12 actual 7 ok=True kit=7 count=2
+R13 optical 7 changed=3614/1248/8887 parked=180
+R13 glass 7 mirrors=3 film=826 update=True count=348
+R13 rig 7 range=0/1 changes=1 signal=(0.960, 0.720, 1.000, 0.993) distance=1.665
+STUDY car NEW_R08_RallyHatchback_Race 38.53 contacts=4 steer=6.74 mix=Sprint4
+R12 actual 9 ok=True kit=9 count=2
+R13 optical 9 changed=3531/9511/8154 parked=180
+R13 glass 9 mirrors=3 film=582 update=True count=417
+R13 rig 9 range=0/1 changes=1 signal=(0.960, 0.720, 1.000, 0.993) distance=2.000
+STUDY car NEW_R08_TargaSportsCar_Race 38.53 contacts=4 steer=6.74 mix=Tour6
+R12 actual 10 ok=True kit=10 count=2
+R13 optical 10 changed=3146/10688/10870 parked=90
+R13 glass 10 mirrors=3 film=840 update=True count=486
+R13 rig 10 range=0/1 changes=1 signal=(0.960, 0.720, 1.000, 0.993) distance=2.000
+STUDY car NEW_R08_TrackDayCoupe_Race 38.53 contacts=4 steer=6.74 mix=Sprint4
+R12 actual 12 ok=True kit=12 count=2
+R13 optical 12 changed=3531/9518/8155 parked=180
+R13 glass 12 mirrors=3 film=582 update=True count=555
+R13 rig 12 range=0/1 changes=1 signal=(0.960, 0.720, 1.000, 0.993) distance=1.665
+STUDY car NEW_R08_WidebodyDriftCoupe_Race 38.53 contacts=4 steer=6.74 mix=Tour6
+R12 actual 13 ok=True kit=13 count=1
+R13 optical 13 changed=6761/1266/7292 parked=64
+R13 glass 13 mirrors=3 film=16 update=True count=624
+R13 rig 13 range=0/1 changes=3 signal=(0.960, 0.720, 1.000, 0.993) distance=2.000
+STUDY car PG86_Drift 30.62 contacts=4 steer=7.15 mix=Tour6
+R12 actual 15 ok=True kit=15 count=1
+R13 optical 15 changed=7884/6106/7038 parked=80
+R13 glass 15 mirrors=3 film=24 update=True count=693
+R13 rig 15 range=0/1 changes=1 signal=(0.960, 0.720, 1.000, 0.993) distance=1.665
+STUDY car S34_Race 41.47 contacts=4 steer=6.38 mix=Tour6
+R12 actual 17 ok=True kit=17 count=1
+R13 optical 17 changed=10111/1681 parked=48
+R13 glass 17 mirrors=2 film=36 update=True count=762
+R13 rig 17 range=0/1 changes=3 signal=(0.960, 0.720, 1.000, 0.993) distance=2.000
+STUDY car GMS_4x4 36.76 contacts=4 steer=5.67 mix=Tour6
+R10 summary garage mirror=829 overrun=7
+STUDY garage done failures=0 seconds=55.1
+R13 cabin ready. Volume=True
+R10 route left t=0.0 stage=0 metres=8 reflection=0 cockpit=True mirror=0
+R10 route left t=20.0 stage=0 metres=284 reflection=1 cockpit=True mirror=62
+R10 route left t=40.0 stage=0 metres=590 reflection=2 cockpit=True mirror=63
+R10 route left t=60.0 stage=0 metres=908 reflection=3 cockpit=True mirror=63
+R10 route left t=80.0 stage=0 metres=1214 reflection=3 cockpit=True mirror=63
+R10 route left t=100.0 stage=1 metres=574 reflection=4 cockpit=True mirror=103
+R10 route left t=120.0 stage=1 metres=1258 reflection=5 cockpit=True mirror=125
+R10 route left t=140.0 stage=1 metres=1944 reflection=6 cockpit=True mirror=125
+R10 route left t=160.0 stage=1 metres=2628 reflection=4 cockpit=True mirror=125
+R10 route left t=180.0 stage=1 metres=3312 reflection=5 cockpit=True mirror=125
+R10 route left t=200.0 stage=1 metres=3994 reflection=6 cockpit=True mirror=125
+R10 route left t=220.0 stage=1 metres=4676 reflection=6 cockpit=True mirror=125
+R10 route left t=240.0 stage=1 metres=5360 reflection=8 cockpit=True mirror=125
+R10 route left t=260.0 stage=2 metres=338 reflection=7 cockpit=True mirror=156
+R10 route left t=280.0 stage=2 metres=942 reflection=8 cockpit=True mirror=187
+R10 route left t=300.0 stage=2 metres=1536 reflection=8 cockpit=True mirror=187
+R10 route left t=320.0 stage=2 metres=2134 reflection=8 cockpit=True mirror=187
+R10 route left t=340.0 stage=3 metres=316 reflection=7 cockpit=True mirror=187
+R10 route left t=360.0 stage=3 metres=1176 reflection=9 cockpit=True mirror=248
+R10 route left t=380.0 stage=4 metres=828 reflection=10 cockpit=True mirror=281
+R10 route left t=400.0 stage=4 metres=1804 reflection=10 cockpit=True mirror=346
+R10 route left t=420.0 stage=5 metres=150 reflection=11 cockpit=True mirror=346
+R10 route left t=440.0 stage=5 metres=936 reflection=11 cockpit=True mirror=358
+R10 route left t=460.0 stage=5 metres=1718 reflection=11 cockpit=True mirror=378
+R10 route left t=480.0 stage=5 metres=2498 reflection=11 cockpit=True mirror=453
+R10 route left t=500.0 stage=5 metres=3256 reflection=12 cockpit=True mirror=474
+R10 route left t=520.0 stage=5 metres=4038 reflection=12 cockpit=True mirror=538
+R10 route left t=540.0 stage=6 metres=140 reflection=12 cockpit=True mirror=567
+R10 route left t=560.0 stage=6 metres=952 reflection=13 cockpit=True mirror=567
+R10 route left t=580.0 stage=6 metres=1764 reflection=13 cockpit=True mirror=567
+R10 route left t=600.0 stage=6 metres=2578 reflection=14 cockpit=True mirror=630
+R10 route left t=620.0 stage=6 metres=3386 reflection=15 cockpit=True mirror=631
+R10 route left t=640.0 stage=6 metres=4202 reflection=16 cockpit=True mirror=700
+R10 summary left mirror=753 overrun=1
+STUDY FINISH m=4432 chimes=1 seconds=78.5

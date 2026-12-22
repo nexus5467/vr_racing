@@ -10,14 +10,18 @@ Shader "VRRacing/R12/CabinFinish"
    Cull Back ZWrite On
    HLSLPROGRAM
    #pragma target 3.5
-   #pragma vertex R10Vert
+   #pragma vertex R13Vert
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "../Shaders/R13Light.hlsl"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
    CBUFFER_START(UnityPerMaterial)
    float4 _Accent,_Trim;
+   float4 _R13Pivots[15];
+   float4 _R13Inputs,_R13Motion,_R13Selector;
    CBUFFER_END
+   #include "../Shaders/R13Motion.hlsl"
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float3 view=normalize(GetCameraPositionWS()-i.ws);
@@ -57,6 +61,17 @@ Shader "VRRacing/R12/CabinFinish"
     }
     if(k==17){base=float3(.009,.018,.026);rough=.20;}
     if(k==19){base=float3(.019,.021,.026)*(1+.42*micro.a);rough=.84;}
+    float ao=frac(i.uv.y);
+    int response=(int)floor(i.uv.y);
+    float active=0;
+    if(response>=11&&response<=13)active=step(abs((response-12)-_R13Motion.w),.2);
+    if(response==9||response==10)active=_R13Inputs.y;
+    if(response==4)active=_R13Inputs.z;
+    float nearMetal=1-smoothstep(.002,.011,abs(i.local.x));
+    float wear=saturate((.65*wide.r+.40)*(.51+.49*nearMetal));
+    if(k==1||k==15||k==13)rough-=wear*.131;
+    float3 tileN=normalize(n+.079*(micro.r*float3(.33,-.12,1)+micro.a*float3(1,.24,-.13))*(1-metal));
+    n=tileN;
     float nv=saturate(dot(n,view));
     float3 ray=reflect(-view,n);
     float3 env=R10Env(ray,1.1+rough*4.8);
@@ -70,6 +85,13 @@ Shader "VRRacing/R12/CabinFinish"
     float3 color=base*(1-metal*.78)*(.39+.65*ambient)*(.22+.78*night);
     color+=lerp(f0,1,edge*.64)*incident*(1-.81*rough);
     if(k==19)color+=float3(.05,.043,.04)*edge*night;
+    color*=R13Cabin(i.ws,n,view,ao);
+    float grazing=pow(1-nv,3);
+    float brushed=exp2(-abs(ray.y-.29+micro.g*.08)*18);
+    color+=metal*(1-ao*.8)*night*(.028+.071*brushed+.045*grazing)*(1+micro.g*.4);
+    if(k==12||k==8)color+=env*(.024+.033*grazing)*(1-.75*ao);
+    emission+=active*float3(.19,.03,.003);
+    if(k==9)emission*=.74+.18*_R13Glow.x+.27*_R13Glow.w;
     return half4(color+emission,1);
    }
    ENDHLSL

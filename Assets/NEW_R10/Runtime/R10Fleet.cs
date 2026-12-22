@@ -47,6 +47,7 @@ namespace VRRacing.Desktop
         readonly List<Renderer> exterior=new List<Renderer>();
         bool lastCabin;
         R10Exhaust exhaust;
+        R13Cockpit cockpitEffects;
         R09Soundscape mix;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register(){
@@ -212,7 +213,7 @@ namespace VRRacing.Desktop
             var inv=body.worldToLocalMatrix;
             lens.SetMatrix(Frame,inv);
             mirror.SetMatrix(Frame,inv);shade.SetMatrix(Frame,inv);leather.SetMatrix(Frame,inv);
-            bool cabin=view.DesktopCockpit&&!view.XrActive;
+            bool cabin=view.DesktopCockpit||view.XrActive;
             if(lastCabin!=cabin){
                 lastCabin=cabin;
                 foreach(var r in exterior)if(r)r.forceRenderingOff=cabin;
@@ -230,7 +231,9 @@ namespace VRRacing.Desktop
             }
         }
         void Reflect(ScriptableRenderContext context,Camera camera){
-            if(!ready||capturing||!body||!view||view.XrActive||!view.DesktopCockpit||camera!=view.ActiveCamera)return;
+            if(!ready||capturing||!car||!view||(!view.XrActive&&!view.DesktopCockpit)||camera!=view.ActiveCamera)return;
+            if(!cockpitEffects)cockpitEffects=GetComponent<R13Cockpit>();
+            if(!body&&!cockpitEffects)return;
             if(Time.unscaledTime<next)return;
             next=Time.unscaledTime+1f/(Mode==0?12:Mode==1?24:36);
             int width=Mode==0?320:Mode==1?576:864;
@@ -251,11 +254,22 @@ namespace VRRacing.Desktop
             rearCamera.cullingMask=camera.cullingMask&~(1<<5);
             rearCamera.allowMSAA=false;rearCamera.allowHDR=false;rearCamera.fieldOfView=42;rearCamera.aspect=3;
             rearCamera.nearClipPlane=.115f;rearCamera.farClipPlane=Mode==0?100:Mode==1?210:360;
-            rearCamera.transform.SetPositionAndRotation(body.TransformPoint(new Vector3(0,1.24f,-2.38f)),body.rotation*Quaternion.Euler(6,180,0));
+            int id=GetComponent<R12Coach>().Index;
+            var anchor=car.transform;
+            var point=id==19?new Vector3(0,2.62f,-4.28f):
+                id==18?new Vector3(0,1.18f,-1.19f):
+                id==17?new Vector3(0,1.64f,-2.41f):
+                new Vector3(0,1.24f,id==1||id==2?-2.55f:-2.38f);
+            rearCamera.transform.SetPositionAndRotation(anchor.TransformPoint(point),anchor.rotation*Quaternion.Euler(id==19?10:6,180,0));
             capturing=true;
             try{
                 UniversalRenderPipeline.RenderSingleCamera(context,rearCamera);
-                mirror.SetFloat("_Live",1);live=true;MirrorFrames++;
+                if(body){mirror.SetFloat("_Live",1);live=true;}
+                if(cockpitEffects && !body){
+                    cockpitEffects.Rear.SetTexture("_View",rear);
+                    cockpitEffects.Rear.SetFloat("_Live",1);
+                }
+                MirrorFrames++;
             }finally{capturing=false;}
         }
         void OnDestroy(){
