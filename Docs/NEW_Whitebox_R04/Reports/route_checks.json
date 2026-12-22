@@ -1,0 +1,26 @@
+{
+  "deck_rays": 11245,
+  "missing_deck": 0,
+  "misses": [],
+  "obstruction_hits": 0,
+  "first_hits": [],
+  "obstacle_mesh_instances_tested": 16,
+  "stations": "2 to 4498 m, every 2 m",
+  "lateral_offsets_m": [
+    -9,
+    -5,
+    0,
+    5,
+    9
+  ],
+  "height_sweep_m": [
+    0,
+    4.0
+  ],
+  "excluded": [
+    "Barriers",
+    "Markings",
+    "Canopy",
+    "non-intersecting bounding boxes"
+  ]
+}

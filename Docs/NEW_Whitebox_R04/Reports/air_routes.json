@@ -1,0 +1,49 @@
+{
+  "method": "Each hull is enclosed in a bounding sphere. Distance to high-resolution static surfaces on a 0.5 degree grid. Pair distances test every sampled phase combination.",
+  "routes": [
+    {
+      "flight": "CrossingFerry",
+      "period_seconds": 64,
+      "samples": 720,
+      "bounds_radius_m": 35.094,
+      "min_clearance_fixed_m": 71.157,
+      "closest": "Barriers",
+      "phase_deg": 136.0
+    },
+    {
+      "flight": "WestMail",
+      "period_seconds": 52,
+      "samples": 720,
+      "bounds_radius_m": 33.243,
+      "min_clearance_fixed_m": 43.973,
+      "closest": "Massif07",
+      "phase_deg": 66.5
+    },
+    {
+      "flight": "CloudMail",
+      "period_seconds": 43,
+      "samples": 720,
+      "bounds_radius_m": 38.91,
+      "min_clearance_fixed_m": 50.083,
+      "closest": "Massif00",
+      "phase_deg": 96.0
+    }
+  ],
+  "pair_clearance_m": [
+    [
+      "WestMail",
+      "CrossingFerry",
+      70.237
+    ],
+    [
+      "CloudMail",
+      "CrossingFerry",
+      559.575
+    ],
+    [
+      "CloudMail",
+      "WestMail",
+      796.144
+    ]
+  ]
+}

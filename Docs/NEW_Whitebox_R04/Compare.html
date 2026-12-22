@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云港群岛 | R03 与 R04 同机位对比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b131c;color:#f0f3f5;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1510px;margin:auto;padding:clamp(12px,3vw,48px)}
+header,nav,footer,.line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,footer,.line{justify-content:space-between}
+em{font:600 12px monospace;letter-spacing:2px;color:#84d7d4}h1{font-size:clamp(20px,2vw,34px);font-weight:600;margin:.16em 0 .55em}
+button{font:inherit;background:#162637;color:#cfe2ef;border:1px solid #294153;padding:.38em .85em;cursor:pointer;border-radius:4px}
+button[aria-pressed=true]{background:#9be3d9;color:#11252c;border-color:#9be3d9}
+section{position:relative;aspect-ratio:16/9;overflow:hidden;background:#070d12;--p:44%;margin:17px 0 14px;border-radius:6px;touch-action:pan-y}
+img,section input{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;user-select:none;pointer-events:none}
+#prev{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+section input{pointer-events:auto;opacity:0;cursor:ew-resize;z-index:3;margin:0}
+section:focus-within{outline:3px solid #80dcca;outline-offset:4px}
+#bar{position:absolute;inset:0 auto 0 var(--p);width:2px;background:#f4fffb;box-shadow:0 0 5px #0005}
+#bar:after{content:"◂  ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#f4fffb;color:#0c2631;padding:4px 8px;border-radius:4px;white-space:pre;box-shadow:0 2px 10px #0014}
+b{position:absolute;top:12px;background:#0b1629c9;padding:6px 10px;border-radius:3px;font-size:14px}
+#old{left:12px}#cur{right:12px;color:#9be3d9}
+p{margin:.4em 0;color:#b4c6d3}small{color:#8fa6b7}a{color:#9be3d9}
+</style>
+<main><header><div><em>VR RACING　/　WHITEBOX　04</em><h1>云港群岛 · 同机位对比</h1></div>
+<nav id="tabs" aria-label="选取机位"></nav></header>
+<section id="stage"><img id="now" alt="R04"><img id="prev" alt="R03"><b id="old">R03</b><b id="cur">R04</b><div id="bar"></div>
+<input id="divider" type="range" min="0" max="100" value="44" aria-label="左侧 R03 画面占比"></section>
+<div class="line"><p id="note" aria-live="polite"></p><nav><button id="left">仅 R03</button><button id="split">对半</button><button id="right">仅 R04</button></nav></div>
+<footer><small>拖动分界线，或聚焦后使用方向键。全景图按相同水平视场居中裁切。</small>
+<nav><a href="NEW_R04_Driver_24s.mp4">驾驶位 24 秒</a><a href="NEW_R04_HollowRift_12s.mp4">保速穿门 12 秒</a></nav></footer></main>
+<script>
+const el=id=>document.getElementById(id)
+const views=[
+ ['驾驶位','Driver_Isles','16/9','终章约 3,905 米处，观察左侧 A 柱、前方飞艇和空港下的岩拱。'],
+ ['终点直道','Isles','1800/990','对比三座近景浮岛的底部轮廓、溢流槽和连桥。'],
+ ['全景','Panorama','2000/900','对比岛体相互遮挡的位置与停车台上方的飞行空间。'],
+ ['拉力车','Car_RallyHatchback','1600/1000','留意驾驶座两侧的门把、拉手和储物槽。座椅特写见 Frames 文件夹。']]
+let buttons=[]
+function at(v){el('divider').value=v;el('stage').style.setProperty('--p',v+'%');el('old').hidden=+v<9;el('cur').hidden=+v>91}
+function set(i){let [title,file,ratio,note]=views[i];buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ el('stage').style.aspectRatio=ratio;el('now').src='Frames/'+file+'.jpg';el('prev').src='Frames/R03_'+file+'.jpg';el('note').textContent=note;at(44)}
+views.forEach(([t],i)=>{let b=document.createElement('button');buttons.push(b);b.textContent=t;b.onclick=()=>set(i);el('tabs').append(b)})
+el('divider').oninput=e=>at(e.target.value);el('left').onclick=()=>at(100);el('split').onclick=()=>at(50);el('right').onclick=()=>at(0);set(0)
+</script>
+</html>
