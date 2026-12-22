@@ -15,13 +15,23 @@ namespace VRRacing
         public bool IsAvailable => Keyboard.current != null;
         public bool SteerHeld { get; private set; }
 
+        public bool DriftHeld { get; private set; }
+        public float TurnRequest { get; private set; }
+
+        void OnDisable()
+        {
+            steer = TurnRequest = 0f;
+            SteerHeld = DriftHeld = false;
+        }
+
         public DriverInput Read()
         {
             var keyboard = Keyboard.current;
             if (keyboard == null)
             {
                 steer = 0f;
-                SteerHeld = false;
+                SteerHeld = DriftHeld = false;
+                TurnRequest = 0f;
                 return default;
             }
 
@@ -35,6 +45,8 @@ namespace VRRacing
             if (steerRight)
                 target += 1f;
 
+            TurnRequest = target;
+            DriftHeld = keyboard.spaceKey.isPressed;
             float rate = steerRate;
             if (Mathf.Approximately(target, 0f))
                 rate = returnRate;
@@ -51,7 +63,7 @@ namespace VRRacing
                 Throttle = throttle ? 1f : 0f,
                 Brake = brake ? 1f : 0f,
                 Steer = steer,
-                Handbrake = keyboard.spaceKey.isPressed,
+                Handbrake = DriftHeld,
                 Boost = keyboard.leftShiftKey.isPressed
             };
         }

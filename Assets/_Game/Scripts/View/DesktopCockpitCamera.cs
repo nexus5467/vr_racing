@@ -20,7 +20,7 @@ namespace VRRacing
 
             float blend = 1f - Mathf.Exp(-followSharpness * Time.deltaTime);
             transform.SetPositionAndRotation(
-                Vector3.Lerp(transform.position, target.position, blend),
+                target.position,
                 Quaternion.Slerp(transform.rotation, target.rotation, blend));
         }
     }

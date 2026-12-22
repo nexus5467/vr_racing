@@ -4,12 +4,8 @@ using PG;
 namespace VRRacing
 {
     /// <summary>
-    /// 极简直观的大厂街机漂移控制器（按住 Space = 满弯大角狠漂绝不半途停住，松开 Space = 立刻结束零残留）：
-    /// 1) 未按 Space：100% 纯抓地，左右键灵活听话、不自己漂移不响胎；
-    /// 2) 按住 Space + 左/右：无论是否同时按住 W（彻底兼容松油门漂移与键盘三键冲突），
-    ///    始终维持充沛弯速（带油门保底 64 km/h，不按 W 保底 52 km/h）与强力发卡弯画弧（1.25~1.95 rad/s），
-    ///    1.8~2.1 秒一口气稳稳甩完整个 180° 城市 U 形大弯，绝不拐到一半停住、绝不锁死后轮！
-    /// 3) 松开 Space 瞬间：零残留立刻退出漂移恢复纯抓地，并送出顺滑出弯小喷。
+    /// Grip by default. A keyboard handbrake tap can initiate a slide when a turn is requested.
+    /// Rigidbody yaw and trajectory remain separate so releasing steer or braking can end the assist.
     /// </summary>
     [DefaultExecutionOrder(1400)]
     [RequireComponent(typeof(CarController))]
@@ -22,7 +18,12 @@ namespace VRRacing
         public float aeroDownforceAt250Kmh = 9.5f; // 250 km/h 时向车底施加 ~1G 真实超跑下压力（低速几乎为0，高速牢牢贴紧下坡弯！）
         public float maxAeroDownforceAccel = 13.0f;
 
-        [Header("Space 漂移触发条件（按住漂、松开立刻停）")]
+        [Header("起漂速度")]
+        [Tooltip("键盘短按容错。持续给方向时才短暂补足起漂动作。两项时间设为零即可关闭。")]
+        [Range(0f, .16f)] public float keyboardBuffer = .095f;
+        [Range(0f, .28f)] public float keyboardKickTime = .225f;
+        [Range(8f, 24f)] public float keyboardEntryKmh = 12f;
+        [Range(0f, 40f)] public float keyboardYawResponse = 31f;
         public float minDriftSpeedKmh      = 18f;
         public float abortDriftSpeedKmh    = 5f;
 
@@ -79,6 +80,10 @@ namespace VRRacing
         Rigidbody _rb;
         UvcpDriverAdapter _adapter;
         CarVFX _carVfx;
+        KeyboardDriverInput _keys;
+        DriverInputRouter _router;
+        bool _keySlide;
+        float _tapWindow, _entrySpeed;
         Wheel[] _rearWheels;
         Wheel[] _frontWheels;
 
@@ -97,6 +102,8 @@ namespace VRRacing
 
         void Awake()
         {
+            _keys = GetComponent<KeyboardDriverInput>();
+            _router = GetComponent<DriverInputRouter>();
             _car     = GetComponent<CarController>();
             _rb      = GetComponent<Rigidbody>();
             _adapter = GetComponent<UvcpDriverAdapter>();
@@ -144,7 +151,12 @@ namespace VRRacing
             float dt = Time.fixedDeltaTime;
             var ctrl = _car.CarControl;
 
-            bool  hbRaw    = (_adapter != null && _adapter.enabled) ? _adapter.LastInput.Handbrake : ctrl.HandBrake;
+            bool adapterDrives = _adapter && _adapter.enabled && ReferenceEquals(ctrl, _adapter);
+            bool hbRaw = adapterDrives ? _adapter.LastInput.Handbrake : ctrl.HandBrake;
+            bool keyboard = adapterDrives && _keys && _keys.isActiveAndEnabled && _router &&
+                            _router.Mode != DriverInputRouter.SourceMode.Wheel;
+            bool space = keyboard && _keys.DriftHeld && hbRaw;
+            float request = keyboard ? _keys.TurnRequest : 0f;
             float steerIn  = ctrl.Horizontal;
             float throttle = ctrl.Acceleration;
             float brakeIn  = ctrl.BrakeReverse;
@@ -195,13 +207,21 @@ namespace VRRacing
                 _rb.AddForce(-transform.up * df, ForceMode.Acceleration);
             }
 
-            // ★ 铁律：只要松开 Space，立刻退出漂移，零残留！
-            if (isDrifting && !hbRaw)
-            {
-                ExitDrift(allowMiniTurbo: true);
-            }
+            // A short Space press and a steering key need not arrive on the same input frame.
+            bool canKick = keyboard && grounded && movingForward && brakeIn < .1f &&
+                           speedKmh >= Mathf.Min(keyboardEntryKmh, minDriftSpeedKmh);
+            if (!canKick || _wallContactTimer > 0f || isDrifting)
+                _tapWindow = 0f;
+            else if (space && Mathf.Abs(request) < .5f)
+                _tapWindow = keyboardBuffer;
+            else
+                _tapWindow = Mathf.Max(0f, _tapWindow - dt);
+            bool keyboardStart = canKick && (space || _tapWindow > 0f) && Mathf.Abs(request) > .5f;
+            bool finishKick = _keySlide && canKick && driftDuration < keyboardKickTime &&
+                              request * driftDir > .5f && _wallContactTimer <= 0f;
+            if (isDrifting && ((!hbRaw && !finishKick) || (_keySlide && brakeIn >= .1f)))
+                ExitDrift(allowMiniTurbo: brakeIn < .1f && _wallContactTimer <= 0f);
 
-            // ========== 1. 未按 Space：纯抓地驾驶（零残留漂移、左右键 100% 听话）==========
             if (!isDrifting)
             {
                 ApplyNormalGripWheelParams();
@@ -237,17 +257,23 @@ namespace VRRacing
                     }
                 }
 
-                // 按住 Space + 有方向输入 + 车速达标即起漂
-                if (hbRaw && grounded && movingForward && speedKmh >= minDriftSpeedKmh)
+                // 车辆着地并向前行驶时才允许入漂
+                if (keyboardStart || (hbRaw && grounded && movingForward && speedKmh >= minDriftSpeedKmh && (!space || brakeIn < .1f)))
                 {
                     int initDir = 0;
-                    if (Mathf.Abs(steerIn) > 0.08f)
+                    if (keyboardStart)
+                        initDir = request > 0f ? 1 : -1;
+                    else if (Mathf.Abs(steerIn) > 0.08f)
                         initDir = steerIn < 0f ? -1 : 1;
                     else if (Mathf.Abs(slipDeg) > 6f)
                         initDir = slipDeg > 0f ? -1 : 1;
 
                     if (initDir != 0)
+                    {
+                        _keySlide = keyboardStart;
+                        _tapWindow = 0f;
                         EnterDrift(initDir);
+                    }
                     else
                         return;
                 }
@@ -278,9 +304,13 @@ namespace VRRacing
             _car.Steer.HelpDriftIntensity = driftCountersteerHelp;
             _car.Steer.TCS = 0f;
 
+            // Steering onset and a faster yaw response are limited to turn-in. Keep the existing yaw cap.
+            float entry = _keySlide && canKick && request * driftDir > .5f && _wallContactTimer <= 0f
+                ? 1f - Mathf.SmoothStep(0f, 1f, driftDuration / Mathf.Max(.001f, keyboardKickTime))
+                : 0f;
             float d         = driftDir;      // -1 左漂, +1 右漂
             float dirSlip   = -slipDeg * d;  // >0 正向漂移角
-            float steerInto = steerIn * d;   // +1 往弯内打, -1 切反方向
+            float steerInto = Mathf.Lerp(steerIn * d, request * d, entry);   // +1 往弯内打, -1 切反方向
             peakDriftAngle  = Mathf.Max(peakDriftAngle, dirSlip);
 
             // 按住 Space 直接打反方向：拉回至 12° 内无缝翻转到另一侧漂移（S 弯连漂！）
@@ -334,7 +364,9 @@ namespace VRRacing
 
                 float targetSpeed = hSpeed;
                 float floorKmh = (throttle > 0.15f) ? throttleFloorKmh : coastFloorKmh;
-                float floorMs  = floorKmh / 3.6f;
+                float floorMs = floorKmh / 3.6f;
+                // Do not catapult a low-speed keyboard entry to cruising speed.
+                if (_keySlide) floorMs = Mathf.Min(floorMs, Mathf.Max(9.4f, _entrySpeed + 1.5f + 3.8f * driftDuration));
 
                 if (brakeIn > 0.1f)
                 {
@@ -369,7 +401,8 @@ namespace VRRacing
 
             Vector3 angVel = _rb.angularVelocity;
             float currentDirYaw = angVel.y * d;
-            angVel.y = Mathf.Lerp(currentDirYaw, desiredDirYaw, dt * bodyYawFollowRate) * d;
+            float response = bodyYawFollowRate + keyboardYawResponse * entry;
+            angVel.y = Mathf.Lerp(currentDirYaw, desiredDirYaw, dt * response) * d;
             _rb.angularVelocity = angVel;
         }
 
@@ -388,6 +421,7 @@ namespace VRRacing
 
         void EnterDrift(int dir)
         {
+            _entrySpeed = Vector3.ProjectOnPlane(_rb.velocity,Vector3.up).magnitude;
             isDrifting       = true;
             driftDir         = dir;
             driftDuration    = 0f;
@@ -407,6 +441,7 @@ namespace VRRacing
                                     _car.CarControl.Acceleration > 0.25f;
 
             isDrifting = false;
+            _keySlide = false;
             driftDir = 0;
             _smoothedTargetTurnRate = 0f;
             _corrTurnRate = 0f;
@@ -498,8 +533,12 @@ namespace VRRacing
 
         void OnDisable()
         {
+            _tapWindow = 0f;
+            _hasPrevVel = false;
+            _measuredVelYawRate = 0f;
             if (_adapter != null) _adapter.SuppressUvcpHandbrake = false;
             isDrifting = false;
+            _keySlide = false;
             driftDir = 0;
             miniTurboTimer = 0f;
             _releaseHelpTimer = 0f;
