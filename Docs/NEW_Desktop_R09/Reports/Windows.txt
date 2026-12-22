@@ -1,0 +1,10 @@
+NEW R09 / Windows x64 / Tuanjie 2022.3.62t20 / D3D11
+[BuildTools] result=Succeeded, scenes=3, size=1844MB, errors=0, time=00:00:34.4422048
+Standalone startup in batch mode, 22 seconds. The player remained running until the test process was stopped. Desktop fallback was used. No XR or wheel validation.
+[Subsystems] Failed to initialize subsystem OpenXR Display [error: 1]
+[XrViewDirector] XR device active=False, using=desktop cockpit
+R09 detail RaceTest_NewTrack_2500 meshes=677 culledByDistance=7205 lod=4216 shadows=890
+R09 desktop mix active, 3 score layers, 7 regions, Velvet12
+[CityRaceManager] 运行时发车完成（baked）：路线 1183 m / 144 点，3 辆 AI 已放出，yaw=-38.5
+ZIP entries 194, bytes 1007577190, CRC passed, executable matched. Debug data excluded.
+Desktop review 1440 x 900 and narrow layout 390 x 844 passed. Both video streams, 10 listening options, 14 comparison pairs and 20 vehicle pairs checked.

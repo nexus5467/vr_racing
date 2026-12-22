@@ -1,0 +1,90 @@
+NEW R09 / Desktop / Audio
+
+Headland, three music stems, seven ambiences, eight accents and five tonal engine layers are original procedural audio for this project. The source recipes and test captures accompany this build. No commercial soundtrack or third-party creature recording was sampled in this update. Previous gameplay audio, vehicle and environment asset terms still apply.
+
+NEW R08 / 终章 • 月下云港
+
+Lunar surface texture adapted from CGI Moon Kit
+NASA's Scientific Visualization Studio, Ernie Wright (USRA), Noah Petro (NASA/GSFC), LRO/LROC WAC.
+https://svs.gsfc.nasa.gov/4720/
+https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg
+The lunar albedo is resampled to a 1K texture. Lunar phase, scale, position, halo and illumination are artistic.
+
+Night sky adapted from Deep Star Maps 2020
+NASA/Goddard Space Flight Center Scientific Visualization Studio, Ernie Wright.
+Gaia DR2, ESA/Gaia/DPAC.
+https://svs.gsfc.nasa.gov/4851/
+https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004800/a004851/starmap_2020_4k_gal.exr
+Tone-mapped and compressed in Galactic coordinates. No endorsement by any contributing organization is implied.
+
+R07 CC0 surface sets, rescaled and repacked for PCVR
+snow_field_aerial | Rob Tuytel | https://polyhaven.com/a/snow_field_aerial
+snow_02 | Rob Tuytel | https://polyhaven.com/a/snow_02
+marble_cliff_04 | Amal Kumar | https://polyhaven.com/a/marble_cliff_04
+asphalt_track | Dimitrios Savva | https://polyhaven.com/a/asphalt_track
+grey_roof_tiles | Rob Tuytel | https://polyhaven.com/a/grey_roof_tiles
+japanese_cedar_planks | Charlotte Baglioni,Rico Cilliers | https://polyhaven.com/a/japanese_cedar_planks
+granite_tile | Charlotte Baglioni | https://polyhaven.com/a/granite_tile
+grey_plaster | Rob Tuytel | https://polyhaven.com/a/grey_plaster
+leather_white | Rob Tuytel | https://polyhaven.com/a/leather_white
+Metal032 | ambientCG | https://ambientcg.com/view?id=Metal032
+Rubber004 | ambientCG | https://ambientcg.com/view?id=Rubber004
+
+NEW R08 uses original synthesized noise, tuned resonances, bridge and wheel sounds and a four-note chime. Motor harmonics are used for the preview mix only. Runtime car audio stays with the original game. No external recording or music sample.
+
+The preview shows the team's original 812, R06/R07 add-ons and custom scenery. No original 812 mesh or game-owned gate is distributed in the R08 packages.
+
+Credit lines for Sports Cars (CC BY 4.0). Copy the lines for the models you use.
+
+"Hypercar" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Track Day Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Mid-Engine Sports Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"V12 Grand Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Widebody Drift Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Targa Sports Car" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Classic V8 Fastback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Drag Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Super Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Electric Sports Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Rally Hatchback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Pocket Rocket Hatch" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+
+If you use the whole pack, one line is enough:
+"Sports Cars" by vinish.dev (https://vinish.dev/free-3d-models/sports-cars/), CC BY 4.0
+
+https://creativecommons.org/licenses/by/4.0/
+Changes in the VR12 adaptation: coordinate conversion, wheel orientation normalization, material batching with palettes, URP materials, altered glass transparency and camera mount suggestions and removal of 112 duplicate lamp lens triangles on Rally Hatchback. Original models and textures by vinish.dev. Cockpit previews are renders of the models. No endorsement implied.
+
+R04 builds on R03. Added seat upholstery, bolsters, door hardware and safety belt fittings. Rebuilt the islands, freight docks, waterfalls and airships.
+R03 added steering geometry, door switches, trim, driver instruments, console and vents.
+R02 changes: whitebox-only surface remapping, physical switches, dials, paddles,
+steering markers, console geometry, normalized transforms and optional driver markers.
+Dials, display plots and switch faces are static scale studies. No working telemetry.
+No original Ferrari mesh or HollowRift content is included. The optional editor
+menu locates the project's own portal in the current scene.
+
+Additional sources: Poly Haven (CC0, https://polyhaven.com/license).
+Selected components, mesh reduction, reassembly, rescaling, placement,
+geometry-only material replacement. No endorsement is implied.
+
+Bronze Whale Statue / Tina / https://polyhaven.com/a/bronze_whale_statue
+Coastal Cliff 04 / Rob Tuytel, Rico Cilliers / https://polyhaven.com/a/coastal_cliff_04
+Large Castle Door / Tina / https://polyhaven.com/a/large_castle_door
+Modular Factory Facade / James Ray Cock / https://polyhaven.com/a/modular_factory_facade
+Modular Wooden Pier / Rico Cilliers / https://polyhaven.com/a/modular_wooden_pier
+Mountainside / Dario Barresi, Rico Cilliers / https://polyhaven.com/a/mountainside
+Namaqualand Cliff 01 / Jenelle van Heerden, Rico Cilliers / https://polyhaven.com/a/namaqualand_cliff_01
+Overhead Crane / Timothy3D / https://polyhaven.com/a/overhead_crane
+Vintage Suitcase / Maximilian Schuster / https://polyhaven.com/a/vintage_suitcase
+Wooden Barrels 01 / James Ray Cock / https://polyhaven.com/a/wooden_barrels_01
+Wooden Crate 01 / James Ray Cock / https://polyhaven.com/a/wooden_crate_01
+Wooden Crate 02 / James Ray Cock, Jurita Burger / https://polyhaven.com/a/wooden_crate_02
+
+R08 remaps the sports cars to night finishes and restores the separate body and wheel material slots. Retains R04 controls and cabin detail.
+
+NEW R08.1 / Highland additions
+rock_face_03 by Dario Barresi and Rico Cilliers | CC0 | https://polyhaven.com/a/rock_face_03
+mossy_rock by Rob Tuytel | CC0 | https://polyhaven.com/a/mossy_rock
+concrete_wall_005 by Dario Barresi and Dimitrios Savva | CC0 | https://polyhaven.com/a/concrete_wall_005
+Triplanar rock, lichen and aggregate maps are adapted from the existing R07 material library. Repeated rock ledges, spurs and pines use R06 and R08 geometry.
+The existing project model and swim animation are used in the encounter. The R08.1 call is an original synthesized sound made with pitch curves, harmonic resonances, filtered noise and convolution. No audio recording or sample was taken from another game.

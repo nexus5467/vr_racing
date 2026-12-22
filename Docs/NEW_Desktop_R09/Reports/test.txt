@@ -1,0 +1,175 @@
+AfterC
+R09 detail RaceTest_NewTrack_2500 meshes=677 culledByDistance=7205 lod=4216 shadows=890
+R09 desktop mix active, 3 score layers, 7 regions, Velvet12
+STUDY started after drive=True fpsStep=0.05 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+R09 recording True 48000 Stereo listeners=1
+STUDY ROAD City m=8 pos=(1548.9, 2.8, 248.9) offset=0.00 speed=0.1 floor=0.00 contacts=4 steer=0.00 night=False
+R09 recording samples=2048 OK=True
+R09 measure 0 stage=0 m=12 car=Player Car cam=Desktop Camera
+R09 clip 0 complete
+R09 measure 1 stage=0 m=290 car=Player Car cam=Desktop Camera
+STUDY ROAD City m=590 pos=(1397.7, 2.9, 354.1) offset=0.43 speed=55.4 floor=0.06 contacts=4 steer=-0.20 night=False
+STUDY ROAD City m=1214 pos=(1233.8, 2.9, 499.4) offset=0.13 speed=80.1 floor=0.04 contacts=4 steer=-1.00 night=False
+STUDY ROAD Spiral m=12 pos=(632.5, 548.9, 1051.2) offset=0.00 speed=0.0 floor=0.02 contacts=4 steer=0.00 night=False
+R09 measure 2 stage=1 m=538 car=Player Car cam=Desktop Camera
+R09 clip 1 complete
+R09 measure 3 stage=1 m=1250 car=Player Car cam=Desktop Camera
+STUDY ROAD Spiral m=1258 pos=(-144.8, 437.2, 640.3) offset=0.65 speed=123.4 floor=0.01 contacts=4 steer=-0.08 night=False
+STUDY ROAD Spiral m=2628 pos=(434.6, 314.6, 1021.2) offset=0.86 speed=123.4 floor=0.14 contacts=4 steer=-0.10 night=False
+STUDY ROAD Spiral m=3994 pos=(453.8, 192.1, 647.6) offset=1.20 speed=123.4 floor=0.14 contacts=4 steer=-0.14 night=False
+STUDY ROAD Spiral m=5360 pos=(-151.2, 75.0, 228.0) offset=-0.01 speed=123.4 floor=-0.01 contacts=4 steer=0.00 night=False
+STUDY ROAD Stone m=0 pos=(-302.5, 51.2, -35.8) offset=-1.01 speed=123.2 floor=-0.35 contacts=4 steer=0.04 night=False
+R09 measure 4 stage=2 m=302 car=Player Car cam=Desktop Camera
+R09 clip 2 complete
+STUDY ROAD Stone m=942 pos=(111.6, 10.2, 220.5) offset=0.30 speed=108.7 floor=0.13 contacts=4 steer=-0.09 night=False
+STUDY ROAD Stone m=2134 pos=(150.3, 71.5, 77.1) offset=0.22 speed=108.6 floor=0.08 contacts=4 steer=-0.05 night=False
+STUDY ROAD Exit m=0 pos=(-202.6, 60.7, 62.1) offset=0.20 speed=108.9 floor=0.06 contacts=4 steer=-0.02 night=False
+R09 measure 5 stage=3 m=782 car=Player Car cam=Desktop Camera
+R09 clip 3 complete
+R09 detail Bridge_Standalone meshes=687 culledByDistance=8141 lod=4828 shadows=1692
+STUDY ROAD Exit m=1176 pos=(-1348.5, 42.2, -133.1) offset=0.00 speed=154.7 floor=0.01 contacts=4 steer=0.00 night=False
+STUDY ROAD Bridge m=2 pos=(-1474.8, 42.0, -144.1) offset=0.00 speed=154.7 floor=0.01 contacts=4 steer=0.00 night=False
+R09 measure 6 stage=4 m=900 car=Player Car cam=Desktop Camera
+R09 detail Ocean_Tunnel_Track meshes=1305 culledByDistance=10037 lod=4895 shadows=1826
+R09 clip 4 complete
+STUDY ROAD Bridge m=1804 pos=(-3269.8, 76.1, -300.6) offset=0.00 speed=176.3 floor=-0.02 contacts=4 steer=0.00 night=False
+STUDY ROAD Ocean m=2 pos=(-4064.5, 52.0, -369.9) offset=0.00 speed=176.0 floor=-0.01 contacts=4 steer=0.00 night=False
+STUDY ROAD Ocean m=936 pos=(-4993.1, -18.1, -450.9) offset=0.00 speed=141.4 floor=-0.02 contacts=4 steer=0.00 night=False
+R09 measure 7 stage=5 m=1820 car=Player Car cam=Desktop Camera
+R09 clip 5 complete
+STUDY ROAD Ocean m=2500 pos=(-6477.7, -70.2, -431.1) offset=-0.41 speed=140.3 floor=0.00 contacts=4 steer=0.05 night=False
+R09 measure 8 stage=5 m=2834 car=Player Car cam=Desktop Camera
+STUDY ROAD Ocean m=4058 pos=(-7984.6, -101.8, -661.1) offset=0.80 speed=140.3 floor=0.03 contacts=4 steer=-0.09 night=False
+R09 measure 9 stage=5 m=4100 car=Player Car cam=Desktop Camera
+R09 clip 6 complete
+STUDY ROAD R08 m=96 pos=(-8770.1, -97.7, -795.4) offset=0.00 speed=140.3 floor=0.35 contacts=4 steer=0.00 night=True
+STUDY ROAD R08 m=994 pos=(-9627.6, -34.0, -615.1) offset=0.80 speed=146.0 floor=-0.01 contacts=4 steer=-0.06 night=True
+R09 measure 10 stage=6 m=2050 car=Player Car cam=Desktop Camera
+R09 clip 7 complete
+STUDY ROAD R08 m=2620 pos=(-11030.7, 13.5, -1099.0) offset=-2.59 speed=146.5 floor=0.02 contacts=4 steer=0.25 night=True
+R09 measure 11 stage=6 m=2840 car=Player Car cam=Desktop Camera
+R09 measure 12 stage=6 m=3710 car=Player Car cam=Desktop Camera
+R09 clip 8 complete
+STUDY ROAD R08 m=4246 pos=(-12293.5, 28.0, -573.4) offset=0.01 speed=147.5 floor=0.01 contacts=4 steer=0.00 night=True
+R09 measure 13 stage=6 m=4370 car=Player Car cam=Desktop Camera
+R09 clip 9 complete
+STUDY FINISH m=4432 chimes=1 seconds=69.2
+LeftB
+R09 detail RaceTest_NewTrack_2500 meshes=677 culledByDistance=7205 lod=4216 shadows=890
+R09 desktop mix active, 3 score layers, 7 regions, Velvet12
+STUDY started left drive=True fpsStep=0.05 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+R09 recording True 48000 Stereo listeners=1
+STUDY ROAD City m=8 pos=(1548.9, 2.8, 248.9) offset=0.00 speed=0.1 floor=0.00 contacts=4 steer=0.00 night=False
+R09 recording samples=2048 OK=True
+R09 measure 0 stage=0 m=12 car=Player Car cam=Desktop Cockpit Camera
+R09 clip 0 complete
+R09 measure 1 stage=0 m=290 car=Player Car cam=Desktop Cockpit Camera
+STUDY ROAD City m=590 pos=(1397.7, 2.9, 354.1) offset=0.43 speed=55.4 floor=0.06 contacts=4 steer=-0.20 night=False
+STUDY ROAD City m=1214 pos=(1233.8, 2.9, 499.4) offset=0.13 speed=80.1 floor=0.04 contacts=4 steer=-1.00 night=False
+STUDY ROAD Spiral m=12 pos=(632.5, 548.9, 1051.2) offset=0.00 speed=0.0 floor=0.02 contacts=4 steer=0.00 night=False
+R09 measure 2 stage=1 m=538 car=Player Car cam=Desktop Cockpit Camera
+R09 clip 1 complete
+R09 measure 3 stage=1 m=1250 car=Player Car cam=Desktop Cockpit Camera
+STUDY ROAD Spiral m=1258 pos=(-144.8, 437.2, 640.3) offset=0.65 speed=123.4 floor=0.01 contacts=4 steer=-0.08 night=False
+STUDY ROAD Spiral m=2628 pos=(434.6, 314.6, 1021.2) offset=0.86 speed=123.4 floor=0.14 contacts=4 steer=-0.10 night=False
+STUDY ROAD Spiral m=3994 pos=(453.8, 192.1, 647.6) offset=1.20 speed=123.4 floor=0.14 contacts=4 steer=-0.14 night=False
+STUDY ROAD Spiral m=5360 pos=(-151.2, 75.0, 228.0) offset=-0.01 speed=123.4 floor=-0.01 contacts=4 steer=0.00 night=False
+STUDY ROAD Stone m=0 pos=(-302.5, 51.2, -35.8) offset=-1.01 speed=123.2 floor=-0.35 contacts=4 steer=0.04 night=False
+R09 measure 4 stage=2 m=302 car=Player Car cam=Desktop Cockpit Camera
+R09 clip 2 complete
+STUDY ROAD Stone m=942 pos=(111.6, 10.2, 220.5) offset=0.30 speed=108.7 floor=0.13 contacts=4 steer=-0.09 night=False
+STUDY ROAD Stone m=2134 pos=(150.3, 71.5, 77.1) offset=0.22 speed=108.6 floor=0.08 contacts=4 steer=-0.05 night=False
+STUDY ROAD Exit m=0 pos=(-202.6, 60.7, 62.1) offset=0.20 speed=108.9 floor=0.06 contacts=4 steer=-0.02 night=False
+R09 measure 5 stage=3 m=782 car=Player Car cam=Desktop Cockpit Camera
+R09 clip 3 complete
+R09 detail Bridge_Standalone meshes=687 culledByDistance=8141 lod=4828 shadows=1692
+STUDY ROAD Exit m=1176 pos=(-1348.5, 42.2, -133.1) offset=0.00 speed=154.7 floor=0.01 contacts=4 steer=0.00 night=False
+STUDY ROAD Bridge m=2 pos=(-1474.8, 42.0, -144.1) offset=0.00 speed=154.7 floor=0.01 contacts=4 steer=0.00 night=False
+R09 measure 6 stage=4 m=900 car=Player Car cam=Desktop Cockpit Camera
+R09 detail Ocean_Tunnel_Track meshes=1305 culledByDistance=10037 lod=4895 shadows=1826
+R09 clip 4 complete
+STUDY ROAD Bridge m=1804 pos=(-3269.8, 76.1, -300.6) offset=0.00 speed=176.3 floor=-0.02 contacts=4 steer=0.00 night=False
+STUDY ROAD Ocean m=2 pos=(-4064.5, 52.0, -369.9) offset=0.00 speed=176.0 floor=-0.01 contacts=4 steer=0.00 night=False
+STUDY ROAD Ocean m=936 pos=(-4993.1, -18.1, -450.9) offset=0.00 speed=141.4 floor=-0.02 contacts=4 steer=0.00 night=False
+R09 measure 7 stage=5 m=1820 car=Player Car cam=Desktop Cockpit Camera
+R09 clip 5 complete
+STUDY ROAD Ocean m=2498 pos=(-6432.1, -59.1, -732.6) offset=1.22 speed=140.6 floor=0.06 contacts=4 steer=-0.14 night=False
+R09 measure 8 stage=5 m=2834 car=Player Car cam=Desktop Cockpit Camera
+STUDY ROAD Ocean m=4038 pos=(-7944.2, -101.9, -669.5) offset=0.19 speed=140.3 floor=0.02 contacts=4 steer=-0.05 night=False
+R09 measure 9 stage=5 m=4100 car=Player Car cam=Desktop Cockpit Camera
+R09 clip 6 complete
+STUDY ROAD R08 m=96 pos=(-8770.1, -97.7, -795.4) offset=0.00 speed=140.3 floor=0.35 contacts=4 steer=0.00 night=True
+STUDY ROAD R08 m=952 pos=(-9587.5, -37.4, -629.0) offset=0.88 speed=146.0 floor=-0.05 contacts=4 steer=-0.07 night=True
+R09 measure 10 stage=6 m=2050 car=Player Car cam=Desktop Cockpit Camera
+R09 clip 7 complete
+STUDY ROAD R08 m=2578 pos=(-10989.8, 12.8, -1086.5) offset=-2.15 speed=146.7 floor=0.01 contacts=4 steer=0.20 night=True
+R09 measure 11 stage=6 m=2840 car=Player Car cam=Desktop Cockpit Camera
+R09 measure 12 stage=6 m=3710 car=Player Car cam=Desktop Cockpit Camera
+R09 clip 8 complete
+STUDY ROAD R08 m=4202 pos=(-12250.7, 28.0, -569.7) offset=-0.02 speed=147.5 floor=0.01 contacts=4 steer=0.00 night=True
+R09 measure 13 stage=6 m=4370 car=Player Car cam=Desktop Cockpit Camera
+R09 clip 9 complete
+STUDY FINISH m=4432 chimes=1 seconds=69.8
+GarageB
+R09 detail RaceTest_NewTrack_2500 meshes=677 culledByDistance=7205 lod=4216 shadows=890
+R09 desktop mix active, 3 score layers, 7 regions, Velvet12
+STUDY started garage drive=False fpsStep=0.01666667 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+STUDY car NEW_R08_Ferrari812_Race 6.73 contacts=4 steer=8.81 mix=Velvet12
+STUDY car NEW_R08_ClassicV8Fastback_Race 8.24 contacts=4 steer=33.19 mix=Hammer8
+STUDY car NEW_R08_DragCoupe_Race 17.28 contacts=4 steer=7.28 mix=Hammer8
+STUDY car NEW_R08_ElectricSportsSaloon_Race 17.28 contacts=4 steer=7.28 mix=ArcMotor
+STUDY car NEW_R08_Hypercar_Race 17.28 contacts=4 steer=7.28 mix=Velvet12
+STUDY car NEW_R08_MidEngineSportsCoupe_Race 17.28 contacts=4 steer=7.28 mix=Tour6
+STUDY car NEW_R08_PocketRocketHatch_Race 17.28 contacts=4 steer=7.28 mix=Sprint4
+STUDY car NEW_R08_RallyHatchback_Race 17.28 contacts=4 steer=7.28 mix=Sprint4
+STUDY car NEW_R08_SuperSaloon_Race 17.28 contacts=4 steer=7.28 mix=Hammer8
+STUDY car NEW_R08_TargaSportsCar_Race 17.28 contacts=4 steer=7.28 mix=Tour6
+STUDY car NEW_R08_TrackDayCoupe_Race 17.28 contacts=4 steer=7.28 mix=Sprint4
+STUDY car NEW_R08_V12GrandCoupe_Race 17.28 contacts=4 steer=7.28 mix=Velvet12
+STUDY car NEW_R08_WidebodyDriftCoupe_Race 17.28 contacts=4 steer=7.28 mix=Tour6
+STUDY car PG86_Drift 15.95 contacts=4 steer=7.74 mix=Tour6
+STUDY car PG86_Stock 14.32 contacts=4 steer=6.61 mix=Tour6
+STUDY car S34_Race 19.02 contacts=4 steer=6.76 mix=Tour6
+STUDY car S34_Stock 17.11 contacts=4 steer=8.16 mix=Tour6
+STUDY car GMS_4x4 13.23 contacts=4 steer=6.58 mix=Tour6
+STUDY car Motorbike 18.98 contacts=2 steer=6.46 mix=Sprint4
+STUDY car Truck 7.77 contacts=6 steer=8.30 mix=Tour6
+STUDY garage done failures=0 seconds=13.3
+ControlsB
+R09 detail RaceTest_NewTrack_2500 meshes=677 culledByDistance=7205 lod=4216 shadows=890
+R09 desktop mix active, 3 score layers, 7 regions, Velvet12
+STUDY started controls drive=False fpsStep=0.01666667 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+R09 KEYS 17 music=False panel=False
+R09 KEYS 26 music=True panel=False
+R09 KEYS 47 music=True panel=True
+R09 KEYS 52 music=True panel=False
+STUDY key check True True active=True router=Keyboard adapter=True
+STUDY Key 0 t=78 v=28.7 slip=-21.4 yaw=172.6 steer=1.00 held=True drift=True
+STUDY Key 0 t=121 v=31.5 slip=-0.1 yaw=0.9 steer=0.00 held=False drift=False
+STUDY Key 1 t=78 v=34.0 slip=-21.0 yaw=167.2 steer=1.00 held=True drift=True
+STUDY Key 1 t=121 v=51.5 slip=0.1 yaw=-5.1 steer=0.00 held=False drift=False
+STUDY Key 2 t=78 v=58.9 slip=23.4 yaw=-167.4 steer=-1.00 held=True drift=True
+STUDY Key 2 t=121 v=72.1 slip=-0.7 yaw=13.9 steer=0.00 held=False drift=False
+STUDY Key 3 t=78 v=70.4 slip=-27.1 yaw=168.3 steer=1.00 held=True drift=True
+STUDY Key 3 t=121 v=60.4 slip=-32.1 yaw=-77.7 steer=0.00 held=False drift=False
+STUDY Key 4 t=78 v=91.6 slip=-35.2 yaw=167.8 steer=1.00 held=True drift=True
+STUDY Key 4 t=121 v=83.4 slip=-49.3 yaw=35.4 steer=0.70 held=False drift=False
+STUDY Key 5 t=78 v=64.0 slip=23.5 yaw=-167.8 steer=-1.00 held=True drift=True
+STUDY Key 5 t=121 v=64.0 slip=49.9 yaw=-112.7 steer=-1.00 held=True drift=True
+STUDY Key 6 t=78 v=57.9 slip=-7.6 yaw=49.2 steer=1.00 held=False drift=False
+STUDY Key 6 t=121 v=72.3 slip=-0.4 yaw=-1.5 steer=0.00 held=False drift=False
+STUDY Key 7 t=78 v=58.5 slip=1.5 yaw=73.5 steer=1.00 held=False drift=False
+STUDY Key 7 t=121 v=65.3 slip=-0.3 yaw=72.8 steer=1.00 held=False drift=False
+STUDY Key 8 t=78 v=63.7 slip=-23.4 yaw=167.1 steer=1.00 held=True drift=True
+STUDY Key 8 t=121 v=66.7 slip=-6.3 yaw=-167.2 steer=-1.00 held=True drift=True
+STUDY Key 9 t=78 v=51.8 slip=-24.9 yaw=175.0 steer=1.00 held=True drift=True
+STUDY Key 9 t=121 v=51.7 slip=-49.7 yaw=111.6 steer=1.00 held=True drift=True
+STUDY Key 10 t=78 v=62.4 slip=-15.6 yaw=98.8 steer=1.00 held=False drift=False
+STUDY Key 10 t=121 v=71.5 slip=-0.3 yaw=-1.7 steer=0.00 held=False drift=False
+STUDY Key 11 t=78 v=49.6 slip=0.0 yaw=0.0 steer=0.00 held=False drift=False
+STUDY Key 11 t=121 v=66.2 slip=0.0 yaw=0.0 steer=0.00 held=False drift=False
+STUDY Key 12 t=78 v=63.0 slip=-11.9 yaw=23.3 steer=1.00 held=True drift=False
+STUDY Key 12 t=121 v=23.2 slip=12.6 yaw=69.3 steer=0.40 held=False drift=False
+STUDY Key 13 t=78 v=59.9 slip=-3.5 yaw=-11.4 steer=0.00 held=False drift=False
+STUDY Key 13 t=121 v=73.2 slip=0.0 yaw=0.3 steer=0.00 held=False drift=False
+STUDY KEYDONE seconds=4.7

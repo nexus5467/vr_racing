@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>山海之间 · VR Racing R09</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#0b1017;--card:#111924;--line:#283646;--fg:#ecf2f7;--faint:#a5b5c7;--gold:#f9ba77;--sea:#78ddcf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header,footer{max-width:1320px;margin:auto;padding:0 4.3vw}header,footer,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{padding-top:22px;padding-bottom:22px}header b{font-style:italic;font-size:21px;letter-spacing:-1px}header b:before{content:"❯❯";color:var(--gold);letter-spacing:-4px;margin-right:12px}
+nav{display:flex;gap:22px;flex-wrap:wrap}a{color:var(--sea);text-decoration:none}nav a{color:var(--faint);font-size:14px}a:hover{color:white;text-decoration:underline}
+section{padding:34px 0 40px;border-top:1px solid var(--line)}.k{font:600 12px/2 ui-monospace,Consolas,monospace;letter-spacing:2px;color:var(--gold)}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,4.4vw,60px);font-weight:750;letter-spacing:-.035em;line-height:1.3}h2{font-size:clamp(25px,3vw,35px)}
+p,small{color:var(--faint)}p{margin:9px 0 21px;max-width:80ch}small{display:block;font-size:13px;margin:12px 0}
+button,select{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;font:inherit;font-size:14px;padding:9px 14px;max-width:100%}
+button:hover,button:focus-visible,select:focus-visible{border-color:var(--sea)}[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#081c24;font-weight:650}
+.row{display:flex;gap:7px;flex-wrap:wrap}video,img{display:block;width:100%;aspect-ratio:16/9;border-radius:9px;object-fit:cover}
+video{background:#05080b;max-height:72vh;object-fit:contain}.rail{margin:12px 0;display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.rail button{padding:9px 4px;min-width:0;font-size:13px}.rail span{display:block;font:11px/1.8 Consolas,monospace;opacity:.73}
+.listen{display:grid;grid-template-columns:1fr 1fr;gap:28px}.listen>div:last-child{border-left:1px solid var(--line);padding-left:25px}
+.listen h3{font-size:23px;margin:0;line-height:1.32}.listen p{font-size:14px;margin-bottom:12px}audio{width:100%;height:42px}
+#compare{position:relative;margin:15px 0 7px}#compare img+img{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}#compare b{position:absolute;background:#080e16cc;top:11px;padding:3px 9px;font:13px/1.65 Consolas,monospace;color:white}#compare i{height:100%;width:2px;background:#fff;position:absolute;left:50%;top:0}
+input{width:100%;margin:0;accent-color:var(--sea);cursor:ew-resize}#cars{display:grid;grid-template-columns:1fr 1fr;gap:10px}.thin{font-size:13px;font-family:Consolas,monospace;color:var(--sea);margin:10px 0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.tiles div{border-left:1px solid var(--line);padding-left:16px;color:var(--faint)}.tiles b{display:block;font-size:30px;color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+footer{padding-bottom:50px;font-size:14px}#soundpick{align-content:start}#soundpick button{flex:1 0 26%}
+@media(max-width:860px){.rail{grid-template-columns:repeat(5,1fr)}.tiles{grid-template-columns:1fr 1fr}.listen,#cars{grid-template-columns:1fr}.listen>div:last-child{padding-left:0;border:0}section{padding:24px 0}.listen{gap:16px}p{font-size:14px}.bar{gap:8px}.row{gap:5px}nav{gap:16px}#car{max-width:66%}button,select{padding:8px 10px}.tiles b{font-size:25px}header{padding:15px 4.3vw}}
+</style></head>
+<body><header><b>VR RACING</b><nav><a href="#run">实跑</a><a href="#music">原声</a><a href="#ab">画面对照</a><a href="#garage">车库</a><a href="#qa">测试</a></nav></header>
+<main>
+<section id="run"><div class="k">NEW R09　 /　 WINDOWS　 ·　 STEREO</div>
+<div class="bar"><h1>山海之间</h1><div class="row" id="views"></div></div>
+<p>从城市穿过石林，驶上星空下的悬索桥。听深海的低鸣渐远，跟着雪线抵达云港。</p>
+<video controls playsinline preload="metadata" poster="Frames/after10.jpg" src="NEW_R09_Chase_60s.mp4"></video>
+<div id="timeline" class="rail"></div><small>团结引擎实跑剪辑　·　每段 6 秒　·　切视角保留当前进度。两条路线在海底分岔，机位和车速会有差异。</small>
+</section>
+<section id="music"><span class="k">01　/　LISTEN</span><h2>听听不同赛段</h2>
+<p>实录视频里保留游戏原始混音。下方可单听独立配乐、环境和新增的驾驶反馈。</p>
+<div class="listen"><div id="soundpick" class="row"></div><div><h3 id="track"></h3><p id="note"></p><audio controls preload="metadata"></audio></div></div>
+<small>游戏里按 M 开关配乐，F6 打开混音面板。调整新增音效时，原有发动机、胎噪和碰撞声仍然保留。</small></section>
+<section id="ab"><div class="k">02　/　BEFORE &amp; AFTER</div><div class="bar"><h2>同一段路，两版追尾镜头</h2><select id="station" aria-label="选择赛段"></select></div>
+<div id="compare"><img id="new" alt="R09 追尾"><img id="old" alt="R08.1 追尾"><b style="left:10px">R08.1</b><b style="right:10px">NEW R09</b><i></i></div><input type="range" aria-label="画面对照分界" min="0" max="100" value="50" id="bar">
+<small>拖动分界线查看同一里程附近的画面。两版跟车距离不同，所以轮廓不会完全重合。</small></section>
+<section id="garage"><div class="k">03　/　GARAGE</div><div class="bar"><h2>20 个驾驶选项</h2><div class="row"><button id="prev" aria-label="上一辆">←</button><select id="car" aria-label="选择车辆"></select><button id="next" aria-label="下一辆">→</button></div></div>
+<div class="thin" id="data"></div><div id="cars"><img alt="驾驶位"><img alt="追尾"></div>
+<small>接地数、转角和位移来自短程测试。R08 新车沿用同一套底盘物理，老车型沿用各自的原始控制器。</small></section>
+<section id="qa"><div class="k">04　/　TEST NOTES</div><h2>本轮验证范围</h2>
+<div class="tiles"><div><b>4,190</b>扫描网格</div><div><b>2,259</b>依赖文件内网格</div><div><b>23</b>新音频素材</div><div><b>2 / 2</b>路线到站</div></div>
+<p>两条路线使用 812 和自动驾驶输入，保留轮胎、悬挂与传送逻辑。电脑端使用键盘输入测试漂移。全项目均已纳入盘点，近景细节、远景切换和材质按场景分别处理。部分旧车仍为低面数内饰。</p>
+<div class="row"><a href="README.md">查看范围和限制 ↗</a>　<a href="Reports/timing.csv">14 处采样表 ↗</a>　<a href="Reports/garage.csv">车辆明细 ↗</a></div></section></main>
+<footer><span>NEW R09　 /　 VR RACING</span><a href="CREDITS.txt">素材说明</a></footer>
+<script>
+const $=q=>document.querySelector(q),v=$('video'),a=$('audio');
+const picker=(root,titles,fn)=>{const el=$(root),buttons=titles.map((t,i)=>{const b=document.createElement('button');b.innerHTML=t;b.onclick=()=>{show(i);fn(i)};el.appendChild(b);return b});function show(idx){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',idx===j))}show(0);return show};
+function options(root,titles,fn){const el=$(root);titles.forEach((t,i)=>el.add(new Option(t,i)));el.onchange=()=>fn(+el.value);fn(0);return el}
+const play=x=>x.play().catch(()=>{});
+v.onplay=()=>a.pause();a.onplay=()=>v.pause();
+let source=0;
+picker('#views',['追尾 · 右线','驾驶位 · 左线'],i=>{if(i===source)return;source=i;const time=v.currentTime,active=!v.paused;v.poster=i?'Frames/left10.jpg':'Frames/after10.jpg';v.onloadedmetadata=()=>{v.currentTime=Math.min(59.95,time);if(active)play(v)};v.src='NEW_R09_'+(i?'Cockpit':'Chase')+'_60s.mp4'});
+const seek=picker('#timeline',['起步','山路','石林','出谷','大桥','潜航','利维坦','雪山','过线','云港'].map((t,i)=>'<span>00:'+String(6*i).padStart(2,'0')+'</span>'+t),i=>{v.currentTime=i*6;play(v)});
+v.ontimeupdate=()=>seek(Math.min(9,Math.floor(v.currentTime/6)));
+const tracks=[
+['Headland','96 秒原创配乐，120 BPM。游戏中和声、鼓与低音、旋律分别随速度和地点改变音量。'],
+['城市街口','车流掠过路口，远处有两声短促的喇叭。'],
+['盘山林带','树冠风声与几组左右交替的鸟鸣。'],
+['石林峡谷','岩壁间的低频气流，混入分散的落水回声。'],
+['跨海大桥','横风中穿插钢索的低音共振。驾驶时接缝声另由车速触发。'],
+['水下隧道','水压低鸣、细小的气泡和远处声波。利维坦沿用此前的独立声源。'],
+['雪岭月夜','高处的风掠过山口，留下较长的尾音。'],
+['云港站台','机械底噪和四声站台提示。'],
+['驾驶细节','换挡、穿门、掠过钢索、桥面接缝、起漂、掠过车流、急减速与加速提示。'],
+['引擎叠层','五种合成音色依次独奏。游戏中叠加原引擎并跟随转速变化。']];
+function choose(i,auto){$('#track').textContent=tracks[i][0];$('#note').textContent=tracks[i][1];a.src=i?'Listening/0'+(i-1)+'.mp3':'NEW_R09_Headland.mp3';if(auto)play(a)}
+picker('#soundpick',['配乐','城市','山林','石林','大桥','海底','雪岭','云港','驾驶','引擎'],i=>choose(i,true));choose(0,false);
+const pad=i=>String(i).padStart(2,'0');
+options('#station',['起跑线','城市弯道','盘山高架','螺旋山道','石林斜弯','出谷','星空大桥','深海前段','海底分岔','利维坦','雪山','云海','浮空城','云港站台'],i=>{$('#old').src='Frames/before'+pad(i)+'.jpg';$('#new').src='Frames/after'+pad(i)+'.jpg'});
+$('#bar').oninput=e=>{const x=+e.target.value;$('#old').style.clipPath='inset(0 '+(100-x)+'% 0 0)';$('#compare i').style.left=x+'%'};
+const cars=[{"id": "0", "car": "NEW_R08_Ferrari812_Race", "driverXYZ": "-0.379/1.068/-0.533", "wheelCount": "4", "distance": "6.732", "contacts": "4", "turn": "8.81", "rig": "False", "patch": "True", "timbre": "Velvet12"}, {"id": "1", "car": "NEW_R08_ClassicV8Fastback_Race", "driverXYZ": "-0.319/1.152/-0.447", "wheelCount": "4", "distance": "8.243", "contacts": "4", "turn": "33.19", "rig": "True", "patch": "True", "timbre": "Hammer8"}, {"id": "2", "car": "NEW_R08_DragCoupe_Race", "driverXYZ": "-0.370/1.133/-0.434", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "Hammer8"}, {"id": "3", "car": "NEW_R08_ElectricSportsSaloon_Race", "driverXYZ": "-0.370/1.123/-0.141", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "ArcMotor"}, {"id": "4", "car": "NEW_R08_Hypercar_Race", "driverXYZ": "-0.350/0.924/-0.136", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "Velvet12"}, {"id": "5", "car": "NEW_R08_MidEngineSportsCoupe_Race", "driverXYZ": "-0.350/0.924/-0.136", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "Tour6"}, {"id": "6", "car": "NEW_R08_PocketRocketHatch_Race", "driverXYZ": "-0.310/1.149/-0.387", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "Sprint4"}, {"id": "7", "car": "NEW_R08_RallyHatchback_Race", "driverXYZ": "-0.360/1.159/-0.304", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "Sprint4"}, {"id": "8", "car": "NEW_R08_SuperSaloon_Race", "driverXYZ": "-0.360/1.123/-0.257", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "Hammer8"}, {"id": "9", "car": "NEW_R08_TargaSportsCar_Race", "driverXYZ": "-0.340/1.024/-0.476", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "Tour6"}, {"id": "10", "car": "NEW_R08_TrackDayCoupe_Race", "driverXYZ": "-0.350/0.924/-0.136", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "Sprint4"}, {"id": "11", "car": "NEW_R08_V12GrandCoupe_Race", "driverXYZ": "-0.360/1.068/-0.399", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "Velvet12"}, {"id": "12", "car": "NEW_R08_WidebodyDriftCoupe_Race", "driverXYZ": "-0.340/1.024/-0.476", "wheelCount": "4", "distance": "17.280", "contacts": "4", "turn": "7.28", "rig": "True", "patch": "True", "timbre": "Tour6"}, {"id": "13", "car": "PG86_Drift", "driverXYZ": "0.330/1.078/0.058", "wheelCount": "4", "distance": "15.950", "contacts": "4", "turn": "7.74", "rig": "False", "patch": "True", "timbre": "Tour6"}, {"id": "14", "car": "PG86_Stock", "driverXYZ": "0.330/1.090/0.134", "wheelCount": "4", "distance": "14.321", "contacts": "4", "turn": "6.61", "rig": "False", "patch": "True", "timbre": "Tour6"}, {"id": "15", "car": "S34_Race", "driverXYZ": "0.408/1.079/0.134", "wheelCount": "4", "distance": "19.019", "contacts": "4", "turn": "6.76", "rig": "False", "patch": "True", "timbre": "Tour6"}, {"id": "16", "car": "S34_Stock", "driverXYZ": "0.408/1.080/0.133", "wheelCount": "4", "distance": "17.110", "contacts": "4", "turn": "8.16", "rig": "False", "patch": "True", "timbre": "Tour6"}, {"id": "17", "car": "GMS_4x4", "driverXYZ": "-0.407/1.274/0.121", "wheelCount": "4", "distance": "13.229", "contacts": "4", "turn": "6.58", "rig": "False", "patch": "True", "timbre": "Tour6"}, {"id": "18", "car": "Motorbike", "driverXYZ": "0.000/1.211/0.060", "wheelCount": "2", "distance": "18.979", "contacts": "2", "turn": "6.46", "rig": "False", "patch": "True", "timbre": "Sprint4"}, {"id": "19", "car": "Truck", "driverXYZ": "-0.345/2.299/1.370", "wheelCount": "6", "distance": "7.769", "contacts": "6", "turn": "8.30", "rig": "False", "patch": "True", "timbre": "Tour6"}];
+const car=options('#car',cars.map((c,i)=>pad(i+1)+'　'+c.car.replace('NEW_R08_','').replace('_Race','')),i=>{
+const c=cars[i];$('#data').textContent=c.timbre+'　 /　接地 '+c.contacts+' of '+c.wheelCount+'　 /　最大转角 '+c.turn+'°　 /　位移 '+c.distance+' m';
+$('#cars img').src='Garage/Interior'+pad(i)+'.jpg';$('#cars img+img').src='Garage/Model'+pad(i)+'.jpg'});
+function cycle(k){car.selectedIndex=(car.selectedIndex+cars.length+k)%cars.length;car.onchange()}
+$('#prev').onclick=()=>cycle(-1);$('#next').onclick=()=>cycle(1);
+</script></body></html>
