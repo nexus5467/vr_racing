@@ -6,6 +6,9 @@ Shader "VRRacing/NewR08/MoonLit" {
  _Pack("Metres, normal gain, metalness, roughness",Vector)=(2,.5,0,.5)
  _Opt("Role, normalization, variations, object projection",Vector)=(0,1,0,0)
  _Lamp("Radiance",Color)=(0,0,0,0)
+ [HideInInspector] _R09LensCenter("Car position",Vector)=(0,0,0,0)
+ [HideInInspector] _R09LensAxis("Car heading",Vector)=(0,0,0,0)
+ [HideInInspector] _R09LensSide("Car right",Vector)=(0,0,0,0)
  }
  SubShader{
   Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
@@ -29,7 +32,9 @@ Shader "VRRacing/NewR08/MoonLit" {
   TEXTURE2D(_R08ShadowDock);SAMPLER(sampler_R08ShadowDock);
   CBUFFER_START(UnityPerMaterial)
   float4 _Tint,_Pack,_Opt,_Lamp;
+  float4 _R09LensCenter,_R09LensAxis,_R09LensSide;
   CBUFFER_END
+  float4 _R09Environment; // ocean, moon, suspension, harbour
   struct App {float4 v:POSITION;float3 normal:NORMAL;UNITY_VERTEX_INPUT_INSTANCE_ID};
   struct Vis {
    float4 clip:SV_POSITION;float3 pos:TEXCOORD0;float3 n:TEXCOORD1;
@@ -230,9 +235,24 @@ Shader "VRRacing/NewR08/MoonLit" {
     float3 coat=albedo*(.32+.6*saturate(n.y)+.52*saturate(dot(n,L)));
     coat+=clear*(.51*lerp(float3(.02,.03,.06),float3(.41,.57,.89),saturate(reflection.y+.15))+float3(2.23,2.61,3.04)*strip+float3(6,6.7,8)*hot);
     coat+=float3(.23,.117,.054)*day*pow(saturate(1-abs(reflection.y+.08)),13);
+    float4 e = _R09Environment;
+    float3 env = lerp(float3(1,1,1), float3(.32,.64,.79), e.x);
+    env = lerp(env, float3(.39,.49,.68), e.y);
+    env = lerp(env, float3(.68,.53,.81), e.z);
+    float rim = saturate(1-dot(view,n));
+    coat = coat*env + (rim*rim)*(.022+.107*strip) *
+        (e.x*float3(.03,.88,1.0) + e.y*float3(.42,.56,1) + (e.w+.48*e.z)*float3(1,.39,.115));
     return display8(air8(coat+emit,p,view,dist),1);
    }
    if(role==8){
+    // The 812 shares one atlas slot between headlights, tail lenses and plate.
+    if(_R09LensCenter.w>.5){
+     float3 q=p-route(_R09LensCenter.xyz);
+     float lateral=abs(dot(q,dir8(_R09LensSide.xyz)));
+     float fore=dot(q,dir8(_R09LensAxis.xyz));
+     if(fore>0)return display8(float3(.37,.43,.55)+lit*.16,1);
+     if(lateral<.41)return display8(float3(.054,.067,.093),1);
+    }
     lit=lit*.38+float3(.055,.082,.153)*albedo+float3(.003,.011,.022)*saturate(n.y)+float3(.012,.004,.002)*day*(1-saturate(n.y));
     return display8(lit+emit,1);
    }

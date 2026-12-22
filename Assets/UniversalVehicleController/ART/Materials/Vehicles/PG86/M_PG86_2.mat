@@ -151,7 +151,7 @@ Material:
     - _QueueOffset: 0
     - _ReceiveShadows: 1
     - _Shininess: 0
-    - _Smoothness: 0.9
+    - _Smoothness: 0.55
     - _SmoothnessLayer_0: 1
     - _SmoothnessLayer_1: 0
     - _SmoothnessLayer_2: 0
@@ -166,8 +166,8 @@ Material:
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseColor: {r: 0.83, g: 0.86, b: 0.89, a: 1}
+    - _Color: {r: 0.83, g: 0.86, b: 0.89, a: 1}
     - _ColorLayer_0: {r: 0, g: 0, b: 0, a: 1}
     - _ColorLayer_1: {r: 1, g: 1, b: 1, a: 1}
     - _ColorLayer_2: {r: 1, g: 1, b: 1, a: 1}

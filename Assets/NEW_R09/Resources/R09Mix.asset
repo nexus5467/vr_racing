@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:yousandi.cn,2023:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e00e8031c9c42040a752a30f10618e3, type: 3}
+  m_Name: R09Mix
+  m_EditorClassIdentifier: 
+  score:
+  - {fileID: 8300000, guid: a795bad45b054c74cb223e5ddf933e1b, type: 3}
+  - {fileID: 8300000, guid: 08a0accc9368c764aac9929c4e4a9b7d, type: 3}
+  - {fileID: 8300000, guid: 2a5852298ff1d414f9af9b0e8f6234f1, type: 3}
+  ambient:
+  - {fileID: 8300000, guid: db23399a2bc2fa7438a4021594e83d54, type: 3}
+  - {fileID: 8300000, guid: 65072ea35ed448b47891fca6b51b8724, type: 3}
+  - {fileID: 8300000, guid: 5e4417e19eca996438673d03cbba7224, type: 3}
+  - {fileID: 8300000, guid: 4e047dd907eae3343a7bef8bf67fee93, type: 3}
+  - {fileID: 8300000, guid: 907896ec03b3fcf40a507f0b00024c53, type: 3}
+  - {fileID: 8300000, guid: 807e36a5769d91044b44494439818264, type: 3}
+  - {fileID: 8300000, guid: e7af56e03c650954c989ad17054d4339, type: 3}
+  accents:
+  - {fileID: 8300000, guid: 07464df98502d724988345f037652d02, type: 3}
+  - {fileID: 8300000, guid: ced4436bb17974645ad8987c4ad2a9cb, type: 3}
+  - {fileID: 8300000, guid: a6626c810a6709947a99b01873a9de77, type: 3}
+  - {fileID: 8300000, guid: 3e397e456ef3311498db6e11067022b5, type: 3}
+  - {fileID: 8300000, guid: d581da75f4e4a2541926892439f6a103, type: 3}
+  - {fileID: 8300000, guid: 78e3fb72669dfb0479d76b8f7abc6f7e, type: 3}
+  - {fileID: 8300000, guid: 85fca8e37df6dd2499683f80601e4233, type: 3}
+  - {fileID: 8300000, guid: 06ae67fa2415c8e439165f3693a44141, type: 3}
+  engines:
+  - {fileID: 8300000, guid: 45372ba18b5b00f4489e6a368048f80c, type: 3}
+  - {fileID: 8300000, guid: c3a68d181d68dbd4a86f3683c708afe7, type: 3}
+  - {fileID: 8300000, guid: 0a4b06a2987a7684187c8a176b37992d, type: 3}
+  - {fileID: 8300000, guid: 5555c7e077282bd4b9cdc0c69930b27b, type: 3}
+  - {fileID: 8300000, guid: f71dd919faa74e343b4075b28837bf54, type: 3}
+  contact: {fileID: 2100000, guid: 97f02aed7939b9e47b72886b7c46633a, type: 2}
+  brakes: {fileID: 2100000, guid: df94d19f5e7e7f741b01d77b8ca59f73, type: 2}
+  liveries:
+  - {fileID: 2100000, guid: 40317c371b5924a4b8e88a1e100a1776, type: 2}
+  - {fileID: 2100000, guid: 195d2a829b566044db5dd84a5c3a4fb3, type: 2}
+  - {fileID: 2100000, guid: f5de19d2a4499394aac6ae0834835fe0, type: 2}

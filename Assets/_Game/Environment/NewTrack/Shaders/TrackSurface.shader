@@ -129,7 +129,7 @@ Shader "VRRacing/TrackSurface"
                 float2 uvA = i.uv * _TileScale;
                 float2 uvN = i.uv * _TileScale;
 
-                half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvA) * _BaseColor;
+                half4 albedo = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, uvA, _Markings > .5 ? .85 : 0) * _BaseColor;
                 half3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvN), _BumpScale);
 
                 // ---- 实体路缘石：沿路方向红白交替 ----
@@ -148,6 +148,14 @@ Shader "VRRacing/TrackSurface"
                     float along = i.uv1.y;           // 米
                     float edge = min(across, 1.0 - across);
 
+                    // NEW R09. Filter the aggregate at distance and keep painted lines sharp.
+                    float fade = smoothstep(5.0, 46.0, distance(_WorldSpaceCameraPos.xyz, i.positionWS));
+                    float lane = abs(frac(across * 2.0) - .5);
+                    float rubber = 1 - smoothstep(.011, .081, abs(lane - .109));
+                    float ripple = sin(along*.082 + 1.7*sin(along*.026) + across*11);
+                    albedo.rgb = (min(albedo.rgb,half3(.165,.17,.18)) * .74 + .012) * half3(.46,.546,.678) * (1 - rubber * (.12 + .041*ripple));
+                    nTS.xy *= lerp(.264, .042, fade);
+                    nTS.z = sqrt(saturate(1-dot(nTS.xy, nTS.xy)));
                     // 路缘石：靠两侧边缘
                     if (edge < _CurbWidth)
                     {
@@ -174,7 +182,7 @@ Shader "VRRacing/TrackSurface"
                 surf.albedo = albedo.rgb;
                 surf.alpha = 1.0;
                 surf.metallic = _Metallic;
-                surf.smoothness = _Smoothness;
+                surf.smoothness = _Markings > .5 ? min(.16, _Smoothness) : _Smoothness;
                 surf.normalTS = nTS;
                 surf.occlusion = 1.0;
                 surf.specular = 0.0;

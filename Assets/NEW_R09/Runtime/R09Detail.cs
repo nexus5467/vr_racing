@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace VRRacing.Desktop
+{
+    [DefaultExecutionOrder(1850)]
+    public sealed class R09Detail : MonoBehaviour
+    {
+        struct Piece
+        {
+            public Renderer renderer;
+            public Vector3 center;
+            public float away,back;
+            public bool hidden;
+            public bool additive;
+        }
+        readonly List<Piece> parts=new List<Piece>(7600);
+        readonly List<Renderer> cockpitOnly=new List<Renderer>(), exteriorOnly=new List<Renderer>();
+        readonly HashSet<Mesh> visited=new HashSet<Mesh>();
+        readonly List<R09Footprint> footprints=new List<R09Footprint>();
+        readonly HashSet<int> included=new HashSet<int>();
+        R09AudioBank bank;
+        XrViewDirector view;
+        R09Soundscape audioDirector;
+        int startIndex,mode=-1;
+        Vector3 last;
+        public int VisualMeshes => visited.Count;
+        public int Registrations => parts.Count;
+        public int Hidden {get;private set;}
+        public int LodGroups {get;private set;}
+        public int ShadowSavings {get;private set;}
+        public int Footprints => footprints.Count;
+
+        public void Prepare(R09AudioBank settings,XrViewDirector cameras)
+        {
+            bank=settings;view=cameras;audioDirector=GetComponent<R09Soundscape>();
+            SceneManager.sceneLoaded+=Loaded;
+            for(int i=0;i<SceneManager.sceneCount;i++)Loaded(SceneManager.GetSceneAt(i),LoadSceneMode.Additive);
+        }
+        static bool Detail(string name) => name=="Turbine_Trim"||name=="Fascia_Speakers"||name=="Wheel_Switches"||
+            name=="Shift_Blades"||name=="Wheel_Lacing"||name=="Transmission_Buttons"||name=="Door_Controls"||
+            name=="Pedals_Buckles"||name.StartsWith("ThumbKeys")||name.StartsWith("Dials")||name.StartsWith("Console_");
+        static bool InsideWheel(string n)=>n.StartsWith("rear_brakes")||n.StartsWith("front_discs")||
+            n.StartsWith("Wheel_F")||n.StartsWith("Wheel_RL")||n.StartsWith("Wheel_RR");
+        public void Bind(PG.CarController car)
+        {
+            Restore(cockpitOnly);Restore(exteriorOnly);mode=-1;
+            if(!car)return;
+            var r=car.GetComponent<R09Footprint>();
+            if(!r){r=car.gameObject.AddComponent<R09Footprint>();r.Setup(bank,false,0);}
+            footprints.RemoveAll(item=>!item||(!item.gameObject.activeInHierarchy&&!item.name.StartsWith("AI Car ")));
+            if(!footprints.Contains(r))footprints.Add(r);
+            foreach(var f in car.GetComponentsInChildren<MeshFilter>(true)){
+                if(!f.sharedMesh||!f.TryGetComponent<MeshRenderer>(out var mr)||!mr.enabled||mr.forceRenderingOff)continue;
+                string key=f.sharedMesh.name;
+                if(Detail(f.name))cockpitOnly.Add(mr);
+                else if(InsideWheel(key)||InsideWheel(f.name))exteriorOnly.Add(mr);
+            }
+        }
+        static void Restore(List<Renderer> items)
+        {
+            foreach(var r in items)if(r)r.forceRenderingOff=false;
+            items.Clear();
+        }
+        void Loaded(Scene s,LoadSceneMode _)
+        {
+            if(!s.isLoaded||!included.Add(s.handle))return;
+            var roots=s.GetRootGameObjects();
+            bool additive=s.name=="Ocean_Tunnel_Track"||s.name=="Bridge_Standalone";
+            foreach(var g in roots){
+                string n=g.name;
+                if(n.StartsWith("AI Car ")){
+                    var ground=g.GetComponent<R09Footprint>();
+                    if(!ground)ground=g.AddComponent<R09Footprint>();
+                    ground.Setup(bank,true,Mathf.Clamp(n[n.Length-1]-'1',0,2));
+                    footprints.Add(ground);
+                }
+                bool forest=n=="NEW_R06_Forest"||n=="StoneForest_Pillars";
+                bool mountain=n=="MountainWhitebox";
+                bool city=n=="NEW_R05_City"||n=="CitySite_Buildings_Random"||n=="Sixpercentstreet";
+                bool bridge=n=="NEW_R05_Bridge";
+                bool reef=n=="NEW_R07_Reef"||n=="Ocean_Batch_CoralsAndShip"||n=="Ocean_Batch_ReefRocks";
+                bool port=n=="NEW_R06_Finale";
+                if(!forest&&!mountain&&!city&&!bridge&&!reef&&!port)continue;
+                foreach(var l in g.GetComponentsInChildren<LODGroup>(true)){
+                    if(!l.enabled||l.lodCount<1)continue;
+                    l.size*=port?.91f:mountain?.83f:bridge?.79f:forest?.81f:.87f;
+                    LodGroups++;
+                }
+                foreach(var f in g.GetComponentsInChildren<MeshFilter>(true)){
+                    var mesh=f.sharedMesh;
+                    if(!mesh||!f.TryGetComponent<MeshRenderer>(out var r)||!r.enabled||r.forceRenderingOff)continue;
+                    visited.Add(mesh);
+                    var b=r.bounds;
+                    float size=b.extents.magnitude;
+                    if(size<.001f||size>138||float.IsNaN(size))continue;
+                    if((size<3.8f||reef||bridge&&size<16)&&r.shadowCastingMode==ShadowCastingMode.On){
+                        r.shadowCastingMode=ShadowCastingMode.Off;ShadowSavings++;
+                    }
+                    // The finale already owns per-renderer visibility for both its weather and moving objects.
+                    if(port)continue;
+                    float distance=reef?Mathf.Clamp(size*19,76,267):
+                        forest?Mathf.Clamp(size*37,100,565):
+                        mountain?Mathf.Clamp(size*34,122,690):
+                        city?Mathf.Clamp(size*32,150,790):Mathf.Clamp(size*39,182,1050);
+                    distance+=size+25f;
+                    parts.Add(new Piece{renderer=r,center=b.center,away=distance*distance,back=(distance-18)*(distance-18),additive=additive});
+                }
+            }
+            Debug.Log($"R09 detail {s.name} meshes={VisualMeshes} culledByDistance={Registrations} lod={LodGroups} shadows={ShadowSavings}");
+        }
+        void LateUpdate()
+        {
+            if(!view||!view.ActiveCamera)return;
+            int cameraMode=view.XrActive?2:(view.DesktopCockpit?1:0);
+            if(cameraMode!=mode){
+                foreach(var m in cockpitOnly)if(m)m.forceRenderingOff=cameraMode==0;
+                foreach(var m in exteriorOnly)if(m)m.forceRenderingOff=cameraMode==1;
+                mode=cameraMode;
+            }
+            bool night=audioDirector.Zone==R09Zone.Summit||audioDirector.Zone==R09Zone.Harbour;
+            var p=view.ActiveCamera.transform.position;
+            bool jump=(p-last).sqrMagnitude>75*75;
+            last=p;
+            int n=parts.Count;
+            if(n==0)return;
+            int steps=jump?n:Mathf.Min(n,Mathf.Max(420,n/10));
+            for(int k=0;k<steps;k++){
+                if(startIndex>=n)startIndex=0;
+                var it=parts[startIndex++];
+                if(it.additive&&night)continue;
+                float d=(p-it.center).sqrMagnitude;
+                if(it.hidden?d>=it.back:d<=it.away)continue;
+                if(!it.renderer)continue;
+                if(!it.hidden&&it.renderer.forceRenderingOff)continue;
+                it.hidden=!it.hidden;it.renderer.forceRenderingOff=it.hidden;
+                Hidden+=it.hidden?1:-1;parts[startIndex-1]=it;
+            }
+        }
+        void OnDestroy()
+        {
+            SceneManager.sceneLoaded-=Loaded;
+            foreach(var p in parts)if(p.hidden&&p.renderer)p.renderer.forceRenderingOff=false;
+            Restore(cockpitOnly);Restore(exteriorOnly);
+        }
+    }
+}

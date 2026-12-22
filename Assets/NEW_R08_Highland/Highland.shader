@@ -96,7 +96,17 @@ Shader "VRRacing/NewR08/Highland"
     if(_Mode>1.5)lit*=.79;
     float ridgeLight=pow(1-saturate(dot(view,n)),3)*saturate(dot(n,sun.direction)+.18);
     lit+=float3(.058,.083,.126)*ridgeLight;
-    float haze=smoothstep(180,1870,d);
+    // NEW R09: secondary mineral seams at grazing angles, cool shadow valleys.
+    if(!pier){
+     float face=1-smoothstep(.4,.88,n.y);
+     float seamDistance=abs(frac(ridge*.068+broad*.39+.115*dapple)-.5);
+     float band=1-smoothstep(.006,.041+fwidth(seamDistance),seamDistance);
+     float3 summit=lerp(float3(.72,.81,.99),float3(1.19,1.08,.93),smoothstep(.12,.86,nl));
+     lit*=lerp(float3(1,1,1),summit,.7*face);
+     lit*=1-face*band*fade*.24;
+     lit+=face*float3(.012,.016,.021)*smoothstep(.58,.93,broad)*fade;
+    }
+    float haze=smoothstep(145,1680,d);
     lit=lerp(lit,float3(.237,.348,.46),haze*.51);
     return half4(MixFog(lit,i.fog),1);
    }
