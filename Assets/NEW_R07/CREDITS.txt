@@ -1,0 +1,25 @@
+VR Racing - NEW R07 / whitebox study
+R07 is an incremental update for R06. The original 812 and MoonHarvest rig are required
+only for their respective editor menu items. No original vehicle or creature mesh,
+animation clip or texture is redistributed. Skinned attachments are original scutes.
+The local cabin refinement tool builds a new mesh from the user's own existing source.
+The R06 market locations and R06 stone gates are used as site references.
+External geometry from Poly Haven, CC0 https://polyhaven.com/license
+Components selected, decimated, rescaled and reassembled for monochrome studies.
+Coffee Cart 01 / Joe Seabuhr / https://polyhaven.com/a/CoffeeCart_01
+Coast Rocks 03 / Rob Tuytel, Rico Cilliers / https://polyhaven.com/a/coast_rocks_03
+Dead Tree Trunk 02 / Jenelle van Heerden, Rico Cilliers / https://polyhaven.com/a/dead_tree_trunk_02
+Lambis Shell / Kuutti Siitonen / https://polyhaven.com/a/lambis_shell
+Outdoor Table Chair Set 01 / James Ray Cock / https://polyhaven.com/a/outdoor_table_chair_set_01
+Rock Moss Set 01 / Kless Gyzen / https://polyhaven.com/a/rock_moss_set_01
+Rock Moss Set 02 / Kless Gyzen / https://polyhaven.com/a/rock_moss_set_02
+Tree Stump 02 / Rob Tuytel / https://polyhaven.com/a/tree_stump_02
+Vintage Suitcase / Maximilian Schuster / https://polyhaven.com/a/vintage_suitcase
+Wicker Basket 01 / Kuutti Siitonen / https://polyhaven.com/a/wicker_basket_01
+Wild Rooibos Bush / James Ray Cock, Jenelle van Heerden / https://polyhaven.com/a/wild_rooibos_bush
+Wooden Barrels 01 / James Ray Cock / https://polyhaven.com/a/wooden_barrels_01
+Wooden Bucket 01 / James Ray Cock / https://polyhaven.com/a/wooden_bucket_01
+Wooden Crate 01 / James Ray Cock / https://polyhaven.com/a/wooden_crate_01
+Wooden Ladder / Miroslav Turura / https://polyhaven.com/a/wooden_ladder
+Wooden Lantern 01 / James Ray Cock / https://polyhaven.com/a/wooden_lantern_01
+Wooden Stool 01 / Kuutti Siitonen / https://polyhaven.com/a/wooden_stool_01
