@@ -1,0 +1,13 @@
+model,renderers,triangles_with_interior,eye_x,eye_y,eye_z
+ClassicV8Fastback,12,240900,-0.37,1.134,-0.395
+DragCoupe,12,239227,-0.37,1.134,-0.395
+ElectricSportsSaloon,11,190392,-0.37,1.124,-0.155
+Hypercar,12,200674,-0.35,0.925,-0.155
+MidEngineSportsCoupe,12,197933,-0.35,0.925,-0.155
+PocketRocketHatch,12,187590,-0.31,1.15,-0.335
+RallyHatchback,12,214128,-0.36,1.16,-0.275
+SuperSaloon,12,208543,-0.36,1.124,-0.275
+TargaSportsCar,12,227475,-0.34,1.025,-0.425
+TrackDayCoupe,12,200781,-0.35,0.925,-0.155
+V12GrandCoupe,12,219898,-0.36,1.069,-0.355
+WidebodyDriftCoupe,12,202006,-0.34,1.025,-0.425

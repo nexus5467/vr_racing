@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>月下云港 · VR Racing — NEW R08</title>
+<style>
+:root{color-scheme:dark;--bg:#08111b;--ink:#ebf3ff;--pale:#a3b8ce;--rule:#23374b;--gold:#ffcd87;--glow:#98e6ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#152b42 0,transparent 44%),var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}main,header{width:min(1250px,92vw);margin:auto}header{display:flex;align-items:center;gap:20px;padding:24px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap}header a:first-child{margin-right:auto;letter-spacing:.2em;color:var(--gold);font-weight:700}a{color:var(--glow);text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(36px,5.8vw,78px);letter-spacing:.09em;margin:.2em 0;font-weight:600;line-height:1.24}h2{font-weight:500;font-size:clamp(22px,3vw,36px);margin:0 0 .48em}p{color:var(--pale);margin:.5em 0 1em}small,.index{font:13px/1.55 Consolas,monospace;letter-spacing:.125em;color:var(--gold)}.cap{padding:24px 0 4px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,select{font:inherit;border:1px solid #3a5268;border-radius:5px;padding:7px 16px;background:#122337;color:var(--ink);cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#322b26}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--glow);outline-offset:3px}video{display:block;width:100%;max-height:71vh;aspect-ratio:16/9;border-radius:8px;background:#01050a;margin-top:14px;object-fit:contain}section{padding:36px 0;border-bottom:1px solid var(--rule)}section:first-child{padding-top:18px}img{width:100%;display:block;border-radius:6px}figure{margin:0}figcaption{padding:9px 0;color:var(--pale)}.compare{position:relative;overflow:hidden;border-radius:6px;--show:50%}.compare>img:nth-child(2){position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--show)) 0 0)}.bar{position:absolute;top:0;bottom:0;left:var(--show);width:2px;background:#ffdc9c;pointer-events:none}.compare input{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:0;margin:0}.compare:focus-within{outline:2px solid var(--glow)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.controls{margin:16px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.dots button{padding:3px 10px;font-size:14px}.meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:11px 0}.note{color:var(--pale);font-size:14px}.figures{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}.figures div{border-top:1px solid var(--rule);padding:14px 0}.figures b{display:block;font-weight:500;font-variant-numeric:tabular-nums;font-size:clamp(20px,3.4vw,44px);color:var(--glow)}.figures span{display:block;color:var(--pale);font-size:14px}footer{padding:30px 0 60px}#car{max-width:100%}@media(max-width:700px){.pair,.figures{grid-template-columns:1fr}.figures{gap:0}.figures div{padding:8px 0}header{gap:13px;font-size:14px}button,select{font-size:14px;padding:6px 10px}section{padding:24px 0}video{max-height:none}}
+</style></head>
+<body><header><a href="#top">VR RACING　/　NEW R08</a><a href="#play">影片</a><a href="#eye">前挡与眼位</a><a href="#cars">车库</a><a href="#run">实测记录</a></header>
+<main id="top"><div class="cap"><div class="index">TUANJIE　/　PCVR　　2022.3.62t20</div><h1>月下云港</h1><p>从海底穿过裂隙，沿雪岭驶入云海，最后在浮岛下的灯火中进站。</p></div>
+<section id="play">
+<div class="row" id="films"></div>
+<video id="v" controls playsinline preload="metadata"></video>
+<div class="meta"><span id="fmt" class="note"></span><a id="open">单独打开影片 ↗</a></div>
+<div class="row dots" id="chapters"></div><p id="about"></p>
+</section>
+<section id="eye"><small>01　/　812</small><h2>从驾驶员眼位往外看</h2>
+<div class="controls"><div class="row" id="modes"></div><span class="note">拖动分界线查看两侧</span></div>
+<div class="compare" id="compare"><img id="after" alt="调整后"><img id="before" alt="原状态"><span class="bar"></span><input id="bar" type="range" min="0" max="100" value="50" aria-label="对比图分界线"></div>
+<div class="meta"><span id="bl"></span><span id="al"></span></div>
+<p>812 眼位前移 66 毫米、降低 11 毫米。桌面座舱垂直视场 68°。头显沿用设备投影。游戏里按 Page Up / Page Down 调高度，Home / End 调前后，退格恢复当前座位初始位置，H 重新校准头显。</p></section>
+<section id="cars"><small>02　/　GARAGE</small><h2>十二台可切换车型</h2>
+<div class="controls"><button id="prev">← 上一台</button><select id="car" aria-label="选择车型"></select><button id="next">下一台 →</button></div>
+<div class="pair"><figure><a id="ext" target="_blank"><img id="outside" alt="车辆外观"></a><figcaption>车身和车轮</figcaption></figure><figure><a id="cab" target="_blank"><img id="inside" alt="驾驶员眼位"></a><figcaption>驾驶位和方向盘</figcaption></figure></div>
+<p>按 C 循环切车。新车沿用同一套 812 底盘、发动机声和驾驶模型，轮距与驾驶位置根据外形对齐。每张图都来自团结引擎。点击可查看大图。</p>
+</section>
+<section id="run"><small>03　/　PLAY MODE</small><h2>两条海底路线都开到了云港</h2>
+<div class="figures"><div><b>10′47.6″</b><span>左线运行时长</span></div><div><b>10′46.6″</b><span>右线运行时长</span></div><div><b>140.3 km/h</b><span>两趟进出海底门的相邻采样</span></div></div>
+<p>时长按模拟时间计算。自动驾驶提供转向、油门和制动输入。两次均使用项目车轮和刚体，触发原传送门，跑过终点线和站台。完整驾驶和键盘漂移各自单独测试。</p>
+<div class="pair"><a href="Frames/FlyingCity.jpg"><img src="Frames/FlyingCity.jpg" loading="lazy" alt="浮空城"></a><a href="Frames/End.jpg"><img src="Frames/End.jpg" loading="lazy" alt="站台"></a></div>
+<div class="figures"><div><b>367 → 233 ms</b><span>约 48 km/h，按键至侧滑 15°</span></div><div><b>6.5° → 16.1°</b><span>轻触 117 ms 的峰值侧滑角</span></div><div><b>2.82 / 6.33 ms</b><span>画质档单眼渲染中位 / P95</span></div></div>
+<p>性能样本来自 RTX 4060 Laptop、D3D11、单眼 1080p、4× MSAA 的独立终章。手动渲染包含同步回读。头显双眼、整场帧率与设备舒适度还需要实机测试。</p>
+<div class="row"><a href="Reports/Routes.csv">路线</a><a href="Reports/Drift.csv">键盘对照</a><a href="Reports/Garage.csv">换车测试</a><a href="Reports/TimingSummary.csv">分场景耗时</a><a href="Reports/Materials.csv">材质</a><a href="CREDITS.txt">署名</a></div></section>
+<footer class="note">NEW R08　/　全工程使用 art/new-finale-r08-vr 分支。此页面可离线使用，请保持本目录结构。</footer></main>
+<script>
+const el=id=>document.getElementById(id)
+const videos=[
+['完整工程实测 · 55 秒','Track_55s','Start812','1280 × 720　/　20 fps　/　静音','完整比赛工程的右线实测，截取 11 段，每段 5 秒。终章门前的短暂黑屏来自原裂隙过渡。','城市 螺旋 石林 大桥 海底 岩洞 穿门 雪岭 云海 群岛 进站',5],
+['812 驾驶位 · 40 秒','Driver_40s','LeftRidge','1920 × 1080　/　30 fps　/　立体声','独立终章按里程拍摄，镜头会轻微转头，配有合成引擎声、路噪、山风和到站提示。','雪岭 山口 浮空城 云港',10],
+['云海外景 · 30 秒','Scenery_30s','Clouds','1920 × 1080　/　30 fps　/　立体声','从车外看主峰、云层、岛群、终点站和茶铺。','雪山 云海 群岛 车站 市集 月台',5],
+['左右眼 · 16 秒','Stereo_16s','IslesDriver','2560 × 720　/　30 fps　/　Full SBS','左眼在左，单眼 1280 × 720，双相机相距 64 毫米。请在支持 3D 的播放器里选择全宽左右格式和平面银幕。影片没有自由头部追踪。','雪岭 山口 群岛 云港',4]]
+function tabs(id,a,fn){let box=el(id);box.replaceChildren();a.forEach((x,i)=>{let b=document.createElement('button');b.textContent=x;b.onclick=()=>{for(let other of box.children)other.setAttribute('aria-pressed',String(other===b));fn(i)};box.appendChild(b)});box.firstChild.click()}
+let movie=el('v')
+tabs('films',videos.map(x=>x[0]),i=>{
+ let [n,k,p,f,m,ch,d]=videos[i];movie.pause();movie.poster='Frames/'+p+'.jpg';movie.src='NEW_R08_'+k+'.mp4';el('fmt').textContent=f;el('about').textContent=m;el('open').href=movie.src
+ const bar=el('chapters');bar.replaceChildren();ch.split(' ').forEach((t,j)=>{const b=document.createElement('button');b.textContent=(d*j+'').padStart(2,0)+'s　'+t;b.onclick=()=>{movie.currentTime=d*j;movie.play().catch(()=>{})};bar.appendChild(b)})
+})
+const pairs=[['前挡','BeforeGlass','Eye0','原车关闭前挡渲染','相同眼位 · 开启原曲面与压边'],['眼高','Eye2','Eye1','低 5 cm','高 5 cm'],['前后','Eye7','Eye3','后移 7.5 cm','前移 10.5 cm'],['新版视点','Eye0','Start812','原眼位 · 70°','前移 6.6 cm · 降低 1.1 cm · 68°'],['海底反光','OceanBefore','Ocean','调整前','保留路面纹理 · 减少反光']]
+tabs('modes',pairs.map(a=>a[0]),i=>{let a=pairs[i];el('before').src='Frames/'+a[1]+'.jpg';el('after').src='Frames/'+a[2]+'.jpg';el('bl').textContent=a[3];el('al').textContent=a[4];el('bar').value=50;el('compare').style.setProperty('--show','50%')})
+el('bar').oninput=e=>el('compare').style.setProperty('--show',e.target.value+'%')
+const models=['Classic V8 Fastback','Drag Coupe','Electric Sports Saloon','Hypercar','Mid-Engine Sports Coupe','Pocket Rocket Hatch','Rally Hatchback','Super Saloon','Targa Sports Car','Track Day Coupe','V12 Grand Coupe','Widebody Drift Coupe']
+let c=el('car');models.forEach((x,i)=>c.add(new Option((i+1+'').padStart(2,0)+'　'+x,i)))
+function choose(i){i=(i+12)%12;c.selectedIndex=i;let k=('0'+i).slice(-2);el('ext').href=el('outside').src='Garage/Model'+k+'.jpg';el('cab').href=el('inside').src='Garage/Interior'+k+'.jpg'}
+el('prev').onclick=()=>choose(c.selectedIndex-1);el('next').onclick=()=>choose(c.selectedIndex+1);c.onchange=()=>choose(c.selectedIndex);choose(3)
+</script></body></html>

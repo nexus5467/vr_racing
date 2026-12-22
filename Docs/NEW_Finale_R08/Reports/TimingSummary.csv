@@ -1,0 +1,15 @@
+﻿profile,scene,samples,median_ms,p95_ms,max_ms
+quality,all,288,2.823,6.328,10.985
+quality,Summit,48,2.292,9.156,10.985
+quality,Sea,48,1.865,3.184,3.467
+quality,City,48,3.312,4.099,5.382
+quality,Terminal,48,3.31,4.521,4.922
+quality,Aerial,48,3.15,4.409,5.918
+quality,Street,48,2.466,3.835,4.148
+economy,all,144,2.451,3.548,5.145
+economy,Summit,24,2.287,2.557,2.558
+economy,Sea,24,1.886,2.431,2.508
+economy,City,24,2.877,3.611,3.703
+economy,Terminal,24,3.087,4.316,5.145
+economy,Aerial,24,2.611,3.35,3.352
+economy,Street,24,2.188,2.484,2.745

@@ -1,0 +1,26 @@
+[FilmR08]
+R08 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU [Direct3D11] color=Linear
+R08 APPLIED renderers=712
+R08 VERIFY ships=3 tram=1 originalMarker=1 unchangedColliders=2 unmapped=0
+R08 CAPTURE 1200 1920x1080
+[StereoR08]
+R08 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU [Direct3D11] color=Linear
+R08 APPLIED renderers=712
+R08 VERIFY ships=3 tram=1 originalMarker=1 unchangedColliders=2 unmapped=0
+R08 CAPTURE 480 1280x720
+[Left]
+STUDY EYE Player Car (-0.3800, 1.0690, -0.5340)
+STUDY started Left drive=True fpsStep=0.05 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+STUDY ROAD R08 m=96 pos=(-8770.1, -97.7, -795.4) offset=0.00 speed=140.3 floor=0.35 contacts=4 steer=0.00 night=True
+STUDY FINISH m=4432 chimes=1 seconds=62.6
+[WetRun]
+STUDY started WetRun drive=True fpsStep=0.05 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+STUDY ROAD R08 m=96 pos=(-8770.1, -97.7, -795.4) offset=0.00 speed=140.3 floor=0.35 contacts=4 steer=0.00 night=True
+STUDY FINISH m=4432 chimes=1 seconds=58.4
+[Garage3]
+STUDY started Garage3 drive=False fpsStep=0.01666667 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+STUDY garage done seconds=8.1
+[Final14]
+STUDY started Final14 drive=False fpsStep=0.01666667 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+STUDY key check True True active=True router=Keyboard adapter=True
+STUDY KEYDONE seconds=5.4
