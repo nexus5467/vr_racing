@@ -1,0 +1,13 @@
+{
+  "port_instances_including_LOD": 493,
+  "route_width_straight_m": 20.56,
+  "route_width_parking_bay_m": 54.64,
+  "above_deck_m": [
+    0.1,
+    5.6
+  ],
+  "hits": [],
+  "cable_car_samples": 121,
+  "low_point_m": 15.53,
+  "low_tower_hits_excludes_cable_contact": 0
+}

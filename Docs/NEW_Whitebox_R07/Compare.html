@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR Racing · 07 / 驾驶位白模对照</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}body{background:#101417;color:#f0f1ec;margin:0;font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}main{margin:0 auto;width:min(1350px,92%);padding:29px 0 70px}header,.links,.head,.buttons,nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header{padding-bottom:18px;border-bottom:1px solid #46515a}a{color:inherit;text-decoration:none;border-bottom:1px solid #75818b}a:hover{color:#ffba77}small,.num,header b,.tag{font:600 12px/1.6 Consolas,monospace;letter-spacing:1.9px}header b,.num,.tag{color:#ffb679}.head{margin:35px 0 16px}h1,h2{font-size:clamp(24px,3vw,40px);letter-spacing:.02em;margin:3px 0;line-height:1.36}p{color:#b9c4cb;margin:.4em 0}button{background:#1b2227;border:1px solid #45535c;padding:8px 16px;color:#dfe6eb;border-radius:3px;cursor:pointer;font:inherit}button:hover,button[aria-pressed=true]{border-color:#ffc188;color:#ffc188}img,video{width:100%;height:auto;display:block}.split{position:relative;--amount:37%;isolation:isolate;overflow:hidden}.split img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--amount))}.split i{position:absolute;top:0;bottom:0;left:var(--amount);width:2px;background:#ffb679;pointer-events:none}.split i:after{content:'↔';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);background:#ffb679;color:#151719;font:700 21px/39px Arial;border-radius:50%;width:39px;text-align:center}.split input{cursor:ew-resize;position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;touch-action:pan-y}.split:focus-within{outline:2px solid #ffb679}.split b{position:absolute;top:12px;background:#101417d9;color:white;padding:4px 12px;border-radius:2px;font-size:13px}.left{left:12px}.right{right:12px}.buttons{gap:8px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:16px}.grid a{border:0}.grid img{aspect-ratio:1.57;object-fit:cover;transition:filter 200ms}.grid img:hover{filter:brightness(1.18)}.grid span{display:block;margin-top:6px;color:#c0c9d0}.label{margin:14px 0;color:#97a4ad}footer{border-top:1px solid #3a4a53;margin-top:39px;padding-top:22px}section{scroll-margin-top:19px}@media(max-width:780px){main{width:94%}.grid{grid-template-columns:1fr 1fr;gap:10px}.grid span{font-size:12px}.links{gap:9px}button{padding:5px 10px}nav{font-size:13px}}
+
+.filters{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0 14px}.filters button{font-size:14px;padding:6px 13px}
+.split img{object-fit:cover}.split img+img{height:100%}
+.tip{color:#d5dddf;font-size:15px;margin:12px 0 22px}
+@media(max-width:720px){.filters{gap:6px}.filters button{font-size:13px;padding:5px 9px}}
+</style>
+
+<main><header><b>VR RACING &nbsp; / &nbsp; NEW R07</b><nav><a href="#compare">版本对照</a><a href="#film">终章</a><a href="#abyss">海底</a><a href="MaterialLibrary/Browse.html">2K 贴图库</a><a download href="NEW_R07_Whitebox.unitypackage">试装包 ↓</a></nav></header>
+<section id="compare"><div class="head"><div><div class="num">01 &nbsp;/&nbsp; CLOUD QUAY</div><h1>抵达云港</h1><p>选一处场景，拖动分界线对照新旧版本。也可以用方向键微调。</p></div>
+<div class="buttons"><button data-v="100">上一版</button><button data-v="50">对半</button><button data-v="0">R07</button></div></div>
+<div class="filters"><button data-id="0" aria-pressed="true">终点站</button><button data-id="1" aria-pressed="false">空港</button><button data-id="2" aria-pressed="false">利维坦头部</button><button data-id="3" aria-pressed="false">利维坦全身</button><button data-id="4" aria-pressed="false">石林</button><button data-id="5" aria-pressed="false">812 风口</button><button data-id="6" aria-pressed="false">812 座舱</button></div>
+<div class="split" id="split"><img alt="R06 终点站" src="Frames/OldStation.jpg"><img alt="R07 终点站" src="Frames/Station.jpg"><i></i><b class="left">R06</b><b class="right">NEW R07</b><input type="range" min="0" max="100" id="slider" value="32" aria-label="旧版占比"></div>
+<p class="tip" id="tip">新增缆车、钟楼、两侧市集与站台。中间留出通向原终点的视线。</p></section>
+<section id="film"><div class="head"><div><div class="num">02 &nbsp;/&nbsp; TUANJIE · 20 s</div><h2>穿过缆车站</h2><p>前 10 秒从 812 驾驶位入港，后 10 秒看沿街细节与站台全景。</p></div><div class="buttons"><button data-t="0">00 驾驶位</button><button data-t="10">10 市集</button><button data-t="15">15 站台</button></div></div>
+<video id="filmstrip" playsinline controls preload="metadata" poster="Frames/FinalDrive.jpg" src="NEW_R07_Harbour_20s.mp4"></video>
+<div id="port" class="grid"></div></section>
+<section id="abyss"><div class="head"><div><div class="num">03 &nbsp;/&nbsp; TUANJIE · 8 s</div><h2>利维坦游动检查</h2><p>复用原游动片段，观察鳞片和上下颌跟随。视频使用独立预览路径与临时海底雾。</p></div></div>
+<video id="aerial" playsinline controls preload="metadata" poster="Frames/Encounter.jpg" src="NEW_R07_Swim_8s.mp4"></video>
+<div id="ocean" class="grid"></div></section>
+<section><div class="head"><div><div class="num">04 &nbsp;/&nbsp; DETAILS</div><h2>驾驶舱和岩窗近看</h2></div></div><div id="detail" class="grid"></div></section>
+<footer><div class="links"><b>NEW R07</b><a href="README.md">安装与限制</a><a href="MaterialLibrary/Browse.html">22 组材质</a><a href="Reports/Tuanjie.txt">引擎记录</a><a href="Reports/inventory.csv">模型清单</a><a href="CREDITS.txt">素材来源</a></div><p>白模评审 · 独立验证工程单目预览 · 尚未测量头显帧时间</p></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),split=$('#split'),slider=$('#slider'),film=$('#filmstrip');
+function move(v){slider.value=v;split.style.setProperty('--amount',v+'%');$('.left').hidden=v<11;$('.right').hidden=v>86;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.v)===Number(v)))}
+slider.oninput=()=>move(slider.value);move(slider.value);
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>move(b.dataset.v));
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{film.currentTime=Number(b.dataset.t);film.play()});
+const catalog=[["Station", "R06", "终点站", "新增缆车、钟楼、两侧市集与站台。中间留出通向原终点的视线。"], ["Terrace", "R06", "空港", "看飞艇下方的候船区、摊位和屋檐。"], ["Crown", "原版", "利维坦头部", "在原生物的上颌、眼周和下颌上分层添加甲片和短棘。"], ["Leviathan", "原版", "利维坦全身", "沿脊线、胸鳍和尾部增加轮廓与侧线。"], ["Arch", "R06", "石林", "在已有岩窗上补充苔岩、枯木和迎风松。"], ["Vent", "R06", "812 风口", "在同一机位察看风口外圈和仪表台表面的曲面过渡。"], ["Cabin", "R06", "812 座舱", "原件不覆盖，局部曲面经编辑器生成。方向盘及原有 R06 附件不变。"]];
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
+const [name,old,title,hint]=catalog[Number(b.dataset.id)];
+const images=split.querySelectorAll('img');
+images[0].src='Frames/Old'+name+'.jpg';images[1].src='Frames/'+(name==='Vent'?'New':'')+name+'.jpg';
+images[0].alt=old+' '+title;images[1].alt='R07 '+title;$('.left').textContent=old;$('#tip').textContent=hint;
+document.querySelectorAll('[data-id]').forEach(el=>el.setAttribute('aria-pressed',String(b===el)));move(50)});
+function list(id,it){for(const [name,label] of it){let link=document.createElement('a'),im=new Image(),cap=document.createElement('span');im.alt=label;im.src=link.href='Frames/'+name+'.jpg';cap.textContent=label;link.append(im,cap);$(id).append(link)}}
+list('#port',[['Station','终点直道'],['Tram','往返缆车'],['Harbour','进站全景'],['Tea','邮局与候船区'],['Market','茶摊和果铺'],['Terrace','空港外廊']]);
+list('#ocean',[['Crown','上颌与眼周'],['Leviathan','背棘与侧线'],['Flank','胸鳍表面'],['Reef','扇形珊瑚与台地'],['CoralBed','海床分布'],['Encounter','引擎画面']]);
+list('#detail',[['NewVent','风口与饰件'],['NewHood','仪表罩'],['Cabin','驾驶位'],['Karst','入弯'],['Arch','岩拱'],['Pines','迎风松']]);
+</script></html>

@@ -1,0 +1,13 @@
+{
+  "stage": "Forest",
+  "road_length_m": 2500.105,
+  "stations": 2502,
+  "half_width": 8.65,
+  "z": [
+    0.075,
+    5
+  ],
+  "meshes_with_LOD": 880,
+  "vertices": 1599059,
+  "hits": []
+}

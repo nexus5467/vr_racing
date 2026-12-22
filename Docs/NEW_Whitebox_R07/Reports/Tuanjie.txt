@@ -1,0 +1,14 @@
+R07 assembled NEW_R07_Harbour
+R07 assembled NEW_R07_Leviathan
+R07 assembled NEW_R07_Wilds
+R07 assembled NEW_R07_Reef
+R07 EXPORT FINISHED
+R07 INVENTORY prefabs=4 renderers=1511 dual=748
+R07 CURVE displacedEdges=26849 max_mm=2.750 vertices=91272 uv0=91272 slots=10
+R07 CAR PASS original=27523 refined=110092 preservedSlots=10 originalMeshPreserved=true
+R07 SKIN Body_low vertices=44758 bones=48
+R07 SKIN Head_bottom_low vertices=2950 bones=4
+R07 SKIN Head_top_low vertices=14732 bones=4
+R07 SWIM PASS 31 poses layers=3 clip=move_forward_clip_01 seconds=1.966667 displacement=0.05002327,0.003233731,0.006086284
+R07 SETUP PASS routeMarkerPreserved=true tram=58m loop=30s reef=67 wilds=440 duplicateGuard=true
+R07 FILM FINISHED 840
