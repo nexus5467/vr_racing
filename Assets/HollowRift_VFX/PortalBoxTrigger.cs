@@ -31,6 +31,8 @@ public class PortalBoxTrigger : MonoBehaviour
     public float cooldown = 2f;
 
     private float _lastFire = -999f;
+    private Transform _previousPlayer;
+    private Vector3 _previousPoint;
 
     private void Awake()
     {
@@ -44,6 +46,7 @@ public class PortalBoxTrigger : MonoBehaviour
 
     private void OnDisable()
     {
+        _previousPlayer = null;
         VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
     }
 
@@ -70,7 +73,24 @@ public class PortalBoxTrigger : MonoBehaviour
         float ly = Mathf.Abs(Vector3.Dot(d, transform.up));
         float lz = Mathf.Abs(Vector3.Dot(d, transform.forward));
 
-        if (lx > halfWidth || ly > halfHeight || lz > halfDepth) return;
+        bool inside = lx <= halfWidth && ly <= halfHeight && lz <= halfDepth;
+        if (rift.preserveRoadSpeed)
+        {
+            // A skipped render frame can carry the whole vehicle past the 7 m trigger.
+            // Intersect the segment with the gate plane. Ignore switches and respawns.
+            Vector3 point = new Vector3(Vector3.Dot(d, transform.right),
+                Vector3.Dot(d, transform.up), Vector3.Dot(d, transform.forward));
+            if (!inside && _previousPlayer == playerTransform && point.z * _previousPoint.z < 0f &&
+                (point - _previousPoint).magnitude <= 2f + 150f * Time.deltaTime)
+            {
+                float t = _previousPoint.z / (_previousPoint.z - point.z);
+                Vector3 crossing = Vector3.Lerp(_previousPoint, point, t);
+                inside = Mathf.Abs(crossing.x) <= halfWidth && Mathf.Abs(crossing.y) <= halfHeight;
+            }
+            _previousPoint = point;
+            _previousPlayer = playerTransform;
+        }
+        if (!inside) return;
         if (Time.time - _lastFire < cooldown) return;
 
         _lastFire = Time.time;

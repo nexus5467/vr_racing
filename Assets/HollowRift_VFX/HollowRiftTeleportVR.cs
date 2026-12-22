@@ -31,6 +31,8 @@ public class HollowRiftTeleportVR : MonoBehaviour
     [Header("传送目的地（二选一，都留空则仅播放特效）")]
     public string targetSceneName = "";
     public Transform teleportDestination;
+    [Tooltip("同场景赛车门。保留黑屏瞬间沿路面运动的速率，按出口方向驶出。原有门默认停车。")]
+    public bool preserveRoadSpeed = false;
     public UnityEvent onTeleportBlackout;
 
     [Header("着色器引用（可选，留空自动查找并由 BuildTools 保底收录）")]
@@ -183,6 +185,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
     private IEnumerator TeleportSequence()
     {
         _isPlaying = true;
+        Transform enteringPlayer = playerTransform;
         EnsureVROverlay();
         if (_overlayMat == null)
         {
@@ -238,15 +241,21 @@ public class HollowRiftTeleportVR : MonoBehaviour
             SceneManager.LoadSceneAsync(targetSceneName);
             yield break;
         }
-        else if (teleportDestination != null && playerTransform != null)
+        else if (teleportDestination != null && playerTransform != null &&
+                 (!preserveRoadSpeed || enteringPlayer == playerTransform))
         {
             var rb = playerTransform.GetComponent<Rigidbody>();
             if (rb != null)
             {
-                rb.velocity = Vector3.zero;
-                rb.angularVelocity = Vector3.zero;
+                // Keep speed in the entry road plane, not the old world direction.
+                // A slide is straightened at the exit. Do not convert a fall into a boost.
+                float speed = preserveRoadSpeed
+                    ? Vector3.ProjectOnPlane(rb.velocity, transform.up).magnitude
+                    : 0f;
                 rb.position = teleportDestination.position;
                 rb.rotation = teleportDestination.rotation;
+                rb.angularVelocity = Vector3.zero;
+                rb.velocity = teleportDestination.forward * speed;
                 rb.WakeUp();
             }
             playerTransform.SetPositionAndRotation(teleportDestination.position, teleportDestination.rotation);
