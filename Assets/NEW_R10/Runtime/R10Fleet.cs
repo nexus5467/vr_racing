@@ -20,8 +20,8 @@ namespace VRRacing.Desktop
         public int ActiveProbe {get;private set;}
 
         public Texture RearTexture => rear;
-        Mesh skin,optics,alloy,caliper,trim,piping,tyreSkin,pane,wells;
-        Material colour,hardware,mirror,shade,leather,rubber;
+        Mesh skin,optics,alloy,caliper,trim,piping,tyreSkin,pane,wells,units,grille;
+        Material colour,hardware,mirror,shade,leather,rubber,lens;
         XrViewDirector view;
         PG.CarController car;
 
@@ -57,7 +57,7 @@ namespace VRRacing.Desktop
             if(s.name!="RaceTest_NewTrack_2500"||Instance)return;
             var g=new GameObject("NEW_R10_Desktop");
             SceneManager.MoveGameObjectToScene(g,s);
-            Instance=g.AddComponent<R10Fleet>();g.AddComponent<R10Route>();
+            Instance=g.AddComponent<R10Fleet>();g.AddComponent<R10Route>();g.AddComponent<R11Companion>();g.AddComponent<R11Weather>();
         }
         void OnEnable(){
             PlayerVehicleSwitcher.PlayerVehicleChanged+=Select;
@@ -88,6 +88,8 @@ namespace VRRacing.Desktop
             using(var b=new BinaryReader(new MemoryStream(models.bytes))){
                 skin=Decode(b,"812 body");optics=Decode(b,"Lamp and exhaust");
                 alloy=Decode(b,"R10 forged wheel");caliper=Decode(b,"Caliper");piping=Decode(b,"CoachTrim");tyreSkin=Decode(b,"Tyre");pane=Decode(b,"RearPane");wells=Decode(b,"Arch lining");
+                units=Decode(b,"R11 lamp cassette");grille=Decode(b,"R11 radiator grille");
+                if(b.BaseStream.Position!=b.BaseStream.Length)throw new InvalidDataException("R11 geometry length");
             }
             Resources.UnloadAsset(models);
             var maps=Resources.Load<TextAsset>("R10Reflections");
@@ -106,13 +108,14 @@ namespace VRRacing.Desktop
             environmentMap.Apply(true,true);Resources.UnloadAsset(maps);
             Shader.SetGlobalTexture(Atlas,environmentMap);
             colour=Make("R10Enamel");hardware=Make("R10Hardware");mirror=Make("R10Mirror");
+            lens=Make("R11Lens");
             shade=Make("R10Trim");leather=Make("R10Trim");rubber=Make("R10Trim");
             leather.SetFloat("_MaterialKind",1);rubber.SetFloat("_MaterialKind",2);
             mix=FindObjectOfType<R09Soundscape>();exhaust=gameObject.AddComponent<R10Exhaust>();
             ready=true;
             if(!car){var sw=FindObjectOfType<PlayerVehicleSwitcher>();if(sw)car=sw.CurrentCar;}
             Select(car);
-            Debug.Log("R10 active, 17 reflections, loaded 812="+Equipped);
+            Debug.Log("R11 active, 17 reflections, loaded 812="+Equipped);
         }
         Transform Part(Transform parent,string label,Mesh geo,Material mat,bool outside){
             var obj=new GameObject(label);var t=obj.transform;t.SetParent(parent,false);
@@ -129,7 +132,11 @@ namespace VRRacing.Desktop
             exhaust.Attach(car,mix);
             corners.Clear();exterior.Clear();body=null;lastCabin=false;live=false;
             mirror.SetFloat("_Live",0);next=0;
-            if(!car||car.GetComponent<R08WheelRig>())return;
+            if(!car)return;
+            if(car.GetComponent<R08WheelRig>()){
+                R11Cabins.Install(car,view);
+                return;
+            }
             MeshRenderer shell=null,cockpit=null;
             var list=car.GetComponentsInChildren<MeshRenderer>();
             foreach(var r in list){
@@ -137,7 +144,10 @@ namespace VRRacing.Desktop
                 if(r.name=="body_car")shell=r;
                 if(r.name=="interior_car")cockpit=r;
             }
-            if(!shell||!cockpit||shell.sharedMaterials.Length!=22||cockpit.sharedMaterials.Length<7)return;
+            if(!shell||!cockpit||shell.sharedMaterials.Length!=22||cockpit.sharedMaterials.Length<7){
+                R11Heritage.Install(car,view);
+                return;
+            }
             body=car.transform;
             var panel=new GameObject("812 live cluster");panel.transform.SetParent(body,false);
             panel.AddComponent<R10Cluster>().Fit(car,view);
@@ -148,7 +158,7 @@ namespace VRRacing.Desktop
                 trim.UploadMeshData(true);
             }
             filter.sharedMesh=trim;
-            var mats=shell.sharedMaterials;mats[2]=shade;mats[5]=shade;mats[10]=mirror;shell.sharedMaterials=mats;
+            var mats=shell.sharedMaterials;mats[2]=shade;mats[5]=shade;mats[10]=mirror;mats[15]=lens;shell.sharedMaterials=mats;
             var glass=cockpit.sharedMaterials;glass[0]=leather;glass[6]=shade;cockpit.sharedMaterials=glass;
             foreach(var r in list){
                 if((r.name=="View"&&r.GetComponent<MeshFilter>()?.sharedMesh?.name.StartsWith("Wheel_")==true)||r.name.StartsWith("front_discs")||r.name.StartsWith("rear_brakes"))r.enabled=false;
@@ -157,6 +167,8 @@ namespace VRRacing.Desktop
             Part(body,"R10_CoachTrim",piping,hardware,false);
             Part(body,"R10_Glass",pane,mirror,false);
             Part(body,"R10_Headlamps",optics,hardware,true);
+            Part(body,"R11_Projectors",units,hardware,true);
+            Part(body,"R11_Fins",grille,hardware,true);
             Part(body,"R10_Lining",wells,rubber,true);
             foreach(var wheel in car.GetComponentsInChildren<WheelCollider>()){
                 var hub=body.InverseTransformPoint(wheel.transform.position);
@@ -180,7 +192,7 @@ namespace VRRacing.Desktop
         }
         void OnGUI(){
             if(titleUntil<=Time.unscaledTime)return;
-            GUI.Box(new Rect(18,16,320,35),"F7    /    Rear view     "+(Mode==0?"ECO   12 Hz":Mode==1?"NORMAL   24 Hz":"HIGH   36 Hz"));
+            GUI.Box(new Rect(18,16,320,35),"F7   /   Detail + mirrors     "+(Mode==0?"ECO   12 Hz":Mode==1?"NORMAL   24 Hz":"HIGH   36 Hz"));
         }
         void LateUpdate(){
             if(!ready||!car)return;
@@ -197,6 +209,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalVector(Capture,new Vector4(6*index,6*secondary,w,Mode==0?.32f:0));
             if(!body||!view)return;
             var inv=body.worldToLocalMatrix;
+            lens.SetMatrix(Frame,inv);
             mirror.SetMatrix(Frame,inv);shade.SetMatrix(Frame,inv);leather.SetMatrix(Frame,inv);
             bool cabin=view.DesktopCockpit&&!view.XrActive;
             if(lastCabin!=cabin){
@@ -250,7 +263,7 @@ namespace VRRacing.Desktop
             if(rear){rear.Release();Destroy(rear);}
             Shader.SetGlobalTexture(Atlas,null);
             Shader.SetGlobalVector(Capture,Vector4.zero);
-            foreach(var item in new UnityEngine.Object[]{environmentMap,pane,wells,tyreSkin,mirror,colour,hardware,shade,rubber,leather,piping,skin,trim,optics,alloy,caliper})if(item)Destroy(item);
+            foreach(var item in new UnityEngine.Object[]{environmentMap,units,grille,lens,pane,wells,tyreSkin,mirror,colour,hardware,shade,rubber,leather,piping,skin,trim,optics,alloy,caliper})if(item)Destroy(item);
         }
     }
 }

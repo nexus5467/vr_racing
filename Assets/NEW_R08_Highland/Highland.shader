@@ -46,6 +46,7 @@ Shader "VRRacing/NewR08/Highland"
     float3 p=i.p;
     float3 view=GetCameraPositionWS()-p;float d=max(.01,length(view));view/=d;
     float3 n=normalize(i.n+float3(.00001,0,0));if(dot(n,view)<0)n=-n;
+    float3 surface=n;
     float3 w=abs(n);w=w*w;w=w*w;w=w*w;w/=max(.001,w.x+w.y+w.z);
     float2 rail=float2(p.x+.39*p.z,.44*p.x-p.z+p.y*.64);
     float broad=SAMPLE_TEXTURE2D(_Noise,sampler_Noise,rail*.0039).a;
@@ -65,6 +66,15 @@ Shader "VRRacing/NewR08/Highland"
      rough=lerp(rough,r.r,fade);
     }
     float ridge=p.y+.103*p.x+.039*p.z+11*broad+1.7*patch;
+    float gully=patch;
+    float debris=0;
+    if(_Mode<=.5){
+     float2 erosion=float2(rail.x*.0097,rail.y*.0028);
+     gully=SAMPLE_TEXTURE2D(_Noise,sampler_Noise,erosion+float2(broad*.19,patch*.055)).a;
+     float tilt=SAMPLE_TEXTURE2D(_Noise,sampler_Noise,(rail+float2(174,-313))*.0017).a;
+     ridge=p.y+(.071+.071*tilt)*p.x+(.021+.026*broad)*p.z+15*broad+2.7*patch;
+     debris=smoothstep(.42,.84,gully*.47+patch*.39+broad*.20)*saturate(surface.y*1.18+.13);
+    }
     float sed=abs(sin(ridge*.47+.31*sin(ridge*.69)));
     float groove=1-smoothstep(0,.16,sed);
     float occ=.61+.33*patch+.21*dapple;
@@ -85,9 +95,21 @@ Shader "VRRacing/NewR08/Highland"
       float green=smoothstep(.42,.74,n.y*.62+patch*.44+broad*.36-.168+dapple*.12);
       float3 lichen=planar(TEXTURE2D_ARGS(_Moss,sampler_Moss),grid*.68,w).rgb;
       float3 plant=clamp(lichen*3.86,.32,1.51)*lerp(float3(.026,.063,.044),float3(.162,.228,.077),broad);
+      if(_Mode<=.5){
+       float grass=surface.y*.51+gully*.31+patch*.24+broad*.12+dapple*.065;
+       float scree=smoothstep(.23,.64,surface.y)*smoothstep(.34,.71,gully*.74+patch*.26);
+       float altitude=smoothstep(460,880,p.y);
+       green=smoothstep(.35,.73,grass-altitude*.13);
+       rock*=lerp(float3(.71,.80,.84),float3(1.16,1.09,.94),smoothstep(.22,.73,gully));
+       rock=lerp(rock,rock*.73+float3(.057,.043,.028),.50*scree);
+       plant=clamp(lichen*3.31+.12,.39,1.37)*
+             lerp(float3(.050,.089,.049),float3(.158,.193,.092),broad*.69+patch*.31);
+       green*=1-.58*scree;
+       rock=lerp(rock,rock*float3(1.21,1.23,1.16),altitude*saturate(surface.y)*.51);
+      }
       base=lerp(rock,plant,green*(_Mode>1.5?.39:1));
       float damp=saturate((.68-rough)*1.21+.36*dapple);
-      base*=lerp(1,.68,damp);
+      base*=lerp(1,.68,saturate(damp+.35*debris));
     }
     Light sun=GetMainLight();
     float nl=saturate(dot(n,sun.direction));
@@ -107,7 +129,13 @@ Shader "VRRacing/NewR08/Highland"
      lit+=face*float3(.012,.016,.021)*smoothstep(.58,.93,broad)*fade;
     }
     float haze=smoothstep(145,1680,d);
-    lit=lerp(lit,float3(.237,.348,.46),haze*.51);
+    if(_Mode<=.5){
+     float valleyFog=1-smoothstep(-40,340,p.y);
+     float3 air=lerp(float3(.222,.330,.431),float3(.329,.412,.475),saturate(p.y*.0012));
+     lit=lerp(lit,air,haze*lerp(.39,.60,valleyFog));
+    }else{
+     lit=lerp(lit,float3(.237,.348,.46),haze*.51);
+    }
     return half4(MixFog(lit,i.fog),1);
    }
    ENDHLSL

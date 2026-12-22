@@ -14,6 +14,19 @@ Shader "VRRacing/NewR10/Trim" {
    float _MaterialKind;
    float4x4 _BodyLocal;
    CBUFFER_END
+   float grainSeed(float2 p){
+    float3 hash=frac(p.xyx*float3(.1031,.11369,.13787));
+    hash+=dot(hash,hash.yzx+19.19);
+    return frac((hash.x+hash.y)*hash.z);
+   }
+   float leatherGrain(float2 p){
+    float2 cell=floor(p),f=frac(p);
+    float2 blend=f*f*(3-2*f);
+    float low=lerp(grainSeed(cell),grainSeed(cell+float2(1,0)),blend.x);
+    float high=lerp(grainSeed(cell+float2(0,1)),grainSeed(cell+1),blend.x);
+    float footprint=max(length(ddx(p)),length(ddy(p)));
+    return (lerp(low,high,blend.y)-.5)*(1-smoothstep(.38,1.12,footprint));
+   }
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float3 q=mul(_BodyLocal,float4(i.ws,1)).xyz;
@@ -26,28 +39,38 @@ Shader "VRRacing/NewR10/Trim" {
        rubber*=lerp(1.0,.44,step(.5,abs(i.uv.x-14.0)));
        return half4(rubber*field+refl*(.009+.013*fr),1);
     }
-    float intensity=.54+.46*saturate(.35+.65*n.y+.2*dot(n,GetMainLight().direction));
-    float3 colour;
+    float pillar=smoothstep(.46,.71,abs(q.x-.01));
+    float seam=q.z+.219*(q.x-.011)*(q.x-.011)+.006*q.x;
+    float roll=smoothstep(-.25,-.07,seam)*(1-smoothstep(.19,.46,seam));
+    float height=smoothstep(.69,.94,q.y);
+    float grain=leatherGrain((q.xy+float2(.63,-.94)*q.z)*522);
+    float groove=smoothstep(-.174,-.168,seam)*(1-smoothstep(-.157,-.151,seam))*(1-pillar)*height;
+    float3 leather=lerp(float3(.026,.024,.023),float3(.074,.065,.056),height);
+    leather=lerp(leather,float3(.053,.051,.049),pillar*.57);
+    leather*=(.91+.12*roll)*(1-.17*groove)*(1+.30*grain);
+    float direction=saturate(.47+.44*n.y+.1*dot(n,GetMainLight().direction));
+    float3 coat=leather*(.22+.78*field)*(.82+.18*direction);
+    coat+=refl*(.010+.024*fr)*(1+.65*grain);
+
     if(_MaterialKind<.5){
-      bool band=q.y>.87 && q.z>-.31 && q.z<.54;
-      float pillar=saturate((abs(q.x-.01)-.51)*8);
-      float seam=q.z+.219*(q.x-.011)*(q.x-.011)+.006*q.x;
-      float lip=smoothstep(-.173,-.168,seam)*(1-smoothstep(-.155,-.15,seam))*(1-pillar);
-      float grade=band?(.69+.16*pillar+.19*sin(seam*39)):0;
-      colour=lerp(float3(.009,.012,.017),float3(.045,.054,.067),saturate(grade));
-      colour=lerp(colour,float3(.022,.028,.033),lip);
-      if(q.z<-.28||q.y<.83)colour*=.61;
-    }else{
-      colour=float3(.028,.034,.041);
-      float slope=abs(q.z-.154-.088*q.x*q.x);
-      colour*=.68+.32*smoothstep(.0,.014,slope);
-      colour*=.59+.41*smoothstep(.76,.94,q.y);
+      float originalPillar=saturate((abs(q.x-.01)-.51)*8);
+      float lip=smoothstep(-.173,-.168,seam)*(1-smoothstep(-.155,-.15,seam))*(1-originalPillar);
+      bool band=q.y>.87&&q.z>-.31&&q.z<.54;
+      float grade=band?(.69+.16*originalPillar+.19*sin(seam*39)):0;
+      float3 baseTrim=lerp(float3(.009,.012,.017),float3(.045,.054,.067),saturate(grade));
+      baseTrim=lerp(baseTrim,float3(.022,.028,.033),lip);
+      if(q.z<-.28||q.y<.83)baseTrim*=.61;
+      float2 warp=(q.xy+float2(.87,1.44)*q.z)*496;
+      float originalGrain=smoothstep(.05,.49,length(abs(frac(warp)-.5)));
+      baseTrim*=1+.18*(originalGrain-.55)*(1-smoothstep(.32,1.4,length(fwidth(warp))));
+      float intensity=.54+.46*saturate(.35+.65*n.y+.2*dot(n,GetMainLight().direction));
+      baseTrim=baseTrim*field*intensity+refl*(.022+.092*fr);
+      float dash=1-smoothstep(.955,1.012,q.y);
+      float leatherZone=smoothstep(.817,.88,q.y)*smoothstep(-.38,-.28,q.z)
+       *(1-smoothstep(.47,.56,q.z))*max(dash,pillar);
+      coat=lerp(baseTrim,coat,leatherZone);
     }
-    float2 warp=(q.xy+float2(.87,1.44)*q.z)*496;
-    float2 f=abs(frac(warp)-.5);
-    float grain=smoothstep(.05,.49,length(f));
-    colour*=1+.18*(grain-.55)*(1-smoothstep(.32,1.4,length(fwidth(warp))));
-    return half4(colour*field*intensity+refl*(.022+.092*fr),1);
+    return half4(coat,1);
    }
    ENDHLSL
   }

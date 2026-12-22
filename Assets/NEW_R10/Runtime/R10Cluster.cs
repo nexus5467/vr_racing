@@ -18,16 +18,33 @@ namespace VRRacing.Desktop
         public void Fit(PG.CarController driver,XrViewDirector view){
             car=driver;body=car.GetComponent<Rigidbody>();cameras=view;
             var points=new List<Vector3>();var uvs=new List<Vector2>();var faces=new List<int>();
-            void Quad(float x,float y,float z,float w,float h,int kind){
+            void Quad(Vector3 bottomLeft,Vector3 bottomRight,Vector3 topRight,Vector3 topLeft,int kind){
                 int i=points.Count;
-                foreach(var q in new[]{Vector2.zero,Vector2.right,Vector2.one,Vector2.up}){
-                    points.Add(new Vector3(x+(q.x-.5f)*w,y+(q.y-.5f)*h,z-(q.y-.5f)*.16f*h));
-                    uvs.Add(q+Vector2.right*(kind*2));
-                }
+                points.AddRange(new[]{bottomLeft,bottomRight,topRight,topLeft});
+                var offset=Vector2.right*(kind*2);
+                uvs.AddRange(new[]{offset,offset+Vector2.right,offset+Vector2.one,offset+Vector2.up});
                 faces.AddRange(new[]{i,i+2,i+1,i,i+3,i+2});
             }
-            Quad(-.382f,.8746f,.147f,.084f,.084f,0);
-            Quad(-.292f,.873f,.117f,.038f,.021f,1);
+            void Instrument(Vector3 center,float width,float height,float slope,int face,bool housing){
+                var right=Vector3.right*(width*.5f);
+                var up=new Vector3(0,1,slope)*(height*.5f);
+                var a=center-right-up;
+                var b=center+right-up;
+                var c=center+right+up;
+                var d=center-right+up;
+                Quad(a,b,c,d,face);
+                if(!housing)return;
+
+                var foot=new Vector3(0,-.009f,.077f);
+                var shoulder=new Vector3(0,-.016f,.051f);
+                Quad(d,c,c+shoulder,d+shoulder,2);
+                Quad(b,b+foot,c+shoulder,c,2);
+                Quad(a+foot,a,d,d+shoulder,2);
+                Quad(a+foot,b+foot,b,a,2);
+                Quad(b+foot,a+foot,d+shoulder,c+shoulder,2);
+            }
+            Instrument(new Vector3(-.382f,.8746f,.147f),.084f,.084f,-.16f,0,false);
+            Instrument(new Vector3(-.126f,.895f,.116f),.108f,.047f,.44f,1,true);
 
             mesh=new Mesh{name="812 instrument faces"};
             mesh.SetVertices(points);mesh.SetUVs(0,uvs);mesh.SetTriangles(faces,0);
@@ -51,7 +68,7 @@ namespace VRRacing.Desktop
             screen.enabled=cameras&&(cameras.DesktopCockpit||cameras.XrActive);
             if(!screen.enabled)return;
             rpm=Mathf.Lerp(rpm,Mathf.Clamp01(car.EngineRPM/8800f),1-Mathf.Exp(-Time.deltaTime*22f));
-            var value=new Vector4(body.velocity.magnitude*3.6f,rpm,0,0);
+            var value=new Vector4(body.velocity.magnitude*3.6f,rpm,car.CurrentGear,0);
             dial.SetVector("_Data",value);
             if(shift)shift.SetVector("_Data",value);
         }
@@ -62,7 +79,8 @@ namespace VRRacing.Desktop
     public sealed class R10Exhaust:MonoBehaviour
     {
         AudioSource pulse,lift;
-        AudioEchoFilter echo;
+        AudioEchoFilter echo,pipe;
+        AudioClip crack;
         R09Soundscape mix;
         PG.CarController car;
         float throttle,next;
@@ -80,6 +98,9 @@ namespace VRRacing.Desktop
                 lift=Source("R10Lift");
                 echo=lift.gameObject.AddComponent<AudioEchoFilter>();echo.delay=137;echo.decayRatio=.36f;
                 echo.wetMix=0;echo.dryMix=1;
+                pipe=pulse.gameObject.AddComponent<AudioEchoFilter>();pipe.delay=89;pipe.decayRatio=.26f;
+                pipe.wetMix=0;pipe.dryMix=1;
+                crack=Resources.Load<AudioClip>("R11Cough");
             }
             mix=sound;car=driver;throttle=0;next=Time.time+.6f;
 
@@ -95,6 +116,7 @@ namespace VRRacing.Desktop
             float gain=mix.FXLevel*(mix.Cabin?.6f:1f)*(1-mix.Duck*.75f);
             bool tunnel=mix.Zone==R09Zone.Karst||mix.Zone==R09Zone.Ocean;
             echo.wetMix=Mathf.MoveTowards(echo.wetMix,tunnel?.28f:0,Time.deltaTime*.8f);
+            pipe.wetMix=echo.wetMix*(mix.Cabin?.48f:.68f);
             float target=rev<450?0:gain*(mode=="Hammer8"?.42f:.185f)*(.59f+gas*.41f);
             pulse.pitch=Mathf.Lerp(pulse.pitch,Mathf.Clamp(.59f+rev/3850,.65f,2.3f),Time.deltaTime*11);
             pulse.volume=Mathf.MoveTowards(pulse.volume,target,Time.deltaTime*.8f);
@@ -102,7 +124,9 @@ namespace VRRacing.Desktop
             if(target==0&&pulse.volume==0&&pulse.isPlaying)pulse.Stop();
             if(throttle>.55f&&gas<.21f&&rpm>.43f&&Time.time>next&&mix.Speed>8&&gain>.02f){
                 lift.pitch=.81f+.38f*rpm;lift.volume=.32f*gain;
-                lift.Play();next=Time.time+2.7f;Overruns++;
+                lift.Play();
+                if(crack&&rpm>.62f&&gas<.09f)lift.PlayOneShot(crack,.49f);
+                next=Time.time+2.7f;Overruns++;
             }
             throttle=Mathf.Lerp(throttle,gas,Time.deltaTime*10);
         }

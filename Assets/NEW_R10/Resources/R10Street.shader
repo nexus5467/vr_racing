@@ -1,37 +1,135 @@
 Shader "VRRacing/NewR10/Street" {
+ Properties{[HideInInspector] _R11Harbour("Harbour material",Float)=0}
  SubShader{
   Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
   Pass{
    Cull Off ZWrite On
    HLSLPROGRAM
    #pragma target 3.5
-   #pragma vertex R10Vert
+   #pragma vertex StreetVertex
    #pragma fragment frag
    #pragma multi_compile_fog
    #include "../Shaders/Light.hlsl"
-   half4 frag(R10Data i):SV_Target{
-    int k=(int)floor(i.uv.x+.01);
-    float3 n=normalize(i.n);
+   CBUFFER_START(UnityPerMaterial)
+    float _R11Harbour;
+   CBUFFER_END
+   R10Data StreetVertex(R10Vertex v){
+    R10Data o=R10Vert(v);
+    o.local.x=ComputeFogFactor(o.clip.z);
+    return o;
+   }
+   float StreetHash(float2 p){
+    p=frac(p*float2(.1031,.1099));
+    p+=dot(p,p.yx+19.19);
+    return frac((p.x+p.y)*p.x);
+   }
+   float StreetNoise(float2 p){
+    float2 cell=floor(p),f=frac(p);
+    f=f*f*(3-2*f);
+    return lerp(lerp(StreetHash(cell),StreetHash(cell+float2(1,0)),f.x),
+                lerp(StreetHash(cell+float2(0,1)),StreetHash(cell+1),f.x),f.y);
+   }
+   float PaverJoint(float2 uv,float thickness){
+    float2 edge=min(frac(uv),1-frac(uv));
+    float2 aa=max(fwidth(uv)*.65,.001);
+    float2 grout=1-smoothstep(thickness-aa,thickness+aa,edge);
+    return max(grout.x,grout.y)*(1-smoothstep(.21,.71,max(aa.x,aa.y)));
+   }
+   half4 HarbourStreet(R10Data i,int k,float3 n,float d){
     float3 col=float3(.052,.062,.079);
-    if(k==0)col=float3(.011,.017,.023);
     if(k==2)col=float3(.067,.093,.105);
     if(k==3)col=float3(.021,.24,.291);
     if(k==4)col=float3(.971,.53,.14);
     if(k==5)col=float3(.603,.112,.044);
     if(k==6)return half4(1,.812,.481,1);
-    if(k==7)col=float3(.076,.196,.037);
-    if(k==8)col=float3(.314,.395,.396);
-    if(k==9)col=float3(.188,.319,.062);
-    if(k==10)col=float3(.121,.072,.043);
-    if(k==11)col=float3(.026,.09,.055);
-    if(k==12)col=float3(.116,.141,.166);
     if(k==13)col=float3(.85,.565,.211);
     if(k==14)return half4(.85,.37,.079,1);
     Light main=GetMainLight();
     float3 c=col*(.71+.60*frac(i.uv.x))*(.62+.28*n.y+.78*saturate(dot(n,main.direction))*main.color)*R10Night();
-    float d=distance(i.ws,GetCameraPositionWS());
     c=lerp(c,float3(.22,.33,.42),.47*smoothstep(125,640,d)*(1-_R09Environment.y));
-    return half4(MixFog(c,ComputeFogFactor(TransformWorldToHClip(i.ws).z)),1);
+    return half4(MixFog(c,i.local.x),1);
+   }
+   half4 frag(R10Data i):SV_Target{
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+    int k=(int)floor(i.uv.x+.01);
+    float3 n=normalize(i.n);
+    float3 p=i.ws;
+    float tone=frac(i.uv.x);
+    float d=distance(p,GetCameraPositionWS());
+    [branch] if(_R11Harbour>.5)return HarbourStreet(i,k,n,d);
+    float3 col=float3(.093,.115,.123);
+    if(k==0)col=float3(.011,.017,.023);
+    if(k==2)col=float3(.038,.067,.072);
+    if(k==3)col=float3(.029,.209,.212);
+    if(k==4)col=float3(.971,.53,.14);
+    if(k==5)col=float3(.38,.079,.045);
+    if(k==6)return half4(MixFog(float3(1,.812,.481),i.local.x),1);
+    if(k==8)col=float3(.29,.31,.294);
+    if(k==12)col=float3(.116,.141,.166);
+    if(k==13)col=float3(.85,.565,.211);
+    if(k==14)return half4(.85,.37,.079,1);
+    if(k==16)col=float3(.075,.058,.037);
+    if(k==17)col=float3(.64,.183,.055);
+    if(k==22)col=float3(.035,.162,.179);
+    if(k==23)col=float3(.47,.405,.289);
+    Light main=GetMainLight();
+    float3 shade=lerp(float3(.37,.43,.48),float3(.73,.76,.75),saturate(n.y*.56+.44));
+    float direct=saturate(dot(n,main.direction));
+    float3 transmit=0;
+    [branch] if(k==7||k==9||k==11||k==21||k==25){
+     float2 layer=float2(p.x+.62*p.z,p.y+.49*p.z+.22*p.x);
+     float clump=StreetNoise(layer*2.7);
+     float detail=lerp(.5,StreetNoise(layer*13.8),1-smoothstep(17,62,d));
+     float canopy=saturate(tone*.73+n.y*.19+clump*.31);
+     float3 low=k==11 ? float3(.016,.046,.034) : float3(.028,.058,.029);
+     float3 tip=k==9 ? float3(.204,.283,.086) :
+                k==25 ? float3(.080,.178,.102) :
+                k==11 ? float3(.067,.126,.066) : float3(.114,.215,.055);
+     col=lerp(low,tip,canopy)*(.79+.39*detail);
+     col*=.80+.41*smoothstep(.10,.84,clump);
+     direct=saturate(dot(n,main.direction)*.67+.21);
+     float through=saturate(-dot(n,main.direction))*(.23+.38*canopy);
+     transmit=tip*float3(.96,.78,.28)*through*main.color;
+     tone=.49;
+    }
+    [branch] if(k==15||k==18||k==19){
+     float2 uv=float2(p.x*.948+p.z*.318,p.z*.948-p.x*.318);
+     float grain=lerp(.5,StreetNoise(uv*17),1-smoothstep(18,65,d));
+     if(k==15){
+      float2 tiles=uv/float2(.63,.36);
+      tiles.x+=.5*fmod(floor(tiles.y)+2048,2);
+      float mortar=PaverJoint(tiles,.025)*saturate(n.y*1.28);
+      float weather=StreetNoise(uv*.68);
+      col=lerp(float3(.155,.149,.135),float3(.32,.283,.235),.32*weather+.68*StreetHash(floor(tiles)));
+      col=lerp(col,float3(.073,.074,.071),.50*mortar);
+     }else if(k==18){
+      col=lerp(float3(.094,.101,.102),float3(.23,.216,.189),tone);
+     }else{
+      float2 repeats=uv*13.4;
+      float bumps=1-smoothstep(.18,.33+fwidth(repeats.x),length(frac(repeats)-.5));
+      col=lerp(float3(.31,.173,.035),float3(.62,.368,.084),bumps);
+     }
+     col*=.88+.24*grain;
+    }
+    [branch] if(k==10||k==20){
+     float bark=StreetNoise(float2(p.x*19+p.z*12,p.y*1.3));
+     float timber=StreetNoise(float2(p.x*2+p.z*.7,p.x*6-p.z*9));
+     col=k==10 ? lerp(float3(.052,.034,.024),float3(.164,.111,.067),bark) :
+                 lerp(float3(.17,.083,.035),float3(.35,.195,.093),timber);
+    }
+    [branch] if(k==24){
+     float2 grain=float2(p.x*.083-p.z*.065,p.y*.135+p.z*.073);
+     float mass=StreetNoise(grain*.78), chips=StreetNoise(grain*8.6);
+     float bed=p.y*.31+.044*p.x-.037*p.z+mass*1.25;
+     float seam=abs(sin(bed+chips*.27));
+     float rock=1-.22*(1-smoothstep(.02,.19+fwidth(bed),seam));
+     col=lerp(float3(.127,.145,.144),float3(.282,.235,.178),mass)*rock*(.65+.41*chips);
+     float green=smoothstep(.47,.86,n.y*.59+mass*.41+chips*.12);
+     col=lerp(col,float3(.088,.126,.065),green);
+    }
+    float3 c=(col*(.79+.35*tone)*(shade+.62*direct*main.color)+transmit)*R10Night();
+    c=lerp(c,float3(.22,.33,.42),.49*smoothstep(110,630,d)*(1-_R09Environment.y));
+    return half4(MixFog(c,i.local.x),1);
    }
    ENDHLSL
   }

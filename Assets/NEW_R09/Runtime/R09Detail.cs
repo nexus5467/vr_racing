@@ -127,13 +127,15 @@ namespace VRRacing.Desktop
             last=p;
             int n=parts.Count;
             if(n==0)return;
-            int steps=jump?n:Mathf.Min(n,Mathf.Max(420,n/10));
+            int level=R10Fleet.Instance&&!view.XrActive?R10Fleet.Instance.Mode:1;
+            float rangeSq=level==0?.64f:level==2?1.21f:1;
+            int steps=jump?n:Mathf.Min(n,Mathf.Max(level==0?336:420,n/(level==0?12:10)));
             for(int k=0;k<steps;k++){
                 if(startIndex>=n)startIndex=0;
                 var it=parts[startIndex++];
                 if(it.additive&&night)continue;
                 float d=(p-it.center).sqrMagnitude;
-                if(it.hidden?d>=it.back:d<=it.away)continue;
+                if(it.hidden?d>=it.back*rangeSq:d<=it.away*rangeSq)continue;
                 if(!it.renderer)continue;
                 if(!it.hidden&&it.renderer.forceRenderingOff)continue;
                 it.hidden=!it.hidden;it.renderer.forceRenderingOff=it.hidden;

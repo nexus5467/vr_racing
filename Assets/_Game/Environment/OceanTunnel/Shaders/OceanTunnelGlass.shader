@@ -144,6 +144,13 @@ Shader "VRRacing/OceanTunnelGlass"
                 float caustLuma = dot(caustRGB, float3(0.3, 0.5, 0.2));
                 float alpha = saturate(_BaseAlpha + fres * _FresnelAlpha + caustLuma * _CausticStrength * 0.28 + spec * 0.35)
                             * (0.35 + 0.65 * distFade);
+                // The scattering path through the water is longer across the tunnel than overhead.
+                float below = smoothstep(0.0, 101.0, -i.positionWS.y);
+                float path = (1.0 - abs(v.y)) * (.56 + .44 * below);
+                float3 haze = lerp(float3(.045,.255,.32),float3(.012,.063,.128), below);
+                float scatter = (.046 + .089 * path) * smoothstep(0, 21, -i.positionWS.y);
+                col = (col * alpha + haze * scatter * (1 - alpha)) / max(.001, alpha + scatter * (1 - alpha));
+                alpha += scatter * (1 - alpha);
                 return half4(col, alpha);
             }
             ENDHLSL

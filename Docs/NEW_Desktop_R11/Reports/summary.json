@@ -1,0 +1,114 @@
+[
+  {
+    "route": "left",
+    "duration": 647.6,
+    "wall_ms_median": 7.01795,
+    "wall_ms_p95": 13.611494999999998,
+    "timing_samples": 252,
+    "water": {
+      "count": 104,
+      "visibility_samples": 75,
+      "min_distance_to_road_m": 21.68,
+      "min_distance_to_surface_m": 5.73,
+      "active": [
+        1.0,
+        2.0
+      ],
+      "calls": 4,
+      "escort": [
+        [
+          1290,
+          1992
+        ],
+        [
+          2148,
+          3570
+        ],
+        [
+          4154,
+          4736
+        ]
+      ],
+      "main": [
+        [
+          4076,
+          4154
+        ]
+      ],
+      "any": [
+        [
+          1290,
+          1992
+        ],
+        [
+          2148,
+          3570
+        ],
+        [
+          4076,
+          4736
+        ]
+      ]
+    }
+  },
+  {
+    "route": "after",
+    "duration": 646.4,
+    "wall_ms_median": 5.63955,
+    "wall_ms_p95": 13.46359999999999,
+    "timing_samples": 252,
+    "water": {
+      "count": 103,
+      "visibility_samples": 85,
+      "min_distance_to_road_m": 21.68,
+      "min_distance_to_surface_m": 5.86,
+      "active": [
+        1.0,
+        2.0
+      ],
+      "calls": 4,
+      "escort": [
+        [
+          898,
+          898
+        ],
+        [
+          976,
+          2226
+        ],
+        [
+          2344,
+          3590
+        ],
+        [
+          4058,
+          4718
+        ]
+      ],
+      "main": [
+        [
+          4058,
+          4096
+        ]
+      ],
+      "any": [
+        [
+          898,
+          898
+        ],
+        [
+          976,
+          2226
+        ],
+        [
+          2344,
+          3590
+        ],
+        [
+          4058,
+          4718
+        ]
+      ]
+    }
+  }
+]

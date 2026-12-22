@@ -1,5 +1,5 @@
 Shader "VRRacing/NewR10/Cluster"{
- Properties{_Data("Speed / rev fraction",Vector)=(0,0,0,0)
+ Properties{_Data("Speed / rev fraction / gear",Vector)=(0,0,0,0)
  _Shift("Wheel strip",Vector)=(0,0,0,0)}
  SubShader{
   Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Geometry+40"}
@@ -9,6 +9,7 @@ Shader "VRRacing/NewR10/Cluster"{
    #pragma target 3.5
    #pragma vertex R10Vert
    #pragma fragment frag
+   #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
    CBUFFER_START(UnityPerMaterial)
     float4 _Data,_Shift;
@@ -27,9 +28,72 @@ Shader "VRRacing/NewR10/Cluster"{
     if(mask&16)d=min(d,lineSeg(p,float2(.16,.14),float2(.16,.44)));
     if(mask&32)d=min(d,lineSeg(p,float2(.16,.55),float2(.16,.86)));
     if(mask&64)d=min(d,lineSeg(p,float2(.21,.50),float2(.79,.50)));
-    return 1-smoothstep(.043,.098,d);
+    return 1-smoothstep(.055,.107,d);
+   }
+   float gearGlyph(float2 p,int gear){
+    if(gear>0)return digit(p,gear);
+    float d=lineSeg(p,float2(.18,.1),float2(.18,.9));
+    if(gear==0){
+     d=min(d,lineSeg(p,float2(.82,.1),float2(.82,.9)));
+     d=min(d,lineSeg(p,float2(.18,.9),float2(.82,.1)));
+    }else{
+     d=min(d,lineSeg(p,float2(.18,.9),float2(.81,.9)));
+     d=min(d,lineSeg(p,float2(.81,.9),float2(.81,.52)));
+     d=min(d,lineSeg(p,float2(.18,.52),float2(.81,.52)));
+     d=min(d,lineSeg(p,float2(.31,.52),float2(.85,.1)));
+    }
+    return 1-smoothstep(.055,.107,d);
+   }
+   float speedUnit(float2 uv){
+    float2 p=(uv-float2(.264,.116))*float2(16.5,7.8);
+    int letter=(int)floor(p.x);
+    if(letter<0||letter>3||p.y<0||p.y>1)return 0;
+    p.x=frac(p.x);
+    float2 bl=float2(.19,.13),tl=float2(.19,.87),br=float2(.81,.13),tr=float2(.81,.87);
+    float d=1;
+    if(letter==0){
+     d=min(lineSeg(p,bl,tl),lineSeg(p,float2(.19,.48),tr));
+     d=min(d,lineSeg(p,float2(.35,.58),br));
+    }else if(letter==1){
+     d=min(lineSeg(p,bl,tl),lineSeg(p,br,tr));
+     d=min(d,lineSeg(p,tl,float2(.5,.46)));
+     d=min(d,lineSeg(p,float2(.5,.46),tr));
+    }else if(letter==2){
+     d=lineSeg(p,bl,tr);
+    }else{
+     d=min(lineSeg(p,bl,tl),lineSeg(p,br,tr));
+     d=min(d,lineSeg(p,float2(.19,.5),float2(.81,.5)));
+    }
+    return 1-smoothstep(.075,.19,d);
+   }
+   half4 speedFace(float2 uv){
+    float2 edge=abs((uv-.5)*float2(2.30,1))-float2(1.035,.377);
+    float bezel=length(max(edge,0))+min(max(edge.x,edge.y),0)-.075;
+    float glass=1-smoothstep(-.039,-.013,bezel);
+    float3 housing=lerp(float3(.018,.021,.023),float3(.047,.052,.056),uv.y);
+    float3 background=lerp(housing,float3(.006,.009,.012)+.009*uv.y*uv.y,glass);
+
+    int value=(int)clamp(round(_Data.x),0,999);
+    int columns=value>=100?3:value>=10?2:1;
+    float2 p=float2((uv.x-.075)/.204-(3-columns)*.5,(uv.y-.267)/.596);
+    int place=(int)floor(p.x);
+    float numeral=0;
+    if(place>=0&&place<columns){
+     int remaining=columns-1-place;
+     int divisor=remaining==2?100:remaining==1?10:1;
+     numeral=digit(float2(frac(p.x),p.y),(value/divisor)%10);
+    }
+    float unitInk=speedUnit(uv);
+    float split=(1-smoothstep(.004,.012,abs(uv.x-.717)))
+     *smoothstep(.16,.23,uv.y)*(1-smoothstep(.77,.84,uv.y));
+    float gear=gearGlyph((uv-float2(.759,.305))/float2(.158,.445),(int)_Data.z);
+    float3 colour=lerp(background,float3(.77,.88,.94),numeral);
+    colour=lerp(colour,float3(.28,.38,.43),unitInk);
+    colour=lerp(colour,float3(.073,.095,.109),split);
+    return half4(lerp(colour,float3(.98,.46,.12),gear),1);
    }
    half4 frag(R10Data i):SV_Target{
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     if(_Shift.x>.5){
      float x=saturate((i.local.x-_Shift.y)*_Shift.z);
      float f=saturate((_Data.y-.26)/.69);
@@ -45,14 +109,9 @@ Shader "VRRacing/NewR10/Cluster"{
      clip(max(.034-d,.09-length(p)));
      return half4(1,.155,.026,1);
     }
-    uv.x-=2;
-    float2 p=float2((uv.x-.064)*3.44,(uv.y-.115)*1.31);
-    int k=(int)floor(p.x);
-    int value=(int)round(_Data.x);
-    int n=k==0?(value/100)%10:k==1?(value/10)%10:value%10;
-    float d=k>=0&&k<3?digit(float2(frac(p.x),p.y),n):0;
-    if((k==0&&value<100)||(k==1&&value<10))d=0;
-    return half4(lerp(float3(.006,.01,.014),float3(.65,.86,.96),d),1);
+    if(uv.x<3.1)return speedFace(uv-float2(2,0));
+    float3 casing=float3(.022,.024,.026)*(.78+.28*saturate(i.n.y));
+    return half4(casing,1);
    }
    ENDHLSL
   }

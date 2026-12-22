@@ -65,6 +65,7 @@ Shader "VRRacing/TrackSurface"
             Tags { "LightMode" = "UniversalForward" }
 
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
             #pragma shader_feature_local _MARKINGS
@@ -76,7 +77,8 @@ Shader "VRRacing/TrackSurface"
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../../../../NEW_R10/Shaders/Light.hlsl"
+            float4 _R11Wet;
 
             struct Attributes
             {
@@ -203,6 +205,17 @@ Shader "VRRacing/TrackSurface"
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
 
                 half4 color = UniversalFragmentPBR(inputData, surf);
+                if (_R11Wet.y > .002 && _Markings > .5 && facingUp > .55)
+                {
+                    float2 uv = i.uv1;
+                    float pool = .5 + .28*sin(uv.y*.618 + 8*sin(uv.x*9)) + .22*sin(uv.y*.21 - uv.x*69);
+                    float water = (.38 + .62*smoothstep(.19,.79,pool))*_R11Wet.y;
+                    float fres = pow(1.0-saturate(dot(normalWS,inputData.viewDirectionWS)),4);
+                    float3 ray = reflect(-inputData.viewDirectionWS,normalWS);
+                    float3 sky = R10Env(ray,lerp(3.6,1.92,water));
+                    sky=lerp(sky,float3(.34,.44,.53),.56*smoothstep(.01,.48,ray.y));
+                    color.rgb = color.rgb*(1-.39*water)+sky*(.068+.41*fres)*water;
+                }
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 return color;
             }

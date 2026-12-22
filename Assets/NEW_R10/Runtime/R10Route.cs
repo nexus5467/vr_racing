@@ -18,22 +18,32 @@ namespace VRRacing.Desktop
         readonly List<Block> blocks=new List<Block>();
         readonly List<Mesh> meshes=new List<Mesh>();
         Transform cabin,rail;
-        Material shader;
+        Material shader,harbourMaterial;
         R08Passage port;
+        R08LightField sky;
+        bool originalEconomy;
         XrViewDirector cameras;
         public int Visible{get;private set;}
         void Start(){
             port=FindObjectOfType<R08Passage>();cameras=FindObjectOfType<XrViewDirector>();
             shader=new Material(Resources.Load<Shader>("R10Street"));
+            harbourMaterial=new Material(shader);
+            harbourMaterial.SetFloat("_R11Harbour",1);
+            var mountainRoot=GameObject.Find("MountainWhitebox");
+            var peak=mountainRoot?mountainRoot.transform.Find("Mountain"):null;
+            var peakRenderer=peak?peak.GetComponent<MeshRenderer>():null;
+            Material strata=peakRenderer?peakRenderer.sharedMaterial:null;
+            if(strata&&(!strata.shader||strata.shader.name!="VRRacing/NewR08/Highland"))strata=null;
             var src=Resources.Load<TextAsset>("R10Places");
             using(var stream=new BinaryReader(new MemoryStream(src.bytes))){
                 while(stream.BaseStream.Position<stream.BaseStream.Length){
                     int kind=stream.ReadInt32();
-                    var mesh=R10Fleet.Decode(stream,"R10 Streetscape "+kind);
+                    var mesh=R10Fleet.Decode(stream,"R11 Streetscape "+kind);
                     meshes.Add(mesh);
                     var g=new GameObject(mesh.name);var t=g.transform;t.SetParent(transform,false);
                     g.AddComponent<MeshFilter>().sharedMesh=mesh;
-                    var mr=g.AddComponent<MeshRenderer>();mr.sharedMaterial=shader;
+                    var mr=g.AddComponent<MeshRenderer>();
+                    mr.sharedMaterial=kind==2||kind==3 ? harbourMaterial : kind==4&&strata ? strata : shader;
                     mr.shadowCastingMode=ShadowCastingMode.Off;
                     mr.lightProbeUsage=LightProbeUsage.Off;mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
                     mr.enabled=false;
@@ -48,22 +58,34 @@ namespace VRRacing.Desktop
         void LateUpdate(){
             if(!cameras||!cameras.ActiveCamera)return;
             bool inside=port&&port.Inside;
+            if(inside&&!sky){sky=port.GetComponentInChildren<R08LightField>(true);if(sky)originalEconomy=sky.economy;}
+            bool low=R10Fleet.Instance&&!cameras.XrActive&&R10Fleet.Instance.Mode==0;
+            if(sky)sky.economy=originalEconomy||low;
             var pos=cameras.ActiveCamera.transform.position;
             if(inside&&cabin&&rail){
-                float t=Mathf.Sin(Time.time*.106f);
+                // A shuttle decelerates into both platforms, holds, then departs on the same cable.
+                float phase=Mathf.PingPong(Time.time*.064f+.62f,1f);
+                float t=Mathf.SmoothStep(-1,1,Mathf.InverseLerp(.052f,.948f,phase));
                 var anchor=port.transform;
                 rail.SetPositionAndRotation(anchor.TransformPoint(new Vector3(529.53f,161,3644)),anchor.rotation);
                 cabin.SetPositionAndRotation(anchor.TransformPoint(new Vector3(529.53f+326*t,157.21f,3644)),anchor.rotation);
             }
-            bool low=R10Fleet.Instance&&R10Fleet.Instance.Mode==0;
+
             Visible=0;
             foreach(var b in blocks){
-                float range=b.reach+(b.kind==0?198:497)*(low?.72f:1);
-                bool show=b.kind>1?inside:(!inside&&(pos-b.center).sqrMagnitude<range*range);
+                float range=b.reach+(b.kind==0?212:520)*(low?.72f:1);
+                bool harbour=b.kind==2||b.kind==3;
+                bool show=harbour?inside:(!inside&&(pos-b.center).sqrMagnitude<range*range);
                 if(b.render.enabled!=show)b.render.enabled=show;
                 if(show)Visible++;
             }
         }
-        void OnDestroy(){foreach(var m in meshes)if(m)Destroy(m);if(shader)Destroy(shader);}
+        void OnDestroy()
+        {
+            if(sky)sky.economy=originalEconomy;
+            foreach(var m in meshes)if(m)Destroy(m);
+            if(shader)Destroy(shader);
+            if(harbourMaterial)Destroy(harbourMaterial);
+        }
     }
 }

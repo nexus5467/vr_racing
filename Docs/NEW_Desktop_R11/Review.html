@@ -1,0 +1,61 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>车库试驾 · VR Racing R11</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1014;color:#e6e9eb;font:15px/1.65 system-ui,"Microsoft Yahei",sans-serif}main{width:min(1420px,94%);margin:auto}
+header,section,footer{padding:2rem 0;border-bottom:1px solid #333941}header,.bar,nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header{padding:1rem 0}
+a{color:#c3d1db;text-decoration:none}a:hover{color:white}b,.code,small{font:600 12px/1.6 Consolas,monospace;letter-spacing:.13em;color:#fab764}
+h1,h2,h3,p{margin:.35em 0}h1{font-size:clamp(27px,3.3vw,52px);font-weight:650;line-height:1.2}h2{font-size:25px}p{color:#bac5ce}h3{font-size:20px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) clamp(238px,24%,334px);gap:18px;margin-top:1.2rem}.rail{display:flex;flex-flow:column;max-height:min(45vw,636px);overflow:auto;gap:3px;scrollbar-color:#596676 #14181d}.rail button{text-align:left;display:flex;gap:16px;align-items:center;border:0;border-radius:2px;padding:.58rem .76rem}.rail span{font:12px Consolas,monospace;color:#899aaa}
+button,select{font:inherit;font-size:14px;background:#171e25;color:#d6e1ea;cursor:pointer;border:1px solid #38424c;padding:.48rem .8rem;border-radius:6px}
+button:hover,button:focus-visible{background:#313f4a;color:white}button[aria-pressed=true]{background:#f6b562;color:#171615;border-color:#f6b562;font-weight:650}button[aria-pressed=true] span{color:#473720}
+img,video{display:block;width:100%;object-fit:contain;aspect-ratio:16/9;background:#11161a;border-radius:5px}video{max-height:75vh}
+figure{margin:0;min-width:0}figcaption{margin:.7rem 0;color:#c1c8ca}.bar{margin:.7rem 0}.group{display:flex;gap:6px;flex-wrap:wrap}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+section{scroll-margin-top:6px}footer{color:#81919e;margin-bottom:1rem}.muted{color:#8593a0;font-size:13px}
+@media(max-width:780px){.deck,.pair{grid-template-columns:1fr}.rail{flex-flow:row;max-height:unset;gap:6px;padding-bottom:6px;grid-row:1}.rail button{white-space:nowrap;gap:7px}section{padding:1.2rem 0}header{font-size:13px}nav{gap:12px}button{font-size:13px}p{font-size:14px}.deck{margin-top:10px;gap:6px}}
+</style>
+<main><header><b>VR RACING　/　NEW R11</b><nav><a href="#garage">全车内饰</a><a href="#films">行驶视频</a><a href="#body">812 对比</a><a href="#sea">海底</a><a href="#rain">雨天</a></nav></header>
+<section id=garage>
+<div class=bar><div><small id=seq></small><h1 id=nameplate></h1></div><div id=mode class=group><button>行驶中</button><button>停车</button><button>车外</button></div></div>
+<div class=deck>
+<figure><a id=zoom target=_blank><img id=primary></a>
+<figcaption><div class=bar><h3 id=variant></h3><div class=group><button id=back aria-label=上一辆>←</button><button id=next aria-label=下一辆>→</button></div></div><p id=description></p>
+<div class=muted>左右方向键换车 · 点击图片看原图 · 实机画面按游戏按 C 的顺序排列</div></figcaption></figure>
+<div id=cars class=rail></div>
+</div></section>
+<section id=films><small>02　/　ON TRACK</small><h2>从驾驶座看赛道</h2>
+<div class=bar><div id=playlist class=group><button>20 款试驾</button><button>驾驶位 · 左路</button><button>追尾 · 右路</button><button>812 车身</button></div><a id=download>单独打开 ↗</a></div>
+<video controls playsinline preload=metadata></video><p id=caption></p></section>
+<section id=body><small>03　/　BODYWORK</small><div class=bar><h2>812 同机位对比</h2><select aria-label="对比部位" id=angle></select></div>
+<div class=pair><figure><img id=old><figcaption>R10</figcaption></figure><figure><img id=fresh><figcaption>NEW R11</figcaption></figure></div></section>
+<section id=sea><small>04　/　OCEAN</small><h2>从分岔到传送门</h2><p>每秒采一张图，再隐藏对应生物重绘同一帧，核对它在镜头里是否可见。</p>
+<div class=pair><figure><img src="Frames/SeaEarly.jpg" alt=分岔><figcaption>左路 · 驾驶位</figcaption></figure><figure><img src="Frames/SeaDeep.jpg" alt=深水区><figcaption>右路 · 深水区</figcaption></figure>
+<figure><img src="Frames/SeaMain.jpg" alt=主利维坦><figcaption>原来的巨兽从隧道顶掠过</figcaption></figure><figure><img src="Frames/SeaLate.jpg" alt=出口前><figcaption>传送门前 · 第二只再次游过</figcaption></figure></div></section>
+<section id=rain><small>05　/　SHOWERS</small><h2>湿路与雨刮</h2><p>桌面端按 F4 切换。城市和山路共用阵雨，812 另有贴合前挡的水珠与雨刮。雨天保留原驾驶物理。</p>
+<div class=pair><img src="Frames/Rain163.jpg" alt="扫过前挡"><img src="Frames/RoadRain.jpg" alt="湿路反射"></div></section>
+<footer>团结引擎 · Windows · 1280 × 720　 /　 <a href="README.md">制作与测试记录</a>　 <a href="快速上手.txt">操作说明</a>　 <a href="CREDITS.txt">素材来源</a></footer></main>
+<script>
+const $=id=>document.getElementById(id), data=[["812", "V12 敞篷 GT", "机械转速表、分段换挡灯、驾驶员侧车速和挡位窗，内外镜使用后方机位。"], ["Classic V8", "经典快背", "暖色双圆表、收音机式旋钮、金属表圈和低位车速窗。"], ["Drag Coupe", "直线加速", "醒目的单转速表配独立挡显，旁边两条灯带分别显示油门和制动。"], ["Electric Sports Saloon", "电动运动轿车", "放低的中央宽屏显示车速和踏板输入条。方向盘上方留空，视线更开阔。"], ["Hypercar", "超级跑车", "压低的轮圈上沿、横向饰带、条形风口和宽换挡灯带。"], ["Mid-engine Sports Coupe", "中置跑车", "单圆表、独立车速与挡位窗，窄中控沿双圆风口向下延伸。"], ["Pocket Rocket", "小型钢炮", "紧凑直立的仪表罩、大色块台面和偏置数字车速窗。"], ["Rally Hatchback", "拉力掀背", "领航侧增加行程与车速显示，驾驶员侧保留紧凑双读数。"], ["Super Saloon", "性能轿车", "宽仪表与独立负荷指示，中控两条横向灯带显示油门和制动。"], ["Targa", "开放式车顶跑车", "独立三联表配低位中央速度窗，保留复古表圈。"], ["Track Day", "赛道日", "扁平轮圈上沿与窄换挡灯带，为转速和挡位留出空间。中控显示踏板输入。"], ["V12 Grand Coupe", "长途双门 GT", "暖色大圆表、嵌入式数字转速和滚花双旋钮。"], ["Widebody Drift", "宽体漂移", "偏置转速表和侧滑角指示，让漂移的左右方向可读。"], ["PG86 Drift", "漂移版", "保留原车指针，换快拆方向盘。侧滑角表、挡显和金属开关集中在左手边。"], ["PG86 Stock", "原厂版", "原厂方向盘、酒红软包、黄铜饰条和琥珀色行程表。"], ["S34 Race", "赛车版", "赛车方向盘、碳纤维表舱、换挡灯和车速挡位窗。"], ["S34 Stock", "原厂版", "原厂方向盘和银色饰板，三联副表显示转速、油门和挡位。"], ["GMS 4×4", "越野车", "带护边的仪表箱，显示横滚、俯仰和挡位。"], ["Motorbike", "摩托车", "原机械双表上方加挡显和铝制表桥，随车把一起转动。"], ["Truck", "重型卡车", "高坐姿、金属电台架和副驾驶仪表台，附速度、挡位与油门条。"]], pad=n=>String(n).padStart(2,'0');
+let index=0,state=0;
+function mark(id,i){[...$(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+function display(id,mode=state,scroll=true){
+ index=(id+data.length)%data.length;state=mode;
+ const [title,type,desc]=data[index];
+ $('nameplate').textContent=title;$('variant').textContent=type;$('description').textContent=desc;
+ $('seq').textContent='GARAGE　 /　'+pad(index+1)+'　—　20';
+ const path='Frames/'+['Drive','Interior','Model'][mode]+pad(index)+'.jpg';
+ $('primary').src=path;$('primary').alt=title;$('zoom').href=path;
+ mark('cars',index);mark('mode',state);
+ const b=$('cars').children[index],box=$('cars');
+ if(scroll){box.scrollTop=b.offsetTop-box.offsetTop-(box.clientHeight-b.clientHeight)/2;box.scrollLeft=b.offsetLeft-box.offsetLeft-(box.clientWidth-b.clientWidth)/2}
+}
+data.forEach(([title],i)=>{let b=document.createElement('button');b.innerHTML='<span>'+pad(i+1)+'</span>'+title;b.onclick=()=>display(i);$('cars').append(b)});
+[...$('mode').children].forEach((b,i)=>b.onclick=()=>display(index,i));
+$('back').onclick=()=>display(index-1);$('next').onclick=()=>display(index+1);
+document.addEventListener('keydown',e=>{if(['VIDEO','SELECT','INPUT'].includes(e.target.tagName)||scrollY>$('films').offsetTop-80)return;if(e.key==='ArrowRight')display(index+1);if(e.key==='ArrowLeft')display(index-1)});
+display(0);
+const films=[['Garage_40s','每款两秒，画面依次对应上方 20 款车型。30 帧／秒，无声。'],['Cockpit_60s','812 驾驶位，左支路。十段游戏内录制，20 帧／秒，立体声。'],['Chase_60s','812 外部跟车镜头，右支路。十段游戏内录制，20 帧／秒，立体声。'],['Body_15s','轮拱、灯组和整车的移动观察，24 帧／秒，无声。']];
+function movie(i){mark('playlist',i);const v=document.querySelector('video');v.pause();v.src=$('download').href='NEW_R11_'+films[i][0]+'.mp4';$('caption').textContent=films[i][1]}
+[...$('playlist').children].forEach((b,i)=>b.onclick=()=>movie(i));movie(0);
+for(const [v,t] of Object.entries({Head:'前灯与进气口',Rim:'轮拱',Front:'前侧',Rear:'后侧',Light:'尾灯',Side:'侧面',Settled:'驾驶位',Inspect:'后视镜'}))$('angle').add(new Option(t,v));
+$('angle').onchange=()=>{for(const [e,t] of [['old','before'],['fresh','after']]){$(e).src='Frames/'+t+$('angle').value+'.jpg';$(e).alt=t+' '+$('angle').value}};$('angle').onchange();
+</script></html>

@@ -120,7 +120,15 @@ Shader "VRRacing/NewR08/MoonLit" {
     float choice=hash2(cell+floor(i.focus.xz*.45));
     float3 color=lerp(float3(.031,.081,.155),lerp(float3(.63,.172,.046),float3(1.34,.758,.285),choice),smoothstep(.16,.31,choice));
     float fr=pow(1-saturate(dot(view,n)),3);
-    return display8(air8(color*(.92+fr*.23)*emit+.046*fr,p,view,dist),1);
+    // Curtain position, room temperature and occasional soft light changes are fixed per bay.
+    float2 bay=frac((local.xy+float2(local.z*.105,0)+.35)/max(.75,_Pack.x));
+    float seed=hash2(cell.yx+floor(i.focus.zx*.17)+5.31);
+    float nearBay=1-smoothstep(62,190,dist);
+    float blind=1-.53*nearBay*smoothstep(.44,.52,seed)*(1-smoothstep(.24,.31,bay.y+.19*seed));
+    float curtain=1-.27*nearBay*(1-smoothstep(.047,.097,abs(bay.x-.6+.37*seed)));
+    float movement=1-.32*step(.79,seed)*smoothstep(.81,.97,sin(_R08Clock*.28+choice*97));
+    float3 glass=lerp(color,color.bgr*float3(.75,.95,1.05),smoothstep(.84,.94,choice)*.65);
+    return display8(air8(glass*(.92+fr*.23)*emit*blind*curtain*movement+.046*fr,p,view,dist),1);
    }
    if(role==6){
     float4 wave=WEATHER(float2(p.x*.024+p.z*.049,p.y*.006+_R08Clock*.018));

@@ -17,6 +17,28 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
    CBUFFER_START(UnityPerMaterial)
    float _Clarity,_Glare;
    CBUFFER_END
+   float4 _R11Wet;
+   float3 Buckets(float2 p){
+    float3 h=frac(p.xyx*float3(.1031,.103,.0973));
+    h+=dot(h,h.yxz+33.33);
+    return frac((h.xxy+h.yzz)*h.zyx);
+   }
+   // Two parallel linkages. Track the last blade crossing in the local plane of the curved glass.
+   float Sweep(float2 p,float a,float phase,inout float wet){
+    float2 dir=float2(-cos(a),sin(a));
+    float along=dot(p,dir);
+    float aa=max(.001,fwidth(along));
+    float rad=length(p);
+    float crossing=acos(clamp(1-2*(atan2(max(p.y,.0001),-p.x)-.11)/1.34,-1,1))*.159155;
+    float age=min(frac(phase-crossing),frac(phase+crossing));
+    float wedge=smoothstep(.022,.085,p.y)*(1-smoothstep(.68,.71,rad))*smoothstep(.085,.112,rad)
+      *smoothstep(-.005,.024,-p.x-.12*p.y);
+    wet*=lerp(1,.016+.76*smoothstep(.056,.65,age),wedge);
+    float z=dot(p,dir.yx*float2(1,-1));
+    float blade=(1-smoothstep(.007,.007+aa,abs(z)))*smoothstep(.089,.10,along)*(1-smoothstep(.69,.70,along));
+    float arm=(1-smoothstep(.005,.005+aa,abs(z-.011*sin(saturate(along/.43)*3.14))))*step(0,along)*step(along,.43);
+    return max(blade,arm);
+   }
    struct MeshData{float4 v:POSITION;UNITY_VERTEX_INPUT_INSTANCE_ID};
    struct Varyings{float4 p:SV_POSITION;float3 pos:TEXCOORD0;float3 eye:TEXCOORD1;float3 w:TEXCOORD2;UNITY_VERTEX_OUTPUT_STEREO};
    Varyings vert(MeshData v){
@@ -67,6 +89,29 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
      amount*=lerp(3.3,.82,cabinSide);
      tint=(tint*alpha+reflected*amount)/max(.012,alpha+amount);
      alpha=saturate(alpha+amount);
+    }
+    if(_R11Wet.x>.001){
+     float phase=_R11Wet.z;
+     float angle=.11+.67*(1-cos(6.283185*phase));
+     float2 glass=float2(x,(p.y-.828)*2.23);
+     float accum=_R11Wet.x;
+     float blade=Sweep(glass-float2(-.061,.018),angle,phase,accum);
+     blade=max(blade,Sweep(glass-float2(.565,.015),angle,phase,accum));
+     float2 grid=glass*float2(59,50);
+     float3 seeds=Buckets(floor(grid));
+     float age=frac(seeds.z+_Time.y*(.17+.09*seeds.x));
+     float2 d=frac(grid)-.5-(seeds.xy-.5)*.53;
+     d.y+=.134*(age-.5);d.y*=.82;
+     float r=length(d);
+     float sz=.045+seeds.y*.127;
+     float disk=(1-smoothstep(sz-.044,sz+.04,r))*smoothstep(0,.1,age)*(1-smoothstep(.8,1,age));
+     float bead=disk*accum*(.36+.51*seeds.z);
+     float3 glint=lerp(float3(.026,.082,.13),float3(.76,.91,.98),smoothstep(-.03,.07,d.y-.6*d.x));
+     float A=bead+(1-bead)*alpha;
+     tint=(alpha*tint*(1-bead)+glint*bead)/max(.002,A);
+     alpha=A;
+     blade*=smoothstep(0,.25,_R11Wet.x);
+     tint=lerp(tint,float3(.014,.022,.031),blade);alpha=lerp(alpha,.994,blade);
     }
     float3 rgb=lerp(tint,float3(.004,.008,.014)+.014*fr,seal);
     return half4(rgb,lerp(alpha,.96,seal));
