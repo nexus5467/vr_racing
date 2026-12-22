@@ -35,6 +35,13 @@ namespace VRRacing.OceanTunnel
         public Vector3 modelForwardEulerOffset = Vector3.zero;
 
         bool _hasRotInit;
+        float _startTime;
+
+        public void BeginAtEntry()
+        {
+            _startTime = Time.time;
+            _hasRotInit = false;
+        }
 
         /// <summary>
         /// 按角度参数 t（弧度）精确采样路径点（供运行时与编辑器净空校验共用）
@@ -84,7 +91,7 @@ namespace VRRacing.OceanTunnel
 
         void Update()
         {
-            float now = Time.time;
+            float now = Time.time - _startTime;
             float dt = 0.12f;
             Vector3 p0 = SampleAtTime(now);
             Vector3 p1 = SampleAtTime(now + dt);

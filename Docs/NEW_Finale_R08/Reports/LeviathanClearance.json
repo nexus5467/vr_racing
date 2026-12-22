@@ -1,0 +1,36 @@
+{
+  "poses": 24,
+  "vertices_per_pose": 91865,
+  "scale": 1.65,
+  "local_z_range_before": [
+    111.63139343261719,
+    113.59909057617188
+  ],
+  "entry": {
+    "rock_lip_global_lower_bound": 24.73445833873302,
+    "samples": 361,
+    "lowest_point": -76.26808331918659,
+    "highest_point": -24.89939381955348,
+    "canopy_upper_bound": -86.98405456542969,
+    "vertical_margin_metres": 10.7159712462431,
+    "water_surface_margin_metres": 26.89939381955348
+  },
+  "patrol": {
+    "rock_lip_global_lower_bound": 7.762639480647522,
+    "samples": 1083,
+    "lowest_point": -75.03643638950705,
+    "highest_point": -17.48752392394772,
+    "canopy_upper_bound": -86.98405456542969,
+    "vertical_margin_metres": 11.947618175922642,
+    "water_surface_margin_metres": 19.48752392394772
+  },
+  "actual_drive": {
+    "rock_lip_global_lower_bound": 19.386231213794872,
+    "samples": 42,
+    "lowest_point": -76.20247738014186,
+    "highest_point": -22.17353464136806,
+    "canopy_upper_bound": -86.98405456542969,
+    "vertical_margin_metres": 10.78157718528783,
+    "water_surface_margin_metres": 24.17353464136806
+  }
+}

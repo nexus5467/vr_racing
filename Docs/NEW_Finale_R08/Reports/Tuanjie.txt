@@ -24,3 +24,31 @@ STUDY garage done seconds=8.1
 STUDY started Final14 drive=False fpsStep=0.01666667 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
 STUDY key check True True active=True router=Keyboard adapter=True
 STUDY KEYDONE seconds=5.4
+[R08.1]
+STUDY ravine 476
+STUDY new beast 2112 patrol (-7896.47, -46.11, -771.00) audio=14
+STUDY load drive drift=True wheels=4
+STUDY started RidgeTwo drive=True fpsStep=0.05 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+STUDY ocean 0 live=1 meshScale=2112 audio=True pose=(-8346.00, -52.60, -625.00)
+STUDY ocean 50 live=1 meshScale=2112 audio=True pose=(-8346.00, -49.24, -625.00)
+STUDY ocean 100 live=1 meshScale=2112 audio=True pose=(-8340.86, -51.18, -625.38)
+STUDY ocean 150 live=1 meshScale=2112 audio=True pose=(-8291.60, -52.26, -629.77)
+STUDY ocean 200 live=1 meshScale=2112 audio=True pose=(-8186.22, -52.81, -643.46)
+STUDY ocean 250 live=1 meshScale=2112 audio=True pose=(-8053.53, -51.73, -672.29)
+STUDY ocean 300 live=1 meshScale=2112 audio=True pose=(-7949.57, -49.31, -715.11)
+STUDY ocean 350 live=1 meshScale=2112 audio=True pose=(-7903.80, -46.92, -756.63)
+STUDY ocean 400 live=1 meshScale=2112 audio=True pose=(-7896.75, -46.16, -774.19)
+STUDY FINISH m=4432 chimes=1 seconds=55.1
+STUDY load drive drift=True wheels=4
+STUDY started AbyssLeft drive=True fpsStep=0.05 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+STUDY ocean 0 live=1 meshScale=2112 audio=True pose=(-8346.00, -51.01, -625.00)
+STUDY ocean 50 live=1 meshScale=2112 audio=True pose=(-8346.00, -49.18, -625.00)
+STUDY ocean 100 live=1 meshScale=2112 audio=True pose=(-8340.40, -51.19, -625.42)
+STUDY ocean 150 live=1 meshScale=2112 audio=True pose=(-8290.02, -52.28, -629.93)
+STUDY ocean 200 live=1 meshScale=2112 audio=True pose=(-8183.66, -52.81, -643.87)
+STUDY ocean 250 live=1 meshScale=2112 audio=True pose=(-8051.00, -51.69, -673.04)
+STUDY ocean 300 live=1 meshScale=2112 audio=True pose=(-7948.08, -49.26, -716.03)
+STUDY ocean 350 live=1 meshScale=2112 audio=True pose=(-7903.39, -46.88, -757.27)
+STUDY ocean 400 live=1 meshScale=2112 audio=True pose=(-7896.83, -46.17, -775.01)
+STUDY FINISH m=4432 chimes=1 seconds=48.0
+Windows build succeeded, scenes=3, original build summary size=1837MB, errors=0

@@ -72,6 +72,7 @@ namespace VRRacing.OceanTunnel
 
         void ResetToWaiting()
         {
+            if (encounterAudio != null) encounterAudio.Stop();
             _state = State.Waiting;
             _elapsed = 0f;
             if (_patrol != null) _patrol.enabled = false;
@@ -131,7 +132,7 @@ namespace VRRacing.OceanTunnel
                 {
                     Quaternion targetRot = Quaternion.LookRotation(fwd.normalized, Vector3.up) * Quaternion.Euler(modelForwardEulerOffset);
                     // 掠顶时给一点优雅的侧倾压迫感
-                    float roll = Mathf.Sin(t * Mathf.PI) * -14f;
+                    float roll = Mathf.Sin(t * Mathf.PI) * -5f;
                     transform.rotation = Quaternion.Slerp(transform.rotation, targetRot * Quaternion.Euler(0f, 0f, roll), Time.deltaTime * 3.5f);
                 }
 
@@ -141,7 +142,7 @@ namespace VRRacing.OceanTunnel
                     _blendStartRot = transform.rotation;
                     _elapsed = 0f;
                     _state = State.BlendingToPatrol;
-                    if (_patrol != null) _patrol.enabled = true;
+                    if (_patrol != null) { _patrol.BeginAtEntry(); _patrol.enabled = true; }
                 }
                 return;
             }

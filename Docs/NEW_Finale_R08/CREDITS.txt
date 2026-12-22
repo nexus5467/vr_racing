@@ -77,3 +77,10 @@ Wooden Crate 01 / James Ray Cock / https://polyhaven.com/a/wooden_crate_01
 Wooden Crate 02 / James Ray Cock, Jurita Burger / https://polyhaven.com/a/wooden_crate_02
 
 R08 remaps the sports cars to night finishes and restores the separate body and wheel material slots. Retains R04 controls and cabin detail.
+
+NEW R08.1 / Highland additions
+rock_face_03 by Dario Barresi and Rico Cilliers | CC0 | https://polyhaven.com/a/rock_face_03
+mossy_rock by Rob Tuytel | CC0 | https://polyhaven.com/a/mossy_rock
+concrete_wall_005 by Dario Barresi and Dimitrios Savva | CC0 | https://polyhaven.com/a/concrete_wall_005
+Triplanar rock, lichen and aggregate maps are adapted from the existing R07 material library. Repeated rock ledges, spurs and pines use R06 and R08 geometry.
+The existing project model and swim animation are used in the encounter. The R08.1 call is an original synthesized sound made with pitch curves, harmonic resonances, filtered noise and convolution. No audio recording or sample was taken from another game.

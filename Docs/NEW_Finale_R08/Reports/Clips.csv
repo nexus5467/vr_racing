@@ -1,5 +1,7 @@
 file,video,frames,seconds,format,audio,samples
 NEW_R08_Driver_40s.mp4,h264,1200,40.0,1920x1080 30/1fps,aac,1920000
+NEW_R08_Leviathan_21s.mp4,h264,420,21.0,1280x720 20/1fps,aac,1008000
+NEW_R08_Mountain_20s.mp4,h264,400,20.0,1280x720 20/1fps,aac,960000
 NEW_R08_Scenery_30s.mp4,h264,900,30.0,1920x1080 30/1fps,aac,1440000
 NEW_R08_Stereo_16s.mp4,h264,480,16.0,2560x720 30/1fps,aac,768000
 NEW_R08_Track_55s.mp4,h264,1100,55.0,1280x720 20/1fps,silent,0
