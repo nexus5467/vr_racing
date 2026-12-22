@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR Racing · 06 / 驾驶位白模对照</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}body{background:#101417;color:#f0f1ec;margin:0;font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}main{margin:0 auto;width:min(1350px,92%);padding:29px 0 70px}header,.links,.head,.buttons,nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header{padding-bottom:18px;border-bottom:1px solid #46515a}a{color:inherit;text-decoration:none;border-bottom:1px solid #75818b}a:hover{color:#ffba77}small,.num,header b,.tag{font:600 12px/1.6 Consolas,monospace;letter-spacing:1.9px}header b,.num,.tag{color:#ffb679}.head{margin:35px 0 16px}h1,h2{font-size:clamp(24px,3vw,40px);letter-spacing:.02em;margin:3px 0;line-height:1.36}p{color:#b9c4cb;margin:.4em 0}button{background:#1b2227;border:1px solid #45535c;padding:8px 16px;color:#dfe6eb;border-radius:3px;cursor:pointer;font:inherit}button:hover,button[aria-pressed=true]{border-color:#ffc188;color:#ffc188}img,video{width:100%;height:auto;display:block}.split{position:relative;--amount:37%;isolation:isolate;overflow:hidden}.split img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--amount))}.split i{position:absolute;top:0;bottom:0;left:var(--amount);width:2px;background:#ffb679;pointer-events:none}.split i:after{content:'↔';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);background:#ffb679;color:#151719;font:700 21px/39px Arial;border-radius:50%;width:39px;text-align:center}.split input{cursor:ew-resize;position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;touch-action:pan-y}.split:focus-within{outline:2px solid #ffb679}.split b{position:absolute;top:12px;background:#101417d9;color:white;padding:4px 12px;border-radius:2px;font-size:13px}.left{left:12px}.right{right:12px}.buttons{gap:8px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:16px}.grid a{border:0}.grid img{aspect-ratio:1.57;object-fit:cover;transition:filter 200ms}.grid img:hover{filter:brightness(1.18)}.grid span{display:block;margin-top:6px;color:#c0c9d0}.label{margin:14px 0;color:#97a4ad}footer{border-top:1px solid #3a4a53;margin-top:39px;padding-top:22px}section{scroll-margin-top:19px}@media(max-width:780px){main{width:94%}.grid{grid-template-columns:1fr 1fr;gap:10px}.grid span{font-size:12px}.links{gap:9px}button{padding:5px 10px}nav{font-size:13px}}
+
+.filters{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0 14px}.filters button{font-size:14px;padding:6px 13px}
+.split img{object-fit:cover}.split img+img{height:100%}
+.tip{color:#d5dddf;font-size:15px;margin:12px 0 22px}
+@media(max-width:720px){.filters{gap:6px}.filters button{font-size:13px;padding:5px 9px}}
+</style>
+<main>
+<header><b>VR RACING &nbsp; / &nbsp; NEW R06</b><nav><a href="#cockpit">版本对比</a><a href="#film">驾驶预览</a><a href="#map">场景细节</a><a href="NEW_R06_Whitebox.unitypackage" download>下载试装包 ↓</a></nav></header>
+<section id="cockpit">
+<div class="head"><div><div class="num">01 &nbsp;/&nbsp; BEFORE + AFTER</div><h1>白模精雕 · 同机位对照</h1><p>选择场景，拖动竖线比较两版模型。左侧为上轮版本，右侧为 R06。</p></div>
+<div class="buttons"><button data-v="100">上一版</button><button data-v="50">对半</button><button data-v="0">R06</button></div></div>
+<div class="filters"><button data-id="0" aria-pressed="true">驾驶位</button><button data-id="1" aria-pressed="false">方向盘</button><button data-id="2" aria-pressed="false">岩拱</button><button data-id="3" aria-pressed="false">入弯</button><button data-id="4" aria-pressed="false">浮空城</button><button data-id="5" aria-pressed="false">群岛远景</button></div><div class="split" id="split"><img alt="R05 驾驶位" src="Frames/R05_Driver812.jpg"><img alt="R06 新增座舱细节" src="Frames/Driver812.jpg"><i></i><b class="left">R05</b><b class="right">NEW R06</b><input id="slider" type="range" min="0" max="100" value="37" aria-label="旧版占比"></div>
+<p class="tip" id="tip">原车视点不变。看仪表前的轮缘曲线、两侧拨片和中间风口。</p><div class="grid">
+<a href="Frames/Wheel812.jpg"><img alt="近看轮缘与缝线" src="Frames/Wheel812.jpg"><span>近看轮缘与缝线</span></a><a href="Frames/SeatPair.jpg"><img alt="两侧座椅与肩带孔" src="Frames/SeatPair.jpg"><span>两侧座椅与肩带孔</span></a><a href="Frames/Seat812.jpg"><img alt="座椅分块与侧翼" src="Frames/Seat812.jpg"><span>座椅分块与侧翼</span></a><a href="Frames/Door812.jpg"><img alt="门板与扬声器" src="Frames/Door812.jpg"><span>门板与扬声器</span></a><a href="Frames/Tunnel812.jpg"><img alt="中控台与风口" src="Frames/Tunnel812.jpg"><span>中控台与风口</span></a><a href="Frames/Footwell.jpg"><img alt="踏板与左脚休息位" src="Frames/Footwell.jpg"><span>踏板与左脚休息位</span></a></div>
+</section>
+<section id="film">
+<div class="head"><div><div class="num">02 &nbsp;/&nbsp; TUANJIE · 24 s</div><h2>从车里看赛道</h2><p>按原路线采样的单目白模预览。两段石林与一段终章，转向和视线移动为示意。</p></div><div class="buttons">
+<button data-t="0">00 座舱</button><button data-t="8">08 岩拱</button><button data-t="16">16 浮空城</button></div></div>
+<video id="filmstrip" playsinline controls preload="metadata" poster="Frames/Forest_Driver.jpg" src="NEW_R06_Driver_24s.mp4"></video>
+<div class="label">1600 × 900 &nbsp; / &nbsp; 30 fps &nbsp; / &nbsp; 720 帧 &nbsp; · &nbsp; 录制规格不代表头显帧率</div></section>
+<section id="map">
+<div class="head"><div><div class="num">03 &nbsp;/&nbsp; SKY CITY · 12 s</div><h2>从岛外看浮空城</h2><p>外景镜头分别展示山塔、剧场和群岛全景。这里可以看到驾驶舱上沿遮住的建筑部分。</p></div></div>
+<video id="aerial" playsinline controls preload="metadata" poster="Frames/Panorama.jpg" src="NEW_R06_Sky_12s.mp4"></video>
+<div class="head"><div><div class="num">04 &nbsp;/&nbsp; GEOMETRY</div><h2>沿线白模细节</h2><p>点击图片查看大图。预览包含原工程参照物，交付文件仅含新增模型和复用的白模层。</p></div></div>
+<div class="grid" id="plates"></div></section>
+<footer><div class="links"><b>NEW R06 &nbsp;·&nbsp; 白模试装</b><a href="README.md">安装与验证</a><a href="Reports/inventory.csv">面数与实例</a><a href="Reports/clearance.json">净空记录</a><a href="CREDITS.txt">素材来源</a></div><p>按键、灯带和仪表是静态模型。未接入遥测、实时后视镜、正式材质和交互。</p></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),split=$('#split'),slider=$('#slider'),film=$('#filmstrip');
+function move(v){slider.value=v;split.style.setProperty('--amount',v+'%');$('.left').hidden=v<11;$('.right').hidden=v>86;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.v)===Number(v)))}
+slider.oninput=()=>move(slider.value);move(slider.value);
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>move(b.dataset.v));
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{film.currentTime=Number(b.dataset.t);film.play()});
+const catalog=[["Driver812", "R05", "驾驶位", "原车视点不变。看仪表前的轮缘曲线、两侧拨片和中间风口。"], ["Wheel812", "R05", "方向盘", "观察手指握位的截面、双线缝边、灯带和按键底座。"], ["Arch", "R05", "岩拱", "同一处山口。主体开口和悬崖被重新塑形，山体加入天然岩层扫描件。"], ["Karst", "R05", "入弯", "留意近侧崖面的起伏，以及岩窗和上层赛道的关系。"], ["Isles", "R04", "浮空城", "左边为玫瑰窗大殿，右边是露天剧场，近处岛沿增加了两层外廊。"], ["Panorama", "R04", "群岛远景", "山塔、大殿、剧场和空港沿桥分布。飞艇在两个版本中的位置可能略有差异。"]];
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
+const [name,old,title,hint]=catalog[Number(b.dataset.id)];
+const images=split.querySelectorAll('img');
+images[0].src='Frames/'+old+'_'+name+'.jpg';images[1].src='Frames/'+name+'.jpg';
+images[0].alt=old+' '+title;images[1].alt='R06 '+title;$('.left').textContent=old;$('#tip').textContent=hint;
+document.querySelectorAll('[data-id]').forEach(el=>el.setAttribute('aria-pressed',String(b===el)));move(50)});
+for(let [id,title] of [['Sheer','石林 · 一号岩窗'],['Karst','石林 · 二号岩窗'],['Rockcut','石林 · 出弯'],['Along','石林 · 四号岩窗'],['Arch','石林 · 岩拱近景'],['Isles','浮空城 · 入城视线'],['Pagoda','七层山塔'],['Theatre','露天剧场'],['Rose','玫瑰窗大殿'],['Wind','风琴塔'],['Keep','尖顶城堡'],['Gallery','岛沿外廊'],['Panorama','群岛 · 云海全景'],['Cockpit_Driver','团结引擎 · 812'],['Isles_Driver','团结引擎 · 终章']]){
+let link=document.createElement('a'),im=new Image(),cap=document.createElement('span');im.loading='eager';im.alt=title;im.src=link.href='Frames/'+id+'.jpg';cap.textContent=title;link.append(im,cap);$('#plates').append(link)}
+</script>
+</html>

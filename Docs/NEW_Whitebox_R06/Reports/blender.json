@@ -1,0 +1,30 @@
+[
+  {
+    "file": "NEW_R06_Forest.blend",
+    "instances": 2470,
+    "unique_meshes": 31,
+    "invalid": [],
+    "version": "5.1.2"
+  },
+  {
+    "file": "NEW_R06_812.blend",
+    "instances": 15,
+    "unique_meshes": 15,
+    "invalid": [],
+    "version": "5.1.2"
+  },
+  {
+    "file": "NEW_R06_SkyDistricts.blend",
+    "instances": 11,
+    "unique_meshes": 7,
+    "invalid": [],
+    "version": "5.1.2"
+  },
+  {
+    "file": "NEW_R06_Finale.blend",
+    "instances": 171,
+    "unique_meshes": 69,
+    "invalid": [],
+    "version": "5.1.2"
+  }
+]

@@ -1,0 +1,18 @@
+R06 assembled NEW_R06_Forest
+R06 assembled NEW_R06_812_Fixed
+R06 assembled NEW_R06_812_Rotating
+R06 assembled NEW_R06_Finale
+R06 assembled NEW_R06_SkyDistricts
+R06 EXPORT FINISHED
+R06 UPGRADE PASS R04 districtSwap=6 newGroups=11 markerPreserved=true fullFinaleShips=3 gateSpeedFlag=true layer9Height=0.3500061
+R06 PASS prefabs=5 renderers=4381 dualLOD=1714 carSteps=37 duplicateGuard=true
+FRAME 0 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU
+FRAME 120 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU
+FRAME 240 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU
+FRAME 360 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU
+FRAME 480 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU
+FRAME 600 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU
+FRAME 720 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU
+FRAME 840 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU
+FRAME 960 DEVICE NVIDIA GeForce RTX 4060 Laptop GPU
+R06 FILM FINISHED 1080
