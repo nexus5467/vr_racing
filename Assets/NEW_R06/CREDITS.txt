@@ -1,0 +1,32 @@
+VR Racing - NEW R06 / whitebox study
+R06 updates the R05 cabin, karst and R04 floating city. New geometry includes three-part rim and controls,
+seat inserts, foot controls, vent, paddles, weathered karst bridges and six new landmarks with five galleries.
+The Full Finale and SkyDistricts upgrade are alternatives. The new package keeps the existing R04 route.
+R04 and R05 new art assets are reused where listed in the README. No original vehicle or race meshes included.
+All instrument and light faces are static scale studies.
+The original project car, roads, bridge and city kit are used for alignment and review
+renders only. They are not redistributed as model files. No affiliation or endorsement.
+
+External geometry from Poly Haven, CC0 https://polyhaven.com/license
+Components selected, decimated, rescaled and reassembled for monochrome studies.
+Bronze Whale Statue / Tina / https://polyhaven.com/a/bronze_whale_statue
+Coastal Cliff 01 / Rob Tuytel, Rico Cilliers / https://polyhaven.com/a/coastal_cliff_01
+Coastal Cliff 04 / Rob Tuytel, Rico Cilliers / https://polyhaven.com/a/coastal_cliff_04
+Fern 02 / Rob Tuytel, Rico Cilliers / https://polyhaven.com/a/fern_02
+Horse Statue 01 / Rico Cilliers / https://polyhaven.com/a/horse_statue_01
+Large Castle Door / Tina / https://polyhaven.com/a/large_castle_door
+Modular Factory Facade / James Ray Cock / https://polyhaven.com/a/modular_factory_facade
+Modular Wooden Pier / Rico Cilliers / https://polyhaven.com/a/modular_wooden_pier
+Mountainside / Dario Barresi, Rico Cilliers / https://polyhaven.com/a/mountainside
+Namaqualand Boulder 04 / Jenelle van Heerden / https://polyhaven.com/a/namaqualand_boulder_04
+Namaqualand Cliff 01 / Jenelle van Heerden, Rico Cilliers / https://polyhaven.com/a/namaqualand_cliff_01
+Namaqualand Cliff 02 / Dario Barresi, Rico Cilliers / https://polyhaven.com/a/namaqualand_cliff_02
+Namaqualand Rocks 01 / Greg Zaal, Jenelle van Heerden / https://polyhaven.com/a/namaqualand_rocks_01
+Overhead Crane / Timothy3D / https://polyhaven.com/a/overhead_crane
+Pine Roots / Rob Tuytel / https://polyhaven.com/a/pine_roots
+Rock Face 01 / Dario Barresi / https://polyhaven.com/a/rock_face_01
+Rock Face 02 / Dario Barresi, Rico Cilliers / https://polyhaven.com/a/rock_face_02
+Vintage Suitcase / Maximilian Schuster / https://polyhaven.com/a/vintage_suitcase
+Wooden Barrels 01 / James Ray Cock / https://polyhaven.com/a/wooden_barrels_01
+Wooden Crate 01 / James Ray Cock / https://polyhaven.com/a/wooden_crate_01
+Wooden Crate 02 / James Ray Cock, Jurita Burger / https://polyhaven.com/a/wooden_crate_02
