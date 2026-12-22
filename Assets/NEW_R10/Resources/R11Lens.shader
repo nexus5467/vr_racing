@@ -19,13 +19,13 @@ Shader "VRRacing/NewR11/OpticalCover"{
     float3 v=normalize(GetCameraPositionWS()-i.ws);
     float3 r=reflect(-v,n);
     float nv=abs(dot(v,n));
-    float3 env=R10Env(r,.93);
+    float3 env=R10Env(r,.69);
     float spec=pow(saturate(dot(GetMainLight().direction,r)),186);
     float fre=.044+.956*pow(1-nv,5);
-    float alpha=saturate(.074+.71*fre+.24*spec);
+    float alpha=saturate(.042+.64*fre+.19*spec);
     float3 clear=float3(.017,.033,.052)*R10Night();
     if(p.z<1)return half4(.7*env+clear,.065+.27*fre);
-    return half4((clear*.066+env*(.87*fre+.03)+spec*.31)/max(.06,alpha),alpha);
+    return half4((clear*.045+env*(.67*fre+.013)+spec*.26)/max(.06,alpha),alpha);
    }
    ENDHLSL
   }

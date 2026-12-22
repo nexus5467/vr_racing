@@ -71,6 +71,16 @@ Shader "VRRacing/NewR10/Street" {
     if(k==16)col=float3(.075,.058,.037);
     if(k==17)col=float3(.64,.183,.055);
     if(k==22)col=float3(.035,.162,.179);
+    if(k==26){
+     float3 v=normalize(GetCameraPositionWS()-p);
+     float3 sky=R10Env(reflect(-v,n),2.32);
+     float stripe=p.y*8.12+tone;
+     float slats=(.5+.5*cos(6.283185*stripe))*(1-smoothstep(.14,.76,fwidth(stripe)));
+     float inside=smoothstep(.32,.82,tone);
+     float3 interior=lerp(float3(.017,.035,.047),float3(.14,.091,.056),inside)*(.73+.36*slats);
+     float edge=1-saturate(abs(dot(n,v)));
+     return half4(MixFog(interior+sky*(.19+.43*edge*edge),i.local.x),1);
+    }
     if(k==23)col=float3(.47,.405,.289);
     Light main=GetMainLight();
     float3 shade=lerp(float3(.37,.43,.48),float3(.73,.76,.75),saturate(n.y*.56+.44));
@@ -86,7 +96,9 @@ Shader "VRRacing/NewR10/Street" {
                 k==25 ? float3(.080,.178,.102) :
                 k==11 ? float3(.067,.126,.066) : float3(.114,.215,.055);
      col=lerp(low,tip,canopy)*(.79+.39*detail);
-     col*=.80+.41*smoothstep(.10,.84,clump);
+     float pockets=smoothstep(.25,.72,detail*.58+.42*clump);
+     col*=.66+.44*pockets+.185*smoothstep(.10,.84,clump);
+     col+=float3(.019,.014,.004)*smoothstep(.59,.92,clump)*canopy;
      direct=saturate(dot(n,main.direction)*.67+.21);
      float through=saturate(-dot(n,main.direction))*(.23+.38*canopy);
      transmit=tip*float3(.96,.78,.28)*through*main.color;
@@ -109,7 +121,12 @@ Shader "VRRacing/NewR10/Street" {
       float bumps=1-smoothstep(.18,.33+fwidth(repeats.x),length(frac(repeats)-.5));
       col=lerp(float3(.31,.173,.035),float3(.62,.368,.084),bumps);
      }
-     col*=.88+.24*grain;
+     float wash=StreetNoise(uv*.81+float2(.19,.71));
+     col*=(.84+.25*grain)*(.94+.14*wash);
+     if(k==18){
+      float joint=PaverJoint(uv/float2(1.27,.94),.019);
+      col*=1-.21*joint*(1-smoothstep(28,82,d));
+     }
     }
     [branch] if(k==10||k==20){
      float bark=StreetNoise(float2(p.x*19+p.z*12,p.y*1.3));

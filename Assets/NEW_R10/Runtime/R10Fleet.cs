@@ -156,6 +156,21 @@ namespace VRRacing.Desktop
             var filter=shell.GetComponent<MeshFilter>();
             if(!trim){
                 trim=Instantiate(filter.sharedMesh);trim.name="812 apertures";
+                // The original front splash guards overlap the new return by up
+                // to 5 mm. Drop only those two islands, retaining the undertray.
+                // Check the source layout before editing this private render copy.
+                if(trim.isReadable && trim.vertexCount==45471 && trim.GetIndexCount(1)==4986){
+                    var sub=trim.GetTriangles(1);
+                    if(sub[167*3]==3837 && sub[278*3+2]==12220 &&
+                       sub[907*3]==12747 && sub[1018*3+2]==12821){
+                        const int count=112*3;
+                        var kept=new List<int>(sub);
+                        kept.RemoveRange(907*3,count);
+                        kept.RemoveRange(167*3,count);
+                        trim.SetTriangles(kept,1,false);
+                        Debug.Log("R14 fitted front liners");
+                    }
+                }
                 trim.SetTriangles(Array.Empty<int>(),0,false);
                 trim.UploadMeshData(true);
             }

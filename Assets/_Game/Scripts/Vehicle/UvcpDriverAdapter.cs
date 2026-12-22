@@ -82,7 +82,11 @@ namespace VRRacing
                 return;
 
             float maxAngle = settings != null ? settings.VisualSteerWheelAngle : 180f;
-            float angle = Mathf.Clamp(input.Steer * maxAngle, -maxAngle, maxAngle);
+            // Replays and scripted drives can supply a different ICarControl.
+            // Do not overwrite their visual steering with an idle keyboard value.
+            var active = car.CarControl;
+            float steer = active != null && !ReferenceEquals(active, this) ? active.Horizontal : input.Steer;
+            float angle = Mathf.Clamp(steer * maxAngle, -maxAngle, maxAngle);
             visualSteerWheel.localRotation =
                 Quaternion.AngleAxis(visualSteerWheelStartX, Vector3.right) *
                 Quaternion.AngleAxis(angle, Vector3.back);

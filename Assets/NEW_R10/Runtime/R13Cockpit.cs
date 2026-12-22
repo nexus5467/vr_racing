@@ -64,7 +64,7 @@ namespace VRRacing.Desktop
                     count=b.ReadInt32();Slot=b.ReadInt32();n=b.ReadInt32();
                     if(k!=id)b.BaseStream.Seek(n*4,SeekOrigin.Current);
                 }
-                if(count<=0 || n<=0 || n>count)throw new InvalidDataException("R13 wiper mask");
+                if(count<=0 || n<=0 || n>count)throw new InvalidDataException("R14 wiper and seat mask");
                 Parked=new bool[count];
                 for(int j=0;j<n;j++)Parked[b.ReadInt32()]=true;
             }
@@ -205,7 +205,11 @@ namespace VRRacing.Desktop
             float rate=1-Mathf.Exp(-dt*24);
             throttle=Mathf.Lerp(throttle,Mathf.Clamp01(car.CurrentAcceleration),rate);
             brake=Mathf.Lerp(brake,Mathf.Clamp01(car.CurrentBrake),rate);
-            hand=Mathf.MoveTowards(hand,car.InHandBrake?1:0,dt*7);
+            // Arcade drift can consume the handbrake before it reaches the tyre model.
+            // Use the driver's raw request for the visible lever only.
+            bool pulled=car.CarControl is UvcpDriverAdapter controls
+                ? controls.LastInput.Handbrake : car.InHandBrake;
+            hand=Mathf.MoveTowards(hand,pulled?1:0,dt*7);
             float range=gear<0?-1:gear>0?1:0;
             rotary=Mathf.MoveTowards(rotary,range,dt*6);
             // Leave neutral through the gate before moving into the next slot.

@@ -25,12 +25,12 @@ Shader "VRRacing/NewR10/Fittings" {
     float3 f=R10Night();
     float3 paint=float3(.008,.011,.017);
     float metal=.065;
-    if(id==1){paint=float3(.125,.142,.17);metal=.42;}
-    if(id==2){paint=float3(.205,.225,.234);metal=.55;}
+    if(id==1){paint=float3(.081,.092,.112);metal=.54;}
+    if(id==2){paint=float3(.204,.213,.22);metal=.68;}
     if(id==3){
         float r=length(i.local.yz);
         float rings=sin(r*1960)*saturate(1-fwidth(r)*362);
-        paint=float3(.078,.085,.095)*(1+.21*rings);metal=.22;
+        paint=float3(.076,.080,.084)*(1+.28*rings);metal=.29;
     }
     if(id==4){paint=float3(.96,.41,.014);metal=.14;}
     if(id==5){paint=float3(.59,.006,.003);metal=.08;}
@@ -39,20 +39,30 @@ Shader "VRRacing/NewR10/Fittings" {
     if(id==8){
        float f0=.05+.89*pow(1-nv,5);
        float3 lensEnv=R10Env(ray,.68);
-       float pupil=smoothstep(.48,.99,nv);
-       float3 base=float3(.009,.026,.046)+.23*lensEnv*float3(.59,.83,1);
+       float pupil=smoothstep(.56,.98,nv);
+       float3 base=float3(.005,.016,.029)+.18*lensEnv*float3(.59,.83,1);
        float deep=max(_R09Environment.x,_R09Environment.y);
-       base+=float3(.2,.58,1)*pow(pupil,4)*(.066+deep*.66);
+       base+=float3(.2,.58,1)*pow(pupil,4)*(.045+deep*.72);
        return half4(base+f0*lensEnv+pow(saturate(dot(sun.direction,ray)),144)*.75,1);
     }
     if(id==9){
-       float a=.63+.18*max(_R09Environment.x,_R09Environment.y);
+       float a=.81+.17*max(_R09Environment.x,_R09Environment.y);
        return half4(float3(.73,.886,1)*a+sky*.075,1);
     }
     if(id==10){paint=float3(.003,.014,.022);metal=.28;}
     if(id==11){paint=float3(.73,.72,.66);metal=.07;}
     if(id==12){paint=float3(.33,.222,.08);metal=.51;}
     if(id==13){paint=float3(.022,.026,.035);metal=.23;}
+    if(id==1||id==2||id==3){
+       float anodized=id==1?.52:id==2?.82:.23;
+       float lip=pow(1-nv,4);
+       float3 machined=R10Env(ray,id==3?2.9:.96);
+       float3 neutral=lerp(dot(machined,float3(.24,.66,.10)).xxx,machined,.42);
+       float spec=pow(saturate(dot(sun.direction,ray)),id==2?147:82);
+       float3 light=paint*(.32+.37*n.y+.68*nl)*f;
+       float3 alloy=light+neutral*(anodized+.17*lip)+sun.color*f*spec*.42;
+       return half4(alloy/(1+alloy*.29),1);
+    }
     return half4(paint*(.43+.25*n.y+.55*nl)*f+(metal+.29*pow(1-nv,5))*sky,1);
    }
    ENDHLSL

@@ -11,42 +11,49 @@ Shader "VRRacing/NewR10/Enamel" {
    #include "../Shaders/Light.hlsl"
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+    // Two lobes share a smooth geometric normal. The fine clear layer reflects
+    // neutral surroundings while the much wider undercoat carries the red dye.
     float3 n=normalize(i.n);
-    float3 eye=normalize(GetCameraPositionWS()-i.ws);
-    float nv=saturate(dot(n,eye));
-    float3 ray=reflect(-eye,n);
-    float fresnel=.039+.961*pow(1-nv,5);
+    float3 v=normalize(GetCameraPositionWS()-i.ws);
+    float3 ray=reflect(-v,n);
+    float nv=saturate(dot(n,v));
+    float f=.041+.959*pow(1-nv,5);
     Light sun=GetMainLight();
     float3 l=sun.direction;
     float nl=saturate(dot(n,l));
-    float3 shift=R10Night();
-    // Deep pigment below a transparent dielectric coat. Keep panel curvature visible in broad light.
-    float sky=.5+.5*n.y;
-    float occlusion=smoothstep(.035,.57,i.local.y);
-    float3 irr=lerp(float3(.18,.135,.122),float3(.52,.56,.66),sky);
-    float3 pigment=float3(.592,.0057,.0034);
-    float3 colour=pigment*(irr*.69+nl*.665*min(sun.color,float3(1.45,1.4,1.39)))*shift;
-    float3 flake=normalize(l+eye);
-    float nh=saturate(dot(n,flake));
-    float glimmer=pow(nh,30)*nl;
-    colour+=float3(.047,.005,.002)*glimmer*shift;
-    float arch=1.0-smoothstep(.39,.58,length(i.local.yz-float2(.32,1.357)));
-    // Variance filtering suppresses subpixel normal changes at panel edges.
+    float nh=saturate(dot(n,SafeNormalize(l+v)));
+    float3 cycle=R10Night();
+    float sky=saturate(.49+.51*n.y);
+    float3 hemi=lerp(float3(.138,.095,.092),float3(.49,.575,.72),sky);
+    float3 street=lerp(float3(.11,.081,.061),float3(.51,.593,.671),smoothstep(-.21,.63,n.y));
+    float3 fill=.63*hemi+.26*street;
     float3 dx=ddx(n),dy=ddy(n);
-    float footprint=saturate((dot(dx,dx)+dot(dy,dy))*64);
-    float3 env=R10Env(ray,.97+.21*(1-nv)+.61*arch+1.12*footprint);
-    float envLuma=dot(env,float3(.22,.68,.10));
-    env=lerp(envLuma.xxx,env,.36)*float3(1,.964,.916);
-    float reflectance=fresnel*(.72+.24*sky)*(.96-.24*arch);
-    float3 reflection=env*(.92+.32*smoothstep(.28,.84,max(env.r,max(env.g,env.b))));
-    float roughness=lerp(.19,.31,footprint);
-    float a2=roughness*roughness; a2*=a2;
-    float d=nh*nh*(a2-1)+1;
-    float shine=nl*(a2/(3.14159*d*d))*.0105;
-    float3 coated=colour*(1-fresnel*.70)+reflection*reflectance;
-    coated+=shift*sun.color*(.54*shine/(.69+shine));
-    coated*=.56+.44*occlusion;
-    return half4(coated/(1+.27*coated),1);
+    float variance=min(.004,(dot(dx,dx)+dot(dy,dy))*.35);
+    float lod=saturate(variance*420);
+    float3 clear=R10Env(ray,1.17+1.31*lod+.37*(1-nv));
+    float3 scatter=R10Env(ray,3.95+.55*lod);
+    float lum=dot(clear,float3(.22,.69,.09));
+    clear=lerp(lum.xxx,clear,.39);
+    // Band limit metallic flake size in object space at oblique angles.
+    float3 pos=i.local*640;
+    float coverage=1-smoothstep(.35,1.22,length(fwidth(pos)));
+    float3 cell=frac(floor(pos)*float3(.1031,.11369,.13787));
+    cell+=dot(cell,cell.yzx+19.19);
+    float grain=(frac((cell.x+cell.y)*cell.z)-.5)*coverage;
+    float3 dye=lerp(float3(.506,.0039,.0028),float3(.625,.0061,.0039),smoothstep(.04,.85,nl));
+    float3 diffuse=dye*(fill+.74*nl*min(sun.color,1.6))*cycle;
+    float metallic=.012+.084*pow(nh,31)*nl;
+    float3 base=diffuse+float3(.95,.095,.033)*(metallic*cycle+scatter*.051)*(1+.137*grain);
+    float alpha2= .00164+variance;
+    float den=(1-nh*nh)+nh*nh*alpha2;
+    float distribution=alpha2/(3.14159*den*den);
+    float glint=distribution*.0038*nl/max(.16,nv+.18);
+    float3 top=clear*(.76+.39*smoothstep(.11,.92,lum));
+    float3 radiance=(base*(1-f)+top*f)+sun.color*cycle*(glint/(1+glint*.72));
+    float ground=.55+.45*smoothstep(.06,.53,i.local.y);
+    float returnAO=1-.82*smoothstep(.07,1,i.uv.x);
+    radiance*=ground*returnAO;
+    return half4(radiance/(1+.21*radiance),1);
    }
    ENDHLSL
   }

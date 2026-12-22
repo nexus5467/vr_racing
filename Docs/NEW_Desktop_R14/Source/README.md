@@ -1,0 +1,27 @@
+# R14 制作文件
+
+- NEW_R14_812.blend 保存了实际车身网格和分离法线，左右翼子板有独立的顶点组。Blender 中的车漆用于查看模型，游戏的清漆计算在 Assets/NEW_R10/Resources/R10Enamel.shader 中。
+- cabin/NEW_R14_Seats.blend 按车型编号保存座舱和单独的转向件。R13_Shadow 和 R13_Response 是网格属性。车身和座舱分别导出。原有主体及部分仪表、拨片、按键和座椅留在项目里，单独打开这两份源文件无法显示整车。
+- R14 沿用 R13 车型编号。主场景提供 12 辆可驾驶车辆。其余 8 个编号为可恢复的存档位置，详见 ../Reports/roster.json。
+
+## 重建与对照
+
+使用 Python 3.13、bpy 5.1.2、NumPy 2.5.5 和 SciPy 1.18.1。输入来自 R13 提交 `1d252be6da729acdf77fb1e6137a21da7d290142` 和本版工程，两个目录都需要完整的 LFS 对象。用下面的命令在临时目录中重建并逐字节比较，参数分别指向两个版本的 Assets/NEW_R10/Resources。
+
+```text
+python verify.py <R13资源目录> <R14资源目录>
+```
+
+1. 车身使用 R13 版本的 R10Kit.bytes 作为 R13Kit.bytes。运行 refine.py。reference.npz 保存原有轮拱修形前的几何基准。panels.py 对左右前轮外缘分别拟合，再以实际边界生成卷边和回折。refine.py 在连续可见曲面内分割较长的边，保护分缝和尖锐倒角。输出 R14Kit.bytes 在游戏中沿用 R10Kit.bytes 的名字和 GUID。blender.py 生成可编辑的车身文件。
+2. cabin/bake.py 由 handwheel.py、812profile.json、seat.py 和 tailor.json 生成握圈、辐条、侧翼和玻璃边条，复用 R13 的闭合放样和环境遮蔽工具。尺寸单位为毫米。执行前请在副本中工作，脚本会写出同名 blend。cabin/apply.py 的两个参数分别是 R13 资源目录和临时输出目录，生成 R12Cabins.bytes、R13Field.bytes 和 R13Park.bytes。最后一份数据控制驾驶位隐藏的原雨刮及三款原车的方块座椅。
+3. district.py 用 R13 的 R10Places.bytes 和输出文件路径作为参数。sites.json 保存按街道、墙面和地形射线取得的安装点和法向。原有场景块完整保留，新增数据写在末尾。道路净距按采样点估计，仅用于美术摆放。
+4. film.py 与 steering.py 读取测试工具输出的环拍和驾驶位序列，以 PyAV 19.1.0 编码。音乐使用已有的 HeadlandMaster.wav，本地工作目录为 VRwork/R14，音频位于 ../R9，视频放入 ../../VR_Art/R14_NEW。
+
+## 游戏内测试
+
+在测试工程副本中，将 ../QA/R10Probe.cs 放入 Assets，将 ../QA/R10Inventory.cs 放入 Assets/Editor，将 ../QA/routeL.csv 与 right.csv 放入工程同级的 VRwork/R14 文件夹。运行团结引擎 2022.3.62t20，使用 `-batchmode -force-d3d11 -projectPath <工程路径> -executeMethod R10Inventory.Garage -logFile <日志文件>`，进入播放模式后测试工具会自动退出。
+
+- Garage 使用编辑器虚拟键盘注入 W、D、A、S、空格，条件包括挡位变化、脚刹、手刹、转向轴对齐和可见转角大于 5°。切换到追尾视角检查座舱额外部件的隐藏情况，再切回 812。按键时长固定，不等同于打满方向。
+- Orbit 从前轮拱、灯组和整车三个距离录制环拍，检查 3 档后视镜及阵雨。随附视频录于本轮车身和场景改动完成后、方向盘细调之前。
+- Left 使用自动路线控制器，执行左支路到云港的终点检查。相机计时包含强制同步读回，和头显帧率或日常平均帧率的测法不同。
+- 发布构建在不含测试脚本的副本中进行，测试脚本和生成器只放在 Docs 下。

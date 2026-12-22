@@ -95,22 +95,22 @@ namespace VRRacing.Desktop
             car = driver;
             view = cameras;
             material = new Material(shader) { name = type + " interior materials" };
-            var bar = type == Car.Motorbike && driver is PG.BikeController rider ? rider.Handlebar : null;
-            R12Coach.Fit(driver, cameras, 12 + (int)type, bar);
+            var bar = type == Car.Motorbike && driver is PG.BikeController rider ? rider.Handlebar : driver.SteerWheel;
+            bool tailored = R12Coach.Fit(driver, cameras, 12 + (int)type, bar) && bar && bar.Find("R12 steering");
             var details = new Model();
             Transform chassis = transform;
             switch (type)
             {
                 case Car.PG86Drift:
                     Drift(details);
-                    Wheel(false);
+                    if (!tailored) Wheel(false);
                     break;
                 case Car.PG86Stock:
                     Original86(details);
                     break;
                 case Car.S34Race:
                     Race34(details);
-                    Wheel(true);
+                    if (!tailored) Wheel(true);
                     break;
                 case Car.S34Stock:
                     Road34(details);

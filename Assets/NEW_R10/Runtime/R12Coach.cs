@@ -40,6 +40,8 @@ namespace VRRacing.Desktop
             if(!kit)kit=fleet.gameObject.AddComponent<R12Coach>();
             if(!kit.finish&&!kit.Prepare())return false;
             kit.cameras=view;
+            if(index==0)
+                steering=Array.Find(car.GetComponentsInChildren<Transform>(true),p=>p.name=="Fer_SteerWheel");
             kit.Select(car.transform,steering,index);
             var motion=fleet.GetComponent<R13Cockpit>();
             if(!motion)motion=fleet.gameObject.AddComponent<R13Cockpit>();
@@ -104,7 +106,7 @@ namespace VRRacing.Desktop
                         p[j]=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
                         normals[j]=new Vector3(r.ReadSByte(),r.ReadSByte(),r.ReadSByte())*(1f/127f);
                         int slot=r.ReadByte();float ao=r.ReadByte()/256f;int channel=r.ReadByte();
-                        uv[j]=new Vector2(slot,channel+ao);
+                        uv[j]=new Vector2(slot+(k==1?32:0),channel+ao);
                     }
                     var triangles=new int[count];
                     for(int j=0;j<count;j++)triangles[j]=r.ReadUInt16();
@@ -119,15 +121,69 @@ namespace VRRacing.Desktop
                     mr.lightProbeUsage=LightProbeUsage.Off;mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
                 }
             }
+            BindWheel(steering,id);
             LateUpdate();
+        }
+        // The original 812 switch pods, centre cap and progressive LEDs stay on
+        // their moving column. Only its grip and the supplementary sleeve retire.
+        Renderer stockGrip;
+        bool previous;
+        MeshFilter column;
+        Mesh stock,hub;
+        MeshFilter laceFilter;
+        Mesh oldLace,lightBar;
+        void PreserveLegends(Transform steering){
+            var mf=Array.Find(steering.GetComponentsInChildren<MeshFilter>(true),part=>part.name=="Wheel_Lacing");
+            if(!mf||!mf.sharedMesh||!mf.sharedMesh.isReadable||mf.sharedMesh.subMeshCount!=6)return;
+            laceFilter=mf;oldLace=mf.sharedMesh;lightBar=Instantiate(oldLace);
+            var v=oldLace.vertices;int trimmed=0;
+            // The R06 detail mesh is in mm. Keep the hub, letters and tachometer strip.
+            foreach(int slot in new[]{0,1,5}){
+                var original=oldLace.GetTriangles(slot);
+                var kept=new System.Collections.Generic.List<int>(original.Length);
+                for(int j=0;j<original.Length;j+=3){
+                    Vector3 p=(v[original[j]]+v[original[j+1]]+v[original[j+2]])/3;
+                    if(Mathf.Abs(p.x)>85f && p.x*p.x+p.y*p.y>139f*139f){trimmed++;continue;}
+                    kept.Add(original[j]);kept.Add(original[j+1]);kept.Add(original[j+2]);
+                }
+                lightBar.SetTriangles(kept,slot,false);
+            }
+            lightBar.UploadMeshData(true);
+            Debug.Log("R14 retained labels and LEDs, retired stitching triangles="+trimmed);
+        }
+        void BindWheel(Transform pivot,int id)
+        {
+            if(!pivot || !parts[1] || id==18)return;
+            stockGrip=id==0?Array.Find(pivot.GetComponentsInChildren<Renderer>(true),r=>r.name=="Wheel_Rim"):pivot.GetComponent<Renderer>();
+            if(stockGrip)previous=stockGrip.forceRenderingOff;
+            if(id==0 && pivot.TryGetComponent(out MeshFilter f)){
+                var m=f.sharedMesh;
+                if(m && m.isReadable && m.subMeshCount>1 && m.GetIndexCount(1)==2304){
+                    PreserveLegends(pivot);
+                    column=f;stock=m;hub=Instantiate(stock);
+                    hub.SetTriangles(Array.Empty<int>(),1,false);
+                    hub.UploadMeshData(true);
+                }
+            }
+            Debug.Log($"R14 steering {id} pivot={pivot.name} oldGrip={(bool)stockGrip} splitHub={(bool)hub}");
         }
         void LateUpdate()
         {
             bool inside=cameras&&(cameras.DesktopCockpit||cameras.XrActive);
+            if(stockGrip)stockGrip.forceRenderingOff=inside||previous;
+            if(laceFilter && lightBar && laceFilter.sharedMesh!=(inside?lightBar:oldLace))laceFilter.sharedMesh=inside?lightBar:oldLace;
+            if(column && hub && column.sharedMesh!=(inside?hub:stock))column.sharedMesh=inside?hub:stock;
             foreach(var r in parts)if(r&&r.enabled!=inside)r.enabled=inside;
         }
         void Clear()
         {
+            if(stockGrip)stockGrip.forceRenderingOff=previous;
+            if(column && stock)column.sharedMesh=stock;
+            if(laceFilter && oldLace)laceFilter.sharedMesh=oldLace;
+            if(lightBar)Destroy(lightBar);
+            laceFilter=null;oldLace=lightBar=null;
+            if(hub)Destroy(hub);
+            stockGrip=null;column=null;stock=hub=null;
             for(int i=0;i<parts.Length;i++){
                 if(parts[i]){parts[i].enabled=false;Destroy(parts[i].gameObject);}
                 if(meshes[i])Destroy(meshes[i]);

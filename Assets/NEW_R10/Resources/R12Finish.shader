@@ -34,6 +34,8 @@ Shader "VRRacing/R12/CabinFinish"
     float st=(i.local.x+.62*i.local.y+i.local.z)*158;
     float seam=lerp(.71,smoothstep(.12,.24,abs(frac(st)-.5)),1-smoothstep(.2,.85,fwidth(st)));
     int k=(int)round(i.uv.x);
+    bool wheel=k>=32;
+    if(wheel)k-=32;
     float3 base=_Trim.rgb*(.72+.23*micro.r);
     float rough=.54-.18*micro.r;
     float metal=0;
@@ -72,6 +74,41 @@ Shader "VRRacing/R12/CabinFinish"
     if(k==1||k==15||k==13)rough-=wear*.131;
     float3 tileN=normalize(n+.079*(micro.r*float3(.33,-.12,1)+micro.a*float3(1,.24,-.13))*(1-metal));
     n=tileN;
+    float nap=0;
+    if(wheel){
+     int id=(int)round(_R13Selector.x);
+     bool sport=id==4||id==7||id==10||id==12||id==15;
+     bool classic=id==1||id==9;
+     float2 p=i.local.xy;
+     float thumb=smoothstep(.105,.15,abs(p.x))*(1-smoothstep(.089,.117,abs(p.y)));
+     if(k==1){
+      float2 pattern=(p+float2(.26,-.21)*i.local.z)*194;
+      float aa=min(.39,length(fwidth(pattern))*.42);
+      float fadeDots=1-smoothstep(.14,.51,aa);
+      pattern.x+=.5*step(.5,frac(pattern.y*.5));
+      float r=length(frac(pattern)-.5);
+      float holes=(1-smoothstep(.119-aa,.173+aa,r))*thumb*fadeDots;
+      float pore=(1-smoothstep(.019,.061+aa,abs(r-.189)))*thumb*fadeDots;
+      float3 hide=classic?lerp(float3(.072,.024,.011),_Trim.rgb,.40):float3(.022,.025,.030);
+      if(id==3)hide=float3(.045,.054,.063);
+      if(id==17)hide=float3(.054,.044,.033);
+      if(sport)hide=float3(.027,.028,.031);
+      float fleck=micro.r*.63+micro.a*.37;
+      base=hide*(1+fleck*(sport?.71:.52)+.18*wide.r);
+      base*=1+(sport?.06:.13)*pore-(sport?.18:.72)*holes;
+      rough=(sport?.793:.61)-.072*thumb+.14*fleck;
+      nap=sport?.024:.009;
+      n=normalize(n+float3(micro.r,micro.a,micro.g)*(sport?.169:.105));
+      if(id==0 && p.y>.125){
+       float twill=saturate(.48+micro.a*.84);
+       base=float3(.014,.018,.022)*(.72+.67*twill);rough=.332;
+      }
+     }
+     if(k==8)rough=.36+.11*micro.a;
+     if(k==2){base=lerp(base,_Accent.rgb,.45)*(abs(p.x)>.107?.58:1);rough=.56;}
+     if(k==4){base=float3(.109,.117,.125)*(1+.29*micro.g);rough=.43;}
+     if(k==7){base=lerp(_Accent.rgb,.45.xxx,.15)*(.12+.55*seam);rough=.75;}
+    }
     float nv=saturate(dot(n,view));
     float3 ray=reflect(-view,n);
     float3 env=R10Env(ray,1.1+rough*4.8);
@@ -92,6 +129,11 @@ Shader "VRRacing/R12/CabinFinish"
     if(k==12||k==8)color+=env*(.024+.033*grazing)*(1-.75*ao);
     emission+=active*float3(.19,.03,.003);
     if(k==9)emission*=.74+.18*_R13Glow.x+.27*_R13Glow.w;
+    if(wheel){
+     color+=night*nap*pow(1-nv,2);
+     color+=night*float3(.012,.013,.015)*metal;
+     if(k==1)color*=1.14;
+    }
     return half4(color+emission,1);
    }
    ENDHLSL
