@@ -13,7 +13,7 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
    #pragma vertex vert
    #pragma fragment frag
    #pragma multi_compile_instancing
-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #include "../../NEW_R10/Shaders/Light.hlsl"
    CBUFFER_START(UnityPerMaterial)
    float _Clarity,_Glare;
    CBUFFER_END
@@ -59,6 +59,15 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     float ribbon=exp2(-abs(u+.79-.24*t)*28);
     tint+=float3(.112,.165,.185)*ribbon;
     tint+=float3(.166,.19,.219)*reflectance/max(.04,alpha);
+    // R10. One low-contrast sky reflection, kept away from the central sight line.
+    if(_R10Capture.x+_R10Capture.y>.5){
+     float3 reflected=R10Env(TransformObjectToWorldDir(ray),2.36);
+     float amount=(.006+.016*fringe+.026*topTint+.013*abs(u))*saturate(1-seal);
+     float cabinSide=smoothstep(0,.22,-dot(n,v));
+     amount*=lerp(3.3,.82,cabinSide);
+     tint=(tint*alpha+reflected*amount)/max(.012,alpha+amount);
+     alpha=saturate(alpha+amount);
+    }
     float3 rgb=lerp(tint,float3(.004,.008,.014)+.014*fr,seal);
     return half4(rgb,lerp(alpha,.96,seal));
    }

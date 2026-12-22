@@ -1,0 +1,47 @@
+{
+ "shots": [
+  {
+   "view": "cockpit",
+   "frames": 1200,
+   "highest_motion_indices": [
+    73,
+    153,
+    266,
+    476,
+    540,
+    612,
+    764,
+    856,
+    1030,
+    1195
+   ]
+  },
+  {
+   "view": "chase",
+   "frames": 1200,
+   "highest_motion_indices": [
+    76,
+    127,
+    270,
+    478,
+    540,
+    693,
+    813,
+    944,
+    1035,
+    1189
+   ]
+  },
+  {
+   "view": "details",
+   "frames": 360,
+   "highest_motion_indices": [
+    81,
+    168,
+    332
+   ]
+  }
+ ],
+ "technical_flags": [],
+ "limitations": "Sparse pixel checks and frame differences only. No automatic judgement of surface quality."
+}

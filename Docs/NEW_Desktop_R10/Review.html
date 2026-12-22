@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111214">
+  <title>812 近景审片 · VR Racing R10</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111214;
+      --surface: #18191d;
+      --edge: #34353a;
+      --text: #f3f1ed;
+      --muted: #b6b5b6;
+      --accent: #ff8b78;
+      --mono: Consolas, "SFMono-Regular", monospace;
+      font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    h1, h2, h3, p, figure { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--accent); }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .wrap { width: min(1280px, calc(100% - 96px)); margin-inline: auto; }
+    .masthead { border-bottom: 1px solid var(--edge); }
+    .masthead .wrap, footer.wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .masthead .wrap { min-height: 65px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 750; white-space: nowrap; }
+    .brand b { color: var(--accent); font: 700 13px var(--mono); border-left: 1px solid var(--edge); padding-left: 11px; }
+    nav { display: flex; gap: 23px; color: var(--muted); font-size: 13px; }
+    nav a { display: grid; align-items: center; min-height: 44px; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 22px 40px; margin: 42px 0 26px; }
+    h1 { font-size: clamp(36px, 4.2vw, 62px); line-height: 1.12; font-weight: 720; letter-spacing: -.045em; }
+    .intro p, .section-head p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .review { display: grid; grid-template-columns: minmax(0, 1fr) 224px; gap: 12px; }
+    .viewer, .camera-select, .tile { min-width: 0; border: 1px solid var(--edge); border-radius: 10px; background: var(--surface); }
+    .viewer { display: flex; flex-direction: column; align-self: start; }
+    .stage { position: relative; isolation: isolate; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 9px 9px 0 0; background: #0a0a0b; }
+    .stage[data-mode="split"] { cursor: ew-resize; touch-action: pan-y; user-select: none; }
+    .stage:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; color: var(--muted); }
+    .stage[data-mode="split"] #before { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+    .range { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .version { position: absolute; top: 13px; padding: 5px 8px; border-radius: 4px; color: #fff; background: #111214d9; font: 700 13px/1.2 var(--mono); pointer-events: none; }
+    .version.old { left: 13px; }
+    .version.new { right: 13px; }
+    .divider { position: absolute; inset-block: 0; left: var(--split); width: 2px; transform: translateX(-50%); background: #fff; box-shadow: 0 0 6px #0008; pointer-events: none; }
+    .handle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-content: center; width: 38px; height: 38px; border: 1px solid #fff; border-radius: 50%; font: 17px var(--mono); background: #111214e8; color: #fff; }
+    .viewer-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 16px; padding: 10px 12px; }
+    .modes, .originals { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .modes button { min-height: 38px; padding: 6px 11px; border: 1px solid transparent; border-radius: 5px; color: var(--muted); background: transparent; font-size: 13px; }
+    .modes button:hover, .modes button[aria-pressed="true"] { border-color: var(--edge); background: #262529; color: var(--text); }
+    .originals a, .tile a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 7px; color: var(--muted); font-size: 13px; }
+    .originals a:hover, .tile a:hover { color: var(--accent); }
+    .camera-select { grid-column: 2; grid-row: 1; padding: 16px; display: flex; flex-direction: column; }
+    .camera-select h2 { font-size: 13px; font-weight: 600; margin: 0 0 11px 3px; color: var(--muted); }
+    .camera-list { display: grid; gap: 4px; }
+    .camera-list button { min-height: 40px; text-align: left; padding: 7px 10px; border: 1px solid transparent; border-radius: 5px; color: var(--text); background: transparent; font-size: 14px; }
+    .camera-list button:hover { background: #262529; }
+    .camera-list button[aria-pressed="true"] { color: var(--accent); background: #332523; border-color: #624039; font-weight: 650; }
+    .mobile-camera { display: none; }
+    .camera-note { margin-top: auto; padding: 19px 3px 0; }
+    .camera-note strong { display: block; font-size: 14px; margin-bottom: 5px; }
+    .camera-note p { color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .section { margin-top: 48px; border-top: 1px solid var(--edge); padding-top: 23px; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin: 0 0 16px; }
+    h2 { line-height: 1.3; font-size: clamp(22px, 2.5vw, 32px); font-weight: 650; letter-spacing: -.02em; }
+    .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .tile { overflow: hidden; }
+    .tile img, .tile video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #080809; }
+    .tile figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 51px; padding: 6px 14px; }
+    .tile h3 { font-size: 15px; font-weight: 650; }
+    .duration { color: var(--muted); font: 13px var(--mono); }
+    .shortcuts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 22px; margin: 22px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .shortcuts b { color: var(--text); }
+    kbd { color: var(--text); font: 13px var(--mono); }
+    footer.wrap { min-height: 73px; margin-top: 34px; border-top: 1px solid var(--edge); color: var(--muted); font-size: 13px; }
+    @media (max-width: 920px) {
+      .wrap { width: calc(100% - 40px); }
+      .review { grid-template-columns: minmax(0, 1fr); }
+      .camera-select { grid-row: 1; grid-column: 1; padding: 10px 12px; }
+      .camera-select h2, .camera-list { display: none; }
+      .mobile-camera { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 14px; }
+      .mobile-camera select { width: min(70%, 240px); min-height: 42px; border: 1px solid var(--edge); border-radius: 5px; padding: 0 9px; background: var(--bg); color: var(--text); }
+      .camera-note { padding: 6px 0 0; }
+      .camera-note strong { display: none; }
+    }
+    @media (max-width: 580px) {
+      .wrap { width: calc(100% - 28px); }
+      .masthead .wrap { min-height: 55px; gap: 8px; }
+      nav { gap: 11px; font-size: 12px; }
+      .brand { gap: 7px; font-size: 13px; }
+      .brand b { padding-left: 7px; }
+      .intro { display: block; margin: 26px 0 18px; }
+      .intro p { margin-top: 9px; }
+      .viewer-tools { padding: 7px 8px; }
+      .modes button, .originals a { min-height: 42px; }
+      .tiles { grid-template-columns: minmax(0, 1fr); }
+      .section { margin-top: 34px; padding-top: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead" id="top">
+    <div class="wrap">
+      <a class="brand" href="#top">VR Racing <b>R10</b></a>
+      <nav aria-label="审片目录"><a href="#compare">同机位对照</a><a href="#mirrors">驾驶位</a><a href="#run">实跑</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="compare" aria-labelledby="title">
+      <div class="intro">
+        <h1 id="title">812 近景审片</h1>
+        <p>源工程 812 敞篷 · R09 / R10 同机位对照</p>
+      </div>
+      <div class="review">
+        <div class="camera-select">
+          <h2 id="camera-heading">选择机位</h2>
+          <div class="camera-list" role="group" aria-labelledby="camera-heading">
+            <button type="button" data-camera="Head" aria-pressed="true">前侧近景</button>
+            <button type="button" data-camera="Rim" aria-pressed="false">轮圈特写</button>
+            <button type="button" data-camera="Front" aria-pressed="false">车头全景</button>
+            <button type="button" data-camera="Rear" aria-pressed="false">车尾</button>
+            <button type="button" data-camera="Light" aria-pressed="false">尾灯特写</button>
+            <button type="button" data-camera="Side" aria-pressed="false">车身侧面</button>
+            <button type="button" data-camera="Cabin" aria-pressed="false">座舱内饰</button>
+            <button type="button" data-camera="Near" aria-pressed="false">驾驶位近景</button>
+          </div>
+          <label class="mobile-camera">选择机位 <select id="camera"></select></label>
+          <div class="camera-note" aria-live="polite">
+            <strong id="shot-title">前侧近景</strong>
+            <p id="shot-note">看引擎盖反光、前灯与前轮拱的交界。</p>
+          </div>
+        </div>
+        <figure class="viewer">
+          <div class="stage" id="stage" data-mode="split" style="--split: 50%">
+            <img id="after" src="Frames/afterHead.jpg" width="1280" height="720" alt="R10 前侧近景" draggable="false">
+            <img id="before" src="Frames/beforeHead.jpg" width="1280" height="720" alt="R09 前侧近景" draggable="false">
+            <span class="version old" aria-hidden="true">R09</span>
+            <span class="version new" aria-hidden="true">R10</span>
+            <div class="divider" aria-hidden="true"><span class="handle">‹ ›</span></div>
+            <input class="range" id="divider" type="range" min="0" max="100" value="50" aria-label="R09 画面占比" aria-valuetext="R09 占 50%">
+          </div>
+          <figcaption class="viewer-tools">
+            <div class="modes" role="group" aria-label="画面显示方式">
+              <button type="button" data-mode="split" aria-pressed="true">拖动对照</button>
+              <button type="button" data-mode="before" aria-pressed="false">R09 全图</button>
+              <button type="button" data-mode="after" aria-pressed="false">R10 全图</button>
+            </div>
+            <div class="originals" aria-label="打开原图">
+              <a id="before-link" href="Frames/beforeHead.jpg" target="_blank" rel="noopener">R09 原图 ↗</a>
+              <a id="after-link" href="Frames/afterHead.jpg" target="_blank" rel="noopener">R10 原图 ↗</a>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="close" class="section" aria-labelledby="close-title">
+      <div class="section-head">
+        <h2 id="close-title">前轮拱与漆面</h2>
+        <p>先看轮胎上方的轮廓，再看镜头移动时反光如何扫过翼子板。</p>
+      </div>
+      <div class="tiles">
+        <figure class="tile">
+          <video controls playsinline preload="metadata" poster="Frames/afterRim.jpg" src="NEW_R10_Body_15s.mp4"></video>
+          <figcaption><h3>三段环绕近景 · 无声</h3><span class="duration">15 秒</span></figcaption>
+        </figure>
+        <figure class="tile" style="position:relative">
+          <img src="Frames/firstRim.jpg" width="1280" height="720" alt="轮眉修形前" style="position:absolute;top:0;left:0">
+          <img id="arch-top" src="Frames/afterRim.jpg" width="1280" height="720" alt="轮眉修形后" style="position:relative;clip-path:inset(0 0 0 36%)">
+          <figcaption><h3>初稿 → 修形后</h3><input aria-label="初稿轮拱占比" type="range" min="0" max="100" value="36" style="width:45%;accent-color:#d35b47" oninput="document.getElementById('arch-top').style.clipPath='inset(0 0 0 '+this.value+'%)'"></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="mirrors" class="section" aria-labelledby="mirror-title">
+      <div class="section-head">
+        <h2 id="mirror-title">驾驶位与后视镜</h2>
+        <p>驾驶位的三面后视镜共用一张实时后视画面。</p>
+      </div>
+      <div class="tiles">
+        <figure class="tile">
+          <img src="Frames/afterSettled.jpg" width="1280" height="720" alt="R10 敞篷 812 的驾驶位视野" loading="lazy">
+          <figcaption><h3>驾驶位</h3><a href="Frames/afterSettled.jpg" target="_blank" rel="noopener">驾驶位原图 ↗</a></figcaption>
+        </figure>
+        <figure class="tile">
+          <img src="Frames/afterInspect.jpg" width="1280" height="720" alt="R10 车内后视镜和右侧外后视镜近景" loading="lazy">
+          <figcaption><h3>后视镜近景</h3><a href="Frames/afterInspect.jpg" target="_blank" rel="noopener">后视镜原图 ↗</a></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="run" class="section" aria-labelledby="run-title">
+      <div class="section-head">
+        <h2 id="run-title">实跑影片</h2>
+        <p>车身环境反射沿赛道的 17 个采样点插值。</p>
+      </div>
+      <div class="tiles">
+        <figure class="tile">
+          <video controls playsinline preload="none" poster="Frames/afterSettled.jpg" src="NEW_R10_Cockpit_60s.mp4" aria-label="驾驶位实跑影片"></video>
+          <figcaption><h3>驾驶位实跑</h3><span class="duration">60 秒</span></figcaption>
+        </figure>
+        <figure class="tile">
+          <video controls playsinline preload="none" poster="Frames/afterRear.jpg" src="NEW_R10_Chase_60s.mp4" aria-label="追尾实跑影片"></video>
+          <figcaption><h3>追尾实跑</h3><span class="duration">60 秒</span></figcaption>
+        </figure>
+      </div>
+      <div class="shortcuts">
+        <b>游戏内按键</b>
+        <span><kbd>V</kbd> 切换视角</span>
+        <span><kbd>F7</kbd> 切换后视刷新档位，节能档缩短小景物显示距离</span>
+        <span><kbd>M</kbd> 开关配乐</span>
+        <span><kbd>F6</kbd> 打开或关闭音量面板</span>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>VR Racing · R10</span><a href="#top">返回顶部 ↑</a></footer>
+  <script>
+    const notes = {
+      Head: '看引擎盖反光、前灯与前轮拱的交界。',
+      Rim: '轮胎与轮圈共轴，可对照轮毂中心和胎壁。',
+      Front: '从斜前方查看灯组、进气格栅和车身轮廓。',
+      Rear: '看尾灯、排气口和车尾下沿。',
+      Light: '贴近看圆形尾灯的灯珠和灯罩。',
+      Side: '保留源工程 812 敞篷的车身比例，侧面可看轴距和腰线。',
+      Cabin: '从驾驶位看方向盘、仪表和仪表台缝线。',
+      Near: '对照挡风玻璃边缘和内外后视镜里的画面。'
+    };
+    const stage = document.querySelector('#stage');
+    const slider = document.querySelector('#divider');
+    const camera = document.querySelector('#camera');
+    const cameraButtons = [...document.querySelectorAll('[data-camera]')];
+    const modeButtons = [...document.querySelectorAll('button[data-mode]')];
+    const views = ['before', 'after'].map((version, index) => ({
+      version,
+      name: index === 0 ? 'R09' : 'R10',
+      image: document.getElementById(version),
+      link: document.getElementById(`${version}-link`),
+      label: stage.querySelector(index === 0 ? '.old' : '.new')
+    }));
+
+    function selectCamera(button) {
+      const key = button.dataset.camera;
+      const name = button.textContent;
+      camera.value = key;
+      cameraButtons.forEach(item => item.setAttribute('aria-pressed', item === button));
+      document.querySelector('#shot-title').textContent = name;
+      document.querySelector('#shot-note').textContent = notes[key];
+      views.forEach(view => {
+        const path = `Frames/${view.version}${key}.jpg`;
+        view.image.src = path;
+        view.image.alt = `${view.name} ${name}`;
+        view.link.href = path;
+      });
+    }
+
+    cameraButtons.forEach(button => {
+      camera.add(new Option(button.textContent, button.dataset.camera));
+      button.addEventListener('click', () => selectCamera(button));
+    });
+    camera.addEventListener('change', () => selectCamera(cameraButtons[camera.selectedIndex]));
+
+    function setMode(mode) {
+      const comparing = mode === 'split';
+      stage.dataset.mode = mode;
+      slider.hidden = !comparing;
+      stage.querySelector('.divider').hidden = !comparing;
+      views.forEach(view => {
+        view.image.hidden = !comparing && view.version !== mode;
+        view.label.hidden = view.image.hidden;
+      });
+      modeButtons.forEach(button => button.setAttribute('aria-pressed', button.dataset.mode === mode));
+    }
+    modeButtons.forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
+
+    function showDivider() {
+      stage.style.setProperty('--split', `${slider.value}%`);
+      slider.setAttribute('aria-valuetext', `R09 占 ${slider.value}%`);
+    }
+    slider.addEventListener('input', showDivider);
+
+    function moveDivider(event) {
+      const bounds = stage.getBoundingClientRect();
+      slider.value = Math.round((event.clientX - bounds.left) / bounds.width * 100);
+      showDivider();
+    }
+    stage.addEventListener('pointerdown', event => {
+      if (stage.dataset.mode !== 'split' || !event.isPrimary || event.button !== 0) return;
+      stage.setPointerCapture(event.pointerId);
+      slider.focus({preventScroll: true});
+      moveDivider(event);
+    });
+    stage.addEventListener('pointermove', event => {
+      if (stage.hasPointerCapture(event.pointerId)) moveDivider(event);
+    });
+
+    const videos = [...document.querySelectorAll('video')];
+    videos.forEach(video => video.addEventListener('play', () => {
+      videos.filter(other => other !== video).forEach(other => other.pause());
+    }));
+  </script>
+</body>
+</html>

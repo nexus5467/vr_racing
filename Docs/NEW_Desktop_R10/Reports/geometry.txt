@@ -1,0 +1,12 @@
+Alloy 13290 10056
+Caliper 734 324
+Optics 46228 30316
+Arch -1 13 landmarks 9695 sample vertices
+Arch 1 13 landmarks 10403 sample vertices
+coachwork 11398 to 78575 triangles 45926 vertices 14229 smooth edges 0.006000000000000002
+normal at hood [-0.03211793  0.9397475   0.27915018]
+CoachTrim 20530 15382
+Tyre 9948 11616
+RearPane 276 92
+InnerArch 4300 4944
+roadside 65 trees 86 planters 21 lamps 266 ridge pines 61430 triangles

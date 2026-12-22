@@ -1,0 +1,96 @@
+FinalStudio
+R10 active, 17 reflections, loaded 812=True
+R10 street groups 44
+R10 summary studio10 mirror=3 overrun=0
+FinalLeft
+R10 active, 17 reflections, loaded 812=True
+R10 street groups 44
+R09 recording True 48000 Stereo listeners=1
+R10 route left t=0.0 stage=0 metres=8 reflection=0 cockpit=True mirror=0
+R09 recording samples=2048 OK=True
+R10 route left t=20.0 stage=0 metres=284 reflection=1 cockpit=True mirror=61
+R10 route left t=40.0 stage=0 metres=590 reflection=2 cockpit=True mirror=62
+R10 route left t=60.0 stage=0 metres=908 reflection=3 cockpit=True mirror=62
+R10 route left t=80.0 stage=0 metres=1214 reflection=3 cockpit=True mirror=62
+R10 route left t=100.0 stage=1 metres=574 reflection=4 cockpit=True mirror=100
+R10 route left t=120.0 stage=1 metres=1258 reflection=5 cockpit=True mirror=122
+R10 route left t=140.0 stage=1 metres=1944 reflection=6 cockpit=True mirror=122
+R10 route left t=160.0 stage=1 metres=2628 reflection=4 cockpit=True mirror=122
+R10 route left t=180.0 stage=1 metres=3312 reflection=5 cockpit=True mirror=122
+R10 route left t=200.0 stage=1 metres=3994 reflection=6 cockpit=True mirror=122
+R10 route left t=220.0 stage=1 metres=4676 reflection=6 cockpit=True mirror=122
+R10 route left t=240.0 stage=1 metres=5360 reflection=8 cockpit=True mirror=122
+R10 route left t=260.0 stage=2 metres=338 reflection=7 cockpit=True mirror=152
+R10 route left t=280.0 stage=2 metres=942 reflection=8 cockpit=True mirror=183
+R10 route left t=300.0 stage=2 metres=1536 reflection=8 cockpit=True mirror=183
+R10 route left t=320.0 stage=2 metres=2134 reflection=8 cockpit=True mirror=183
+R10 route left t=340.0 stage=3 metres=316 reflection=7 cockpit=True mirror=183
+R10 route left t=360.0 stage=3 metres=1176 reflection=9 cockpit=True mirror=236
+R10 route left t=380.0 stage=4 metres=828 reflection=10 cockpit=True mirror=268
+R10 route left t=400.0 stage=4 metres=1804 reflection=10 cockpit=True mirror=317
+R10 route left t=420.0 stage=5 metres=150 reflection=11 cockpit=True mirror=317
+R10 route left t=440.0 stage=5 metres=936 reflection=11 cockpit=True mirror=317
+R10 route left t=460.0 stage=5 metres=1718 reflection=11 cockpit=True mirror=317
+R10 route left t=480.0 stage=5 metres=2498 reflection=11 cockpit=True mirror=378
+R10 route left t=500.0 stage=5 metres=3256 reflection=12 cockpit=True mirror=379
+R10 route left t=520.0 stage=5 metres=4038 reflection=12 cockpit=True mirror=428
+R10 route left t=540.0 stage=6 metres=140 reflection=12 cockpit=True mirror=440
+R10 route left t=560.0 stage=6 metres=952 reflection=13 cockpit=True mirror=440
+R10 route left t=580.0 stage=6 metres=1764 reflection=13 cockpit=True mirror=440
+R10 route left t=600.0 stage=6 metres=2578 reflection=14 cockpit=True mirror=501
+R10 route left t=620.0 stage=6 metres=3386 reflection=15 cockpit=True mirror=502
+R10 route left t=640.0 stage=6 metres=4202 reflection=16 cockpit=True mirror=572
+R10 summary left mirror=625 overrun=1
+STUDY FINISH m=4432 chimes=1 seconds=70.2
+FinalAfter
+R10 active, 17 reflections, loaded 812=True
+R10 street groups 44
+R09 recording True 48000 Stereo listeners=1
+R10 route after t=0.0 stage=0 metres=8 reflection=0 cockpit=False mirror=0
+R09 recording samples=2048 OK=True
+R10 route after t=20.0 stage=0 metres=284 reflection=1 cockpit=False mirror=0
+R10 route after t=40.0 stage=0 metres=590 reflection=2 cockpit=False mirror=0
+R10 route after t=60.0 stage=0 metres=908 reflection=3 cockpit=False mirror=0
+R10 route after t=80.0 stage=0 metres=1214 reflection=3 cockpit=False mirror=0
+R10 route after t=100.0 stage=1 metres=574 reflection=4 cockpit=False mirror=0
+R10 route after t=120.0 stage=1 metres=1258 reflection=5 cockpit=False mirror=0
+R10 route after t=140.0 stage=1 metres=1944 reflection=6 cockpit=False mirror=0
+R10 route after t=160.0 stage=1 metres=2628 reflection=4 cockpit=False mirror=0
+R10 route after t=180.0 stage=1 metres=3312 reflection=5 cockpit=False mirror=0
+R10 route after t=200.0 stage=1 metres=3994 reflection=6 cockpit=False mirror=0
+R10 route after t=220.0 stage=1 metres=4676 reflection=6 cockpit=False mirror=0
+R10 route after t=240.0 stage=1 metres=5360 reflection=8 cockpit=False mirror=0
+R10 route after t=260.0 stage=2 metres=338 reflection=7 cockpit=False mirror=0
+R10 route after t=280.0 stage=2 metres=942 reflection=8 cockpit=False mirror=0
+R10 route after t=300.0 stage=2 metres=1536 reflection=8 cockpit=False mirror=0
+R10 route after t=320.0 stage=2 metres=2134 reflection=8 cockpit=False mirror=0
+R10 route after t=340.0 stage=3 metres=316 reflection=7 cockpit=False mirror=0
+R10 route after t=360.0 stage=3 metres=1176 reflection=9 cockpit=False mirror=0
+R10 route after t=380.0 stage=4 metres=828 reflection=10 cockpit=False mirror=0
+R10 route after t=400.0 stage=4 metres=1804 reflection=10 cockpit=False mirror=0
+R10 route after t=420.0 stage=5 metres=150 reflection=11 cockpit=False mirror=0
+R10 route after t=440.0 stage=5 metres=936 reflection=11 cockpit=False mirror=0
+R10 route after t=460.0 stage=5 metres=1718 reflection=11 cockpit=False mirror=0
+R10 route after t=480.0 stage=5 metres=2500 reflection=11 cockpit=False mirror=0
+R10 route after t=500.0 stage=5 metres=3278 reflection=12 cockpit=False mirror=0
+R10 route after t=520.0 stage=5 metres=4058 reflection=12 cockpit=False mirror=0
+R10 route after t=540.0 stage=6 metres=182 reflection=12 cockpit=False mirror=0
+R10 route after t=560.0 stage=6 metres=994 reflection=13 cockpit=False mirror=0
+R10 route after t=580.0 stage=6 metres=1806 reflection=13 cockpit=False mirror=0
+R10 route after t=600.0 stage=6 metres=2620 reflection=14 cockpit=False mirror=0
+R10 route after t=620.0 stage=6 metres=3428 reflection=15 cockpit=False mirror=0
+R10 route after t=640.0 stage=6 metres=4246 reflection=16 cockpit=False mirror=0
+R10 summary after mirror=0 overrun=1
+STUDY FINISH m=4432 chimes=1 seconds=71.9
+FinalGarage
+R10 active, 17 reflections, loaded 812=True
+R10 street groups 44
+R10 summary garage mirror=1 overrun=0
+STUDY garage done failures=0 seconds=13.3
+Orbit
+R10 active, 17 reflections, loaded 812=True
+R10 street groups 44
+R10 tier 2 rear=864 count=4
+R10 tier 0 rear=320 count=5
+R10 tier 1 rear=576 count=6
+R10 summary studioOrbit mirror=6 overrun=0
