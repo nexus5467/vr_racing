@@ -1,0 +1,23 @@
+VR Racing - NEW R05 / whitebox study
+Original enhancements on top of R02 city and karst additions. R05 includes new storefronts,
+clock tower, timing truss, curve markers, karst arches, bridge inspection walkways,
+piers and cable fittings, and separate vehicle dashboard and steering details.
+All instrument and light faces are static scale studies.
+The original project car, roads, bridge and city kit are used for alignment and review
+renders only. They are not redistributed as model files. No affiliation or endorsement.
+
+External geometry from Poly Haven, CC0 https://polyhaven.com/license
+Components selected, decimated, rescaled and reassembled for monochrome studies.
+Coastal Cliff 04 / Rob Tuytel, Rico Cilliers / https://polyhaven.com/a/coastal_cliff_04
+Fire Hydrant / Gonçalo Felício / https://polyhaven.com/a/fire_hydrant
+Modular Factory Facade / James Ray Cock / https://polyhaven.com/a/modular_factory_facade
+Modular Street Seating / Stuart Attenborrow / https://polyhaven.com/a/modular_street_seating
+Modular Urban Apartments Facade / James Ray Cock / https://polyhaven.com/a/modular_urban_apartments_facade
+Mountainside / Dario Barresi, Rico Cilliers / https://polyhaven.com/a/mountainside
+Namaqualand Cliff 01 / Jenelle van Heerden, Rico Cilliers / https://polyhaven.com/a/namaqualand_cliff_01
+Namaqualand Rocks 01 / Greg Zaal, Jenelle van Heerden / https://polyhaven.com/a/namaqualand_rocks_01
+Planter Box 02 / James Ray Cock / https://polyhaven.com/a/planter_box_02
+Power Box 01 / Rico Cilliers, Yann Kervran / https://polyhaven.com/a/power_box_01
+Rock Face 02 / Dario Barresi, Rico Cilliers / https://polyhaven.com/a/rock_face_02
+Street Lamp 02 / Josh Dean / https://polyhaven.com/a/street_lamp_02
+Utility Box 01 / James Ray Cock / https://polyhaven.com/a/utility_box_01

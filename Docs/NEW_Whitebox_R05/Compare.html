@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR Racing · 05 / 驾驶位白模对照</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}body{background:#101417;color:#f0f1ec;margin:0;font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}main{margin:0 auto;width:min(1350px,92%);padding:29px 0 70px}header,.links,.head,.buttons,nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header{padding-bottom:18px;border-bottom:1px solid #46515a}a{color:inherit;text-decoration:none;border-bottom:1px solid #75818b}a:hover{color:#ffba77}small,.num,header b,.tag{font:600 12px/1.6 Consolas,monospace;letter-spacing:1.9px}header b,.num,.tag{color:#ffb679}.head{margin:35px 0 16px}h1,h2{font-size:clamp(24px,3vw,40px);letter-spacing:.02em;margin:3px 0;line-height:1.36}p{color:#b9c4cb;margin:.4em 0}button{background:#1b2227;border:1px solid #45535c;padding:8px 16px;color:#dfe6eb;border-radius:3px;cursor:pointer;font:inherit}button:hover,button[aria-pressed=true]{border-color:#ffc188;color:#ffc188}img,video{width:100%;height:auto;display:block}.split{position:relative;--amount:37%;isolation:isolate;overflow:hidden}.split img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--amount))}.split i{position:absolute;top:0;bottom:0;left:var(--amount);width:2px;background:#ffb679;pointer-events:none}.split i:after{content:'↔';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);background:#ffb679;color:#151719;font:700 21px/39px Arial;border-radius:50%;width:39px;text-align:center}.split input{cursor:ew-resize;position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;touch-action:pan-y}.split:focus-within{outline:2px solid #ffb679}.split b{position:absolute;top:12px;background:#101417d9;color:white;padding:4px 12px;border-radius:2px;font-size:13px}.left{left:12px}.right{right:12px}.buttons{gap:8px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:16px}.grid a{border:0}.grid img{aspect-ratio:1.57;object-fit:cover;transition:filter 200ms}.grid img:hover{filter:brightness(1.18)}.grid span{display:block;margin-top:6px;color:#c0c9d0}.label{margin:14px 0;color:#97a4ad}footer{border-top:1px solid #3a4a53;margin-top:39px;padding-top:22px}section{scroll-margin-top:19px}@media(max-width:780px){main{width:94%}.grid{grid-template-columns:1fr 1fr;gap:10px}.grid span{font-size:12px}.links{gap:9px}button{padding:5px 10px}nav{font-size:13px}}
+</style>
+<main>
+<header><b>VR RACING &nbsp; / &nbsp; NEW R05</b><nav><a href="#cockpit">驾驶舱</a><a href="#film">路测预览</a><a href="#map">场景细节</a><a href="NEW_R05_Whitebox.unitypackage" download>下载试装包 ↓</a></nav></header>
+<section id="cockpit">
+<div class="head"><div><div class="num">01 &nbsp;/&nbsp; ORIGINAL 812</div><h1>同一个眼位，看看多了什么</h1><p>拖动分界线，或用方向键比较原车和 R05。两张图使用同一镜头和白模灯光。</p></div>
+<div class="buttons"><button data-v="100">原车</button><button data-v="50">对半</button><button data-v="0">R05</button></div></div>
+<div class="split" id="split"><img alt="原车驾驶位白模" src="Frames/Base812.jpg"><img alt="R05 新增座舱细节" src="Frames/Driver812.jpg"><i></i><b class="left">原车</b><b class="right">NEW R05</b><input id="slider" type="range" min="0" max="100" value="37" aria-label="原车占比"></div>
+<div class="grid">
+<a href="Frames/Wheel812.jpg"><img src="Frames/Wheel812.jpg" alt="方向盘"><span>轮缘缝线、灯条、左右键组</span></a>
+<a href="Frames/Tunnel812.jpg"><img src="Frames/Tunnel812.jpg" alt="中控台"><span>出风口叶片、滚花旋钮、挡位键</span></a>
+<a href="Frames/Door812.jpg"><img src="Frames/Door812.jpg" alt="左车门"><span>驾驶侧门把手和窗控</span></a></div>
+</section>
+<section id="film">
+<div class="head"><div><div class="num">02 &nbsp;/&nbsp; TUANJIE · 24 s</div><h2>从车里看赛道</h2><p>按原路线采样的单目白模预览。三段独立剪接，转向为示意。</p></div><div class="buttons">
+<button data-t="0">00 城市</button><button data-t="8">08 石林</button><button data-t="16">16 大桥</button></div></div>
+<video id="filmstrip" playsinline controls preload="metadata" poster="Frames/City_Driver.jpg" src="NEW_R05_Driver_24s.mp4"></video>
+<div class="label">1600 × 900 &nbsp; / &nbsp; 30 fps &nbsp; / &nbsp; 720 帧 &nbsp; · &nbsp; 录制规格不代表头显帧率</div></section>
+<section id="map">
+<div class="head"><div><div class="num">03 &nbsp;/&nbsp; GEOMETRY</div><h2>沿线白模细节</h2><p>点击图片查看大图。预览包含原工程参照物，交付文件仅含新增模型和复用的白模层。</p></div></div>
+<div class="grid" id="plates"></div></section>
+<footer><div class="links"><b>NEW R05 &nbsp;·&nbsp; 白模试装</b><a href="README.md">安装与验证</a><a href="Reports/inventory.csv">面数与实例</a><a href="Reports/clearance.json">净空记录</a><a href="CREDITS.txt">素材来源</a></div><p>按键、灯带和仪表是静态模型。未接入遥测、实时后视镜、正式材质和交互。</p></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),split=$('#split'),slider=$('#slider'),film=$('#filmstrip');
+function move(v){slider.value=v;split.style.setProperty('--amount',v+'%');$('.left').hidden=v<11;$('.right').hidden=v>86;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.v)===Number(v)))}
+slider.oninput=()=>move(slider.value);move(slider.value);
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>move(b.dataset.v));
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{film.currentTime=Number(b.dataset.t);film.play()});
+for(let [id,title] of [['Signage','城市 · 计时桁架与钟楼'],['Arcade','城市 · 商铺立面'],['District','城市 · 天际线'],['Arch','石林 · 岩拱与风化层'],['Karst','石林 · 入洞视线'],['Rockcut','石林 · 出弯'],['Tower','大桥 · 双塔与横梁'],['Saddle','大桥 · 锚座与索套'],['Cableway','大桥 · 近桥塔视线']]){
+let link=document.createElement('a'),im=new Image(),cap=document.createElement('span');im.loading='lazy';im.alt=title;im.src=link.href='Frames/'+id+'.jpg';cap.textContent=title;link.append(im,cap);$('#plates').append(link)}
+</script>
+</html>

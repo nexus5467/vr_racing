@@ -1,0 +1,30 @@
+[
+  {
+    "file": "NEW_R05_City.blend",
+    "instances": 432,
+    "unique_meshes": 26,
+    "invalid": [],
+    "version": "5.1.2"
+  },
+  {
+    "file": "NEW_R05_Forest.blend",
+    "instances": 2222,
+    "unique_meshes": 21,
+    "invalid": [],
+    "version": "5.1.2"
+  },
+  {
+    "file": "NEW_R05_Bridge.blend",
+    "instances": 618,
+    "unique_meshes": 8,
+    "invalid": [],
+    "version": "5.1.2"
+  },
+  {
+    "file": "NEW_R05_812.blend",
+    "instances": 6,
+    "unique_meshes": 6,
+    "invalid": [],
+    "version": "5.1.2"
+  }
+]
