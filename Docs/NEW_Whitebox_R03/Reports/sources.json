@@ -1,0 +1,88 @@
+[
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/bronze_whale_statue/bronze_whale_statue_1k.fbx",
+    "size": 137596,
+    "md5": "64b569012269e4540d7edaf873090138",
+    "id": "bronze_whale_statue",
+    "name": "Bronze Whale Statue",
+    "author": {
+      "Tina": "All"
+    },
+    "license": "CC0 https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/bronze_whale_statue"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/coastal_cliff_04/coastal_cliff_04_1k.fbx",
+    "size": 119977100,
+    "md5": "b9738eb792c741f3df7b90b335707914",
+    "id": "coastal_cliff_04",
+    "name": "Coastal Cliff 04",
+    "author": {
+      "Rob Tuytel": "Photography, processing",
+      "Rico Cilliers": "cleanup"
+    },
+    "license": "CC0 https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/coastal_cliff_04"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/large_castle_door/large_castle_door_1k.fbx",
+    "size": 404780,
+    "md5": "ab461a13fb1955b6dee5b71b0ce9f3b8",
+    "id": "large_castle_door",
+    "name": "Large Castle Door",
+    "author": {
+      "Tina": "All"
+    },
+    "license": "CC0 https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/large_castle_door"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/modular_factory_facade/modular_factory_facade_1k.fbx",
+    "size": 3767196,
+    "md5": "c8a9a316c35528da5bd8ed2e1c237175",
+    "id": "modular_factory_facade",
+    "name": "Modular Factory Facade",
+    "author": {
+      "James Ray Cock": "All"
+    },
+    "license": "CC0 https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/modular_factory_facade"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/modular_wooden_pier/modular_wooden_pier_1k.fbx",
+    "size": 2722444,
+    "md5": "ccf6b26e7b6a91ba82bf3756856d4eb9",
+    "id": "modular_wooden_pier",
+    "name": "Modular Wooden Pier",
+    "author": {
+      "Rico Cilliers": "All"
+    },
+    "license": "CC0 https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/modular_wooden_pier"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/mountainside/mountainside_1k.fbx",
+    "size": 13829804,
+    "md5": "8a5a70807e066b78e4678e20dbdc5cca",
+    "id": "mountainside",
+    "name": "Mountainside",
+    "author": {
+      "Dario Barresi": "Photography",
+      "Rico Cilliers": "processing"
+    },
+    "license": "CC0 https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/mountainside"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/overhead_crane/overhead_crane_1k.fbx",
+    "size": 3067164,
+    "md5": "0ccd67ff240b63fa95f7b493d8128752",
+    "id": "overhead_crane",
+    "name": "Overhead Crane",
+    "author": {
+      "Timothy3D": "All"
+    },
+    "license": "CC0 https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/overhead_crane"
+  }
+]

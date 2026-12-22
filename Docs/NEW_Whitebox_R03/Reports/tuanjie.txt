@@ -1,0 +1,5 @@
+Tuanjie 2022.3.62t20 (URP)
+14 prefabs / 12 vehicle rigs / 579 mesh renderer references verified / 18 paired LODGroups.
+Finale: two MeshColliders on layers 9 and 12. Arrival vertical Physics.Raycast hit layer 9 at 0.350 m.
+Apron road contact checks passed: 504. End guard present.
+Portal editor fixture: two R03 scripts, stubbed car/XR/input dependencies, blank gate root. Original destination and key preserved. Independent copy has its own trigger, 96 m destination and no test key. 3 local box position checks. Play Mode tests are reported separately. No full race, HMD or performance test.
