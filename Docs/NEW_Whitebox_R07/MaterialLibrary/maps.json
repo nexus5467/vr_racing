@@ -1,0 +1,538 @@
+[
+  {
+    "file": "01_Finale/snow_field_aerial/Diffuse.jpg",
+    "sha256": "aa52efea36819ea5bdbefad370cbcd587952f622eb526218bcfa0c72c3fd047a",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/snow_field_aerial/nor_gl.jpg",
+    "sha256": "1b5807059f13b46adfef3aa8fbbaea61495f3ff97659145a2430f2e1e0f684b3",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/snow_field_aerial/Rough.jpg",
+    "sha256": "e41cf2c3d4af5b0f67665d0f41a3f94e26556b298944d3f19687ac172ea320a8",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/snow_02/Diffuse.jpg",
+    "sha256": "d185c2853c7e674161789db4eed1c5708d85e4f6e3dcb5698209568adf02aa98",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/snow_02/nor_gl.jpg",
+    "sha256": "288539ee33387e91035be4dc8d10da574bf6a95c8374d33b6b1dc465c6949e8f",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/snow_02/Rough.jpg",
+    "sha256": "9cfa994318ef190d4540875a166c7c745184c1a166e82271bca7c0a628f8820f",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/marble_cliff_04/Diffuse.jpg",
+    "sha256": "f89fd9d02eb3b75dda30283564f2ba5c89810156576b5328b19abc0a301c060d",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/marble_cliff_04/nor_gl.jpg",
+    "sha256": "ad3786a3e8e4a76b61ed20968120a923fe6ad79ce5760b3e4d8d5b5f9621147a",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/marble_cliff_04/Rough.jpg",
+    "sha256": "d09efb7f5472b94b323e66e26879e417390713a260bf9fa5b87fdaa7c1737ad3",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/asphalt_track/Diffuse.jpg",
+    "sha256": "742d1d79560bd661d5871afc857e981e25dcd563bfd24385cbd063ebcaeef06c",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/asphalt_track/nor_gl.jpg",
+    "sha256": "d9c635867ed0e022580baac711e0dcff679f8301cd906dff162be1bfbad8cfcd",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/asphalt_track/Rough.jpg",
+    "sha256": "b934fb6fbe05770df95fa94fee3a12d45eb121621ce96e9b262f403d49ee493e",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/grey_roof_tiles/Diffuse.jpg",
+    "sha256": "f0ccddb07c8b21cd7825fd2c4cdf04cff23ec9fc52a92578122036ccf22a8a90",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/grey_roof_tiles/nor_gl.jpg",
+    "sha256": "e91134466a2aec440eae42ccef20f7055d87bf8caac208555eb1f069578eb29a",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/grey_roof_tiles/Rough.jpg",
+    "sha256": "404d04cfdb77f2537d5cf4f9249bd7c8d265a303c73b7bf362af1f109c88299c",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/japanese_cedar_planks/Diffuse.jpg",
+    "sha256": "92fd3742f4744e6262e8093c5dfb919a6bbabac48fe672734d4cba7bc5a4aea3",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/japanese_cedar_planks/nor_gl.jpg",
+    "sha256": "8f9d6194b9345b9a89702a0a146edf70728a2dc2d23050b60260a1442a2df526",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/japanese_cedar_planks/Rough.jpg",
+    "sha256": "4599cdbbdcc86b5c2bef6744fdaf662cb3742d05ae6f47515af545653e72a1d0",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/granite_tile/Diffuse.jpg",
+    "sha256": "758f9b1cdce11bc6f6a805cdea18fb789639befe40608020ab6087c5c1cba1e5",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/granite_tile/nor_gl.jpg",
+    "sha256": "53a80f10b8a8b38ac6551e4a838d1ef77602e74858dfb2364f96be5450c3bc11",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/granite_tile/Rough.jpg",
+    "sha256": "cc05cf72ced0fdad6c6adb9d87c5b8cfc7afff7b045035974622378b38a558be",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/grey_plaster/Diffuse.jpg",
+    "sha256": "2cd3a4fb2723d93da0eccf9b23aced757acabc35f94b0a97fc8986fe7e4242b5",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/grey_plaster/nor_gl.jpg",
+    "sha256": "8edc6d8b8258f85ed741551f30bfee9807f3fcbfe14678f5c283435c66590e2f",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "01_Finale/grey_plaster/Rough.jpg",
+    "sha256": "5b67dd0ab5d0236e073c9f138f3f822f1cf2ae51a1046da0637a657aca69511e",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/leather_white/Diffuse.jpg",
+    "sha256": "5b2d3f7c2f6f10ea65a644353a9f4e0ce87a6737e09b4cb38c1e1ad3257c86a4",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/leather_white/nor_gl.jpg",
+    "sha256": "f06e81389faf7c4bef47b8ed5a5c433b6e3b7d0ac77e4090f65ed9d964a589f6",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/leather_white/Rough.jpg",
+    "sha256": "ccf43d38aadaf2b16bf10b587c082a81928cf63f028bd59d061181fb7967af8c",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/brown_leather/Diffuse.jpg",
+    "sha256": "b0de2403a31efa31e501b0028c0bd8e504d5bd6318f4a5ce90c550c3067f96d8",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/brown_leather/nor_gl.jpg",
+    "sha256": "3386277290af50b4d464dc9a9f195bbf8dd6f137b9ae0274552397d2f0135c98",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/brown_leather/Rough.jpg",
+    "sha256": "8a47afca2630310849034fe40ca9497db0956c67c0d933e6efd49d3cd2befe83",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/Metal032/Diffuse.jpg",
+    "sha256": "f444c07a08de291049d0dda880d6fca9faae4b172f293f604c87e5e96ad30370",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/Metal032/Metal.jpg",
+    "sha256": "b65d6b9091747bd81ee58adedcb6209d8ee21b2bde9298d7216989ada85ef622",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/Metal032/nor_gl.jpg",
+    "sha256": "b84a0bfe4639b7e3fac36d04adf1844e0e2654f987a36ece5c966ad77921cd27",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/Metal032/Rough.jpg",
+    "sha256": "8a0570593c028cf0eca32a0107d7bc936817f0de7076f1b8b8f48ea7745aee27",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/Plastic010/Diffuse.jpg",
+    "sha256": "9e966978debc85c05e1e4834e1ac8406d863f9267c396d1580ec2d94fdce9738",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/Plastic010/nor_gl.jpg",
+    "sha256": "70e36c645d2d6bc9ddc79b86d1275147c52947613fed8ed75dc6aec5d9282187",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/Plastic010/Rough.jpg",
+    "sha256": "44a1a3eb43252db6c242cd3e777a2e41819e872058e032e3cf8285cc578f35bb",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/Rubber004/Diffuse.jpg",
+    "sha256": "9d560551d0beae1726f98c8a72a12441a01e28413417ebd0c8229bcec20dbcfc",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/Rubber004/nor_gl.jpg",
+    "sha256": "59242ba156992a6cf9f8cb461be117667f8e14d0aad5a6a801f6fc825223d4df",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "02_Cars/Rubber004/Rough.jpg",
+    "sha256": "84486ce9e73fa0dc4c70ec86ab33e94e409ebdd8ad194f164abf554a167ccdc7",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/coral_ground_02/Diffuse.jpg",
+    "sha256": "2905e2711da7e5945bd0e92d22277102c30d58388f9dd3719611c80646e03797",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/coral_ground_02/nor_gl.jpg",
+    "sha256": "9d97d761d7bae874cbda178c8d3d8ed22c8ac88b03754c58b3519e4ec8373e34",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/coral_ground_02/Rough.jpg",
+    "sha256": "1d648b8051d29238c92083710d0ede686113bbe98470054c477c42cd4649dea9",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/coral_gravel/Diffuse.jpg",
+    "sha256": "f1cef85165af97b22fe9d992bdcda08f0c24889d41aa54b918a7cb88b1bc4cf2",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/coral_gravel/nor_gl.jpg",
+    "sha256": "7e1100f5dade34c07001ba82a28f13f3bbd1411d0fe1c7210a60c64900cd20d9",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/coral_gravel/Rough.jpg",
+    "sha256": "257ed8646a51f7b0ebd57f96bff23fab420e4992da075ccf4403082ff9a2f4f5",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/coast_sand_03/Diffuse.jpg",
+    "sha256": "b64e5eb08f7d83d05ef2f277e67c78e4619bd1b87a34638458f03868def2fb89",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/coast_sand_03/nor_gl.jpg",
+    "sha256": "4f3c0865e73288670522f5c426d18e21f53bf122e88b2b61e442af94cf8cb623",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/coast_sand_03/Rough.jpg",
+    "sha256": "38c412884a8aa8bbe330d39f799938116dada5f75cb59818511c75088cb8adce",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/rusty_metal_02/Diffuse.jpg",
+    "sha256": "4c887dd400ed8a5964377c65e20654262307d6888443eae85feb80cc6e72287a",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/rusty_metal_02/nor_gl.jpg",
+    "sha256": "a7aa9c3e4b6859c723c8e9dc5b96d7ed6eed863271358a91641c727555da75ce",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "03_Ocean/rusty_metal_02/Rough.jpg",
+    "sha256": "1d0748dfe7754d8b18c1dea5a2dff2da30848787d35abeb916c34b804decca3a",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/rock_face_03/Diffuse.jpg",
+    "sha256": "644ee79df7ffbf5f6afc330b64dd3f33794bab8820915fe61ffe0c88ecfd7ece",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/rock_face_03/nor_gl.jpg",
+    "sha256": "a498cef4ba6191f6959b6d03fb835263c77271948264a289af24497ab7111dec",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/rock_face_03/Rough.jpg",
+    "sha256": "9ca3e9e196685f702328f24d66f039b72f5330fc35cf2a2c265cfa50a7916301",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/mossy_rock/Diffuse.jpg",
+    "sha256": "98ecbd1d19953433f5909b79958992b1da2b45addbee772d1d4c27287f368499",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/mossy_rock/nor_gl.jpg",
+    "sha256": "78c05b52eb78617fcce4fde7a9ac4872a9725fb2d13aff33248cbdb9c6330563",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/mossy_rock/Rough.jpg",
+    "sha256": "341c4f85e9b350738d30e82e616177316cc5fcbc3e8b5ee9777db47dfc5e6b7a",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/concrete_wall_005/Diffuse.jpg",
+    "sha256": "5329e73ac835b448ddea3682c78122354ff9050d5726cc36fd312d282e3fe0d5",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/concrete_wall_005/nor_gl.jpg",
+    "sha256": "298f9dab38c06bc7d2124db5996b43798baf19cf82055a10e49ad7b6b4363bb7",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/concrete_wall_005/Rough.jpg",
+    "sha256": "a1c0f6bec0e592479c42af82896b69944445d200a1c29cb42fc2f34ea49943a9",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/cobblestone_floor_02/Diffuse.jpg",
+    "sha256": "1a2d1f21ccff0f70cd181c28f529ce040c123b5c605cc0069f26450040bd6b40",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/cobblestone_floor_02/nor_gl.jpg",
+    "sha256": "3849d3d07b9de564a3b50c0878ce752502fd071f9b63cb6b2acea5d16de72606",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/cobblestone_floor_02/Rough.jpg",
+    "sha256": "a696caf242e449531712fc31e7f402eaf1a89e2c4044ec6c4d3ea5bf60dd2bc6",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/blue_painted_planks/Diffuse.jpg",
+    "sha256": "9119f96962f9ebf7fc0b3b8bbdb95aef8422fcb92434331fb17bb56cf1847785",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/blue_painted_planks/nor_gl.jpg",
+    "sha256": "89d6e8524189e29e9323bb5a8f25a2acf431e809f52e5559bdc4ddf4a88aea73",
+    "pixels": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "file": "04_Original/blue_painted_planks/Rough.jpg",
+    "sha256": "fd0a9eb9c7d94723ba8890b23d0b527ef2a5fdc171b5fd980c93ea25e10a2f12",
+    "pixels": [
+      2048,
+      2048
+    ]
+  }
+]
