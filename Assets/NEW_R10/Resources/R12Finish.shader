@@ -73,7 +73,7 @@ Shader "VRRacing/R12/CabinFinish"
     float nearMetal=1-smoothstep(.002,.011,abs(i.local.x));
     float wear=saturate((.65*wide.r+.40)*(.51+.49*nearMetal));
     if(k==1||k==15||k==13)rough-=wear*.131;
-    float3 tileN=normalize(n+.079*(micro.r*float3(.33,-.12,1)+micro.a*float3(1,.24,-.13))*(1-metal));
+    float3 tileN=normalize(n+.052*(micro.r*float3(.33,-.12,1)+micro.a*float3(1,.24,-.13))*(1-metal));
     n=tileN;
     float nap=0;
     if(wheel){
@@ -99,7 +99,7 @@ Shader "VRRacing/R12/CabinFinish"
       base*=1+(sport?.06:.13)*pore-(sport?.18:.72)*holes;
       rough=(sport?.793:.61)-.072*thumb+.14*fleck;
       nap=sport?.024:.009;
-      n=normalize(n+float3(micro.r,micro.a,micro.g)*(sport?.169:.105));
+      n=normalize(n+float3(micro.r,micro.a,micro.g)*(sport?.121:.066));
       if(id==0 && p.y>.125){
        float twill=saturate(.48+micro.a*.84);
        base=float3(.014,.018,.022)*(.72+.67*twill);rough=.332;
@@ -121,6 +121,12 @@ Shader "VRRacing/R12/CabinFinish"
     if(leather || rubber){
      base*=1+.75*detail.grain;
      rough=clamp(rough+.26*detail.rough,.38,.87);
+    }
+    if(leather){
+     // Larger coated panels are matte. The grip remains smoother at the thumb.
+     float coated=k==6?.53:k==0?.59:.57;
+     float sheen=wheel?.46:coated;
+     rough=clamp(max(rough,sheen)+.074*detail.rough+.031*wide.r,.43,.9);
     }
     if(rubber){base+=float3(.0021,.0026,.0032)*(1+.74*detail.grain);rough=max(.69,rough);}
     if(metal>.5){
@@ -152,20 +158,22 @@ Shader "VRRacing/R12/CabinFinish"
     float3 incident=env*(.68-.34*rough)+night*spec*(.4-.27*rough);
     float3 f0=lerp(float3(.038,.039,.042),base,metal);
     float3 color=base*(1-metal*.78)*(.39+.65*ambient)*(.22+.78*night);
-    color+=lerp(f0,1,edge*.64)*incident*(1-.81*rough);
+    float edgeStrength=leather?.36:textile?.19:.64;
+    color+=lerp(f0,1,edge*edgeStrength)*incident*(1-.81*rough);
     if(k==19)color+=float3(.05,.043,.04)*edge*night;
+    // The fibre lobe also receives the local occlusion and the panel light.
+    if(leather||textile)color=R14Soft(color,n,view,textile?1:.15,night);
+    if(wheel)color+=night*nap*pow(1-nv,2);
     color*=R13Cabin(i.ws,n,view,ao);
     float grazing=pow(1-nv,3);
     float brushed=exp2(-abs(ray.y-.29+micro.g*.08)*18);
     color+=metal*(1-ao*.8)*night*(.021+.077*brushed+.046*grazing)*(1+micro.g*.59+.19*detail.grain);
-    if(leather||textile)color=R14Soft(color,n,view,textile?1:.15,night);
     if(k==5||k==13)color*=.79;
     if(k==12)color+=night*brushed*.032*(1-ao);
     if(k==12||k==8)color+=env*(.024+.033*grazing)*(1-.75*ao);
     emission+=active*float3(.19,.03,.003);
     if(k==9)emission*=.74+.18*_R13Glow.x+.27*_R13Glow.w;
     if(wheel){
-     color+=night*nap*pow(1-nv,2);
      color+=night*float3(.012,.013,.015)*metal;
      if(k==1)color*=1.14;
     }

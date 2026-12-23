@@ -1,4 +1,5 @@
 from cockpit import *
+from softtrim import eyebrow
 def gt(t):
  # The four original air outlets have different axes.
  for x,y,z in [(-666,825,42),(-82,824,34),(176,826,34),(694,821,52)]:
@@ -30,10 +31,15 @@ def gt(t):
  # Saddle around the existing three selector switches.
  for s in [-1,1]:
   p=curve([[16+s*34,476,-162],[16+s*45,505,-89],[16+s*56,542,11],[16+s*78,600,73]])
-  t.sweep(p,8,Carbon,9,X)
+  t.sweep(p,8,Carbon,18,X)
+  sdl=curve([[16+s*48,470,-180],[16+s*62,500,-89],[16+s*68,535,11],[16+s*80,590,75]],23)
+  t.sweep(sdl,[6+7*sin(k*pi/22) for k in range(23)],Hide,16,X,1.14)
+  t.sweep(sdl+Y*8+X*4*s,.92,Stitch,6,X)
   t.sweep(p+Y*7,2,Metal,7,X)
   t.seam(p+X*9*s+Y*4,.93)
   g=t.at((s*(740 if s<0 else 747),747,-403),ax(Z,Y,s*X))
+  roll(g,0,(0,4,5),493,76,44,Hide,24,6)
+  folded(g,0,0,25,4.3,442)
   g.slab((0,-2,1),459,31,28,Carbon,13,3,3)
   g.sweep(curve([[-222,9,0],[-75,14,-4],[103,13,-5],[226,6,0]]),1.6,Metal,6)
   g.seam([(-215,-8,0),(-53,-8,0),(207,-8,0)])
@@ -45,11 +51,12 @@ def gt(t):
 def oldDoor(t,i,s):
  w,y,z,len0=[(676,775,240,790),(676,775,240,790),(716,802,243,826),(716,802,243,826),(648,954,255,722),(0,0,0,0),(700,1918,1370,690)][i-13]
  g=t.at((s*w,y,z),ax(Z,Y,s*X));mt=metal(i)
- g.slab(O,len0,169,62,Hide,39,8,4)
+ roll(g,i,O,len0,169,62,Hide,39,8,4)
  g.slab((-34,6,-7),len0-132,127,24,Carbon if sport(i) else Dot,41,4,4)
  g.rim((-34,6,-9),len0-133,129,40,9,2.5,Edge,4)
  g.seam(curve([(-len0*.45,75,0),(-53,83,-2),(len0*.39,73,0)]))
- g.slab((-40,-78,-60),len0-194,65,101,Hide,21,4,4)
+ roll(g,i,(-40,-78,-60),len0-194,65,101,Hide,21,4,4)
+ folded(g,i,-40,-97,-60.83,len0-241)
  g.slab((-65,-66,-62),len0-294,23,12,insert(i),9,2)
  a=top(g,(-70,-44,-31));a.slab(O,151,45,17,Black,10,3)
  for j in range(4):key(a,(j-1.5)*31,0,-6,27,22,White,Edge,j)
@@ -84,13 +91,13 @@ def legacySelector(t,i):
  a.washer(Z*27,40,5,3,Accent,24)
  a.turn(Z*38,[(30,0),(35,14),(42,23),(40,29),(49,37),(55,52),(52,60),(63,76),(66,90)],Boot,18)
  mark(p,start,3,(0,-88,0))
- a.slab((0,0,88),147,164,102,Hide,23,4)
+ roll(a,i,(0,0,88),147,164,102,Hide,23,4)
  a.rim((0,0,86),141,155,16,9,4,Edge)
 def historic(t,i):
  for s in [-1,1]:oldDoor(t,i,s)
  x,y,z={13:(-351,861,490),14:(-351,861,490),15:(-318,867,438),16:(-318,867,438),17:(363,1058,615),19:(380,2070,1710)}[i]
  mt=metal(i);g=t.at((x,y,z))
- g.slab(O,493,119,118,Hide,18,6,4)
+ roll(g,i,O,493,119,118,Hide,18,6,4)
  g.slab(-Z*6,472,86,21,insert(i),16,4)
  g.rim(-Z*9,477,91,16,9,2.8,mt,3)
  g.slab((0,50,-1),463,4,12,Accent,1.5,.46,1)
@@ -112,13 +119,13 @@ def historic(t,i):
  if i in (13,14,15,16):
   p=595 if i<=14 else 475
   u=t.at((32,p-35,250 if i<=14 else 227))
-  u.slab((0,-99,-176),177,190,408,Hide,24,6)
+  roll(u,i,(0,-99,-176),177,190,408,Hide,24,6)
   legacySelector(t,i)
   t.at((0,675,475 if i<=14 else 441)).slab(O,221,51,106,Black,9,2)
   bank(t,(0,675,467 if i<=14 else 433),6)
  if i==17:
   u=t.at((3,922,548))
-  u.slab(O,256,93,119,Rim,13,3)
+  roll(u,i,O,256,93,119,Rim,13,3)
   bank(u,(0,14,-5),5);knob(u,(92,0,-10),19,Gold);knob(u,(-92,0,-10),19,Gold)
   legacySelector(t,i)
  if i==19:
@@ -163,6 +170,7 @@ def make(i):
   for s in [-1,1]:coupeDoor(t,i,m,s)
  elif i==18:motorcycle(t,w,m)
  else:historic(t,i)
+ eyebrow(t,i)
  from handwheel import wheel
  wheel(w,i)
  fixtures(t,w,i,m)

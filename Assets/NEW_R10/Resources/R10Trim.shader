@@ -21,8 +21,7 @@ Shader "VRRacing/NewR10/Trim" {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float3 q=mul(_BodyLocal,float4(i.ws,1)).xyz;
     float3 n=normalize(i.n),v=normalize(GetCameraPositionWS()-i.ws);
-    float nv=abs(dot(n,v)),fr=pow(1-nv,3);
-    float3 refl=R10Env(reflect(-v,n),4.1);
+    float nv=saturate(abs(dot(n,v))),fr=pow(1-nv,3);
     float3 field=R10Night();
     if(_MaterialKind>2.5){
        // The R06 fittings and upholstery are authored in local millimetres.
@@ -41,7 +40,7 @@ Shader "VRRacing/NewR10/Trim" {
        float3 base=button?float3(.013,.016,.020):suede?float3(.045,.039,.038):float3(.027,.024,.023);
        base*=1+g.r*.37+skin.grain*.64;
        if(suede)base*=1+.21*g.a+.092*R14Weave(uv);
-       float3 c=base*light+env*(button?.009:.016)*(1+1.8*grazing);
+       float3 c=base*light+env*(button?.009:suede?.006:.013)*(1+1.57*grazing)*(1-.49*skin.rough);
        c=R14Soft(c,normal,v,suede?1:.22,field);
        if(metal){
           float brush=exp2(-abs(ray.y-.27+g.g*.164)*11);
@@ -51,6 +50,7 @@ Shader "VRRacing/NewR10/Trim" {
        return half4(c*R13Cabin(i.ws,normal,v,0),1);
     }
     if(_MaterialKind>1.5){
+       float3 refl=R10Env(reflect(-v,n),4.1);
        float3 rubber=float3(.019,.021,.023)*(.52+.53*saturate(n.y+.32));
        rubber*=lerp(1.0,.44,step(.5,abs(i.uv.x-14.0)));
        return half4(rubber*field+refl*(.009+.013*fr),1);
@@ -64,16 +64,16 @@ Shader "VRRacing/NewR10/Trim" {
     R14Detail detail=R14Read(q,n,0,1);
     n=detail.normal;
     nv=saturate(abs(dot(n,v)));fr=pow(1-nv,3);
-    refl=R10Env(reflect(-v,n),4.14+.77*detail.rough);
+    float3 refl=R10Env(reflect(-v,n),4.46+.95*detail.rough);
     float groove=smoothstep(-.174,-.168,seam)*(1-smoothstep(-.157,-.151,seam))*(1-pillar)*height;
     float3 leather=lerp(float3(.016,.016,.018),float3(.03,.029,.030),height);
     leather=lerp(leather,float3(.053,.051,.049),pillar*.57);
     leather*=(.91+.12*roll)*(1-.17*groove)*(1+.31*grain+.73*detail.grain);
     float direction=saturate(.47+.44*n.y+.1*dot(n,GetMainLight().direction));
     float rollHighlight=pow(saturate(n.y*.52+dot(n,v)*.53),5);
-    leather+=float3(.018,.015,.012)*rollHighlight*(1+.18*grain);
+    leather+=float3(.012,.011,.010)*rollHighlight*(1+.13*grain-.48*detail.rough);
     float3 coat=leather*(.22+.78*field)*(.82+.18*direction);
-    coat+=refl*(.010+.024*fr)*(1+.65*grain);
+    coat+=refl*(.009+.016*fr)*(1+.28*grain-.34*detail.rough);
 
     if(_MaterialKind<.5){
       float originalPillar=saturate((abs(q.x-.01)-.51)*8);
@@ -87,7 +87,7 @@ Shader "VRRacing/NewR10/Trim" {
       float originalGrain=smoothstep(.05,.49,length(abs(frac(warp)-.5)));
       baseTrim*=1+.18*(originalGrain-.55)*(1-smoothstep(.32,1.4,length(fwidth(warp))));
       float intensity=.54+.46*saturate(.35+.65*n.y+.2*dot(n,GetMainLight().direction));
-      baseTrim=baseTrim*field*intensity+refl*(.022+.092*fr);
+      baseTrim=baseTrim*field*intensity+refl*(.014+.044*fr);
       float dash=1-smoothstep(.955,1.012,q.y);
       float leatherZone=smoothstep(.817,.88,q.y)*smoothstep(-.38,-.28,q.z)
        *(1-smoothstep(.47,.56,q.z))*max(dash,pillar);

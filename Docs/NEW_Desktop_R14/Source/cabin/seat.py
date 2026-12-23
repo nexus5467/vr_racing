@@ -1,11 +1,12 @@
 from forms import *
+from softtrim import roll
 from scipy.interpolate import PchipInterpolator
 patterns=json.loads(Path("tailor.json").read_text())
 def cove(g,ctrl,rad,tone,flat=1,hint=X):
- t=np.linspace(0,1,21)
+ t=np.linspace(0,1,29)
  pts=PchipInterpolator(np.linspace(0,1,len(ctrl)),ctrl)(t)
  profile=PchipInterpolator(np.linspace(0,1,len(rad)),rad)(t)
- g.sweep(pts,profile,tone,10,hint=hint,flat=flat)
+ g.sweep(pts,profile,tone,20,hint=hint,flat=flat)
  return pts,profile
 def cord(p,r,w,direction=1):
  # Follow a generator of the actual tessellated ellipse.
@@ -21,7 +22,8 @@ def seat(g,i):
  spring=Trim if trail else Velvet
  u=g.at(O,rx(tilt))
  def pad(tool,pos,w,h,d,m,r,s=0):
-  tool.at(pos,ry(pi)).slab(O,w,h,d,m,r,7,4,s)
+  if w>=170:roll(tool.at(pos,ry(pi)),i,O,w,h,d,m,r,7,5,s)
+  else:tool.at(pos,ry(pi)).slab(O,w,h,d,m,r,7,4,s)
  # Tapered moulded back and folded shoulder support.
  strips=[]
  for y,w,depth,front,r in [(-36,.83,83,27,23),(-15,.94,121,34,35),(90,.98,115,23,33),(245,.90,93,8,28),(396,1.02,94,9,28),(467,.99,96,14,36),(511,.80,93,12,37),(525,.57,74,4,28)]:
@@ -45,9 +47,9 @@ def seat(g,i):
  for h in [-1,0,1]:pad(u,(h*15,607,64),6,24,5,Accent,2)
  # Seat base, inset cushions and side bolsters.
  b=g.at((0,0,188),rx(pi/2-.074))
- b.slab((0,0,-27),width,452,132,Hide,59,17,4)
+ roll(b,i,(0,0,-27),width,452,132,Hide,59,17,4)
  b.slab((0,0,74),width*.91,433,44,Black,31,9,3)
- for j in range(5):b.slab((0,146-j*78,-46),width*.68,76,45,spring,19,9,3,-6)
+ for j in range(5):roll(b,i,(0,146-j*78,-46),width*.68,76,45,spring,19,9,3,-6)
  for h in [-1,1]:
   a=g.at(O,ax(X*h,Y,Z))
   pt,r=cove(a,[(width*.35,37,-2),(width*.394,64,111),(width*.412,79,262),(width*.39,68,365),(width*.34,18,405)],[20,42,40,37,14],Rim,1.19)

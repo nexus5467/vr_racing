@@ -1,5 +1,13 @@
 # R14 制作文件
 
+## NEW R14.3 驾驶位
+
+- cabin/NEW_R14_Seats.blend 保存含新部件的驾驶位和转向套件。softtrim.py 按毫米定义皮革软包的凸度、圆角和仪表罩。canopy.py 按车型生成前顶棚和 A 柱，按各车头顶内表面采样补偿内衬曲率，保持原有玻璃和后舱独立。
+- contact.npz 由原座舱内饰的局部不透明三角形生成，仅用于离线烘焙。顶点以四分之一毫米为单位保存，已剔除替换的后排和旧赛车座椅。烘焙时从 64 个球面方向按法线半球积分，混合 34 mm 和 135 mm 遮蔽距离，方向盘、后舱仍独立烘焙。体积保持 120 × 72 × 88 个 R8 体素，对前舱固定件按三个尺度滤波并上移 85 mm。动态件不写入固定体积。
+- Reports/Driver.csv 里的 original_vertices 是这一版合并顶棚之前的驾驶位顶点数。contact_triangles 仅为烘焙参考面，不会增加游戏绘制量。AO 列统计整个固定网格，包含被遮住的底面。
+- 在 Source 下执行 `python drivercheck.py <R14.2的R12Cabins.bytes> <本版R12Cabins.bytes> ../Reports`。脚本检查闭合边、动态部件位置、转向件二进制数据、枢轴和顶棚视野。按 DriverEyes.csv 记录的车体局部眼点，向前左右各 15° 每 1° 测一次，仰角及水平侧向按 0.25° 递增，射线长 1.3 m。结果里 60° 仰角和 85° 水平侧向表示扫描到上限时未命中。
+- 历史对照以 992c5f0 为 R14.2 基线。用当前测试探针在其副本中执行 R10Inventory.Review 并单独保留输出。本版 Garage 还会输出 Glance0000 到 Glance1439，复制 glance.py 到 VRwork/R14 下运行可生成驾驶位展示视频。视频为脚本控制的视线移动，镜头在原始司机座位，按每秒 24 帧合成。
+
 - cabin/NEW_R14_Rear.blend 是 R14.2 后舱源文件，按车号分别保存独立的后舱模型。cabin/rear.py 生成座椅与侧围，utility.py 生成双座、竞赛车和货厢。backbake.py 导出 R14Rear.bytes 并写入遮蔽值。mask_back.json 按原车车身网格的顶点数量、材质槽与索引范围标记要隐藏的旧后座。若重新导入原车后顶点顺序发生变化，应重新核对这些范围。
 - NEW_R14_812.blend 保存了实际车身网格和分离法线，左右翼子板有独立的顶点组。Blender 中的车漆用于查看模型，游戏的清漆计算在 Assets/NEW_R10/Resources/R10Enamel.shader 中。
 - cabin/NEW_R14_Seats.blend 按车型编号保存座舱和单独的转向件。R13_Shadow 和 R13_Response 是网格属性。车身和座舱分别导出。原有主体及部分仪表、拨片、按键和座椅留在项目里，单独打开这两份源文件无法显示整车。
@@ -20,7 +28,7 @@ python verify.py <R13资源目录> <R14资源目录>
 
 ## 游戏内测试
 
-在测试工程副本中，将 ../QA/R10Probe.cs 放入 Assets，将 ../QA/R10Inventory.cs 放入 Assets/Editor，将 ../QA/routeL.csv 与 right.csv 放入工程同级的 VRwork/R14/Rear 文件夹。运行团结引擎 2022.3.62t20，使用 `-batchmode -force-d3d11 -projectPath <工程路径> -executeMethod R10Inventory.Garage -logFile <日志文件>`，进入播放模式后测试工具会自动退出。
+在测试工程副本中，将 ../QA/R10Probe.cs 放入 Assets，将 ../QA/R10Inventory.cs 放入 Assets/Editor，将 ../QA/routeL.csv 与 right.csv 放入工程同级的 VRwork/R14/Sight 文件夹。运行团结引擎 2022.3.62t20，使用 `-batchmode -force-d3d11 -projectPath <工程路径> -executeMethod R10Inventory.Garage -logFile <日志文件>`，进入播放模式后测试工具会自动退出。
 
 - Garage 使用编辑器虚拟键盘注入 W、D、A、S、空格，条件包括挡位变化、脚刹、手刹、转向轴对齐和可见转角大于 5°。切换到追尾视角检查座舱额外部件的隐藏情况，再切回 812。按键时长固定，不等同于打满方向。
 - Orbit 从前轮拱、灯组和整车三个距离录制环拍，检查 3 档后视镜及阵雨。随附视频录于本轮车身和场景改动完成后、方向盘细调之前。

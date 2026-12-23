@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(2100)]
 public class R10Probe:MonoBehaviour,PG.ICarControl {
- const string work="../VRwork/R14/Rear/";
+ const string work="../VRwork/R14/Sight/";
  string run;Camera view;GameObject go;Rigidbody rb;PG.CarController car;ArcadeDriftController drift;Keyboard keys;
  DriverInputRouter router;UvcpDriverAdapter input;WheelCollider[] wheels;StreamWriter csv;
  float start;int j;int count;
@@ -180,18 +180,15 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
       Shot(label+i.ToString("D2"));
     }
     float side=eye.x>0?-1:1;
-    At("Door",25,side*(-58));At("Core",25,side*28);At("Wheel",24,0);At("Shift",43,side*42);
-    At("Seat",27,side*99);At("Post",0,side*(-34));At("Belt",12,side*109);
-    At("Shoulder",17,side*132);
-    float top=eye.y+(i==0?.04f:.025f);
-    view.fieldOfView=77;
-    pose.SetPositionAndRotation(t.TransformPoint(new Vector3(0,top,eye.z+.11f)),t.rotation*Quaternion.Euler(23,180,0));
-    Shot("Rear"+i.ToString("D2"));
-    view.fieldOfView=67;
-    pose.SetPositionAndRotation(t.TransformPoint(new Vector3(0,top,eye.z-.22f)),t.rotation*Quaternion.Euler(14,180,0));
-    Shot("Shelf"+i.ToString("D2"));
-    pose.SetPositionAndRotation(t.TransformPoint(new Vector3(0,eye.y-.14f,eye.z-.558f)),t.rotation*Quaternion.Euler(19,side*35,0));
-    Shot("Bags"+i.ToString("D2"));
+    view.fieldOfView=fov;
+    Debug.Log($"R143 eye {i} pos={eye:F5} rot={Quaternion.Inverse(t.rotation)*rot:F5} fov={fov:F3}");
+    At("Head", -19,side*6);
+    At("Post", -6,side*(-36));
+    At("Door",24,side*(-55));At("Core",21,side*29);At("Wheel",22,0);
+    At("Trim",18,side*61);
+    At("Visor",-22,side*39);
+    At("Seat",24,side*85);
+    if(run=="review"){pose.SetPositionAndRotation(pos,rot);view.fieldOfView=fov;return;}
     var driver=t.GetComponent<PG.CarController>();
     var rig=t.GetComponent<R08WheelRig>();
     Transform pivot=rig?rig.steering:driver.SteerWheel;
@@ -328,6 +325,22 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
         if(run=="layout")SurveyCabin(pg,i,name);
         Shot("Interior"+i.ToString("D2"));
         Angles(i,pos,pg.transform);
+        // Script an eye-level glance without moving the seat, changing lens
+        // or touching the steering/physics. Capture two frames per update.
+        if(run=="garage"){
+           float sideLook=pos.x>0?-1:1;
+           float Ease(float u){u=Mathf.Clamp01(u);return u*u*(3-2*u);}
+           for(int sampleId=0;sampleId<120;sampleId++){
+              float f=sampleId/119f;
+              float yawPan=-28*Ease((f-.038f)/.283f)+55*Ease((f-.33f)/.45f)-27*Ease((f-.81f)/.19f);
+              float pitchPan=-13*Ease((f-.09f)/.299f)+37*Ease((f-.392f)/.34f)-24*Ease((f-.8f)/.2f);
+              var origin=view.transform.position;var neutral=view.transform.rotation;
+              view.transform.SetPositionAndRotation(pg.transform.TransformPoint(pos),pg.transform.rotation*Quaternion.Euler(pitchPan,sideLook*yawPan,0));
+              Shot("Glance"+(slot*120+sampleId).ToString("D4"));
+              view.transform.SetPositionAndRotation(origin,neutral);
+              if(sampleId%2==1)yield return null;
+           }
+        }
         var rear=FindObjectOfType<VRRacing.Desktop.R14Rear>();
         bool bench=i==1||i==3||i==6||i==7||i==9||i==12;
         Debug.Log($"R14 rear fit {i} visible={rear&&rear.Visible} removed={(rear?rear.Removed:0)}");

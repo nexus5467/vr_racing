@@ -162,7 +162,7 @@ Shader "VRRacing/R11/Cabins"
     float visible=1-smoothstep(.34,.89,length(fwidth(grid)));
     grid.x+=.5*step(.5,frac(grid.y*.5));
     float holes=(1-smoothstep(.088,.192,length(frac(grid)-.5)))*visible*inset;
-    float grain=(1+.62*d.grain+.33*relief.r);
+    float grain=(1+.79*d.grain+.23*relief.r);
     float3 albedo=_TrimColour.rgb*lerp(grain,1+.38*relief.a+.096*R14Weave(uv),nap);
     albedo*=1-holes*.62*(1-nap);
     // Slightly lighter raised seat centres keep a visible colour break at dusk.
@@ -170,8 +170,8 @@ Shader "VRRacing/R11/Cabins"
     float lit=.43+.48*saturate(.35+.57*n.y+.19*dot(n,GetMainLight().direction));
     float3 day=R10Night();
     float edge=pow(1-saturate(abs(dot(n,v))),3);
-    float3 bounce=R10Env(reflect(-v,n),4.26+.45*nap+.55*d.rough);
-    float3 reflected=(.014+.039*edge)*bounce*(1-.56*nap-.41*d.rough);
+    float3 bounce=R10Env(reflect(-v,n),4.41+.45*nap+.79*d.rough);
+    float3 reflected=(.012+.025*edge)*bounce*(1-.56*nap-.51*d.rough);
     float3 colour=albedo*lit*(.29+.71*day)+reflected;
     return R14Soft(colour,n,v,nap,day)*R13Cabin(i.world,n,v,0);
 

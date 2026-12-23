@@ -1,5 +1,6 @@
 from forms import *
 from motion import *
+from softtrim import roll,folded
 panels=json.loads(Path('panels.json').read_text())
 mounts=json.loads(Path('Mounts.json').read_text())
 racing={2,4,7,10,12,13,15}
@@ -27,7 +28,7 @@ def shift(t,i,height=111):
  # Separate cast surround, flexible gaiter and capped short-throw selector.
  g=top(t)
  trim=metal(i)
- g.slab(O,145,171,140,Hide,28,4)
+ roll(g,i,O,145,171,140,Hide,28,4)
  g.rim(-Z*3,139,164,27,7,4,trim,4)
  g.slab(-Z*4,122,144,8,Carbon if sport(i) else Black,21,3)
  if i in (3,4,8,10,11):
@@ -106,8 +107,8 @@ def coupes(t,i,m):
  depth=[0,-36,-65,-69,-67,-69,-61,-81,-55,-48,-93,-65,-75][i]
  width=[0,433,366,454,355,350,350,360,385,412,359,421,354][i]
  pad=g.at((153+width*.5,baseY-84,depth+24))
- pad.slab(O,width,121,117,Hide,24,7,4,8)
- pad.slab((0,-26,-3),width-18,60,42,Velvet if sport(i) else Rim,17,4,4,6)
+ roll(pad,i,O,width,121,117,Hide,24,7,4,8)
+ roll(pad,i,(0,-26,-3),width-18,60,42,Velvet if sport(i) else Rim,17,4,4,6)
  pad.seam(curve([(-width*.44,-52,3),(0,-54,-9),(width*.44,-52,3)]))
  if sport(i):
   for x in [-96,96]:bolt(pad,(x,-24,-7),4)
@@ -117,7 +118,7 @@ def coupes(t,i,m):
  # Recessed rotary bank. The driver's reach and the existing shifter vary with the console.
  cx,cy,cz=g.t
  y={1:-212,2:-233,3:-256,4:-275,5:-292,6:-203,7:-273,8:-221,9:-213,10:-301,11:-265,12:-259}[i]
- g.slab((0,y-34,-116),246,175,152,Hide,21,6,3)
+ roll(g,i,(0,y-34,-116),246,175,152,Hide,21,6,3)
  g.slab((0,y,-122),228,73,33,Carbon if sport(i) else Edge,13,3)
  g.rim((0,y,-125),224,69,11,5,2.8,trim)
  guard=i in (2,7,10,12)
@@ -141,13 +142,13 @@ def coupes(t,i,m):
   for q0 in range(6):
    u.slab((0,100+q0*17,-4),269,7,9,Rim,3,2,1)
  g.slab((0,y-72,-107),232,178,198,Black,27,4)
- q.slab((0,-55,174),208,170,202,Hide,16,6)
+ roll(q,i,(0,-55,174),208,170,202,Hide,16,6)
 
  # Keep the original boot inside the new centre console.
- q.at((0,-87,58)).slab((0,0,-282),238,172,535,Hide,24,6,3)
+ roll(q.at((0,-87,58)),i,(0,0,-282),238,172,535,Hide,24,6,3)
  for s in (-1,1):
   edge=curve([(s*104,-12,-205),(s*115,-2,99),(s*115,8,193),(s*100,cy+y-deck-54,cz-ctr-123)])
-  q.sweep(edge,13,Hide,9,X)
+  q.sweep(edge,13,Hide,9 if i in (2,5,8,11) else 20,X)
   q.seam(edge+Y*12.7-X*s*2,.92)
   q.sweep(edge-X*s*13,3.2,trim,6,X)
  shift(q,i,134 if i in (2,7,12) else 93)
@@ -161,7 +162,7 @@ def coupeDoor(t,i,m,s):
  x,y,z,w=m['door'];a=metal(i);b=insert(i)
  # Local X goes towards the hinges, local -Z points at the occupants.
  g=t.at((s*x,y,z),ax(Z,Y,s*X))
- g.slab((-140,6,20),596,123,45,Velvet if sport(i) else Dot,34,5,4)
+ roll(g,i,(-140,6,20),596,123,45,Velvet if sport(i) else Dot,34,5,4)
  g.rim((-140,6,17),590,116,31,9,3.7,Edge)
  path=curve([(-461,60,14),(-261,83,14),(112,44,16),(205,77,3)])
  g.sweep(path,5,Black,8,Y)
@@ -170,9 +171,10 @@ def coupeDoor(t,i,m,s):
  g.rim((0,0,-9),w+1,76,17,10,3,a,4)
  g.slab((-w*.07,0,-13),w*.63,18,8,Edge,8,1.8)
  # A recessed arm rest and window rocker pack.
- g.slab((-136,-115,-65),529,62,85,Hide,18,4,3)
+ roll(g,i,(-136,-115,-65),529,62,85,Hide,18,4,3)
  g.slab((-148,-107,-68),486,37,12,b,13,3,3)
- g.seam([(-363,-129,-66.3),(-215,-129,-66.7),(58,-129,-66.2)])
+ if i in (2,5,8,11):g.seam([(-363,-129,-66.3),(-215,-129,-66.7),(58,-129,-66.2)])
+ else:folded(g,i,-136,-132,-65.85,456)
  u=top(g,(-170,-84,-35))
  u.slab(O,116,45,14,Black,7,1)
  for j in range(3):key(u,(j-1)*31,0,-6,26,24,White,Edge,j)

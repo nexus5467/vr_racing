@@ -1,4 +1,4 @@
-"""Run with Python, numpy and Blender bpy. Rebuild one R13 resource and the editable model file."""
+"""Build the R14.3 front cabin meshes, steering sets, contact field and editable Blender file."""
 import bpy
 from special import *
 from occlusion import ambient,volume
@@ -12,10 +12,25 @@ for label,hx in zip(labels,'232631 11141c bd4730 b0b9bf 4c5761 07090b 886246 d7a
  m.metallic=float(label in ('Titanium','Satin','Bronze'));m.roughness=.28 if m.metallic else .57
  materials.append(m)
 report=[]
+from handwheel import styles
+import canopy
+donors=np.load('contact.npz')
+detail=['id,original_vertices,canopy_vertices,canopy_triangles,contact_triangles,mean_AO,p90_AO']
+def add_canopy(parts,i):
+ g=Tool();canopy.draw(g,i)
+ v,f,n,k=g.b.finish()
+ old,tri,ns,mt,tag=parts[0]
+ parts[0]=(np.vstack([old,v]),np.vstack([tri,f+len(old)]),np.vstack([ns,n]),np.r_[mt,k],np.r_[tag,np.zeros(len(v),np.uint8)])
+ assert len(old)+len(v)<65535
+ return len(old),len(v),len(f)
 def compilePart(f,i,index,p,collection):
  if p is None:f.write(bytes(8));return 0
  v,faces,n,k,tag=p
- ao=ambient(v,faces,n)
+ if index==0 and i in styles:
+  base=donors['v%d'%i].astype(float)/4;surface=donors['f%d'%i]
+  ao=ambient(v,faces,n,(base,surface))
+  detail.append(','.join(map(str,(i,*sizes,len(surface),round(ao.mean()/255,4),round(np.percentile(ao,90)/255,4)))))
+ else:ao=ambient(v,faces,n)
  print('ao',i,index,len(v),round(np.mean(ao),2),sorted(set(map(int,tag))),flush=True)
  name=names[i]+(' moving' if index else ' cabin')
  mesh=bpy.data.meshes.new(name)
@@ -58,11 +73,13 @@ with open('R14Cabins.bytes','wb') as f,open('R14Field.bytes','wb') as field:
  for i,name in enumerate(names):
   col=bpy.data.collections.new('%02d '%i+name);scene.collection.children.link(col)
   parts=make(i)
+  if i in styles:sizes=add_canopy(parts,i)
   pivots=np.array([channels.get(k,O) for k in range(15)])
   f.write((pivots*.001).astype('<f4').tobytes())
   volume(field,i,parts,mounts[i])
   r=[compilePart(f,i,j,p,col) for j,p in enumerate(parts)]
   print(name,r);report.append('%02d,%s,%d,%d'%(i,name,*r))
+Path('Driver.csv').write_bytes(('\n'.join(detail)+'\n').encode())
 Path('triangles.csv').write_text('index,name,cabin_triangles,steering_triangles\n'+'\n'.join(report)+'\n')
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path('NEW_R14_Seats.blend').resolve()),compress=True)
