@@ -1,128 +1,164 @@
 R14 materials ready 1024/1024/1024
 R14 retained labels and LEDs, retired stitching triangles=6932
 R14 steering 0 pivot=Fer_SteerWheel oldGrip=True splitHub=True
+R14 rear 0 triangles=5536 base=0
 R14 fitted front liners
 R10 street groups 148
 R14 axis 0 Fer_SteerWheel scale=(1.0000, 1.0000, 1.0000)
-R13 optical 0 changed=7314/8210/7796 parked=0
+R14 rear fit 0 visible=True removed=0
+R13 optical 0 changed=7317/8209/7795 parked=0
 R13 glass 0 mirrors=3 film=1 update=True count=2
+R14 look 0 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 0 peak=0.642 source=0.00 control=Fer_SteerWheel rig=none
 R13 rig 0 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 0 angle=113.44 aligned=True
 R14 frame 0 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_Ferrari812_Race 14.75 contacts=4 steer=25.21 mix=Velvet12
 R14 steering 1 pivot=Steering_Wheel oldGrip=True splitHub=False
+R14 rear 1 triangles=46940 base=85362
 R14 quilt 14016/27272
 R14 near trim 1 28096
 R14 seat materials 1 3880/2448
 R14 axis 1 Steering_Wheel scale=(1.0000, 0.9960, 0.9757)
-R13 optical 1 changed=4234/10030/9704 parked=180
-R13 glass 1 mirrors=3 film=646 update=True count=31
+R14 rear fit 1 visible=True removed=2308
+R13 optical 1 changed=4233/10028/9714 parked=180
+R13 glass 1 mirrors=3 film=646 update=True count=32
+R14 look 1 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 1 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 1 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 1 angle=115.50 aligned=True
-R14 frame 1 samples=219 strain=0.00000036 angular=0.00000 offset_m=0.0000000
+R14 frame 1 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_ClassicV8Fastback_Race 38.42 contacts=4 steer=18.89 mix=Hammer8
 R14 steering 3 pivot=Steering_Wheel oldGrip=True splitHub=False
+R14 rear 3 triangles=30424 base=79879
 R14 near trim 3 14880
 R14 seat materials 3 4694/3024
 R14 axis 3 Steering_Wheel scale=(1.0000, 0.9900, 0.9385)
-R13 optical 3 changed=3140/666/7871 parked=180
-R13 glass 3 mirrors=3 film=844 update=True count=60
+R14 rear fit 3 visible=True removed=3610
+R13 optical 3 changed=3145/666/7876 parked=180
+R13 glass 3 mirrors=3 film=844 update=True count=62
+R14 look 3 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 3 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 3 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 3 angle=115.50 aligned=True
-R14 frame 3 samples=219 strain=0.00000012 angular=0.00000 offset_m=0.0000000
+R14 frame 3 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_ElectricSportsSaloon_Race 38.42 contacts=4 steer=18.89 mix=ArcMotor
 R14 steering 4 pivot=Steering_Wheel oldGrip=True splitHub=False
+R14 rear 4 triangles=6592 base=0
 R14 near trim 4 14880
 R14 seat materials 4 2724/1296
 R14 axis 4 Steering_Wheel scale=(1.0000, 1.0026, 1.0243)
-R13 optical 4 changed=3143/10695/10853 parked=90
-R13 glass 4 mirrors=3 film=840 update=True count=89
+R14 rear fit 4 visible=True removed=0
+R13 optical 4 changed=3142/10690/10854 parked=90
+R13 glass 4 mirrors=3 film=840 update=True count=92
+R14 look 4 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 4 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 4 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 4 angle=115.50 aligned=True
 R14 frame 4 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_Hypercar_Race 38.42 contacts=4 steer=18.89 mix=Velvet12
 R14 steering 6 pivot=Steering_Wheel oldGrip=True splitHub=False
+R14 rear 6 triangles=24864 base=69309
 R14 near trim 6 14880
 R14 seat materials 6 4328/2448
 R14 axis 6 Steering_Wheel scale=(1.0000, 1.0304, 1.1534)
-R13 optical 6 changed=2494/1008/7206 parked=187
-R13 glass 6 mirrors=3 film=570 update=True count=118
+R14 rear fit 6 visible=True removed=2756
+R13 optical 6 changed=2493/1008/7210 parked=187
+R13 glass 6 mirrors=3 film=570 update=True count=122
+R14 look 6 yaw=155.00 shift=0.310 return=0.000 distance=0.00000
 R14 keys 6 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 6 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 6 angle=115.50 aligned=True
 R14 frame 6 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_PocketRocketHatch_Race 38.42 contacts=4 steer=18.89 mix=Sprint4
 R14 steering 7 pivot=Steering_Wheel oldGrip=True splitHub=False
+R14 rear 7 triangles=31288 base=90848
 R14 near trim 7 14880
 R14 seat materials 7 4692/3024
 R14 axis 7 Steering_Wheel scale=(1.0000, 1.0060, 1.0367)
-R13 optical 7 changed=3606/1247/8880 parked=180
-R13 glass 7 mirrors=3 film=826 update=True count=147
+R14 rear fit 7 visible=True removed=3608
+R13 optical 7 changed=3610/1248/8881 parked=180
+R13 glass 7 mirrors=3 film=826 update=True count=152
+R14 look 7 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 7 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 7 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=1.665
 R14 wheel travel 7 angle=115.50 aligned=True
-R14 frame 7 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
+R14 frame 7 samples=219 strain=0.00000013 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_RallyHatchback_Race 38.42 contacts=4 steer=18.89 mix=Sprint4
 R14 steering 9 pivot=Steering_Wheel oldGrip=True splitHub=False
+R14 rear 9 triangles=41020 base=76588
 R14 quilt 14016/27272
 R14 near trim 9 28096
 R14 seat materials 9 3880/2448
 R14 axis 9 Steering_Wheel scale=(1.0000, 1.0119, 1.0901)
-R13 optical 9 changed=3520/9518/8156 parked=180
-R13 glass 9 mirrors=3 film=582 update=True count=176
+R14 rear fit 9 visible=True removed=2308
+R13 optical 9 changed=3520/9511/8155 parked=180
+R13 glass 9 mirrors=3 film=582 update=True count=182
+R14 look 9 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 9 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 9 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 9 angle=115.50 aligned=True
 R14 frame 9 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_TargaSportsCar_Race 38.42 contacts=4 steer=18.89 mix=Tour6
 R14 steering 10 pivot=Steering_Wheel oldGrip=True splitHub=False
+R14 rear 10 triangles=6592 base=0
 R14 near trim 10 14880
 R14 seat materials 10 2724/1296
 R14 axis 10 Steering_Wheel scale=(1.0000, 1.0026, 1.0243)
-R13 optical 10 changed=3141/10686/10847 parked=90
-R13 glass 10 mirrors=3 film=840 update=True count=205
+R14 rear fit 10 visible=True removed=0
+R13 optical 10 changed=3141/10686/10852 parked=90
+R13 glass 10 mirrors=3 film=840 update=True count=212
+R14 look 10 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 10 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 10 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 10 angle=115.50 aligned=True
 R14 frame 10 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_TrackDayCoupe_Race 38.42 contacts=4 steer=18.89 mix=Sprint4
 R14 steering 12 pivot=Steering_Wheel oldGrip=True splitHub=False
+R14 rear 12 triangles=25920 base=77377
 R14 near trim 12 14880
 R14 seat materials 12 3880/2448
 R14 axis 12 Steering_Wheel scale=(1.0000, 1.0119, 1.0901)
-R13 optical 12 changed=3520/9511/8156 parked=180
-R13 glass 12 mirrors=3 film=582 update=True count=235
+R14 rear fit 12 visible=True removed=2308
+R13 optical 12 changed=3520/9518/8156 parked=180
+R13 glass 12 mirrors=3 film=582 update=True count=242
+R14 look 12 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 12 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 12 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=1.665
 R14 wheel travel 12 angle=115.50 aligned=True
-R14 frame 12 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
+R14 frame 12 samples=219 strain=0.00000036 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_WidebodyDriftCoupe_Race 38.42 contacts=4 steer=18.89 mix=Tour6
 R14 steering 13 pivot=Steer_Wheel oldGrip=True splitHub=False
+R14 rear 13 triangles=10452 base=0
 R14 axis 13 Steer_Wheel scale=(1.0000, 1.0000, 1.0000)
-R13 optical 13 changed=6762/1265/7291 parked=144
-R13 glass 13 mirrors=3 film=16 update=True count=264
+R14 rear fit 13 visible=True removed=0
+R13 optical 13 changed=6769/1267/7283 parked=144
+R13 glass 13 mirrors=3 film=16 update=True count=272
+R14 look 13 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 13 peak=0.642 source=0.00 control=Steer_Wheel rig=none
 R13 rig 13 range=0/1 changes=3 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 13 angle=44.26 aligned=True
 R14 frame 13 samples=219 strain=0.00000012 angular=0.00000 offset_m=0.0000000
 STUDY car PG86_Drift 29.94 contacts=4 steer=11.07 mix=Tour6
 R14 steering 15 pivot=G34_SteerWheel oldGrip=True splitHub=False
+R14 rear 15 triangles=10452 base=0
 R14 axis 15 G34_SteerWheel scale=(1.0000, 1.0000, 1.0000)
-R13 optical 15 changed=7883/6092/7048 parked=160
-R13 glass 15 mirrors=3 film=24 update=True count=293
+R14 rear fit 15 visible=True removed=0
+R13 optical 15 changed=7880/6091/7047 parked=160
+R13 glass 15 mirrors=3 film=24 update=True count=302
+R14 look 15 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 15 peak=0.642 source=0.00 control=G34_SteerWheel rig=none
 R13 rig 15 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=1.665
 R14 wheel travel 15 angle=46.10 aligned=True
 R14 frame 15 samples=219 strain=0.00000012 angular=0.00000 offset_m=0.0000000
 STUDY car S34_Race 39.95 contacts=4 steer=10.25 mix=Tour6
 R14 steering 17 pivot=GMS_4x4_Steering_Wheel oldGrip=True splitHub=False
+R14 rear 17 triangles=6720 base=0
 R14 axis 17 GMS_4x4_Steering_Wheel scale=(1.0000, 1.0000, 1.0000)
+R14 rear fit 17 visible=True removed=0
 R13 optical 17 changed=10110/1682 parked=128
-R13 glass 17 mirrors=2 film=36 update=True count=322
+R13 glass 17 mirrors=2 film=36 update=True count=332
+R14 look 17 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 17 peak=0.642 source=0.00 control=GMS_4x4_Steering_Wheel rig=none
 R13 rig 17 range=0/1 changes=3 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 17 angle=32.83 aligned=True
@@ -130,10 +166,12 @@ R14 frame 17 samples=219 strain=0.00000036 angular=0.00000 offset_m=0.0000000
 STUDY car GMS_4x4 36.04 contacts=4 steer=7.30 mix=Tour6
 R14 retained labels and LEDs, retired stitching triangles=6932
 R14 steering 0 pivot=Fer_SteerWheel oldGrip=True splitHub=True
-STUDY garage done failures=0 seconds=36.4
+R14 rear 0 triangles=5536 base=0
+STUDY garage done failures=0 seconds=36.5
 R14 materials ready 1024/1024/1024
 R14 retained labels and LEDs, retired stitching triangles=6932
 R14 steering 0 pivot=Fer_SteerWheel oldGrip=True splitHub=True
+R14 rear 0 triangles=5536 base=0
 R14 fitted front liners
 R10 street groups 148
 STUDY ROAD City m=8 pos=(1548.9, 2.8, 248.9) offset=0.00 speed=0.1 floor=0.00 contacts=4 steer=0.00 night=False
@@ -159,4 +197,4 @@ STUDY ROAD R08 m=96 pos=(-8770.1, -97.7, -795.4) offset=0.00 speed=140.3 floor=0
 STUDY ROAD R08 m=952 pos=(-9587.5, -37.4, -629.0) offset=0.88 speed=146.0 floor=-0.05 contacts=4 steer=-0.07 night=True
 STUDY ROAD R08 m=2578 pos=(-10989.8, 12.8, -1086.5) offset=-2.15 speed=146.7 floor=0.01 contacts=4 steer=0.20 night=True
 STUDY ROAD R08 m=4202 pos=(-12250.7, 28.0, -569.7) offset=-0.02 speed=147.5 floor=0.01 contacts=4 steer=0.00 night=True
-STUDY FINISH m=4432 chimes=1 seconds=43.3
+STUDY FINISH m=4432 chimes=1 seconds=35.6

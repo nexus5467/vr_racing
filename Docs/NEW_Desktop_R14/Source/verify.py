@@ -12,6 +12,9 @@ def main():
   run(work,'refine.py')
   run(work,'district.py',old/'R10Places.bytes',work/'R10Places.bytes')
   run(work/'cabin','bake.py')
+  run(work/'cabin','backbake.py')
+  if (work/'cabin/R14Rear.bytes').read_bytes()!=(new/'R14Rear.bytes').read_bytes():raise ValueError('R14Rear')
+  print('R14Rear matches')
   run(work/'cabin','apply.py',old,work)
   for name in ['R10Kit','R10Places','R12Cabins','R13Field','R13Park']:
    baked=work/(('R14Kit' if name=='R10Kit' else name)+'.bytes')

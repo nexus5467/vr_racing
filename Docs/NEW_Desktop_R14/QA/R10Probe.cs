@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(2100)]
 public class R10Probe:MonoBehaviour,PG.ICarControl {
- const string work="../VRwork/R14/";
+ const string work="../VRwork/R14/Rear/";
  string run;Camera view;GameObject go;Rigidbody rb;PG.CarController car;ArcadeDriftController drift;Keyboard keys;
  DriverInputRouter router;UvcpDriverAdapter input;WheelCollider[] wheels;StreamWriter csv;
  float start;int j;int count;
@@ -182,6 +182,16 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
     float side=eye.x>0?-1:1;
     At("Door",25,side*(-58));At("Core",25,side*28);At("Wheel",24,0);At("Shift",43,side*42);
     At("Seat",27,side*99);At("Post",0,side*(-34));At("Belt",12,side*109);
+    At("Shoulder",17,side*132);
+    float top=eye.y+(i==0?.04f:.025f);
+    view.fieldOfView=77;
+    pose.SetPositionAndRotation(t.TransformPoint(new Vector3(0,top,eye.z+.11f)),t.rotation*Quaternion.Euler(23,180,0));
+    Shot("Rear"+i.ToString("D2"));
+    view.fieldOfView=67;
+    pose.SetPositionAndRotation(t.TransformPoint(new Vector3(0,top,eye.z-.22f)),t.rotation*Quaternion.Euler(14,180,0));
+    Shot("Shelf"+i.ToString("D2"));
+    pose.SetPositionAndRotation(t.TransformPoint(new Vector3(0,eye.y-.14f,eye.z-.558f)),t.rotation*Quaternion.Euler(19,side*35,0));
+    Shot("Bags"+i.ToString("D2"));
     var driver=t.GetComponent<PG.CarController>();
     var rig=t.GetComponent<R08WheelRig>();
     Transform pivot=rig?rig.steering:driver.SteerWheel;
@@ -318,6 +328,10 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
         if(run=="layout")SurveyCabin(pg,i,name);
         Shot("Interior"+i.ToString("D2"));
         Angles(i,pos,pg.transform);
+        var rear=FindObjectOfType<VRRacing.Desktop.R14Rear>();
+        bool bench=i==1||i==3||i==6||i==7||i==9||i==12;
+        Debug.Log($"R14 rear fit {i} visible={rear&&rear.Visible} removed={(rear?rear.Removed:0)}");
+        if(!rear || !rear.Visible || (bench && rear.Removed<2000))failures++;
         if(run=="garage"){
            var live=FindObjectOfType<VRRacing.Desktop.R13Cockpit>();
            var rain=FindObjectOfType<VRRacing.Desktop.R11Weather>();
@@ -361,6 +375,30 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
            for(int k=0;k<251;k++)yield return null;
         }
         if(run=="layout"||run=="review")continue;
+        if(run=="garage"){
+          var turnMouse=InputSystem.AddDevice<Mouse>();
+          InputSystem.EnableDevice(turnMouse);
+          var cam=view.GetComponent<DesktopCockpitCamera>();
+          float sign=pos.x>0?-1:1;
+          for(int frame=0;frame<43;frame++){
+            if(!turnMouse.enabled)InputSystem.EnableDevice(turnMouse);
+            turnMouse.MakeCurrent();
+            var state=new MouseState{delta=frame<17?new Vector2(62*sign,-6.5f):Vector2.zero};
+            state.buttons=2;InputState.Change(turnMouse,state);
+            yield return null;
+          }
+          Vector3 fwd=pg.transform.InverseTransformDirection(view.transform.forward);
+          float yaw=Mathf.Abs(Mathf.Atan2(fwd.x,fwd.z)*Mathf.Rad2Deg);
+          float shift=Vector3.Distance(view.transform.position,cam.Target.position);
+          Shot("LookBack"+i.ToString("D2"));
+          InputState.Change(turnMouse,new MouseState());
+          for(int frame=0;frame<27;frame++)yield return null;
+          float drift=Vector3.Distance(view.transform.position,cam.Target.position);
+          float angle=Quaternion.Angle(view.transform.rotation,cam.Target.rotation);
+          if(yaw<130||angle>1||drift>.002f||shift<.08f)failures++;
+          Debug.Log($"R14 look {i} yaw={yaw:F2} shift={shift:F3} return={angle:F3} distance={drift:F5}");
+          InputSystem.RemoveDevice(turnMouse);
+        }
         // Exercise the game's real right-button input via an editor-only mouse device.
         if(i==0&&run=="look"){
           InputSystem.settings=Instantiate(InputSystem.settings);
@@ -394,6 +432,7 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
         for(int k=0;k<12;k++)yield return null;
         view=viewer.ActiveCamera;
         if(FindObjectOfType<VRRacing.Desktop.R12Coach>().Visible)failures++;
+        if(rear && rear.Visible)failures++;
         Shot("Model"+i.ToString("D2"));
         so.Update();so.FindProperty("desktopCockpit").boolValue=true;so.ApplyModifiedPropertiesWithoutUndo();viewer.SendMessage("Apply");
         view=viewer.ActiveCamera;

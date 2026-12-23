@@ -10,38 +10,37 @@ struct R14Detail {
     float3 normal;
     float grain;
     float rough;
-    float lint;
 };
 
 // Coordinates are object-space metres. Gradients are taken before the material
 // branch so adjacent small keys and bezels cannot force each other's mip level.
 R14Detail R14Read(float3 p,float3 n,int family,float amount){
-    R14Detail d;
-    d.normal=n; d.grain=0; d.rough=0; d.lint=0;
+    R14Detail d=(R14Detail)0;
+    d.normal=n;
     float2 flat=float2(p.x+.47*p.z,p.y-.82*p.z);
     float2 ux=ddx(flat),uy=ddy(flat);
     float footprint=max(length(ux),length(uy));
     float detail=(1-smoothstep(.002,.008,footprint))*amount;
-    [branch] if(_R14MapsReady<.5 || _R10Capture.w>.1 || detail<.01)return d;
-    float2 scale=family==1?float2(1.77,4.13):(family==2?3.1:2.24).xx;
-    float2 uv=flat*scale;
-    float4 mask;
-    [branch] if(family==1)
-        mask=SAMPLE_TEXTURE2D_GRAD(_R14MetalNR,sampler_R14HideNR,uv,ux*scale,uy*scale);
-    else if(family==2)
-        mask=SAMPLE_TEXTURE2D_GRAD(_R14RubberNR,sampler_R14HideNR,uv,ux*scale,uy*scale);
-    else
-        mask=SAMPLE_TEXTURE2D_GRAD(_R14HideNR,sampler_R14HideNR,uv,ux*scale,uy*scale);
-    float2 slope=clamp(mask.ag*2-1,-.72,.72);
-    float3 local=float3(slope.x,slope.y,.47*slope.x-.82*slope.y);
-    float3 delta=TransformObjectToWorldDir(local,false);
-    delta*=length(local)/max(.000001,length(delta));
-    delta-=n*dot(delta,n);
-    float strength=family==1?.13:(family==2?.29:.41);
-    d.normal=normalize(n+delta*(strength*detail));
-    d.rough=(mask.r-.55)*detail;
-    d.grain=clamp((dot(slope,float2(-.52,.73))+.19*(mask.r-.51))*detail,-.43,.43);
-    d.lint=detail;
+    [branch] if(_R14MapsReady>=.5 && _R10Capture.w<=.1 && detail>=.01){
+        float2 scale=family==1?float2(1.77,4.13):(family==2?3.1:2.24).xx;
+        float2 uv=flat*scale;
+        float4 mask=float4(.55,.5,0,.5);
+        [branch] if(family==1)
+            mask=SAMPLE_TEXTURE2D_GRAD(_R14MetalNR,sampler_R14HideNR,uv,ux*scale,uy*scale);
+        else if(family==2)
+            mask=SAMPLE_TEXTURE2D_GRAD(_R14RubberNR,sampler_R14HideNR,uv,ux*scale,uy*scale);
+        else
+            mask=SAMPLE_TEXTURE2D_GRAD(_R14HideNR,sampler_R14HideNR,uv,ux*scale,uy*scale);
+        float2 slope=clamp(mask.ag*2-1,-.72,.72);
+        float3 local=float3(slope.x,slope.y,.47*slope.x-.82*slope.y);
+        float3 delta=TransformObjectToWorldDir(local,false);
+        delta*=length(local)/max(.000001,length(delta));
+        delta-=n*dot(delta,n);
+        float strength=family==1?.13:(family==2?.29:.41);
+        d.normal=normalize(n+delta*(strength*detail));
+        d.rough=(mask.r-.55)*detail;
+        d.grain=clamp((dot(slope,float2(-.52,.73))+.19*(mask.r-.51))*detail,-.43,.43);
+    }
     return d;
 }
 

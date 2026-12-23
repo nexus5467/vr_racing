@@ -11,7 +11,7 @@ using U=UnityEngine.Object;
 
 public static class R10Inventory
 {
- const string directory="../VRwork/R14/";
+ const string directory="../VRwork/R14/Rear/";
  static string[] names={"RaceTest_NewTrack_2500","Bridge_Standalone","Ocean_Tunnel_Track"};
  static string PathFor(string s)=>"Assets/Scenes/"+s+".unity";
  static string Safe(string s)=>s.Replace(","," ").Replace("\n"," ").Replace("\r"," ");

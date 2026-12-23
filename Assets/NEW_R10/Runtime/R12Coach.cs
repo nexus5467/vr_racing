@@ -47,6 +47,9 @@ namespace VRRacing.Desktop
             var motion=fleet.GetComponent<R13Cockpit>();
             if(!motion)motion=fleet.gameObject.AddComponent<R13Cockpit>();
             motion.Install(car,view,index,kit.finish);
+            var rear=fleet.GetComponent<R14Rear>();
+            if(!rear)rear=fleet.gameObject.AddComponent<R14Rear>();
+            rear.Fit(car.transform,view,index,kit.finish);
             return kit.Visible||kit.Count>0;
         }
 

@@ -1,3 +1,6 @@
+NEW R14.2 / Rear cabins
+Rear trim, seating and accessory meshes are project-specific designs for the existing roster. Original vehicle credits and terms below continue to apply.
+
 NEW R14.1 / Cabin finishes
 Reuses the project R08 leather_white, Metal032 and Rubber004 normal and roughness assets. See the earlier attribution entries below. Added material responses, seat assignments and local surface projection.
 

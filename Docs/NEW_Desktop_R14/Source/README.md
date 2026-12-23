@@ -1,5 +1,6 @@
 # R14 制作文件
 
+- cabin/NEW_R14_Rear.blend 是 R14.2 后舱源文件，按车号分别保存独立的后舱模型。cabin/rear.py 生成座椅与侧围，utility.py 生成双座、竞赛车和货厢。backbake.py 导出 R14Rear.bytes 并写入遮蔽值。mask_back.json 按原车车身网格的顶点数量、材质槽与索引范围标记要隐藏的旧后座。若重新导入原车后顶点顺序发生变化，应重新核对这些范围。
 - NEW_R14_812.blend 保存了实际车身网格和分离法线，左右翼子板有独立的顶点组。Blender 中的车漆用于查看模型，游戏的清漆计算在 Assets/NEW_R10/Resources/R10Enamel.shader 中。
 - cabin/NEW_R14_Seats.blend 按车型编号保存座舱和单独的转向件。R13_Shadow 和 R13_Response 是网格属性。车身和座舱分别导出。原有主体及部分仪表、拨片、按键和座椅留在项目里，单独打开这两份源文件无法显示整车。
 - R14 沿用 R13 车型编号。主场景提供 12 辆可驾驶车辆。其余 8 个编号为可恢复的存档位置，详见 ../Reports/roster.json。
@@ -19,7 +20,7 @@ python verify.py <R13资源目录> <R14资源目录>
 
 ## 游戏内测试
 
-在测试工程副本中，将 ../QA/R10Probe.cs 放入 Assets，将 ../QA/R10Inventory.cs 放入 Assets/Editor，将 ../QA/routeL.csv 与 right.csv 放入工程同级的 VRwork/R14 文件夹。运行团结引擎 2022.3.62t20，使用 `-batchmode -force-d3d11 -projectPath <工程路径> -executeMethod R10Inventory.Garage -logFile <日志文件>`，进入播放模式后测试工具会自动退出。
+在测试工程副本中，将 ../QA/R10Probe.cs 放入 Assets，将 ../QA/R10Inventory.cs 放入 Assets/Editor，将 ../QA/routeL.csv 与 right.csv 放入工程同级的 VRwork/R14/Rear 文件夹。运行团结引擎 2022.3.62t20，使用 `-batchmode -force-d3d11 -projectPath <工程路径> -executeMethod R10Inventory.Garage -logFile <日志文件>`，进入播放模式后测试工具会自动退出。
 
 - Garage 使用编辑器虚拟键盘注入 W、D、A、S、空格，条件包括挡位变化、脚刹、手刹、转向轴对齐和可见转角大于 5°。切换到追尾视角检查座舱额外部件的隐藏情况，再切回 812。按键时长固定，不等同于打满方向。
 - Orbit 从前轮拱、灯组和整车三个距离录制环拍，检查 3 档后视镜及阵雨。随附视频录于本轮车身和场景改动完成后、方向盘细调之前。
@@ -38,5 +39,7 @@ python roundcheck.py <初版R12Cabins.bytes> <修订版R12Cabins.bytes> Sections
 ## R14.1 内饰材质
 
 Resources/R14Interior.asset 保存三个既有贴图的引用。由 R14CabinSurface.Prepare 在编辑器创建，提交的工程已包含引用。R14Surface.hlsl 在物体局部坐标中采样，使用 A、G 两个通道解码法线方向，R 通道控制粗糙度。高档和标准档开启，节能档跳过新增贴图采样。皮革和短绒保留不同的表面起伏与边缘光。仪表刻度、挡位、灯条使用已有的遥测数据。DashboardSlots 使用原车层次，切换到外部视角时 8 款 R08 车恢复原有车身和近景材质。
+
+要复现 R14.1 后舱基线，请在 ca1d72a 工程副本上使用去掉 PriorCabin_ 前缀的两份测试文件和 R10Inventory.Review，输出位置是 VRwork/R14/RearBefore/review。最新版本在 R10Inventory.Garage 录制每辆车的回头实拍。测试脚本只在编辑器验证时加入，打包前移出 Assets。
 
 本次随附的 steering.py 从 VRwork/R14/Interior/garage 读取转向序列。如按上面的通用探针设置复测，将 garage 放在该子目录下，或将脚本的相对路径指向新的采集目录。
