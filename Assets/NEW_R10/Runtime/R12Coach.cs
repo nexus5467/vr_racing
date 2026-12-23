@@ -26,6 +26,7 @@ namespace VRRacing.Desktop
         readonly MeshRenderer[] parts = new MeshRenderer[2];
         Material finish;
         Texture2D surface;
+        Transform rigidSource;
         XrViewDirector cameras;
         public int Index {get;private set;}=-1;
         public int Count => (parts[0]?1:0)+(parts[1]?1:0);
@@ -114,7 +115,14 @@ namespace VRRacing.Desktop
                     meshes[k]=mesh;
                     var box=mesh.bounds;box.Expand(.19f);mesh.bounds=box;mesh.UploadMeshData(true);
                     var part=new GameObject(mesh.name){layer=body.gameObject.layer};
-                    part.transform.SetParent(parent,false);
+                    // The sports car donor hierarchy contains non-uniform scale.
+                    // Inherit only the steering shaft pose, never its shear.
+                    if(k==1 && id>0 && id<=12){
+                        rigidSource=parent;
+                        part.transform.SetParent(body,false);
+                    }else{
+                        part.transform.SetParent(parent,false);
+                    }
                     part.AddComponent<MeshFilter>().sharedMesh=mesh;
                     var mr=part.AddComponent<MeshRenderer>();parts[k]=mr;
                     mr.sharedMaterial=finish;mr.shadowCastingMode=ShadowCastingMode.Off;mr.receiveShadows=false;
@@ -170,6 +178,8 @@ namespace VRRacing.Desktop
         void LateUpdate()
         {
             bool inside=cameras&&(cameras.DesktopCockpit||cameras.XrActive);
+            if(rigidSource && parts[1] && inside)
+                parts[1].transform.SetPositionAndRotation(rigidSource.position,rigidSource.rotation);
             if(stockGrip)stockGrip.forceRenderingOff=inside||previous;
             if(laceFilter && lightBar && laceFilter.sharedMesh!=(inside?lightBar:oldLace))laceFilter.sharedMesh=inside?lightBar:oldLace;
             if(column && hub && column.sharedMesh!=(inside?hub:stock))column.sharedMesh=inside?hub:stock;
@@ -183,7 +193,7 @@ namespace VRRacing.Desktop
             if(lightBar)Destroy(lightBar);
             laceFilter=null;oldLace=lightBar=null;
             if(hub)Destroy(hub);
-            stockGrip=null;column=null;stock=hub=null;
+            rigidSource=null;stockGrip=null;column=null;stock=hub=null;
             for(int i=0;i<parts.Length;i++){
                 if(parts[i]){parts[i].enabled=false;Destroy(parts[i].gameObject);}
                 if(meshes[i])Destroy(meshes[i]);

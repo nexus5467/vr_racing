@@ -13,7 +13,7 @@ python verify.py <R13资源目录> <R14资源目录>
 ```
 
 1. 车身使用 R13 版本的 R10Kit.bytes 作为 R13Kit.bytes。运行 refine.py。reference.npz 保存原有轮拱修形前的几何基准。panels.py 对左右前轮外缘分别拟合，再以实际边界生成卷边和回折。refine.py 在连续可见曲面内分割较长的边，保护分缝和尖锐倒角。输出 R14Kit.bytes 在游戏中沿用 R10Kit.bytes 的名字和 GUID。blender.py 生成可编辑的车身文件。
-2. cabin/bake.py 由 handwheel.py、812profile.json、seat.py 和 tailor.json 生成握圈、辐条、侧翼和玻璃边条，复用 R13 的闭合放样和环境遮蔽工具。尺寸单位为毫米。执行前请在副本中工作，脚本会写出同名 blend。cabin/apply.py 的两个参数分别是 R13 资源目录和临时输出目录，生成 R12Cabins.bytes、R13Field.bytes 和 R13Park.bytes。最后一份数据控制驾驶位隐藏的原雨刮及三款原车的方块座椅。
+2. cabin/bake.py 由 handwheel.py、seat.py 和 tailor.json 生成握圈、辐条、侧翼和玻璃边条，复用 R13 的闭合放样和环境遮蔽工具。尺寸单位为毫米。执行前请在副本中工作，脚本会写出同名 blend。cabin/apply.py 的两个参数分别是 R13 资源目录和临时输出目录，生成 R12Cabins.bytes、R13Field.bytes 和 R13Park.bytes。最后一份数据控制驾驶位隐藏的原雨刮及三款原车的方块座椅。
 3. district.py 用 R13 的 R10Places.bytes 和输出文件路径作为参数。sites.json 保存按街道、墙面和地形射线取得的安装点和法向。原有场景块完整保留，新增数据写在末尾。道路净距按采样点估计，仅用于美术摆放。
 4. film.py 与 steering.py 读取测试工具输出的环拍和驾驶位序列，以 PyAV 19.1.0 编码。音乐使用已有的 HeadlandMaster.wav，本地工作目录为 VRwork/R14，音频位于 ../R9，视频放入 ../../VR_Art/R14_NEW。
 
@@ -25,3 +25,11 @@ python verify.py <R13资源目录> <R14资源目录>
 - Orbit 从前轮拱、灯组和整车三个距离录制环拍，检查 3 档后视镜及阵雨。随附视频录于本轮车身和场景改动完成后、方向盘细调之前。
 - Left 使用自动路线控制器，执行左支路到云港的终点检查。相机计时包含强制同步读回，和头显帧率或日常平均帧率的测法不同。
 - 发布构建在不含测试脚本的副本中进行，测试脚本和生成器只放在 Docs 下。
+
+## 握圈测量
+
+以提交 323df74 中的 R12Cabins.bytes 为初版对照，sections.json 保存每个转向件内的握圈起始位置。运行下列命令复核主体截面。812profile.json 是早期的参考轮廓，修订版由 handwheel.py 定义圆弧和底部过渡。游戏内方向盘视角测试及运行记录见 QA。Before_ 前缀的两个文件用于单独的 R13 副本，放入测试工程前去掉文件名前缀，准备同级的 VRwork/R14/Base13 目录及路线输入。
+
+```text
+python roundcheck.py <初版R12Cabins.bytes> <修订版R12Cabins.bytes> Sections.csv cabin/sections.json
+```

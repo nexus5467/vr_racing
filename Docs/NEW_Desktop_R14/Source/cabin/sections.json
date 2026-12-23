@@ -1,0 +1,74 @@
+{
+  "0": {
+    "start": 0,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 42.0
+  },
+  "1": {
+    "start": 1678,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 33.4
+  },
+  "3": {
+    "start": 1312,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 37.0
+  },
+  "4": {
+    "start": 1416,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 38.0
+  },
+  "6": {
+    "start": 1312,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 37.0
+  },
+  "7": {
+    "start": 1416,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 38.8
+  },
+  "9": {
+    "start": 1678,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 34.0
+  },
+  "10": {
+    "start": 1416,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 38.0
+  },
+  "12": {
+    "start": 1416,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 39.0
+  },
+  "13": {
+    "start": 0,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 37.4
+  },
+  "15": {
+    "start": 0,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 38.0
+  },
+  "17": {
+    "start": 0,
+    "stations": 256,
+    "sides": 32,
+    "diameter_mm": 37.6
+  }
+}

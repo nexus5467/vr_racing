@@ -90,7 +90,19 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
  string queuedShot;
  int detailId=-1,detailIndex,detailTick;
  Transform drivingBody;
+ Transform checkWheel,checkPivot;
+ float maxError,maxDegrees,maxOffset;
+ int ticks;
  void LateUpdate(){
+    if(checkWheel && checkPivot){
+       var m=checkWheel.localToWorldMatrix;
+       var u=m.MultiplyVector(Vector3.right);var v=m.MultiplyVector(Vector3.up);var z=m.MultiplyVector(Vector3.forward);
+       maxError=Mathf.Max(maxError,Mathf.Max(Mathf.Abs(u.magnitude-1),Mathf.Abs(v.magnitude-1),Mathf.Abs(z.magnitude-1),
+          Mathf.Abs(Vector3.Dot(u,v)),Mathf.Abs(Vector3.Dot(v,z)),Mathf.Abs(Vector3.Dot(z,u))));
+       maxDegrees=Mathf.Max(maxDegrees,Quaternion.Angle(checkPivot.rotation,checkWheel.rotation));
+       maxOffset=Mathf.Max(maxOffset,Vector3.Distance(checkPivot.position,checkWheel.position));
+       ticks++;
+    }
     if(detailId>=0){
        int i=detailId;float side=i>=13&&i<=16?-1:1;
        var tmp=view.transform.rotation;
@@ -184,6 +196,21 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
     var hand=center+Vector3.Scale(Vector3.one,pivot.right)*-.134f+pivot.up*.035f;
     pose.SetPositionAndRotation(hand-gaze*.395f,Quaternion.LookRotation(gaze,t.up));
     view.fieldOfView=34;Shot("Grip"+i.ToString("D2"));
+    // Aim normal to the spindle, then use an orthographic lens to remove perspective.
+    var previousSize=view.orthographicSize;
+    var previousOrtho=view.orthographic;
+    var previousNear=view.nearClipPlane;
+    var previousFar=view.farClipPlane;
+    var previousClear=view.clearFlags;
+    var previousBackground=view.backgroundColor;
+    view.orthographic=true;view.orthographicSize=.238f;
+    view.nearClipPlane=.28f;view.farClipPlane=.572f;
+    view.clearFlags=CameraClearFlags.SolidColor;view.backgroundColor=new Color(.11f,.127f,.148f);
+    pose.SetPositionAndRotation(pivot.position-pivot.forward*.462f,pivot.rotation);
+    Shot("Axis"+i.ToString("D2"));
+    view.orthographic=previousOrtho;view.orthographicSize=previousSize;
+    view.nearClipPlane=previousNear;view.farClipPlane=previousFar;
+    view.clearFlags=previousClear;view.backgroundColor=previousBackground;
     pose.SetPositionAndRotation(pos,rot);view.fieldOfView=fov;
  }
 
@@ -291,7 +318,7 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
         if(run=="layout")SurveyCabin(pg,i,name);
         Shot("Interior"+i.ToString("D2"));
         Angles(i,pos,pg.transform);
-        if(run=="review"||run=="garage"){
+        if(run=="garage"){
            var live=FindObjectOfType<VRRacing.Desktop.R13Cockpit>();
            var rain=FindObjectOfType<VRRacing.Desktop.R11Weather>();
            var fleet=VRRacing.Desktop.R10Fleet.Instance;
@@ -381,6 +408,9 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
         if(!controls||!controls.enabled||!actualRouter)throw new Exception("missing keyboard driver "+i);
         actualRouter.Mode=DriverInputRouter.SourceMode.Keyboard;
         pg.CarControl=controls;
+        checkWheel=moving;checkPivot=rig?rig.steering:pg.SteerWheel;
+        if(i==0)checkPivot=pg.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="Fer_SteerWheel");
+        maxError=maxDegrees=maxOffset=0;ticks=0;
         float rotation=0;float inputPeak=0;float sourcePeak=0;
         var hiddenStart=rig?rig.originalSteering.localRotation:Quaternion.identity;
 
@@ -415,12 +445,11 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
         HandBrake=false;BrakeReverse=0;
         var pivot=rig?rig.steering:pg.SteerWheel;
         if(i==0)pivot=pg.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="Fer_SteerWheel");
-        Debug.Log($"R14 wheel travel {i} angle={rotation:F2} aligned={moving.parent==pivot}");
-        if(inputPeak<.2f||!pivot||rotation<5f||moving.parent!=pivot)failures++;
-        if(pivot){
-           var extraPivot=pivot.Find("R12 steering");
-           if(!extraPivot||extraPivot.localPosition.sqrMagnitude>.000001f||Quaternion.Angle(extraPivot.localRotation,Quaternion.identity)>.05f)failures++;
-        }
+        bool aligned=pivot && checkPivot==pivot && ticks>=210 && maxError<.0001f && maxDegrees<.15f && maxOffset<.00035f;
+        Debug.Log($"R14 wheel travel {i} angle={rotation:F2} aligned={aligned}");
+        Debug.Log($"R14 frame {i} samples={ticks} strain={maxError:F8} angular={maxDegrees:F5} offset_m={maxOffset:F7}");
+        if(inputPeak<.2f||!aligned||rotation<5f)failures++;
+        checkWheel=null;checkPivot=null;
         travel=Vector3.Distance(d0,body.position);
         var patch=pg.GetComponent<VRRacing.Desktop.R09Footprint>();
         csv.WriteLine($"{i},{name},{pos.x:F3}/{pos.y:F3}/{pos.z:F3},{contacts.Length},{travel:F3},{hits},{steer:F2},{(rig&&rig.enabled)},{(patch&&patch.enabled)},{mix.Timbre}");

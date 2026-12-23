@@ -1,50 +1,62 @@
-"""Steering-axis geometry in millimetres. No input or steering ratio changes."""
+"""All distances are millimetres in the unscaled steering shaft frame."""
 from forms import *
 from scipy.interpolate import CubicSpline
-styles={0,1,3,4,6,7,9,10,12,13,15,17}
-def line(i):
- # Centerline of each grip. Preserve the sight line over low instrument panels.
- if i==0:
-  return np.array(json.loads(Path('812profile.json').read_text()))
- if i in (1,9,13):
-  t=np.linspace(0,2*pi,201)
-  return np.c_[np.sin(t),np.cos(t),t*0]*{1:179,9:169,13:163}[i]+[0,0,{1:-25,9:-14,13:0}[i]]
- if i in (3,4,10):
-  h={3:143,4:119,10:107}[i];w=172 if i==3 else 174
-  pts=[(0,h),(88,h-2),(134,h-13),(161,h-42),(w,18),(w,-27),(155,-93),(113,-118),(0,-120)]
- elif i==17:
-  pts=[(0,164),(85,141),(142,89),(162,14),(159,-55),(127,-109),(73,-151),(0,-156)]
+# Round wheels use the shaft itself as the origin, including during steering.
+round_radii={1:179.,6:174.,7:173.,9:169.,12:170.,13:163.,17:162.}
+flat_bottom={0:(168.,152.,40.,118.),15:(156.,133.,34.,119.)}
+sport_profiles={3:(172.,143.,126.,3.48),4:(174.,119.,120.,3.48),10:(174.,110.,120.,3.73)}
+thickness={0:42.,1:33.4,3:37.,4:38.,6:37.,7:38.8,9:34.,10:38.,12:39.,13:37.4,15:38.,17:37.6}
+styles=set(thickness)
+offsets={}
+stations=256
+sides=32
+
+def contour(i):
+ a=np.arange(stations)*2*pi/stations
+ if i in round_radii:
+  normal=np.c_[np.sin(a),np.cos(a),a*0]
+  return normal*round_radii[i]+[0,0,{1:-25,9:-14}.get(i,0)],normal
+ theta=np.linspace(0,2*pi,4097)
+ if i in flat_bottom:
+  # Circular side/top. Match value, first and second derivative both at
+  # the flat segment and at the circular shoulder using a quintic splice.
+  r,low,stop,join=flat_bottom[i]
+  x=r*np.sin(theta); y=r*np.cos(theta)
+  h=np.sqrt(r*r-join*join)
+  length=join-stop
+  u=np.clip((np.abs(x)-stop)/length,0,1)
+  dist=low-h
+  slope=join/h*length
+  curvature=r*r/h**3*length*length
+  A=10*dist-4*slope+.5*curvature
+  B=-15*dist+7*slope-curvature
+  C=6*dist-3*slope+.5*curvature
+  y=np.where((y<0)&(abs(x)<join),-low+u**3*(A+u*(B+C*u)),y)
  else:
-  w={6:175,7:174,15:155,12:170}[i]
-  height=156 if i==15 else w
-  pts=[(0,height),(.493*w,.86*height),(.87*w,.53*height),(w,12),(.982*w,-41),(.83*w,-92),(.52*w,-128),(0,-130)] if i==15 else [(0,height),(.485*w,.876*height),(.87*w,.52*height),(w,10),(.954*w,-58),(.806*w,-103),(.50*w,-143),(0,-149 if i!=12 else -139)]
- pts=np.array(pts+[(-x,y) for x,y in pts[-2::-1]])
- return np.c_[pts,np.zeros(len(pts))]
+  # A Lamé curve has no corner between the sides and the top rail.
+  w,high,low,degree=sport_profiles[i]
+  a=np.sin(theta);b=np.cos(theta)
+  s=(abs(a)**degree+abs(b)**degree)**(-1/degree)
+  x=w*a*s;y=(high-low)*.5+(high+low)*.5*b*s
+ pts=np.c_[x,y,x*0];pts[-1]=pts[0]
+ arc=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]
+ curve=CubicSpline(arc,pts,bc_type='periodic')
+ samples=arc[-1]*np.arange(stations)/stations
+ return curve(samples),norm(np.cross(Z,curve(samples,1)))
+
 def wheel(g,i):
  if i not in styles:return
  classic=i in (1,9)
  race=i in (4,7,10,12,13,15)
  obs=i in (13,15,17)
- p=line(i);p[-1]=p[0]
- t=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
- cs=CubicSpline(t,p,axis=0,bc_type='periodic')
- angles=np.arange(224)*t[-1]/224
- centers=cs(angles);axis=norm(cs(angles,1));outward=norm(np.cross(Z,axis))
- back=norm(np.cross(axis,outward))
+ centers,outward=contour(i)
+ axis=np.cross(outward,Z)
  x,y,_=centers.T
- fade=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
- side=fade((abs(x)-92)/54)
- bump=np.exp(-((y-45)/28)**2)*side
- if i==0:
-  width=21.45-.86*side;depth=21.55+1.88*side
- else:
-  width=(16.7 if classic else 18.5 if i in (3,13,17) else 19.8)+side*1.65
-  depth=width+1.17
+ # Each station uses exactly the same circular section, with no palm swell.
  def section(a):
-  c=np.cos(a);s=np.sin(a)
-  support=7.1*bump*np.clip(-c,0,1)**2
-  return centers+outward*(width*c-support)[:,None]+back*(s*depth)[:,None]
- rings=np.stack([section(k*2*pi/28) for k in range(28)],axis=1)
+  return centers+thickness[i]*.5*(np.cos(a)*outward+np.sin(a)*Z)
+ rings=np.stack([section(k*2*pi/sides) for k in range(sides)],axis=1)
+ offsets[i]=g.b.n
  g.loft(rings,Rim,True)
  # Piped join and two offset needles on the inner curvature.
  for sign in (1,-1):
@@ -52,16 +64,16 @@ def wheel(g,i):
   if len(choose)<6:continue
   stripe=[section(a) for a in (3.80,4.05)]
   for a in (3.81,4.04):
-   g.sweep(section(a)[choose],.81,Stitch if not classic else Gold,5,hint=Z)
+   g.sweep(section(a)[choose],.65,Stitch if not classic else Gold,5,hint=Z)
   pts=section(3.925)
   for j in choose[1:-1:2]:
-   g.bar(stripe[0][j-1],pts[j]+outward[j]*-.36,.60,Accent,5)
-   g.bar(pts[j]+outward[j]*-.36,stripe[1][j-1],.60,Accent,5)
+   g.bar(stripe[0][j-1],pts[j]+outward[j]*-.25,.51,Accent,5)
+   g.bar(pts[j]+outward[j]*-.36,stripe[1][j-1],.51,Accent,5)
   # Section breaks sit just above and below the leather grips.
   for j in [choose[0],choose[-1]]:
    for offset,mat in [(-1.14,Black),(1.11,Metal if classic else Edge)]:
     shape=rings[j]-centers[j]
-    g.loft([centers[j]+shape*r+axis[j]*(offset+a) for a,r in [(-.85,.965),(-.67,1.039),(.64,1.039),(.83,.965)]],mat,True)
+    g.loft([centers[j]+shape*r+axis[j]*(offset+a) for a,r in [(-.85,.971),(-.67,1.008),(.64,1.008),(.83,.971)]],mat,True)
  if i==0:
   # Leave the existing switch banks, shift bar, engraved legends and arms intact.
   g.washer((0,-4,-24.8),34.8,3.4,1.3,Metal,56)
@@ -70,17 +82,25 @@ def wheel(g,i):
   for j,mat in [(-2,Black),(2,Black),(0,Accent)]:
    rng=np.arange(-1,2) if j==0 else np.array([j-1,j]) if j>0 else np.array([j,j+1])
    seq=rng%len(centers);shape=rings[seq]-centers[seq,None]
-   g.loft([centers[r]+shape[k]*1.045 for k,r in enumerate(seq)]+[centers[r]+shape[k]*.96 for k,r in reversed(list(enumerate(seq)))],mat,True)
+   g.loft([centers[r]+shape[k]*1.009 for k,r in enumerate(seq)]+[centers[r]+shape[k]*.96 for k,r in reversed(list(enumerate(seq)))],mat,True)
  # Hub and lower arms. The high-end cars reuse their existing digital switch pods.
- z=-7 if i==1 else -10 if i==9 else 0
+ z=-9 if i==1 else -10 if i==9 else 0
  g.button((0,0,z),46,84,Black,32)
  for side in [-1,1]:
   h=g.at(O,ax(X*side,Y,Z))
   h.at((98,-6,z-8),rz(-.071 if not classic else -.019)).slab(O,137,36 if classic else 45,19,Edge if classic else Carbon,12,3,4)
   if not classic:
    h.at((118,-27,z-10),rz(-.42)).slab(O,85,15,15,Edge,7,2,3)
+  end=round_radii.get(i,0)
+  if i in (1,6,7,9,12,13):
+   # Hidden tongues anchor the lower spoke and bridge the recessed vintage rims.
+   plane={1:-25,9:-14}.get(i,0)
+   h.at((10,-end+24,plane-5),rz(.036)).slab(O,15,49,13,Edge,6,2)
+   if classic:
+    h.at((159,-7,plane-3),rz(-.04)).slab(O,35,23,23,Edge,7,2)
   if i in (3,4,10,15,17):
-   h.at((36,-78 if i!=17 else -92,z-6),rz(.156*side**2)).slab(O,19,114 if i!=17 else 127,18,Edge,8,3)
+   length={3:103,4:98,10:98,15:110,17:136}[i]
+   h.at((36,-24-length*.5,z-6),rz(.156)).slab(O,19,length,18,Edge,8,3)
   else:
    h.at((11,-99,z-7),rz(.041)).slab(O,15 if i==13 else 24,133 if classic else 121,18,Metal if i==13 else Edge,7,2)
  if i==1:

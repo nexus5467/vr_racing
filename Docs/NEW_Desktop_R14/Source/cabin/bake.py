@@ -37,6 +37,10 @@ def compilePart(f,i,index,p,collection):
   mx=np.eye(4);mx[:3]=mounts[i]['handle' if i==18 else 'Steering_Wheel']
   mx[:3,3]*=.001
   if i<=12:mx[1,3]-=[0,.040,.042,.006,.016,.028,.054,.019,.024,.044,.009,.044,.035][i]
+  # Orthonormal shaft frame mirrors the rigid runtime mount.
+  if i!=18:
+   U,_,V=np.linalg.svd(mx[:3,:3])
+   mx[:3,:3]=U@V
   mx=mx[[0,2,1,3]][:,[0,2,1,3]]
   mx[:3,3]+=offset;obj.matrix_world=Matrix(mx.tolist())
  # Float positions in metres, normals in signed bytes, one surface index, 16-bit triangle indices.
@@ -62,3 +66,7 @@ with open('R14Cabins.bytes','wb') as f,open('R14Field.bytes','wb') as field:
 Path('triangles.csv').write_text('index,name,cabin_triangles,steering_triangles\n'+'\n'.join(report)+'\n')
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path('NEW_R14_Seats.blend').resolve()),compress=True)
+
+from handwheel import offsets,thickness,stations,sides
+dimensions={i:{'start':start,'stations':stations,'sides':sides,'diameter_mm':thickness[i]} for i,start in offsets.items()}
+Path('sections.json').write_bytes(json.dumps(dimensions,indent=2).encode())
