@@ -209,6 +209,7 @@ Shader "VRRacing/StonePBR"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../../../../../NEW_R10/Shaders/R146Air.hlsl"
 
             struct Attributes
             {
@@ -339,7 +340,7 @@ Shader "VRRacing/StonePBR"
                 }
 
                 // ---------- 沉积层理：只留很轻的层次分隔 ----------
-                float sy   = (p.y + warp) * _StrataFreq;
+                float sy   = (p.y + warp+.079*p.x-.041*p.z) * _StrataFreq;
                 float lf   = frac(sy);
                 float seam = smoothstep(0.0, 0.05, lf) * smoothstep(1.0, 0.95, lf);
                 col *= lerp(1.0 - _StrataStrength, 1.0, seam);
@@ -383,6 +384,15 @@ Shader "VRRacing/StonePBR"
                 float smoothness = lerp(_SmoothnessMin, _SmoothnessMax, saturate(lum * 1.6 + macro * 0.4));
 
                 SurfaceData surf = (SurfaceData)0;
+                // Limestone channels run downhill. Moss collects on ledges and in sheltered joints.
+                float2 axis=float2(.67*p.x+.79*p.z,p.y);
+                float flutes=R146Noise(axis*float2(.287,.019)+warp*.17);
+                float veins=R146Noise(axis*float2(1.47,.098)+flutes);
+                float wash=smoothstep(.42,.92,flutes*.73+veins*.32);
+                float shelter=saturate(up*.64+recess*.19+.39*flutes+.22*veins);
+                float moss=smoothstep(.59,.91,shelter)*(1-smoothstep(49,158,p.y)*.65);
+                col*=lerp(half3(.98,.966,.92),half3(.52,.606,.67),wash*(1-up));
+                col=lerp(col,col*half3(.46,.68,.36)+half3(.014,.027,.008),moss*.71);
                 surf.albedo     = col;
                 surf.alpha      = 1.0;
                 surf.metallic   = 0.0;
@@ -401,6 +411,7 @@ Shader "VRRacing/StonePBR"
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
 
                 half4 color = UniversalFragmentPBR(inputData, surf);
+                color.rgb=R146Day(color.rgb,p,n0,camD,.81);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 return color;
             }

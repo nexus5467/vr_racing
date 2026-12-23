@@ -23,6 +23,7 @@ namespace VRRacing.Desktop
         static readonly int Source=Shader.PropertyToID("_R144Source");
         static readonly int Edges=Shader.PropertyToID("_R144Edges");
         static readonly int Water=Shader.PropertyToID("_R144Water");
+        static readonly int Journey=Shader.PropertyToID("_R146Journey");
         static readonly int Rain=Shader.PropertyToID("_R11Wet");
         static readonly Vector4 Clear=new Vector4(1,1,1,0);
         static readonly Vector3 Moon=new Vector3(-.461464f,.536805f,.706322f);
@@ -96,10 +97,16 @@ namespace VRRacing.Desktop
             if(jump)nearest=-1;
             last=pos;reset=false;
             bool finale=port&&port.Inside;
-            bool sea=!finale && pos.x< -4370;
-            bool span=!finale&&!sea&&pos.x< -1450;
+            // Cross-fade over metres, independent of vehicle speed. The portal has
+            // an immediate change in direction, but retains a short blue afterglow.
+            bool sea=!finale&&pos.x< -4190;
+            float dusk=Ramp(1330,1580,-pos.x);
+            float dive=Ramp(4190,4550,-pos.x);
+            float emerge=finale?Ramp(8650,9020,-pos.x):0;
+            float quayBlend=finale?Ramp(11200,11880,-pos.x):0;
+            Shader.SetGlobalVector(Journey,new Vector4(dusk,dive,emerge,quayBlend));
             float blend=jump?1:1-Mathf.Exp(-Mathf.Min(.1f,Time.unscaledDeltaTime)*8.8f);
-            var sample=finale||span||sea?Clear:Sample(pos);
+            var sample=dusk>=1?Clear:Vector4.Lerp(Sample(pos),Clear,dusk);
             float roof=sample.w*(1-Ramp(.4f,.93f,(sample.y+sample.z)*.5f));
             float wet=Shader.GetGlobalVector(Rain).x;
             float visible=(sample.y+sample.z)*.5f;
@@ -119,26 +126,36 @@ namespace VRRacing.Desktop
                 float lamps=.5f+.5f*Mathf.Cos(localPos.z*.09817f);
                 left=harbour*(.66f+.34f*lamps);right=harbour*(.93f-.23f*lamps);
                 local=new Vector3(.012f,.029f,.054f)*(1-quay)+new Vector3(.125f,.051f,.012f)*harbour*(.56f+.44f*lamps);
-                fill=Vector3.Lerp(new Vector3(.21f,.34f,.555f),new Vector3(.49f,.352f,.318f),quay);
+                fill=Vector3.Lerp(new Vector3(.105f,.252f,.357f),new Vector3(.23f,.35f,.544f),emerge);
+                fill=Vector3.Lerp(fill,new Vector3(.484f,.363f,.329f),quay);
                 direct=new Vector3(.19f,.305f,.52f)*(1-.51f*quay);
                 dark=1;visible=.42f-.18f*harbour;
-            }else if(sea){
-                float deep=Ramp(2,102,-pos.y);
-                fill=Vector3.Lerp(new Vector3(.235f,.51f,.70f),new Vector3(.08f,.265f,.43f),deep);
-                local=new Vector3(.003f,.046f,.062f)*(1-.39f*deep);
-                direction=Vector3.up;direct=new Vector3(.025f,.145f,.209f)*(1-.62f*deep);
-                dark=1;visible=.27f-.2f*deep;caustic=.76f-.39f*deep;
-                left=.56f;right=.56f;
-            }else if(span){
-                float line=.5f+.5f*Mathf.Sin(.076f*pos.x);
-                fill=new Vector3(.51f,.34f,.655f);
-                local=Vector3.Lerp(new Vector3(.022f,.032f,.085f),new Vector3(.109f,.016f,.059f),line);
-                direct=new Vector3(.23f,.14f,.31f);
-                left=.54f+.46f*line;right=1-.46f*line;
-                dark=.76f;visible=.38f;
             }else{
                 local+=new Vector3(.028f,.019f,.011f)*roof;
                 dark=roof*.91f;
+                if(dusk>0){
+                    float line=.5f+.5f*Mathf.Sin(.076f*pos.x);
+                    fill=Vector3.Lerp(fill,new Vector3(.465f,.37f,.617f),dusk);
+                    var lamps=Vector3.Lerp(new Vector3(.022f,.032f,.085f),new Vector3(.109f,.023f,.058f),line);
+                    local=Vector3.Lerp(local,lamps,dusk);
+                    direct=Vector3.Lerp(direct,new Vector3(.23f,.15f,.29f),dusk);
+                    left=Mathf.Lerp(left,.54f+.46f*line,dusk);
+                    right=Mathf.Lerp(right,1-.46f*line,dusk);
+                    dark=Mathf.Lerp(dark,.76f,dusk);
+                    visible=Mathf.Lerp(visible,.38f,dusk);
+                }
+                if(sea){
+                    float deep=Ramp(2,102,-pos.y);
+                    var waterFill=Vector3.Lerp(new Vector3(.235f,.51f,.70f),new Vector3(.08f,.265f,.43f),deep);
+                    fill=Vector3.Lerp(fill,waterFill,dive);
+                    local=Vector3.Lerp(local,new Vector3(.003f,.046f,.062f)*(1-.39f*deep),dive);
+                    direction=Vector3.Lerp(direction,Vector3.up,dive);
+                    direct=Vector3.Lerp(direct,new Vector3(.025f,.145f,.209f)*(1-.62f*deep),dive);
+                    dark=Mathf.Lerp(dark,1,dive);
+                    visible=Mathf.Lerp(visible,.27f-.2f*deep,dive);
+                    caustic=dive*(.76f-.39f*deep);
+                    left=Mathf.Lerp(left,.56f,dive);right=Mathf.Lerp(right,.56f,dive);
+                }
             }
             var shadow=Vector4.zero;
             var glow=Vector3.zero;
@@ -170,6 +187,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalVector(Water,new Vector4(phase,Time.time*.36f-pos.x*.092f,depth,0));
         }
         void OnDisable(){
+            Shader.SetGlobalVector(Journey,Vector4.zero);
             Shader.SetGlobalVector(Wake,Vector4.zero);Shader.SetGlobalVector(Scatter,Vector4.zero);
             Shader.SetGlobalVector(Sky,Clear);Shader.SetGlobalVector(Bounce,new Vector4(0,0,0,1));
             Shader.SetGlobalVector(Source,Vector4.zero);Shader.SetGlobalVector(Beam,Vector4.zero);

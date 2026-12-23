@@ -6,6 +6,7 @@ TEXTURE2D_ARRAY(_R10Panorama);
 SAMPLER(sampler_R10Panorama);
 float4 _R10Capture; // first and second slice offset, blend, mip offset
 float4 _R09Environment;
+float4 _R146Journey;
 float3 R10Env(float3 d, float mip){
     float3 a=abs(d);
     float face;
@@ -27,8 +28,10 @@ float3 R10Env(float3 d, float mip){
     return lerp(x,y,_R10Capture.z);
 }
 float3 R10Night(){
-    return lerp(lerp(lerp(float3(1,1,1),float3(.63,.52,.70),_R09Environment.z),
-       float3(.13,.31,.44),_R09Environment.x),float3(.31,.43,.63),_R09Environment.y);
+    float3 c=lerp(float3(1.012,1,.974),float3(.598,.535,.688),_R146Journey.x);
+    c=lerp(c,float3(.13,.31,.44),_R146Journey.y);
+    c=lerp(c,float3(.31,.43,.63),_R146Journey.z);
+    return lerp(c,float3(.436,.448,.522),_R146Journey.w);
 }
 struct R10Vertex{
  float4 p:POSITION;float3 normal:NORMAL;float2 uv:TEXCOORD0;

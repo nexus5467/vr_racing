@@ -78,6 +78,7 @@ Shader "VRRacing/TrackSurface"
             #pragma multi_compile_instancing
 
             #include "../../../../NEW_R10/Shaders/Light.hlsl"
+            #include "../../../../NEW_R10/Shaders/R146Air.hlsl"
             float4 _R11Wet;
 
             struct Attributes
@@ -152,11 +153,26 @@ Shader "VRRacing/TrackSurface"
 
                     // NEW R09. Filter the aggregate at distance and keep painted lines sharp.
                     float fade = smoothstep(5.0, 46.0, distance(_WorldSpaceCameraPos.xyz, i.positionWS));
-                    float lane = abs(frac(across * 2.0) - .5);
+                    float drift = .031*sin(along*.071) + .017*sin(along*.127+1.45);
+                    float lane = abs(frac((across+drift) * 2.0) - .5);
                     float rubber = 1 - smoothstep(.011, .081, abs(lane - .109));
                     float ripple = sin(along*.082 + 1.7*sin(along*.026) + across*11);
                     albedo.rgb = (min(albedo.rgb,half3(.165,.17,.18)) * .74 + .012) * half3(.46,.546,.678) * (1 - rubber * (.12 + .041*ripple));
-                    nTS.xy *= lerp(.264, .042, fade);
+                    // NEW R14.6. Separate binder from aggregate. Shoulder debris gathers
+                    // by the kerb, tar repairs meander across occasional paving bays.
+                    float2 road=float2(across*21,along);
+                    float wear=R146Noise(road*float2(.37,.081));
+                    float chips=R146Noise(road*float2(1.12,.86));
+                    float shoulder=(1-smoothstep(.009,.089+.042*wear,edge));
+                    float bed=.71+.27*wear+.13*chips-.16*rubber;
+                    float jointBay=along*.041+across*.084+.032*wear+.008*chips;
+                    float gap=abs(frac(jointBay)-.5);
+                    float seal=(1-smoothstep(.0003,.0018+fwidth(jointBay),gap))*
+                              (1-smoothstep(.003,.02,fwidth(jointBay)))*smoothstep(.32,.68,chips);
+                    float grit=(R146Hash(floor(road*79))-.5)*(1-smoothstep(.35,1.5,fwidth(road.y)*79));
+                    albedo.rgb*=half3(.89,.882,.856)*(bed+.19*grit-.36*seal);
+                    albedo.rgb=lerp(albedo.rgb,half3(.089,.077,.059)*(.57+.55*chips),shoulder*.52);
+                    nTS.xy *= lerp(.192, .042, fade);
                     nTS.z = sqrt(saturate(1-dot(nTS.xy, nTS.xy)));
                     // 路缘石：靠两侧边缘
                     if (edge < _CurbWidth)
@@ -180,6 +196,13 @@ Shader "VRRacing/TrackSurface"
                     }
                 }
 
+                if (_KerbMode>.5 || (_Markings>.5 && min(i.uv1.x,1-i.uv1.x)<_CurbWidth))
+                {
+                    float join=i.uv1.y/max(_CurbStripeLength*.5,.1);
+                    float crease=1-smoothstep(.003,.021+fwidth(join),abs(frac(join+.5)-.5));
+                    float scuff=R146Noise(i.uv*float2(1.3,3.7));
+                    albedo.rgb*=.68+.22*scuff-.22*crease*(1-smoothstep(.04,.27,fwidth(join)));
+                }
                 SurfaceData surf = (SurfaceData)0;
                 surf.albedo = albedo.rgb;
                 surf.alpha = 1.0;
@@ -216,6 +239,9 @@ Shader "VRRacing/TrackSurface"
                     sky=lerp(sky,float3(.34,.44,.53),.56*smoothstep(.01,.48,ray.y));
                     color.rgb = color.rgb*(1-.39*water)+sky*(.068+.41*fres)*water;
                 }
+                float rangeWS=distance(GetCameraPositionWS(),i.positionWS);
+                if(i.positionWS.x> -1540)
+                    color.rgb=R146Day(color.rgb,i.positionWS,normalWS,rangeWS,.98);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 return color;
             }

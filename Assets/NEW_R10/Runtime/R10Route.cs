@@ -43,7 +43,7 @@ namespace VRRacing.Desktop
                     var g=new GameObject(mesh.name);var t=g.transform;t.SetParent(transform,false);
                     g.AddComponent<MeshFilter>().sharedMesh=mesh;
                     var mr=g.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial=kind==2||kind==3 ? harbourMaterial : kind==4&&strata ? strata : shader;
+                    mr.sharedMaterial=kind==2||kind==3 ? harbourMaterial : (kind==4||kind==6)&&strata ? strata : shader;
                     mr.shadowCastingMode=ShadowCastingMode.Off;
                     mr.lightProbeUsage=LightProbeUsage.Off;mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
                     mr.enabled=false;
@@ -73,7 +73,8 @@ namespace VRRacing.Desktop
 
             Visible=0;
             foreach(var b in blocks){
-                float range=b.reach+(b.kind==0?212:520)*(low?.72f:1);
+                float far=b.kind==8?930:b.kind==5?181:b.kind==6?298:b.kind==7?234:b.kind==0?212:520;
+                float range=b.reach+far*(low?.72f:1)+(b.kind>=5&&b.render.enabled?16:0);
                 bool harbour=b.kind==2||b.kind==3;
                 bool show=harbour?inside:(!inside&&(pos-b.center).sqrMagnitude<range*range);
                 if(b.render.enabled!=show)b.render.enabled=show;

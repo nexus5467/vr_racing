@@ -67,6 +67,7 @@ namespace VRRacing.Desktop
             var g=new GameObject("NEW_R10_Desktop");
             SceneManager.MoveGameObjectToScene(g,s);
             Instance=g.AddComponent<R10Fleet>();g.AddComponent<R10Route>();g.AddComponent<R11Companion>();g.AddComponent<R11Weather>();
+            g.AddComponent<R146World>();g.AddComponent<R146Motor>();
         }
         void OnEnable(){
             PlayerVehicleSwitcher.PlayerVehicleChanged+=Select;

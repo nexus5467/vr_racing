@@ -9,7 +9,9 @@ Shader "VRRacing/NewR10/Street" {
    #pragma vertex StreetVertex
    #pragma fragment frag
    #pragma multi_compile_fog
+   #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "../Shaders/R146Air.hlsl"
    CBUFFER_START(UnityPerMaterial)
     float _R11Harbour;
    CBUFFER_END
@@ -82,6 +84,23 @@ Shader "VRRacing/NewR10/Street" {
      return half4(MixFog(interior+sky*(.19+.43*edge*edge),i.local.x),1);
     }
     if(k==23)col=float3(.47,.405,.289);
+    if(k==30)col=float3(.77,.66,.47);
+    if(k==31)col=float3(.027,.064,.135);
+    if(k==32)col=float3(.457,.049,.032);
+    if(k==33)col=float3(.025,.245,.214);
+    if(k==34){
+     float2 bricks=float2(p.x+p.z,p.y)/float2(.294,.091);
+     bricks.x+=.5*fmod(floor(bricks.y),2);
+     col=float3(.30,.105,.058)*(.76+.37*StreetHash(floor(bricks)));
+     col=lerp(col,float3(.38,.315,.266),PaverJoint(bricks,.035)*(1-smoothstep(9,39,d))*.72);
+    }
+    if(k==35)col=float3(.485,.431,.341);
+    if(k==36)col=float3(.925,.545,.169);
+    if(k>=30&&k<=35){
+     float2 uv=float2(p.x+.59*p.z,p.y+.68*p.z);
+     float weave=StreetNoise(uv*39);
+     col*=.87+.17*StreetNoise(uv*2.1)+.12*(weave-.5)*(1-smoothstep(8,23,d));
+    }
     Light main=GetMainLight();
     float3 shade=lerp(float3(.37,.43,.48),float3(.73,.76,.75),saturate(n.y*.56+.44));
     float direct=saturate(dot(n,main.direction));
@@ -145,7 +164,8 @@ Shader "VRRacing/NewR10/Street" {
      col=lerp(col,float3(.088,.126,.065),green);
     }
     float3 c=(col*(.79+.35*tone)*(shade+.62*direct*main.color)+transmit)*R10Night();
-    c=lerp(c,float3(.22,.33,.42),.49*smoothstep(110,630,d)*(1-_R09Environment.y));
+    c=R146Day(c,p,n,d,.95);
+    if(k==36)c+=float3(.33,.138,.03);
     return half4(MixFog(c,i.local.x),1);
    }
    ENDHLSL

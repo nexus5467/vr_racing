@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEW R14.6 · 山城公路</title>
+<style>
+*{box-sizing:border-box}body{background:#10181f;color:#eaf1f2;font:16px/1.6 "Microsoft YaHei",sans-serif;margin:0}
+main{width:min(1120px,94%);margin:auto;padding:22px 0 50px}
+header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #365058;padding-bottom:13px;color:#98b1b9;font:600 14px Arial;letter-spacing:.14em}
+b{color:#ffc47a}h1{font-size:clamp(19px,3vw,29px);margin:16px 0}p{color:#adc3cb;margin:10px 0}
+figure{margin:0;position:relative;isolation:isolate;overflow:hidden;--p:50%;border-radius:9px}
+figure img,video{display:block;width:100%;aspect-ratio:16/9}
+#old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:ew-resize}
+figure:focus-within{outline:2px solid #ffbd78}i{position:absolute;top:0;bottom:0;width:2px;left:var(--p);background:#f8cf94;pointer-events:none}
+i:after{content:"‹　›";background:#ffd092;color:#15242b;border-radius:20px;position:absolute;white-space:nowrap;top:49%;left:-20px;width:42px;text-align:center;font:bold 19px/32px Arial}
+label{position:absolute;background:#101921db;top:14px;padding:3px 13px;font:bold 14px/24px Arial;pointer-events:none;border-radius:5px}
+.a{left:14px}.b{right:14px;color:#ffca83}
+button,select{max-width:100%;cursor:pointer;background:#20323c;color:#e1ebed;border:1px solid #385563;border-radius:7px;font:inherit;padding:6px 13px}
+button:hover,button:focus-visible,select:hover{border-color:#ffca83}
+nav{margin:14px 0;flex-wrap:wrap}article{border-top:1px solid #39505b;margin-top:23px;padding:14px 0}
+audio{width:100%}h2{font-size:21px;margin:7px 0}
+@media(max-width:650px){nav select{order:3;width:100%}p,header{font-size:13px}}
+</style>
+<main>
+<header><span>VR RACING　/　812</span> <b>NEW　R14.6</b></header>
+<section><h1 id="title"></h1><span id="num"></span></section>
+<figure id="stage">
+<img id="fresh" alt="新版驾驶画面"><img id="old" alt="上一版驾驶画面"><i></i>
+<label class="a">R14.5</label><label class="b">NEW R14.6</label>
+<input type="range" min="0" max="100" id="position" value="50" aria-label="上一版画面的显示比例">
+</figure>
+<nav><button id="prev">← 上一处</button><select id="menu" aria-label="选择路段"></select><button id="next">下一处 →</button></nav>
+<p>拖动画面比较同一位置。向左拖到底看新版，向右看上一版。侧看镜头只转动头部，座位高度与视野角保持一致。</p>
+<article><h2>听引擎变化</h2>
+<p>前 12 秒为上一版，后 12 秒为新版。每组依次为 2,200、4,400、6,500 转。使用项目内的 812 四层声音等增益离线合成。</p>
+<audio controls preload="none" src="NEW_R14_6_Engine_AB.wav"></audio>
+</article>
+<article><h2>从街区开到云港</h2><p>52 秒驾驶片段。00:12 进入山路，00:24 进入石林，00:36 登上大桥，00:40 潜入深海，00:44 进入终章。</p>
+<video controls preload="none" poster="Frames/b28.jpg" src="NEW_R14_6_Drive.mp4"></video></article>
+</main>
+<script>
+const cards=[["Left05", "路口的树冠与山脚", "城市 · 410 m"], ["Left06", "商铺门廊和外摆", "城市 · 526 m"], ["Right04", "遮阳棚下的店面", "城市 · 320 m"], ["01", "低角度日照", "城市 · 72 m"], ["08", "沿街树池", "城市 · 750 m"], ["15", "远坡和隧道入口", "山路 · 880 m"], ["Left16", "岩壁林带", "山路 · 1,250 m"], ["Right18", "背阴处的坡脚", "山路 · 1,970 m"], ["20", "朝向山谷的弯道", "山路 · 2,770 m"], ["Left24", "出洞后的山坡", "山路 · 4,300 m"], ["28", "石柱与弯道投影", "石林 · 62 m"], ["Right29", "路肩植被", "石林 · 230 m"], ["33", "岩缝和悬挑岩台", "石林 · 1,000 m"], ["Left37", "石柱背光面", "石林 · 1,850 m"], ["39", "驶向天光", "石林 · 2,310 m"], ["41", "高架出口", "连接段 · 778 m"], ["42", "紫红天光", "大桥 · 1,200 m"], ["44", "伴游的轮廓", "深海 · 3,340 m"], ["47", "雪峰冷光", "终章 · 1,920 m"], ["49", "港口暖光", "终章 · 3,640 m"]];
+const get=id=>document.getElementById(id);
+let index=0;
+cards.forEach(([id,desc,spot],i)=>get('menu').add(new Option(spot+'　'+desc,i)));
+function openFrame(n){
+ index=(n+cards.length)%cards.length;
+ const [id,title,spot]=cards[index];
+ get('menu').selectedIndex=index;
+ get('title').textContent=title;
+ get('num').textContent=(index+1)+' / '+cards.length;
+ get('fresh').src='Frames/b'+id+'.jpg';
+ get('old').src='Frames/a'+id+'.jpg';
+}
+get('prev').onclick=()=>openFrame(index-1);
+get('next').onclick=()=>openFrame(index+1);
+get('menu').onchange=e=>openFrame(+e.target.value);
+get('position').oninput=e=>get('stage').style.setProperty('--p',e.target.value+'%');
+openFrame(0);
+</script>
+</html>
