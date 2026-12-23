@@ -1,0 +1,112 @@
+EXPO hall roster True
+EXPO ignore distant E True
+R148 foley cue=unlock slot=0 name=R148Unlock t=3.672 real=3.673 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 0
+EXPO bay 0 focus=0 True
+R148 rig id=0 side=-1 split=6 native=0
+EXPO opens 0 True
+R148 foley cue=unlock slot=1 name=R148Unlock t=3.762 real=3.762 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 1
+EXPO bay 1 focus=1 True
+R148 rig id=1 side=-1 split=3 native=0
+EXPO opens 1 True
+R148 foley cue=unlock slot=2 name=R148Unlock t=3.849 real=3.849 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 2
+EXPO bay 2 focus=2 True
+R148 rig id=2 side=-1 split=3 native=0
+EXPO opens 2 True
+R148 foley cue=unlock slot=3 name=R148Unlock t=3.921 real=3.921 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 3
+EXPO bay 3 focus=3 True
+R148 rig id=3 side=-1 split=3 native=0
+EXPO opens 3 True
+R148 foley cue=unlock slot=4 name=R148Unlock t=3.999 real=3.999 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 4
+EXPO bay 4 focus=4 True
+R148 rig id=4 side=-1 split=3 native=0
+EXPO opens 4 True
+R148 foley cue=unlock slot=5 name=R148Unlock t=4.071 real=4.071 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 5
+EXPO bay 5 focus=5 True
+R148 rig id=5 side=-1 split=3 native=0
+EXPO opens 5 True
+R148 foley cue=unlock slot=6 name=R148Unlock t=4.135 real=4.135 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 6
+EXPO bay 6 focus=6 True
+R148 rig id=6 side=-1 split=3 native=0
+EXPO opens 6 True
+R148 foley cue=unlock slot=7 name=R148Unlock t=4.205 real=4.205 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 7
+EXPO bay 7 focus=7 True
+R148 rig id=7 side=-1 split=3 native=0
+EXPO opens 7 True
+R148 foley cue=unlock slot=8 name=R148Unlock t=4.271 real=4.271 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 8
+EXPO bay 8 focus=8 True
+R148 rig id=8 side=-1 split=3 native=0
+EXPO opens 8 True
+R148 foley cue=unlock slot=9 name=R148Unlock t=4.349 real=4.349 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 9
+EXPO bay 9 focus=9 True
+R148 foley cue=unlock slot=10 name=R148Unlock t=4.390 real=4.390 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 10
+EXPO bay 10 focus=10 True
+R148 rig id=10 side=1 split=0 native=2
+EXPO opens 10 True
+R148 foley cue=unlock slot=11 name=R148Unlock t=4.448 real=4.448 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 11
+EXPO bay 11 focus=11 True
+R148 rig id=11 side=-1 split=0 native=1
+EXPO opens 11 True
+R148 foley cue=unlock slot=9 name=R148Unlock t=4.528 real=4.529 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 9
+EXPO walk and unlock 9 selected=9 True
+R148 rig id=9 side=1 split=0 native=2
+R148 approach 9 segments=2 length=7.26 duration=3.32
+EXPO E to board True
+R148 foley cue=step slot=0 name=R148Step1 t=4.610 real=4.610 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=4.613 real=4.614 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step3 t=4.616 real=4.616 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step1 t=4.618 real=4.618 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=4.621 real=4.621 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step3 t=4.623 real=4.623 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step1 t=4.625 real=4.625 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=4.628 real=4.628 seconds=0.340 gain=0.2210 paused=False
+EXPO action 0 t=-0.791 angle=0.00 at=(4.31, 1.57, 25.37)
+R148 foley cue=step slot=0 name=R148Step3 t=4.666 real=4.666 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=handle slot=9 name=R148Handle t=4.669 real=4.669 seconds=0.290 gain=0.3717 paused=False
+EXPO action 1 t=0.042 angle=0.00 at=(5.53, 1.58, 26.05)
+R148 foley cue=open slot=9 name=R148Open t=4.713 real=4.713 seconds=0.700 gain=0.4019 paused=False
+EXPO action 2 t=0.475 angle=16.56 at=(5.53, 1.58, 26.05)
+EXPO action 3 t=1.009 angle=63.00 at=(5.53, 1.58, 26.05)
+EXPO fully open True
+EXPO action 4 t=1.509 angle=63.00 at=(5.21, 1.31, 25.39)
+EXPO action 5 t=1.909 angle=63.00 at=(5.01, 1.12, 24.85)
+EXPO action 6 t=2.342 angle=63.00 at=(5.05, 1.11, 24.54)
+EXPO action 7 t=2.742 angle=63.00 at=(5.08, 1.18, 24.31)
+EXPO action 8 t=3.109 angle=25.93 at=(5.08, 1.18, 24.31)
+R148 foley cue=close slot=9 name=R148Close t=4.974 real=4.974 seconds=0.640 gain=0.5425 paused=False
+EXPO action 9 t=3.575 angle=0.00 at=(5.08, 1.18, 24.31)
+EXPO fully closed True
+EXPO cut frame=0
+R148 foley cue=belt slot=9 name=R148Belt t=9.315 real=9.322 seconds=0.860 gain=0.3918 paused=True
+R148 belt slot=9 engine=False
+EXPO driver Tour6 True
+EXPO single listener True
+EXPO dash 0 t=0.567 engine=False rpm=0 angle=0.00 level=0.00 audio=0.00 pause=True ui=False music=0.000
+EXPO silent before ignition True
+R148 foley cue=ignition slot=9 name=R148Four t=9.436 real=9.437 seconds=1.620 gain=0.3918 paused=True
+R148 ignition t=0.933
+EXPO dash 1 t=1.067 engine=False rpm=12 angle=0.00 level=0.00 audio=0.00 pause=True ui=False music=0.000
+R148 foley cue=sweep slot=9 name=R148Sweep t=9.485 real=9.485 seconds=0.840 gain=0.1095 paused=False
+EXPO dash 2 t=1.667 engine=False rpm=376 angle=0.09 level=0.98 audio=0.00 pause=False ui=False music=0.000
+EXPO dash 3 t=2.233 engine=True rpm=700 angle=1.00 level=1.00 audio=0.00 pause=False ui=False music=0.000
+EXPO sweep True
+EXPO dash 4 t=2.867 engine=True rpm=700 angle=0.08 level=1.00 audio=0.00 pause=False ui=False music=0.000
+R148 foley cue=radio slot=9 name=R148Radio t=9.619 real=9.620 seconds=0.360 gain=0.1989 paused=False
+EXPO dash 5 t=3.300 engine=True rpm=700 angle=0.00 level=1.00 audio=0.16 pause=False ui=False music=0.000
+EXPO dash 6 t=3.933 engine=True rpm=700 angle=0.00 level=1.00 audio=1.00 pause=False ui=True music=0.000
+EXPO power True
+R148 ready slot=9 engine=True rpm=700 t=3.967
+EXPO startup finished 0 True
+EXPO DONE errors=0

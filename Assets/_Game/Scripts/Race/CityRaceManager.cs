@@ -200,6 +200,9 @@ namespace VRRacing
 
         IEnumerator RunStartSequence(float initialDelay)
         {
+            while (VRRacing.Desktop.R148Drive.Starting)
+                yield return null;
+
             if (initialDelay > 0f)
                 yield return new WaitForSeconds(initialDelay);
 

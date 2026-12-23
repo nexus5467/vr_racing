@@ -568,9 +568,12 @@ namespace VRRacing.Desktop
             float brake = Mathf.Clamp01(car.CurrentBrake);
             Vector3 local = car.transform.InverseTransformDirection(velocity);
             float slip = local.sqrMagnitude < 9 ? 0 : Mathf.Atan2(local.x, Mathf.Abs(local.z)) * Mathf.Rad2Deg;
-            instruments.SetVector(Telemetry, new Vector4(velocity.magnitude * 3.6f,
+            instruments.SetVector(Telemetry, R148Instruments.Readout(velocity.magnitude * 3.6f,
                 Mathf.Clamp01(rpm / Mathf.Max(1, car.MaxRPM)), car.CurrentGear, tripMetres));
-            instruments.SetVector(InputData, new Vector4(throttle, brake, slip, rpm));
+            float sweep = R148Instruments.Needle;
+            instruments.SetVector(InputData, R148Instruments.Testing
+                ? new Vector4(sweep, sweep, 45 * sweep, 8888 * sweep)
+                : new Vector4(throttle, brake, slip, rpm));
         }
 
         void OnEnable()

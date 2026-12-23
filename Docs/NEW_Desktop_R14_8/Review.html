@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>港湾车展 · NEW R14.8</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091218;color:#eff5f7;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1160px;width:94%;margin:24px auto 52px}header,section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:15px;color:#99b0be;border-bottom:1px solid #2e444d;font:bold 14px Arial;letter-spacing:2px}
+b{color:#79e3cc}h1{font-size:clamp(22px,3vw,32px);margin:14px 0}
+p,small{color:#a8bec7}p{margin:9px 0 18px}video,img{display:block;width:100%;border-radius:7px;aspect-ratio:16/9;object-fit:contain;background:#061016}
+button{cursor:pointer;background:#162832;color:#d4e3ed;border:1px solid #284756;font:inherit;border-radius:7px;padding:9px 12px}
+button:hover,button:focus-visible{border-color:#76e2cb}button.on{background:#8ce0cb;color:#0e1e26}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}nav button{flex:1 0 auto}
+article{border-top:1px solid #304853;padding-top:14px;margin-top:22px}
+h2{font-size:20px;margin:8px 0}audio{width:100%}strong{font:600 16px Arial;color:#f3c28a}
+@media(max-width:600px){p,nav{font-size:14px}header{font-size:12px}button{padding:6px}}
+</style>
+<main>
+<header><span>VR RACING　 /　HARBOUR</span><b>NEW　R14.8</b></header>
+<section><h1>走近 812，从展厅到起跑线</h1><strong>18.37 s　/　30 fps</strong></section>
+<video id="player" poster="Frames/GT_Walk.jpg" src="NEW_R14_8_Entry.mp4" controls playsinline preload="metadata"></video>
+<nav id="cues"></nav>
+<p>点击节点从相应动作开始播放。画面及立体声录自团结引擎。视频保留关门到上电的转场，实际载入时间会随电脑配置变化。</p>
+<article><section><h2>三种驾驶位</h2><small>选择车型和阶段查看原始画面</small></section>
+<nav id="models"></nav>
+<img id="still" alt="上车动作实拍" src="Frames/GT_Move03.jpg">
+<nav id="stages"></nav>
+</article>
+<article><h2>机械声和上电提示</h2>
+<p>单独试听脚步、解锁、开关门和安全带声，以及 812 与电动车的启动差别。此处按预设时序离线拼接，不含行车环境声。</p>
+<audio controls src="NEW_R14_8_Sounds.wav"></audio>
+</article>
+</main>
+<script>
+const q=id=>document.getElementById(id),player=q('player');
+let m=0,s=0;
+const models=['GT','Electric','Right'],stages=['Move03','Move07','Dash03','Stereo'];
+function build(id,list,fn){list.forEach((item,i)=>{let b=document.createElement('button');b.textContent=item;b.onclick=()=>fn(i);q(id).appendChild(b)})}
+function mark(id,i){Array.from(q(id).children).forEach((b,k)=>b.classList.toggle('on',k===i))}
+function show(){q('still').src='Frames/'+models[m]+'_'+stages[s]+'.jpg';mark('models',m);mark('stages',s)}
+const times=[0,3.38,7.96,9.35,10.87,13,13.78,15.28];
+build('cues',['入口','聚光解锁','开门','入座','关门','点火','扫针','音响'],i=>{player.currentTime=times[i];player.play()});
+player.ontimeupdate=()=>mark('cues',times.filter(t=>t<=player.currentTime).length-1);
+build('models',['812 GTS · 左舵','Electric GT · 左舵','PG86 · 右舵'],i=>{m=i;show()});
+build('stages',['打开车门','坐进车内','仪表自检','音响启动'],i=>{s=i;show()});show();
+</script></html>

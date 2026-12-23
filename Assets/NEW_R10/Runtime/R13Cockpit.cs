@@ -13,6 +13,8 @@ namespace VRRacing.Desktop
         static readonly int Field = Shader.PropertyToID("_R13Field");
         static readonly int Volume = Shader.PropertyToID("_R13Volume");
         static readonly int Local = Shader.PropertyToID("_R13Local");
+        static readonly int Unlit = Shader.PropertyToID("_R148Unlit");
+        static readonly int Testing = Shader.PropertyToID("_R148Testing");
         static readonly int Glow = Shader.PropertyToID("_R13Glow");
         static readonly int Inputs = Shader.PropertyToID("_R13Inputs");
         static readonly int Motion = Shader.PropertyToID("_R13Motion");
@@ -252,7 +254,10 @@ namespace VRRacing.Desktop
             Linkage=new Vector4(gate.x,gate.y,rotary,range);
             finish.SetVector(Inputs,Travel);finish.SetVector(Motion,Linkage);
             finish.SetVector(Selector,new Vector4(id,id>=13&&id<=17?.008f:.023f,id>=13&&id<=17?.011f:.033f,gear));
-            Shader.SetGlobalVector(Glow,new Vector4(Mathf.Clamp01(car.EngineRPM/Mathf.Max(1,car.MaxRPM)),brake,hand,Mathf.Abs(stroke)));
+            Shader.SetGlobalFloat(Unlit,1-R148Instruments.Level);
+            Shader.SetGlobalFloat(Testing,R148Instruments.Testing?1:0);
+            float light=R148Instruments.Testing?R148Instruments.Needle:Mathf.Clamp01(car.EngineRPM/Mathf.Max(1,car.MaxRPM));
+            Shader.SetGlobalVector(Glow,new Vector4(light,brake,hand,Mathf.Abs(stroke)));
         }
         void Clear()
         {
@@ -271,6 +276,7 @@ namespace VRRacing.Desktop
         void OnDestroy()
         {
             Clear();
+            Shader.SetGlobalFloat(Unlit,0);Shader.SetGlobalFloat(Testing,0);
             Shader.SetGlobalVector(Volume,Vector4.zero);Shader.SetGlobalVector(Glow,Vector4.zero);
             Shader.SetGlobalTexture(Field,null);
             if(field)Destroy(field);

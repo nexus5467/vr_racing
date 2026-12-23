@@ -22,6 +22,7 @@ Shader "VRRacing/R12/CabinFinish"
    float4 _R13Pivots[15];
    float4 _R13Inputs,_R13Motion,_R13Selector;
    CBUFFER_END
+   float _R148Unlit;
    #include "../Shaders/R13Motion.hlsl"
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
@@ -178,7 +179,7 @@ Shader "VRRacing/R12/CabinFinish"
      if(k==1)color*=1.14;
     }
     color*=R13Cabin(i.ws,n,view,ao);
-    return half4(color+emission,1);
+    return half4(color+emission*(1-_R148Unlit),1);
    }
    ENDHLSL
   }

@@ -11,7 +11,7 @@ namespace VRRacing.Desktop
         Image bar,curtain;
         GameObject hud;
         int last=-2;
-        bool vr;
+        bool vr,welcomed;
         static readonly Color Mint=new Color32(128,242,214,255);
         static readonly Color Slate=new Color32(8,18,27,225);
         static readonly Color Milk=new Color32(240,245,242,255);
@@ -54,12 +54,13 @@ namespace VRRacing.Desktop
             bar=Fill(Box(prompt,"Time",0,7,1,3,Vector2.zero),Mint);
             mask.gameObject.SetActive(false);
         }
-        public void Look(int id,bool xr){
-            if(id==last&&vr==xr)return;
+        public void Look(int id,bool xr,bool unlocked){
+            if(id==last&&vr==xr&&unlocked==welcomed)return;
+            welcomed=unlocked;
             last=id;vr=xr;
             bool near=id>=0;
             title.text=near?R147Showroom.Names[id]:"港湾车展";
-            heading.text=near?((id+1).ToString("D2")+"  /  12     "+R147Showroom.Types[id]):"VR RACING    /    12 辆展车";
+            heading.text=near?((id+1).ToString("D2")+"  /  12     "+R147Showroom.Types[id]+(unlocked?"    ·    已解锁":"")):"VR RACING    /    12 辆展车";
             number.text=near?(xr?"按 A 进入驾驶位":"车载音响   /   上车后按 F5 打开"):"";
             help.text=xr?"左摇杆  行走       A  上车":near?
                 "E  上车出发        WASD  行走        鼠标  环顾        Esc  释放鼠标":
@@ -69,10 +70,10 @@ namespace VRRacing.Desktop
             t.anchoredPosition=xr?new Vector2(335,220):Vector2.zero;
         }
         public void Board(int id,float time,float progress){
-            hud.SetActive(false);curtain.gameObject.SetActive(true);
+            hud.SetActive(false);curtain.gameObject.SetActive(time>0);
+            if(time<=0){loadLabel.text="正在上车   /   "+R147Showroom.Names[id];return;}
             float fade=Mathf.SmoothStep(0,1,time/.46f);
             curtain.color=new Color(.008f,.019f,.032f,fade);
-            if(time==0)loadLabel.text="正在上车   /   "+R147Showroom.Names[id];
             loadLabel.transform.parent.gameObject.SetActive(time>.4f);
             bar.rectTransform.sizeDelta=new Vector2(480*Mathf.Clamp01(progress/.9f),3);
         }

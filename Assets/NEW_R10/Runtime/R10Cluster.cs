@@ -5,6 +5,79 @@ using VRRacing.Finale;
 
 namespace VRRacing.Desktop
 {
+    // The self-test only feeds display materials and existing needles. Trip
+    // recording, virtual controls, vehicle telemetry and the engine stay live.
+    internal static class R148Instruments
+    {
+        public static float Level => Mathf.Clamp01(R148Drive.DashLevel);
+        public static bool Testing => Level < .999f || (R148Drive.Starting && R148Drive.RadioLevel <= 0);
+        public static float Needle => Testing ? Mathf.Clamp01(R148Drive.Sweep) : 0;
+        public static Vector4 Readout(float kmh,float revs,int gear,float trip)
+        {
+            if(!Testing)return new Vector4(kmh,revs,gear,trip);
+            float t=Needle;
+            // An all-segment test on LCDs is distinct from a speed reading.
+            bool segments=t>.52f;
+            return new Vector4(segments?888:0,t,segments?8:0,trip);
+        }
+    }
+
+    // Authored illuminated markings use ordinary URP submaterials. Preserve
+    // their per-slot overrides, and put them back when the self-test ends.
+    internal sealed class R148Backlights
+    {
+        sealed class Slot
+        {
+            public Renderer renderer;
+            public int index;
+            public Material material;
+            public MaterialPropertyBlock original, working;
+        }
+        static readonly int Base=Shader.PropertyToID("_BaseColor");
+        static readonly int Diffuse=Shader.PropertyToID("_Color");
+        static readonly int Glow=Shader.PropertyToID("_EmissionColor");
+        readonly List<Slot> slots=new List<Slot>();
+        float last=1;
+        public void Add(Renderer r,int index)
+        {
+            if(!r)return;
+            var all=r.sharedMaterials;
+            if(index>=all.Length||!all[index])return;
+            slots.Add(new Slot{renderer=r,index=index,material=all[index]});
+        }
+        public void Apply(float light)
+        {
+            if(light==last)return;
+            foreach(var s in slots)
+            {
+                if(!s.renderer||!s.material)continue;
+                if(light>=1)
+                {
+                    s.renderer.SetPropertyBlock(s.original==null||s.original.isEmpty?null:s.original,s.index);
+                    continue;
+                }
+                if(last>=1)
+                {
+                    if(s.original==null){s.original=new MaterialPropertyBlock();s.working=new MaterialPropertyBlock();}
+                    s.renderer.GetPropertyBlock(s.original,s.index);
+                    s.renderer.GetPropertyBlock(s.working,s.index);
+                    if(s.working.isEmpty)s.renderer.GetPropertyBlock(s.working);
+                }
+                Tint(s,Base,Mathf.Lerp(.036f,1,light));
+                Tint(s,Diffuse,Mathf.Lerp(.036f,1,light));
+                Tint(s,Glow,light);
+                s.renderer.SetPropertyBlock(s.working,s.index);
+            }
+            last=light;
+        }
+        static void Tint(Slot s,int id,float amount)
+        {
+            if(!s.material.HasProperty(id))return;
+            Color c=s.material.GetColor(id);
+            s.working.SetColor(id,new Color(c.r*amount,c.g*amount,c.b*amount,c.a));
+        }
+    }
+
     [DefaultExecutionOrder(1900)]
     public sealed class R10Cluster:MonoBehaviour
     {
@@ -15,6 +88,7 @@ namespace VRRacing.Desktop
         MeshRenderer screen;
         XrViewDirector cameras;
         float rpm;
+        readonly R148Backlights lights=new R148Backlights();
         public void Fit(PG.CarController driver,XrViewDirector view){
             car=driver;body=car.GetComponent<Rigidbody>();cameras=view;
             var points=new List<Vector3>();var uvs=new List<Vector2>();var faces=new List<int>();
@@ -54,6 +128,9 @@ namespace VRRacing.Desktop
             dial=new Material(Resources.Load<Shader>("R10Dial"));screen.sharedMaterial=dial;
             screen.shadowCastingMode=ShadowCastingMode.Off;screen.receiveShadows=false;
             foreach(var filter in driver.GetComponentsInChildren<MeshFilter>()){
+                if(filter.name=="Instrument_Recess")lights.Add(filter.GetComponent<Renderer>(),3);
+                if(filter.name=="Wheel_Switches"||filter.name=="Transmission_Buttons"||filter.name=="Turbine_Trim")
+                    lights.Add(filter.GetComponent<Renderer>(),4);
                 if(filter.name!="Wheel_Lacing"||filter.sharedMesh.subMeshCount<5)continue;
                 var bounds=filter.sharedMesh.GetSubMesh(4).bounds;
                 var r=filter.GetComponent<MeshRenderer>();
@@ -68,10 +145,12 @@ namespace VRRacing.Desktop
             screen.enabled=cameras&&(cameras.DesktopCockpit||cameras.XrActive);
             if(!screen.enabled)return;
             rpm=Mathf.Lerp(rpm,Mathf.Clamp01(car.EngineRPM/8800f),1-Mathf.Exp(-Time.deltaTime*22f));
-            var value=new Vector4(body.velocity.magnitude*3.6f,rpm,car.CurrentGear,0);
+            lights.Apply(R148Instruments.Level);
+            var value=R148Instruments.Readout(body.velocity.magnitude*3.6f,rpm,car.CurrentGear,0);
             dial.SetVector("_Data",value);
             if(shift)shift.SetVector("_Data",value);
         }
+        void OnDisable()=>lights.Apply(1);
         void OnDestroy(){if(mesh)Destroy(mesh);if(dial)Destroy(dial);if(shift)Destroy(shift);}
     }
 

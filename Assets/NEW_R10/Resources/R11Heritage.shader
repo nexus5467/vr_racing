@@ -27,6 +27,7 @@ Shader "VRRacing/R11/Heritage"
             CBUFFER_START(UnityPerMaterial)
             float4 _Data, _Motion;
             CBUFFER_END
+            float _R148Unlit;
 
             struct Vertex
             {
@@ -278,9 +279,11 @@ Shader "VRRacing/R11/Heritage"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 int kind = (int)round(input.finish);
                 if (kind < 10) return half4(Surface(input, kind), 1);
-                if (kind == 14) return half4(Grade(input.uv, input.color.rgb), 1);
-                if (kind == 10 || kind == 13 || kind == 17) return half4(Dial(input.uv, input.color.rgb, kind), 1);
-                return half4(Panel(input.uv, input.color.rgb, kind), 1);
+                float3 reading;
+                if (kind == 14) reading = Grade(input.uv, input.color.rgb);
+                else if (kind == 10 || kind == 13 || kind == 17) reading = Dial(input.uv, input.color.rgb, kind);
+                else reading = Panel(input.uv, input.color.rgb, kind);
+                return half4(lerp(reading, float3(.006,.009,.012), _R148Unlit), 1);
             }
 
             ENDHLSL

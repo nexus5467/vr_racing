@@ -83,6 +83,7 @@ namespace VRRacing
 
         void Update()
         {
+            if (Desktop.R148Drive.Starting) return;
             ButtonControl button = FindSwitchButton();
             bool pressed = (Keyboard.current != null && Keyboard.current[switchKey].wasPressedThisFrame) ||
                            (button != null && button.wasPressedThisFrame);
@@ -161,7 +162,7 @@ namespace VRRacing
             }
 
             currentCar = newCar;
-            newCar.StartEngine();
+            if (!Desktop.R148Drive.Starting) newCar.StartEngine();
             Bind(newCar);
 
             if (oldCar != null)

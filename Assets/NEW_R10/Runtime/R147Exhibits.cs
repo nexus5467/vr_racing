@@ -43,10 +43,34 @@ namespace VRRacing.Desktop
         }
         public void Setup(R147Catalogue book,Transform camera){
             finish=Resources.Load<Shader>("R147Finish");eye=camera;
-            foreach(var entry in book.cars){
+            int[] dash={-1,10,14,10,11,12,12,10,11,-1,-1,-1};
+            var neutral=Make(new Color(.042f,.055f,.069f),.13f,.025f);
+            var saddle=Make(new Color(.139f,.059f,.026f),.117f,.017f);
+            var suede=Make(new Color(.026f,.031f,.039f),.067f,.039f);
+            for(int k=0;k<book.cars.Length;k++){
+                var entry=book.cars[k];
+                var skin=k==1||k==6?saddle:neutral;
                 foreach(var mr in entry.root.GetComponentsInChildren<MeshRenderer>()){
                     var mats=mr.sharedMaterials;
                     for(int j=0;j<mats.Length;j++)mats[j]=Adapt(mats[j]);
+                    if(dash[k]>=0){
+                        if(mr.name=="Body"&&mats.Length>dash[k]){
+                            int panel=dash[k];
+                            mats[panel]=skin;
+                            if(mats.Length>panel+3){
+                                var mesh=mr.GetComponent<MeshFilter>().sharedMesh;
+                                if(mesh&&mesh.subMeshCount>panel+3){
+                                    uint inside=mesh.GetIndexCount(panel+3)/3;
+                                    if(inside==1296||inside==2448||inside==3024){
+                                        mats[panel+2]=skin;mats[panel+3]=skin;
+                                    }
+                                }
+                            }
+                        }else if(mr.name.EndsWith("_Cabin")||mr.name=="Near"||mr.name=="Steering_Wheel"){
+                            if(mats.Length>0)mats[0]=skin;
+                            if(mats.Length>1)mats[1]=suede;
+                        }
+                    }
                     mr.sharedMaterials=mats;
                     if(mr.bounds.size.magnitude<1.12f&&!mr.name.Contains("Wheel")&&!mr.name.Contains("Disk"))
                         details.Add(mr);

@@ -17,11 +17,11 @@ namespace VRRacing.Desktop
         public bool Loading=>loading!=null;
         public R147Catalogue Book{get;private set;}
         R147Signs signs;
-        Vector3 feet,start,door,seat;
-        Quaternion initial;
-        float pitch=6,yaw,boarding;
+        Vector3 feet;
+        public R148Arrival Arrival {get;private set;}
+        float pitch=6,yaw,fastClock;
+        bool quick,transition;
         AsyncOperation loading;
-        AudioClip latch;
         bool pressedXR,startedXR;
         Vector3 originXR;
         CursorLockMode oldLock;
@@ -44,32 +44,15 @@ namespace VRRacing.Desktop
             feet=new Vector3(0,0,-5.55f);
             Eye.transform.SetPositionAndRotation(feet+Vector3.up*1.56f,Quaternion.Euler(pitch,0,0));
             signs=gameObject.AddComponent<R147Signs>();signs.Setup(Eye);
-            latch=Latch();SetLook(true);
+            Arrival=gameObject.AddComponent<R148Arrival>();Arrival.Setup(Book,Eye);
+            SetLook(true);
             Debug.Log("R147 showroom ready exhibits="+Book.cars.Length);
-        }
-        static AudioClip Latch(){
-            const int hz=24000;
-            var sound=AudioClip.Create("Gallery cabin latch",hz,1,hz,false);
-            var samples=new float[hz];
-            var rng=new System.Random(147);
-            float hiss=0;
-            for(int j=0;j<hz;j++){
-                float t=j/(float)hz;
-                hiss=.57f*hiss+.43f*((float)rng.NextDouble()*2-1);
-                float tick=Mathf.Exp(-t*60)+(t>.094f?.57f*Mathf.Exp(-(t-.094f)*82):0);
-                float close=Mathf.Max(0,t-.51f);
-                float tap=(1-Mathf.Exp(-close*770))*Mathf.Exp(-close*21);
-                samples[j]=.27f*tick*(hiss+Mathf.Sin(3911*t)*.44f)
-                    +.35f*tap*(.54f*hiss+Mathf.Sin(close*491)+.29f*Mathf.Sin(close*863));
-            }
-            sound.SetData(samples,0);return sound;
         }
         void SetLook(bool on){
             Cursor.lockState=on?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!on;
         }
         void OnDestroy(){
             Cursor.lockState=oldLock;Cursor.visible=oldVisible;
-            if(latch)Destroy(latch);
         }
         // Slide along each local bounding rectangle, leaving space for the visitor's shoulders.
         public Vector3 Constrain(Vector3 p){
@@ -125,14 +108,15 @@ namespace VRRacing.Desktop
                 enter|=action&&!pressedXR;pressedXR=action;
             }
             if(Loading){
-                float t=Time.unscaledTime-boarding;
-                if(!xr){
-                    var target=Vector3.Lerp(door,seat,Mathf.SmoothStep(0,1,(t-.36f)/.49f));
-                    cam.position=Vector3.Lerp(start,target,Mathf.SmoothStep(0,1,t/.64f));
-                    cam.rotation=Quaternion.Slerp(initial,Book.cars[Selected].root.rotation,Mathf.SmoothStep(0,1,t/.79f));
-                }else cam.position=feet+offset;
-                signs.Board(Selected,t,loading.progress);
-                if(t>.87f&&loading.progress>=.899f)loading.allowSceneActivation=true;
+                if(xr)cam.position=feet+offset;
+                float t=quick?(fastClock+=dt):Arrival.Tick(dt,xr);
+                float fade=quick?t:t-(xr?1.20f:3.62f);
+                signs.Board(Selected,fade,loading.progress);
+                if(!transition&&fade>.55f&&(quick||t>4.18f)&&loading.progress>=.899f){
+                    transition=true;
+                    if(!quick)R148Drive.Arm(Selected);
+                    loading.allowSceneActivation=true;
+                }
                 return;
             }
             if(!xr){
@@ -152,22 +136,18 @@ namespace VRRacing.Desktop
             feet=Constrain(feet+heading*Vector3.ClampMagnitude(new Vector3(motion.x,0,motion.y),1)*dt*speed);
             cam.position=feet+offset;
             Nearby=Focus(feet,heading*Vector3.forward);
-            signs.Look(Nearby,xr);
+            Arrival.Observe(Nearby,dt);
+            signs.Look(Nearby,xr,Nearby>=0&&Arrival.Unlocked==Nearby);
             if(enter&&Nearby>=0)Board(Nearby);
-            else if(key!=null&&(key.enterKey.wasPressedThisFrame||key.numpadEnterKey.wasPressedThisFrame))Board(Nearby>=0?Nearby:0);
+            else if(key!=null&&(key.enterKey.wasPressedThisFrame||key.numpadEnterKey.wasPressedThisFrame))Board(Nearby>=0?Nearby:0,Nearby<0);
         }
-        void Board(int id){
+        void Board(int id,bool skip=false){
             if(Loading)return;
             Selected=id;
             Book.Choose(id);
             var car=Book.cars[id];
-            start=Eye.transform.position;initial=Eye.transform.rotation;
-            seat=car.root.TransformPoint(car.seat);
-            door=car.root.TransformPoint(new Vector3(Mathf.Sign(car.seat.x)*(car.half.x+.41f),1.39f,car.seat.z));
-            if((start-door).sqrMagnitude>8)door=Vector3.Lerp(start,door,.18f);
-            var sound=Eye.gameObject.AddComponent<AudioSource>();
-            sound.spatialBlend=0;sound.PlayOneShot(latch);
-            boarding=Time.unscaledTime;
+            quick=skip;
+            if(!quick)Arrival.Begin(id,XRSettings.isDeviceActive);
             loading=SceneManager.LoadSceneAsync(Race,LoadSceneMode.Single);
             loading.allowSceneActivation=false;
             signs.Board(id,0,0);

@@ -30,6 +30,7 @@ Shader "VRRacing/R11/Cabins"
    float4 _Telemetry, _InputData, _TrimColour, _WheelAccent;
    float _TrimMode, _Weave, _CabinStyle;
    CBUFFER_END
+   float _R148Unlit, _R148Testing;
 
    struct CabinVertex
    {
@@ -263,7 +264,7 @@ Shader "VRRacing/R11/Cabins"
     return lerp(metal,interior,cavity)*(.37+.63*R10Night());
    }
 
-   half4 Frag(CabinData i) : SV_Target
+   half4 CabinFace(CabinData i)
    {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float3 n=normalize(i.normal);
@@ -289,7 +290,7 @@ Shader "VRRacing/R11/Cabins"
     float frame=smoothstep(.001,.039,max(inset.x,inset.y));
     panel=lerp(panel,tint*.112,frame);
     float speed=clamp(round(_Telemetry.x),0,999);
-    if(face==1)return half4(roundDial(uv,speed/320,speed,tint,false),1);
+    if(face==1)return half4(roundDial(uv,lerp(speed/320,_Telemetry.y,_R148Testing),speed,tint,false),1);
     if(face==2)return half4(roundDial(uv,_Telemetry.y,clamp(round(_InputData.w),0,9999),tint,true),1);
     if(face==10)
     {
@@ -352,6 +353,14 @@ Shader "VRRacing/R11/Cabins"
      :revs?labelAt(uv,float2(.5,.204),float2(.247,.128),int4(23275,4843,23549,0),3)
      :labelAt(uv,float2(.5,.204),float2(.315,.128),int4(23277,23549,4772,23533),4);
     return half4(lerp(lerp(panel,tint*.52,unit),lerp(float3(.82,.89,.91),tint,.38),digits),1);
+   }
+   half4 Frag(CabinData i) : SV_Target
+   {
+    half4 surface=CabinFace(i);
+    int section=(int)round(i.face.x);
+    if(_TrimMode<.5 && section>=1 && section<=11 && section!=10)
+     surface.rgb=lerp(surface.rgb,float3(.006,.009,.012),_R148Unlit);
+    return surface;
    }
    ENDHLSL
   }

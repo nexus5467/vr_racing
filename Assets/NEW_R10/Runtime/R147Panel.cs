@@ -40,6 +40,7 @@ namespace VRRacing.Desktop
         int revision, down=-1, hover=-1, track=-1, prevSec=-2, prevDuration=-2;
         float until,openedAt,lookup;
         bool expanded,wasOn,wasAuto,ownsCursor,hadCursor,zh,ready;
+        bool bootPending;
         CursorLockMode oldLock;
         Vector2 pressedAt;
         Rect oldArea;
@@ -99,12 +100,27 @@ namespace VRRacing.Desktop
                 return;
             }
             if(!ready){revision=radio.Revision;ready=true;}
+            // A rising supply announces the selected track once. The compact
+            // display never takes the pointer or opens the full control panel.
+            if(R148Drive.RadioLevel<.85f)
+            {
+                bootPending=true;
+                if(Visible||radio.PanelOpen||ownsCursor)Dismiss();
+                expanded=false;
+                revision=radio.Revision;
+                return;
+            }
             if(!radio.isActiveAndEnabled || !driver.CurrentCar || view.XrActive || !view.DesktopCockpit
                 || (!Application.isBatchMode&&!Application.isFocused))
             {
                 if(Visible||radio.PanelOpen||ownsCursor)Dismiss();
                 revision=radio.Revision;
                 return;
+            }
+            if(bootPending)
+            {
+                bootPending=false;
+                if(!radio.PanelOpen){openedAt=now;until=now+3.45f;}
             }
             var key=Keyboard.current;
             if(key!=null && (key.f5Key.wasPressedThisFrame || (radio.PanelOpen && key.escapeKey.wasPressedThisFrame))

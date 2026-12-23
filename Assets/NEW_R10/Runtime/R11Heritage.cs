@@ -23,6 +23,8 @@ namespace VRRacing.Desktop
         Renderer originalWheel;
         bool originalWheelEnabled;
         float trip;
+        PG.DashboardInsideCar factory;
+        readonly R148Backlights dials = new R148Backlights();
 
         public static void Install(PG.CarController driver, XrViewDirector view)
         {
@@ -94,6 +96,14 @@ namespace VRRacing.Desktop
         {
             car = driver;
             view = cameras;
+            factory = driver.GetComponentInChildren<PG.DashboardInsideCar>(true);
+            if (factory)
+            {
+                // Dashboard_NewCar and Dashboard_OldCar keep the printed
+                // dial, speed needle and RPM needle on separate child meshes.
+                foreach (var face in factory.GetComponentsInChildren<MeshRenderer>(true))
+                    dials.Add(face, 0);
+            }
             material = new Material(shader) { name = type + " interior materials" };
             var bar = type == Car.Motorbike && driver is PG.BikeController rider ? rider.Handlebar : driver.SteerWheel;
             bool tailored = R12Coach.Fit(driver, cameras, 12 + (int)type, bar) && bar && bar.Find("R12 steering");
@@ -350,12 +360,30 @@ namespace VRRacing.Desktop
             float speed = car.CurrentSpeed;
             trip += speed * Time.deltaTime * .001f;
             if (view && !view.XrActive && !view.DesktopCockpit) return;
-            material.SetVector(Data, new Vector4(speed * 3.6f, Mathf.Clamp01(car.EngineRPM / Mathf.Max(1, car.MaxRPM)), car.CurrentGear, trip));
+            material.SetVector(Data, R148Instruments.Readout(speed * 3.6f, Mathf.Clamp01(car.EngineRPM / Mathf.Max(1, car.MaxRPM)), car.CurrentGear, trip));
+            dials.Apply(R148Instruments.Level);
+            if (R148Instruments.Testing)
+            {
+                float t = R148Instruments.Needle;
+                // The factory controller writes in Update. Override only these
+                // frames from LateUpdate and leave it enabled for normal driving.
+                if (factory && factory.isActiveAndEnabled && !factory.IsDead)
+                {
+                    if (factory.SpeedArrow)
+                        factory.SpeedArrow.localRotation = Quaternion.AngleAxis(Mathf.Lerp(factory.MinSpeedAngle, factory.MaxSpeedAngle, t), Vector3.forward);
+                    if (factory.RPMArrow)
+                        factory.RPMArrow.localRotation = Quaternion.AngleAxis(Mathf.Lerp(factory.MinRPMAngle, factory.MaxRPMAngle, t), Vector3.forward);
+                }
+                material.SetVector(Motion, new Vector4(18*t, -9*t, 55*t, t));
+                return;
+            }
             Vector3 attitude = car.transform.eulerAngles;
             material.SetVector(Motion, new Vector4(
                 Mathf.DeltaAngle(0, attitude.z), Mathf.DeltaAngle(0, attitude.x),
                 speed < 1 ? 0 : car.VelocityAngle, Mathf.Clamp01(car.CurrentAcceleration)));
         }
+
+        void OnDisable() => dials.Apply(1);
 
         void OnDestroy()
         {

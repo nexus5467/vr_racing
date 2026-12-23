@@ -1,0 +1,113 @@
+EXPO hall roster True
+EXPO ignore distant E True
+R148 foley cue=unlock slot=0 name=R148Unlock t=3.869 real=3.870 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 0
+EXPO bay 0 focus=0 True
+R148 rig id=0 side=-1 split=6 native=0
+EXPO opens 0 True
+R148 foley cue=unlock slot=1 name=R148Unlock t=3.979 real=3.979 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 1
+EXPO bay 1 focus=1 True
+R148 rig id=1 side=-1 split=3 native=0
+EXPO opens 1 True
+R148 foley cue=unlock slot=2 name=R148Unlock t=4.065 real=4.065 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 2
+EXPO bay 2 focus=2 True
+R148 foley cue=unlock slot=3 name=R148Unlock t=4.108 real=4.109 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 3
+EXPO bay 3 focus=3 True
+R148 rig id=3 side=-1 split=3 native=0
+EXPO opens 3 True
+R148 foley cue=unlock slot=4 name=R148Unlock t=4.202 real=4.202 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 4
+EXPO bay 4 focus=4 True
+R148 rig id=4 side=-1 split=3 native=0
+EXPO opens 4 True
+R148 foley cue=unlock slot=5 name=R148Unlock t=4.288 real=4.288 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 5
+EXPO bay 5 focus=5 True
+R148 rig id=5 side=-1 split=3 native=0
+EXPO opens 5 True
+R148 foley cue=unlock slot=6 name=R148Unlock t=4.367 real=4.367 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 6
+EXPO bay 6 focus=6 True
+R148 rig id=6 side=-1 split=3 native=0
+EXPO opens 6 True
+R148 foley cue=unlock slot=7 name=R148Unlock t=4.446 real=4.446 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 7
+EXPO bay 7 focus=7 True
+R148 rig id=7 side=-1 split=3 native=0
+EXPO opens 7 True
+R148 foley cue=unlock slot=8 name=R148Unlock t=4.514 real=4.515 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 8
+EXPO bay 8 focus=8 True
+R148 rig id=8 side=-1 split=3 native=0
+EXPO opens 8 True
+R148 foley cue=unlock slot=9 name=R148Unlock t=4.588 real=4.589 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 9
+EXPO bay 9 focus=9 True
+R148 rig id=9 side=1 split=0 native=2
+EXPO opens 9 True
+R148 foley cue=unlock slot=10 name=R148Unlock t=4.661 real=4.661 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 10
+EXPO bay 10 focus=10 True
+R148 rig id=10 side=1 split=0 native=2
+EXPO opens 10 True
+R148 foley cue=unlock slot=11 name=R148Unlock t=4.722 real=4.722 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 11
+EXPO bay 11 focus=11 True
+R148 rig id=11 side=-1 split=0 native=1
+EXPO opens 11 True
+R148 foley cue=unlock slot=2 name=R148Unlock t=4.803 real=4.803 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 2
+EXPO walk and unlock 2 selected=2 True
+R148 rig id=2 side=-1 split=3 native=0
+R148 approach 2 segments=2 length=7.40 duration=3.38
+EXPO E to board True
+R148 foley cue=step slot=0 name=R148Step1 t=4.886 real=4.886 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=4.890 real=4.890 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step3 t=4.892 real=4.893 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step1 t=4.897 real=4.897 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=4.900 real=4.900 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step3 t=4.904 real=4.904 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step1 t=4.906 real=4.907 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=4.909 real=4.909 seconds=0.340 gain=0.2210 paused=False
+EXPO action 0 t=-0.780 angle=0.00 at=(-4.25, 1.52, 7.49)
+R148 foley cue=step slot=0 name=R148Step3 t=4.951 real=4.951 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step1 t=4.954 real=4.954 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=handle slot=2 name=R148Handle t=4.954 real=4.955 seconds=0.290 gain=0.3717 paused=False
+EXPO action 1 t=0.020 angle=0.00 at=(-5.46, 1.50, 8.14)
+R148 foley cue=open slot=2 name=R148Open t=4.986 real=4.987 seconds=0.700 gain=0.4019 paused=False
+EXPO action 2 t=0.487 angle=17.80 at=(-5.46, 1.50, 8.14)
+EXPO action 3 t=1.020 angle=63.00 at=(-5.46, 1.50, 8.14)
+EXPO fully open True
+EXPO action 4 t=1.487 angle=63.00 at=(-5.16, 1.25, 7.52)
+EXPO action 5 t=1.920 angle=63.00 at=(-4.96, 1.05, 6.93)
+EXPO action 6 t=2.354 angle=63.00 at=(-5.06, 1.06, 6.60)
+EXPO action 7 t=2.720 angle=63.00 at=(-5.14, 1.14, 6.37)
+EXPO action 8 t=3.087 angle=29.52 at=(-5.14, 1.14, 6.37)
+R148 foley cue=close slot=2 name=R148Close t=5.247 real=5.247 seconds=0.640 gain=0.5425 paused=False
+EXPO action 9 t=3.587 angle=0.00 at=(-5.14, 1.14, 6.37)
+EXPO fully closed True
+EXPO cut frame=0
+R148 foley cue=belt slot=2 name=R148Belt t=9.816 real=9.825 seconds=0.860 gain=0.3918 paused=True
+R148 belt slot=2 engine=False
+EXPO driver ArcMotor True
+EXPO single listener True
+EXPO dash 0 t=0.567 engine=False rpm=0 angle=0.00 level=0.00 audio=0.00 pause=True ui=False music=0.000
+EXPO silent before ignition True
+R148 foley cue=ignition slot=2 name=R148Electric t=9.934 real=9.936 seconds=1.200 gain=0.3064 paused=True
+R148 ignition t=0.933
+EXPO dash 1 t=1.067 engine=False rpm=12 angle=0.00 level=0.00 audio=0.00 pause=True ui=False music=0.000
+R148 foley cue=sweep slot=2 name=R148Sweep t=9.984 real=9.985 seconds=0.840 gain=0.1095 paused=False
+EXPO dash 2 t=1.667 engine=False rpm=376 angle=0.09 level=0.98 audio=0.00 pause=False ui=False music=0.000
+EXPO dash 3 t=2.233 engine=True rpm=700 angle=1.00 level=1.00 audio=0.00 pause=False ui=False music=0.000
+EXPO sweep True
+EXPO dash 4 t=2.867 engine=True rpm=700 angle=0.08 level=1.00 audio=0.00 pause=False ui=False music=0.000
+R148 foley cue=radio slot=2 name=R148Radio t=10.115 real=10.115 seconds=0.360 gain=0.1989 paused=False
+EXPO dash 5 t=3.300 engine=True rpm=700 angle=0.00 level=1.00 audio=0.16 pause=False ui=False music=0.000
+EXPO dash 6 t=3.933 engine=True rpm=700 angle=0.00 level=1.00 audio=1.00 pause=False ui=True music=0.000
+EXPO power True
+R148 ready slot=2 engine=True rpm=700 t=3.967
+EXPO startup finished 0 True
+EXPO DONE errors=0

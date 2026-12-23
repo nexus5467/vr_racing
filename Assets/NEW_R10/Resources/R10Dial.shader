@@ -14,6 +14,7 @@ Shader "VRRacing/NewR10/Cluster"{
    CBUFFER_START(UnityPerMaterial)
     float4 _Data,_Shift;
    CBUFFER_END
+   float _R148Unlit;
    float lineSeg(float2 p,float2 a,float2 b){
     float2 d=b-a;
     return length(p-a-saturate(dot(p-a,d)/dot(d,d))*d);
@@ -98,7 +99,8 @@ Shader "VRRacing/NewR10/Cluster"{
      float x=saturate((i.local.x-_Shift.y)*_Shift.z);
      float f=saturate((_Data.y-.26)/.69);
      float3 on=x>.75?float3(.22,.78,1):float3(.99,.09,.008);
-     return half4(x+.008<f?on:float3(.015,.019,.026),1);
+     float3 offColour=float3(.015,.019,.026);
+     return half4(lerp(x+.008<f?on:offColour,offColour,_R148Unlit),1);
     }
     float2 uv=i.uv;
     if(uv.x<1.1){
@@ -107,9 +109,12 @@ Shader "VRRacing/NewR10/Cluster"{
      float2 a=float2(cos(t),sin(t));
      float d=lineSeg(p,-.17*a,.856*a);
      clip(max(.034-d,.09-length(p)));
-     return half4(1,.155,.026,1);
+     return half4(lerp(float3(1,.155,.026),float3(.018,.008,.005),_R148Unlit),1);
     }
-    if(uv.x<3.1)return speedFace(uv-float2(2,0));
+    if(uv.x<3.1){
+     float3 display=speedFace(uv-float2(2,0)).rgb;
+     return half4(lerp(display,float3(.006,.009,.012),_R148Unlit),1);
+    }
     float3 casing=float3(.022,.024,.026)*(.78+.28*saturate(i.n.y));
     return half4(casing,1);
    }

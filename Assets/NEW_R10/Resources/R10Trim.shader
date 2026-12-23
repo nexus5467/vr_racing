@@ -17,6 +17,7 @@ Shader "VRRacing/NewR10/Trim" {
    float _MaterialKind;
    float4x4 _BodyLocal;
    CBUFFER_END
+   float _R148Unlit;
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float3 q=mul(_BodyLocal,float4(i.ws,1)).xyz;
@@ -100,7 +101,7 @@ Shader "VRRacing/NewR10/Trim" {
     float localAO=1-smoothstep(.72,.88,abs(q.x));
     coat*=lerp(1,indirect,localAO);
     float2 dial=(q.xy-float2(-.38,.87))*float2(5.3,7.8);
-    coat+=float3(.041,.009,.002)*exp2(-dot(dial,dial))*exp2(-7*abs(q.z-.15))*(.25+_R13Glow.x);
+    coat+=float3(.041,.009,.002)*exp2(-dot(dial,dial))*exp2(-7*abs(q.z-.15))*(.25+_R13Glow.x)*(1-_R148Unlit);
     return half4(coat,1);
    }
    ENDHLSL

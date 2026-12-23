@@ -204,7 +204,9 @@ namespace VRRacing.Desktop
             TrackIndex=Mathf.Clamp(PlayerPrefs.GetInt(Pref+"track",0),0,TrackCount-1);
             if(!deck[TrackIndex])TrackIndex=0;
             if(!Auto)lastTape=TrackIndex;
-            if(MusicOn)StartChannel(TrackIndex);
+            // Load the deck now, but leave it stopped until the ignition sequence
+            // turns the radio on. A direct race launch retains the original clock.
+            if(MusicOn&&!AudioListener.pause&&R148Drive.RadioLevel>0)StartChannel(TrackIndex);
             Debug.Log($"R147 radio {TrackTitle} power={MusicOn} lengths={Score[0].clip.length:F1}/{(deck[1]?deck[1].clip.length:0):F1}/{(deck[2]?deck[2].clip.length:0):F1}/{(deck[3]?deck[3].clip.length:0):F1}");
         }
         void StartChannel(int index){
@@ -217,6 +219,8 @@ namespace VRRacing.Desktop
             running[index]=true;
         }
         void MixRadio(float dt){
+            float power=Mathf.Clamp01(R148Drive.RadioLevel);
+            if(power<=0)return;
             if(MusicOn)StartChannel(TrackIndex);
             // A normalised crossfade also bounds the sum when keys repeat.
             float blend=1-Mathf.Exp(-dt*(MusicOn?4.4f:13));
@@ -229,7 +233,7 @@ namespace VRRacing.Desktop
                     f.cutoffFrequency=cutoff;f.enabled=exterior>.001f;
                 }
             }
-            float level=music*(1-Duck*.84f)*(1-exterior*.57f);
+            float level=power*music*(1-Duck*.84f)*(1-exterior*.57f);
             for(int i=0;i<deck.Length;i++){
                 if(!running[i])continue;
                 float target=MusicOn&&i==TrackIndex?1:0;
@@ -272,7 +276,9 @@ namespace VRRacing.Desktop
         }
         void LateUpdate()
         {
-            if(!started||!car||Time.deltaTime<=0)return;
+            // The belt and starter cues bypass the listener pause. Do not queue
+            // any regular ambience, gear shots or engine loops during that hold.
+            if(!started||!car||AudioListener.pause||Time.deltaTime<=0)return;
             float dt=Mathf.Min(Time.deltaTime,.12f);
             var p=car.transform.position;
             float delta=(p-previous).magnitude;

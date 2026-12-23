@@ -1,0 +1,61 @@
+EXPO hall roster True
+EXPO ignore distant E True
+EXPO AUDIO True 48000 Stereo
+R148 foley cue=step slot=0 name=R148Step1 t=5.809 real=5.811 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=6.082 real=6.082 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step3 t=6.348 real=6.349 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=unlock slot=0 name=R148Unlock t=6.607 real=6.607 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 0
+R148 foley cue=step slot=0 name=R148Step1 t=6.641 real=6.641 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=6.907 real=6.907 seconds=0.340 gain=0.2210 paused=False
+EXPO walk and unlock 0 selected=0 True
+R148 rig id=0 side=-1 split=6 native=0
+R148 approach 0 segments=2 length=7.48 duration=3.41
+EXPO E to board True
+R148 foley cue=step slot=0 name=R148Step3 t=9.193 real=9.193 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step1 t=9.596 real=9.596 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=9.794 real=9.794 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step3 t=10.008 real=10.008 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step1 t=10.189 real=10.189 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=10.385 real=10.386 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step3 t=10.553 real=10.553 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step1 t=10.718 real=10.719 seconds=0.340 gain=0.2210 paused=False
+EXPO action 0 t=-0.778 angle=0.00 at=(-4.64, 1.54, 1.71)
+R148 foley cue=step slot=0 name=R148Step2 t=10.956 real=10.956 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step3 t=11.232 real=11.232 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=handle slot=0 name=R148Handle t=11.412 real=11.413 seconds=0.290 gain=0.3717 paused=False
+EXPO action 1 t=0.022 angle=0.00 at=(-5.85, 1.53, 2.35)
+R148 foley cue=open slot=0 name=R148Open t=11.591 real=11.594 seconds=0.700 gain=0.4019 paused=False
+EXPO action 2 t=0.489 angle=18.00 at=(-5.85, 1.53, 2.35)
+EXPO action 3 t=1.022 angle=63.00 at=(-5.85, 1.53, 2.35)
+EXPO fully open True
+EXPO action 4 t=1.489 angle=63.00 at=(-5.54, 1.13, 1.73)
+EXPO action 5 t=1.922 angle=63.00 at=(-5.36, 0.86, 1.14)
+EXPO action 6 t=2.355 angle=63.00 at=(-5.50, 0.98, 0.81)
+EXPO action 7 t=2.722 angle=63.00 at=(-5.60, 1.13, 0.58)
+EXPO action 8 t=3.089 angle=29.22 at=(-5.60, 1.13, 0.58)
+R148 foley cue=close slot=0 name=R148Close t=14.340 real=14.340 seconds=0.640 gain=0.5425 paused=False
+EXPO action 9 t=3.589 angle=0.00 at=(-5.60, 1.13, 0.58)
+EXPO fully closed True
+EXPO cut frame=368
+R148 foley cue=belt slot=0 name=R148Belt t=16.426 real=16.435 seconds=0.860 gain=0.3918 paused=True
+R148 belt slot=0 engine=False
+EXPO driver Velvet12 True
+EXPO single listener True
+EXPO dash 0 t=0.567 engine=False rpm=0 angle=0.00 level=0.00 audio=0.00 pause=True ui=False music=0.000
+EXPO silent before ignition True
+R148 foley cue=ignition slot=0 name=R148Twelve t=17.554 real=17.556 seconds=1.620 gain=0.3918 paused=True
+R148 ignition t=0.933
+EXPO dash 1 t=1.067 engine=False rpm=12 angle=0.00 level=0.00 audio=0.00 pause=True ui=False music=0.000
+R148 foley cue=sweep slot=0 name=R148Sweep t=18.075 real=18.076 seconds=0.840 gain=0.1095 paused=False
+EXPO dash 2 t=1.667 engine=False rpm=376 angle=0.09 level=0.98 audio=0.00 pause=False ui=False music=0.000
+EXPO dash 3 t=2.233 engine=True rpm=700 angle=1.00 level=1.00 audio=0.00 pause=False ui=False music=0.000
+EXPO sweep True
+EXPO dash 4 t=2.867 engine=True rpm=700 angle=0.08 level=1.00 audio=0.00 pause=False ui=False music=0.000
+R148 foley cue=radio slot=0 name=R148Radio t=19.557 real=19.558 seconds=0.360 gain=0.1989 paused=False
+EXPO dash 5 t=3.300 engine=True rpm=700 angle=0.00 level=1.00 audio=0.16 pause=False ui=False music=0.064
+EXPO dash 6 t=3.933 engine=True rpm=700 angle=0.00 level=1.00 audio=1.00 pause=False ui=True music=0.683
+EXPO power True
+R148 ready slot=0 engine=True rpm=700 t=3.967
+EXPO startup finished 551 True
+EXPO DONE errors=0

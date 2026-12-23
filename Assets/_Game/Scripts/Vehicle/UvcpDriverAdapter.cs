@@ -61,6 +61,11 @@ namespace VRRacing
 
         void Update()
         {
+            if (Desktop.R148Drive.Starting)
+            {
+                input = default;
+                return;
+            }
             if (router != null)
                 input = router.Read();
 
