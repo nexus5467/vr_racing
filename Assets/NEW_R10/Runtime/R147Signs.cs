@@ -54,6 +54,10 @@ namespace VRRacing.Desktop
             bar=Fill(Box(prompt,"Time",0,7,1,3,Vector2.zero),Mint);
             mask.gameObject.SetActive(false);
         }
+        public void DesktopVisible(bool visible){
+            canvas.gameObject.SetActive(visible);
+            if(visible){last=-2;hud.SetActive(true);curtain.gameObject.SetActive(false);}
+        }
         public void Look(int id,bool xr,bool unlocked){
             if(id==last&&vr==xr&&unlocked==welcomed)return;
             welcomed=unlocked;

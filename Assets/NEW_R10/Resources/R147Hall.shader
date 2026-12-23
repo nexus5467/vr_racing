@@ -38,9 +38,6 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     float2 q=abs(uv)-extent+corner;
     return length(max(q,0))+min(0,max(q.x,q.y))-corner;
    }
-   float band(float d,float width,float aa){
-    return 1-smoothstep(max(0,width-aa),width+aa,abs(d));
-   }
    float3 sky(float3 ray){
     float h=saturate(ray.y);
     float3 horizon=lerp(float3(.095,.175,.342),float3(.255,.136,.17),
@@ -85,71 +82,102 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     float3 outLight=float3(.125,.185,.24)*(beam+.72*puddle)*_R148Welcome.z;
     return outLight+float3(.372,.109,.009)*flare*_R148Welcome.y;
    }
+   // Analytic coverage for trims narrower than a pixel, including grazing views.
+   float trimAA(float d,float width,float footprint){
+    return min(saturate((width+footprint-abs(d))*(.5/footprint)),width/footprint);
+   }
    float3 stone(float3 p,float3 view){
     float2 q=p.xz;
-    int index=station(q);
-    float4 fixture=_R148Bays[index];
-    float level=saturate(fixture.w);
-    float2 coord=localAxes(q-fixture.xz,p.x>=0?1:-1).yx;
     float ax=abs(p.x);
-    float edge=boxDistance(coord,float2(2.84,1.498),.685);
     float2 deriv=max(fwidth(q),.00025);
-    float focus=saturate(1-5*max(deriv.x,deriv.y));
-    float aa=clamp(fwidth(edge)*.63,.0005,.049);
-    float inlay=1-smoothstep(-aa,aa,edge);
-    float grain=lerp(.5,hash(floor(q*268)),1-smoothstep(.001,.009,max(deriv.x,deriv.y)));
-    float slab=hash(floor(q/float2(1.214,1.50)));
-    float3 iron=float3(.023,.032,.055)*(.88+.134*slab+.111*grain);
-    float2 seams=abs(frac(q/float2(1.214,1.50)+.5)-.5)*float2(1.214,1.50);
-    float grout=max(band(seams.x,.0028,.66*deriv.x),band(seams.y,.0028,.66*deriv.y));
-    iron*=1-.43*grout*focus;
-    float2 lightSpace=coord*float2(.333,.572);
-    float pool=exp2(-1.16*dot(lightSpace,lightSpace));
-    float radial=1-smoothstep(-.16,1.13,edge);
-    float coverage=radial*(.42+.58*pool);
-    float3 floorTone=lerp(iron,float3(.066,.078,.097)*(.91+.11*grain),inlay);
-    floorTone+=float3(.066,.077,.101)*coverage;
-    floorTone+=float3(.176,.161,.134)*level*coverage;
-    float3 brass=float3(.224,.116,.045);
-    floorTone=lerp(floorTone,brass*(.87+.77*level),band(edge,.017,aa));
-    floorTone=lerp(floorTone,float3(.283,.614,.752),(.34+.51*level)*band(edge+.057,.008,aa)*focus);
-    // The reflected source is the softbox along the reflected ray, not necessarily
-    // the one illuminating the point. Its intensity changes with the same bay.
-    float3 ray=reflect(-view,float3(0,1,0));
-    float2 ceiling=q+ray.xz*min(85,4.825/max(.04,ray.y));
-    float4 reflLamp=_R148Bays[station(ceiling)];
-    float2 footprint=localAxes(ceiling-reflLamp.xz,ceiling.x>=0?1:-1).yx;
-    float tube=abs(boxDistance(footprint,float2(2.566,1.18),.618));
-    float blur=.123+.193*(1-view.y)+.73*length(deriv);
-    float reflected=exp2(-tube/blur)*(.27+.92*reflLamp.w);
-    float2 soffit=q+ray.xz*min(88,6.64/max(.04,ray.y));
-    float ribs=abs(frac(soffit.y/6)-.5);
-    float linearLight=exp2(-abs(abs(soffit.x)-2.5)*3.43);
-    float crossLight=exp2(-ribs*21)*step(abs(soffit.x),9)*step(abs(soffit.y-14.),23.);
-    float warmth=exp2(-abs(ax-9.75)*2.34);
-    floorTone+=float3(.117,.145,.192)*reflected*(.71-.33*inlay);
-    floorTone+=float3(.082,.051,.031)*(linearLight*.57+crossLight*.38+warmth*.84);
-    float central=1-smoothstep(1.31,1.318,ax);
-    float thread=frac((p.z+ax*.16)*103);
-    float fibre=(thread-.5)*saturate(1-125*deriv.y);
-    float3 rug=lerp(float3(.005,.012,.019),float3(.009,.022,.035),.27+.49*grain+.24*fibre);
-    rug+=float3(.009,.014,.02)*exp2(-abs(central*ax)*1.9);
-    rug+=float3(.006,.009,.013)*reflected+float3(.009,.008,.006)*crossLight;
-    floorTone=lerp(floorTone,rug,central);
-    float feather=clamp(.58*deriv.x,.0007,.044);
-    floorTone=lerp(floorTone,brass,band(ax-1.252,.009,feather));
-    floorTone=lerp(floorTone,float3(.321,.414,.426),.67*band(ax-1.335,.015,feather));
-    float marker=band(ax-1.449,.038,feather)*band(abs(coord.y),.317,aa);
-    floorTone=lerp(floorTone,float3(.063,.368,.449)*(.6+level),marker*.86);
+    float pixel=max(deriv.x,deriv.y);
+    float feather=deriv.x*.58;
+    // Low frequency dye variation, and fibres/aggregate that disappear before aliasing.
+    float cloud=(noise(q*float2(2.3,3.7))-.5)*(1-smoothstep(.07,.24,pixel));
+    float fleck=(hash(floor(q*134))-.5)*(1-smoothstep(.002,.008,pixel));
+    float3 brass=float3(.255,.133,.048);
+    float central=1-smoothstep(1.314-feather,1.314+feather,ax);
+    float3 floorTone=0;
+    [branch] if(central>.001){
+     float2 weave=q*float2(63,87);
+     weave.y+=abs(frac(q.x*2.8)-.5)*1.83;
+     float2 pile=cos(weave*6.2831853)*(1-smoothstep(.18,.53,deriv*float2(63,87)));
+     float nap=1+.25*cloud+.32*fleck+.072*pile.x+.081*pile.y;
+     float border=1-smoothstep(.97,1.23,ax);
+     float skylight=.5+.5*cos(q.y*1.0472);
+     floorTone=lerp(float3(.004,.009,.015),float3(.008,.021,.033),border)*nap;
+     floorTone+=float3(.005,.008,.011)*(.24+.76*skylight)*(1-.48*ax);
+     floorTone=lerp(floorTone,brass,trimAA(ax-1.252,.009,feather));
+    }
+    [branch] if(central<.999){
+     int index=station(q);
+     float4 fixture=_R148Bays[index];
+     float level=saturate(fixture.w);
+     float side=p.x>=0?1:-1;
+     float2 coord=localAxes(q-fixture.xz,side).yx;
+     float edge=boxDistance(coord,float2(2.84,1.498),.685);
+     float aa=max(.0005,.54*dot(deriv,float2(.84,.84)));
+     float inlay=1-smoothstep(-aa,aa,edge);
+
+     float2 size=float2(1.214,1.50);
+     float2 tile=q/size;
+     float slab=hash(floor(tile))-.5;
+     float2 seams=abs(frac(tile+.5)-.5)*size;
+     float grout=max(trimAA(seams.x,.0028,.55*deriv.x),trimAA(seams.y,.0028,.55*deriv.y));
+     float bevel=max(trimAA(seams.x-.005,.0017,.55*deriv.x),trimAA(seams.y-.005,.0017,.55*deriv.y));
+     float mineral=(hash(floor(q*39+cloud))-.5)*(1-smoothstep(.006,.025,pixel));
+     float rough=cloud*.23+mineral*.21+fleck*.28;
+     float3 slate=float3(.014,.021,.035)*(1+.17*slab+rough+.13*bevel-.47*grout);
+     float3 podium=float3(.041,.048,.064)*(1+.64*rough);
+     float3 surface=lerp(slate,podium,inlay);
+     // The six downlights span two rails. Approximate their combined footprint as
+     // a broad lobe along the rails, independent of the shape of the brass trim.
+     float2 span=max(abs(coord)-float2(1.34,.42),0)*float2(.50,.65);
+     float fade=1-smoothstep(2.26,3,abs(p.z-fixture.z));
+     float pool=exp2(-1.75*dot(span,span))*fade;
+     float window=smoothstep(5.2,10.1,ax)*(.81+.19*cos(p.z*1.0472));
+     float warm=exp2(-abs(ax-9.94)*3.23);
+     float3 direct=float3(.95,.93,.91)+float3(.46,.66,1)*window*1.23;
+     direct+=float3(1,.91,.80)*pool*(1.48+3.46*level);
+     direct+=float3(1,.56,.25)*warm*1.34;
+     float3 lit=surface*direct;
+     float3 metal=brass*(.53+.27*direct+.29*(1-saturate(view.y)));
+     lit=lerp(lit,metal,trimAA(edge,.017,aa));
+     lit=lerp(lit,float3(.25,.549,.68),(.34+.51*level)*trimAA(edge+.057,.008,aa));
+
+     // Trace a single reflected ray to the light plane. Broad rough lobes on the
+     // satin podium and a finer, brighter reflection on polished stone.
+     float3 ray=reflect(-view,float3(0,1,0));
+     float2 ceiling=q+ray.xz*(4.825/max(.04,ray.y));
+     float4 reflLamp=_R148Bays[station(ceiling)];
+     float2 footprint=localAxes(ceiling-reflLamp.xz,ceiling.x>=0?1:-1).yx;
+     float tube=abs(boxDistance(footprint,float2(2.566,1.18),.618));
+     float blur=.145+.168*inlay+.123*(1-view.y)+pixel;
+     float reflected=exp2(-tube/blur)*(.18+.74*reflLamp.w);
+     reflected*=1-smoothstep(2.46,3,abs(ceiling.y-reflLamp.z));
+     float sideGlass=exp2(-abs(abs(ceiling.x)-10.1)*.75)*(1-smoothstep(20,23,abs(ceiling.y-14)));
+     float2 soffit=q+(ceiling-q)*1.49;
+     float cove=exp2(-abs(abs(soffit.x)-2.5)*2.62)*(1-smoothstep(20,23,abs(soffit.y-14)));
+     float3 spec=float3(.159,.156,.15)*reflected+float3(.009,.022,.042)*sideGlass
+                +float3(.023,.013,.006)*cove;
+     lit+=spec*(1-.55*inlay-.29*grout-.53*rough)*(1-smoothstep(.08,.42,pixel));
+     lit=lerp(lit,float3(.321,.414,.426),.67*trimAA(ax-1.335,.015,feather));
+     float marker=trimAA(ax-1.449,.038,feather)*trimAA(coord.y,.317,aa);
+     lit=lerp(lit,float3(.063,.368,.449)*(.6+level),marker*.86);
+
+     // Chassis penumbra, then tighter footprints at the front/rear axle positions.
+     float len=index==4||index==9?1.74:index==11?1.98:1.934;
+     float halfTrack=index==9||index==11?.703:.833;
+     float shadow=boxDistance(coord,float2(len,halfTrack),.382);
+     float occlusion=.81*(1-smoothstep(-.36,.482,shadow))+.11*(1-smoothstep(-.3,.80,shadow));
+     float2 axles=index==11?float2(1.489,1.125):index==9?float2(1.264,1.133):float2(1.357,1.35);
+     float2 wheel=(abs(coord)-float2(coord.x>0?axles.x:axles.y,halfTrack))*float2(.87,1.24);
+     float contact=exp2(-dot(wheel,wheel)*31);
+     lit*=(1-occlusion)*(1-contact*.91)*(1-.67*smoothstep(9.42,10.18,ax));
+     floorTone=lerp(lit,floorTone,central);
+    }
     [branch] if(_R148Welcome.x>-.5)floorTone+=welcomeLight(q)*(1-.68*central);
-    float len=index==4||index==9?1.74:index==11?1.98:1.934;
-    float halfTrack=index==9||index==11?.707:.815;
-    float shadow=boxDistance(coord,float2(len,halfTrack),.382);
-    float occlusion=.86*(1-smoothstep(-.29,.421,shadow));
-    float wheelbase=index==11?1.49:index==9?1.26:1.36;
-    float wheels=length((abs(coord)-float2(wheelbase,halfTrack))*float2(.86,1.27));
-    float contact=1-smoothstep(.047,.296,wheels);
-    return floorTone*(1-occlusion)*(1-contact*.83)*(1-.45*smoothstep(9.28,10.18,ax));
+    return floorTone;
    }
    float3 harbour(float3 p,float3 n,float tone){
     tone=floor(tone*64+.5)/64;
@@ -163,7 +191,29 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     float bright=smoothstep(.57,.72,lit+floorSelect*.157)*lerp(.17,1,floorSelect);
     float3 cast=lerp(float3(.105,.343,.599),float3(.969,.491,.152),smoothstep(.52,.62,lit+.18*tone-.31));
     float3 base=lerp(float3(.007,.016,.043),float3(.023,.052,.088),tone);
-    return base+cast*window*bright*(.46+.38*lit);
+    float lights=lerp(window*bright*(.46+.38*lit),.065, smoothstep(.16,.56,max(edge.x,edge.y)));
+    return base+cast*lights;
+   }
+   // The baked curtain wall has mullions but no panes. Evaluate the pane on the
+   // harbour ray per eye, with the first bank of lights reflected behind it.
+   float3 glazing(float3 exterior,float3 eye,float3 ray){
+    float side=ray.x>=0?1:-1;
+    float travel=(10.17-side*eye.x)/max(.001,abs(ray.x));
+    float3 pane=eye+ray*travel;
+    [branch] if(abs(pane.z-14)<=22.6&&pane.y>=.25&&pane.y<=4.56){
+     float grazing=1-abs(ray.x);
+     float fresnel=.033+.22*grazing*grazing*grazing;
+     float2 virtualLamp=pane.xz+float2(-ray.x,ray.z)*((4.825-pane.y)/max(.025,ray.y));
+     float4 source=_R148Bays[station(virtualLamp)];
+     float2 uv=localAxes(virtualLamp-source.xz,side).yx;
+     float glow=abs(boxDistance(uv,float2(2.56,1.18),.618));
+     float reflection=exp2(-glow*5)*(.29+.59*source.w)*smoothstep(.035,.19,ray.y);
+     float frame=exp2(-abs(frac((pane.z+8.95)/1.5+.5)-.5)*26);
+     float3 tint=exterior*float3(.92,.956,.99)*(1-.117*frame-fresnel*.43);
+     float3 inside=float3(.019,.039,.067)*(.55+.16*pane.y)+float3(1,.93,.83)*reflection;
+     exterior=tint+inside*fresnel;
+    }
+    return exterior;
    }
    float3 display(float3 p){
     float2 uv=p.xy/float2(5.99,2.232)-float2(0,1.139);
@@ -172,8 +222,9 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     base+=float3(.017,.049,.051)*glow;
     float ribbon=uv.y+.55-.28*uv.x*uv.x-.12*sin(uv.x*4.26+.4);
     float w=saturate((ribbon+.21)*3.7);
-    float contour=abs(frac((ribbon+.16)*41+uv.x*uv.x*7)-.5);
-    float trace=1-smoothstep(.037,.145,contour);
+    float phase=(ribbon+.16)*41+uv.x*uv.x*7;
+    float contour=abs(frac(phase)-.5);
+    float trace=lerp(1-smoothstep(.037,.145,contour),.182,smoothstep(.13,.58,fwidth(phase)));
     base+=lerp(float3(.024,.26,.285),float3(.25,.155,.055),w)*
           (trace*.79+.13)*exp2(-abs(ribbon)*10);
     base+=float3(.043,.394,.421)*exp2(-abs(ribbon+.047)*130);
@@ -188,21 +239,25 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     float t=frac(i.k);
     int k=(int)floor(i.k+.005);
     [branch] if(k==0)return half4(stone(p,v),1);
-    [branch] if(k==10)return half4(sky(-v)*float3(.31,.36,.51),1);
-    [branch] if(k==11)return half4(harbour(p,n,t)*.53,1);
-    [branch] if(k==15)return half4(display(p)*.63,1);
-    [branch] if(k==16){
-        float2 uv=p.xz*float2(.313,2.094);
-        float waves=noise(uv+_Time.y*.113);
-        float shimmer=hash(floor(uv*.44+waves));
-        float stars=pow(max(.0001,shimmer),6)*waves;
-        return half4(float3(.004,.019,.043)+float3(.026,.124,.188)*stars,1);
+    [branch] if(k==10||k==11||k==16){
+        float3 outside=0;
+        [branch] if(k==10)outside=sky(-v)*float3(.31,.36,.51);
+        else if(k==11)outside=harbour(p,n,t)*.53;
+        else{
+            float2 uv=p.xz*float2(.313,2.094);
+            float waves=noise(uv+_Time.y*.113);
+            float shimmer=hash(floor(uv*.44+waves));
+            float stars=pow(max(.0001,shimmer),6)*waves;
+            stars=lerp(stars,.07,smoothstep(.22,1.,length(fwidth(uv))));
+            outside=float3(.004,.019,.043)+float3(.026,.124,.188)*stars;
+        }
+        return half4(glazing(outside,eye,-v),1);
     }
+    [branch] if(k==15)return half4(display(p)*.63,1);
     if(k==7){
-        // Keep identification lit at the far gable. Bring each overhead diffuser up separately.
-        float lamp=p.y>4.69&&p.y<5.10?.31+.616*saturate(_R148Bays[station(p.xz)].w):.52;
+        float lamp=p.y>4.69&&p.y<5.10?.41+.56*saturate(_R148Bays[station(p.xz)].w):.52;
         if(p.z>35.17||p.z< -8.11)lamp=.83;
-        return half4(float3(.986,.961,.917)*lamp,1);
+        return half4(float3(1,.938,.841)*lamp,1);
     }
     if(k==8)return half4(.544,.273,.092,1);
     if(k==9)return half4(.033,.597,.771,1);
@@ -211,31 +266,56 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     if(k==23)return half4(.169,.232,.311,1);
     float edge=1-saturate(abs(dot(n,v)));
     float up=saturate(n.y*.5+.5);
+    float ax=abs(p.x);
+    float3 ray=reflect(-v,n);
+    [branch] if(ax>13||abs(p.z-14)>26){
+        float3 farMetal=k==12?float3(.033,.055,.091):float3(.014,.024,.041);
+        return half4(farMetal*(.66+.49*up+.33*edge),1);
+    }
+    float4 nearest=_R148Bays[station(p.xz)];
+    float2 delta=p.xz-nearest.xz;
+    float overhead=exp2(-dot(delta*delta,float2(.128,.37)))*smoothstep(3.96,4.86,p.y);
+    float bounce=overhead*(.19+.57*saturate(nearest.w));
+    float window=smoothstep(6,10.15,ax)*(1-smoothstep(4.4,6.24,p.y));
+    float3 light=float3(.78,.86,1)*(.24+.19*up+.105*abs(n.z));
+    light+=float3(1,.91,.80)*bounce+float3(.46,.66,1)*window*(.117+.19*abs(n.x));
+    light*=.51+.49*smoothstep(.04,.63,p.y);
     float3 base=float3(.018,.025,.041);
+    [branch] if(k==5){
+        // Rift-cut oak runs along the vault, vertically on the two end walls.
+        bool upright=p.z>36.15||p.z< -8.05;
+        float2 uv=float2(p.x+(upright?p.z:p.y)*.74,upright?p.y:p.z);
+        float fibre=uv.x*34+1.81*t+.33*sin(uv.y*2.89+t*68);
+        float width=fwidth(fibre);
+        float pore=cos(fibre*6.2831853)*(1-smoothstep(.20,.54,width));
+        float grain=noise(uv*float2(12.6,1.87)+t*17)-.5;
+        float cove=exp2(-min(abs(ax-2.51),abs(ax-9.17))*2.02);
+        base=float3(.212,.095,.041)*(.61+.58*t+.10*pore+.37*grain);
+        light+=float3(.60,.325,.14)*cove;
+        float sheen=exp2(-abs(ray.y+.41)*6.4);
+        return half4(base*light+float3(.034,.022,.015)*sheen*edge,1);
+    }
     if(k==2)base=float3(.35,.37,.38);
-    if(k==3)base=float3(.111,.136,.145);
-    if(k==4)base=float3(.414,.218,.097);
-    if(k==5)base=float3(.187,.090,.044)*(.59+.65*t);
+    if(k==3)base=float3(.104,.135,.161);
+    if(k==4)base=float3(.385,.183,.067);
     if(k==6)base=float3(.024,.055,.079);
     if(k==12)base=float3(.066,.109,.161);
     if(k==14)base=lerp(float3(.013,.047,.041),float3(.074,.245,.161),t);
     if(k==18)base=float3(.138,.152,.163);
     if(k==19)base=float3(.125,.172,.209);
-    float3 c=base*(.56+.33*up+.29*abs(n.z));
-    c+=float3(.041,.075,.115)*edge*edge*(.21+.79*up);
-    if(k==3||k==4||k==6){
-        float3 ray=reflect(-v,n);
-        float strip=exp2(-abs(ray.y-.35)*11.2);
-        c+=lerp(float3(.1,.163,.219),float3(.204,.134,.063),step(3.8,k))*strip;
+    float3 c=base*light;
+    c+=float3(.024,.041,.068)*edge*edge*(.21+.79*up);
+    if(k==3||k==4||k==6||k==12||k==18){
+        // Broken warm and cool bands on brushed trim; broad highlights for VR.
+        float strip=exp2(-abs(ray.y-.35)*12.2);
+        float cold=exp2(-abs(ray.y+.12)*7.8);
+        float brushed=dot(p,float3(59,108,42));
+        float brush=cos(brushed*6.2831853)*(1-smoothstep(.14,.54,fwidth(brushed)));
+        float3 spec=float3(.108,.09,.064)*strip+float3(.025,.049,.083)*cold;
+        if(k==4)spec*=float3(1.64,1.06,.53);
+        c=c*(1+.085*brush)+spec*(.46+.53*edge+bounce)*(.92+.12*brush);
     }
-    float fill=.32+.14*up;
-    if(k==14)fill=.53;
-    if(k==5)fill=.31+.092*abs(n.z);
-    if(abs(p.x)<8.93&&p.y>4.3&&p.y<6.94){
-        float localLamp=saturate(_R148Bays[station(p.xz)].w);
-        fill+=.25*localLamp*smoothstep(.11,.64,abs(p.x)-2);
-    }
-    return half4(c*fill,1);
+    return half4(c,1);
    }
    ENDHLSL
   }

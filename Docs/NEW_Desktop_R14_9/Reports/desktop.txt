@@ -1,0 +1,66 @@
+R147 gallery sections=7 faces=35374
+R147 showroom ready exhibits=12
+EXPO hall roster True
+EXPO ignore distant E True
+EXPO bay 0 focus=0 True
+EXPO bay 1 focus=1 True
+EXPO opens 1 True
+EXPO bay 2 focus=2 True
+EXPO opens 2 True
+EXPO bay 3 focus=3 True
+EXPO opens 3 True
+EXPO bay 4 focus=4 True
+EXPO opens 4 True
+EXPO bay 5 focus=5 True
+EXPO opens 5 True
+EXPO bay 6 focus=6 True
+EXPO opens 6 True
+EXPO bay 7 focus=7 True
+EXPO opens 7 True
+EXPO bay 8 focus=8 True
+EXPO opens 8 True
+EXPO bay 9 focus=9 True
+EXPO opens 9 True
+EXPO bay 10 focus=10 True
+EXPO opens 10 True
+EXPO bay 11 focus=11 True
+EXPO opens 11 True
+EXPO keys 530 1 True True W
+EXPO keys 540 1 True True W
+EXPO keys 550 1 True True W
+EXPO keys 560 1 True True W
+EXPO keys 570 1 True True W
+EXPO keys 580 1 True False LeftArrow
+EXPO walk and unlock 0 selected=0 True
+EXPO keys 630 1 True False E
+R147 boarding 0 NEW_R08_Ferrari812_Race
+EXPO E to board True
+EXPO action 0 t=-0.778 angle=0.00 at=(-4.64, 1.54, 1.71)
+EXPO action 1 t=0.022 angle=0.00 at=(-5.85, 1.53, 2.35)
+EXPO action 2 t=0.489 angle=18.00 at=(-5.85, 1.53, 2.35)
+EXPO action 3 t=1.022 angle=63.00 at=(-5.85, 1.53, 2.35)
+EXPO fully open True
+EXPO action 4 t=1.489 angle=63.00 at=(-5.54, 1.13, 1.73)
+EXPO action 5 t=1.922 angle=63.00 at=(-5.36, 0.86, 1.14)
+EXPO action 6 t=2.355 angle=63.00 at=(-5.50, 0.98, 0.81)
+EXPO action 7 t=2.722 angle=63.00 at=(-5.60, 1.13, 0.58)
+EXPO action 8 t=3.089 angle=29.22 at=(-5.60, 1.13, 0.58)
+EXPO action 9 t=3.589 angle=0.00 at=(-5.60, 1.13, 0.58)
+EXPO fully closed True
+EXPO cut frame=0
+R147 radio HEADLAND power=True lengths=96.0/88.9/93.3/87.3
+EXPO driver Velvet12 True
+EXPO single listener True
+EXPO dash 0 t=0.567 engine=False rpm=0 angle=0.00 level=0.00 audio=0.00 pause=True ui=False music=0.000
+EXPO silent before ignition True
+EXPO dash 1 t=1.067 engine=False rpm=12 angle=0.00 level=0.00 audio=0.00 pause=True ui=False music=0.000
+EXPO dash 2 t=1.667 engine=False rpm=376 angle=0.09 level=0.98 audio=0.00 pause=False ui=False music=0.000
+EXPO dash 3 t=2.233 engine=True rpm=700 angle=1.00 level=1.00 audio=0.00 pause=False ui=False music=0.000
+EXPO sweep True
+EXPO dash 4 t=2.867 engine=True rpm=700 angle=0.08 level=1.00 audio=0.00 pause=False ui=False music=0.000
+EXPO dash 5 t=3.300 engine=True rpm=700 angle=0.00 level=1.00 audio=0.16 pause=False ui=False music=0.000
+EXPO dash 6 t=3.933 engine=True rpm=700 angle=0.00 level=1.00 audio=1.00 pause=False ui=True music=0.021
+EXPO power True
+R148 ready slot=0 engine=True rpm=700 t=3.967
+EXPO startup finished 0 True
+EXPO DONE errors=0

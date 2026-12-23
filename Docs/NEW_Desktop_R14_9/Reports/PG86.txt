@@ -1,0 +1,9 @@
+PG149 mesh PG86_Body verts=4311 tangent=True tris=2904
+PG149 material M_PG86_2 Base=T_PG86_BaseColor_2@2048 Normal=T_PG86_MainMtl_Normal@2048 Gloss=none Metal=0 Smooth=0.55
+PG149 material M_ExtraMtl_ForAll Base=T_ExtraMtl_BaseColor@2048 Normal=T_ExtraMtl_Normal@2048 Gloss=T_ExtraMtl_Metallic@2048 Metal=0 Smooth=0.36
+PG149 mesh Steer_Wheel verts=446 tangent=True tris=334
+PG149 material M_ExtraMtl_ForAll Base=T_ExtraMtl_BaseColor@2048 Normal=T_ExtraMtl_Normal@2048 Gloss=T_ExtraMtl_Metallic@2048 Metal=0 Smooth=0.36
+PG149 mesh PG86_Door_F_R verts=232 tangent=True tris=152
+PG149 material M_PG86_2 Base=T_PG86_BaseColor_2@2048 Normal=T_PG86_MainMtl_Normal@2048 Gloss=none Metal=0 Smooth=0.55
+PG149 material M_ExtraMtl_ForAll Base=T_ExtraMtl_BaseColor@2048 Normal=T_ExtraMtl_Normal@2048 Gloss=T_ExtraMtl_Metallic@2048 Metal=0 Smooth=0.36
+PG149 gloss id =

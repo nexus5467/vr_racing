@@ -1,0 +1,243 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.XR;
+using XRKeys=UnityEngine.XR.CommonUsages;
+
+namespace VRRacing.Desktop
+{
+    // With a headset the virtual origin moves only on intentional locomotion
+    // or behind an opaque stereo fade. The head pose itself is never animated.
+    public sealed class R149Visitor : MonoBehaviour
+    {
+        public enum Stage { Browse, ToDoor, Open, Wait, ToSeat, Seated, Return, Depart }
+        public Stage Phase {get;private set;}
+        public int Near {get;private set;}=-1;
+        public float Opacity=>cover?cover.Opacity:0;
+        public struct Frame {
+            public bool tracked,confirm,cancel,centre;
+            public Vector3 position;
+            public Quaternion rotation;
+            public Vector2 walk;
+            public float turn;
+        }
+#if UNITY_EDITOR
+        public bool Preview;
+        public Frame Sample;
+#endif
+        R147Showroom hall;
+        R147Signs signs;
+        R149Comfort cover;
+        Transform eye;
+        Quaternion originYaw=Quaternion.identity;
+        Vector3 origin,home,returnPoint,returnAim;
+        Vector2 velocity;
+        int slot=-1,shown=-2;
+        float phaseAge,stable,lost,turnLock,helpAge,cancelFraction;
+        bool live,ready,pressed,back,centred,snapArmed=true,trigger,restored;
+        AsyncOperation load;
+        const string intro="左摇杆移动    右摇杆转向\n靠近展车后按 A 或右扳机开门";
+        const string confirmSeat="请先坐稳，面向驾驶正前方\n再按 A 或右扳机入座    B 返回";
+        public void Setup(R147Showroom room,Vector3 start,R147Signs ui){
+            hall=room;eye=room.Eye.transform;signs=ui;origin=start+Vector3.up*1.56f;
+        }
+        static Quaternion Yaw(Vector3 direction){
+            direction.y=0;
+            return direction.sqrMagnitude>.001f?Quaternion.LookRotation(direction):Quaternion.identity;
+        }
+        public static bool ReadHead(out Vector3 p,out Quaternion q){
+            var head=InputDevices.GetDeviceAtXRNode(XRNode.Head);
+            p=Vector3.zero;q=Quaternion.identity;
+            if(!head.isValid||!head.TryGetFeatureValue(XRKeys.isTracked,out var tracked)||!tracked)return false;
+            bool pos=head.TryGetFeatureValue(XRKeys.centerEyePosition,out p)||head.TryGetFeatureValue(XRKeys.devicePosition,out p);
+            bool rot=head.TryGetFeatureValue(XRKeys.centerEyeRotation,out q)||head.TryGetFeatureValue(XRKeys.deviceRotation,out q);
+            return pos&&rot&&p.sqrMagnitude<10000&&Quaternion.Dot(q,q)>.9f;
+        }
+        Frame Poll(){
+#if UNITY_EDITOR
+            if(Preview)return Sample;
+#endif
+            Frame f=default;
+            f.tracked=ReadHead(out f.position,out f.rotation);
+            var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+            var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+            left.TryGetFeatureValue(XRKeys.primary2DAxis,out f.walk);
+            if(right.TryGetFeatureValue(XRKeys.primary2DAxis,out var turn))f.turn=turn.x;
+            right.TryGetFeatureValue(XRKeys.primaryButton,out f.confirm);
+            right.TryGetFeatureValue(XRKeys.secondaryButton,out f.cancel);
+            right.TryGetFeatureValue(XRKeys.primary2DAxisClick,out f.centre);
+            if(right.TryGetFeatureValue(XRKeys.trigger,out var squeeze)){
+                trigger=squeeze>(trigger?.36f:.78f);f.confirm|=trigger;
+            }else if(right.TryGetFeatureValue(XRKeys.triggerButton,out var held))f.confirm|=held;
+            var k=Keyboard.current;
+            if(k!=null){
+                f.confirm|=k.eKey.isPressed||k.enterKey.isPressed;
+                f.cancel|=k.escapeKey.isPressed;f.centre|=k.hKey.isPressed;
+                f.walk+=new Vector2((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
+            }
+            var pad=Gamepad.current;
+            if(pad!=null){
+                f.walk+=pad.leftStick.ReadValue();f.confirm|=pad.buttonSouth.isPressed;
+                f.cancel|=pad.buttonEast.isPressed;f.turn+=pad.rightStick.x.ReadValue();
+            }
+            return f;
+        }
+        void Rebase(Frame f,Vector3 point,Vector3 forward){
+            home=f.position;origin=point;
+            originYaw=Yaw(forward)*Quaternion.Inverse(Yaw(f.rotation*Vector3.forward));
+            Apply(f.position,f.rotation);
+        }
+        void Apply(Vector3 p,Quaternion q){
+            eye.SetPositionAndRotation(origin+originYaw*(p-home),originYaw*q);
+        }
+        void LatePose(){
+            if(!live||!ready||lost>0)return;
+#if UNITY_EDITOR
+            if(Preview)return;
+#endif
+            if(ReadHead(out var p,out var q))Apply(p,q);
+        }
+        void OnEnable(){Application.onBeforeRender+=LatePose;}
+        void OnDisable(){Application.onBeforeRender-=LatePose;}
+        void Enter(Stage s){
+            Phase=s;phaseAge=0;restored=false;
+            cover.Prompt(null);
+            Debug.Log("R149 phase "+s+" car="+slot);
+        }
+        static float Fade(float s)=>Mathf.SmoothStep(0,1,s);
+        Vector3 Floor=>new Vector3(eye.position.x,0,eye.position.z);
+        void Browse(Frame f,float dt,bool select,bool recenter){
+            if(recenter)Rebase(f,Floor+Vector3.up*1.56f,eye.forward);
+            turnLock=Mathf.Max(0,turnLock-dt);
+            if(Mathf.Abs(f.turn)<.3f)snapArmed=true;
+            if(snapArmed&&turnLock<=0&&Mathf.Abs(f.turn)>.72f){
+                var q=Quaternion.Euler(0,30*Mathf.Sign(f.turn),0);
+                origin=eye.position+q*(origin-eye.position);originYaw=q*originYaw;
+                Apply(f.position,f.rotation);snapArmed=false;turnLock=.31f;
+            }
+            float len=f.walk.magnitude;
+            Vector2 requested=len>.2f?f.walk/len*Mathf.InverseLerp(.2f,1,len):Vector2.zero;
+            velocity=Vector2.MoveTowards(velocity,requested,dt*(len>.2f?4.2f:8));
+            Quaternion heading=Yaw(eye.forward);
+            var projected=Floor;
+            // Constrain the virtual stick only. Physically leaning toward a door
+            // must not pull the head away from its tracked position.
+            if(velocity.sqrMagnitude>.0001f){
+                Vector3 delta=heading*new Vector3(velocity.x,0,velocity.y)*(1.28f*dt);
+                origin+=hall.Constrain(projected+delta)-hall.Constrain(projected);
+                Apply(f.position,f.rotation);projected=Floor;
+            }
+            Near=hall.Focus(projected,heading*Vector3.forward);
+            hall.Arrival.Observe(Near,dt);
+            int pick=hall.Arrival.Focused;
+            bool valid=Near>=0&&pick==Near;
+            int id=valid?pick:-1;
+            if(shown!=id||recenter){
+                shown=id;helpAge=0;
+                cover.Prompt(id<0?intro:"<color=#83F4D9>"+R147Showroom.Names[id]+"</color>\nA 或右扳机开门");
+            }
+            helpAge+=dt;
+            if(helpAge>4.8f)cover.Prompt(null);
+            float penetration=(hall.Constrain(projected)-projected).magnitude;
+            cover.Cover(Mathf.Max(1-Fade(phaseAge/.35f),Fade((penetration-.19f)/.2f)));
+            if(!select||!valid||penetration>.22f)return;
+            slot=pick;hall.VRSelection(slot);returnPoint=eye.position;returnAim=eye.forward;
+            velocity=Vector2.zero;Enter(Stage.ToDoor);
+        }
+        void ReturnNow(){
+            hall.Arrival.ReturnToHall();slot=-1;hall.VRSelection(-1);
+            shown=-2;Enter(Stage.Browse);
+        }
+        public bool Step(float dt,ref Vector3 desktopFeet){
+            bool active=XRSettings.isDeviceActive;
+#if UNITY_EDITOR
+            active|=Preview;
+#endif
+            if(!active){
+                if(live){
+                    if(load!=null){
+                        R148Drive.Arm(slot);load.allowSceneActivation=true;live=false;
+                        return true;
+                    }
+                    desktopFeet=hall.Constrain(Phase==Stage.Browse?Floor:new Vector3(returnPoint.x,0,returnPoint.z));
+                    ReturnNow();cover.Cover(0);signs.DesktopVisible(true);live=ready=false;
+                }
+                return load!=null;
+            }
+            if(!live){
+                live=true;signs.DesktopVisible(false);
+                if(!cover)cover=R149Comfort.Create(hall.Eye);
+                cover.Cover(1);origin=desktopFeet+Vector3.up*1.56f;
+                phaseAge=stable=lost=0;pressed=back=centred=true;
+            }
+            Frame f=Poll();
+            bool select=f.confirm&&!pressed,abort=f.cancel&&!back,recenter=f.centre&&!centred;
+            pressed=f.confirm;back=f.cancel;centred=f.centre;
+            if(!f.tracked){
+                lost+=dt;velocity=Vector2.zero;
+                if(lost>.12f){
+                    stable=0;
+                    cover.Cover(Mathf.Max(cover.Opacity,Fade((lost-.12f)/.21f)));
+                }
+                return true;
+            }
+            if(!ready||lost>.12f){
+                if(!ready)Rebase(f,origin,Vector3.forward);
+                else Rebase(f,eye.position,eye.forward);
+                ready=true;stable=0;shown=-2;
+            }
+            lost=0;stable+=dt;phaseAge+=dt;
+            Apply(f.position,f.rotation);
+            if(stable<.17f){cover.Cover(1);return true;}
+            float recovery=1-Fade((stable-.17f)/.28f);
+            if(Phase==Stage.Browse){
+                Browse(f,dt,select&&stable>.38f,recenter);
+                cover.Cover(Mathf.Max(cover.Opacity,recovery));return true;
+            }
+            var arrival=hall.Arrival;
+            if(Phase==Stage.ToDoor){
+                cover.Cover(Fade(phaseAge/.23f));
+                if(phaseAge>=.26f){
+                    arrival.Begin(slot,true);
+                    var door=arrival.Door;
+                    Rebase(f,door.Waiting,door.Seat-door.Waiting);
+                    Enter(Stage.Open);
+                }
+            }else if(Phase==Stage.Open||Phase==Stage.Wait){
+                float t=arrival.Tick(dt,true,true);
+                cover.Cover(Mathf.Max(recovery,Phase==Stage.Open?1-Fade(phaseAge/.32f):0));
+                if(abort){cancelFraction=Fade((t-.21f)/.79f);Enter(Stage.Return);return true;}
+                if(Phase==Stage.Open&&t>1.04f){
+                    Enter(Stage.Wait);cover.Prompt(confirmSeat);
+                }else if(Phase==Stage.Wait){
+                    if(recenter){Rebase(f,arrival.Door.Waiting,arrival.Door.Seat-arrival.Door.Waiting);cover.Prompt(null);cover.Prompt(confirmSeat);}
+                    if(select&&phaseAge>.28f&&stable>.42f)Enter(Stage.ToSeat);
+                }
+            }else if(Phase==Stage.Return){
+                arrival.Door.Open(cancelFraction*(1-Fade(phaseAge/.49f)));
+                cover.Cover(Fade((phaseAge-.3f)/.23f));
+                if(phaseAge>=.56f){Rebase(f,returnPoint,returnAim);ReturnNow();}
+            }else if(Phase==Stage.ToSeat){
+                cover.Cover(Fade(phaseAge/.24f));
+                if(phaseAge>=.27f){
+                    Rebase(f,arrival.Door.Seat,arrival.Door.Facing);
+                    hall.Book.Choose(slot);
+                    load=SceneManager.LoadSceneAsync(R147Showroom.Race,LoadSceneMode.Single);
+                    load.allowSceneActivation=false;Enter(Stage.Seated);
+                }
+            }else if(Phase==Stage.Seated){
+                cover.Cover(Mathf.Max(recovery,1-Fade(phaseAge/.37f)));
+                float t=arrival.Tick(dt,true);
+                if(t>3.93f&&load.progress>=.899f)Enter(Stage.Depart);
+            }else if(Phase==Stage.Depart){
+                cover.Cover(Fade(phaseAge/.28f));
+                if(phaseAge>=.31f&&!restored){
+                    restored=true;R148Drive.Arm(slot);
+                    VrCockpitRig.CarrySeatedPose(home,originYaw,arrival.Door.Facing);
+                    load.allowSceneActivation=true;
+                }
+            }
+            return true;
+        }
+    }
+}

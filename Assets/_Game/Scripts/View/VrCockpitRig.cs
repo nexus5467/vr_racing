@@ -31,6 +31,23 @@ namespace VRRacing
         Vector3 headLocalOffset;
         float headYawOffsetDeg;
         bool hasHeadOffset;
+        bool lastTracked, stickPressed, provisional;
+        float trackingGap;
+        static bool pendingEntry;
+        static Vector3 entryPosition;
+        static float entryYaw;
+        public bool EyeReady => hasHeadOffset && !provisional;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ClearEntry(){pendingEntry=false;}
+
+        public static void CarrySeatedPose(Vector3 trackedCentre,Quaternion trackingToHall,Vector3 carHeading)
+        {
+            // Keep physical leaning and head turns across the asynchronous scene load.
+            entryPosition=trackedCentre;
+            entryYaw=Mathf.DeltaAngle(trackingToHall.eulerAngles.y,Quaternion.LookRotation(carHeading).eulerAngles.y);
+            pendingEntry=true;
+        }
         bool wasRigActive;
         float rigActiveTime;
 
@@ -138,7 +155,8 @@ namespace VRRacing
             bool rigActive = rigRoot.gameObject.activeInHierarchy;
             if (rigActive && !wasRigActive)
             {
-                hasHeadOffset = false;
+                hasHeadOffset = lastTracked = provisional = false;
+                trackingGap=0;
                 rigActiveTime = Time.unscaledTime;
                 EnsurePlayerRigidbodyInterpolated();
             }
@@ -151,15 +169,18 @@ namespace VRRacing
             bool recenterPressed = (Keyboard.current != null &&
                                     Keyboard.current[recenterKey].wasPressedThisFrame) ||
                                    (button != null && button.wasPressedThisFrame);
-            if (recenterPressed)
-            {
-                hasHeadOffset = false;
-                rigActiveTime = Time.unscaledTime;
-                TryCalibrateHeadOffset();
+            bool stick=InputDevices.GetDeviceAtXRNode(XRNode.RightHand)
+                .TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxisClick,out bool click)&&click;
+            recenterPressed|=stick&&!stickPressed;
+            stickPressed=stick;
+            bool tracked=Desktop.R149Visitor.ReadHead(out Vector3 raw,out _);
+            if(recenterPressed){
+                pendingEntry=false;hasHeadOffset=false;rigActiveTime=Time.unscaledTime;
             }
-
-            if (!hasHeadOffset)
-                TryCalibrateHeadOffset();
+            if(tracked&&!lastTracked&&hasHeadOffset)hasHeadOffset=false;
+            if(!hasHeadOffset)TryCalibrateHeadOffset(tracked,raw);
+            if(tracked){trackingGap=0;lastTracked=true;}
+            else if((trackingGap+=Mathf.Min(Time.unscaledDeltaTime,.07f))>.12f)lastTracked=false;
 
             ApplyRigTransform();
         }
@@ -230,26 +251,25 @@ namespace VRRacing
             return null;
         }
 
-        void TryCalibrateHeadOffset()
+        void TryCalibrateHeadOffset(bool tracked,Vector3 raw)
         {
-            if (viewCamera == null)
-                return;
-
-            bool tracked = false;
-            UnityEngine.XR.InputDevice head = InputDevices.GetDeviceAtXRNode(XRNode.Head);
-            if (head.isValid)
-                head.TryGetFeatureValue(UnityEngine.XR.CommonUsages.isTracked, out tracked);
-
-            // Right after the rig turns on the tracked pose is not valid yet; retry for a moment.
-            if (!tracked && Time.unscaledTime - rigActiveTime < calibrationTimeout)
-                return;
-
+            if(viewCamera==null)return;
+            if(!tracked && Time.unscaledTime-rigActiveTime<calibrationTimeout)return;
+            provisional=!tracked;
             headLocalOffset = rigRoot.InverseTransformPoint(viewCamera.transform.position);
             Vector3 localForward = rigRoot.InverseTransformDirection(viewCamera.transform.forward);
             localForward.y = 0f;
             headYawOffsetDeg = localForward.sqrMagnitude > 1e-4f
                 ? Mathf.Atan2(localForward.x, localForward.z) * Mathf.Rad2Deg
                 : 0f;
+            if(tracked&&pendingEntry){
+                var shift=raw-entryPosition;
+                if(shift.sqrMagnitude<.36f){
+                    headLocalOffset-=shift;
+                    headYawOffsetDeg=entryYaw;
+                }
+                pendingEntry=false;
+            }
             hasHeadOffset = true;
             Debug.Log($"[VrCockpitRig] eye offset calibrated: pos={headLocalOffset}, yaw={headYawOffsetDeg:0.0}deg");
         }

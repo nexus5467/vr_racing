@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>港湾车展 · R14.9</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1319;color:#eff5f4;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:1120px;width:94%;margin:26px auto 50px}
+header,section{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{font:600 14px Arial;letter-spacing:2px;color:#a4b8c5;border-bottom:1px solid #2a414e;padding-bottom:15px}
+b{color:#76ebcc}p,small{color:#afc6ce}p{margin:7px 0 18px}h1{font-size:clamp(24px,3vw,32px);margin:16px 0}
+img,video{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;border-radius:7px;background:#10191d}
+figure{position:relative;margin:0;overflow:hidden;--split:50%}
+#old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#drag{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid #ffd099}
+figure:after{position:absolute;content:'';top:0;bottom:0;left:var(--split);width:2px;pointer-events:none;background:#ffd099}
+label{pointer-events:none;position:absolute;top:12px;padding:3px 12px;background:#08121bee;border-radius:4px;font:bold 14px/23px Arial}
+.left{left:12px}.right{right:12px;color:#90efdc}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button{flex:1;cursor:pointer;min-width:85px;background:#1b303a;color:#e5eef4;border:1px solid #365463;padding:9px 10px;border-radius:6px;font:inherit}
+button:hover,button:focus-visible{border-color:#89e9d7}button.on{background:#7ce3cf;color:#092327}
+h2{margin:12px 0;font-size:21px}article{border-top:1px solid #354956;margin:25px 0;padding-top:12px}
+@media(max-width:680px){button,p,header{font-size:13px}button{padding:7px}}
+</style><main>
+<header><span>VR RACING　/　HARBOUR</span><b>NEW　R14.9</b></header>
+<section><h1>在门边停一会儿，再坐进 812</h1><small>模拟头姿 · 团结引擎画面与立体声</small></section>
+<video id="replay" controls playsinline preload="metadata" poster="Frames/left_Wait.jpg" src="NEW_R14_9_Entry.mp4"></video>
+<nav id="clips"></nav>
+<p>头显下靠近并看向展车。第一次按 A 或右扳机开门，松开后可以环顾，按 B 返回。坐稳并朝向实际驾驶正前方，再按一次确认入座。视频用脚本模拟头部与按键输入，赛道画面由桌面相机采集。</p>
+<article><section><h2>车展灯光与材质</h2><small>拖动分界线比较同机位画面</small></section>
+<figure id="compare"><img id="fresh" alt="R14.9 展厅"><img id="old" alt="R14.8 展厅"><label class="left">R14.8</label><label class="right">NEW R14.9</label><input type="range" min="0" max="100" id="drag" value="50" aria-label="旧版画面占比"></figure>
+<nav id="stops"></nav><p>向左拖到底看新版。留意木饰面、轮下阴影和地面反射。画面采用项目内的材质和着色器，无额外反射相机。</p></article>
+<article><section><h2>从驾驶侧上车</h2><small>两款车均可停在门边，等待确认</small></section>
+<nav id="cars"></nav><img id="frame" alt="VR 上车检查"><nav id="phases"></nav>
+<p>左右眼检查图使用相距 64 毫米的两个虚拟机位，便于比较近处物体的遮挡。实际头显的双眼投影、舒适度和帧率仍需连接设备验证。</p></article></main>
+<script>
+const q=id=>document.getElementById(id);
+function make(id,rows,action){rows.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;q(id).append(b);b.onclick=()=>{mark(id,i);action(i)}})}
+function mark(id,i){[...q(id).children].forEach((node,k)=>node.classList.toggle('on',k===i))}
+const v=q('replay'),times=[0,3.14,4.9,6.46,8.65,10.2,11.57,13.25];
+make('clips',['靠近','开门','等待确认','入座','关门','起点','自检','音响'],i=>{v.currentTime=times[i];v.play()});
+v.ontimeupdate=()=>mark('clips',times.filter(t=>t<=v.currentTime).length-1);
+const stops=['PG86','Entrance','Walk','Car01','Car02','Car04','Car10'];
+make('stops',['PG86 门边','入口','812','快背','电动','黄色掀背','S34'],i=>{document.querySelector('.left').textContent=i===0?'PG86 补充前':'R14.8';q('old').src='Frames/a'+stops[i]+'.jpg';q('fresh').src='Frames/b'+stops[i]+'.jpg'});
+q('stops').firstChild.click();q('drag').oninput=e=>q('compare').style.setProperty('--split',e.target.value+'%');
+const stage=['Wait','Inspect','Seat','Open','Close','SeatPairL','SeatPairR'];let car=0,s=0;
+function show(){q('frame').src='Frames/'+(car?'right':'left')+'_'+stage[s]+'.jpg'}
+make('cars',['812 GTS · 左舵','PG86 · 右舵'],i=>{car=i;show()});
+make('phases',['门边','查看内饰','坐进车内','转头','关门','左眼机位','右眼机位'],i=>{s=i;show()});
+q('cars').firstChild.click();q('phases').firstChild.click();
+</script></html>

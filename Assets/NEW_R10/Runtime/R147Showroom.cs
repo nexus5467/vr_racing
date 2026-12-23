@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using UnityEngine.XR;
 
 namespace VRRacing.Desktop
 {
@@ -22,8 +21,8 @@ namespace VRRacing.Desktop
         float pitch=6,yaw,fastClock;
         bool quick,transition;
         AsyncOperation loading;
-        bool pressedXR,startedXR;
-        Vector3 originXR;
+        public R149Visitor Visitor {get;private set;}
+        public void VRSelection(int id){Selected=id;}
         CursorLockMode oldLock;
         bool oldVisible;
         void Start(){
@@ -37,6 +36,7 @@ namespace VRRacing.Desktop
             go.AddComponent<AudioListener>();
             R147Hall.Build(transform);
             gameObject.AddComponent<R147Exhibits>().Setup(Book,Eye.transform);
+            gameObject.AddComponent<R149PG>().Setup(Book,Eye.transform);
             var sun=new GameObject("Softbox");
             sun.transform.SetParent(transform,false);sun.transform.rotation=Quaternion.Euler(53,-42,0);
             var light=sun.AddComponent<Light>();light.type=LightType.Directional;light.intensity=.88f;
@@ -45,6 +45,7 @@ namespace VRRacing.Desktop
             Eye.transform.SetPositionAndRotation(feet+Vector3.up*1.56f,Quaternion.Euler(pitch,0,0));
             signs=gameObject.AddComponent<R147Signs>();signs.Setup(Eye);
             Arrival=gameObject.AddComponent<R148Arrival>();Arrival.Setup(Book,Eye);
+            Visitor=gameObject.AddComponent<R149Visitor>();Visitor.Setup(this,feet,signs);
             SetLook(true);
             Debug.Log("R147 showroom ready exhibits="+Book.cars.Length);
         }
@@ -67,7 +68,7 @@ namespace VRRacing.Desktop
             }
             return p;
         }
-        int Focus(Vector3 p,Vector3 look){
+        public int Focus(Vector3 p,Vector3 look){
             float best=float.MaxValue;int pick=-1;
             foreach(var car in Book.cars){
                 var q=car.root.InverseTransformPoint(p);
@@ -86,7 +87,7 @@ namespace VRRacing.Desktop
             var key=Keyboard.current;
             var pad=Gamepad.current;
             var mouse=Mouse.current;
-            bool xr=XRSettings.isDeviceActive;
+            if(!Loading&&Visitor.Step(dt,ref feet))return;
             Vector2 motion=pad!=null?pad.leftStick.ReadValue():Vector2.zero;
             bool enter=pad!=null&&pad.buttonSouth.wasPressedThisFrame;
             if(key!=null){
@@ -96,21 +97,9 @@ namespace VRRacing.Desktop
             }
             var cam=Eye.transform;
             Vector3 offset=Vector3.up*1.56f;
-            if(xr){
-                var head=UnityEngine.XR.InputDevices.GetDeviceAtXRNode(XRNode.Head);
-                if(head.TryGetFeatureValue(UnityEngine.XR.CommonUsages.devicePosition,out var tracked)){
-                    if(!startedXR){startedXR=true;originXR=tracked;}
-                    offset+=tracked-originXR;
-                }
-                if(head.TryGetFeatureValue(UnityEngine.XR.CommonUsages.deviceRotation,out var aim))cam.rotation=aim;
-                if(UnityEngine.XR.InputDevices.GetDeviceAtXRNode(XRNode.LeftHand).TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxis,out var stick)&&stick.sqrMagnitude>.035f)motion+=stick;
-                UnityEngine.XR.InputDevices.GetDeviceAtXRNode(XRNode.RightHand).TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var action);
-                enter|=action&&!pressedXR;pressedXR=action;
-            }
             if(Loading){
-                if(xr)cam.position=feet+offset;
-                float t=quick?(fastClock+=dt):Arrival.Tick(dt,xr);
-                float fade=quick?t:t-(xr?1.20f:3.62f);
+                float t=quick?(fastClock+=dt):Arrival.Tick(dt,false);
+                float fade=quick?t:t-3.62f;
                 signs.Board(Selected,fade,loading.progress);
                 if(!transition&&fade>.55f&&(quick||t>4.18f)&&loading.progress>=.899f){
                     transition=true;
@@ -119,7 +108,7 @@ namespace VRRacing.Desktop
                 }
                 return;
             }
-            if(!xr){
+            {
                 if(key!=null&&key.escapeKey.wasPressedThisFrame)SetLook(Cursor.lockState!=CursorLockMode.Locked);
                 if(mouse!=null&&mouse.leftButton.wasPressedThisFrame&&Cursor.lockState!=CursorLockMode.Locked)SetLook(true);
                 Vector2 spin=pad!=null?pad.rightStick.ReadValue()*dt*120:Vector2.zero;
@@ -132,12 +121,12 @@ namespace VRRacing.Desktop
                 cam.rotation=Quaternion.Euler(pitch,yaw,0);
             }
             var heading=Quaternion.Euler(0,cam.eulerAngles.y,0);
-            var speed=xr?1.42f:key!=null&&key.leftShiftKey.isPressed?4.65f:2.64f;
+            var speed=key!=null&&key.leftShiftKey.isPressed?4.65f:2.64f;
             feet=Constrain(feet+heading*Vector3.ClampMagnitude(new Vector3(motion.x,0,motion.y),1)*dt*speed);
             cam.position=feet+offset;
             Nearby=Focus(feet,heading*Vector3.forward);
             Arrival.Observe(Nearby,dt);
-            signs.Look(Nearby,xr,Nearby>=0&&Arrival.Unlocked==Nearby);
+            signs.Look(Nearby,false,Nearby>=0&&Arrival.Unlocked==Nearby);
             if(enter&&Nearby>=0)Board(Nearby);
             else if(key!=null&&(key.enterKey.wasPressedThisFrame||key.numpadEnterKey.wasPressedThisFrame))Board(Nearby>=0?Nearby:0,Nearby<0);
         }
@@ -145,13 +134,12 @@ namespace VRRacing.Desktop
             if(Loading)return;
             Selected=id;
             Book.Choose(id);
-            var car=Book.cars[id];
             quick=skip;
-            if(!quick)Arrival.Begin(id,XRSettings.isDeviceActive);
+            if(!quick)Arrival.Begin(id,false);
             loading=SceneManager.LoadSceneAsync(Race,LoadSceneMode.Single);
             loading.allowSceneActivation=false;
             signs.Board(id,0,0);
-            Debug.Log($"R147 boarding {id} {car.prefab}");
+            Debug.Log($"R147 boarding {id} {Book.cars[id].prefab}");
         }
     }
 }

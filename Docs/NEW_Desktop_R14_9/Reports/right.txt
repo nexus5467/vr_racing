@@ -1,0 +1,63 @@
+R147 gallery sections=7 faces=35374
+R147 showroom ready exhibits=12
+XRTEST initial True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+R149 PG86 display ready
+R148 foley cue=unlock slot=9 name=R148Unlock t=3.997 real=3.998 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 9
+XRTEST near 9 eye=(2.70, 1.56, 20.65) unlock=9
+XRTEST physical approach True
+XRTEST PG86 normal active T_PG86_MainMtl_Normal True
+XRTEST PG86 new seat present True
+R149 phase ToDoor car=9
+R148 rig id=9 side=1 split=0 native=3
+R148 approach 9 segments=2 length=7.26 duration=0.42
+R149 phase Open car=9
+R148 foley cue=handle slot=9 name=R148Handle t=4.111 real=4.111 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=9 name=R148Open t=4.113 real=4.113 seconds=0.700 gain=0.4019 paused=False
+R149 phase Wait car=9
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+R149 phase Return car=9
+R149 phase Browse car=-1
+R148 foley cue=unlock slot=9 name=R148Unlock t=4.171 real=4.172 seconds=0.410 gain=0.3215 paused=False
+R148 unlocked 9
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+R149 phase ToDoor car=9
+R148 rig id=9 side=1 split=0 native=3
+R148 approach 9 segments=2 length=7.26 duration=0.42
+R149 phase Open car=9
+R148 foley cue=handle slot=9 name=R148Handle t=4.186 real=4.186 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=9 name=R148Open t=4.187 real=4.187 seconds=0.700 gain=0.4019 paused=False
+R149 phase Wait car=9
+XRTEST second visit True
+XRTEST door trim linked True
+XRTEST physical lean True
+R149 phase ToSeat car=9
+R149 phase Seated car=9
+XRTEST seat centre True
+R148 foley cue=close slot=9 name=R148Close t=4.443 real=4.444 seconds=0.640 gain=0.5425 paused=False
+XRTEST door shut True
+R149 phase Depart car=9
+EXPO cut frame=0
+R147 radio HEADLAND power=True lengths=96.0/88.9/93.3/87.3
+R148 foley cue=belt slot=9 name=R148Belt t=9.392 real=9.406 seconds=0.860 gain=0.3918 paused=True
+R148 belt slot=9 engine=False
+XRTEST race Tour6
+XRTEST retained lean at grid err=3.822141E-06 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+R148 foley cue=ignition slot=9 name=R148Four t=9.453 real=9.455 seconds=1.620 gain=0.3918 paused=True
+R148 ignition t=0.933
+R148 foley cue=sweep slot=9 name=R148Sweep t=9.476 real=9.476 seconds=0.840 gain=0.1095 paused=False
+XRTEST dash True
+R148 foley cue=radio slot=9 name=R148Radio t=9.583 real=9.583 seconds=0.360 gain=0.1989 paused=False
+R148 ready slot=9 engine=True rpm=700 t=3.967
+XRTEST drive ready True
+XRTEST grid drift=0.0008654572
+XRTEST no late reset True
+XRTEST DONE errors=0 frames=0

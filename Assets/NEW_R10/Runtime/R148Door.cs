@@ -54,6 +54,9 @@ namespace VRRacing.Desktop
         readonly List<Object> owned=new List<Object>();
         Material trim,satin,hide,warm;
         int split,native;
+        readonly List<GameObject> stationary=new List<GameObject>();
+        readonly Dictionary<Renderer,MaterialPropertyBlock> saved=new Dictionary<Renderer,MaterialPropertyBlock>();
+        readonly Dictionary<Transform,Transform> parents=new Dictionary<Transform,Transform>();
         Material Finish(Color c,float coat,float metal){
             var m=new Material(Resources.Load<Shader>("R147Finish"));
             m.SetColor("_Tint",c);m.SetVector("_Pack",new Vector4(coat,metal,0,0));owned.Add(m);return m;
@@ -69,6 +72,8 @@ namespace VRRacing.Desktop
         void Divide(MeshRenderer source){
             var mesh=source.GetComponent<MeshFilter>().sharedMesh;
             var p=new MaterialPropertyBlock();
+            source.GetPropertyBlock(p);saved.Add(source,p.isEmpty?null:p);
+            p=new MaterialPropertyBlock();
             p.SetMatrix("_R148Local",chassis.worldToLocalMatrix*source.localToWorldMatrix);
             p.SetVector("_R148Gate",new Vector4(shape.inner,shape.sill,shape.rail,shape.roof));
             p.SetVector("_R148Edge",new Vector4(shape.front,shape.rear,shape.rake,shape.side));
@@ -91,11 +96,14 @@ namespace VRRacing.Desktop
                 var n=r.name;
                 if(id>=9){
                     bool driver=id==11?(n=="GMS_4x4_Door_Left"||n=="GMS_4x4_Body_Glass_Left"):n.Contains("Door_F_R");
-                    if(driver&&!r.transform.IsChildOf(Hinge)){r.transform.SetParent(Hinge,true);native++;}
+                    if(driver&&!r.transform.IsChildOf(Hinge)){
+                        parents.Add(r.transform,r.transform.parent);
+                        r.transform.SetParent(Hinge,true);native++;
+                    }
                 }else if(id==0){
                     if(n=="body_car"||n=="interior_car"||n=="Door_Controls"||n=="Cabin_Piping"||
                        n=="Exhibit 0"||n=="Exhibit 4")Divide(r);
-                }else if(n=="Body"||n=="Near"||n.EndsWith("_Cabin"))Divide(r);
+                }else if(n=="Body"||n=="Near")Divide(r);
             }
             trim=Finish(new Color(.012f,.015f,.019f),.08f,.02f);
             satin=Finish(new Color(.255f,.28f,.32f),.61f,.64f);
@@ -123,6 +131,10 @@ namespace VRRacing.Desktop
             }
             // Carpet and stitched sill remain in the display car after the door rotates.
             float floor=bottom+.031f;
+            // Keep the fascia vents on the fixed dash and carry the carpet
+            // past the pedal box so the light platform cannot show through.
+            Bead(chassis,.365f,floor-.031f,mid+.14f,.715f,.051f,length+.42f,.019f,trim);
+            Bead(chassis,.37f,floor+.14f,shape.front+.21f,.694f,.348f,.063f,.025f,trim);
             Bead(chassis,.38f,floor,mid,.602f,.033f,length+.11f,.014f,trim);
             Bead(chassis,.398f,floor+.022f,mid+.152f,.467f,.016f,length*.56f,.007f,hide);
             for(int i=0;i<6;i++)
@@ -159,11 +171,21 @@ namespace VRRacing.Desktop
             }
             var geo=new Mesh{name="R148 trim",vertices=v.ToArray(),triangles=tri.ToArray()};
             geo.RecalculateNormals();geo.UploadMeshData(true);owned.Add(geo);
-            Piece(parent,geo,new[]{material},"Cabin trim");
+            var piece=Piece(parent,geo,new[]{material},"Cabin trim");
+            if(parent==chassis)stationary.Add(piece.gameObject);
         }
         public void Open(float fraction){
             Angle=Mathf.Clamp01(fraction)*shape.angle;
             Hinge.localRotation=Quaternion.Euler(0,-shape.side*Angle,0);
+        }
+        // Cancelled inspections must not leave twelve doubled shells in the hall.
+        public void RestoreExhibit(){
+            Open(0);
+            foreach(var pair in parents)if(pair.Key)pair.Key.SetParent(pair.Value,true);
+            foreach(var pair in saved)if(pair.Key)pair.Key.SetPropertyBlock(pair.Value);
+            foreach(var part in stationary)if(part)Destroy(part);
+            if(Hinge)Destroy(Hinge.gameObject);
+            Destroy(this);
         }
         void OnDestroy(){foreach(var obj in owned)if(obj)Destroy(obj);}
     }

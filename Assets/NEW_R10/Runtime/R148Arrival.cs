@@ -80,7 +80,12 @@ namespace VRRacing.Desktop
         }
         public void Begin(int id,bool xr){
             Unlock(id);Focused=id;
-            var car=book.cars[id];Door=gameObject.AddComponent<R148Door>();Door.Rig(car,id);
+            Elapsed=travel=stride=0;
+            handle=opening=closing=shut=false;points.Clear();
+            var car=book.cars[id];
+            Door=car.root.GetComponent<R148Door>();
+            if(!Door){Door=car.root.gameObject.AddComponent<R148Door>();Door.Rig(car,id);}
+            Door.Open(0);
             var t=car.root;initial=eye.transform.rotation;
             points.Add(eye.transform.position);
             var q=t.InverseTransformPoint(points[0]);
@@ -137,8 +142,11 @@ namespace VRRacing.Desktop
             turn=Quaternion.Slerp(turn,Aim(Door.Seat,Door.Handle+Vector3.up*.048f),.76f*glance);
             cam.SetPositionAndRotation(p,turn);
         }
-        public float Tick(float dt,bool xr){
+        // Hold only the door clock while the player sits down. Update light and
+        // sound envelopes at real speed so a long wait never freezes a flash.
+        public float Tick(float dt,bool xr,bool waitForSeat=false){
             Elapsed+=dt;
+            if(waitForSeat)Elapsed=Mathf.Min(Elapsed,approach+1.06f);
             float t=ActionTime;
             for(int i=0;i<12;i++)lights[i].w=Mathf.Lerp(lights[i].w,i==Focused?1:0,1-Mathf.Exp(-dt*5));
             Publish(dt);
@@ -151,6 +159,11 @@ namespace VRRacing.Desktop
             if(!shut&&t>=3.29f){shut=true;sound.Play("close",Focused,Door.Handle);}
             if(!xr)Desktop(t);
             return t;
+        }
+        public void ReturnToHall(){
+            if(Door){Door.RestoreExhibit();Door=null;}
+            previous=eye.transform.position;
+            Focused=Unlocked=-1;since=dwell=away=stride=0;
         }
         void OnDestroy(){
             System.Array.Clear(lights,0,lights.Length);

@@ -200,23 +200,33 @@ namespace VRRacing
 
         IEnumerator RunStartSequence(float initialDelay)
         {
-            while (VRRacing.Desktop.R148Drive.Starting)
-                yield return null;
-
-            if (initialDelay > 0f)
+            // Settle the chosen vehicle while the entry fade still covers the grid.
+            // Do not teleport it or zero the player's speed after releasing input.
+            bool boarding = VRRacing.Desktop.R148Drive.Starting;
+            if (boarding)
+                yield return null; // PlayerVehicleSwitcher.Start binds the selected prefab.
+            else if (initialDelay > 0f)
                 yield return new WaitForSeconds(initialDelay);
 
             try
             {
-                SetupRace();
-                aiActive = true;
-                aiHibernated = false;
+                SetupRace(boarding);
             }
             catch (Exception e)
             {
                 Debug.LogError("[CityRaceManager] 发车失败: " + e);
                 yield break;
             }
+
+            if (boarding)
+            {
+                while (VRRacing.Desktop.R148Drive.Starting)
+                    yield return null;
+                foreach (var opponent in cachedAiCars)
+                    if (opponent != null) opponent.SetActive(true);
+            }
+            aiActive = true;
+            aiHibernated = false;
 
             // 等待 AI 车激活后自身的 Start() 执行完毕，再将进度双重对齐起点
             yield return null;
@@ -423,7 +433,7 @@ namespace VRRacing
             basePos = new Vector3(SpawnPos.x, CarY, SpawnPos.z);
         }
 
-        void SetupRace()
+        void SetupRace(bool holdOpponents)
         {
             string routeSource = "baked";
             if (!TryLoadBakedRoute(out List<Vector3> pts, out List<float> speeds))
@@ -493,7 +503,7 @@ namespace VRRacing
                 }
 
                 PlaceCar(go, SlotPos(i + 1), yaw);
-                go.SetActive(true);
+                go.SetActive(!holdOpponents);
 
                 var ctrl = go.GetComponent<PG.RaceAIControl>();
                 var cc = go.GetComponent<PG.CarController>();

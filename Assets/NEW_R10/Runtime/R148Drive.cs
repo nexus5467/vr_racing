@@ -15,6 +15,9 @@ namespace VRRacing.Desktop
         static int slot;
         bool owned,previousPause;
         UnityEngine.UI.Image veil;
+        R149Comfort stereo;
+        VrCockpitRig rig;
+        float settling;
         bool buckle,crank,awakeSound,needle,tape;
         PG.CarController car;
         PlayerVehicleSwitcher switcher;
@@ -37,7 +40,13 @@ namespace VRRacing.Desktop
             view=FindObjectOfType<XrViewDirector>();
         }
         void Start(){
-            if(!owned||!view||view.XrActive||!view.ActiveCamera)return;
+            if(!owned||!view||!view.ActiveCamera)return;
+            if(view.XrActive){
+                rig=FindObjectOfType<VrCockpitRig>();
+                stereo=R149Comfort.Create(view.ActiveCamera);
+                stereo.Cover(1);
+                return;
+            }
             var camera=view.ActiveCamera;
             var canvas=new GameObject("Arrival fade",typeof(RectTransform),typeof(Canvas)).GetComponent<Canvas>();
             canvas.transform.SetParent(transform,false);
@@ -58,7 +67,15 @@ namespace VRRacing.Desktop
             if(!Starting)return;
             if(!car&&switcher)car=switcher.CurrentCar;
             if(!car){Release();return;}
+            if(stereo&&view&&view.XrActive&&Clock<=0){
+                settling+=Mathf.Min(.07f,Time.unscaledDeltaTime);
+                if(settling<.15f||(rig&&!rig.EyeReady&&settling<3.15f))return;
+            }
             float t=Clock+=Mathf.Min(.07f,Time.deltaTime);
+            if(stereo){
+                stereo.Cover(1-Ease(.02f,.48f,t));
+                if(t>=.48f){Destroy(stereo.gameObject);stereo=null;}
+            }
             if(veil){
                 veil.color=new Color(.008f,.019f,.032f,1-Ease(.03f,.49f,t));
                 if(t>=.49f){Destroy(veil.transform.parent.gameObject);veil=null;}
@@ -94,6 +111,8 @@ namespace VRRacing.Desktop
         }
         void Release(){
             if(!owned)return;
+            if(stereo)Destroy(stereo.gameObject);
+            if(veil)Destroy(veil.transform.parent.gameObject);
             AudioListener.pause=previousPause;owned=false;
             Starting=false;DashLevel=RadioLevel=1;Sweep=0;
             enabled=false;
