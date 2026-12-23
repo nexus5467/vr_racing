@@ -15,6 +15,7 @@ Shader "VRRacing/R12/CabinFinish"
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
    #include "../Shaders/R13Light.hlsl"
+   #include "../Shaders/R14Surface.hlsl"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
    CBUFFER_START(UnityPerMaterial)
    float4 _Accent,_Trim;
@@ -109,6 +110,37 @@ Shader "VRRacing/R12/CabinFinish"
      if(k==4){base=float3(.109,.117,.125)*(1+.29*micro.g);rough=.43;}
      if(k==7){base=lerp(_Accent.rgb,.45.xxx,.15)*(.12+.55*seam);rough=.75;}
     }
+    bool textile=k==19 || k==16;
+    bool leather=k==0 || k==1 || k==6 || k==15;
+    bool rubber=k==5 || k==13;
+    int cls=metal>.5?1:rubber?2:0;
+    float weight=(leather || rubber || metal>.5)?1:0;
+    R14Detail detail=R14Read(i.local,n,cls,weight*(wheel?.64:1));
+    float weave=R14Weave(uv);
+    n=detail.normal;
+    if(leather || rubber){
+     base*=1+.75*detail.grain;
+     rough=clamp(rough+.26*detail.rough,.38,.87);
+    }
+    if(rubber){base+=float3(.0021,.0026,.0032)*(1+.74*detail.grain);rough=max(.69,rough);}
+    if(metal>.5){
+     base*=1+.48*detail.grain;
+     rough=clamp(rough+.19*detail.rough,.22,.57);
+    }
+    if(textile){
+     base*=1+.12*weave+.19*micro.a;
+     rough=.82;
+    }
+    if(k==8){
+     base*=1+.24*weave;
+     rough=.338+.059*weave;
+    }
+    if(k==12){
+     float2 woodUv=uv*float2(.88,1.33)+float2(0,.013*sin(uv.x*17));
+     float detailWood=SAMPLE_TEXTURE2D(_R12Grain,sampler_R12Grain,woodUv).b-.5;
+     base*=float3(1,.815,.70)*(1+.42*detailWood);
+     rough=.263+.11*detailWood;
+    }
     float nv=saturate(dot(n,view));
     float3 ray=reflect(-view,n);
     float3 env=R10Env(ray,1.1+rough*4.8);
@@ -125,7 +157,10 @@ Shader "VRRacing/R12/CabinFinish"
     color*=R13Cabin(i.ws,n,view,ao);
     float grazing=pow(1-nv,3);
     float brushed=exp2(-abs(ray.y-.29+micro.g*.08)*18);
-    color+=metal*(1-ao*.8)*night*(.028+.071*brushed+.045*grazing)*(1+micro.g*.4);
+    color+=metal*(1-ao*.8)*night*(.021+.077*brushed+.046*grazing)*(1+micro.g*.59+.19*detail.grain);
+    if(leather||textile)color=R14Soft(color,n,view,textile?1:.15,night);
+    if(k==5||k==13)color*=.79;
+    if(k==12)color+=night*brushed*.032*(1-ao);
     if(k==12||k==8)color+=env*(.024+.033*grazing)*(1-.75*ao);
     emission+=active*float3(.19,.03,.003);
     if(k==9)emission*=.74+.18*_R13Glow.x+.27*_R13Glow.w;

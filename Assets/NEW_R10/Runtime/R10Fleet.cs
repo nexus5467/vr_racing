@@ -21,7 +21,7 @@ namespace VRRacing.Desktop
 
         public Texture RearTexture => rear;
         Mesh skin,optics,alloy,caliper,trim,piping,tyreSkin,pane,wells,units,grille;
-        Material colour,hardware,mirror,shade,leather,rubber,lens;
+        Material colour,hardware,mirror,shade,leather,rubber,lens,seatLeather,seatSuede,satin,polymer;
         XrViewDirector view;
         PG.CarController car;
 
@@ -111,6 +111,10 @@ namespace VRRacing.Desktop
             colour=Make("R10Enamel");hardware=Make("R10Hardware");mirror=Make("R10Mirror");
             lens=Make("R11Lens");
             shade=Make("R10Trim");leather=Make("R10Trim");rubber=Make("R10Trim");
+            seatLeather=Make("R10Trim");seatLeather.SetFloat("_MaterialKind",3);
+            seatSuede=Make("R10Trim");seatSuede.SetFloat("_MaterialKind",4);
+            satin=Make("R10Trim");satin.SetFloat("_MaterialKind",5);
+            polymer=Make("R10Trim");polymer.SetFloat("_MaterialKind",6);
             leather.SetFloat("_MaterialKind",1);rubber.SetFloat("_MaterialKind",2);
             mix=FindObjectOfType<R09Soundscape>();exhaust=gameObject.AddComponent<R10Exhaust>();
             ready=true;
@@ -178,6 +182,20 @@ namespace VRRacing.Desktop
             var mats=shell.sharedMaterials;mats[2]=shade;mats[5]=shade;mats[10]=mirror;mats[15]=lens;shell.sharedMaterials=mats;
             var glass=cockpit.sharedMaterials;glass[0]=leather;glass[6]=shade;cockpit.sharedMaterials=glass;
             foreach(var r in list){
+                if(r.name=="Driver_Cushions" || r.name=="Passenger_Cushions"){
+                    var seats=r.sharedMaterials;
+                    if(seats.Length==3){
+                        seats[0]=satin;seats[1]=seatSuede;seats[2]=seatLeather;
+                        r.sharedMaterials=seats;
+                    }
+                }
+                if(r.name=="Wheel_Switches" || r.name=="Door_Controls" || r.name=="Turbine_Trim" || r.name=="Transmission_Buttons"){
+                    var cluster=r.sharedMaterials;
+                    if(cluster.Length==5 || cluster.Length==6){
+                        cluster[1]=satin;cluster[2]=seatLeather;cluster[3]=polymer;
+                        r.sharedMaterials=cluster;
+                    }
+                }
                 if((r.name=="View"&&r.GetComponent<MeshFilter>()?.sharedMesh?.name.StartsWith("Wheel_")==true)||r.name.StartsWith("front_discs")||r.name.StartsWith("rear_brakes"))r.enabled=false;
             }
             Part(body,"R10_Enamel",skin,colour,false);
@@ -293,7 +311,7 @@ namespace VRRacing.Desktop
             if(rear){rear.Release();Destroy(rear);}
             Shader.SetGlobalTexture(Atlas,null);
             Shader.SetGlobalVector(Capture,Vector4.zero);
-            foreach(var item in new UnityEngine.Object[]{environmentMap,units,grille,lens,pane,wells,tyreSkin,mirror,colour,hardware,shade,rubber,leather,piping,skin,trim,optics,alloy,caliper})if(item)Destroy(item);
+            foreach(var item in new UnityEngine.Object[]{environmentMap,seatLeather,seatSuede,satin,polymer,units,grille,lens,pane,wells,tyreSkin,mirror,colour,hardware,shade,rubber,leather,piping,skin,trim,optics,alloy,caliper})if(item)Destroy(item);
         }
     }
 }

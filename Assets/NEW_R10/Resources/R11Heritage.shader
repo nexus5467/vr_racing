@@ -21,6 +21,7 @@ Shader "VRRacing/R11/Heritage"
             #pragma multi_compile_instancing
             #include "../Shaders/Light.hlsl"
    #include "../Shaders/R13Light.hlsl"
+   #include "../Shaders/R14Surface.hlsl"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
 
             CBUFFER_START(UnityPerMaterial)
@@ -237,9 +238,12 @@ Shader "VRRacing/R11/Heritage"
                 float3 normal = normalize(input.normal);
                 float3 viewDirection = normalize(GetCameraPositionWS() - input.world);
                 if (dot(normal, viewDirection) < 0) normal = -normal;
+                int textureClass=kind==2||kind==5?1:kind==4?2:0;
+                R14Detail detail=R14Read(input.local,normal,textureClass,kind==3?.27:1);
+                normal=detail.normal;
                 float facing = saturate(dot(normal, viewDirection));
                 float light = .37 + .39*saturate(.25 + normal.y) + .24*saturate(dot(normal, GetMainLight().direction));
-                float3 coat = input.color.rgb;
+                float3 coat = input.color.rgb*(1+detail.grain*.63);
                 float2 weave = (input.local.xy + input.local.z*float2(.79,-.63)) * 590;
                 float mask = 1 - smoothstep(.6,1.3,length(fwidth(weave)));
                 float4 relief=SAMPLE_TEXTURE2D(_R12Grain,sampler_R12Grain,weave*.00732)-.5;
@@ -262,7 +266,9 @@ Shader "VRRacing/R11/Heritage"
                     coat *= 1 + (kind == 0 ? .4 : .13)*grit;
                 }
 
+                reflected*=1-.53*detail.rough;
                 float3 ambient = R10Night();
+                if(kind==1 || kind==0)coat=R14Soft(coat,normal,viewDirection,kind==1?1:0,ambient);
                 float3 gloss = R10Env(reflect(-viewDirection, normal), kind == 2 ? 2.7 : 4.2);
                 return (coat * light * (.55+.45*ambient) + gloss * reflected * (.41+.59*pow(1-facing, 2)))*R13Cabin(input.world,normal,viewDirection,0);
             }

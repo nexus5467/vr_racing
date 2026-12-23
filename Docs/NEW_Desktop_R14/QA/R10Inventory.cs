@@ -88,7 +88,7 @@ public static class R10Inventory
  public static void Controls(){Run("controls");}
  public static void Look(){Run("look");}
  public static void Layout(){Run("layout");}
- public static void Review(){Run("review");}
+ public static void Review(){VRRacing.Desktop.R14CabinSurface.Prepare(); Run("review");}
  public static void Garage(){Run("garage");}
  public static void Baseline(){Scan();Before();}
 }

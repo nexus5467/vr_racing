@@ -1,3 +1,6 @@
+NEW R14.1 / Cabin finishes
+Reuses the project R08 leather_white, Metal032 and Rubber004 normal and roughness assets. See the earlier attribution entries below. Added material responses, seat assignments and local surface projection.
+
 NEW R14 / Body and upholstery
 Panel curvature, wheel arch returns, cabin upholstery, facade details and terrain additions are project-specific modifications of the previous version. The orbit uses in-engine footage with the project theme Headland. Prior model, engine and third-party asset terms continue to apply.
 

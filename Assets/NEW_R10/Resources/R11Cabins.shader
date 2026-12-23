@@ -23,6 +23,7 @@ Shader "VRRacing/R11/Cabins"
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
    #include "../Shaders/R13Light.hlsl"
+   #include "../Shaders/R14Surface.hlsl"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
 
    CBUFFER_START(UnityPerMaterial)
@@ -150,16 +151,30 @@ Shader "VRRacing/R11/Cabins"
 
    float3 upholstery(CabinData i,float3 n)
    {
-    float2 grainUv=(i.local.xy+i.local.z*float2(.53,-.71))*4.5;
-    float4 relief=SAMPLE_TEXTURE2D(_R12Grain,sampler_R12Grain,grainUv)-.5;
-    float grain=1+lerp(.36*relief.r,.43*relief.a,_Weave);
-    float lit=.52+.46*saturate(.37+.55*n.y+.16*dot(n,GetMainLight().direction));
-    float3 eye=normalize(GetCameraPositionWS()-i.world);
-    float fresnel=pow(1-saturate(abs(dot(n,eye))),3);
-    float3 bounce=R10Env(reflect(-eye,n),4.45+.24*relief.r);
-    float3 light=R13Cabin(i.world,n,eye,0);
-    float grip=_TrimMode>1.5?1-smoothstep(.037,.104,abs(i.local.y)):0;
-    return (_TrimColour.rgb*grain*lit*(.32+.68*R10Night())+(.012+.045*fresnel+.029*grip)*bounce+float3(.017,.023,.026)*fresnel)*light;
+    float2 uv=(i.local.xy+i.local.z*float2(.53,-.71));
+    float4 relief=SAMPLE_TEXTURE2D(_R12Grain,sampler_R12Grain,uv*4.5)-.5;
+    float3 v=normalize(GetCameraPositionWS()-i.world);
+    float inset=step(1.2,_TrimMode);
+    float nap=saturate(_Weave);
+    R14Detail d=R14Read(i.local,n,0,1-.22*nap);
+    n=d.normal;
+    float2 grid=uv*float2(165,194);
+    float visible=1-smoothstep(.34,.89,length(fwidth(grid)));
+    grid.x+=.5*step(.5,frac(grid.y*.5));
+    float holes=(1-smoothstep(.088,.192,length(frac(grid)-.5)))*visible*inset;
+    float grain=(1+.62*d.grain+.33*relief.r);
+    float3 albedo=_TrimColour.rgb*lerp(grain,1+.38*relief.a+.096*R14Weave(uv),nap);
+    albedo*=1-holes*.62*(1-nap);
+    // Slightly lighter raised seat centres keep a visible colour break at dusk.
+    albedo*=1+.20*inset;
+    float lit=.43+.48*saturate(.35+.57*n.y+.19*dot(n,GetMainLight().direction));
+    float3 day=R10Night();
+    float edge=pow(1-saturate(abs(dot(n,v))),3);
+    float3 bounce=R10Env(reflect(-v,n),4.26+.45*nap+.55*d.rough);
+    float3 reflected=(.014+.039*edge)*bounce*(1-.56*nap-.41*d.rough);
+    float3 colour=albedo*lit*(.29+.71*day)+reflected;
+    return R14Soft(colour,n,v,nap,day)*R13Cabin(i.world,n,v,0);
+
    }
 
    float3 steeringFinish(CabinData i,float3 n,int model)
@@ -193,10 +208,11 @@ Shader "VRRacing/R11/Cabins"
     float3 plate=tint*(.126+.090*uv.y);
     if(model==0||model==8||model==10)
     {
-     float figure=sin(uv.y*101+2.1*sin(uv.x*7.3+uv.y*3.0)+.7*sin(uv.x*39));
+     float2 veneer=uv*float2(2.7,.67)+float2(.04,.023*sin(uv.x*12.3));
+     float figure=2*SAMPLE_TEXTURE2D(_R12Grain,sampler_R12Grain,veneer).b-1;
      float3 wood=lerp(float3(.073,.034,.014),float3(.172,.089,.035),uv.y);
      if(model==8)wood=lerp(wood,float3(.055,.084,.068),.57);
-     plate=wood*(.86+.14*figure);
+     plate=wood*(.88+.29*figure);
     }
     else if(model==4||model==7)
     {

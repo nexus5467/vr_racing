@@ -33,3 +33,10 @@ python verify.py <R13资源目录> <R14资源目录>
 ```text
 python roundcheck.py <初版R12Cabins.bytes> <修订版R12Cabins.bytes> Sections.csv cabin/sections.json
 ```
+
+
+## R14.1 内饰材质
+
+Resources/R14Interior.asset 保存三个既有贴图的引用。由 R14CabinSurface.Prepare 在编辑器创建，提交的工程已包含引用。R14Surface.hlsl 在物体局部坐标中采样，使用 A、G 两个通道解码法线方向，R 通道控制粗糙度。高档和标准档开启，节能档跳过新增贴图采样。皮革和短绒保留不同的表面起伏与边缘光。仪表刻度、挡位、灯条使用已有的遥测数据。DashboardSlots 使用原车层次，切换到外部视角时 8 款 R08 车恢复原有车身和近景材质。
+
+本次随附的 steering.py 从 VRwork/R14/Interior/garage 读取转向序列。如按上面的通用探针设置复测，将 garage 放在该子目录下，或将脚本的相对路径指向新的采集目录。

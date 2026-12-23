@@ -80,6 +80,7 @@ namespace VRRacing.Desktop
             surface.Apply(true,true);
             Resources.UnloadAsset(grain);
             Shader.SetGlobalTexture(Grain,surface);
+            R14CabinSurface.Bind();
             finish=new Material(shader){name="R12 Interior"};
             Debug.Log("R12 ready 20 cockpit sets");
             return true;

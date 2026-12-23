@@ -33,7 +33,7 @@ def render():
   v.cctx.options={'crf':'16','g':str(count),'preset':'fast','threads':'6'}
   a=mux.add_stream('aac',rate=48000);a.cctx.layout='stereo';a.cctx.bit_rate=192000
   for j in range(count*12):
-   with av.open(str(Path('Online14/garage')/f'Turn{j:04}.jpg')) as src:
+   with av.open(str(Path('Interior/garage')/f'Turn{j:04}.jpg')) as src:
     frame=next(src.decode(video=0))
     try:test(frame)
     except AssertionError as e:raise ValueError(tag,j,e)

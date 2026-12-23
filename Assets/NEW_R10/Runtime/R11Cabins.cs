@@ -49,11 +49,14 @@ namespace VRRacing.Desktop
         Rigidbody body;
         MeshFilter dashFilter;
         Mesh stockFace, fittedFace;
-        MeshRenderer thumbKeys;
+        MeshRenderer thumbKeys, nearDetail;
+        Material[] stockNear, fittedNear;
+        MeshFilter nearFilter;
+        Mesh nearSource, nearPadded;
         bool keysHidden;
         bool detailed;
         Mesh assembly, stockBody, fittedBody, stockWheel, fittedWheel;
-        Material instruments, upperTrim, lowerTrim, rimTrim, spokeTrim;
+        Material instruments, upperTrim, lowerTrim, rimTrim, spokeTrim, seatOuter, seatInset;
         MeshRenderer generated, originalDials, originalConsole, originalDash, bodyRenderer, wheelRenderer, centerMark;
         MeshFilter bodyFilter, wheelFilter;
         Material[] stockDash, fittedDash, stockBodyMaterials, fittedBodyMaterials, stockWheelMaterials, fittedWheelMaterials;
@@ -285,8 +288,72 @@ namespace VRRacing.Desktop
             lowerTrim = TrimMaterial(shader, dashColour, .36f, weave);
             if (fittedDash.Length > 0) fittedDash[0] = upperTrim;
             if (fittedDash.Length > 1) fittedDash[1] = lowerTrim;
+            // The inset panels live in a separate slot in each imported sports car.
+            // Only assign them to the cockpit material set. Exterior views use stock.
+            Color bolsters = Color.Lerp(new Color(.028f,.032f,.039f),dashColour,.32f);
+            Color inserts = Color.Lerp(bolsters,dashColour,.57f);
+            if (model==0 || model==8) {
+                bolsters=Color.Lerp(bolsters,dashColour,.44f);
+                inserts=Color.Lerp(inserts,new Color(.215f,.106f,.054f),model==0?.54f:.19f);
+            }
+            if (model==2) inserts=Color.Lerp(inserts,new Color(.18f,.211f,.217f),.41f);
+            // The loom and leather panel are dyed separately.
+            if(model==0) {bolsters=new Color32(92,52,35,255);inserts=new Color32(116,69,42,255);}
+            if(model==8) {bolsters=new Color32(51,65,61,255);inserts=new Color32(83,102,91,255);}
+            if(model==2) {bolsters=new Color32(55,66,73,255);inserts=new Color32(99,117,126,255);}
+            if(model==5) {bolsters=new Color32(67,58,38,255);inserts=new Color32(121,95,70,255);}
+            seatOuter=TrimMaterial(shader,bolsters,.79f,.05f);
+            seatInset=TrimMaterial(shader,inserts,.96f,weave);
+            seatInset.SetFloat("_TrimMode",1.4f);
+            foreach (var material in new[]{upperTrim,lowerTrim,seatOuter,seatInset})
+                material.SetFloat("_CabinStyle",model);
+            foreach(var renderer in wheel.parent.GetComponentsInChildren<MeshRenderer>(true)){
+                if(renderer.name!="Near" || !renderer.TryGetComponent<MeshFilter>(out var mf) || !mf.sharedMesh)continue;
+                if(mf.sharedMesh.subMeshCount!=5)continue;
+                int n=(int)mf.sharedMesh.GetIndexCount(2)/3;
+                if(n!=28096 && n!=14880)continue;
+                stockNear=renderer.sharedMaterials;
+                if(stockNear.Length!=5)continue;
+                nearDetail=renderer;
+                fittedNear=(Material[])stockNear.Clone();
+                // The quilted versions share a submesh between stitched pads
+                // and metal hardware. Change only the two seat islands.
+                if(n==28096 && mf.sharedMesh.isReadable)FitQuilt(mf);
+                fittedNear[2]=seatInset;
+                fittedNear[3]=seatOuter;
+                Debug.Log($"R14 near trim {model+1} {n}");
+                break;
+            }
             FitBody(bodyMesh, console, dials, model);
             FitWheel(wheel, shader, model);
+        }
+
+        void FitQuilt(MeshFilter target)
+        {
+            var source=target.sharedMesh;
+            var v=source.vertices;
+            var split=new List<int>[4];
+            for(int i=1;i<=3;i++)split[i]=new List<int>();
+            int pads=0, seams=0;
+            for(int slot=1;slot<=3;slot++){
+                var tri=source.GetTriangles(slot);
+                for(int i=0;i<tri.Length;i+=3){
+                    int a=tri[i], b=tri[i+1], c=tri[i+2];
+                    float x=Mathf.Abs((v[a].x+v[b].x+v[c].x)/3);
+                    int dest=slot;
+                    if(x>.14f && x<.55f){
+                        if(slot==1){dest=2;pads++;}
+                        if(slot==2){dest=3;seams++;}
+                    }
+                    split[dest].Add(a);split[dest].Add(b);split[dest].Add(c);
+                }
+            }
+            if(pads!=14016 || seams!=27272)return;
+            nearSource=source;nearFilter=target;
+            nearPadded=Instantiate(source);
+            for(int i=1;i<=3;i++)nearPadded.SetTriangles(split[i],i,false);
+            nearPadded.UploadMeshData(true);
+            Debug.Log($"R14 quilt {pads}/{seams}");
         }
 
         static Material TrimMaterial(Shader shader, Color colour, float tone, float weave)
@@ -353,6 +420,20 @@ namespace VRRacing.Desktop
             fittedBodyMaterials = (Material[])stockBodyMaterials.Clone();
             int dashboard = DashboardSlots[model];
             if (dashboard < fittedBodyMaterials.Length) fittedBodyMaterials[dashboard] = upperTrim;
+            // R08 body slots were measured in the source submeshes. Avoid reusing
+            // these indices if a future import changes either of the seat groups.
+            if (dashboard+3 < fittedBodyMaterials.Length && stockBody.subMeshCount>dashboard+3) {
+                uint outer=stockBody.GetIndexCount(dashboard+2)/3;
+                uint inside=stockBody.GetIndexCount(dashboard+3)/3;
+                if ((outer==2724 || outer==3880 || outer==4328 || outer==4692 || outer==4694) &&
+                    (inside==1296 || inside==2448 || inside==3024)) {
+                    fittedBodyMaterials[dashboard+2]=seatOuter;
+                    // The shells with rear benches have interleaved
+                    // triangles. Keep a common dye on both base submeshes.
+                    fittedBodyMaterials[dashboard+3]=(inside>1296)?seatOuter:seatInset;
+                    Debug.Log($"R14 seat materials {model+1} {outer}/{inside}");
+                }
+            }
             if (!stockBody.isReadable) return;
 
             var glass = R10Fleet.Instance.GetComponent<R13Cockpit>();
@@ -523,6 +604,9 @@ namespace VRRacing.Desktop
             if (originalConsole) originalConsole.forceRenderingOff = cockpit || consoleHidden;
             if (originalDash) originalDash.sharedMaterials = cockpit ? fittedDash : stockDash;
             if (bodyFilter && fittedBody) bodyFilter.sharedMesh = cockpit ? fittedBody : stockBody;
+            if (nearFilter && nearPadded)nearFilter.sharedMesh = cockpit ? nearPadded : nearSource;
+            if (nearDetail && fittedNear != null)
+                nearDetail.sharedMaterials = cockpit ? fittedNear : stockNear;
             if (bodyRenderer && fittedBodyMaterials != null)
                 bodyRenderer.sharedMaterials = cockpit ? fittedBodyMaterials : stockBodyMaterials;
             if (wheelFilter && stockWheel) wheelFilter.transform.localPosition = cockpit ? driverPivot : originalPivot;
@@ -539,6 +623,11 @@ namespace VRRacing.Desktop
             if (current == this) current = null;
             Destroy(assembly);
             Destroy(instruments);
+            if (nearFilter && nearSource)nearFilter.sharedMesh = nearSource;
+            if (nearPadded)Destroy(nearPadded);
+            if (nearDetail && stockNear != null) nearDetail.sharedMaterials = stockNear;
+            Destroy(seatOuter);
+            Destroy(seatInset);
             Destroy(upperTrim);
             Destroy(lowerTrim);
             Destroy(rimTrim);
