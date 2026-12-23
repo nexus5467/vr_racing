@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>港湾车展 · NEW R14.7</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081219;color:#e9f2f4;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{width:min(1200px,94%);margin:26px auto}header,section{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{font:bold 15px Arial;letter-spacing:2px;color:#8bb0bf;border-bottom:1px solid #25404d;padding-bottom:18px}
+b{color:#73e7cc}h1{font-size:clamp(24px,3vw,32px);margin:13px 0 15px}
+img{width:100%;display:block;border-radius:7px;aspect-ratio:16/9;object-fit:contain;background:#0c1d26}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:7px;margin:13px 0}
+button{background:#112732;border:1px solid #284651;color:#dbebf3;padding:11px;font:bold 14px Arial,"Microsoft YaHei";cursor:pointer;border-radius:6px}
+button:hover,button:focus-visible{border-color:#84efdb}button.on{background:#7ce4ce;color:#0a1621}
+h2{font-size:21px;margin:7px 0 12px}p{margin:10px 0;color:#acc0cc}
+article{border-top:1px solid #25404d;margin:22px 0 0;padding-top:20px}
+audio{width:100%;height:43px}aside{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 8px}
+@media (max-width:630px){header{font-size:12px}nav{grid-template-columns:repeat(3,1fr)}button{font-size:12px;padding:10px 1px}p{font-size:14px}}
+</style>
+<main>
+<header><span>VR RACING　/　HARBOUR</span><b>NEW　R14.7</b></header>
+<section><h1 id="heading">港湾车展</h1><span id="note">驾驶前 · 入口</span></section>
+<img id="shot" src="Frames/Entrance.jpg" alt="港湾车展入口实拍">
+<nav id="cars"></nav>
+<p>选择展车查看游戏内实拍。进入游戏后，用 WASD 走到车旁，鼠标环顾，按 E 上车。站在入口按 Enter 可直接驾驶 812。</p>
+<article>
+<section><h2>车载音响</h2><button id="view">查看车机面板</button></section>
+<p>点击曲名试听片段。游戏中按 F5 打开车机，按 [ 或 ] 切歌，M 开关音乐，F6 调整混音。选择 HEADLAND 恢复原本随路段变化的配乐。</p>
+<aside><button>01　Afterglow</button><button>02　Switchback</button><button>03　Low Tide</button></aside>
+<audio id="music" controls preload="metadata" src="NEW_R14_7_Radio_48s.mp3"></audio>
+<p>48 秒试听剪自三首原创新曲。车外衰减和比赛环境音请在游戏内体验。</p>
+</article>
+</main>
+<script>
+const ids=['入口','812 GTS','V8 Fastback','Electric GT','Hypercar','Pocket Rocket','Rally Hatch','Targa','Track Day','Widebody','PG86','S34','GMS 4×4','上车后','车载音响','鼠标切歌'];
+const files=['Entrance',...Array.from({length:12},(_,i)=>'Car'+String(i).padStart(2,'0')),'Start','Stereo','Clicked'];
+const q=id=>document.getElementById(id);
+function select(i){
+ q('heading').textContent=i?ids[i]:'港湾车展';
+ q('shot').src='Frames/'+files[i]+'.jpg';q('shot').alt=ids[i]+' 游戏实拍';
+ q('note').textContent=i===0?'驾驶前 · 入口':i<=12?'展车　'+String(i).padStart(2,'0')+' / 12':'V8 Fastback · 驾驶位';
+ Array.from(q('cars').children).forEach((el,j)=>el.classList.toggle('on',i===j));
+}
+ids.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);q('cars').append(b)});
+q('view').onclick=()=>{select(14);window.scrollTo({top:0,behavior:'smooth'})};
+let audio=q('music');
+const tracks=document.querySelectorAll('aside button');
+tracks.forEach((b,i)=>b.onclick=()=>{audio.currentTime=i*16;audio.play()});
+audio.ontimeupdate=()=>tracks.forEach((b,i)=>b.classList.toggle('on',Math.floor(audio.currentTime/16)===i));
+select(0);
+</script></html>

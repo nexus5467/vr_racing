@@ -65,6 +65,16 @@ namespace VRRacing
             if (cockpitRig == null)
                 cockpitRig = FindObjectOfType<VrCockpitRig>();
 
+            int requested = Desktop.R147Catalogue.Consume(carPrefabs);
+            if (requested >= 0 && requested != currentIndex)
+            {
+                var original = currentCar;
+                currentIndex = requested - 1;
+                SwitchToNext();
+                if (currentCar != original) return;
+                currentIndex = initialIndex;
+            }
+
             Bind(currentCar);
 
             if (currentCar != null && currentCar.GetComponent<TrueForceHaptics>() == null)

@@ -12,6 +12,7 @@ namespace VRRacing.EditorTools
     {
         static readonly string[] PcvrScenes =
         {
+            "Assets/Scenes/NEW_R147_Showroom.unity",
             "Assets/Scenes/RaceTest_NewTrack_2500.unity",
             "Assets/Scenes/Bridge_Standalone.unity",
             "Assets/Scenes/Ocean_Tunnel_Track.unity"

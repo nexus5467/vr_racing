@@ -1,0 +1,48 @@
+R147 gallery sections=7 faces=35374
+R147 showroom ready exhibits=12
+EXPO hall roster True
+EXPO ignore distant E True
+EXPO bay 0 pick=0 True
+EXPO solid 0 True
+EXPO bay 1 pick=1 True
+EXPO solid 1 True
+EXPO bay 2 pick=2 True
+EXPO solid 2 True
+EXPO bay 3 pick=3 True
+EXPO solid 3 True
+EXPO bay 4 pick=4 True
+EXPO solid 4 True
+EXPO bay 5 pick=5 True
+EXPO solid 5 True
+EXPO bay 6 pick=6 True
+EXPO solid 6 True
+EXPO bay 7 pick=7 True
+EXPO solid 7 True
+EXPO bay 8 pick=8 True
+EXPO solid 8 True
+EXPO bay 9 pick=9 True
+EXPO solid 9 True
+EXPO bay 10 pick=10 True
+EXPO solid 10 True
+EXPO bay 11 pick=11 True
+EXPO solid 11 True
+EXPO walk to V8 (2.74, 1.56, -2.81) selected=1 True
+R147 boarding 1 NEW_R08_ClassicV8Fastback_Race
+EXPO E to board True
+R147 radio HEADLAND power=True lengths=96.0/88.9/93.3/87.3
+EXPO actual driver Hammer8 True
+EXPO single listener True
+EXPO open panel True
+EXPO next AFTERGLOW 0.1066667 True
+EXPO mouse down VRRacing.Desktop.R147Showroom (481.82, 53.68) target=(481.82, 53.68) hover=2 down=2
+EXPO mouse next SWITCHBACK (481.82, 53.68) True
+EXPO track 3 LOW TIDE True
+EXPO wrap True
+EXPO previous True
+EXPO power off True
+EXPO power on True
+EXPO close panel True
+EXPO exterior music occluded True
+EXPO cabin stereo True
+EXPO next car ArcMotor True
+EXPO DONE errors=0

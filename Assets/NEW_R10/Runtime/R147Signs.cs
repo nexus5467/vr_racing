@@ -1,0 +1,81 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace VRRacing.Desktop
+{
+    public sealed class R147Signs : MonoBehaviour
+    {
+        Canvas canvas;
+        Font type;
+        Text heading,title,help,number,loadLabel;
+        Image bar,curtain;
+        GameObject hud;
+        int last=-2;
+        bool vr;
+        static readonly Color Mint=new Color32(128,242,214,255);
+        static readonly Color Slate=new Color32(8,18,27,225);
+        static readonly Color Milk=new Color32(240,245,242,255);
+        RectTransform Box(Transform p,string name,float x,float y,float w,float h,Vector2 anchor){
+            var t=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
+            t.SetParent(p,false);t.anchorMin=t.anchorMax=anchor;t.pivot=anchor;
+            t.sizeDelta=new Vector2(w,h);t.anchoredPosition=new Vector2(x,y);return t;
+        }
+        Image Fill(RectTransform box,Color c){
+            var v=box.gameObject.AddComponent<Image>();v.color=c;v.raycastTarget=false;return v;
+        }
+        Text Label(Transform p,string text,float x,float y,int w,int h,int size,Color color){
+            var v=Box(p,"Label",x,y,w,h,Vector2.zero).gameObject.AddComponent<Text>();
+            v.font=type;v.text=text;v.fontSize=size;v.color=color;v.raycastTarget=false;
+            v.alignment=TextAnchor.MiddleLeft;v.horizontalOverflow=HorizontalWrapMode.Overflow;
+            return v;
+        }
+        public void Setup(Camera camera){
+            type=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei UI","Microsoft YaHei","SimHei","Arial"},28);
+            var root=new GameObject("Dock signage",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
+            root.transform.SetParent(transform,false);
+            canvas=root.GetComponent<Canvas>();
+            canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=.56f;
+            var scaler=canvas.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1600,900);scaler.matchWidthOrHeight=0;
+            var group=Box(root.transform,"Walk",0,0,1600,900,Vector2.zero);hud=group.gameObject;
+            var card=Box(group,"Current",45,48,498,118,Vector2.zero);
+            Fill(card,Slate);Fill(Box(card,"Rule",0,0,4,118,Vector2.zero),Mint);
+            heading=Label(card,"",25,70,435,32,18,Mint);
+            title=Label(card,"",23,14,450,55,35,Milk);title.fontStyle=FontStyle.Bold;
+            var guide=Box(group,"Commands",558,48,997,69,Vector2.zero);
+            Fill(guide,Slate);help=Label(guide,"",24,10,952,49,22,Milk);
+            number=Label(group,"",580,119,530,38,19,Mint);
+            var mask=Box(root.transform,"Board",0,0,0,0,Vector2.zero);
+            mask.anchorMax=Vector2.one;mask.offsetMin=mask.offsetMax=Vector2.zero;
+            curtain=Fill(mask,Color.black);
+            var prompt=Box(mask,"Loading",0,0,480,95,Vector2.one*.5f);
+            loadLabel=Label(prompt,"",0,24,480,62,27,Milk);loadLabel.alignment=TextAnchor.MiddleCenter;
+            Fill(Box(prompt,"Track",0,7,480,3,Vector2.zero),Slate);
+            bar=Fill(Box(prompt,"Time",0,7,1,3,Vector2.zero),Mint);
+            mask.gameObject.SetActive(false);
+        }
+        public void Look(int id,bool xr){
+            if(id==last&&vr==xr)return;
+            last=id;vr=xr;
+            bool near=id>=0;
+            title.text=near?R147Showroom.Names[id]:"港湾车展";
+            heading.text=near?((id+1).ToString("D2")+"  /  12     "+R147Showroom.Types[id]):"VR RACING    /    12 辆展车";
+            number.text=near?(xr?"按 A 进入驾驶位":"车载音响   /   上车后按 F5 打开"):"";
+            help.text=xr?"左摇杆  行走       A  上车":near?
+                "E  上车出发        WASD  行走        鼠标  环顾        Esc  释放鼠标":
+                "WASD  行走      鼠标  环顾      靠近后按 E 上车      Enter  直达 812      Esc  释放鼠标";
+            var t=hud.GetComponent<RectTransform>();
+            t.localScale=Vector3.one*(xr?.58f:1);
+            t.anchoredPosition=xr?new Vector2(335,220):Vector2.zero;
+        }
+        public void Board(int id,float time,float progress){
+            hud.SetActive(false);curtain.gameObject.SetActive(true);
+            float fade=Mathf.SmoothStep(0,1,time/.46f);
+            curtain.color=new Color(.008f,.019f,.032f,fade);
+            if(time==0)loadLabel.text="正在上车   /   "+R147Showroom.Names[id];
+            loadLabel.transform.parent.gameObject.SetActive(time>.4f);
+            bar.rectTransform.sizeDelta=new Vector2(480*Mathf.Clamp01(progress/.9f),3);
+        }
+        void OnDestroy(){if(type)Destroy(type);}
+    }
+}

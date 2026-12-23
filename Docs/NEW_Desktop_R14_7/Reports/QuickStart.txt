@@ -1,0 +1,32 @@
+R147 gallery sections=7 faces=35374
+R147 showroom ready exhibits=12
+EXPO hall roster True
+R147 boarding 0 NEW_R08_Ferrari812_Race
+EXPO Enter quick True
+R147 radio HEADLAND power=True lengths=96.0/88.9/93.3/87.3
+EXPO 812 active True
+STUDY started left drive=True fpsStep=0.05 fixed=0.008333334 controller=CarController drift=True adapter=True router=True wheels=4
+STUDY ROAD City m=8 pos=(1548.9, 2.9, 248.9) offset=0.00 speed=0.2 floor=0.06 contacts=4 steer=0.00 night=False
+STUDY ROAD City m=580 pos=(1389.5, 2.9, 359.1) offset=0.65 speed=49.5 floor=0.06 contacts=4 steer=-0.44 night=False
+STUDY ROAD City m=1200 pos=(1233.9, 2.9, 484.9) offset=-0.03 speed=80.2 floor=0.04 contacts=4 steer=-0.03 night=False
+STUDY ROAD Spiral m=12 pos=(632.5, 548.9, 1051.2) offset=0.00 speed=0.0 floor=0.02 contacts=4 steer=0.00 night=False
+STUDY ROAD Spiral m=1236 pos=(-152.2, 439.2, 661.1) offset=0.65 speed=123.4 floor=0.02 contacts=4 steer=-0.08 night=False
+STUDY ROAD Spiral m=2606 pos=(452.5, 316.5, 1008.4) offset=0.85 speed=123.4 floor=0.14 contacts=4 steer=-0.10 night=False
+STUDY ROAD Spiral m=3972 pos=(443.6, 194.1, 628.0) offset=1.19 speed=123.4 floor=0.14 contacts=4 steer=-0.14 night=False
+STUDY ROAD Spiral m=5338 pos=(-140.4, 76.7, 247.2) offset=-0.02 speed=123.4 floor=0.00 contacts=4 steer=0.00 night=False
+STUDY ROAD Stone m=0 pos=(-302.5, 51.2, -35.9) offset=-0.99 speed=123.4 floor=-0.35 contacts=4 steer=0.04 night=False
+STUDY ROAD Stone m=922 pos=(120.5, 10.4, 203.2) offset=0.28 speed=108.7 floor=0.11 contacts=4 steer=-0.08 night=False
+STUDY ROAD Stone m=2114 pos=(167.5, 71.5, 68.0) offset=0.23 speed=108.6 floor=0.08 contacts=4 steer=-0.06 night=False
+STUDY ROAD Exit m=0 pos=(-202.7, 60.7, 62.0) offset=0.20 speed=108.9 floor=0.05 contacts=4 steer=-0.02 night=False
+STUDY ROAD Exit m=1148 pos=(-1320.8, 42.3, -130.6) offset=0.00 speed=154.7 floor=0.01 contacts=4 steer=0.00 night=False
+STUDY ROAD Bridge m=2 pos=(-1474.9, 42.0, -144.1) offset=0.00 speed=154.7 floor=0.01 contacts=4 steer=0.00 night=False
+STUDY ROAD Bridge m=1772 pos=(-3238.2, 76.9, -297.9) offset=0.00 speed=176.3 floor=-0.02 contacts=4 steer=0.00 night=False
+STUDY ROAD Ocean m=2 pos=(-4064.5, 52.0, -369.9) offset=0.00 speed=176.0 floor=-0.01 contacts=4 steer=0.00 night=False
+STUDY ROAD Ocean m=910 pos=(-4967.9, -15.7, -448.7) offset=0.00 speed=141.4 floor=-0.08 contacts=4 steer=0.00 night=False
+STUDY ROAD Ocean m=2470 pos=(-6407.0, -58.8, -743.4) offset=0.76 speed=140.3 floor=0.03 contacts=4 steer=-0.09 night=False
+STUDY ROAD Ocean m=4010 pos=(-7917.0, -101.9, -675.8) offset=-0.41 speed=140.3 floor=0.02 contacts=4 steer=0.00 night=False
+STUDY ROAD R08 m=96 pos=(-8770.1, -97.7, -795.4) offset=0.00 speed=140.3 floor=0.35 contacts=4 steer=0.00 night=True
+STUDY ROAD R08 m=922 pos=(-9561.3, -39.7, -639.5) offset=0.79 speed=146.0 floor=0.08 contacts=4 steer=-0.08 night=True
+STUDY ROAD R08 m=2550 pos=(-10964.0, 12.5, -1074.6) offset=-2.49 speed=146.6 floor=0.01 contacts=4 steer=0.19 night=True
+STUDY ROAD R08 m=4174 pos=(-12222.2, 28.0, -567.2) offset=-0.03 speed=147.5 floor=0.01 contacts=4 steer=0.00 night=True
+STUDY FINISH m=4432 chimes=1 seconds=37.0

@@ -83,8 +83,7 @@ namespace VRRacing.Desktop
             detail=gameObject.AddComponent<R09Detail>();detail.Prepare(bank,view);
             if(!car){var p=GameObject.Find("Player Car");if(p)Bind(p.GetComponent<PG.CarController>());}
             else Bind(car);
-            double when=AudioSettings.dspTime+.25;
-            foreach(var s in Score)s.PlayScheduled(when);
+            LoadRadio();
             started=true;
             Debug.Log("R09 desktop mix active, "+Score.Length+" score layers, "+Beds.Length+" regions, "+Timbre);
         }
@@ -140,15 +139,137 @@ namespace VRRacing.Desktop
             if(s.volume<.001f&&target<.001f){s.volume=0;if(s.isPlaying)s.Stop();}
             else if(!s.isPlaying&&target>.001f)s.Play();
         }
-        void Update()
-        {
-            if(!started)return;
-            var k=Keyboard.current;
-            if(k!=null&&k.mKey.wasPressedThisFrame)SetMusic(!MusicOn);
-            if(k!=null&&k.f6Key.wasPressedThisFrame&&view&&!view.XrActive)panel=!panel;
-            if(view&&view.XrActive)panel=false;
+        // Track 0 is the adaptive three-stem Headland transport. The other
+        // channels are original stereo loops with matching headroom.
+        static readonly string[] Tracks={"HEADLAND","AFTERGLOW","SWITCHBACK","LOW TIDE"};
+        static readonly string[] Styles={"AUTO","SYNTH","BREAKS","AMBIENT"};
+        static readonly string[] Tape={"","R147Afterglow","R147Switchback","R147LowTide"};
+        readonly AudioSource[] deck=new AudioSource[4];
+        readonly float[] fader=new float[4];
+        readonly bool[] running=new bool[4];
+        readonly AudioLowPassFilter[] speakerFilters=new AudioLowPassFilter[6];
+        float exterior;
+        int lastTape=1;
+        bool focused=true;
+        public int TrackIndex {get; private set;}
+        public int TrackCount=>Tracks.Length;
+        public int Revision {get;private set;}
+        public string TrackTitle=>Tracks[TrackIndex];
+        public string TrackStyle=>Styles[TrackIndex];
+        public bool Auto=>TrackIndex==0;
+        public bool PanelOpen {get;private set;}
+        public float TrackSeconds=>deck[TrackIndex]?deck[TrackIndex].time:0;
+        public float TrackDuration=>deck[TrackIndex]&&deck[TrackIndex].clip?deck[TrackIndex].clip.length:0;
+        public float Progress=>TrackDuration>0?Mathf.Clamp01(TrackSeconds/TrackDuration):0;
+        public void NextTrack()=>SelectTrack(TrackIndex+1);
+        public void PreviousTrack()=>SelectTrack(TrackIndex-1);
+        public void TogglePower()=>SetMusic(!MusicOn);
+        public void ToggleAuto()=>SelectTrack(Auto?lastTape:0);
+        public void TogglePanel(){
+            PanelOpen=!PanelOpen;
+            if(PanelOpen)panel=false;
+            Revision++;
         }
-        public void SetMusic(bool on){MusicOn=on;PlayerPrefs.SetInt(Pref+"on",on?1:0);}
+        public void SetMusic(bool on){
+            if(MusicOn==on)return;
+            MusicOn=on;
+            PlayerPrefs.SetInt(Pref+"on",on?1:0);
+            Revision++;
+        }
+        public void SelectTrack(int index){
+            int i=(index%TrackCount+TrackCount)%TrackCount;
+            if(started&&!deck[i])i=0;
+            if(i!=TrackIndex){
+                TrackIndex=i;
+                if(i!=0)lastTape=i;
+                PlayerPrefs.SetInt(Pref+"track",i);
+                Revision++;
+            }
+            SetMusic(true);
+        }
+        void LoadRadio(){
+            deck[0]=Score[0];
+            for(int i=1;i<deck.Length;i++){
+                var clip=Resources.Load<AudioClip>(Tape[i]);
+                if(!clip){Debug.LogWarning("R147 missing "+Tape[i]);continue;}
+                deck[i]=Source(clip,true,40);
+            }
+            for(int k=0;k<speakerFilters.Length;k++){
+                var source=k<3?Score[k]:deck[k-2];
+                if(!source)continue;
+                var filter=source.gameObject.AddComponent<AudioLowPassFilter>();
+                filter.lowpassResonanceQ=1;filter.cutoffFrequency=19000;filter.enabled=false;
+                speakerFilters[k]=filter;
+            }
+            TrackIndex=Mathf.Clamp(PlayerPrefs.GetInt(Pref+"track",0),0,TrackCount-1);
+            if(!deck[TrackIndex])TrackIndex=0;
+            if(!Auto)lastTape=TrackIndex;
+            if(MusicOn)StartChannel(TrackIndex);
+            Debug.Log($"R147 radio {TrackTitle} power={MusicOn} lengths={Score[0].clip.length:F1}/{(deck[1]?deck[1].clip.length:0):F1}/{(deck[2]?deck[2].clip.length:0):F1}/{(deck[3]?deck[3].clip.length:0):F1}");
+        }
+        void StartChannel(int index){
+            if(running[index])return;
+            if(index==0){
+                // Keep all adaptive stems sample-aligned after any change.
+                double when=AudioSettings.dspTime+(started?.065:.25);
+                foreach(var s in Score)s.PlayScheduled(when);
+            }else deck[index].Play();
+            running[index]=true;
+        }
+        void MixRadio(float dt){
+            if(MusicOn)StartChannel(TrackIndex);
+            // A normalised crossfade also bounds the sum when keys repeat.
+            float blend=1-Mathf.Exp(-dt*(MusicOn?4.4f:13));
+            // Outside the car the cabin attenuates the stereo, leaving engine and road FX intact.
+            float previousMix=exterior;
+            exterior=Mathf.MoveTowards(exterior,Cabin?0:1,dt*3.35f);
+            if(exterior!=previousMix){
+                float cutoff=Mathf.Lerp(19000,3150,exterior);
+                foreach(var f in speakerFilters)if(f){
+                    f.cutoffFrequency=cutoff;f.enabled=exterior>.001f;
+                }
+            }
+            float level=music*(1-Duck*.84f)*(1-exterior*.57f);
+            for(int i=0;i<deck.Length;i++){
+                if(!running[i])continue;
+                float target=MusicOn&&i==TrackIndex?1:0;
+                fader[i]=Mathf.Lerp(fader[i],target,blend);
+                bool silent=target==0&&fader[i]<.002f;
+                if(silent)fader[i]=0;
+                float v=fader[i]*level;
+                if(i==0){
+                    for(int j=0;j<Score.Length;j++){
+                        var s=Score[j];
+                        s.volume=silent?0:Mathf.Lerp(s.volume,v*gains[j],1-Mathf.Exp(-dt*(target==0?15:2.8f)));
+                        if(silent)s.Stop();
+                    }
+                }else{
+                    var s=deck[i];
+                    s.volume=v*(Zone==R09Zone.Ocean?.61f:Zone==R09Zone.Harbour?.81f:.91f);
+                    if(silent)s.Stop();
+                }
+                if(silent)running[i]=false;
+            }
+        }
+        void OnApplicationFocus(bool yes)=>focused=yes;
+        void Update(){
+            if(!started)return;
+            if(view&&view.XrActive)panel=false;
+            if(!focused&&!Application.isBatchMode)return;
+            var k=Keyboard.current;
+            if(k==null||!(k.leftBracketKey.wasPressedThisFrame||k.rightBracketKey.wasPressedThisFrame
+                ||k.mKey.wasPressedThisFrame||k.f6Key.wasPressedThisFrame))return;
+            var events=UnityEngine.EventSystems.EventSystem.current;
+            var selected=events?events.currentSelectedGameObject:null;
+            if(selected&&(selected.GetComponent("InputField")||selected.GetComponent("TMP_InputField")))return;
+            if(k.leftBracketKey.wasPressedThisFrame)PreviousTrack();
+            else if(k.rightBracketKey.wasPressedThisFrame)NextTrack();
+            else if(k.mKey.wasPressedThisFrame)TogglePower();
+            if(k.f6Key.wasPressedThisFrame&&view&&!view.XrActive){
+                panel=!panel;
+                if(panel&&PanelOpen)TogglePanel();
+            }
+        }
         void LateUpdate()
         {
             if(!started||!car||Time.deltaTime<=0)return;
@@ -175,10 +296,7 @@ namespace VRRacing.Desktop
             gains[0]=peak||end?.95f:deep?.68f:.55f;
             gains[1]=deep?.12f:peak?.25f:end?.085f:Mathf.Lerp(.41f,Zone==R09Zone.Bridge?1f:.82f,fast);
             gains[2]=deep?.09f:peak||end?.93f:Zone==R09Zone.Bridge?.76f:Zone==R09Zone.Ridge?.35f:.51f;
-            for(int i=0;i<3;i++){
-                float target=MusicOn?music*(1-Duck*.84f)*gains[i]:0;
-                Score[i].volume=Mathf.Lerp(Score[i].volume,target,1-Mathf.Exp(-dt*(MusicOn?1.6f:8)));
-            }
+            MixRadio(dt);
             for(int i=0;i<7;i++){
                 var a=Beds[i];
                 float weight=i==(int)Zone?1:0;
@@ -239,7 +357,7 @@ namespace VRRacing.Desktop
         void Draw(int id){
             if(GUI.Button(new Rect(22,28,146,27),MusicOn?"Music on   [M]":"Music off   [M]"))SetMusic(!MusicOn);
             if(GUI.Button(new Rect(177,28,146,27),"Defaults")){
-                music=.51f;ambience=.43f;accents=.53f;SetMusic(true);
+                music=.51f;ambience=.43f;accents=.53f;SelectTrack(0);
                 foreach(string p in new[]{"music","ambience","accents"})PlayerPrefs.DeleteKey(Pref+p);
             }
             Slider("Score","music",ref music,63);Slider("Surroundings","ambience",ref ambience,114);Slider("Driving accents","accents",ref accents,165);
