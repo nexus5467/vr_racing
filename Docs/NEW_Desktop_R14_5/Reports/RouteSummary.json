@@ -1,0 +1,30 @@
+{
+  "left": {
+    "time": "647.600",
+    "water_samples": 277,
+    "companion_visible_samples": 95,
+    "lead_visible_samples": 42,
+    "peak_shadow": 1.0,
+    "call_times": [
+      3.6,
+      31.4,
+      53.95,
+      72.25,
+      88.65
+    ]
+  },
+  "right": {
+    "time": "646.400",
+    "water_samples": 274,
+    "companion_visible_samples": 123,
+    "lead_visible_samples": 41,
+    "peak_shadow": 1.0,
+    "call_times": [
+      3.6,
+      29.85,
+      52.9,
+      71.15,
+      87.6
+    ]
+  }
+}

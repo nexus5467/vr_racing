@@ -1,0 +1,204 @@
+using UnityEngine;
+
+namespace VRRacing.Desktop
+{
+    // The three escort calls and the main call share a single vocal space.
+    // A separate pressure wash follows the primary across the driver's roof.
+    internal sealed class R145Calls
+    {
+        sealed class Voice
+        {
+            public AudioSource source;
+            public float left, logAt;
+            public string name;
+        }
+
+        readonly Voice escort=new Voice(), trench=new Voice(), wake=new Voice();
+        readonly AudioClip[] clips=new AudioClip[5];
+        readonly string[] names={"R145Reef","R145Answer","R145Arc","R145Trench","R145Wake"};
+        int fired;
+        float route, previous, speed, proximityA, proximityB;
+        bool entered;
+        public int Count {get;private set;}
+
+        static void Place(Voice voice,Transform host,float spread,int priority)
+        {
+            if(!host)return;
+            var s=host.gameObject.AddComponent<AudioSource>();
+            s.playOnAwake=false;
+            s.loop=false;
+            s.spatialBlend=.96f;
+            s.spread=spread;
+            s.priority=priority;
+            s.dopplerLevel=0;
+            // Proximity and attenuation are applied once in Tick. Keep the
+            // engine's linear curve flat across the whole audible range.
+            s.rolloffMode=AudioRolloffMode.Linear;
+            s.minDistance=880;
+            s.maxDistance=1000;
+            s.volume=0;
+            s.reverbZoneMix=0;
+            voice.source=s;
+        }
+
+        public void Bind(Transform companion,Transform primary)
+        {
+            Clear();
+            for(int i=0;i<clips.Length;i++){
+                var c=Resources.Load<AudioClip>(names[i]);
+                clips[i]=c;
+                if(!c){Debug.LogWarning("R145 missing "+names[i]);continue;}
+                if(c.loadState==AudioDataLoadState.Unloaded)c.LoadAudioData();
+            }
+            Place(escort,companion,29,67);
+            Place(trench,primary,38,57);
+            Place(wake,primary,24,73);
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        AudioListener listener;
+        float nextListener;
+#endif
+
+        void Log(Voice voice,bool start)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if(!listener||!listener.isActiveAndEnabled){
+                if(Time.time>=nextListener){
+                    nextListener=Time.time+.75f;
+                    listener=Object.FindObjectOfType<AudioListener>();
+                }
+            }
+            var s=voice.source;
+            float pan=0;
+            if(listener){
+                var ear=listener.transform;
+                var ray=s.transform.position-ear.position;
+                pan=Vector3.Dot(ear.right,ray.normalized)*s.spatialBlend;
+            }
+            string kind=start?"call":"voice";
+            Debug.Log(System.FormattableString.Invariant($"R145 {kind} name={voice.name} x={route:F2} world={Time.time:F3} gain={s.volume:F4} pan={pan:F3} pitch={s.pitch:F3}"));
+#else
+            if(start)Debug.Log("R145 call "+voice.name);
+#endif
+        }
+
+        void End(Voice v)
+        {
+            if(v.source&&v.left>0){
+                v.source.volume=0;
+                Log(v,false);
+                v.source.Stop();
+            }
+            v.left=0;
+        }
+
+        void Trigger(int index,Voice v,float pitch,float gain)
+        {
+            fired|=1<<index;
+            var clip=clips[index];
+            if(!clip||!v.source||!v.source.isActiveAndEnabled)return;
+            End(v);
+            v.name=names[index];
+            var s=v.source;
+            s.clip=clip;
+            s.pitch=pitch;
+            s.volume=gain;
+            v.left=clip.length/pitch;
+            v.logAt=Time.time+.10f;
+            s.Play();
+            Log(v,true);
+            Count++;
+        }
+
+        void Follow(Voice v,float gain,float dt)
+        {
+            if(!v.source||v.left<=0)return;
+            if(v.left<=dt){End(v);return;}
+            v.left-=dt;
+            var s=v.source;
+            s.volume=Mathf.Lerp(s.volume,gain,1-Mathf.Exp(-dt*13f));
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if(Time.time>=v.logAt){
+                v.logAt+=.10f;
+                Log(v,false);
+            }
+#endif
+        }
+
+        // A passed window is retired, even if the car entered the ocean late.
+        // Reversing across its threshold cannot retrigger a stationary roar.
+        bool Window(int index,float from,float until)
+        {
+            int bit=1<<index;
+            if((fired&bit)!=0||route<from)return false;
+            if(route>until){fired|=bit;return false;}
+            return speed>.7f;
+        }
+
+        static float Ease(float a,float b,float x)
+        {
+            return Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,x));
+        }
+
+        static float Range(Voice v,Vector3 driver)
+        {
+            return v.source?1-Ease(240,820,Vector3.Distance(v.source.transform.position,driver)):0;
+        }
+
+        public void Tick(Vector3 driver,float dt,float nearA,float nearB,float mix)
+        {
+            if(dt<=0)return;
+            float x=-driver.x;
+            if(x<4360||x>8690){
+                if(entered)ResetRun();
+                return;
+            }
+            if(entered&&Mathf.Abs(x-previous)>395)ResetRun();
+            route=x;
+            float blend=1-Mathf.Exp(-dt*5f);
+            speed=entered?Mathf.Lerp(speed,Mathf.Clamp((x-previous)/dt,-90,150),blend):0;
+            previous=x;
+            entered=true;
+            proximityA=Mathf.Lerp(proximityA,Mathf.Clamp01(nearA),blend);
+            proximityB=Mathf.Lerp(proximityB,Mathf.Clamp01(nearB),blend);
+            float gate=Mathf.Clamp01(mix)*(1-Ease(8520,8680,x));
+            float farA=Range(escort,driver),farB=Range(trench,driver);
+            float a=gate*(.29f+.24f*proximityA)*farA*(1-Ease(7490,7660,x));
+            float b=gate*(.39f+.24f*proximityB)*farB;
+            float c=gate*(.18f+.19f*proximityB)*farB;
+            // Leave headroom for the engine and ease the bellow under the rush.
+            if(wake.left>0)b*=.68f;
+            Follow(escort,a,dt);
+            Follow(trench,b,dt);
+            Follow(wake,c,dt);
+            if(x>=7660)End(escort);
+            if(Window(0,5340-60*proximityA,5620))Trigger(0,escort,1.013f,a);
+            if(Window(1,6290-70*proximityA,6560))Trigger(1,escort,.97f,a);
+            if(Window(2,7180-70*proximityA,7360))Trigger(2,escort,.99f,a);
+            if(Window(3,7820-65*proximityB,8120))Trigger(3,trench,.981f,b);
+            if(Window(4,8485-55*proximityB,8540))Trigger(4,wake,1.02f,c);
+        }
+
+        public void ResetRun()
+        {
+            End(escort);End(trench);End(wake);
+            entered=false;
+            Count=fired=0;
+            route=previous=speed=proximityA=proximityB=0;
+        }
+
+        static void Release(Voice v)
+        {
+            if(v.source)Object.Destroy(v.source);
+            v.source=null;
+        }
+
+        public void Clear()
+        {
+            ResetRun();
+            Release(escort);Release(trench);Release(wake);
+            for(int i=0;i<clips.Length;i++)clips[i]=null;
+        }
+    }
+}

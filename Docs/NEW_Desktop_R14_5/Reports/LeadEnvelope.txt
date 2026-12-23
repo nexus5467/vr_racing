@@ -1,0 +1,10 @@
+MoonHarvest_Leviathan.fbx / main
+scale 2890
+237 poses, frames 1 to 60 by quarter frame, 5 source meshes
+roll bound 1.41 degrees, root Y -51 +/- 0.72 m + [0,16.500] m lift
+lowest Y -81.508
+highest Y -5.787
+canopy crest X < -7600 -87.260
+minimum sampled vertical gap 5.752
+nominal water level 0, gap 5.787
+Source mesh sample only. Excludes attached objects, rock walls and runtime retargeting.

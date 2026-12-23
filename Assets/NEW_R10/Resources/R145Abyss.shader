@@ -1,0 +1,128 @@
+Shader "VRRacing/NEW_R145/Leviathan"
+{
+ Properties{
+  [HideInInspector] _Water145("Water",Vector)=(0,0,0,0)
+  [HideInInspector] _Body145("Actor",Vector)=(0,0,0,0)
+  [HideInInspector] _Forward145("Forward",Vector)=(0,0,1,1)
+  [HideInInspector] _Fog145("Water extinction",Vector)=(.003,.009,.019,.008)
+  _BaseMap("Original albedo",2D)="white"{}
+  _BaseColor("Base tint",Color)=(1,1,1,1)
+  [Normal] _BumpMap("Original normal",2D)="bump"{}
+  _BumpScale("Normal strength",Float)=1
+  _MetallicGlossMap("Original metallic smoothness",2D)="white"{}
+  _Smoothness("Smoothness",Float)=.47
+  _EmissionMap("Original photophores",2D)="black"{}
+  [HDR] _EmissionColor("Emission tint",Color)=(.56,.82,1.18,1)
+ }
+ SubShader{
+  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
+  Pass{
+   Tags{"LightMode"="UniversalForwardOnly"}
+   Cull Back ZWrite On
+   HLSLPROGRAM
+   #pragma target 3.5
+   #pragma vertex swim
+   #pragma fragment shade
+   #pragma multi_compile_instancing
+   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+   TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
+   TEXTURE2D(_MetallicGlossMap); SAMPLER(sampler_MetallicGlossMap);
+   TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
+   CBUFFER_START(UnityPerMaterial)
+   float4 _BaseMap_ST,_BaseColor,_EmissionColor;
+   float _BumpScale,_Smoothness;
+   float4 _Water145; // seconds, submergence, encounter proximity, economy
+   float4 _Body145;  // root position, companion
+   float4 _Forward145;
+   float4 _Fog145;   // active streamer's linear water colour and extinction
+   CBUFFER_END
+   struct Skin {
+    float4 p:POSITION;float3 n:NORMAL;float4 t:TANGENT;float2 uv:TEXCOORD0;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+   };
+   struct Wave {
+    float4 p:SV_POSITION;float3 pos:TEXCOORD0;float2 uv:TEXCOORD1;
+    float3 n:TEXCOORD2;float4 t:TEXCOORD3;float3 bands:TEXCOORD4;
+    UNITY_VERTEX_OUTPUT_STEREO
+   };
+   Wave swim(Skin s){
+    Wave o;UNITY_SETUP_INSTANCE_ID(s);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+    o.pos=TransformObjectToWorld(s.p.xyz);
+    o.p=TransformWorldToHClip(o.pos);
+    o.uv=TRANSFORM_TEX(s.uv,_BaseMap);
+    o.n=TransformObjectToWorldNormal(s.n);
+    o.t=float4(TransformObjectToWorldDir(s.t.xyz,false),s.t.w*GetOddNegativeScale());
+    // The travelling pulse follows the animal, while the surface caustics stay in the water.
+    float time=_Water145.x,other=_Body145.w;
+    float lengthwise=dot(o.pos-_Body145.xyz,_Forward145.xyz);
+    float rhythm=time*lerp(1.24,.94,other)+other*2.07;
+    float swell=.5+.5*sin(lengthwise*.097+rhythm);
+    float2 water=o.pos.xz+o.pos.y*float2(-.28,.39);
+    float ripple=sin(.287*water.x+.135*water.y+time*.73)+sin(.371*water.y-.071*water.x-time*.54);
+    o.bands=float3(swell*swell,.5+.5*sin(.59*rhythm+lengthwise*.021),ripple);
+    return o;
+   }
+   half4 shade(Wave i):SV_Target{
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+    float3 toEye=GetCameraPositionWS()-i.pos;
+    float metres=max(length(toEye),.1);
+    float3 view=toEye/metres;
+    float other=_Body145.w,depth=_Water145.y,encounter=_Water145.z;
+    half3 pigment=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv).rgb*_BaseColor.rgb;
+    half3 phosphor=SAMPLE_TEXTURE2D(_EmissionMap,sampler_EmissionMap,i.uv).rgb;
+    float3 normal=normalize(i.n);
+    float gloss=.35,metal=.14;
+    // The lowest tier and distant silhouettes use two samples and the original animated normals.
+    [branch] if(_Water145.w<.5 && _Forward145.w>.001){
+     float3 tangent=i.t.xyz-normal*dot(i.t.xyz,normal);
+     tangent*=rsqrt(max(1e-9,dot(tangent,tangent)));
+     float3 binormal=cross(normal,tangent)*i.t.w;
+     float3 fine=UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap,sampler_BumpMap,i.uv),_BumpScale);
+     float3 perturbed=tangent*fine.x+binormal*fine.y+normal*max(fine.z,.18);
+     normal=normalize(lerp(normal,perturbed,_Forward145.w*.84));
+     half4 finish=SAMPLE_TEXTURE2D(_MetallicGlossMap,sampler_MetallicGlossMap,i.uv);
+     gloss=lerp(gloss,finish.a*_Smoothness,_Forward145.w);
+     metal=lerp(metal,finish.r,_Forward145.w);
+    }
+    float3 sun=normalize(float3(-.34,.91,.23));
+    float up=saturate(dot(normal,sun)*.67+.38);
+    float3 key=lerp(float3(.12,.44,.56),float3(.09,.29,.54),depth);
+    float3 flank=lerp(float3(.045,.60,.56),float3(.128,.33,.83),other);
+    float3 gill=lerp(float3(.076,.81,.84),float3(.105,.57,.94),other);
+    float3 warm=lerp(float3(1,.275,.084),float3(.94,.322,.53),other);
+    float rim=1-saturate(dot(normal,view));
+    rim*=rim;rim*=rim;
+    float caustic=saturate(1-abs(i.bands.z)*2.53);
+    float highlight=saturate(dot(normal,SafeNormalize(sun+view)));
+    float reflected=pow(max(.001,highlight),lerp(12,73,gloss));
+    float3 plate=lerp(float3(.007,.014,.032),key*.36,up)*(.34+.60*up);
+    plate+=pigment*float3(.72,.98,1.14)*(.56+1.12*up);
+    plate+=key*(.16*up*caustic*caustic*(1-.32*depth)+reflected*(.24+.56*metal));
+    plate+=flank*(.091+.074*up+.07*encounter)*rim;
+    // Cyan ridges and copper eye markings are separate channels of the source texture.
+    float pulse=.51+.32*i.bands.x+.17*i.bands.y;
+    float markings=max(phosphor.g,phosphor.b);
+    float3 glow=gill*markings*(.49+.58*pulse)*(.86+.16*encounter);
+    glow*=lerp(float3(1,1,1),clamp(_EmissionColor.rgb,.35,1.4),.28);
+    // The source fin tips are almost uniformly emissive. Let the membrane's
+    // curvature and metallic map modulate transmission only at close range.
+    float close=1-smoothstep(61,158,metres);
+    float membrane=.64+.23*up+.21*rim+.08*metal+.068*caustic;
+    glow*=lerp(1,membrane,close*smoothstep(.38,.93,markings));
+    glow+=warm*phosphor.r*(.84+.35*i.bands.y);
+    // Only the water between this surface and the eye contributes. Extinction increases
+    // with dive depth, with longer blue transmission than red and a softer emissive falloff.
+    float d=max(0,metres-8)*max(.0038,_Fog145.w);
+    float extinction=d*(.35+.09*depth+.183*d);
+    float3 transmittance=exp2(-float3(2.11,1.16,1.05)*extinction);
+    float3 lightPath=exp2(-float3(1.73,.88,.78)*extinction);
+    float upward=saturate(.42-view.y*.54);
+    float3 water=_Fog145.rgb+lerp(float3(.003,.014,.028),float3(.011,.046,.092),upward)*(1-.32*depth);
+    float3 colour=lerp(water,plate,transmittance)+glow*lightPath;
+    return half4(colour,1);
+   }
+   ENDHLSL
+  }
+ }
+}

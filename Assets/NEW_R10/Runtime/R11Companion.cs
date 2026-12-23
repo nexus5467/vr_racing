@@ -4,148 +4,197 @@ using VRRacing.OceanTunnel;
 
 namespace VRRacing.Desktop
 {
-    // One existing mesh and animation, two possible courses. Never clone the original encounter.
+    // NEW R14.5. Both actors are the animated meshes supplied by Ocean_Tunnel_Track.
+    // Progress regulates a continuous swim. Neither the camera nor the eye rig is driven here.
     [DefaultExecutionOrder(1840)]
     public sealed class R11Companion : MonoBehaviour
     {
         public OceanCreaturePatrol Companion {get;private set;}
         public OceanLeviathanEncounter Primary {get;private set;}
-        public int Calls {get;private set;}
+        public int Calls=>voices.Count;
         public float Channel {get;private set;}
-        public bool InWater => Companion&&Companion.gameObject.activeInHierarchy;
-        Vector4[] route;
-        float[] triggers={5070,5880,6700,8340};
+        public bool InWater=>moving&&Companion&&Primary;
+        public float NearA {get;private set;}
+        public float NearB {get;private set;}
+        public Vector4 Wake {get;private set;}
+        public Vector3 Scatter {get;private set;}
+        readonly R145Lead lead=new R145Lead();
+        readonly R145Abyss abyss=new R145Abyss();
+        readonly R145Calls voices=new R145Calls();
         PG.CarController driver;
-        AudioSource voice;
         R09Soundscape mix;
-        int fired;
         float travel,previous,decision,clock,rest;
-        bool moving;
-        Vector3 last;
-        void OnEnable(){
-            SceneManager.sceneLoaded+=Ocean;
-            PlayerVehicleSwitcher.PlayerVehicleChanged+=Bind;
+        bool moving,attached;
+        Vector3 last,baseScale;
+        bool originalPatrol,originalActive;
+        Collider[] activeColliders;
+        Animator anim;
+        AnimatorCullingMode culling;
+        // Driver progress (-world x), animal progress, height and world Z on
+        // the two branches. At the fork the escort stays inside the median.
+        struct Knot {
+            public float at,x,y,north,south;
+            public Knot(float s,float u,float h,float a,float b){at=s;x=u;y=h;north=a;south=b;}
+            public Vector3 Point(float lane)=>new Vector3(-x,y,Mathf.Lerp(north,south,lane));
         }
-        void OnDisable(){
-            SceneManager.sceneLoaded-=Ocean;
-            PlayerVehicleSwitcher.PlayerVehicleChanged-=Bind;
-            if(voice)voice.Stop();
-            if(Companion)Companion.gameObject.SetActive(false);
+        static readonly Knot[] path={
+            new Knot(4360,5240,-25.7f,-146,-146),
+            new Knot(4850,5190,-25.7f,-260,-260),
+            new Knot(5060,5260,-25.7f,-321,-321),
+            new Knot(5260,5440,-25.7f,-346,-346),
+            new Knot(5420,5620,-25.7f,-335,-335),
+            new Knot(5590,5770,-25.7f,-260,-260),
+            new Knot(5740,5980,-25.7f,-211,-211),
+            new Knot(5950,6250,-25.7f,-413,-645),
+            new Knot(6110,6390,-25.7f,-452,-661),
+            new Knot(6250,6540,-25.7f,-494,-564),
+            new Knot(6460,6690,-25.7f,-409,-422),
+            new Knot(6620,6860,-25.7f,-394,-394),
+            new Knot(6760,6990,-25.7f,-442,-442),
+            new Knot(6880,7090,-25.7f,-564,-564),
+            new Knot(7010,7150,-25.7f,-681,-681),
+            new Knot(7100,7187,-25.7f,-717,-717),
+            new Knot(7210,7338,-26.4f,-721,-721),
+            new Knot(7300,7440,-26.4f,-682,-682),
+            new Knot(7380,7482,-26.4f,-626,-626),
+            new Knot(7470,7461,-26.4f,-551,-551),
+            new Knot(7570,7431,-26.4f,-416,-416),
+            new Knot(7840,7700,-46,-306,-306),
+            new Knot(8280,8240,-44,-334,-334),
+            new Knot(8700,8790,-47,-395,-395)
+        };
+        int span;
+        Vector3 Where(float s){
+            while(span+2<path.Length && path[span+1].at<s)span++;
+            while(span>0 && path[span].at>s)span--;
+            var a=path[Mathf.Max(0,span-1)];var b=path[span];
+            var c=path[span+1];var d=path[Mathf.Min(path.Length-1,span+2)];
+            float t=Mathf.InverseLerp(b.at,c.at,s),q=t*(1-t),ds=c.at-b.at;
+            var u=b.Point(Channel);var v=c.Point(Channel);
+            var first=(v-a.Point(Channel))*(ds/(c.at-a.at));
+            var second=(d.Point(Channel)-u)*(ds/(d.at-b.at));
+            return Vector3.Lerp(u,v,t*t*(3-2*t))+q*((1-t)*first-t*second);
         }
         void Bind(PG.CarController c)=>driver=c;
-        void Start(){
-            mix=FindObjectOfType<R09Soundscape>();
-            if(!driver){var sw=FindObjectOfType<PlayerVehicleSwitcher>();if(sw)Bind(sw.CurrentCar);}
+        void OnEnable(){
+            SceneManager.sceneLoaded+=Ocean;SceneManager.sceneUnloaded+=Leave;
+            PlayerVehicleSwitcher.PlayerVehicleChanged+=Bind;
             var scene=SceneManager.GetSceneByName("Ocean_Tunnel_Track");
             if(scene.isLoaded)Ocean(scene,LoadSceneMode.Additive);
         }
+        void Start(){
+            mix=FindObjectOfType<R09Soundscape>();
+            if(!driver){var sw=FindObjectOfType<PlayerVehicleSwitcher>();if(sw)Bind(sw.CurrentCar);}
+        }
+        void OnDisable(){
+            SceneManager.sceneLoaded-=Ocean;SceneManager.sceneUnloaded-=Leave;
+            PlayerVehicleSwitcher.PlayerVehicleChanged-=Bind;
+            Release();
+        }
+        void Leave(Scene s){if(s.name=="Ocean_Tunnel_Track")Release();}
+        void Release(){
+            ResetSwim();
+            if(attached){voices.Clear();abyss.Clear();lead.Clear();}
+            if(Companion){
+                Companion.transform.localScale=baseScale;
+                Companion.enabled=originalPatrol;
+                if(anim)anim.cullingMode=culling;
+                if(activeColliders!=null)foreach(var c in activeColliders)if(c)c.enabled=true;
+                Companion.gameObject.SetActive(originalActive);
+            }
+            Companion=null;Primary=null;anim=null;attached=false;
+        }
         void Ocean(Scene s,LoadSceneMode m){
-            if(s.name!="Ocean_Tunnel_Track"||Companion)return;
+            if(s.name!="Ocean_Tunnel_Track"||attached)return;
             foreach(var root in s.GetRootGameObjects()){
                 foreach(var obj in root.GetComponentsInChildren<OceanCreaturePatrol>(true)){
                     if(obj.name=="Hero_MoonHarvest_Leviathan_CrossMid")Companion=obj;
                     if(obj.name=="Hero_MoonHarvest_Leviathan_Main")Primary=obj.GetComponent<OceanLeviathanEncounter>();
                 }
             }
-            if(!Companion||!Primary){Debug.LogError("R11 ocean pair not found");return;}
-            var src=Resources.Load<TextAsset>("R11OceanPath");
-            var data=src.bytes;route=new Vector4[data.Length/16];
-            for(int i=0;i<route.Length;i++)for(int j=0;j<4;j++)route[i][j]=System.BitConverter.ToSingle(data,16*i+4*j);
-            Resources.UnloadAsset(src);
-            Companion.enabled=false;Companion.transform.localScale=Vector3.one*1130;
-            foreach(var c in Companion.GetComponentsInChildren<Collider>(true))c.enabled=false;
-            // The distant swimmer picks up more cold scattered light than the foreground encounter.
-            var tint=new MaterialPropertyBlock();
-            foreach(var r in Companion.GetComponentsInChildren<Renderer>(true)){
-                r.GetPropertyBlock(tint);
-                tint.SetColor("_BaseColor",new Color(.59f,.85f,.98f));
-                tint.SetColor("_EmissionColor",new Color(.42f,.86f,1.32f));
-                r.SetPropertyBlock(tint);
-            }
-            var animator=Companion.GetComponentInChildren<Animator>(true);
-            if(animator)animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
-            voice=Companion.gameObject.AddComponent<AudioSource>();
-            voice.playOnAwake=false;voice.loop=false;voice.clip=Resources.Load<AudioClip>("R11Whale");
-            voice.spatialBlend=.93f;voice.spread=21;voice.rolloffMode=AudioRolloffMode.Linear;
-            voice.maxDistance=625;voice.minDistance=98;voice.dopplerLevel=.08f;voice.priority=47;
+            if(!Companion||!Primary){Debug.LogError("R145 ocean pair not found");return;}
+            originalActive=Companion.gameObject.activeSelf;originalPatrol=Companion.enabled;
+            baseScale=Companion.transform.localScale;
+            activeColliders=System.Array.FindAll(Companion.GetComponentsInChildren<Collider>(true),c=>c.enabled);
+            foreach(var col in activeColliders)col.enabled=false;
+            Companion.enabled=false;Companion.transform.localScale=Vector3.one*2260f;
+            anim=Companion.GetComponentInChildren<Animator>(true);
+            if(anim){culling=anim.cullingMode;anim.cullingMode=AnimatorCullingMode.AlwaysAnimate;}
+            lead.Bind(Primary);
+            voices.Bind(Companion.transform,Primary.transform);
+            abyss.Bind(Companion.transform,Primary.transform);
+            attached=true;
             ResetSwim();
-            Debug.Log("R11 CrossMid ready, primary trigger unchanged");
+            Debug.Log("R145 encounter ready, escort 2260");
         }
         void ResetSwim(){
-            moving=false;previous=0;Channel=decision=.5f;fired=0;rest=0;clock=0;
-            if(voice)voice.Stop();
+            moving=false;previous=0;Channel=decision=.5f;rest=0;clock=0;span=0;
+            Wake=Vector4.zero;Scatter=Vector3.zero;NearA=NearB=0;
+            if(attached)voices.ResetRun();
             if(Companion)Companion.gameObject.SetActive(false);
         }
-        Vector4 Road(float x){
-            float u=Mathf.Clamp((x-4100)/25,0,route.Length-1.001f);
-            int ix=(int)u;
-            return Vector4.Lerp(route[ix],route[ix+1],u-ix);
-        }
         static float Ease(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
-        Vector3 Where(float x){
-            var r=Road(x);
-            float z=Mathf.Lerp(r.y,r.w,Channel);
-            float height=Mathf.Lerp(r.x,r.z,Channel);
-            // The escort sweeps across in open water. Give the rock tunnel and the hero their own space.
-            float bend=126*Mathf.Sin((x-5680)*.00721f)+27*Mathf.Sin((x-5500)*.0121f);
-            float shelf=Ease(7540,7870,x)*(1-Ease(8150,8460,x));
-            float glide=Ease(6880,7190,x)*(1-Ease(7620,8000,x));
-            bend=Mathf.Lerp(bend,46*Mathf.Sin((x-7330)*.009f),glide);
-            bend=Mathf.Lerp(bend,72*Mathf.Sin((x-8440)*.011f),Ease(8240,8460,x));
-            float offset=Mathf.Lerp(bend,234,shelf)+Mathf.Max(0,x-8530)*.34f;
-            float y=Mathf.Min(-18.6f,height+37+Mathf.Sin((x-5400)*.0082f)*3.1f);
-            return new Vector3(-x,y+Mathf.Sin(clock*.53f)*1.54f,z+offset);
+        // At the surface the centre is high and forward of the driver's eyes.
+        // Use two soft lobes behind the pivot so the wake tracks the tail too.
+        static float Weight(Transform actor,Vector3 eye,float size,out Vector3 delta){
+            delta=actor.position-eye;
+            float along=Mathf.Clamp(Vector3.Dot(delta,actor.forward),0,101*size);
+            delta-=actor.forward*along;
+            float d=delta.sqrMagnitude;
+            return 1-Ease(42*42*size,223*223*size,d);
         }
         void LateUpdate(){
-            if(!Companion||!driver||route==null)return;
-            var p=driver.transform.position;
+            if(!attached||!Companion||!Primary||!driver)return;
+            Vector3 p=driver.transform.position;
             float x=-p.x;
             if(x<4360||x>8690||Mathf.Abs(p.z+553)>710){
-                if(moving)ResetSwim();
+                if(moving){ResetSwim();abyss.Tick(p,Time.time,0,0,0);lead.Clear();}
                 return;
             }
-            if(moving&&(Mathf.Abs(previous-x)>395||travel-Mathf.Max(5445,x+220)>620))ResetSwim();
-            if(!moving){
-                moving=true;previous=x;travel=Mathf.Max(5445,x+211);rest=0;
-                for(int i=0;i<triggers.Length;i++)if(x-triggers[i]>40)fired|=1<<i;
-                var lane=Road(x);
-                if(Mathf.Abs(lane.y-lane.w)>5)Channel=decision=Mathf.Abs(p.z-lane.y)<Mathf.Abs(p.z-lane.w)?0:1;
-                var q=Where(travel);
-                Companion.transform.SetPositionAndRotation(q,Quaternion.LookRotation(Where(travel+1)-q));last=q;
+            float dt=Mathf.Min(Time.deltaTime,.125f);if(dt<=0)return;
+            if(moving&&Mathf.Abs(previous-x)>340){ResetSwim();lead.Clear();}
+            bool snap=!moving;
+            float middle=-492-Mathf.Clamp01((x-5500)/1200)*117;
+            if(snap){
+                lead.Bind(Primary);moving=true;previous=travel=x;
+                if(x>=5520&&x<6750)Channel=decision=p.z<middle?1:0;
                 Companion.gameObject.SetActive(true);
             }
-            float dt=Mathf.Min(Time.deltaTime,.125f);
-            if(dt<=0)return;
-            var lanes=Road(x);
-            if(x>5465&&x<6740&&Mathf.Abs(lanes.y-lanes.w)>5){
-                decision=Mathf.Abs(p.z-lanes.y)<Mathf.Abs(p.z-lanes.w)?0:1;
-            }
-            Channel=Mathf.MoveTowards(Channel,decision,dt*.38f);
+            if(x>5530&&x<6660&&Mathf.Abs(p.z-middle)>3)decision=p.z<middle?1:0;
+            Channel=Mathf.MoveTowards(Channel,decision,dt*.47f);
             clock+=dt;
-            float advance=Mathf.Clamp((x-previous)/dt,-70,100);
-            rest=Mathf.Lerp(rest,advance,1-Mathf.Exp(-dt*4));
-            // Smooth both channel selection and surge. The animal keeps gliding if the driver brakes.
-            float ahead=Mathf.Lerp(220+43*Mathf.Sin((x-4700)*.0057f),154+13*Mathf.Sin(x*.011f),Ease(6740,7110,x));
-            float aim=Mathf.Max(5445,x+ahead);
-            float rate=Mathf.Clamp(rest+(aim-travel)*.77f,0,88);
-            if(aim<=5446)rate=0;
-            travel+=rate*dt;
+            float advance=Mathf.Clamp((x-previous)/dt,-75,95);
+            rest=Mathf.Lerp(rest,advance,1-Mathf.Exp(-dt*5));
+            // A parked driver keeps a breathing, drifting animal. No instant
+            // reversal or scale change when the driver brakes.
+            travel+=Mathf.Clamp(rest+(x-travel)*1.35f,-15,85)*dt;
             var at=Where(travel);
-            var delta=at-last;
-            if(delta.sqrMagnitude>.0004f&&rate<2)delta=Where(travel+.8f)-at;
-            var forward=delta.sqrMagnitude>.0004f?delta:Where(travel+.8f)-at;
-            var turn=Quaternion.LookRotation(forward,Vector3.up)*Quaternion.Euler(0,0,5*Mathf.Sin(travel*.009f));
-            Companion.transform.SetPositionAndRotation(at,Quaternion.Slerp(Companion.transform.rotation,turn,1-Mathf.Exp(-dt*3.3f)));
-            last=at;
-            if(Primary&&Primary.encounterAudio&&Primary.encounterAudio.isPlaying&&voice.isPlaying)voice.Stop();
-            for(int i=0;i<triggers.Length;i++){
-                if((fired&(1<<i))!=0||x<triggers[i])continue;
-                fired|=1<<i;
-                if(voice.isPlaying||(Primary&&Primary.encounterAudio&&Primary.encounterAudio.isPlaying))continue;
-                voice.pitch=i==1?.84f:i==2?.93f:1.018f;voice.Play();Calls++;
-            }
-            voice.volume=(mix?mix.FXLevel:.53f)*.64f*(1-Ease(8550,8665,x));
+            at.y+=.68f*Mathf.Sin(clock*.58f);at.z+=1.60f*Mathf.Sin(clock*.34f);
+            var axis=Where(travel+3)-Where(travel-3);
+            if(axis.sqrMagnitude<.0001f)axis=last.sqrMagnitude>0?last:Vector3.left;
+            axis.y=0;
+            if(axis.sqrMagnitude<.0001f)axis=Vector3.left;
+            last=axis;
+            var turn=Quaternion.LookRotation(axis,Vector3.up)*Quaternion.Euler(0,0,1.25f*Mathf.Sin(travel*.009f));
+            var a=Companion.transform;
+            a.SetPositionAndRotation(at,snap?turn:Quaternion.Slerp(a.rotation,turn,1-Mathf.Exp(-dt*4.3f)));
             previous=x;
+            lead.Tick(p,dt);
+            var b=Primary.transform;
+            float fade=Ease(4780,5090,x)*(1-Ease(7520,7720,x));
+            float wA=Weight(a,p,1,out var da)*fade;
+            float wB=Weight(b,p,1.28f,out var db)*Ease(7490,7720,x)*(1-Ease(8540,8680,x));
+            float smooth=snap?1:1-Mathf.Exp(-dt*4.8f);
+            NearA=Mathf.Lerp(NearA,wA,smooth);NearB=Mathf.Lerp(NearB,wB,smooth);
+            var local=driver.transform.InverseTransformDirection((wA>wB?da:db).normalized);
+            float weight=Mathf.Max(NearA,NearB);
+            float shade=weight*weight*Ease(.12f,.88f,local.y);
+            float pulse=.81f+.19f*Mathf.Sin(Time.time*1.24f);
+            var glint=(new Vector3(.004f,.098f,.16f)*NearA+new Vector3(.016f,.165f,.127f)*NearB)*pulse;
+            Wake=Vector4.Lerp(Wake,new Vector4(local.x,local.y,local.z,shade),smooth);
+            Scatter=Vector3.Lerp(Scatter,glint,smooth);
+            abyss.Tick(p,Time.time,Ease(0,90,-p.y),NearA,NearB);
+            voices.Tick(p,dt,NearA,NearB,mix?mix.FXLevel:.53f);
         }
     }
 }

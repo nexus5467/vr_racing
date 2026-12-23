@@ -29,6 +29,9 @@ namespace VRRacing.Desktop
         Station[] route;
         Vector3 sun;
         R08Passage port;
+        R11Companion ocean;
+        static readonly int Wake=Shader.PropertyToID("_R145Wake");
+        static readonly int Scatter=Shader.PropertyToID("_R145Scatter");
         Transform car;
         XrViewDirector view;
         int nearest=-1;
@@ -41,6 +44,7 @@ namespace VRRacing.Desktop
         static Vector4 Read(BinaryReader b)=>new Vector4(b.ReadByte(),b.ReadByte(),b.ReadByte(),b.ReadByte())*(1f/255f);
         void Awake(){
             port=FindObjectOfType<R08Passage>();
+            ocean=GetComponent<R11Companion>();
             var asset=Resources.Load<TextAsset>("R144Light");
             if(!asset){Debug.LogError("R144 missing daylight");enabled=false;return;}
             using(var b=new BinaryReader(new MemoryStream(asset.bytes,false))){
@@ -136,6 +140,21 @@ namespace VRRacing.Desktop
                 local+=new Vector3(.028f,.019f,.011f)*roof;
                 dark=roof*.91f;
             }
+            var shadow=Vector4.zero;
+            var glow=Vector3.zero;
+            if(sea && ocean && ocean.InWater){
+                shadow=ocean.Wake;glow=ocean.Scatter;
+                float shade=shadow.w;
+                // The broad penumbra suppresses both light from above and water
+                // caustics. The moving side light is added after this attenuation.
+                fill*=1-.53f*shade;
+                direct*=1-.83f*shade;
+                visible*=1-.71f*shade;
+                caustic*=1-.88f*shade;
+                local=local*(1-.7f*shade)+glow*.155f;
+            }
+            Shader.SetGlobalVector(Wake,shadow);
+            Shader.SetGlobalVector(Scatter,new Vector4(glow.x,glow.y,glow.z,0));
             sky=Vector4.Lerp(sky,new Vector4(fill.x,fill.y,fill.z,roof),blend);
             source=Vector4.Lerp(source,new Vector4(direct.x,direct.y,direct.z,dark),blend);
             bounce=Vector4.Lerp(bounce,new Vector4(local.x,local.y,local.z,visible),blend);
@@ -151,6 +170,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalVector(Water,new Vector4(phase,Time.time*.36f-pos.x*.092f,depth,0));
         }
         void OnDisable(){
+            Shader.SetGlobalVector(Wake,Vector4.zero);Shader.SetGlobalVector(Scatter,Vector4.zero);
             Shader.SetGlobalVector(Sky,Clear);Shader.SetGlobalVector(Bounce,new Vector4(0,0,0,1));
             Shader.SetGlobalVector(Source,Vector4.zero);Shader.SetGlobalVector(Beam,Vector4.zero);
             Shader.SetGlobalVector(Edges,Vector4.zero);Shader.SetGlobalVector(Water,Vector4.zero);

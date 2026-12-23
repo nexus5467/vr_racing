@@ -23,6 +23,7 @@ float R13Occlusion(float3 ws,float3 normal){
 }
 // Interpolate light on fixed surfaces, retaining instrument and LED emissions.
 float4 _R144Sky, _R144Bounce, _R144Source, _R144Edges, _R144Beam, _R144Water;
+float4 _R145Wake, _R145Scatter;
 float3 R144Trim(){
  return lerp(R10Night(),1.0.xxx,_R144Edges.w*_R13Volume.w);
 }
@@ -53,6 +54,12 @@ float3 R144Incident(float3 p,float3 n,float3 worldN,float3 view){
  [branch] if(_R144Water.z>.003 && _R144Beam.w>.5){
     float2 w=sin(float2(dot(p,float3(6,2,4)),dot(p,float3(-2,5,7)))+_R144Water.xy);
     float caustic=saturate(1-abs(w.x*.59+w.y*.52)*2.2);
+    // One soft pool sweeps across real car-space normals. The beam passes
+    // overhead without tinting the instrument emission or changing exposure.
+    float3 delta=p-float3(_R145Wake.x*.78,-.19,.53+_R145Wake.z*.36);
+    float pool=saturate(1-dot(delta,delta)*.91);
+    float response=.34+.66*saturate(dot(_R145Wake.xyz,n));
+    cabin+=_R145Scatter.rgb*reach*response*(.43+1.87*pool*pool+side*.36);
     cabin+=float3(.042,.293,.321)*caustic*caustic*head*reach*_R144Water.z;
  }
  return lerp(1.0.xxx,cabin,_R144Edges.w*_R13Volume.w);
