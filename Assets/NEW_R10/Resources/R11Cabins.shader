@@ -168,7 +168,7 @@ Shader "VRRacing/R11/Cabins"
     // Slightly lighter raised seat centres keep a visible colour break at dusk.
     albedo*=1+.20*inset;
     float lit=.43+.48*saturate(.35+.57*n.y+.19*dot(n,GetMainLight().direction));
-    float3 day=R10Night();
+    float3 day=R144Trim();
     float edge=pow(1-saturate(abs(dot(n,v))),3);
     float3 bounce=R10Env(reflect(-v,n),4.41+.45*nap+.79*d.rough);
     float3 reflected=(.012+.025*edge)*bounce*(1-.56*nap-.51*d.rough);
@@ -276,9 +276,9 @@ Shader "VRRacing/R11/Cabins"
     if(face==0)
     {
      float roughness=(.26+.29*saturate(n.y))*(.56+.44*saturate(n.y*.5+.5));
-     return half4(tint*roughness*(.42+.58*R10Night())*R13Occlusion(i.world,n),1);
+     return half4(tint*roughness*R13Cabin(i.world,n,normalize(GetCameraPositionWS()-i.world),0),1);
     }
-    if(face==12)return half4(fascia(i,model)*R13Occlusion(i.world,n),1);
+    if(face==12)return half4(fascia(i,model)*R13Cabin(i.world,n,normalize(GetCameraPositionWS()-i.world),0),1);
     if(face==13)return half4(vent(i,model),1);
     float3 panel=float3(.006,.009,.013)+.008*pow(saturate(uv.y),3);
     float3 viewer=normalize(GetCameraPositionWS()-i.world);

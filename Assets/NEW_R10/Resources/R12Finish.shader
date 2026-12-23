@@ -151,7 +151,7 @@ Shader "VRRacing/R12/CabinFinish"
     float3 ray=reflect(-view,n);
     float3 env=R10Env(ray,1.1+rough*4.8);
     float ambient=saturate(.52+.4*n.y+.12*dot(n,GetMainLight().direction));
-    float3 night=R10Night();
+    float3 night=R144Trim();
     float edge=pow(1-nv,4);
     float grain=lerp(micro.r,micro.g,metal);
     float spec=exp2(-abs(ray.y-.32+grain*.053)*(11-rough*8));
@@ -164,7 +164,7 @@ Shader "VRRacing/R12/CabinFinish"
     // The fibre lobe also receives the local occlusion and the panel light.
     if(leather||textile)color=R14Soft(color,n,view,textile?1:.15,night);
     if(wheel)color+=night*nap*pow(1-nv,2);
-    color*=R13Cabin(i.ws,n,view,ao);
+    // Apply the shared light to the entire finish before adding emissive graphics.
     float grazing=pow(1-nv,3);
     float brushed=exp2(-abs(ray.y-.29+micro.g*.08)*18);
     color+=metal*(1-ao*.8)*night*(.021+.077*brushed+.046*grazing)*(1+micro.g*.59+.19*detail.grain);
@@ -177,6 +177,7 @@ Shader "VRRacing/R12/CabinFinish"
      color+=night*float3(.012,.013,.015)*metal;
      if(k==1)color*=1.14;
     }
+    color*=R13Cabin(i.ws,n,view,ao);
     return half4(color+emission,1);
    }
    ENDHLSL

@@ -50,6 +50,9 @@ namespace VRRacing.Desktop
             var rear=fleet.GetComponent<R14Rear>();
             if(!rear)rear=fleet.gameObject.AddComponent<R14Rear>();
             rear.Fit(car.transform,view,index,kit.finish);
+            var daylight=fleet.GetComponent<R144CabinLight>();
+            if(!daylight)daylight=fleet.gameObject.AddComponent<R144CabinLight>();
+            daylight.Attach(car.transform,view,index);
             return kit.Visible||kit.Count>0;
         }
 

@@ -18,6 +18,7 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
    float _Clarity,_Glare;
    CBUFFER_END
    float4 _R11Wet;
+   float4 _R144Sky, _R144Bounce;
    float3 Buckets(float2 p){
     float3 h=frac(p.xyx*float3(.1031,.103,.0973));
     h+=dot(h,h.yxz+33.33);
@@ -76,15 +77,21 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     float topTint=1-smoothstep(.024,.202,top*2.12);
     float fringe=1-smoothstep(.028,.23,edge);
     float reflectance=(_Glare*(.46*sheen+.24*dial)+.11*fr)*smoothstep(0,.31,-ray.y);
-    float alpha=saturate(_Clarity+.118*topTint+.09*fringe+.23*fr+reflectance);
+    float light=saturate(_R144Bounce.w)*(1-saturate(_R144Sky.w));
+    float aperture=saturate(.35+.65*light);
+    reflectance*=aperture;
+    float alpha=saturate(_Clarity*.71+.108*topTint+.070*fringe+.165*fr+reflectance);
     float3 tint=lerp(float3(.075,.195,.239),float3(.015,.067,.098),topTint);
     float ribbon=exp2(-abs(u+.79-.24*t)*28);
     tint+=float3(.112,.165,.185)*ribbon;
     tint+=float3(.166,.19,.219)*reflectance/max(.04,alpha);
+    tint*=.16+_R144Sky.rgb*(.23+.61*light);
+    tint+=_R144Bounce.rgb*(.1+.24*fringe);
     // R10. One low-contrast sky reflection, kept away from the central sight line.
     if(_R10Capture.x+_R10Capture.y>.5){
      float3 reflected=R10Env(TransformObjectToWorldDir(ray),2.36);
-     float amount=(.006+.016*fringe+.026*topTint+.013*abs(u))*saturate(1-seal);
+     reflected=reflected*aperture*_R144Sky.rgb+_R144Bounce.rgb;
+     float amount=(.006+.022*fringe+.026*topTint+.013*abs(u))*saturate(1-seal);
      float cabinSide=smoothstep(0,.22,-dot(n,v));
      amount*=lerp(3.3,.82,cabinSide);
      tint=(tint*alpha+reflected*amount)/max(.012,alpha+amount);
@@ -107,6 +114,7 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
      float disk=(1-smoothstep(sz-.044,sz+.04,r))*smoothstep(0,.1,age)*(1-smoothstep(.8,1,age));
      float bead=disk*accum*(.36+.51*seeds.z);
      float3 glint=lerp(float3(.026,.082,.13),float3(.76,.91,.98),smoothstep(-.03,.07,d.y-.6*d.x));
+     glint*=aperture*_R144Sky.rgb+_R144Bounce.rgb;
      float A=bead+(1-bead)*alpha;
      tint=(alpha*tint*(1-bead)+glint*bead)/max(.002,A);
      alpha=A;

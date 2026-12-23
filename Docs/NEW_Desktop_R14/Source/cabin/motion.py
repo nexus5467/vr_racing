@@ -46,11 +46,21 @@ def fixtures(t,w,i,m):
   mx=np.array(m['Console_'])[:,3]
   y=mx[1]-[0,548,548,641,492,492,586,573,573,545,492,546,545][i]
   z=mx[2]-104
+  # Existing R14 mats stand above the original floor. Preserve the shaft
+  # and both pedal pivots as a unit with 17 mm clearance over the ribs.
+  if i in (1,3,4,6,7,9,10,12):
+   from footwell import fits
+   y=fits[i][0]+74
  side=1 if x<0 else -1
  if i!=0:
-  t.slab((x,y+76,z+70),372,341,61,Black,31,7)
+  # At full throttle the outer edge travels 70.8 mm forward of the datum.
+  depth=83 if i in (1,3,4,6,7,9,10,12,13,15,17) else 70
+  t.slab((x,y+76,z+depth),372,341,61,Black,31,7)
  for s in [-1,1]:
   pos=(x+(111 if s>0 else -38) if i!=0 else (-266 if s>0 else -394),y+(0 if s>0 else 22),z)
+  # Clear the bulge in the 4x4 tunnel at full throttle. Moving the whole
+  # local frame keeps the suspension arm and hinge together.
+  if i==17 and s>0:pos=(pos[0]-22,pos[1],pos[2])
   a=t.at(pos,rx(-.21));start=t.b.n
   width,h=(54,107) if s>0 else (90,67)
   a.slab(O,width,h,15,Edge,10,3)

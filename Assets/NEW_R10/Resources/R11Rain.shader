@@ -10,6 +10,7 @@ Shader "VRRacing/R11/Rain"
    #pragma fragment frag
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    float4 _R11Wet;
+   float4 _R144Sky,_R144Bounce;
    struct V {float4 clip:SV_POSITION;float3 data:TEXCOORD0;};
    V vert(float3 seed:POSITION,float2 uv:TEXCOORD0){
     V o;
@@ -26,7 +27,9 @@ Shader "VRRacing/R11/Rain"
    }
    half4 frag(V i):SV_Target{
     float2 t=i.data.xy*2-1;
-    return half4(.79,.89,1,.28*_R11Wet.x*i.data.z*saturate(1-dot(t,t)));
+    float daylight=saturate(_R144Bounce.w)*(1-saturate(_R144Sky.w));
+    float3 silver=float3(.79,.89,1)*_R144Sky.rgb+_R144Bounce.rgb;
+    return half4(silver,.28*daylight*_R11Wet.x*i.data.z*saturate(1-dot(t,t)));
    }
    ENDHLSL
   }

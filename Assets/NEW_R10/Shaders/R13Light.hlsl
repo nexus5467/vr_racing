@@ -21,6 +21,42 @@ float R13Occlusion(float3 ws,float3 normal){
  float shadow=occ*(.42+.21*occ);
  return 1-shadow*min(edge.x,min(edge.y,edge.z));
 }
+// Interpolate light on fixed surfaces, retaining instrument and LED emissions.
+float4 _R144Sky, _R144Bounce, _R144Source, _R144Edges, _R144Beam, _R144Water;
+float3 R144Trim(){
+ return lerp(R10Night(),1.0.xxx,_R144Edges.w*_R13Volume.w);
+}
+float3 R144Incident(float3 p,float3 n,float3 worldN,float3 view){
+ // p is relative to the driver's eye in vehicle axes. The analytically
+ // softened window edges follow the car, the sun and moon stay world locked.
+ float3 d=_R144Beam.xyz;
+ float door=lerp(_R144Edges.x,_R144Edges.y,smoothstep(-.42,.42,p.x));
+ float3 ceilingHit=p+d*(max(.02,.17-p.y)/max(.18,d.y));
+ float throughSide=smoothstep(.56,.77,abs(ceilingHit.x));
+ float throughFront=smoothstep(.23,.49,ceilingHit.z);
+ float open=max(_R144Edges.z,max(throughFront,throughSide));
+ float facing=saturate(dot(d,n));
+ float head=saturate(.48+.59*n.y);
+ float side=smoothstep(.26,.76,abs(p.x));
+ float reach=smoothstep(-.86,-.27,p.y);
+ float entrance=lerp(.26,1,open);
+ float shade=lerp(.76,1.09,door);
+ float3 light=_R144Sky.rgb*shade*lerp(.74,1.02,head);
+ float3 beam=_R144Source.rgb;
+ float pane=lerp(.22,1,facing);
+ float3 cabin=light+beam*(entrance*pane*reach);
+ float rim=1-saturate(abs(dot(worldN,view)));
+ float spill=reach*(.42+side*.76+head*.71+rim*rim);
+ cabin+=_R144Bounce.rgb*(2.78*spill);
+ // Non-flashing refracted bands, fixed to the water rather than the camera.
+ // Per-vehicle phase is calculated once on CPU to avoid long-route precision loss.
+ [branch] if(_R144Water.z>.003 && _R144Beam.w>.5){
+    float2 w=sin(float2(dot(p,float3(6,2,4)),dot(p,float3(-2,5,7)))+_R144Water.xy);
+    float caustic=saturate(1-abs(w.x*.59+w.y*.52)*2.2);
+    cabin+=float3(.042,.293,.321)*caustic*caustic*head*reach*_R144Water.z;
+ }
+ return lerp(1.0.xxx,cabin,_R144Edges.w*_R13Volume.w);
+}
 float3 R13Cabin(float3 ws,float3 n,float3 v,float surfaceAO){
  float occ=R13Occlusion(ws,n);
  // R14.3 shifts the sampled volume up 85 mm towards the visor.
@@ -35,12 +71,15 @@ float3 R13Cabin(float3 ws,float3 n,float3 v,float surfaceAO){
  light*=.56+.44*foot+.16*side;
  float3 diff=p-float3(.99,.662,.892);
  float pool=exp2(-dot(diff,diff)*10);
- float night=max(_R09Environment.x,_R09Environment.y);
+ float night=max(_R144Source.w,max(_R09Environment.x,_R09Environment.y));
+ light*=R144Incident(p-float3(.99,.946,.355),localN,n,v);
  float3 panel=float3(.074,.103,.129)*(.52+night*.64)+float3(.15,.049,.017)*(_R13Glow.x+.55*_R13Glow.w);
  float facing=1-abs(dot(v,n));
  float contact=saturate(surfaceAO);
  float visibility=occ*(1-contact*(.53+.23*contact));
  // Keep a small amount of indirect fill in tight corners.
- return (light+panel*pool+.036*facing*facing)*max(.16,visibility);
+ panel+=night*(.042+.068*_R13Glow.x)*float3(.76,.27,.12);
+ float3 reflected=.036*facing*facing*lerp(1.0.xxx,_R144Sky.rgb,_R144Edges.w*.68);
+ return (light+panel*pool+reflected)*max(.16,visibility);
 }
 #endif

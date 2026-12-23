@@ -22,7 +22,10 @@ def main(old,new,folder):
  topology=['id,part,vertices,triangles,edges']
  active=[0,1,3,4,6,7,9,10,12,13,15,17]
  for i in range(20):
-  assert a[i][0]==b[i][0]
+  pa,pb=[np.frombuffer(data[0],'<f4').reshape(15,3) for data in (a[i],b[i])]
+  delta=pb-pa
+  assert np.count_nonzero(delta[[0,*range(3,15)]])==0
+  assert np.max(np.abs(delta[1:3]))<.18
   for j in (1,2):
    u,v=a[i][j];q,f=b[i][j]
    if j==2 or i not in active:assert np.array_equal(u,q) and np.array_equal(v,f),i
@@ -30,7 +33,11 @@ def main(old,new,folder):
    assert len(q)<65536 and f.max()<len(q)
    assert np.isfinite(q['p']).all()
    assert np.min(np.linalg.norm(q['n'].astype(float),axis=1))>124
-   assert np.array_equal(u[u['tag']!=0]['p'],q[q['tag']!=0]['p'])
+   for link in np.unique(q['tag']):
+    if link==0:continue
+    before=u['p'][u['tag']==link]; after=q['p'][q['tag']==link]
+    assert before.shape==after.shape
+    assert np.max(np.abs(after-before-delta[link]))<.000003,(i,link)
    A,B,C=q['p'][f].astype(float).transpose(1,0,2)
    assert np.min(np.linalg.norm(np.cross(A-B,C-B),axis=1))>0
    pairs=np.stack([f,np.roll(f,1,axis=1)],axis=2).reshape(-1,2)
@@ -38,7 +45,7 @@ def main(old,new,folder):
    assert np.all(c==2)
    topology.append('%02d,%s,%d,%d,%d'%(i,'interior' if j==1 else 'wheel',len(q),len(f),len(e)))
  (folder/'Topology.csv').write_bytes(('\n'.join(topology)+'\n').encode())
- print('20 slots: identical steering meshes, pivots, active elements, closed shells')
+ print('20 slots: identical steering meshes, pivot-relative motion verified, closed shells')
  if not (folder/'DriverEyes.csv').exists():return
  import csv,math
  import itertools

@@ -1,4 +1,4 @@
-"""Build the R14.3 front cabin meshes, steering sets, contact field and editable Blender file."""
+"""Build the R14.4 front cabin meshes, steering sets, contact field and editable Blender file."""
 import bpy
 from special import *
 from occlusion import ambient,volume
@@ -13,16 +13,19 @@ for label,hx in zip(labels,'232631 11141c bd4730 b0b9bf 4c5761 07090b 886246 d7a
  materials.append(m)
 report=[]
 from handwheel import styles
-import canopy
+import canopy,footwell
 donors=np.load('contact.npz')
-detail=['id,original_vertices,canopy_vertices,canopy_triangles,contact_triangles,mean_AO,p90_AO']
+detail=['id,original_vertices,canopy_vertices,canopy_triangles,footwell_vertices,footwell_triangles,contact_triangles,mean_AO,p90_AO']
 def add_canopy(parts,i):
- g=Tool();canopy.draw(g,i)
+ g=Tool();footwell.draw(g,i)
+ floor_count=g.b.n
+ floor_triangles=sum(len(f) for f in g.b.f)
+ canopy.draw(g,i)
  v,f,n,k=g.b.finish()
  old,tri,ns,mt,tag=parts[0]
  parts[0]=(np.vstack([old,v]),np.vstack([tri,f+len(old)]),np.vstack([ns,n]),np.r_[mt,k],np.r_[tag,np.zeros(len(v),np.uint8)])
  assert len(old)+len(v)<65535
- return len(old),len(v),len(f)
+ return len(old)+floor_count,len(v)-floor_count,len(f)-floor_triangles,floor_count,floor_triangles
 def compilePart(f,i,index,p,collection):
  if p is None:f.write(bytes(8));return 0
  v,faces,n,k,tag=p

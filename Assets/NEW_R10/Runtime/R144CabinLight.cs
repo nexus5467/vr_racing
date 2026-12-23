@@ -1,0 +1,159 @@
+using System.IO;
+using UnityEngine;
+using VRRacing.Finale;
+
+namespace VRRacing.Desktop
+{
+    // One local irradiance estimate per car, shared between eyes. No render
+    // targets or extra lights. The route samples are baked from static geometry.
+    [DefaultExecutionOrder(1952), DisallowMultipleComponent]
+    public sealed class R144CabinLight : MonoBehaviour
+    {
+        struct Station {
+            public Vector3 point, right;
+            public Vector4 left, centre, outer;
+            public Vector4 Read(Vector3 p) {
+                float w=Vector3.Dot(p-point,right)/6;
+                return Vector4.Lerp(centre,w<0?left:outer,Mathf.Abs(w));
+            }
+        }
+        static readonly int Sky=Shader.PropertyToID("_R144Sky");
+        static readonly int Bounce=Shader.PropertyToID("_R144Bounce");
+        static readonly int Beam=Shader.PropertyToID("_R144Beam");
+        static readonly int Source=Shader.PropertyToID("_R144Source");
+        static readonly int Edges=Shader.PropertyToID("_R144Edges");
+        static readonly int Water=Shader.PropertyToID("_R144Water");
+        static readonly int Rain=Shader.PropertyToID("_R11Wet");
+        static readonly Vector4 Clear=new Vector4(1,1,1,0);
+        static readonly Vector3 Moon=new Vector3(-.461464f,.536805f,.706322f);
+        Station[] route;
+        Vector3 sun;
+        R08Passage port;
+        Transform car;
+        XrViewDirector view;
+        int nearest=-1;
+        bool open,reset;
+        Vector3 last;
+        Vector4 sky,source,bounce,edges;
+        Vector3 key;
+        float depth;
+        static Vector3 Position(BinaryReader b)=>new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
+        static Vector4 Read(BinaryReader b)=>new Vector4(b.ReadByte(),b.ReadByte(),b.ReadByte(),b.ReadByte())*(1f/255f);
+        void Awake(){
+            port=FindObjectOfType<R08Passage>();
+            var asset=Resources.Load<TextAsset>("R144Light");
+            if(!asset){Debug.LogError("R144 missing daylight");enabled=false;return;}
+            using(var b=new BinaryReader(new MemoryStream(asset.bytes,false))){
+                int header=b.ReadInt32(),count=b.ReadInt32();
+                if(header!=0x31594144||count<2||count>50000||b.BaseStream.Length!=20L+36L*count)
+                    throw new InvalidDataException("R144 invalid daylight");
+                sun=Position(b);
+                route=new Station[count];
+                for(int j=0;j<count;j++)route[j]=new Station{point=Position(b),right=Position(b),left=Read(b),centre=Read(b),outer=Read(b)};
+            }
+            Resources.UnloadAsset(asset);
+            Debug.Log("R144 daylight ready "+route.Length);
+        }
+        public void Attach(Transform body,XrViewDirector director,int id){
+            car=body;view=director;open=id==0;reset=true;nearest=-1;
+        }
+        Vector4 Sample(Vector3 p){
+            // Normal driving searches 13 candidates. Only spawns and teleports
+            // need a full lookup. Use world distance on the stacked spiral.
+            float best=float.MaxValue;
+            int chosen=-1;
+            for(int pass=0;pass<2;pass++){
+                bool local=pass==0&&nearest>=0;
+                int start=local?Mathf.Max(0,nearest-6):0;
+                int end=local?Mathf.Min(route.Length,nearest+7):route.Length;
+                for(int j=start;j<end;j++){
+                    float d=(route[j].point-p).sqrMagnitude;
+                    if(d<best){best=d;chosen=j;}
+                }
+                if(!local||best<25*25)break;
+            }
+            nearest=chosen;
+            if(best>44*44)return Clear;
+            var a=route[chosen];
+            var value=a.Read(p);
+            int left=Mathf.Max(chosen-1,0),right=Mathf.Min(chosen+1,route.Length-1);
+            int other=(route[left].point-p).sqrMagnitude<(route[right].point-p).sqrMagnitude?left:right;
+            var b=route[other];
+            var delta=b.point-a.point;
+            float len=delta.sqrMagnitude;
+            if(len>.04f && len<169)value=Vector4.Lerp(value,b.Read(p),Vector3.Dot(p-a.point,delta)/len);
+            return value;
+        }
+        static float Ramp(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
+        void LateUpdate(){
+            if(!car||!view||!view.ActiveCamera||route==null)return;
+            var pos=car.position;
+            bool jump=reset||(pos-last).sqrMagnitude>64*64;
+            if(jump)nearest=-1;
+            last=pos;reset=false;
+            bool finale=port&&port.Inside;
+            bool sea=!finale && pos.x< -4370;
+            bool span=!finale&&!sea&&pos.x< -1450;
+            float blend=jump?1:1-Mathf.Exp(-Mathf.Min(.1f,Time.unscaledDeltaTime)*8.8f);
+            var sample=finale||span||sea?Clear:Sample(pos);
+            float roof=sample.w*(1-Ramp(.4f,.93f,(sample.y+sample.z)*.5f));
+            float wet=Shader.GetGlobalVector(Rain).x;
+            float visible=(sample.y+sample.z)*.5f;
+            float sunlit=sample.x*(1-wet*.82f);
+            var direction=sun;
+            var fill=Vector3.Lerp(new Vector3(.51f,.61f,.79f),new Vector3(.89f,.96f,1.03f),visible);
+            fill=Vector3.Lerp(fill,new Vector3(.47f,.58f,.73f),wet);
+            fill=Vector3.Lerp(fill,new Vector3(.125f,.178f,.255f),roof);
+            var local=new Vector3(.009f,.008f,.006f)*(1-roof);
+            var direct=new Vector3(.89f,.764f,.584f)*sunlit;
+            float left=sample.y,right=sample.z,dark=0,caustic=0;
+            if(finale){
+                var localPos=port.transform.InverseTransformPoint(pos);
+                direction=port.transform.TransformDirection(Moon);
+                float harbour=Ramp(2970,3630,localPos.z);
+                float quay=Ramp(3360,3740,localPos.z);
+                float lamps=.5f+.5f*Mathf.Cos(localPos.z*.09817f);
+                left=harbour*(.66f+.34f*lamps);right=harbour*(.93f-.23f*lamps);
+                local=new Vector3(.012f,.029f,.054f)*(1-quay)+new Vector3(.125f,.051f,.012f)*harbour*(.56f+.44f*lamps);
+                fill=Vector3.Lerp(new Vector3(.21f,.34f,.555f),new Vector3(.49f,.352f,.318f),quay);
+                direct=new Vector3(.19f,.305f,.52f)*(1-.51f*quay);
+                dark=1;visible=.42f-.18f*harbour;
+            }else if(sea){
+                float deep=Ramp(2,102,-pos.y);
+                fill=Vector3.Lerp(new Vector3(.235f,.51f,.70f),new Vector3(.08f,.265f,.43f),deep);
+                local=new Vector3(.003f,.046f,.062f)*(1-.39f*deep);
+                direction=Vector3.up;direct=new Vector3(.025f,.145f,.209f)*(1-.62f*deep);
+                dark=1;visible=.27f-.2f*deep;caustic=.76f-.39f*deep;
+                left=.56f;right=.56f;
+            }else if(span){
+                float line=.5f+.5f*Mathf.Sin(.076f*pos.x);
+                fill=new Vector3(.51f,.34f,.655f);
+                local=Vector3.Lerp(new Vector3(.022f,.032f,.085f),new Vector3(.109f,.016f,.059f),line);
+                direct=new Vector3(.23f,.14f,.31f);
+                left=.54f+.46f*line;right=1-.46f*line;
+                dark=.76f;visible=.38f;
+            }else{
+                local+=new Vector3(.028f,.019f,.011f)*roof;
+                dark=roof*.91f;
+            }
+            sky=Vector4.Lerp(sky,new Vector4(fill.x,fill.y,fill.z,roof),blend);
+            source=Vector4.Lerp(source,new Vector4(direct.x,direct.y,direct.z,dark),blend);
+            bounce=Vector4.Lerp(bounce,new Vector4(local.x,local.y,local.z,visible),blend);
+            edges=Vector4.Lerp(edges,new Vector4(left,right,open?1:0,1),blend);
+            key=Vector3.Lerp(key,direction,blend);
+            depth=Mathf.Lerp(depth,caustic,blend);
+            var beam=car.InverseTransformDirection(key.normalized);
+            var phase=pos.x*.103f+pos.z*.137f+Time.time*.58f;
+            bool lean=R10Fleet.Instance&&R10Fleet.Instance.Mode==0&&!view.XrActive;
+            Shader.SetGlobalVector(Sky,sky);Shader.SetGlobalVector(Source,source);
+            Shader.SetGlobalVector(Bounce,bounce);Shader.SetGlobalVector(Edges,edges);
+            Shader.SetGlobalVector(Beam,new Vector4(beam.x,beam.y,beam.z,lean?0:1));
+            Shader.SetGlobalVector(Water,new Vector4(phase,Time.time*.36f-pos.x*.092f,depth,0));
+        }
+        void OnDisable(){
+            Shader.SetGlobalVector(Sky,Clear);Shader.SetGlobalVector(Bounce,new Vector4(0,0,0,1));
+            Shader.SetGlobalVector(Source,Vector4.zero);Shader.SetGlobalVector(Beam,Vector4.zero);
+            Shader.SetGlobalVector(Edges,Vector4.zero);Shader.SetGlobalVector(Water,Vector4.zero);
+        }
+    }
+}

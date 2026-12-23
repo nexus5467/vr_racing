@@ -22,7 +22,7 @@ Shader "VRRacing/NewR10/Trim" {
     float3 q=mul(_BodyLocal,float4(i.ws,1)).xyz;
     float3 n=normalize(i.n),v=normalize(GetCameraPositionWS()-i.ws);
     float nv=saturate(abs(dot(n,v))),fr=pow(1-nv,3);
-    float3 field=R10Night();
+    float3 field=_MaterialKind>1.5&&_MaterialKind<2.5?R10Night():R144Trim();
     if(_MaterialKind>2.5){
        // The R06 fittings and upholstery are authored in local millimetres.
        bool metal=_MaterialKind==5, button=_MaterialKind==6, suede=_MaterialKind==4;

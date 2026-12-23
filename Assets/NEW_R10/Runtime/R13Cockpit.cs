@@ -128,8 +128,37 @@ namespace VRRacing.Desktop
             int[] tri=new int[indices==0?count:indices];
             for(int k=0;k<tri.Length;k++)tri[k]=indices==0?k:b.ReadUInt16();
             var mesh=new Mesh{name=indices==0?"R13 rain film":"R13 mirror glass",vertices=vertices,uv=uv,triangles=tri};
+            if(indices>0 && R10Fleet.Instance)R10Fleet.Instance.FitMirrors(mesh,vertices,uv);
             mesh.RecalculateNormals();mesh.UploadMeshData(true);
             return mesh;
+        }
+        // NEW R14.4. One indexed mesh shares the windscreen and two door films.
+        // The source has no side panes for the open 812. It retains its dedicated windshield.
+        byte[] paneData;
+        Mesh ReadFilm(BinaryReader source,int count)
+        {
+            if(paneData==null)paneData=Bytes("R144Sides");
+            using(var b=new BinaryReader(new MemoryStream(paneData,false))){
+                for(int i=0;i<=id;i++){
+                    int n=b.ReadInt32(),length=b.ReadInt32();
+                    if(n<0||n>65535||length<0||length>400000||length%3!=0)
+                        throw new InvalidDataException("R14.4 pane counts");
+                    if(i!=id){b.BaseStream.Seek(28L*n+2L*length,SeekOrigin.Current);continue;}
+                    if(n==0)break;
+                    var p=new Vector3[n];var uv=new Vector2[n];var trim=new Vector2[n];
+                    for(int j=0;j<n;j++){
+                        p[j]=new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
+                        uv[j]=new Vector2(b.ReadSingle(),b.ReadSingle());
+                        trim[j]=new Vector2(b.ReadSingle(),b.ReadSingle());
+                    }
+                    var tri=new int[length];
+                    for(int j=0;j<length;j++)tri[j]=b.ReadUInt16();
+                    var mesh=new Mesh{name="R13 rain film",vertices=p,uv=uv,uv2=trim,triangles=tri};
+                    mesh.RecalculateNormals();mesh.UploadMeshData(true);
+                    return mesh;
+                }
+            }
+            return ReadMesh(source,count,0);
         }
         MeshRenderer Part(Mesh mesh, Material material)
         {
@@ -170,7 +199,7 @@ namespace VRRacing.Desktop
                     int n=b.ReadInt32(),ti=b.ReadInt32(),w=b.ReadInt32();
                     float width=b.ReadSingle(),height=b.ReadSingle();
                     mirrorMesh=ReadMesh(b,n,ti);mirrorPart=Part(mirrorMesh,mirrors);
-                    glassMesh=ReadMesh(b,w,0);glassPart=Part(glassMesh,film);
+                    glassMesh=ReadFilm(b,w);glassPart=Part(glassMesh,film);
                     film.SetVector("_Layout",new Vector4(width,height,id,id>=13&&id<=16?-1:1));
                 }
             }else{

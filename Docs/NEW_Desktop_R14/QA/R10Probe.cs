@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(2100)]
 public class R10Probe:MonoBehaviour,PG.ICarControl {
- const string work="../VRwork/R14/Sight/";
+ const string work="../VRwork/R14/Light/";
  string run;Camera view;GameObject go;Rigidbody rb;PG.CarController car;ArcadeDriftController drift;Keyboard keys;
  DriverInputRouter router;UvcpDriverAdapter input;WheelCollider[] wheels;StreamWriter csv;
  float start;int j;int count;
@@ -182,12 +182,9 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
     float side=eye.x>0?-1:1;
     view.fieldOfView=fov;
     Debug.Log($"R143 eye {i} pos={eye:F5} rot={Quaternion.Inverse(t.rotation)*rot:F5} fov={fov:F3}");
-    At("Head", -19,side*6);
-    At("Post", -6,side*(-36));
-    At("Door",24,side*(-55));At("Core",21,side*29);At("Wheel",22,0);
-    At("Trim",18,side*61);
-    At("Visor",-22,side*39);
-    At("Seat",24,side*85);
+    At("Door",31,side*(-54));At("Core",23,side*32);
+    At("Foot",54,side*(-24));At("Sill",45,side*(-72));
+    At("Floor",44,side*51);At("Glass",2,side*(-52));At("Wing",4,side*58);
     if(run=="review"){pose.SetPositionAndRotation(pos,rot);view.fieldOfView=fov;return;}
     var driver=t.GetComponent<PG.CarController>();
     var rig=t.GetComponent<R08WheelRig>();
@@ -325,22 +322,6 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
         if(run=="layout")SurveyCabin(pg,i,name);
         Shot("Interior"+i.ToString("D2"));
         Angles(i,pos,pg.transform);
-        // Script an eye-level glance without moving the seat, changing lens
-        // or touching the steering/physics. Capture two frames per update.
-        if(run=="garage"){
-           float sideLook=pos.x>0?-1:1;
-           float Ease(float u){u=Mathf.Clamp01(u);return u*u*(3-2*u);}
-           for(int sampleId=0;sampleId<120;sampleId++){
-              float f=sampleId/119f;
-              float yawPan=-28*Ease((f-.038f)/.283f)+55*Ease((f-.33f)/.45f)-27*Ease((f-.81f)/.19f);
-              float pitchPan=-13*Ease((f-.09f)/.299f)+37*Ease((f-.392f)/.34f)-24*Ease((f-.8f)/.2f);
-              var origin=view.transform.position;var neutral=view.transform.rotation;
-              view.transform.SetPositionAndRotation(pg.transform.TransformPoint(pos),pg.transform.rotation*Quaternion.Euler(pitchPan,sideLook*yawPan,0));
-              Shot("Glance"+(slot*120+sampleId).ToString("D4"));
-              view.transform.SetPositionAndRotation(origin,neutral);
-              if(sampleId%2==1)yield return null;
-           }
-        }
         var rear=FindObjectOfType<VRRacing.Desktop.R14Rear>();
         bool bench=i==1||i==3||i==6||i==7||i==9||i==12;
         Debug.Log($"R14 rear fit {i} visible={rear&&rear.Visible} removed={(rear?rear.Removed:0)}");
@@ -376,6 +357,20 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
            int panes=i==0?1:live.FilmTriangles;
            bool rearOK=fleet.MirrorFrames>prior&&mirrors>=2&&panes>0;
            if(!rearOK)failures++;
+           if(i==0||i==17){
+              int preset=fleet.Mode;
+              var setMode=fleet.GetType().GetProperty("Mode");
+              foreach(int quality in new[]{0,1,2,preset}){
+                 setMode.SetValue(fleet,quality);
+                 yield return null;yield return null;
+                 int startMirror=fleet.MirrorFrames;
+                 Shot("Quality"+i+"_"+quality);
+                 Shot("Check"+i+"_"+quality);
+                 int updates=fleet.MirrorFrames-startMirror;
+                 Debug.Log($"R144 quality {i} tier={quality} width={fleet.RearTexture.width} updates={updates}");
+                 if(fleet.RearTexture.width!=new[]{320,576,864}[quality]||updates>1)failures++;
+              }
+           }
            Debug.Log($"R13 glass {i} mirrors={mirrors} film={panes} update={rearOK} count={fleet.MirrorFrames}");
            rain.Toggle();
            for(int k=0;k<186;k++){
@@ -384,6 +379,9 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
               yield return null;
            }
            if(Shader.GetGlobalVector("_R11Wet").x<.98f)failures++;
+           var flat=view.transform.rotation;
+           view.transform.rotation=pg.transform.rotation*Quaternion.Euler(2,side*52,0);
+           Shot("Shower"+i.ToString("D2"));view.transform.rotation=flat;
            rain.Toggle();
            for(int k=0;k<251;k++)yield return null;
         }
@@ -818,9 +816,17 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
     }
     view.targetTexture=prev;RenderTexture.active=active;
     Shot(step.ToString("D2"));
+    var untouched=view.transform.rotation;
+    view.transform.rotation=untouched*Quaternion.Euler(19,24,0);
+    Shot("Dash"+step.ToString("D2"));
+    view.transform.rotation=untouched;
+    Debug.Log($"R144 snap {step} at={go.transform.position:F1} env={Shader.GetGlobalVector("_R09Environment"):F3} sky={Shader.GetGlobalVector("_R144Sky"):F3} bounce={Shader.GetGlobalVector("_R144Bounce"):F3}");
     Debug.Log($"R09 measure {step} stage={stage} m={m} car={car.name} cam={view.name}");
     step++;
  }
+ int clipAt,frameAt;
+ readonly int[] clipZone={0,1,2,3,4,5,5,6,6,6};
+ readonly int[] travelMetres={125,1150,410,691,704,1540,3920,1790,3370,4230};
  void RoadFrame(){
     car.CarControl=this;
     var p=rb.position;
@@ -849,6 +855,16 @@ public class R10Probe:MonoBehaviour,PG.ICarControl {
     if(change||j%800==0)Debug.Log($"STUDY ROAD {stagesText[stage]} m={m} pos={p:F1} offset={across:F2} speed={v*3.6f:F1} floor={dy:F2} contacts={wheels.Count(w=>w.isGrounded)} steer={Horizontal:F2} night={(pass&&pass.Inside)}");
     if(change||j%4==0)csv.WriteLine($"{Time.time:F3},{stage},{m},{p.x:F2},{p.y:F2},{p.z:F2},{across:F3},{dy:F3},{v*3.6f:F1},{Horizontal:F3},{Acceleration:F3},{BrakeReverse:F3},{wheels.Count(w=>w.isGrounded)},{SceneManager.GetSceneByName("Bridge_Standalone").isLoaded},{SceneManager.GetSceneByName("Ocean_Tunnel_Track").isLoaded},{(pass&&pass.Inside)},{(pass?pass.Chimes:0)}");
     SurveyWater(stage,m);
+    if(run=="left"){
+      if(j%5==0){
+        var sky=Shader.GetGlobalVector("_R144Sky");var added=Shader.GetGlobalVector("_R144Bounce");var keyLight=Shader.GetGlobalVector("_R144Source");
+        Debug.Log($"R144 road {stage},{m},{sky.x:F3},{sky.y:F3},{sky.z:F3},{sky.w:F3},{added.x:F3},{added.y:F3},{added.z:F3},{added.w:F3},{keyLight.w:F3}");
+      }
+      if(clipAt<clipZone.Length&&stage==clipZone[clipAt]&&m>=travelMetres[clipAt]){
+         Shot("Travel"+(clipAt*80+frameAt).ToString("D4"));
+         if(++frameAt==80){clipAt++;frameAt=0;}
+      }
+    }
     if(run=="survey")SampleEnvironment(stage,m);else {Capture(stage,m);if(run!="before")Film(stage,m);}
     prevStage=stage;
     if(run=="sea"&&stage==6)Stop("SEA DONE");

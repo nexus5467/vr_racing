@@ -2,13 +2,14 @@ R14 materials ready 1024/1024/1024
 R14 retained labels and LEDs, retired stitching triangles=6932
 R14 steering 0 pivot=Fer_SteerWheel oldGrip=True splitHub=True
 R14 rear 0 triangles=5536 base=0
+R144 daylight ready 1786
 R14 fitted front liners
 R10 street groups 148
 R143 eye 0 pos=(-0.37994, 1.06783, -0.53386) rot=(-0.00011, 0.00000, -0.00004, -1.00000) fov=68.000
 R14 axis 0 Fer_SteerWheel scale=(1.0000, 1.0000, 1.0000)
 R14 rear fit 0 visible=True removed=0
-R13 optical 0 changed=7315/8209/7797 parked=0
-R13 glass 0 mirrors=3 film=1 update=True count=61
+R13 optical 0 changed=7380/8417/7987 parked=0
+R13 glass 0 mirrors=3 film=1 update=True count=6
 R14 look 0 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 0 peak=0.642 source=0.00 control=Fer_SteerWheel rig=none
 R13 rig 0 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
@@ -23,8 +24,8 @@ R14 seat materials 1 3880/2448
 R143 eye 1 pos=(-0.36990, 1.13285, -0.43454) rot=(-0.00011, 0.00000, 0.00002, -1.00000) fov=68.000
 R14 axis 1 Steering_Wheel scale=(1.0000, 0.9960, 0.9757)
 R14 rear fit 1 visible=True removed=2308
-R13 optical 1 changed=4232/10030/9652 parked=180
-R13 glass 1 mirrors=3 film=646 update=True count=150
+R13 optical 1 changed=4236/10045/9668 parked=180
+R13 glass 1 mirrors=3 film=7248 update=True count=36
 R14 look 1 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 1 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 1 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
@@ -38,8 +39,8 @@ R14 seat materials 3 4694/3024
 R143 eye 3 pos=(-0.36996, 1.12279, -0.14115) rot=(-0.00011, 0.00000, 0.00002, -1.00000) fov=68.000
 R14 axis 3 Steering_Wheel scale=(1.0000, 0.9900, 0.9385)
 R14 rear fit 3 visible=True removed=3610
-R13 optical 3 changed=3144/667/392 parked=180
-R13 glass 3 mirrors=3 film=844 update=True count=239
+R13 optical 3 changed=3149/666/394 parked=180
+R13 glass 3 mirrors=3 film=8100 update=True count=66
 R14 look 3 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 3 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 3 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
@@ -53,13 +54,13 @@ R14 seat materials 4 2724/1296
 R143 eye 4 pos=(-0.34995, 0.92379, -0.13592) rot=(-0.00011, 0.00000, 0.00002, -1.00000) fov=68.000
 R14 axis 4 Steering_Wheel scale=(1.0000, 1.0026, 1.0243)
 R14 rear fit 4 visible=True removed=0
-R13 optical 4 changed=3143/9622/8768 parked=90
-R13 glass 4 mirrors=3 film=840 update=True count=328
+R13 optical 4 changed=3129/9633/8786 parked=90
+R13 glass 4 mirrors=3 film=8556 update=True count=97
 R14 look 4 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 4 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 4 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 4 angle=115.50 aligned=True
-R14 frame 4 samples=219 strain=0.00000012 angular=0.00000 offset_m=0.0000000
+R14 frame 4 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_Hypercar_Race 38.42 contacts=4 steer=18.89 mix=Velvet12
 R14 steering 6 pivot=Steering_Wheel oldGrip=True splitHub=False
 R14 rear 6 triangles=24864 base=69309
@@ -68,13 +69,13 @@ R14 seat materials 6 4328/2448
 R143 eye 6 pos=(-0.30993, 1.14884, -0.38792) rot=(-0.00011, 0.00000, 0.00002, -1.00000) fov=68.000
 R14 axis 6 Steering_Wheel scale=(1.0000, 1.0304, 1.1534)
 R14 rear fit 6 visible=True removed=2756
-R13 optical 6 changed=2494/1009/2815 parked=187
-R13 glass 6 mirrors=3 film=570 update=True count=417
+R13 optical 6 changed=2496/1006/2822 parked=187
+R13 glass 6 mirrors=3 film=6444 update=True count=127
 R14 look 6 yaw=155.00 shift=0.310 return=0.000 distance=0.00000
 R14 keys 6 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 6 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 6 angle=115.50 aligned=True
-R14 frame 6 samples=219 strain=0.00000013 angular=0.00000 offset_m=0.0000000
+R14 frame 6 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_PocketRocketHatch_Race 38.42 contacts=4 steer=18.89 mix=Sprint4
 R14 steering 7 pivot=Steering_Wheel oldGrip=True splitHub=False
 R14 rear 7 triangles=31288 base=90848
@@ -83,8 +84,8 @@ R14 seat materials 7 4692/3024
 R143 eye 7 pos=(-0.35992, 1.15882, -0.30485) rot=(-0.00011, 0.00000, 0.00002, -1.00000) fov=68.000
 R14 axis 7 Steering_Wheel scale=(1.0000, 1.0060, 1.0367)
 R14 rear fit 7 visible=True removed=3608
-R13 optical 7 changed=3603/1247/6256 parked=180
-R13 glass 7 mirrors=3 film=826 update=True count=506
+R13 optical 7 changed=3611/1247/6259 parked=180
+R13 glass 7 mirrors=3 film=9768 update=True count=157
 R14 look 7 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 7 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 7 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=1.665
@@ -99,8 +100,8 @@ R14 seat materials 9 3880/2448
 R143 eye 9 pos=(-0.33999, 1.02386, -0.47663) rot=(-0.00011, 0.00000, 0.00002, -1.00000) fov=68.000
 R14 axis 9 Steering_Wheel scale=(1.0000, 1.0119, 1.0901)
 R14 rear fit 9 visible=True removed=2308
-R13 optical 9 changed=3518/8344/7094 parked=180
-R13 glass 9 mirrors=3 film=582 update=True count=595
+R13 optical 9 changed=3508/8355/7090 parked=180
+R13 glass 9 mirrors=3 film=7080 update=True count=187
 R14 look 9 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 9 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 9 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
@@ -114,13 +115,13 @@ R14 seat materials 10 2724/1296
 R143 eye 10 pos=(-0.34995, 0.92379, -0.13592) rot=(-0.00011, 0.00000, 0.00002, -1.00000) fov=68.000
 R14 axis 10 Steering_Wheel scale=(1.0000, 1.0026, 1.0243)
 R14 rear fit 10 visible=True removed=0
-R13 optical 10 changed=3139/9612/8782 parked=90
-R13 glass 10 mirrors=3 film=840 update=True count=684
+R13 optical 10 changed=3128/9620/8797 parked=90
+R13 glass 10 mirrors=3 film=8556 update=True count=217
 R14 look 10 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 10 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 10 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 10 angle=115.50 aligned=True
-R14 frame 10 samples=219 strain=0.00000024 angular=0.00000 offset_m=0.0000000
+R14 frame 10 samples=219 strain=0.00000012 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_TrackDayCoupe_Race 38.42 contacts=4 steer=18.89 mix=Sprint4
 R14 steering 12 pivot=Steering_Wheel oldGrip=True splitHub=False
 R14 rear 12 triangles=25920 base=77377
@@ -129,21 +130,21 @@ R14 seat materials 12 3880/2448
 R143 eye 12 pos=(-0.33999, 1.02386, -0.47663) rot=(-0.00011, 0.00000, 0.00002, -1.00000) fov=68.000
 R14 axis 12 Steering_Wheel scale=(1.0000, 1.0119, 1.0901)
 R14 rear fit 12 visible=True removed=2308
-R13 optical 12 changed=3518/8344/7094 parked=180
-R13 glass 12 mirrors=3 film=582 update=True count=773
+R13 optical 12 changed=3508/8362/7096 parked=180
+R13 glass 12 mirrors=3 film=7128 update=True count=247
 R14 look 12 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 12 peak=0.642 source=84.99 control=Fer_SteerWheel rig=Fer_SteerWheel
 R13 rig 12 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=1.665
 R14 wheel travel 12 angle=115.50 aligned=True
-R14 frame 12 samples=219 strain=0.00000013 angular=0.00000 offset_m=0.0000000
+R14 frame 12 samples=219 strain=0.00000014 angular=0.00000 offset_m=0.0000000
 STUDY car NEW_R08_WidebodyDriftCoupe_Race 38.42 contacts=4 steer=18.89 mix=Tour6
 R14 steering 13 pivot=Steer_Wheel oldGrip=True splitHub=False
 R14 rear 13 triangles=10452 base=0
 R143 eye 13 pos=(0.32999, 1.07819, 0.05784) rot=(-0.00038, 0.00000, -0.00001, -1.00000) fov=68.000
 R14 axis 13 Steer_Wheel scale=(1.0000, 1.0000, 1.0000)
 R14 rear fit 13 visible=True removed=0
-R13 optical 13 changed=6758/1266/7296 parked=144
-R13 glass 13 mirrors=3 film=16 update=True count=862
+R13 optical 13 changed=6770/1263/7218 parked=144
+R13 glass 13 mirrors=3 film=1152 update=True count=277
 R14 look 13 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 13 peak=0.642 source=0.00 control=Steer_Wheel rig=none
 R13 rig 13 range=0/1 changes=3 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
@@ -155,58 +156,73 @@ R14 rear 15 triangles=10452 base=0
 R143 eye 15 pos=(0.40807, 1.07972, 0.13325) rot=(-0.00012, 0.00000, 0.00002, -1.00000) fov=68.000
 R14 axis 15 G34_SteerWheel scale=(1.0000, 1.0000, 1.0000)
 R14 rear fit 15 visible=True removed=0
-R13 optical 15 changed=7880/6102/7047 parked=160
-R13 glass 15 mirrors=3 film=24 update=True count=951
+R13 optical 15 changed=7871/6108/7005 parked=160
+R13 glass 15 mirrors=3 film=1512 update=True count=307
 R14 look 15 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 15 peak=0.642 source=0.00 control=G34_SteerWheel rig=none
 R13 rig 15 range=0/1 changes=1 signal=(1.000, 1.000, 1.000, 0.993) distance=1.665
 R14 wheel travel 15 angle=46.10 aligned=True
-R14 frame 15 samples=219 strain=0.00000012 angular=0.00000 offset_m=0.0000000
+R14 frame 15 samples=219 strain=0.00000014 angular=0.00000 offset_m=0.0000000
 STUDY car S34_Race 39.95 contacts=4 steer=10.25 mix=Tour6
 R14 steering 17 pivot=GMS_4x4_Steering_Wheel oldGrip=True splitHub=False
 R14 rear 17 triangles=6720 base=0
 R143 eye 17 pos=(-0.40661, 1.27382, 0.11935) rot=(0.00018, 0.00000, 0.00009, -1.00000) fov=68.000
 R14 axis 17 GMS_4x4_Steering_Wheel scale=(1.0000, 1.0000, 1.0000)
 R14 rear fit 17 visible=True removed=0
-R13 optical 17 changed=10105/1681 parked=128
-R13 glass 17 mirrors=2 film=36 update=True count=1040
+R13 optical 17 changed=10102/1662 parked=128
+R13 glass 17 mirrors=2 film=648 update=True count=315
 R14 look 17 yaw=155.00 shift=0.320 return=0.000 distance=0.00000
 R14 keys 17 peak=0.642 source=0.00 control=GMS_4x4_Steering_Wheel rig=none
 R13 rig 17 range=0/1 changes=3 signal=(1.000, 1.000, 1.000, 0.993) distance=2.000
 R14 wheel travel 17 angle=32.83 aligned=True
-R14 frame 17 samples=219 strain=0.00000030 angular=0.00000 offset_m=0.0000000
+R14 frame 17 samples=219 strain=0.00000036 angular=0.00000 offset_m=0.0000000
 STUDY car GMS_4x4 36.04 contacts=4 steer=7.30 mix=Tour6
 R14 retained labels and LEDs, retired stitching triangles=6932
 R14 steering 0 pivot=Fer_SteerWheel oldGrip=True splitHub=True
 R14 rear 0 triangles=5536 base=0
-STUDY garage done failures=0 seconds=81.6
+STUDY garage done failures=0 seconds=40.3
 R14 materials ready 1024/1024/1024
 R14 retained labels and LEDs, retired stitching triangles=6932
 R14 steering 0 pivot=Fer_SteerWheel oldGrip=True splitHub=True
 R14 rear 0 triangles=5536 base=0
+R144 daylight ready 1786
 R14 fitted front liners
 R10 street groups 148
 STUDY ROAD City m=8 pos=(1548.9, 2.8, 248.9) offset=0.00 speed=0.1 floor=0.00 contacts=4 steer=0.00 night=False
+R144 snap 0 at=(1547.3, 2.9, 252.9) env=(0.000, 0.000, 0.000, 0.000) sky=(0.887, 0.957, 1.028, 0.000) bounce=(0.009, 0.008, 0.006, 0.993)
+R144 snap 1 at=(1463.8, 2.9, 420.5) env=(0.000, 0.000, 0.000, 0.000) sky=(0.854, 0.927, 1.007, 0.000) bounce=(0.009, 0.008, 0.006, 0.905)
 STUDY ROAD City m=590 pos=(1397.7, 2.9, 354.1) offset=0.43 speed=55.4 floor=0.06 contacts=4 steer=-0.20 night=False
 STUDY ROAD City m=1214 pos=(1233.8, 2.9, 499.4) offset=0.13 speed=80.1 floor=0.04 contacts=4 steer=-1.00 night=False
 STUDY ROAD Spiral m=12 pos=(632.5, 548.9, 1051.2) offset=0.00 speed=0.0 floor=0.02 contacts=4 steer=0.00 night=False
+R144 snap 2 at=(155.5, 501.8, 1201.9) env=(0.000, 0.000, 0.000, 0.000) sky=(0.890, 0.960, 1.030, 0.000) bounce=(0.009, 0.008, 0.006, 1.000)
+R144 snap 3 at=(-147.8, 438.0, 648.3) env=(0.000, 0.000, 0.000, 0.000) sky=(0.343, 0.409, 0.503, 0.622) bounce=(0.021, 0.015, 0.009, 0.506)
 STUDY ROAD Spiral m=1258 pos=(-144.8, 437.2, 640.3) offset=0.65 speed=123.4 floor=0.01 contacts=4 steer=-0.08 night=False
 STUDY ROAD Spiral m=2628 pos=(434.6, 314.6, 1021.2) offset=0.86 speed=123.4 floor=0.14 contacts=4 steer=-0.10 night=False
 STUDY ROAD Spiral m=3994 pos=(453.8, 192.1, 647.6) offset=1.20 speed=123.4 floor=0.14 contacts=4 steer=-0.14 night=False
 STUDY ROAD Spiral m=5360 pos=(-151.2, 75.0, 228.0) offset=-0.01 speed=123.4 floor=-0.01 contacts=4 steer=0.00 night=False
 STUDY ROAD Stone m=0 pos=(-302.5, 51.2, -35.8) offset=-1.01 speed=123.2 floor=-0.35 contacts=4 steer=0.04 night=False
+R144 snap 4 at=(-183.9, 28.3, -243.4) env=(0.000, 0.000, 0.000, 0.000) sky=(0.859, 0.930, 1.006, 0.014) bounce=(0.009, 0.008, 0.006, 0.936)
 STUDY ROAD Stone m=942 pos=(111.6, 10.2, 220.5) offset=0.30 speed=108.7 floor=0.13 contacts=4 steer=-0.09 night=False
 STUDY ROAD Stone m=2134 pos=(150.3, 71.5, 77.1) offset=0.22 speed=108.6 floor=0.08 contacts=4 steer=-0.05 night=False
 STUDY ROAD Exit m=0 pos=(-202.6, 60.7, 62.1) offset=0.20 speed=108.9 floor=0.06 contacts=4 steer=-0.02 night=False
+R144 snap 5 at=(-956.9, 45.1, -98.9) env=(0.000, 0.000, 0.000, 0.000) sky=(0.125, 0.178, 0.255, 1.000) bounce=(0.028, 0.019, 0.011, 0.345)
 STUDY ROAD Exit m=1176 pos=(-1348.5, 42.2, -133.1) offset=0.00 speed=154.7 floor=0.01 contacts=4 steer=0.00 night=False
 STUDY ROAD Bridge m=2 pos=(-1474.8, 42.0, -144.1) offset=0.00 speed=154.7 floor=0.01 contacts=4 steer=0.00 night=False
+R144 snap 6 at=(-2368.9, 77.9, -222.0) env=(0.000, 0.000, 1.000, 0.000) sky=(0.510, 0.340, 0.655, 0.000) bounce=(0.088, 0.020, 0.065, 0.380)
 STUDY ROAD Bridge m=1804 pos=(-3269.8, 76.1, -300.6) offset=0.00 speed=176.3 floor=-0.02 contacts=4 steer=0.00 night=False
 STUDY ROAD Ocean m=2 pos=(-4064.5, 52.0, -369.9) offset=0.00 speed=176.0 floor=-0.01 contacts=4 steer=0.00 night=False
 STUDY ROAD Ocean m=936 pos=(-4993.1, -18.1, -450.9) offset=0.00 speed=141.4 floor=-0.02 contacts=4 steer=0.00 night=False
+R144 snap 7 at=(-5839.0, -52.4, -634.4) env=(1.000, 0.000, 0.000, 0.000) sky=(0.158, 0.388, 0.566, 0.000) bounce=(0.002, 0.037, 0.050, 0.171)
 STUDY ROAD Ocean m=2498 pos=(-6432.1, -59.1, -732.6) offset=1.22 speed=140.6 floor=0.06 contacts=4 steer=-0.14 night=False
+R144 snap 8 at=(-6751.5, -61.8, -640.9) env=(1.000, 0.000, 0.000, 0.000) sky=(0.136, 0.354, 0.528, 0.000) bounce=(0.002, 0.035, 0.047, 0.142)
 STUDY ROAD Ocean m=4038 pos=(-7944.2, -101.9, -669.5) offset=0.19 speed=140.3 floor=0.02 contacts=4 steer=-0.05 night=False
+R144 snap 9 at=(-8005.4, -101.7, -657.8) env=(1.000, 0.000, 0.000, 0.000) sky=(0.080, 0.265, 0.430, 0.000) bounce=(0.002, 0.028, 0.038, 0.070)
 STUDY ROAD R08 m=96 pos=(-8770.1, -97.7, -795.4) offset=0.00 speed=140.3 floor=0.35 contacts=4 steer=0.00 night=True
 STUDY ROAD R08 m=952 pos=(-9587.5, -37.4, -629.0) offset=0.88 speed=146.0 floor=-0.05 contacts=4 steer=-0.07 night=True
+R144 snap 10 at=(-10663.0, 12.0, -683.3) env=(0.000, 1.000, 0.000, 0.000) sky=(0.210, 0.340, 0.555, 0.000) bounce=(0.012, 0.029, 0.054, 0.420)
 STUDY ROAD R08 m=2578 pos=(-10989.8, 12.8, -1086.5) offset=-2.15 speed=146.7 floor=0.01 contacts=4 steer=0.20 night=True
+R144 snap 11 at=(-11235.2, 17.8, -1038.9) env=(0.000, 1.000, 0.000, 0.000) sky=(0.210, 0.340, 0.555, 0.000) bounce=(0.012, 0.029, 0.054, 0.420)
+R144 snap 12 at=(-11759.2, 28.0, -526.2) env=(0.000, 1.000, 0.000, 0.000) sky=(0.210, 0.340, 0.555, 0.000) bounce=(0.013, 0.029, 0.054, 0.419)
 STUDY ROAD R08 m=4202 pos=(-12250.7, 28.0, -569.7) offset=-0.02 speed=147.5 floor=0.01 contacts=4 steer=0.00 night=True
-STUDY FINISH m=4432 chimes=1 seconds=43.0
+R144 snap 13 at=(-12417.2, 28.0, -584.3) env=(0.000, 1.000, 0.000, 1.000) sky=(0.483, 0.352, 0.324, 0.000) bounce=(0.115, 0.047, 0.012, 0.240)
+STUDY FINISH m=4432 chimes=1 seconds=56.2

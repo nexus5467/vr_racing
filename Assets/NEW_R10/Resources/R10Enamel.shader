@@ -9,6 +9,7 @@ Shader "VRRacing/NewR10/Enamel" {
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   float4 _R144Sky, _R144Bounce, _R144Source, _R144Edges;
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     // Two lobes share a smooth geometric normal. The fine clear layer reflects
@@ -53,6 +54,11 @@ Shader "VRRacing/NewR10/Enamel" {
     float ground=.55+.45*smoothstep(.06,.53,i.local.y);
     float returnAO=1-.82*smoothstep(.07,1,i.uv.x);
     radiance*=ground*returnAO;
+    // Tie the paint visible beyond the lower glass and the mirror shells to
+    // the same shelter as the cockpit. Keep the panorama's existing night hue.
+    float cover=_R144Sky.w*_R144Edges.w;
+    radiance*=lerp(1.0.xxx,float3(.16,.22,.29),cover);
+    radiance+=_R144Bounce.rgb*(dye*.24+f*.061)*(_R144Source.w*ground*returnAO);
     return half4(radiance/(1+.21*radiance),1);
    }
    ENDHLSL

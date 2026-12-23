@@ -267,7 +267,7 @@ Shader "VRRacing/R11/Heritage"
                 }
 
                 reflected*=1-.53*detail.rough;
-                float3 ambient = R10Night();
+                float3 ambient = R144Trim();
                 if(kind==1 || kind==0)coat=R14Soft(coat,normal,viewDirection,kind==1?1:0,ambient);
                 float3 gloss = R10Env(reflect(-viewDirection, normal), kind == 2 ? 2.7 : 4.2);
                 return (coat * light * (.55+.45*ambient) + gloss * reflected * (.41+.59*pow(1-facing, 2)))*R13Cabin(input.world,normal,viewDirection,0);

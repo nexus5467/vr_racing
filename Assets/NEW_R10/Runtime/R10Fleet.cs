@@ -30,6 +30,14 @@ namespace VRRacing.Desktop
         Camera rearCamera;
         bool capturing,ready,live;
         float next,titleUntil;
+        int lastRearFrame=-1;
+        R12Coach rearCoach;
+        Material boundGlass;
+        readonly Plane[] rearPlanes=new Plane[6];
+        readonly Vector4[] rearBounds=new Vector4[4];
+        int rearCount;
+        static readonly int RearLive=Shader.PropertyToID("_Live");
+        static readonly int RearView=Shader.PropertyToID("_View");
         readonly Vector3[] sites=new Vector3[17];
         Texture2DArray environmentMap;
         static readonly int Capture=Shader.PropertyToID("_R10Capture");
@@ -136,7 +144,8 @@ namespace VRRacing.Desktop
             car=nextCar;if(!ready)return;
             exhaust.Attach(car,mix);
             corners.Clear();exterior.Clear();body=null;lastCabin=false;live=false;
-            mirror.SetFloat("_Live",0);next=0;
+            if(boundGlass)boundGlass.SetFloat(RearLive,0);
+            boundGlass=null;rearCount=0;next=0;
             if(!car)return;
             if(car.GetComponent<R08WheelRig>()){
                 R11Cabins.Install(car,view);
@@ -154,6 +163,10 @@ namespace VRRacing.Desktop
                 return;
             }
             body=car.transform;
+            rearCount=3;
+            rearBounds[0]=new Vector4(-.96f,.959f,0,.16f);
+            rearBounds[1]=new Vector4(.974f,.959f,0,.16f);
+            rearBounds[2]=new Vector4(.003f,1.095f,-.113f,.115f);
             R12Coach.Fit(car,view,0);
             var panel=new GameObject("812 live cluster");panel.transform.SetParent(body,false);
             panel.AddComponent<R10Cluster>().Fit(car,view);
@@ -242,17 +255,21 @@ namespace VRRacing.Desktop
             w=Mathf.SmoothStep(0,.5f,Mathf.InverseLerp(.085f,.5f,w));
             ActiveProbe=index;
             Shader.SetGlobalVector(Capture,new Vector4(6*index,6*secondary,w,Mode==0?.32f:0));
-            if(!body||!view)return;
-            var inv=body.worldToLocalMatrix;
-            lens.SetMatrix(Frame,inv);
-            mirror.SetMatrix(Frame,inv);shade.SetMatrix(Frame,inv);leather.SetMatrix(Frame,inv);
+            if(!view)return;
             bool cabin=view.DesktopCockpit||view.XrActive;
             if(lastCabin!=cabin){
                 lastCabin=cabin;
                 foreach(var r in exterior)if(r)r.forceRenderingOff=cabin;
                 next=0;
             }
-            if(!cabin&&live){mirror.SetFloat("_Live",0);live=false;}
+            if(!cabin&&live){
+                if(boundGlass)boundGlass.SetFloat(RearLive,0);
+                live=false;
+            }
+            if(!body)return;
+            var inv=body.worldToLocalMatrix;
+            lens.SetMatrix(Frame,inv);
+            mirror.SetMatrix(Frame,inv);shade.SetMatrix(Frame,inv);leather.SetMatrix(Frame,inv);
 
             hardware.SetFloat(Brake,car.CarControl!=null?Mathf.Clamp01(car.CarControl.BrakeReverse):0);
             foreach(var c in corners){
@@ -263,32 +280,90 @@ namespace VRRacing.Desktop
                 c.rotor.localRotation=Quaternion.Euler(c.spin,0,0);
             }
         }
+        // Each R13 lens has 24 points on the perimeter and one fan centre.
+        // Derive the crop in metres, including the tall 4x4 mirrors. UV2.x is
+        // one at the fan centre and zero on the actual rounded trim.
+        internal void FitMirrors(Mesh mesh,Vector3[] p,Vector2[] uv){
+            if(p.Length%25!=0 || p.Length>25*rearBounds.Length)return;
+            var edge=new Vector2[p.Length];
+            rearCount=p.Length/25;
+            for(int j=0;j<rearCount;j++){
+                int a=j*25;
+                Vector3 center=p[a+24];
+                float w=Vector3.Distance(p[a],p[a+11]);
+                float h=Vector3.Distance(p[a+5],p[a+18]);
+                float radius=.5f*Mathf.Sqrt(w*w+h*h)+.012f;
+                rearBounds[j]=new Vector4(center.x,center.y,center.z,radius);
+                Vector2 middle=uv[a+24];
+                bool side=Mathf.Abs(middle.x-.5f)>.15f;
+                bool lower=middle.y<.4f;
+                float ratio=Mathf.Max(.28f,w/Mathf.Max(.001f,h))*(side?.91f:.94f);
+                float span=Mathf.Min(side?.346f:.564f,ratio*.295f);
+                float offset=side?Mathf.Sign(middle.x-.5f)*Mathf.Lerp(.20f,.273f,Mathf.InverseLerp(.5f,1.50f,ratio)):0;
+                float y=lower?.287f:side?.541f:.57f;
+                float height=lower?.467f:3*span/ratio;
+                for(int k=a;k<a+25;k++){
+                    Vector2 t=uv[k]-middle;
+                    t.x/=side?.32f:.61f;
+                    t.y/=lower?.43f:side?.67f:.58f;
+                    uv[k]=new Vector2(.5f+offset+t.x*span,y+t.y*height);
+                    edge[k]=new Vector2(k==a+24?1:0,side?1:0);
+                }
+            }
+            mesh.uv=uv;
+            mesh.uv2=edge;
+        }
+        bool RearVisible(Camera camera,Transform anchor){
+            // A single desktop frustum is not a safe test for stereo.
+            if(view.XrActive||rearCount==0)return true;
+            GeometryUtility.CalculateFrustumPlanes(camera,rearPlanes);
+            for(int j=0;j<rearCount;j++){
+                Vector4 lens=rearBounds[j];
+                Vector3 p=anchor.TransformPoint(new Vector3(lens.x,lens.y,lens.z));
+                int k=0;
+                while(k<6 && rearPlanes[k].GetDistanceToPoint(p)>=-lens.w)k++;
+                if(k==6)return true;
+            }
+            return false;
+        }
         void Reflect(ScriptableRenderContext context,Camera camera){
             if(!ready||capturing||!car||!view||(!view.XrActive&&!view.DesktopCockpit)||camera!=view.ActiveCamera)return;
-            if(!cockpitEffects)cockpitEffects=GetComponent<R13Cockpit>();
-            if(!body&&!cockpitEffects)return;
-            if(Time.unscaledTime<next)return;
-            next=Time.unscaledTime+1f/(Mode==0?12:Mode==1?24:36);
+            if(lastRearFrame==Time.frameCount)return;
             int width=Mode==0?320:Mode==1?576:864;
+            bool resize=!rear||rear.width!=width;
+            if(!resize&&Time.unscaledTime<next)return;
+            if(!cockpitEffects)cockpitEffects=GetComponent<R13Cockpit>();
+            if(!rearCoach)rearCoach=GetComponent<R12Coach>();
+            if(!rearCoach||(!body&&(!cockpitEffects||cockpitEffects.Surfaces==0)))return;
+            Material glass=body?mirror:cockpitEffects.Rear;
+            if(!glass)return;
+            var anchor=car.transform;
+            if(!resize&&live&&rear.IsCreated()&&!RearVisible(camera,anchor))return;
+            lastRearFrame=Time.frameCount;
+            next=Time.unscaledTime+1f/(Mode==0?12:Mode==1?24:36);
             if(!rearCamera){
                 var g=new GameObject("R10 rear camera");g.transform.SetParent(transform,false);
                 rearCamera=g.AddComponent<Camera>();rearCamera.enabled=false;
                 rearCamera.stereoTargetEye=StereoTargetEyeMask.None;
                 var d=rearCamera.GetUniversalAdditionalCameraData();d.renderPostProcessing=false;d.renderShadows=false;
-                d.requiresColorTexture=false;d.requiresDepthTexture=false;
+                d.requiresColorTexture=false;d.requiresDepthTexture=false;d.allowXRRendering=false;
+                rearCamera.allowMSAA=false;rearCamera.allowHDR=false;
+                rearCamera.nearClipPlane=.115f;rearCamera.fieldOfView=42;
             }
-            if(!rear||rear.width!=width){
+            if(resize){
                 if(rear){rearCamera.targetTexture=null;rear.Release();Destroy(rear);}
                 rear=new RenderTexture(width,width/3,16,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){
                     name="R10 Glass",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
-                rear.Create();rearCamera.targetTexture=rear;mirror.SetTexture("_View",rear);
+                rear.Create();rearCamera.targetTexture=rear;
+                rearCamera.aspect=(float)rear.width/rear.height;
+                rearCamera.farClipPlane=Mode==0?100:Mode==1?210:360;
+                boundGlass=null;
+            }else if(!rear.IsCreated()){
+                rear.Create();
             }
             rearCamera.clearFlags=camera.clearFlags;rearCamera.backgroundColor=camera.backgroundColor;
             rearCamera.cullingMask=camera.cullingMask&~(1<<5);
-            rearCamera.allowMSAA=false;rearCamera.allowHDR=false;rearCamera.fieldOfView=42;rearCamera.aspect=3;
-            rearCamera.nearClipPlane=.115f;rearCamera.farClipPlane=Mode==0?100:Mode==1?210:360;
-            int id=GetComponent<R12Coach>().Index;
-            var anchor=car.transform;
+            int id=rearCoach.Index;
             var point=id==19?new Vector3(0,2.62f,-4.28f):
                 id==18?new Vector3(0,1.18f,-1.19f):
                 id==17?new Vector3(0,1.64f,-2.41f):
@@ -297,11 +372,12 @@ namespace VRRacing.Desktop
             capturing=true;
             try{
                 UniversalRenderPipeline.RenderSingleCamera(context,rearCamera);
-                if(body){mirror.SetFloat("_Live",1);live=true;}
-                if(cockpitEffects && !body){
-                    cockpitEffects.Rear.SetTexture("_View",rear);
-                    cockpitEffects.Rear.SetFloat("_Live",1);
+                if(boundGlass!=glass){
+                    boundGlass=glass;
+                    glass.SetTexture(RearView,rear);
+                    live=false;
                 }
+                if(!live){glass.SetFloat(RearLive,1);live=true;}
                 MirrorFrames++;
             }finally{capturing=false;}
         }

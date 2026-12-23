@@ -1,3 +1,6 @@
+NEW R14.4 / Cabin lighting
+The light samples are baked from this project. Added front footwells and sills, optical and mirror tuning, front-door glass from existing vehicles, and interior responses to the route. The driving reel uses the existing Headland score. All previous credits and terms continue to apply.
+
 NEW R14.3 / Driver view
 New interior curves, roof trim, material response and contact shading for the existing roster. The driver-view film uses in-engine captures with a scripted glance and the project theme Headland. Base vehicles and textures retain their original terms.
 

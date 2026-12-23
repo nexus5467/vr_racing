@@ -8,24 +8,25 @@ Shader "VRRacing/NewR10/RearGlass" {
    #pragma target 3.5
    #pragma vertex R10Vert
    #pragma fragment frag
+   #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
-   TEXTURE2D(_View);SAMPLER(sampler_View);
+   #include "../Shaders/R144Mirror.hlsl"
    CBUFFER_START(UnityPerMaterial)
    float4x4 _BodyLocal;
    float _Live;
    CBUFFER_END
    half4 frag(R10Data i):SV_Target{
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float3 q=mul(_BodyLocal,float4(i.ws,1)).xyz;
     bool side=abs(q.x)>.7;
-    float u=side?(q.x-(q.x<0?-.960:.974))/.179:(q.x-.0029)/.199;
-    float v=side?(q.y-.9595)/.136:(q.y-1.0952)/.0485;
-    float2 uv=.5+float2(u,v);
-    uv.x=.5-(side?.318:.615)*u-(side?sign(q.x)*.303:0);
-    uv.y=.535+(side?.725:.582)*v;
-    float3 cam=SAMPLE_TEXTURE2D(_View,sampler_View,saturate(uv)).rgb;
-    float rim=smoothstep(.38,.524,max(abs(u),abs(v)));
-    float3 col=lerp(float3(.014,.023,.041),cam*float3(.71,.798,.84),_Live);
-    return half4(col*(1-.4*rim)+float3(.007,.015,.022)*saturate(v+.76),1);
+    float u=side?(q.x-(q.x<0?-.960:.974))/.179:(q.x-.0028)/.19875;
+    float v=side?(q.y-.9595)/.136:(q.y-1.09503)/.04855;
+    float2 uv=side?float2(.5-.262*sign(q.x)-.342*u,.544+.766*v):float2(.5-.564*u,.57+.45*v);
+    float2 frame=float2(u,v)*2;
+    float corner=side?.258:.27;
+    float2 d=abs(frame)-1+corner;
+    float border=corner-length(max(d,0))-min(max(d.x,d.y),0);
+    return R144Mirror(uv,border,side?1:0,_Live);
    }
    ENDHLSL
   }
