@@ -16,6 +16,7 @@ namespace VRRacing.Desktop
         public bool Loading=>loading!=null;
         public R147Catalogue Book{get;private set;}
         R147Signs signs;
+        public R155Garage Garage {get;private set;}
         Vector3 feet;
         public R148Arrival Arrival {get;private set;}
         float pitch=6,yaw,fastClock;
@@ -52,6 +53,8 @@ namespace VRRacing.Desktop
             feet=new Vector3(0,0,-5.55f);
             Eye.transform.SetPositionAndRotation(feet+Vector3.up*1.56f,Quaternion.Euler(pitch,0,0));
             signs=gameObject.AddComponent<R147Signs>();signs.Setup(Eye);
+            R155Aero.Fit(Book.cars[0].root,null);
+            Garage=gameObject.AddComponent<R155Garage>();Garage.Setup(this,signs);
             Arrival=gameObject.AddComponent<R148Arrival>();Arrival.Setup(Book,Eye);
             Visitor=gameObject.AddComponent<R149Visitor>();Visitor.Setup(this,feet,signs);
             SetLook(true);
@@ -96,6 +99,10 @@ namespace VRRacing.Desktop
             var pad=Gamepad.current;
             var mouse=Mouse.current;
             if(!Loading&&Visitor.Step(dt,ref feet))return;
+            if(!Loading&&Garage.Active>=0){
+                Garage.Control(pad!=null?pad.leftStick.ReadValue():Vector2.zero,false,false,false);
+                return;
+            }
             Vector2 motion=pad!=null?pad.leftStick.ReadValue():Vector2.zero;
             bool enter=pad!=null&&pad.buttonSouth.wasPressedThisFrame;
             if(key!=null){
@@ -136,6 +143,7 @@ namespace VRRacing.Desktop
             Arrival.Observe(Nearby,dt);
             if(Nearby==R154Rally.Slot&&R154Rally.Current&&R154Rally.KeyPressed())R154Rally.Current.Cycle();
             signs.Look(Nearby,false,Nearby>=0&&Arrival.Unlocked==Nearby);
+            if(Nearby>=0&&R155Garage.Shortcut()&&Garage.Begin(Nearby,false))return;
             if(enter&&Nearby>=0)Board(Nearby);
             else if(key!=null&&(key.enterKey.wasPressedThisFrame||key.numpadEnterKey.wasPressedThisFrame))Board(Nearby>=0?Nearby:0,Nearby<0);
         }

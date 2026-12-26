@@ -187,6 +187,7 @@ namespace VRRacing.Desktop
                 R153Lamps.Install(car,slot,exterior,hardware);
                 if(slot==R154Rally.Slot&&car.TryGetComponent<R153Lamps>(out var lamp))
                     R154Rally.Fit(car.transform,lamp.Front,exterior);
+                R155Garage.Install(car.transform,slot,exterior);
                 R11Cabins.Install(car,view);
                 return;
             }
@@ -198,6 +199,7 @@ namespace VRRacing.Desktop
                 if(r.name=="interior_car")cockpit=r;
             }
             if(!shell||!cockpit||shell.sharedMaterials.Length!=22||cockpit.sharedMaterials.Length<7){
+                R155Garage.Install(car.transform,slot,exterior);
                 R11Heritage.Install(car,view);
                 R153Lamps.Install(car,slot,exterior,hardware);
                 return;
@@ -260,6 +262,8 @@ namespace VRRacing.Desktop
             Part(body,"R11_Fins",grille,hardware,true);
             Part(body,"R10_Lining",wells,rubber,true);
             R153Lamps.Install(car,slot,exterior,hardware);
+            R155Aero.Fit(car.transform,exterior);
+            if(R155Garage.Install(car.transform,slot,exterior))return;
             foreach(var wheel in car.GetComponentsInChildren<WheelCollider>()){
                 var hub=body.InverseTransformPoint(wheel.transform.position);
                 var pivot=new GameObject("R10 hub").transform;pivot.SetParent(body,false);pivot.localPosition=hub;

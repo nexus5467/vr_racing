@@ -12,6 +12,8 @@ Shader "VRRacing/R147/Showroom enamel"{
   _Blend("Source",Float)=1
   _Back("Destination",Float)=0
   [HideInInspector] _R154Band("Rally stripe",Float)=0
+  [HideInInspector] _R155Pigment("Linear paint and metal",Vector)=(0,0,0,0)
+  [HideInInspector] _R155Layer("Paint atlas",Float)=0
  }
  SubShader{
   Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Geometry" "RenderType"="Opaque"}
@@ -36,7 +38,10 @@ Shader "VRRacing/R147/Showroom enamel"{
    CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST,_Tint,_Pack,_Upholstery;
     float _WheelRadius,_BumpScale,_R154Band;
+    float4 _R155Pigment;
+    float _R155Layer;
    CBUFFER_END
+   #include "R155Paint.cginc"
    #include "../Shaders/R148Door.hlsl"
    // R14.8. The entry order matches the two banks of six hanging softboxes.
    float4 _R148Bays[12];
@@ -156,10 +161,8 @@ Shader "VRRacing/R147/Showroom enamel"{
       n=SafeNormalize(t*detail.x+b*detail.y+n*detail.z);
      }
     #endif
-    float3 paint=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv).rgb*_Tint.rgb;
-    #if defined(_R154_LIVERY)
-     paint=R154Livery(i.original.xyz,_R154Band);
-    #endif
+    float3 atlas=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv).rgb;
+    float3 paint=atlas*_Tint.rgb;
     float coat=_Pack.x,metal=_Pack.y,glow=_Pack.z;
     float side=i.p.x>=0?1:-1;
     int index=station(i.p.xz);
@@ -231,6 +234,12 @@ Shader "VRRacing/R147/Showroom enamel"{
      metal=.04+.75*mask.r;
      coat=.11+.69*mask.a;
     }
+    #if defined(_R154_LIVERY)
+     paint=R154Livery(i.original.xyz,_R154Band,_R155Pigment);
+     if(_R155Pigment.w>0)metal=_R155Pigment.w;
+    #else
+     R155Coat(atlas,_Tint.rgb,i.uv,coat,paint,metal);
+    #endif
     [branch] if(rubber&&_WheelRadius>0){
      // Two shallow mould lines on the shoulder, softened before they become
      // subpixel. Coordinates stay locked to the wheel on mirrored instances.

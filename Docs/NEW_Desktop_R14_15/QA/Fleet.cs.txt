@@ -1,0 +1,121 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using VRRacing.Desktop;
+using VRRacing;
+[DefaultExecutionOrder(2300)] public class R155Runner:MonoBehaviour,PG.ICarControl{
+    public float Acceleration=>1;
+    public float BrakeReverse=>0;
+    public float Horizontal=>.36f;
+    public bool HandBrake=>false;
+    public float Pitch=>0;
+    public bool Boost=>false;
+    string dir="../VRwork/R14/After155/";
+    Camera cam;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");new GameObject().AddComponent<R155Runner>();
+    }
+    float startTime;
+    float observed;R155Wheels sample;
+    void LateUpdate(){
+        if(!sample)return;
+        observed=0;
+        for(int j=0;j<4;j++){
+            var w=sample.Hub(j);w.GetWorldPose(out var center,out _);
+            var delta=center-sample.Rim(j).transform.position;
+            observed=Mathf.Max(observed,Mathf.Abs(Vector3.Dot(delta,sample.transform.up)+sample.Radius(j)-w.radius));
+        }
+    }
+    void Update(){if(Time.realtimeSinceStartup-startTime>150)EditorApplication.Exit(5);}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    IEnumerator Start(){
+        startTime=Time.realtimeSinceStartup;Directory.CreateDirectory(dir);
+        Time.captureDeltaTime=1f/40; QualitySettings.vSyncCount=0;
+        yield return null; yield return null;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();var viewer=FindObjectOfType<XrViewDirector>();
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        for(int n=0;n<203;n++)yield return null;
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        var origin=sw.CurrentCar.transform;Vector3 p=origin.position;Quaternion rot=origin.rotation;
+        void Mode(bool inside){
+           var so=new SerializedObject(viewer);so.FindProperty("desktopCockpit").boolValue=inside;
+           so.ApplyModifiedPropertiesWithoutUndo();viewer.SendMessage("Apply");
+        }
+        var cameraObject=new GameObject("Inspection");
+        cam=cameraObject.AddComponent<Camera>();cam.enabled=false;cam.CopyFrom(viewer.ActiveCamera);cam.enabled=false;
+        cam.nearClipPlane=.04f;cam.fieldOfView=48;cam.cullingMask&=~(1<<5);
+        for(int i=0;i<12;i++){
+            if(i>0){sw.SwitchToNext();yield return null;}
+            var car=sw.CurrentCar;var t=car.transform;var rb=car.GetComponent<Rigidbody>();
+            rb.position=p+Vector3.up*.1f;rb.rotation=rot;rb.velocity=rb.angularVelocity=Vector3.zero;
+            t.SetPositionAndRotation(rb.position,rot);Physics.SyncTransforms();
+            Mode(false);
+            for(int k=0;k<22;k++)yield return null;
+            string label=i.ToString("00");
+            var kit=car.GetComponent<R155Wheels>();var coat=car.GetComponent<R155Paint>();
+            void Check(bool result,string field){if(!result){Debug.LogError($"FAIL {i} {field}");EditorApplication.Exit(7);throw new System.Exception(field);}}
+            Check(kit&&kit.Style==i&&coat&&coat.Count>0&&coat.Index==0,"components");
+            sample=kit;yield return null;sample=null;
+            for(int j=0;j<4;j++){
+                var rim=kit.Rim(j);var pad=kit.Caliper(j);
+                float light=Vector3.Distance(rim.transform.position,pad.transform.position);
+                Check(rim.sharedMesh&&pad.sharedMesh&&rim.sharedMesh.GetIndexCount(0)>0&&light<.0002f,"rim alignment");
+                Check(!rim.GetComponent<Renderer>().forceRenderingOff&&!pad.GetComponent<Renderer>().forceRenderingOff,"visible");
+                var wheel=kit.Hub(j);wheel.GetWorldPose(out var center,out _);
+                float gap=Vector3.Dot(center-rim.transform.position,t.up)+kit.Radius(j)-wheel.radius;
+                Check(observed<.001f,"rolling radius "+observed);
+                if(j==0)Debug.Log($"R155 HUB {i} maxGap={observed:F6} rim={rim.sharedMesh.GetIndexCount(0)/3} pad={pad.sharedMesh.GetIndexCount(0)/3} paint={coat.Count}");
+            }
+            void Frame(float x,float y,float z,float ax,float ay,float az){
+                cam.transform.position=t.TransformPoint(x,y,z);cam.transform.LookAt(t.TransformPoint(ax,ay,az));
+            }
+            float zf=1.35f;
+            foreach(var w in t.GetComponentsInChildren<WheelCollider>())if(t.InverseTransformPoint(w.transform.position).z>.1f)zf=t.InverseTransformPoint(w.transform.position).z;
+            Frame(-2.07f,.51f,zf+.19f,-.8f,.38f,zf);Shot("wheel"+label);
+            Frame(-3.61f,1.03f,2.82f,0,.74f,.26f);Shot("front"+label);
+            Frame(3.94f,.95f,-1.86f,0,.72f,-.16f);Shot("rear"+label);
+            if(i==0){
+                Frame(-1.12f,.59f,3.68f,-.18f,.47f,1.92f);Shot("grille");
+                Frame(.94f,.64f,-3.74f,.12f,.61f,-1.8f);Shot("tail");
+                Frame(-1.64f,.48f,1.87f,-.78f,.5f,1.29f);Shot("arch");
+            }
+            int paint=(i*3+2)%7+1;
+            kit.Apply((i+2)%12,3,2);coat.Apply(paint);
+            Frame(-3.61f,1.03f,2.82f,0,.74f,.26f);Shot("tuned"+label);
+            Check(kit.Style==(i+2)%12&&kit.Surface.GetFloat("_Finish")==3&&kit.Surface.GetFloat("_Caliper")==2&&coat.Index==paint,"edit");
+            Mode(true);for(int n=0;n<5;n++)yield return null;
+            Check(kit.Rim(2).GetComponent<Renderer>().forceRenderingOff&&kit.Caliper(1).GetComponent<Renderer>().forceRenderingOff,"hide");
+            Mode(false);for(int n=0;n<4;n++)yield return null;
+            Check(!kit.Rim(0).GetComponent<Renderer>().forceRenderingOff&&kit.Style==(i+2)%12&&coat.Index==paint,"return");
+            if(i==5)foreach(var prior in car.GetComponent<R154Gear>().Wheels)Check(prior.forceRenderingOff,"no duplicated wheels");
+            Debug.Log($"ROUND {i} {sw.CurrentIndex} cockpit=ok");
+            if(i>=0){
+                var old=car.CarControl;car.CarControl=this;
+                var rotor=kit.Rim(0).transform;var cal=kit.Caliper(0).transform;float spin=0,yaw=0;
+                var last=rotor.localRotation;
+                for(int n=0;n<85;n++){
+                    yield return null;
+                    spin+=Quaternion.Angle(last,rotor.localRotation);last=rotor.localRotation;
+                    yaw=Mathf.Max(yaw,Quaternion.Angle(Quaternion.identity,cal.parent.localRotation));
+                    Check(Quaternion.Angle(Quaternion.identity,cal.localRotation)<.01f,"caliper rotation");
+                }
+                Debug.Log($"R155 MOTION {i} spin={spin:F1} steer={yaw:F1} kmh={rb.velocity.magnitude*3.6f:F1}");
+                Check(spin>20&&yaw>.5f,"motion");car.CarControl=old;
+            }
+        }
+        Debug.Log("ROUND DONE");EditorApplication.Exit(0);
+    }
+}
+#endif

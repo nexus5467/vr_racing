@@ -1,0 +1,83 @@
+R155 rally guards fitted
+R155 812 aero fitted, vertices=22940 race=False
+R155 fitted 0 hall=True rim=0 hidden=12 front=0.360 rear=0.369
+R155 stand 0 paint=1 wheels=True spec=0/0/0/1
+R155 fitted 1 hall=True rim=1 hidden=4 front=0.350 rear=0.360
+R155 stand 1 paint=1 wheels=True spec=0/1/0/0
+R155 fitted 2 hall=True rim=2 hidden=4 front=0.345 rear=0.345
+R155 stand 2 paint=1 wheels=True spec=0/2/0/2
+R155 fitted 3 hall=True rim=3 hidden=4 front=0.330 rear=0.355
+R155 stand 3 paint=1 wheels=True spec=0/3/0/0
+R155 fitted 4 hall=True rim=4 hidden=4 front=0.290 rear=0.290
+R155 stand 4 paint=1 wheels=True spec=0/4/0/1
+R155 fitted 5 hall=True rim=5 hidden=4 front=0.325 rear=0.325
+R155 stand 5 paint=1 wheels=True spec=0/5/0/3
+R155 fitted 6 hall=True rim=6 hidden=4 front=0.335 rear=0.350
+R155 stand 6 paint=1 wheels=True spec=0/6/0/0
+R155 fitted 7 hall=True rim=7 hidden=4 front=0.330 rear=0.355
+R155 stand 7 paint=1 wheels=True spec=0/7/0/0
+R155 fitted 8 hall=True rim=8 hidden=4 front=0.335 rear=0.350
+R155 stand 8 paint=1 wheels=True spec=0/8/0/0
+R155 fitted 9 hall=True rim=9 hidden=12 front=0.320 rear=0.320
+R155 stand 9 paint=1 wheels=True spec=0/9/0/0
+R155 fitted 10 hall=True rim=10 hidden=12 front=0.340 rear=0.340
+R155 stand 10 paint=1 wheels=True spec=0/10/0/2
+R155 fitted 11 hall=True rim=11 hidden=8 front=0.400 rear=0.400
+R155 stand 11 paint=1 wheels=True spec=0/11/0/0
+XRTEST initial True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+XRTEST near 5 eye=(2.70, 1.54, 8.65) unlock=5
+XRTEST physical approach True
+XRTEST open workshop True
+XRTEST no forced VR movement True
+XRTEST thumbstick hold one step True
+XRTEST reset preview True
+R155 cancel 5 0/5/0/3
+XRTEST cancel preview True
+XRTEST rally stand without rack True
+XRTEST VR held Y single mount True
+XRTEST VR unmount True
+XRTEST VR reset auto True
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+XRTEST second mount True
+XRTEST four selections True
+R155 commit 5 1/6/3/0
+XRTEST confirm without boarding True
+XRTEST second visit True
+XRTEST physical lean True
+XRTEST seat centre True
+XRTEST door shut True
+R155 rally guards fitted
+R155 fitted 5 hall=False rim=6 hidden=4 front=0.325 rear=0.325
+XRTEST configuration carried to grid 1/6/3/0 True
+XRTEST rack selection persists True
+XRTEST race Sprint4
+XRTEST retained lean at grid err=3.814697E-06 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+XRTEST dash True
+XRTEST drive ready True
+XRTEST grid drift=0.0003662109
+XRTEST no late reset True
+R155 fitted 6 hall=False rim=6 hidden=4 front=0.335 rear=0.350
+R155 fitted 7 hall=False rim=7 hidden=4 front=0.330 rear=0.355
+R155 fitted 8 hall=False rim=8 hidden=4 front=0.335 rear=0.350
+R155 fitted 9 hall=False rim=9 hidden=12 front=0.320 rear=0.320
+R155 fitted 10 hall=False rim=10 hidden=12 front=0.340 rear=0.340
+R155 fitted 11 hall=False rim=11 hidden=8 front=0.400 rear=0.400
+R155 812 aero fitted, vertices=22940 race=True
+R155 fitted 0 hall=False rim=0 hidden=0 front=0.360 rear=0.369
+R155 fitted 1 hall=False rim=1 hidden=4 front=0.350 rear=0.360
+R155 fitted 2 hall=False rim=2 hidden=4 front=0.345 rear=0.345
+R155 fitted 3 hall=False rim=3 hidden=4 front=0.330 rear=0.355
+R155 fitted 4 hall=False rim=4 hidden=4 front=0.290 rear=0.290
+R155 rally guards fitted
+R155 fitted 5 hall=False rim=6 hidden=4 front=0.325 rear=0.325
+XRTEST configuration retained after 12 switches True
+XRTEST DONE errors=0 frames=0

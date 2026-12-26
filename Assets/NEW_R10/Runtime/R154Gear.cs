@@ -48,17 +48,24 @@ namespace VRRacing.Desktop
                    f.TryGetComponent<MeshRenderer>(out var r)&&r.enabled)node.Wheels.Add(r);
             }
             if(!shell||node.Wheels.Count!=4){Debug.LogWarning("R154 unexpected rally wheel layout");Destroy(node);return;}
+            var replacement=Resources.Load<Shader>("R155Rim");
+            bool guardsOnly=replacement&&replacement.isSupported;
             using(var s=new BinaryReader(new MemoryStream(source.bytes,false))){
                 if(s.ReadUInt32()!=0x34315247)throw new InvalidDataException("R154 gear");
-                node.left=Read(s,"R154 left",true);
-                s.BaseStream.Position=4;
-                node.right=Read(s,"R154 right");
+                if(guardsOnly){
+                    int n=s.ReadInt32(),m=s.ReadInt32();
+                    s.BaseStream.Position+=n*21L+m*2L;
+                }else{
+                    node.left=Read(s,"R154 left",true);
+                    s.BaseStream.Position=4;
+                    node.right=Read(s,"R154 right");
+                }
                 node.arches=Read(s,"R154 arc guards");
             }
             Resources.UnloadAsset(source);
             node.finish=new Material(shader){name="R154 powder coat"};
             node.finish.SetFloat("_Gallery",exterior==null?1:0);
-            foreach(var wheel in node.Wheels){
+            if(!guardsOnly)foreach(var wheel in node.Wheels){
                 wheel.GetComponent<MeshFilter>().sharedMesh=wheel.name.EndsWith("L")?node.left:node.right;
                 // Assign exactly one slot even when the donor had four.
                 wheel.sharedMaterials=new[]{node.finish};
@@ -71,12 +78,12 @@ namespace VRRacing.Desktop
             mr.reflectionProbeUsage=ReflectionProbeUsage.Off;mr.lightProbeUsage=LightProbeUsage.Off;
             mr.sharedMaterial=node.finish;
             node.Register(exterior);
-            Debug.Log("R154 gear fitted wheels="+node.Wheels.Count+" meshes=3 slots=5");
+            Debug.Log(guardsOnly?"R155 rally guards fitted":"R154 gear fitted wheels="+node.Wheels.Count+" meshes=3 slots=5");
         }
         void Register(List<Renderer> exterior){
             if(exterior==null)return;
             if(Guards&&!exterior.Contains(Guards))exterior.Add(Guards);
-            foreach(var r in Wheels)if(r&&!exterior.Contains(r))exterior.Add(r);
+            if(left)foreach(var r in Wheels)if(r&&!exterior.Contains(r))exterior.Add(r);
         }
         void OnDestroy(){
             if(finish)Destroy(finish);

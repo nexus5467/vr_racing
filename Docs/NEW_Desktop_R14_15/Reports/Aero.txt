@@ -1,0 +1,18 @@
+intake 7812 triangles
+rear 3264 triangles
+arches 10728 triangles
+22940 vertices 21804 triangles 903976 bytes 52cd126f982bdb29165b88e7d63cb98659fe6744765974e7c8374ca49db5a58b
+positions, normals, indices, triangle winding OK
+F -1 compression 0 mm, conservative clearance bound 5.92
+F -1 compression 12 mm, conservative clearance bound 6.0
+F -1 compression 20 mm, conservative clearance bound 5.84
+F 1 compression 0 mm, conservative clearance bound 5.46
+F 1 compression 12 mm, conservative clearance bound 6.0
+F 1 compression 20 mm, conservative clearance bound 5.18
+R -1 compression 0 mm, conservative clearance bound 30.81
+R -1 compression 12 mm, conservative clearance bound 33.6
+R -1 compression 20 mm, conservative clearance bound 29.64
+R 1 compression 0 mm, conservative clearance bound 30.81
+R 1 compression 12 mm, conservative clearance bound 33.6
+R 1 compression 20 mm, conservative clearance bound 29.64
+Verified 903976 bytes. SHA256 52cd126f982bdb29165b88e7d63cb98659fe6744765974e7c8374ca49db5a58b

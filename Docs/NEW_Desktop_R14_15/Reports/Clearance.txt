@@ -1,0 +1,12 @@
+00 wheel=7714 caliper=742 clearance lower bound 1.0000 mm
+01 wheel=7588 caliper=742 clearance lower bound 1.0000 mm
+02 wheel=8172 caliper=742 clearance lower bound 1.0000 mm
+03 wheel=7802 caliper=742 clearance lower bound 1.0000 mm
+04 wheel=7590 caliper=742 clearance lower bound 1.0000 mm
+05 wheel=7866 caliper=742 clearance lower bound 1.0000 mm
+06 wheel=8012 caliper=742 clearance lower bound 1.0000 mm
+07 wheel=7826 caliper=742 clearance lower bound 1.0000 mm
+08 wheel=8744 caliper=742 clearance lower bound 1.0000 mm
+09 wheel=8474 caliper=742 clearance lower bound 1.0000 mm
+10 wheel=7464 caliper=742 clearance lower bound 1.0000 mm
+11 wheel=8786 caliper=742 clearance lower bound 1.0000 mm

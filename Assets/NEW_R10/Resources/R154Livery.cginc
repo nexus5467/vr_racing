@@ -19,7 +19,7 @@ float R154Number(float2 q){
     six=max(six,-min(throat,counter));
     return min(zero,six);
 }
-float3 R154Livery(float3 p,float stripe){
+float3 R154Livery(float3 p,float stripe,float4 pigment){
     const float3 white=float3(.826,.865,.915);
     const float3 navy=float3(.007,.019,.067);
     const float3 blue=float3(.009,.098,.665);
@@ -29,7 +29,8 @@ float3 R154Livery(float3 p,float stripe){
     float x=abs(p.x);
     // Preserve the authored twin inlays. A narrow navy inner edge and
     // orange pin line follow each stripe across the bonnet and roof.
-    float3 c=white;
+    // Change the ground only. The 06, borders and pinstripes retain their inks.
+    float3 c=pigment.w>0?pigment.rgb:white;
     [branch] if(stripe>.5){
         float3 band=lerp(navy,blue,R154Ink(.091-x,aa));
         c=lerp(band,orange,R154Ink(abs(x-.184)-.005,aa));

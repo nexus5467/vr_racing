@@ -1,0 +1,51 @@
+R155 812 aero fitted, vertices=22940 race=True
+R155 fitted 0 hall=False rim=0 hidden=0 front=0.360 rear=0.369
+R155 HUB 0 maxGap=0.000000 rim=7714 pad=742 paint=1
+ROUND 0 0 cockpit=ok
+R155 MOTION 0 spin=599.8 steer=14.4 kmh=24.6
+R155 fitted 1 hall=False rim=1 hidden=4 front=0.350 rear=0.360
+R155 HUB 1 maxGap=0.000000 rim=7588 pad=742 paint=1
+ROUND 1 1 cockpit=ok
+R155 MOTION 1 spin=1945.2 steer=14.4 kmh=45.6
+R155 fitted 2 hall=False rim=2 hidden=4 front=0.345 rear=0.345
+R155 HUB 2 maxGap=0.000000 rim=8172 pad=742 paint=1
+ROUND 2 2 cockpit=ok
+R155 MOTION 2 spin=1945.2 steer=14.4 kmh=45.6
+R155 fitted 3 hall=False rim=3 hidden=4 front=0.330 rear=0.355
+R155 HUB 3 maxGap=0.000000 rim=7802 pad=742 paint=1
+ROUND 3 3 cockpit=ok
+R155 MOTION 3 spin=1945.2 steer=14.4 kmh=45.6
+R155 fitted 4 hall=False rim=4 hidden=4 front=0.290 rear=0.290
+R155 HUB 4 maxGap=0.000000 rim=7590 pad=742 paint=1
+ROUND 4 4 cockpit=ok
+R155 MOTION 4 spin=1945.2 steer=14.4 kmh=45.6
+R155 rally guards fitted
+R155 fitted 5 hall=False rim=5 hidden=4 front=0.325 rear=0.325
+R155 HUB 5 maxGap=0.000000 rim=7866 pad=742 paint=1
+ROUND 5 5 cockpit=ok
+R155 MOTION 5 spin=1945.2 steer=14.4 kmh=45.6
+R155 fitted 6 hall=False rim=6 hidden=4 front=0.335 rear=0.350
+R155 HUB 6 maxGap=0.000000 rim=8012 pad=742 paint=1
+ROUND 6 6 cockpit=ok
+R155 MOTION 6 spin=1945.2 steer=14.4 kmh=45.6
+R155 fitted 7 hall=False rim=7 hidden=4 front=0.330 rear=0.355
+R155 HUB 7 maxGap=0.000000 rim=7826 pad=742 paint=1
+ROUND 7 7 cockpit=ok
+R155 MOTION 7 spin=1945.2 steer=14.4 kmh=45.6
+R155 fitted 8 hall=False rim=8 hidden=4 front=0.335 rear=0.350
+R155 HUB 8 maxGap=0.000000 rim=8744 pad=742 paint=1
+ROUND 8 8 cockpit=ok
+R155 MOTION 8 spin=1945.2 steer=14.4 kmh=45.6
+R155 fitted 9 hall=False rim=9 hidden=12 front=0.320 rear=0.320
+R155 HUB 9 maxGap=0.000000 rim=8474 pad=742 paint=3
+ROUND 9 9 cockpit=ok
+R155 MOTION 9 spin=1863.9 steer=22.2 kmh=37.2
+R155 fitted 10 hall=False rim=10 hidden=12 front=0.340 rear=0.340
+R155 HUB 10 maxGap=0.000000 rim=7464 pad=742 paint=1
+ROUND 10 10 cockpit=ok
+R155 MOTION 10 spin=2259.6 steer=14.4 kmh=50.5
+R155 fitted 11 hall=False rim=11 hidden=8 front=0.400 rear=0.400
+R155 HUB 11 maxGap=0.000000 rim=8786 pad=742 paint=1
+ROUND 11 11 cockpit=ok
+R155 MOTION 11 spin=1205.8 steer=14.4 kmh=32.5
+ROUND DONE

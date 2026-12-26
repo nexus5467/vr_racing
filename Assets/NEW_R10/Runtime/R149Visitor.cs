@@ -15,7 +15,7 @@ namespace VRRacing.Desktop
         public int Near {get;private set;}=-1;
         public float Opacity=>cover?cover.Opacity:0;
         public struct Frame {
-            public bool tracked,confirm,cancel,centre,rack;
+            public bool tracked,confirm,cancel,centre,rack,workshop;
             public Vector3 position;
             public Quaternion rotation;
             public Vector2 walk;
@@ -63,6 +63,7 @@ namespace VRRacing.Desktop
             var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
             left.TryGetFeatureValue(XRKeys.primary2DAxis,out f.walk);
             left.TryGetFeatureValue(XRKeys.secondaryButton,out f.rack);
+            left.TryGetFeatureValue(XRKeys.primaryButton,out f.workshop);
             if(right.TryGetFeatureValue(XRKeys.primary2DAxis,out var turn))f.turn=turn.x;
             right.TryGetFeatureValue(XRKeys.primaryButton,out f.confirm);
             right.TryGetFeatureValue(XRKeys.secondaryButton,out f.cancel);
@@ -107,9 +108,11 @@ namespace VRRacing.Desktop
         }
         static float Fade(float s)=>Mathf.SmoothStep(0,1,s);
         Vector3 Floor=>new Vector3(eye.position.x,0,eye.position.z);
-        bool heldRack;
+        bool heldRack,heldWorkshop;
         void Browse(Frame f,float dt,bool select,bool recenter){
             if(recenter)Rebase(f,Floor+Vector3.up*1.56f,eye.forward);
+            bool open=(f.workshop&&!heldWorkshop)||R155Garage.Shortcut();
+            heldWorkshop=f.workshop;
             turnLock=Mathf.Max(0,turnLock-dt);
             if(Mathf.Abs(f.turn)<.3f)snapArmed=true;
             if(snapArmed&&turnLock<=0&&Mathf.Abs(f.turn)>.72f){
@@ -134,13 +137,16 @@ namespace VRRacing.Desktop
             int pick=hall.Arrival.Focused;
             bool valid=Near>=0&&pick==Near;
             int id=valid?pick:-1;
+            if(open&&id>=0&&hall.Garage.Begin(id,true)){
+                velocity=Vector2.zero;heldRack=f.rack;cover.Prompt(null);shown=-2;return;
+            }
             bool rack=id==R154Rally.Slot&&R154Rally.Current;
             bool toggle=rack&&((f.rack&&!heldRack)||R154Rally.KeyPressed());
             heldRack=f.rack;
             if(toggle)R154Rally.Current.Cycle();
             if(shown!=id||recenter||toggle){
                 shown=id;helpAge=0;
-                cover.Prompt(rack?"辅助灯架  "+R154Rally.Label+"    左手 Y 切换\nA 或右扳机开门":id<0?intro:"<color=#83F4D9>"+R147Showroom.Names[id]+"</color>\nA 或右扳机开门");
+                cover.Prompt(rack?"灯架 "+R154Rally.Label+"    左 Y 切换\n左 X 改装    A / 右扳机开门":id<0?intro:"<color=#83F4D9>"+R147Showroom.Names[id]+"</color>\n左 X 改装    A / 右扳机开门");
             }
             helpAge+=dt;
             if(helpAge>4.8f)cover.Prompt(null);
@@ -161,6 +167,7 @@ namespace VRRacing.Desktop
 #endif
             if(!active){
                 if(live){
+                    if(hall.Garage.Active>=0)hall.Garage.End(false);
                     if(load!=null){
                         R148Drive.Arm(slot);load.allowSceneActivation=true;live=false;
                         return true;
@@ -171,6 +178,7 @@ namespace VRRacing.Desktop
                 return load!=null;
             }
             if(!live){
+                if(hall.Garage.Active>=0)hall.Garage.End(false);
                 live=true;signs.DesktopVisible(false);
                 if(!cover)cover=R149Comfort.Create(hall.Eye);
                 cover.Cover(1);origin=desktopFeet+Vector3.up*1.56f;
@@ -197,6 +205,12 @@ namespace VRRacing.Desktop
             if(stable<.17f){cover.Cover(1);return true;}
             float recovery=1-Fade((stable-.17f)/.28f);
             if(Phase==Stage.Browse){
+                if(hall.Garage.Active>=0){
+                    hall.Garage.Control(f.walk,select&&stable>.38f,abort,f.rack&&!heldRack);
+                    heldRack=f.rack;heldWorkshop=f.workshop;
+                    if(hall.Garage.Active<0){velocity=Vector2.zero;shown=-2;}
+                    cover.Cover(Mathf.Max(1-Fade(phaseAge/.35f),recovery));return true;
+                }
                 Browse(f,dt,select&&stable>.38f,recenter);
                 cover.Cover(Mathf.Max(cover.Opacity,recovery));return true;
             }

@@ -1,0 +1,13 @@
+00 split-five    6395v  7714t + 742t = 8456
+01 heritage      6171v  7588t + 742t = 8330
+02 turbine       6883v  8172t + 742t = 8914
+03 wishbone      6478v  7802t + 742t = 8544
+04 petal         6283v  7590t + 742t = 8332
+05 gravel        6171v  7866t + 742t = 8608
+06 swept-pairs   6551v  8012t + 742t = 8754
+07 centrelock    6490v  7826t + 742t = 8568
+08 basket        7015v  8744t + 742t = 9486
+09 clover        6883v  8474t + 742t = 9216
+10 forged-six    5931v  7464t + 742t = 8206
+11 beadlock      7051v  8786t + 742t = 9528
+Verified 1898798 bytes. SHA256 95885731343ffb15210f587fdd382e691021c1bb545e4a43e3f89df63db39074

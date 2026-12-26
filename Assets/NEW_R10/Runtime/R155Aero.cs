@@ -1,0 +1,90 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace VRRacing.Desktop
+{
+    // The two kit parts are already in chassis space. The exhibit's stand
+    // has an extra translation, so attach to their actual common parent.
+    [DisallowMultipleComponent]
+    public sealed class R155Aero : MonoBehaviour
+    {
+        const string Name = "R155 812 ducts and underbody";
+        Mesh geometry;
+        Material finish;
+        MeshRenderer part;
+
+        public static void Fit(Transform root, List<Renderer> exterior)
+        {
+            if (!root) return;
+            bool race = exterior != null;
+            if (!race && root.childCount == 0) return;
+            var chassis = race ? root : root.GetChild(0);
+            string fins = race ? "R11_Fins" : "Exhibit 9";
+            string wells = race ? "R10_Lining" : "Exhibit 7";
+            if (!chassis.Find(fins) || !chassis.Find(wells)) return;
+            var cached = chassis.Find(Name);
+            R155Aero owner;
+            if (cached)
+            {
+                if (!cached.TryGetComponent(out owner) || !owner.part) return;
+            }
+            else
+            {
+                var shader = Resources.Load<Shader>("R155Aero");
+                var source = Resources.Load<TextAsset>("R155AeroData");
+                if (!shader || !shader.isSupported || !source)
+                {
+                    Debug.LogWarning("R155 using original 812 grille and wheel wells");
+                    return;
+                }
+                Mesh mesh;
+                try
+                {
+                    using (var stream = new MemoryStream(source.bytes, false))
+                    using (var reader = new BinaryReader(stream))
+                        mesh = R10Fleet.Decode(reader, Name);
+                }
+                catch (System.Exception error)
+                {
+                    Debug.LogWarning("R155 retaining original 812 parts. " + error.Message);
+                    return;
+                }
+                finally { Resources.UnloadAsset(source); }
+
+                var obj = new GameObject(Name) { layer = chassis.gameObject.layer };
+                obj.transform.SetParent(chassis, false);
+                owner = obj.AddComponent<R155Aero>();
+                owner.geometry = mesh;
+                owner.finish = new Material(shader) { name = "812 graphite and satin alloy" };
+                owner.finish.SetFloat("_RoadSet", race ? 1f : 0f);
+                obj.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = owner.part = obj.AddComponent<MeshRenderer>();
+                r.sharedMaterial = owner.finish;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.lightProbeUsage = LightProbeUsage.Off;
+                r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                Debug.Log("R155 812 aero fitted, vertices=" + mesh.vertexCount + " race=" + race);
+            }
+            // Retire only the standalone kit pieces. Leave the stock
+            // undertray, grille badge, lamps and bumper shell in place.
+            foreach (Transform child in chassis)
+            {
+                if (child.name != fins && child.name != wells) continue;
+                if (!child.TryGetComponent<MeshRenderer>(out var old)) continue;
+                old.enabled = false;
+                exterior?.Remove(old);
+            }
+            owner.part.forceRenderingOff = false;
+            if (race && !exterior.Contains(owner.part)) exterior.Add(owner.part);
+        }
+
+        void OnDestroy()
+        {
+            if (geometry) Destroy(geometry);
+            if (finish) Destroy(finish);
+        }
+    }
+}

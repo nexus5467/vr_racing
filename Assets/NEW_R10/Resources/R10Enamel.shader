@@ -10,6 +10,8 @@ Shader "VRRacing/NewR10/Enamel" {
   _Finish("Coat / Metal / Maps / 812 return",Vector)=(1,.14,0,1)
   _Cull("Cull",Float)=2
   [HideInInspector] _R154Band("Rally stripe",Float)=0
+  [HideInInspector] _R155Pigment("Linear paint and metal",Vector)=(0,0,0,0)
+  [HideInInspector] _R155Layer("Paint atlas",Float)=0
  }
  SubShader{
   Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
@@ -35,7 +37,10 @@ Shader "VRRacing/NewR10/Enamel" {
    CBUFFER_START(UnityPerMaterial)
     float4 _BaseColor,_BaseMap_ST,_Finish;
     float _BumpScale,_OcclusionStrength,_R154Band;
+    float4 _R155Pigment;
+    float _R155Layer;
    CBUFFER_END
+   #include "R155Paint.cginc"
    float4x4 _R13Local;
    float4 _R144Sky,_R144Bounce,_R144Source,_R144Edges,_R144Beam,_R144Water;
    struct App {
@@ -80,23 +85,26 @@ Shader "VRRacing/NewR10/Enamel" {
     #endif
     // Preserve the two-sided R08 shell and the separate 812 inner-return AO.
     if(_Finish.z==0&&_Finish.w==0&&dot(n,v)<0)n=-n;
-    float3 paint=_BaseColor.rgb;
-    #if defined(_R154_LIVERY)
-     paint=R154Livery(i.local,_R154Band);
-    #endif
+    float3 paint=_BaseColor.rgb,atlas=1;
     float coat=_Finish.x,metal=_Finish.y;
     float ao=1-.82*_Finish.w*smoothstep(.07,1,i.uv.x);
     [branch] if(_Finish.z>.5){
-     paint*=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv).rgb;
+     atlas=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv).rgb;
+     paint*=atlas;
      [branch] if(_Finish.z>1.5){
       float4 mask=SAMPLE_TEXTURE2D(_MetallicGlossMap,sampler_MetallicGlossMap,i.uv);
       metal=.04+.75*mask.r;coat=.11+.69*mask.a;
       ao=lerp(1,SAMPLE_TEXTURE2D(_OcclusionMap,sampler_OcclusionMap,i.uv).g,_OcclusionStrength);
-     }else{
-      // PG86 and S34 use one atlas for painted panels and dark trim.
-      coat+=max(0,.78-coat)*smoothstep(.044,.245,max(paint.r,max(paint.g,paint.b)));
      }
     }
+    #if defined(_R154_LIVERY)
+     paint=R154Livery(i.local,_R154Band,_R155Pigment);
+     if(_R155Pigment.w>0)metal=_R155Pigment.w;
+    #else
+     R155Coat(atlas,_BaseColor.rgb,i.uv,coat,paint,metal);
+     // Use the final panel colour for the scalar finish, as in R147Finish.
+     if(_Finish.z==1)coat+=max(0,.78-coat)*smoothstep(.044,.245,max(paint.r,max(paint.g,paint.b)));
+    #endif
     bool wheel=_Finish.z>2.5;
     float clear=smoothstep(.16,.77,coat);
     float pearl=smoothstep(.25,.67,min(paint.r,min(paint.g,paint.b)));
