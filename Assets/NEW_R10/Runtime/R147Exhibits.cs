@@ -12,6 +12,8 @@ namespace VRRacing.Desktop
         // The opacity atlas also covers indicators and the 4x4 lamp reflectors.
         readonly Dictionary<(Material,bool,float,Vector4),Material> replacements=new Dictionary<(Material,bool,float,Vector4),Material>();
         readonly List<Renderer> details=new List<Renderer>();
+        static readonly int GrainId=Shader.PropertyToID("_R151Grain");
+        Texture2D grain;
         Shader finish;
         Transform eye;
         float next;
@@ -104,8 +106,26 @@ namespace VRRacing.Desktop
             if(aperture.w>0)m.SetVector("_LensBox",aperture);
             replacements.Add(key,m);return m;
         }
+        // One linear, mip-filtered grain atlas for all booths, including the
+        // separately loaded PG86 and CAB3 trim. Keep the race scene's globals separate.
+        void BindGrain(){
+            var asset=Resources.Load<TextAsset>("R12Grain");
+            if(!asset)return;
+            var pixels=asset.bytes;
+            Resources.UnloadAsset(asset);
+            if(pixels.Length!=512*512*4)return;
+            grain=new Texture2D(512,512,TextureFormat.RGBA32,true,true){
+                name="Gallery hide, satin, veneer and cloth",
+                wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=2
+            };
+            grain.SetPixelData(pixels,0);
+            grain.Apply(true,true);
+            owned.Add(grain);
+            Shader.SetGlobalTexture(GrainId,grain);
+        }
         public void Setup(R147Catalogue book,Transform camera){
             finish=Resources.Load<Shader>("R147Finish");eye=camera;
+            BindGrain();
             int[] dash={-1,10,14,10,11,12,12,10,11,-1,-1,-1};
             var neutral=Make(new Color(.064f,.075f,.09f),.16f,.015f,surface:Surface.Upholstery);
             var saddle=Make(new Color(.152f,.068f,.032f),.16f,.015f,surface:Surface.Upholstery);
@@ -183,7 +203,7 @@ namespace VRRacing.Desktop
             var pieces=new Mesh[10];
             using(var data=new BinaryReader(new MemoryStream(src.bytes,false))){
                 for(int i=0;i<pieces.Length;i++){
-                    pieces[i]=R10Fleet.Decode(data,"Exhibit "+i);
+                    pieces[i]=R10Fleet.Decode(data,"Exhibit "+i,i>0);
                     owned.Add(pieces[i]);
                 }
             }
@@ -220,6 +240,9 @@ namespace VRRacing.Desktop
                 r.enabled=(r.bounds.center-eye.position).sqrMagnitude<limit*limit;
             }
         }
-        void OnDestroy(){foreach(var item in owned)if(item)Destroy(item);}
+        void OnDestroy(){
+            if(grain&&Shader.GetGlobalTexture(GrainId)==grain)Shader.SetGlobalTexture(GrainId,null);
+            foreach(var item in owned)if(item)Destroy(item);
+        }
     }
 }

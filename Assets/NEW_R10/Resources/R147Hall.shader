@@ -56,6 +56,8 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     return c;
    }
    float4 _R148Bays[12];
+   float4 _R151Wheels[12];
+   float4 _R151DoorSegment, _R151Swing;
    float4 _R148Welcome;
    int station(float2 xz){
     return 2*(int)clamp(floor(xz.y/6+.5),0,5)+(xz.x>=0?1:0);
@@ -167,13 +169,29 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
 
      // Chassis penumbra, then tighter footprints at the front/rear axle positions.
      float len=index==4||index==9?1.74:index==11?1.98:1.934;
-     float halfTrack=index==9||index==11?.703:.833;
-     float shadow=boxDistance(coord,float2(len,halfTrack),.382);
-     float occlusion=.81*(1-smoothstep(-.36,.482,shadow))+.11*(1-smoothstep(-.3,.80,shadow));
-     float2 axles=index==11?float2(1.489,1.125):index==9?float2(1.264,1.133):float2(1.357,1.35);
-     float2 wheel=(abs(coord)-float2(coord.x>0?axles.x:axles.y,halfTrack))*float2(.87,1.24);
-     float contact=exp2(-dot(wheel,wheel)*31);
-     lit*=(1-occlusion)*(1-contact*.91)*(1-.67*smoothstep(9.42,10.18,ax));
+     float4 tracks=_R151Wheels[index];
+     float2 axle=coord.x>0?tracks.xy:tracks.zw;
+     float shadow=boxDistance(coord,float2(len,(tracks.x+tracks.z)*.5),.382);
+     float occlusion=.72*(1-smoothstep(-.33,.45,shadow))+.13*(1-smoothstep(-.32,.76,shadow));
+     float2 wheel=abs(coord)-axle.yx;
+     float2 d=wheel*float2(4.4,5.02);
+     float2 toe=max(abs(wheel)-float2(.036,.079),0);
+     float contact=.59*exp2(-dot(d,d))+.39*exp2(-dot(toe,toe)*318);
+     lit*=(1-occlusion)*(1-contact)*(1-.67*smoothstep(9.42,10.18,ax));
+     [branch] if(_R151Swing.y>0 && abs(index-_R151Swing.x)<.5){
+      // The shadow follows the yaw of the driver door. Its closest end has a
+      // tight penumbra, while the trailing edge receives more reflected light.
+      float2 a=_R151DoorSegment.xy,seg=_R151DoorSegment.zw-a;
+      float2 rel=q-a;
+      float u=saturate(dot(rel,seg)/max(.001,dot(seg,seg)));
+      float2 shadowDist=rel-u*seg;
+      float r2=dot(shadowDist,shadowDist);
+      float density=.31*exp2(-r2*9.5)+.38*exp2(-r2*42);
+      lit*=1-_R151Swing.y*density*(1-.21*u);
+      float2 sill=coord-float2(-.13,_R151Swing.z*1.03);
+      float2 halo=sill*float2(1.89,4.6);
+      lit+=float3(.079,.052,.027)*exp2(-dot(halo,halo))*_R151Swing.y;
+     }
      floorTone=lerp(lit,floorTone,central);
     }
     [branch] if(_R148Welcome.x>-.5)floorTone+=welcomeLight(q)*(1-.68*central);

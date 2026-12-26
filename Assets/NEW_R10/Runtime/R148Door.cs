@@ -56,7 +56,12 @@ namespace VRRacing.Desktop
         int split,native;
         readonly List<GameObject> stationary=new List<GameObject>();
         readonly Dictionary<Renderer,MaterialPropertyBlock> saved=new Dictionary<Renderer,MaterialPropertyBlock>();
-        readonly Dictionary<Transform,Transform> parents=new Dictionary<Transform,Transform>();
+        readonly List<(Transform part,Transform parent,int sibling,Vector3 pos,Quaternion rot,Vector3 scale)> mounts=
+            new List<(Transform,Transform,int,Vector3,Quaternion,Vector3)>();
+        void Hang(Transform part){
+            mounts.Add((part,part.parent,part.GetSiblingIndex(),part.localPosition,part.localRotation,part.localScale));
+            part.SetParent(Hinge,true);
+        }
         Material Finish(Color c,float coat,float metal){
             var m=new Material(Resources.Load<Shader>("R147Finish"));
             m.SetColor("_Tint",c);m.SetVector("_Pack",new Vector4(coat,metal,0,0));owned.Add(m);return m;
@@ -78,10 +83,12 @@ namespace VRRacing.Desktop
             p.SetVector("_R148Gate",new Vector4(shape.inner,shape.sill,shape.rail,shape.roof));
             p.SetVector("_R148Edge",new Vector4(shape.front,shape.rear,shape.rake,shape.side));
             p.SetVector("_R148Window",windows[model]);
-            float mode=model==0&&source.name=="interior_car"?2f:1f;
+            bool speaker=model==0&&source.name=="Fascia_Speakers";
+            float mode=speaker?2f:1f;
             p.SetFloat("_R148Piece",-mode);source.SetPropertyBlock(p);
             var partner=Piece(Hinge,mesh,source.sharedMaterials,"Hinged "+source.name);
             partner.transform.SetPositionAndRotation(source.transform.position,source.transform.rotation);
+            if(speaker)partner.transform.localPosition+=Vector3.left*.046f;
             var a=source.transform.lossyScale;var b=Hinge.lossyScale;
             partner.transform.localScale=new Vector3(a.x/b.x,a.y/b.y,a.z/b.z);
             p.SetFloat("_R148Piece",mode);partner.SetPropertyBlock(p);
@@ -96,21 +103,23 @@ namespace VRRacing.Desktop
             var all=chassis.GetComponentsInChildren<MeshRenderer>();
             foreach(var r in all){
                 var n=r.name;
-                if(n=="R150 door trim"){
-                    parents.Add(r.transform,r.transform.parent);
-                    r.transform.SetParent(Hinge,true);
+                if(n=="R150 door trim"||n=="R151 driver mirror"){
+                    Hang(r.transform);
+                    if(n=="R151 driver mirror")continue;
+                    if(id==0)r.transform.localPosition+=Vector3.left*.062f;
                     hasCard=true;
                     continue;
                 }
                 if(id>=9){
                     bool driver=id==11?(n=="GMS_4x4_Door_Left"||n=="GMS_4x4_Body_Glass_Left"):n.Contains("Door_F_R");
                     if(driver&&!r.transform.IsChildOf(Hinge)){
-                        parents.Add(r.transform,r.transform.parent);
-                        r.transform.SetParent(Hinge,true);native++;
+                        Hang(r.transform);native++;
                     }
                 }else if(id==0){
-                    if(n=="body_car"||n=="interior_car"||n=="Fascia_Speakers"||n=="Door_Controls"||n=="Cabin_Piping"||
-                       n=="Exhibit 0"||n=="Exhibit 4")Divide(r);
+                    // The complete seat (out to x=-.762), dashboard and A-pillar
+                    // capping belong to the chassis. Neither the interior nor its
+                    // piping contains a moving door trim component.
+                    if(n=="body_car"||n=="Fascia_Speakers"||n=="Door_Controls"||n=="Exhibit 0")Divide(r);
                 }else if(n=="Body"||n=="Near")Divide(r);
             }
             trim=Finish(new Color(.012f,.015f,.019f),.08f,.02f);
@@ -124,7 +133,8 @@ namespace VRRacing.Desktop
             float x=shape.x;
             float bottom=shape.sill;
             // The padded lower return, pull recess and bevels rotate with the metal.
-            Bead(Hinge,shape.inner+.069f,bottom+height*.47f,mid+.025f,.13f,height*.84f,length-.247f,.071f,hide);
+            float backing=id==0?.828f:shape.inner+.069f;
+            Bead(Hinge,backing,bottom+height*.47f,mid+.025f,.13f,height*.84f,length-.247f,.071f,hide);
             if(!hasCard){
                 Bead(Hinge,shape.inner+.001f,bottom+.57f*height,mid,.034f,.095f,length*.562f,.029f,trim);
                 Bead(Hinge,shape.inner-.016f,bottom+.59f*height,mid,.027f,.033f,length*.423f,.012f,satin);
@@ -136,8 +146,25 @@ namespace VRRacing.Desktop
                 Bead(Hinge,(x+shape.inner)*.5f,bottom+.054f,mid+.054f,x-shape.inner-.041f,.087f,length-.35f,.03f,trim);
                 Bead(chassis,(x+shape.inner)*.5f,bottom-.039f,mid,x-shape.inner-.041f,.069f,length-.03f,.022f,trim);
                 Bead(chassis,shape.inner+.073f,bottom-.004f,mid,.079f,.014f,length*.59f,.006f,satin);
-                Bead(chassis,shape.inner+.035f,bottom+height*.49f,shape.rear-.021f,.11f,height,.095f,.041f,trim);
-                Bead(chassis,shape.inner+.062f,bottom+height*.55f,shape.front+.011f,.12f,height*1.11f,.105f,.037f,trim);
+                // Cap both sides of the opening. These strips share the trim
+                // batches and follow the same rocker kick and belt as R148Clip.
+                Return(chassis,true);Return(chassis,false);
+                Return(Hinge,true);Return(Hinge,false);
+                if(id==0){
+                    // A-pillar foot, instrument end plate, upper door roll and
+                    // the two hinge knuckles visible from beside the driver.
+                    Bead(chassis,.731f,.566f,.221f,.092f,.595f,.229f,.079f,trim);
+                    Bead(chassis,.722f,.706f,.150f,.045f,.282f,.176f,.078f,hide);
+                    Bead(chassis,.718f,.753f,.158f,.017f,.136f,.085f,.037f,trim);
+                    Bead(Hinge,.821f,.795f,-.345f,.124f,.112f,1.135f,.045f,trim);
+                    Bead(Hinge,.779f,.821f,-.349f,.043f,.036f,1.051f,.017f,hide);
+                    for(int j=0;j<2;j++){
+                        float level=.409f+j*.258f;
+                        Bead(chassis,.842f,level,.314f,.115f,.068f,.069f,.020f,hide);
+                        Bead(Hinge,.862f,level,.259f,.085f,.042f,.087f,.015f,trim);
+                        Bead(chassis,.891f,level,.302f,.023f,.078f,.025f,.012f,satin);
+                    }
+                }
             }
             // Carpet and stitched sill remain in the display car after the door rotates.
             float floor=bottom+.031f;
@@ -179,6 +206,60 @@ namespace VRRacing.Desktop
             public readonly List<int> tri=new List<int>();
         }
         readonly Dictionary<(Transform,Material),Batch> batches=new Dictionary<(Transform,Material),Batch>();
+        // Closed jamb with rounded corners, lofted in chassis coordinates.
+        // Positive Z is forward, so the stationary and moving folds face
+        // opposite directions at the latch and the hinge.
+        void Return(Transform parent,bool front){
+            var key=(parent,trim);
+            if(!batches.TryGetValue(key,out var batch))batches[key]=batch=new Batch();
+            var v=batch.v;var t=batch.tri;
+            bool moving=parent==Hinge;
+            var offset=moving?Hinge.localPosition:Vector3.zero;
+            var glass=windows[model];
+            float top=model==0?(front?.864f:.904f):glass.z-.052f;
+            float dir=front!=moving?1:-1;
+            int first=v.Count;
+            const int rows=32,sides=12;
+            for(int i=0;i<=rows;i++){
+                float y=Mathf.Lerp(shape.sill,top,i/(float)rows);
+                float low=y-shape.sill;
+                float h=Mathf.Clamp01((y-shape.rail)/(shape.roof-shape.rail));
+                float edge=front?shape.front-.075f*Mathf.Clamp01(1-low*5)-h*shape.rake:
+                    shape.rear+.17f*Mathf.Clamp01(1-low*2.25f)+.048f*h;
+                float belt=Mathf.SmoothStep(0,1,Mathf.InverseLerp(glass.z-.205f,glass.z-.012f,y));
+                if(model==0){
+                    if(front)edge=Mathf.Min(edge,.291f);
+                }else if(front)edge=Mathf.Lerp(edge,glass.y+.006f,belt);
+                else edge=Mathf.Max(edge,Mathf.Lerp(shape.rear,glass.x-.012f,belt));
+                float inner=model==0?(moving?.759f:.693f):shape.inner-.007f;
+                float outer=shape.x-.017f-.046f*Mathf.Clamp01(1-low*5);
+                outer-=model==0?(front?.062f:.043f)*Mathf.Clamp01((y-.782f)*10):.089f*belt;
+                // The two low coupes have a deeply recessed waist below
+                // the quarter glass. Stay inside the painted skin there.
+                if(model==3||model==7)outer-=front?.053f:.075f;
+                else if(model!=0)outer-=.024f;
+                float half=Mathf.Max(.023f,(outer-inner)*.5f);
+                float depth=moving?.044f:.037f;
+                int row=v.Count;
+                for(int j=0;j<sides;j++){
+                    float a=j*Mathf.PI*2/sides;
+                    float x=Mathf.Cos(a),z=Mathf.Sin(a);
+                    // Superellipse keeps the visible face broad and the edges soft.
+                    x=Mathf.Sign(x)*Mathf.Sqrt(Mathf.Abs(x));
+                    z=Mathf.Sign(z)*Mathf.Sqrt(Mathf.Abs(z));
+                    v.Add(new Vector3(Side*(inner+half)+x*half,y,edge+dir*(depth+.001f)+z*depth)-offset);
+                    if(i==0)continue;
+                    int m=row+j,n=row+(j+1)%sides;
+                    t.Add(m-sides);t.Add(m);t.Add(n-sides);
+                    t.Add(m);t.Add(n);t.Add(n-sides);
+                }
+            }
+            int last=first+rows*sides;
+            for(int i=1;i<sides-1;i++){
+                t.Add(first);t.Add(first+i);t.Add(first+i+1);
+                t.Add(last);t.Add(last+i+1);t.Add(last+i);
+            }
+        }
         void FlushTrim(){
             foreach(var pair in batches){
                 var mesh=new Mesh{name="R150 stitched return"};
@@ -222,11 +303,20 @@ namespace VRRacing.Desktop
         public void Open(float fraction){
             Angle=Mathf.Clamp01(fraction)*shape.angle;
             Hinge.localRotation=Quaternion.Euler(0,-shape.side*Angle,0);
+            R151Contact.Door(model,Hinge,shape.front-shape.rear,Angle);
         }
         // Cancelled inspections must not leave twelve doubled shells in the hall.
         public void RestoreExhibit(){
             Open(0);
-            foreach(var pair in parents)if(pair.Key)pair.Key.SetParent(pair.Value,true);
+            // Restore in reverse mount order, including sibling order and
+            // exact local values. Repeated visits must not accumulate drift.
+            for(int i=mounts.Count-1;i>=0;i--){
+                var m=mounts[i];
+                if(!m.part)continue;
+                m.part.SetParent(m.parent,false);
+                m.part.localPosition=m.pos;m.part.localRotation=m.rot;m.part.localScale=m.scale;
+                m.part.SetSiblingIndex(m.sibling);
+            }
             foreach(var pair in saved)if(pair.Key)pair.Key.SetPropertyBlock(pair.Value);
             foreach(var part in stationary)if(part)Destroy(part);
             if(Hinge)Destroy(Hinge.gameObject);

@@ -1,0 +1,11 @@
+Frames: 150 images, 1440x810, passed black-frame and pink-shader checks
+front changed 12
+close changed 12
+door changed 12
+seat changed 12
+detail changed 12
+Movie: 457 frames, 15.233 seconds, stereo 48000 Hz, decoded peak 0.8765
+R8 atlas: 12 distinct 96x80x112 grids, 3350727 bytes packed, 10321920 bytes expanded
+XR151_0 confirmed assertions 22
+XR151_9 confirmed assertions 23
+12 display doors recorded with 7 temporary trim batches each. 35 mirrors without secondary cameras.

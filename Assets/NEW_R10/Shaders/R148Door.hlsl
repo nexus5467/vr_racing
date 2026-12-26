@@ -22,9 +22,9 @@ void R148Clip(float3 objectPoint){
         if(_R148Window.w<0){
             cap=1.015;
             lateral=q.x*_R148Edge.w-.639;
-            // On the roadster the outboard air register reaches into the
-            // hinge plane. Keep its upholstered base with the dashboard.
-            if(abs(_R148Piece)>1.5 && q.z>-.053 && q.y>.54)lateral=min(lateral,q.x*_R148Edge.w-.728);
+            // Only the round speaker shares geometry with the fixed dash
+            // switches. Its entire pod lies aft of z=-.105.
+            if(abs(_R148Piece)>1.5)lateral=min(lateral,-.06-q.z);
             front=min(front,.291-q.z-.122*smoothstep(.864,.952,q.y));
         }else{
             float belt=smoothstep(_R148Window.z-.205,_R148Window.z-.012,q.y);
@@ -38,6 +38,12 @@ void R148Clip(float3 objectPoint){
             if(_Pack.w==4 && q.z>.115 && q.y>.46)lateral=min(lateral,q.x*_R148Edge.w-_R148Gate.x-.055);
         }
         float depth=min(min(front,rear),min(lateral,min(low,cap-q.y)));
+        // Mirror housings extend above the belt and forward of the hinge.
+        float mx=q.x*_R148Edge.w;
+        if(_R148Window.w<0){
+            if(mx>.82 && q.y>.871 && q.y<1.037 && q.z>-.083 && q.z<.263)depth=1;
+        }else if(mx>max(.792,_R148Gate.x+.144) && q.y>_R148Gate.z-.035 && q.y<_R148Gate.z+.177
+                 && q.z>_R148Window.y-.181 && q.z<_R148Window.y+.097)depth=1;
         clip(sign(_R148Piece)*depth-.0008);
     }
 }

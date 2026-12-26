@@ -77,13 +77,25 @@ namespace VRRacing.Desktop
             PlayerVehicleSwitcher.PlayerVehicleChanged-=Select;
             RenderPipelineManager.beginCameraRendering-=Reflect;
         }
-        internal static Mesh Decode(BinaryReader b,string label){
+        internal static Mesh Decode(BinaryReader b,string label,bool alignWinding=false){
             int size=b.ReadInt32(),count=b.ReadInt32();
             if(size<3||size>65535||count<3||count>400000||count%3!=0)throw new InvalidDataException(label);
             Vector3 V()=>new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
             var v=new Vector3[size];var n=new Vector3[size];var uv=new Vector2[size];var t=new int[count];
             for(int i=0;i<size;i++){v[i]=V();n[i]=V();uv[i]=new Vector2(b.ReadSingle(),0);}
             Buffer.BlockCopy(b.ReadBytes(4*count),0,t,0,4*count);
+            // R10 hardware was authored for a two-sided racing shader. In
+            // the one-sided exhibition pass its inward triangles expose the
+            // back of the rim through the tyre. Keep the racing path intact.
+            if(alignWinding){
+                for(int j=0;j<t.Length;j+=3){
+                    int a=t[j],x=t[j+1],y=t[j+2];
+                    var area=Vector3.Cross(v[x]-v[a],v[y]-v[a]);
+                    if(Vector3.Dot(area,n[a]+n[x]+n[y])<0){
+                        t[j+1]=y;t[j+2]=x;
+                    }
+                }
+            }
             var m=new Mesh{name=label,vertices=v,normals=n,uv=uv,triangles=t};m.UploadMeshData(true);return m;
         }
         static Material Make(string label){

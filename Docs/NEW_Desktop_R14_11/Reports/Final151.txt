@@ -1,0 +1,39 @@
+R151 footprint 0 (0.831, 1.374, 0.851, 1.337) drop=0.0246m
+R151 footprint 1 (0.795, 1.433, 0.800, 1.278) drop=0.0170m
+R151 footprint 2 (0.800, 1.419, 0.805, 1.292) drop=0.0170m
+R151 footprint 3 (0.830, 1.342, 0.825, 1.369) drop=0.0170m
+R151 footprint 4 (0.710, 1.354, 0.710, 1.357) drop=0.0170m
+R151 footprint 5 (0.775, 1.302, 0.775, 1.409) drop=0.0170m
+R151 footprint 6 (0.772, 1.391, 0.785, 1.320) drop=0.0170m
+R151 footprint 7 (0.830, 1.373, 0.825, 1.338) drop=0.0170m
+R151 footprint 8 (0.810, 1.391, 0.832, 1.320) drop=0.0170m
+R151 footprint 9 (0.695, 1.260, 0.685, 1.137) drop=0.0978m
+R151 footprint 10 (0.820, 1.371, 0.820, 1.293) drop=0.1029m
+R151 footprint 11 (0.704, 1.499, 0.704, 1.115) drop=0.0170m
+R151 contact atlas 12 cabins R8 10321920
+R151 gallery mirrors=35 cameras=0
+R148 rig id=0 side=-1 split=4 native=0
+ROUND 0 parts=3 batches=7 NEW_R08_Ferrari812_Race angle=63 visible=54 seat=(-0.38, 1.08, -0.60)
+R148 rig id=1 side=-1 split=2 native=0
+ROUND 1 parts=3 batches=7 NEW_R08_ClassicV8Fastback_Race angle=63 visible=23 seat=(-0.37, 1.13, -0.43)
+R148 rig id=2 side=-1 split=2 native=0
+ROUND 2 parts=3 batches=7 NEW_R08_ElectricSportsSaloon_Race angle=63 visible=22 seat=(-0.37, 1.12, -0.14)
+R148 rig id=3 side=-1 split=2 native=0
+ROUND 3 parts=3 batches=7 NEW_R08_Hypercar_Race angle=57 visible=23 seat=(-0.35, 0.93, -0.14)
+R148 rig id=4 side=-1 split=2 native=0
+ROUND 4 parts=3 batches=7 NEW_R08_PocketRocketHatch_Race angle=63 visible=23 seat=(-0.31, 1.15, -0.39)
+R148 rig id=5 side=-1 split=2 native=0
+ROUND 5 parts=3 batches=7 NEW_R08_RallyHatchback_Race angle=63 visible=23 seat=(-0.36, 1.16, -0.31)
+R148 rig id=6 side=-1 split=2 native=0
+ROUND 6 parts=3 batches=7 NEW_R08_TargaSportsCar_Race angle=63 visible=23 seat=(-0.34, 1.03, -0.48)
+R148 rig id=7 side=-1 split=2 native=0
+ROUND 7 parts=3 batches=7 NEW_R08_TrackDayCoupe_Race angle=56 visible=23 seat=(-0.35, 0.93, -0.14)
+R148 rig id=8 side=-1 split=2 native=0
+ROUND 8 parts=3 batches=7 NEW_R08_WidebodyDriftCoupe_Race angle=63 visible=23 seat=(-0.34, 1.03, -0.48)
+R148 rig id=9 side=1 split=0 native=3
+ROUND 9 parts=4 batches=7 PG86_Drift angle=63 visible=66 seat=(0.33, 1.08, 0.00)
+R148 rig id=10 side=1 split=0 native=2
+ROUND 10 parts=3 batches=7 S34_Race angle=63 visible=59 seat=(0.41, 1.08, -0.18)
+R148 rig id=11 side=-1 split=0 native=1
+ROUND 11 parts=3 batches=7 GMS_4x4 angle=59 visible=61 seat=(-0.41, 1.27, -0.03)
+ROUND DONE

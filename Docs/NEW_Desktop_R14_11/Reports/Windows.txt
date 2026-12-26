@@ -1,0 +1,22 @@
+[BuildTools] result=Succeeded, scenes=4, size=1898MB, errors=0, time=00:00:30.7443191
+[XR] [16644] [11:43:53.971][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE
+[XR] [16644] [11:43:54.698][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE
+[XR] [16644] [11:43:54.699][Info   ] [FAILURE] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE (1x)
+R147 gallery sections=7 faces=35374
+R151 footprint 0 (0.831, 1.374, 0.851, 1.337) drop=0.0246m
+R151 footprint 1 (0.795, 1.433, 0.800, 1.278) drop=0.0170m
+R151 footprint 2 (0.800, 1.419, 0.805, 1.292) drop=0.0170m
+R151 footprint 3 (0.830, 1.342, 0.825, 1.369) drop=0.0170m
+R151 footprint 4 (0.710, 1.354, 0.710, 1.357) drop=0.0170m
+R151 footprint 5 (0.775, 1.302, 0.775, 1.409) drop=0.0170m
+R151 footprint 6 (0.772, 1.391, 0.785, 1.320) drop=0.0170m
+R151 footprint 7 (0.830, 1.373, 0.825, 1.338) drop=0.0170m
+R151 footprint 8 (0.810, 1.391, 0.832, 1.320) drop=0.0170m
+R151 footprint 9 (0.695, 1.260, 0.685, 1.137) drop=0.0978m
+R151 footprint 10 (0.820, 1.371, 0.820, 1.293) drop=0.1029m
+R151 footprint 11 (0.704, 1.499, 0.704, 1.115) drop=0.0170m
+R151 contact atlas 12 cabins R8 10321920
+R151 gallery mirrors=35 cameras=0
+R147 showroom ready exhibits=12
+R150 display ready CAB3 1
+R150 display ready CAB3 0

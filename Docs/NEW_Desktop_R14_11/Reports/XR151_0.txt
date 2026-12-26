@@ -1,0 +1,42 @@
+R151 footprint 0 (0.831, 1.374, 0.851, 1.337) drop=0.0246m
+R151 footprint 1 (0.795, 1.433, 0.800, 1.278) drop=0.0170m
+R151 footprint 2 (0.800, 1.419, 0.805, 1.292) drop=0.0170m
+R151 footprint 3 (0.830, 1.342, 0.825, 1.369) drop=0.0170m
+R151 footprint 4 (0.710, 1.354, 0.710, 1.357) drop=0.0170m
+R151 footprint 5 (0.775, 1.302, 0.775, 1.409) drop=0.0170m
+R151 footprint 6 (0.772, 1.391, 0.785, 1.320) drop=0.0170m
+R151 footprint 7 (0.830, 1.373, 0.825, 1.338) drop=0.0170m
+R151 footprint 8 (0.810, 1.391, 0.832, 1.320) drop=0.0170m
+R151 footprint 9 (0.695, 1.260, 0.685, 1.137) drop=0.0978m
+R151 footprint 10 (0.820, 1.371, 0.820, 1.293) drop=0.1029m
+R151 footprint 11 (0.704, 1.499, 0.704, 1.115) drop=0.0170m
+R151 contact atlas 12 cabins R8 10321920
+R151 gallery mirrors=35 cameras=0
+XRTEST initial True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+XRTEST near 0 eye=(-2.73, 1.56, -2.83) unlock=0
+XRTEST physical approach True
+R148 rig id=0 side=-1 split=4 native=0
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+EXPO AUDIO True 48000 Stereo
+XRTEST reapproach True
+R148 rig id=0 side=-1 split=4 native=0
+XRTEST second visit True
+XRTEST physical lean True
+XRTEST seat centre True
+XRTEST door shut True
+XRTEST race Velvet12
+XRTEST retained lean at grid err=2.384186E-07 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+XRTEST dash True
+XRTEST drive ready True
+XRTEST grid drift=0.000733851
+XRTEST no late reset True
+XRTEST DONE errors=0 frames=457
