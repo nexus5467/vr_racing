@@ -16,6 +16,21 @@ internal sealed class R162OceanBuild : IProcessSceneWithReport
     {
         if(report==null||!BuildPipeline.isBuildingPlayer||
            report.summary.platform!=BuildTarget.StandaloneWindows64)return;
+        if(scene.path=="Assets/Scenes/Bridge_Standalone.unity"){
+            foreach(var root in scene.GetRootGameObjects()){
+                if(root.name!="NEW_R05_Bridge")continue;
+                var pieces=new List<GameObject>();
+                foreach(Transform child in root.transform){
+                    if(!child.gameObject.activeSelf||!child.TryGetComponent<LODGroup>(out _)||
+                       child.GetComponentInChildren<Collider>(true)||child.GetComponentInChildren<MonoBehaviour>(true))continue;
+                    pieces.Add(child.gameObject);
+                    child.gameObject.SetActive(false);
+                }
+                if(pieces.Count>0)root.AddComponent<VRRacing.Desktop.R164Span>().pieces=pieces.ToArray();
+                Debug.Log("R164 buffered span visuals "+pieces.Count);
+            }
+            return;
+        }
         if(scene.path=="Assets/Scenes/RaceTest_NewTrack_2500.unity"){
             // Share streaming textures between the two scene dependency tables.
             // Only the coarse texture pages need to exist during the approach.

@@ -1,0 +1,251 @@
+#if UNITY_EDITOR
+// Entry point R162Check.Walk. Use -batchmode with a graphics device, no -quit.
+// No score, difficulty, garage or EditorBuildSettings writes. No virtual B key.
+// The temporary keyboard only exists within this editor play session.
+using System;
+using System.Collections;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using VRRacing;
+using VRRacing.Desktop;
+
+[DefaultExecutionOrder(-31000)]
+public sealed class R162Runner:MonoBehaviour
+{
+    const string dir="../VRwork/R14/Return164d/",hallScene="NEW_R147_Showroom";
+    Keyboard pad;
+    InputSettings saved;
+    StreamWriter report,trace;
+    float start;
+    bool closing,manual;
+    int applied,hand,presses;
+    R164Finish dock;
+    PG.CarController car;
+    UvcpDriverAdapter input;
+    Rigidbody body;
+    Transform frame;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Init(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");
+        var go=new GameObject("R164 manual return test");
+        DontDestroyOnLoad(go);go.AddComponent<R162Runner>();
+    }
+    void End(int code){
+        if(closing)return;
+        closing=true;
+        Application.logMessageReceived-=Fault;
+        if(pad!=null&&pad.added)InputSystem.RemoveDevice(pad);
+        if(saved)InputSystem.settings=saved;
+        if(report!=null){report.WriteLine("EXIT "+code);report.Dispose();}
+        if(trace!=null)trace.Dispose();
+        Debug.Log("RETURN EXIT "+code);
+        EditorApplication.Exit(code);
+    }
+    void Fault(string text,string stack,LogType type){
+        if(type!=LogType.Exception&&type!=LogType.Assert)return;
+        report?.WriteLine(text);End(6);
+    }
+    Key requested;
+    void Update(){
+        if(closing)return;
+        if(start>0&&Time.realtimeSinceStartup-start>260){End(8);return;}
+        if(pad==null||!pad.added)return;
+        // The editor can route queued events to its own unfocused game view.
+        // Set the temporary keyboard's state during the player Update instead,
+        // before the real input router, gallery controls and finish read it.
+        pad.MakeCurrent();
+        InputSystem.QueueStateEvent(pad,requested==Key.None?new KeyboardState():new KeyboardState(requested));
+        InputSystem.Update();
+        pad.MakeCurrent();
+        if(requested!=Key.None&&!pad[requested].isPressed){
+            report?.WriteLine("FAIL keyboard state not applied "+requested);End(5);
+        }
+    }
+    void Note(string message){report.WriteLine(message);Debug.Log("RETURN "+message);}
+    void Check(bool ok,string name){
+        if(!ok)throw new InvalidOperationException(name);
+        Note("PASS "+name);
+    }
+    void Send(Key key=Key.None){
+        requested=key;
+    }
+    UvcpDriverAdapter Bind(PlayerVehicleSwitcher fleet){
+        car=fleet.CurrentCar;body=car.GetComponent<Rigidbody>();
+        var router=car.GetComponent<DriverInputRouter>();
+        router.Mode=DriverInputRouter.SourceMode.Keyboard;
+        return car.GetComponent<UvcpDriverAdapter>();
+    }
+    void FixedUpdate(){
+        if(!manual||closing||!dock||!input||dock.Parked)return;
+        if(dock.AutoBrake||!ReferenceEquals(car.CarControl,input)){
+            report.WriteLine("FAIL manual control was taken before parking");End(4);return;
+        }
+        if(input.BrakeReverse>.5f)applied++;
+        if(input.HandBrake)hand++;
+    }
+    void Shot(string name,Camera eye){
+        var rt=RenderTexture.GetTemporary(1920,1080,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=eye.targetTexture;var active=RenderTexture.active;
+        var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        try{
+            eye.targetTexture=rt;Canvas.ForceUpdateCanvases();eye.Render();
+            RenderTexture.active=rt;
+            tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+            File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(95));
+        }finally{
+            eye.targetTexture=prev;Canvas.ForceUpdateCanvases();RenderTexture.active=active;
+            RenderTexture.ReleaseTemporary(rt);Destroy(tex);
+        }
+    }
+    IEnumerator Start(){
+        start=Time.realtimeSinceStartup;
+        Application.logMessageReceived+=Fault;
+        var run=Run();
+        while(!closing){
+            bool advance;
+            try{advance=run.MoveNext();}
+            catch(Exception ex){
+                report?.WriteLine("FAIL "+ex.Message);Debug.LogError("RETURN failure "+ex);End(3);yield break;
+            }
+            if(!advance){End(0);yield break;}
+            yield return run.Current;
+        }
+    }
+    IEnumerator Run(){
+        Directory.CreateDirectory(dir);
+        report=new StreamWriter(dir+"return.txt"){AutoFlush=true};
+        trace=new StreamWriter(dir+"manual.csv"){AutoFlush=true};
+        trace.WriteLine("time,z,dx,dz,kph,throttle,brake,handbrake,auto,crossed,hold_s,parked,key,s_down,w_down,space_down");
+        Check(Application.isBatchMode&&R164Race.Isolated,"isolated batch session");
+        Check(SceneManager.GetActiveScene().name==R147Showroom.Race&&
+              Application.CanStreamedLevelBeLoaded(hallScene)&&Application.CanStreamedLevelBeLoaded(R147Showroom.Race),
+              "race and showroom available in original build settings");
+        Time.captureDeltaTime=1f/30;QualitySettings.vSyncCount=0;
+        saved=InputSystem.settings;
+        var local=Instantiate(saved);
+        local.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        local.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        local.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+        InputSystem.settings=local;
+        pad=InputSystem.AddDevice<Keyboard>();
+        InputSystem.EnableDevice(pad);
+        pad.MakeCurrent();Send();
+        for(int i=0;i<85;i++)yield return null;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();
+        var view=FindObjectOfType<XrViewDirector>();
+        var oldRace=R164Race.Current;
+        var oldAI=R162Rivals.Current;
+        dock=R164Finish.Current;
+        Check(sw&&view&&oldRace&&oldAI&&dock&&dock.Frame,"race components available");
+        input=Bind(sw);frame=dock.Frame;
+        Check(input&&ReferenceEquals(car.CarControl,input)&&sw.CurrentIndex==0,"812 uses player UVCP adapter");
+        // Only the initial fixture sets pose and speed. Once released, the
+        // driver uses W, S and Space, never B, transforms, forces or velocity.
+        body.velocity=body.angularVelocity=Vector3.zero;
+        body.position=frame.TransformPoint(new Vector3(R164Finish.Centre,126.19f,3310));
+        body.rotation=frame.rotation;
+        car.transform.SetPositionAndRotation(body.position,body.rotation);
+        Physics.SyncTransforms();
+        for(int j=0;j<24;j++)yield return null;
+        Check(!dock.Crossed&&!dock.Parked&&!dock.Showing&&!dock.AutoBrake,"pre-line idle");
+        Check(oldRace.Practising&&R164Race.Isolated,"practice only, record writes isolated");
+        float t0=Time.time;
+        body.velocity=frame.forward*36;
+        manual=true;
+        bool latched=false,approach=false;
+        float drift=0,initial=-1;
+        for(int j=0;j<1600&&!dock.Parked;j++){
+            var p=frame.InverseTransformPoint(body.position);
+            float r=R164Finish.StopZ-p.z;
+            float speed=Vector3.Dot(body.velocity,frame.forward);
+            float dx=p.x-R164Finish.Centre;
+            drift=Mathf.Max(drift,Mathf.Abs(dx));
+            if(dock.Crossed&&initial<0)initial=speed*3.6f;
+            if(Mathf.Abs(dx)>3||p.y<124||r< -2.2f)throw new Exception("missed bay "+p);
+            if(dock.AutoBrake||!ReferenceEquals(car.CarControl,input))throw new Exception("manual control lost");
+            if(r<1.08f&&speed<1.31f)latched=true;
+            float goal=Mathf.Min(33.5f,Mathf.Sqrt(Mathf.Max(0,r-.6f)*3.83f));
+            if(r<20)goal=Mathf.Min(goal,5.4f);
+            if(r<8)goal=Mathf.Min(goal,Mathf.Max(.76f,r*.46f+.36f));
+            Key key=Key.None;
+            if(latched)key=Key.Space;
+            else if(speed>goal+.21f&&speed>1.21f){key=Key.S;presses++;}
+            else if(speed<goal-.33f&&r>1.06f)key=Key.W;
+            Send(key);
+            trace.WriteLine(FormattableString.Invariant($"{Time.time-t0:F3},{p.z:F3},{dx:F4},{r:F3},{speed*3.6f:F2},{input.Acceleration:F0},{input.BrakeReverse:F0},{input.HandBrake},{dock.AutoBrake},{dock.Crossed},{dock.StoppedFor:F3},{dock.Parked},{key},{pad.sKey.isPressed},{pad.wKey.isPressed},{pad.spaceKey.isPressed}"));
+            if(!approach&&r<42){approach=true;Shot("braking",view.ActiveCamera);}
+            yield return null;
+        }
+        manual=false;Send();
+        Note(FormattableString.Invariant($"cross_kph={initial:F2} elapsed={Time.time-t0:F2} brake_ticks={applied} handbrake_ticks={hand} max_abs_dx={drift:F4} dx={dock.Lateral:F4} dz={dock.Remaining:F4} stop_kph={dock.SpeedKph:F3} hold={dock.StoppedFor:F3}"));
+        Check(dock.Crossed&&dock.Crossings==1&&oldRace.Finished&&oldRace.Elapsed>0&&oldRace.Practising,"single scored practice crossing");
+        Check(initial>90&&presses>8&&applied>8&&hand>0&&!dock.AutoBrake,"player brake and handbrake without assist");
+        Check(dock.Parked&&dock.Parks==1&&dock.Holding&&dock.Bay==1&&
+             Mathf.Abs(dock.Lateral)<1.64f&&Mathf.Abs(dock.Remaining)<2.25f&&
+             dock.SpeedKph<1.32f&&dock.StoppedFor>=.87f,"manual bay and hold");
+        float frozen=oldRace.Elapsed;
+        for(int j=0;j<8;j++)yield return null;
+        Shot("parked",view.ActiveCamera);
+        float fov=view.ActiveCamera.fieldOfView;
+        Send(Key.P);yield return null;Send();
+        for(int j=0;j<9;j++)yield return null;
+        Check(dock.Showing&&dock.Parked,"P enters showcase");
+        Shot("show",view.ActiveCamera);
+        Send(Key.P);yield return null;Send();
+        for(int j=0;j<10;j++)yield return null;
+        Check(!dock.Showing&&dock.Parked&&Mathf.Abs(fov-view.ActiveCamera.fieldOfView)<.2f&&
+            Mathf.Abs(oldRace.Elapsed-frozen)<.001f,"P exits, clock frozen");
+        Check(dock.Replay()&&dock.Loading,"Replay loads showroom");
+        for(int j=0;j<2400&&SceneManager.GetActiveScene().name!=hallScene;j++)yield return null;
+        for(int j=0;j<24;j++)yield return null;
+        var hall=FindObjectOfType<R147Showroom>();
+        Check(SceneManager.GetActiveScene().name==hallScene&&hall&&hall.Book&&hall.Book.cars.Length==12&&hall.Eye&&hall.Eye.enabled,"12-car showroom reloaded");
+        Check(!oldAI&&!oldRace&&!dock&&!R162Rivals.Current&&!R164Race.Current&&!R164Finish.Current,"unloaded old race and standings");
+        Shot("hall",hall.Eye);
+        // Exercise the actual gallery entrance shortcut and async scene activation.
+        Send(Key.Enter);yield return null;Send();
+        for(int j=0;j<40&&hall&&!hall.Loading;j++)yield return null;
+        Check(hall&&hall.Loading&&hall.Selected==0,"Enter selects 812 at showroom door");
+        float limit=Time.realtimeSinceStartup+90f;
+        for(int j=0;Time.realtimeSinceStartup<limit&&SceneManager.GetActiveScene().name!=R147Showroom.Race;j++){
+            if(j%5000==0)Note($"scene wait j={j} name={SceneManager.GetActiveScene().name} budget={limit-Time.realtimeSinceStartup:F1} t={Time.unscaledDeltaTime:F3}");
+            yield return null;
+        }
+        for(int j=0;j<48;j++)yield return null;
+        sw=FindObjectOfType<PlayerVehicleSwitcher>();view=FindObjectOfType<XrViewDirector>();
+        dock=R164Finish.Current;
+        var race=R164Race.Current;var ai=R162Rivals.Current;
+        Note($"scene={SceneManager.GetActiveScene().name} hall={(bool)hall} sw={(bool)sw} camera={(bool)view} race={(bool)race} AI={(bool)ai} dock={(bool)dock} route={R164Course.Ready}");
+        Check(SceneManager.GetActiveScene().name==R147Showroom.Race&&!hall&&sw&&view&&race&&ai&&dock&&R164Course.Ready,"second race loaded");
+        input=Bind(sw);
+        Check(R164Race.Isolated&&sw.CurrentIndex==0&&ReferenceEquals(car.CarControl,input)&&!R148Drive.Starting,"second player control ready");
+        Note($"restart stage={race.Stage} time={race.Elapsed} started={race.Started} valid={R164Course.ValidRun} launches={ai.GridLaunches} rivals={ai.Count} finishers={ai.FinishCount}");
+        Check(!race.Started&&!race.Finished&&!race.Practising&&race.CompletedStages==0&&race.Elapsed==0&&
+              race.Stage==0&&R164Course.ValidRun&&R164Course.PlayerStage==0&&race.Passes==0&&race.Passed==0,"new race timer and splits reset");
+        for(int j=0;j<7;j++)Check(race.Split(j)<0,"split empty "+j);
+        Check(!dock.Crossed&&!dock.Parked&&!dock.AutoBrake&&!dock.Showing&&!dock.Loading&&dock.Crossings==0&&dock.Parks==0,"parking reset");
+        Check(ai.Running&&ai.ThroughRace&&ai.Count==3&&ai.GridLaunches==0&&ai.FinishCount==0&&ai.DriverFinishPlace==0&&ai.PortalCount==0,"new grid has three opponents and no previous finish data");
+        var marks=new float[3];
+        for(int j=0;j<3;j++){
+            marks[j]=ai.CourseMetres(j);
+            Check(ai.Stage(j)==0&&marks[j]<90&&ai.Speed(j)<.01f&&ai.FinishTime(j)<0&&!ai.Parked(j),"stationary opponent "+j);
+        }
+        Shot("grid",view.ActiveCamera);
+        float grid=R164Course.PlayerMetres;
+        Send(Key.W);
+        for(int j=0;j<85;j++)yield return null;
+        Send();yield return null;
+        Note($"next elapsed={race.Elapsed:F3} metres={R164Course.PlayerMetres:F2} speed={body.velocity.magnitude*3.6f:F2} launches={ai.GridLaunches}");
+        Check(race.Started&&!race.Finished&&!race.Practising&&race.Elapsed>.5f&&race.Elapsed<3.1f&&
+              R164Course.PlayerMetres>grid+1&&body.velocity.magnitude>1&&ai.GridLaunches==1,"new W launch and fresh timer");
+        for(int j=0;j<3;j++)Check(ai.CourseMetres(j)>marks[j]+.5f&&ai.Speed(j)>.1f&&ai.FinishTime(j)<0,"opponent launched "+j);
+        Shot("next",view.ActiveCamera);
+        Note("ROUND RUNS 1 errors=0");
+    }
+}
+#endif

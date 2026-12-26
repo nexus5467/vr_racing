@@ -112,7 +112,7 @@ namespace VRRacing.Desktop
         }
         void OnGUI()
         {
-            if(!headset && until>Time.unscaledTime) GUI.Box(new Rect(18,16,364,35), feedback);
+            if(!headset && until>Time.unscaledTime) GUI.Box(new Rect(Mathf.Max(0,(Screen.width-364)*.5f),16,364,35), feedback);
         }
 
         // Only allocate a recording buffer on demand. Engine timestamps can lag by several

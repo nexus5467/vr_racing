@@ -101,14 +101,14 @@ namespace VRRacing.Desktop
                 var s=voices[i];if(!tones[i])continue;
                 Vector3 car=rivals.LocalPosition(i);
                 float d=Vector3.Distance(car,p);
-                float close=entered?0:Mathf.Clamp((distance[i]-d)/dt,-38,38);
+                float close=(entered||R164Course.Relocated)?0:Mathf.Clamp((distance[i]-d)/dt,-38,38);
                 distance[i]=d;
                 if(d>=reach+3||fx<=0){
                     if(s.isPlaying){s.Stop();s.volume=0;}
                     continue;
                 }
                 float speed=rivals.Speed(i);
-                s.transform.position=root.TransformPoint(car+new Vector3(0,.47f,-1.4f));
+                s.transform.position=rivals.WorldPosition(i)+Vector3.up*.47f;
                 int action=rivals.ActionCode(i);
                 float voice=i==0?1.02f:i==1?.91f:1.07f;
                 float pitch=(.62f+speed*.0103f)*voice*(1+close*.0023f);
@@ -131,7 +131,7 @@ namespace VRRacing.Desktop
                     if(crossing>=0&&crossing<FinishTime){Position++;leading=Mathf.Min(leading,crossing);}
                 }
                 Gap=FinishTime-leading;
-                if(display)display.Notify("ISLAND   /   P"+Position+" of 4"+(Position==1?"   WIN":$"   +{Gap:F2} s"));
+                if(display&&!R164Race.Current)display.Notify("ISLAND   /   P"+Position+" of 4"+(Position==1?"   WIN":$"   +{Gap:F2} s"));
             }
             lastZ=p.z;
         }

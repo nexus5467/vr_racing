@@ -1,0 +1,202 @@
+#if UNITY_EDITOR
+// Pair with the existing Editor/R162Check.cs. Entry point -executeMethod R162Check.Walk.
+// Graphics device required for the photographs. The runner exits batch mode itself.
+using UnityEditor;
+using UnityEngine;
+using System;
+using System.IO;
+using System.Collections;
+using VRRacing;
+using VRRacing.Desktop;
+
+[DefaultExecutionOrder(2300)]
+public sealed class R162Runner : MonoBehaviour,PG.ICarControl
+{
+    public float Acceleration {get;private set;}
+    public float BrakeReverse=>0;
+    public float Horizontal=>0;
+    public bool HandBrake=>false;
+    public float Pitch=>0;
+    public bool Boost=>false;
+    const string dir="../VRwork/R14/Bays164/";
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Init(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");
+        new GameObject("R164 arrival inspection").AddComponent<R162Runner>();
+    }
+    XrViewDirector view;
+    PlayerVehicleSwitcher sw;
+    R164Finish dock;
+    Transform frame;
+    Camera cam;
+    PG.CarController car;
+    Rigidbody rb;
+    StreamWriter cases,steps;
+    int id,errors;
+    float started;
+    bool closed;
+    void Quit(int code){
+        if(closed)return;
+        closed=true;cases?.Close();steps?.Close();
+        Debug.Log("BAYS EXIT "+code);
+        EditorApplication.Exit(code);
+    }
+    void Update(){if(started>0&&Time.realtimeSinceStartup-started>420)Quit(8);}
+    void OnLog(string message,string trace,LogType type){
+        if(type==LogType.Exception||type==LogType.Assert)Quit(6);
+    }
+    void OnDisable(){Application.logMessageReceived-=OnLog;}
+    IEnumerator Start(){
+        started=Time.realtimeSinceStartup;
+        Application.logMessageReceived+=OnLog;
+        var run=Run();
+        while(!closed){
+            bool advance;
+            try{advance=run.MoveNext();}
+            catch(Exception ex){Debug.LogError("BAYS exception "+ex);Quit(7);yield break;}
+            if(!advance){Quit(errors>0?3:0);yield break;}
+            yield return run.Current;
+        }
+    }
+    void Shot(string name,Camera eye){
+        var rt=RenderTexture.GetTemporary(1920,1080,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=eye.targetTexture;var active=RenderTexture.active;
+        var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        try{
+            eye.targetTexture=rt;Canvas.ForceUpdateCanvases();eye.Render();RenderTexture.active=rt;
+            tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+            File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(96));
+        }finally{
+            eye.targetTexture=prev;Canvas.ForceUpdateCanvases();RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);Destroy(tex);
+        }
+    }
+    void Look(string name,Vector3 at,Vector3 aim,float fov){
+        cam.transform.position=frame.TransformPoint(at);
+        cam.transform.LookAt(frame.TransformPoint(aim),Vector3.up);
+        cam.fieldOfView=fov;Shot(name,cam);
+    }
+    void Check(bool ok,string message){
+        if(ok)return;
+        Debug.LogError("FAIL BAY "+id+" "+message);errors++;
+    }
+    IEnumerator Run(){
+        Directory.CreateDirectory(dir);
+        QualitySettings.vSyncCount=0;Time.captureDeltaTime=.06666667f;
+        for(int j=0;j<6;j++)yield return null;
+        view=FindObjectOfType<XrViewDirector>();sw=FindObjectOfType<PlayerVehicleSwitcher>();
+        dock=R164Finish.Current;
+        if(!dock||!dock.Frame||!view||!sw||dock.Triangles<=0)throw new Exception("Missing R164Finish or pier");
+        frame=dock.Frame;
+        var so=new SerializedObject(view);so.FindProperty("desktopCockpit").boolValue=false;
+        so.ApplyModifiedPropertiesWithoutUndo();view.SendMessage("Apply");
+        R10Fleet.Instance.GetComponent<R160Quality>().Set(2,false);
+        for(int i=0;i<110;i++)yield return null;
+        cam=new GameObject("R164 inspection lens").AddComponent<Camera>();
+        cam.CopyFrom(view.ActiveCamera);cam.enabled=false;cam.nearClipPlane=.03f;cam.cullingMask&=~(1<<5);
+        cases=new StreamWriter(dir+"case.csv"){AutoFlush=true};
+        steps=new StreamWriter(dir+"steps.csv");
+        cases.WriteLine("slot,launch_kmh,cross_kmh,initial_dx,crossings,parkings,seconds,peak_abs_dx,brake_frames,stop_dx,stop_dz,stop_kmh,hold_seconds,bay,showcase,restore,result");
+        steps.WriteLine("slot,t,x,y,z,kmh,gear,gas,brake,steer,hold,auto,parked,dx,dz");
+        for(id=0;id<12;id++){
+            int before=errors;
+            if(id!=0){sw.SwitchToNext();yield return null;yield return null;}
+            car=sw.CurrentCar;rb=car.GetComponent<Rigidbody>();
+            Check(sw.CurrentIndex==id,"slot");
+            Acceleration=0;
+            var original=car.CarControl;car.CarControl=this;
+            float dx=id==0?0:(id%2==0?-1:1)*(1.1f+.33f*id);
+            float launch=132+7*(id%5);
+            rb.velocity=rb.angularVelocity=Vector3.zero;
+            rb.position=frame.TransformPoint(new Vector3(R164Finish.Centre+dx,126.19f,3310));
+            rb.rotation=frame.rotation;car.transform.SetPositionAndRotation(rb.position,rb.rotation);
+            Physics.SyncTransforms();
+            for(int j=0;j<18;j++)yield return null;
+            Check(!dock.Parked&&!dock.Crossed&&!dock.AutoBrake&&!dock.Showing,"initial state");
+            int crosses=dock.Crossings,stops=dock.Parks;
+            dock.Assist(true);Check(!dock.AutoBrake,"premature activation");
+            rb.velocity=frame.forward*(launch/3.6f);
+            Acceleration=.42f;
+            for(int j=0;j<68&&!dock.Crossed;j++)yield return null;
+            float crossing=dock.SpeedKph;
+            Check(dock.Crossed&&!dock.AutoBrake&&ReferenceEquals(car.CarControl,this),"crossing must preserve manual control");
+            float start=Time.time;
+            Acceleration=0;
+            dock.Assist(true);
+            Check(dock.AutoBrake&&!ReferenceEquals(car.CarControl,this),"handoff");
+            float peak=0;int brake=0;int stage=0;int eyeStage=0;
+            bool firstPerson=id==0||id==1||id==5||id==9||id==11;
+            for(int j=0;j<760&&!dock.Parked;j++){
+                var p=frame.InverseTransformPoint(rb.position);
+                float t=Time.time-start;
+                steps.WriteLine(FormattableString.Invariant($"{id},{t:F3},{p.x:F3},{p.y:F3},{p.z:F3},{dock.SpeedKph:F2},{car.CurrentGear},{dock.Throttle:F4},{dock.Brake:F4},{dock.Steer:F4},{dock.Holding},{dock.AutoBrake},{dock.Parked},{dock.Lateral:F3},{dock.Remaining:F3}"));
+                if(j%40==0)steps.Flush();
+                if(id==0&&j==4){
+                    dock.Assist(false);
+                    Check(ReferenceEquals(car.CarControl,this)&&!dock.AutoBrake,"release restores input");
+                    dock.Assist(true);
+                }
+                if(dock.Brake>.05f)brake++;
+                peak=Mathf.Max(peak,Mathf.Abs(dock.Lateral));
+                if(id==0){
+                    if(stage==0&&p.z>3388){stage++;Look("coast",p+new Vector3(-3.7f,2.1f,-8.1f),p+new Vector3(0,.84f,4),47);}
+                    if(stage==1&&p.z>3685){stage++;Look("slow",p+new Vector3(2.35f,2.2f,-7.43f),p+new Vector3(0,1.4f,6),48);}
+                    if(stage==2&&p.z>3815){stage++;Look("approach",p+new Vector3(0,3.6f,-9),p+new Vector3(0,2.9f,12),48);}
+                    if(stage==3&&p.z>3858){stage++;Look("arrival",p+new Vector3(0,2.48f,-8.41f),p+new Vector3(0,1.52f,7),48);}
+                    if(stage==4&&p.z>3882){stage++;Look("dock",p+new Vector3(-3.85f,2.24f,-8.33f),p+new Vector3(0,1.83f,4),52);}
+                }
+                if(firstPerson&&p.z>=(id==0?3883:3800)&&eyeStage==0){
+                    eyeStage++;so.Update();so.FindProperty("desktopCockpit").boolValue=true;
+                    so.ApplyModifiedPropertiesWithoutUndo();view.SendMessage("Apply");
+                }
+                if(firstPerson&&eyeStage==1&&p.z>(id==0?3886:3820)){eyeStage++;Shot("drive"+id.ToString("00"),view.ActiveCamera);}
+                if(firstPerson&&eyeStage==2&&p.z>(id==0?3892:3874)){eyeStage++;Shot("enter"+id.ToString("00"),view.ActiveCamera);}
+                if(!dock.AutoBrake||p.y<123||p.z>3916)break;
+                yield return null;
+            }
+            steps.Flush();
+            float duration=Time.time-start;
+            if(firstPerson){
+                for(int j=0;j<4;j++)yield return null;
+                Shot("seat"+id.ToString("00"),view.ActiveCamera);
+                so.Update();so.FindProperty("desktopCockpit").boolValue=false;
+                so.ApplyModifiedPropertiesWithoutUndo();view.SendMessage("Apply");
+                for(int j=0;j<4;j++)yield return null;
+            }
+            Check(dock.Crossings-crosses==1&&dock.Parks-stops==1&&dock.Parked&&dock.Bay==1,"park not reached");
+            Check(brake>4&&peak<9.5f&&duration>10&&duration<50,"cool-down quality");
+            Check(Mathf.Abs(dock.Lateral)<1.64f&&Mathf.Abs(dock.Remaining)<2.25f&&dock.SpeedKph<1.32f&&dock.Holding,"rest pose");
+            string key=id.ToString("00");
+            bool shown=false,restored=false;
+            if(dock.Parked){
+                for(int j=0;j<5;j++)yield return null;
+                var focus=frame.InverseTransformPoint(rb.position)+Vector3.up*.77f;
+                if(id==0){
+                    Look("gallery",focus+new Vector3(7.4f,2.7f,-11.8f),focus+Vector3.up*.9f,43);
+                    Look("aerial",focus+new Vector3(1.8f,6.61f,-2.47f),focus,66);
+                }
+                Look("bay"+key,focus+new Vector3(4.46f,1.08f,-6.12f),focus,34);
+                float fov=view.ActiveCamera.fieldOfView;
+                shown=dock.Showcase(true);
+                for(int j=0;j<4;j++)yield return null;
+                shown&=dock.Showing&&dock.Parked&&Mathf.Abs(view.ActiveCamera.fieldOfView-38)<.2f;
+                if(shown){
+                    cam.transform.SetPositionAndRotation(view.ActiveCamera.transform.position,view.ActiveCamera.transform.rotation);
+                    cam.fieldOfView=view.ActiveCamera.fieldOfView;Shot("show"+key,cam);
+                    if(id==0||id==5||id==9)Shot("result"+key,view.ActiveCamera);
+                }
+                restored=dock.Showcase(false);
+                yield return null;
+                restored&=!dock.Showing&&dock.Parked&&Mathf.Abs(view.ActiveCamera.fieldOfView-fov)<.2f;
+                Check(shown&&restored,"showcase");
+            }
+            string line=FormattableString.Invariant($"{id},{launch:F1},{crossing:F2},{dx:F2},{dock.Crossings-crosses},{dock.Parks-stops},{duration:F2},{peak:F3},{brake},{dock.Lateral:F3},{dock.Remaining:F3},{dock.SpeedKph:F2},{dock.StoppedFor:F3},{dock.Bay},{shown},{restored},{before==errors}");
+            cases.WriteLine(line);Debug.Log("BAY "+line);
+            dock.Assist(false);
+            Check(ReferenceEquals(car.CarControl,this),"park release");
+            car.CarControl=original;
+        }
+        Debug.Log($"ROUND RUNS {id} errors={errors}");
+    }
+}
+#endif

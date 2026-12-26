@@ -8,7 +8,7 @@ namespace VRRacing.Desktop
     // Independent path drivers with a restricted side contact response. Local
     // metres refer to the original R06 deck, never to the headset or its yaw.
     [DefaultExecutionOrder(1862)]
-    public sealed class R162Rivals : MonoBehaviour
+    public sealed partial class R162Rivals : MonoBehaviour
     {
         public static R162Rivals Current {get;private set;}
         public int Count=>Running?3:0;
@@ -70,6 +70,9 @@ namespace VRRacing.Desktop
             public int style,action;
             public float bias,curveYaw,attack,defend,wait,errorTime,yieldTime,brush;
             public bool challenged,passed,slipped,contest,duel;
+            public int number;
+            public float lateral,hold,battle,rest;
+            public bool portal,alternate,joining,passing;
             public MeshRenderer contact;
             public int lane,rank,startLane;
             public bool air,flew,merged,finished;
@@ -123,7 +126,7 @@ namespace VRRacing.Desktop
             view=FindObjectOfType<XrViewDirector>();
             var bank=Resources.Load<R09AudioBank>("R09Mix");
             if(!bank||!bank.contact)return;
-            group=new GameObject("R162 final sector rivals");group.transform.SetParent(frame,false);
+            group=new GameObject("R164 course rivals");group.transform.SetParent(transform,false);
             group.SetActive(false);
             shadow=new Mesh{name="R162 contact"};
             shadow.vertices=new[]{new Vector3(-1.32f,0,-2.34f),new Vector3(-1.32f,0,2.34f),
@@ -193,7 +196,7 @@ namespace VRRacing.Desktop
             var across=Vector3.Cross(Vector3.up,Road(s+2)-Road(s-2)).normalized;
             float assignment=Ramp(2510,2805,p.z);
             float track=Mathf.Lerp(a.startLane,a.lane,assignment);
-            float ready=Ramp(2510,2770,p.z);
+            float ready=ThroughRace?1:Ramp(2510,2770,p.z);
             float spread=track*(6.45f+1.15f*ready);
             if(p.z<2765)return p+across*(spread+(a.lane==0?-3.24f*ready:0)+a.avoid+a.bias);
             float z=p.z;
@@ -205,7 +208,12 @@ namespace VRRacing.Desktop
             float centreTrack=Mathf.Lerp(-3.24f,mainLine,Ramp(3002,3188,z));
             pos.x+=(a.lane==0?centreTrack:offset*track)+a.avoid+a.bias;
             pos=Vector3.Lerp(p+across*(spread+(a.lane==0?-3.24f:0)+a.avoid+a.bias),pos,Ramp(2765,2835,z));
-            if(z>3845)pos.x+=a.lane*10*Ramp(3845,3878,z);
+            if(z>3845.376f){
+                // Three side bays. Leave the central lane and the driver's
+                // inspection camera free even after the timer has stopped.
+                float bay=a.lane==0?(mainLine<0?-13.8f:13.8f):23f*a.lane;
+                pos.x=Mathf.Lerp(pos.x,Centre+bay,Ramp(3845.376f,3889,z));
+            }
             return pos;
         }
         void Begin(float at,float speed,Vector3 player){
@@ -261,11 +269,12 @@ namespace VRRacing.Desktop
             var ride=R161Flight.Current;
             var current=roster?roster.CurrentCar:null;
             if(!ride||!current||!frame||!R161Isles.Ready){StopRace();return;}
-            if(current!=driver){StopRace();driver=current;body=driver.GetComponent<Rigidbody>();}
+            if(current!=driver){if(!ThroughRace)StopRace();driver=current;body=driver.GetComponent<Rigidbody>();}
             if(!body)return;
             var p=frame.InverseTransformPoint(driver.transform.position);
-            if(p.z<42||p.z>3848||p.y< -5||p.y>159||ride.Recovering){StopRace();return;}
-            float at=Locate(p);
+            if(DriveCourse(ride,p))return;
+            if(p.z<42||p.z>3923||p.y< -5||p.y>159||ride.Recovering){StopRace();return;}
+            float at=p.z>3838?4000+p.z-3345.376f:Locate(p);
             if((Road(at)-p).sqrMagnitude>42*42){StopRace();return;}
             var velocity=frame.InverseTransformDirection(body.velocity);
             float speed=Mathf.Clamp(Vector3.Dot(velocity,(Road(at+2)-Road(at-2)).normalized),0,68);
@@ -333,7 +342,7 @@ namespace VRRacing.Desktop
         void Step(Pace a,Vector3 player,float playerSpeed,float dt,R161Flight ride){
             float lead=a.s-PlayerProgress;
             var q=Road(a.s);
-            float free=committed?EaseThrough(q.z):0;
+            float free=ThroughRace?1:committed?EaseThrough(q.z):0;
             float target=a.rank==0?17.2f:a.rank==1?7.3f:-13.8f;
             if(a.rank==2&&q.z<2480)target+=12.65f*Ramp(60,220,q.z)*(1-Ramp(2240,2470,q.z));
             float desired=Mathf.Clamp(playerSpeed+(target-lead)*.84f,0,64);
@@ -348,14 +357,13 @@ namespace VRRacing.Desktop
                 float cruise=right?39.53f:a.lane<0?40.44f:40.25f;
                 float gradient=Mathf.Clamp((turn.y-start.y)/19,-.11f,.11f);
                 float demand=Mathf.Clamp(curvature*.175f,0,2.5f)+gradient*9.2f;
-                float rate=cruise+a.ability-demand;
+                float rate=cruise+a.ability-demand+(ThroughRace?challenge*1.25f:0);
                 if(right)rate-=turnLoss*(Ramp(2862,2886,q.z)-Ramp(3013,3054,q.z));
                 if(q.z<2765)rate=Mathf.Max(rate,40.46f+a.ability);
                 if(q.z>3120)rate+=a.lane==0?.37f:right?1.25f:.63f;
                 desired=Mathf.Lerp(desired,rate,free);
             }
             if(canJump&&q.z>Lip-18&&q.z<Lip)desired=Mathf.Clamp(desired,34,42);
-            if(q.z>3695)desired=Mathf.Min(desired,Mathf.Sqrt(Mathf.Max(0,3880-q.z)*9));
             if(!released)desired=0;
             // No station clamp to the player or another opponent. Forecast a
             // closing pair along shared pavement and yield via braking only.
@@ -397,14 +405,22 @@ namespace VRRacing.Desktop
                         desired=Mathf.Min(desired,Mathf.Max(0,rival.speed+(delta-6.3f)*1.4f));
                 }
             }
+            if(q.z>3580){
+                // Brake for the apron first; turn into the stall at <= 11 m/s.
+                float remain=Mathf.Max(0,BayMark-a.s);
+                float creep=Mathf.Sqrt(2.22f*remain);
+                float approachSpeed=Mathf.Sqrt(Mathf.Max(0,remain-53.624f)*7.8f+119);
+                desired=Mathf.Min(desired,remain<53.624f?creep:approachSpeed);
+            }
             float old=a.speed;
             if(!a.air)a.speed=Mathf.MoveTowards(a.speed,desired,dt*(desired>a.speed?8.35f:15));
-            float next=Mathf.Min(a.s+a.speed*dt,4536-a.rank*3);
+            float next=Mathf.Min(a.s+a.speed*dt,BayMark);
             float ds=next-a.s;a.s=next;
+            if(q.z>3845)ds=Vector3.Distance(Route(a,next-ds),Route(a,next));
             float oldZ=q.z;
             var pos=Route(a,next);float z=pos.z;
             Vector3 tangent=Route(a,next+1)-Route(a,next-1);
-            if(a.s>=4535-a.rank*3)a.speed=0;
+            if(a.s>=BayMark-.001f)a.speed=0;
             if(canJump&&!a.air&&!a.flew&&oldZ<Lip&&z>=Lip&&a.speed>=28){
                 a.air=true;a.flew=true;a.launch=Mathf.Clamp(a.speed,31,43);
                 a.speed=a.launch;a.airTime=0;Lifts++;LaunchZ=z;
@@ -428,7 +444,7 @@ namespace VRRacing.Desktop
             a.p=pos;
             if(a.lane==0&&z>=2990&&z<=3182)CheckBrush(a,player,playerSpeed,ride);
             if(!a.air)tangent.x+=a.curveYaw*tangent.z;
-            a.root.SetLocalPositionAndRotation(a.p,Quaternion.LookRotation(tangent,Vector3.up));
+            a.root.SetPositionAndRotation(frame.TransformPoint(a.p),frame.rotation*Quaternion.LookRotation(tangent,Vector3.up));
             float d=(pos-player).sqrMagnitude;
             a.model.Pose(a.spin,a.air?0:steer+.47f*a.curveYaw,a.brake,-a.sink,d);
             a.contact.enabled=!a.air&&d<125*125;
@@ -601,6 +617,7 @@ namespace VRRacing.Desktop
             PeakPush=Mathf.Max(PeakPush,Mathf.Abs(step));
         }
         void StopRace(){
+            ThroughRace=false;grid=false;
             if(!Running)return;
             pulseTime=0;Running=false;JumpOpen=false;RequestBridge=false;R161Isles.SetRivalGap(false);
             if(group)group.SetActive(false);

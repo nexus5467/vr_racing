@@ -100,7 +100,18 @@ namespace VRRacing.Desktop
                 if(!ai&&key!="Ocean_TunnelCore"&&key!="Bridge_CableStayed"&&key!="ExitApproach_1300m"&&
                    key!="EntryApproach_550m"&&key!="Track_2500_Greybox"&&key!="MountainWhitebox"&&key!="ExitBore")continue;
                 root.GetComponentsInChildren(true,renderers);
-                foreach(var r in renderers){
+                if(key=="Bridge_CableStayed"){
+                    bridge=renderers.ToArray();
+                    cursor=0;
+                }else ApplyRange(renderers,0,renderers.Count,ai,key);
+                renderers.Clear();slots.Clear();
+            }
+        }
+        MeshRenderer[] bridge;
+        int cursor;
+        void ApplyRange(IList<MeshRenderer> items,int first,int end,bool ai,string key){
+                for(int idx=first;idx<end;idx++){
+                    var r=items[idx];if(!r)continue;
                     string part=r.name;
                     if(ai&&part!="body_car"&&part!="logo_car"&&part!="Body")continue;
                     if(key=="Ocean_TunnelCore"&&part!="Ocean_CaveTunnel")continue;
@@ -124,10 +135,9 @@ namespace VRRacing.Desktop
                     }
                     if(changed)r.SetSharedMaterials(slots);
                 }
-                renderers.Clear();slots.Clear();
-            }
         }
         void Unbind(Scene scene){
+            if(scene.name=="Bridge_Standalone")bridge=null;
             for(int j=bindings.Count-1;j>=0;j--)if(!bindings[j].surface||bindings[j].surface.gameObject.scene==scene)bindings.RemoveAt(j);
             // A streamed scene can reappear with another instance of its materials.
             var stale=new List<Material>();
@@ -155,6 +165,12 @@ namespace VRRacing.Desktop
             if(mist)Object.Destroy(mist);
         }
         public void Step(float low,float high,float tunnel,float dusk){
+            if(bridge!=null){
+                int end=driver&&driver.position.x > -1400?Mathf.Min(cursor+64,bridge.Length):bridge.Length;
+                ApplyRange(bridge,cursor,end,false,"Bridge_CableStayed");
+                cursor=end;slots.Clear();
+                if(end==bridge.Length)bridge=null;
+            }
             TrafficShadow(low+high>.001f);
             if(!veil)return;
             int quality=(int)R160Quality.Tier;

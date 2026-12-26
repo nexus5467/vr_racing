@@ -1,0 +1,22 @@
+R161 aperture Barriers_0002 removed=912
+R161 aperture Markings_0003 removed=304
+R161 aperture FinishFins_0006 removed=288
+R161 aperture Ribs_Pylons_0005 removed=192
+R161 fork ready plate=922 rail=1844 support=168
+R161 harbour ready groups=3 triangles=69546 mist=3568
+R161 fork ready=True root=(-8674.50, -98.00, -787.00) frame=(-8674.50, -98.00, -787.00) entry=(-11564.48, 28.00, -514.02)
+R162 rivals ready 3 independent drivers
+R164 grid owned by full-course rivals
+BAY 0,132.0,123.34,0.00,1,1,25.73,0.002,202,0.001,0.785,0.00,0.933,1,True,True,True
+BAY 1,139.0,132.25,1.43,1,1,25.33,1.429,202,0.001,0.784,0.00,0.933,1,True,True,True
+BAY 2,146.0,137.34,-1.76,1,1,25.27,1.762,204,0.001,0.785,0.00,0.933,1,True,True,True
+BAY 3,153.0,142.67,2.09,1,1,25.20,2.088,203,0.001,0.783,0.00,0.933,1,True,True,True
+BAY 4,160.0,148.72,-2.42,1,1,25.20,2.422,209,0.001,0.783,0.00,0.933,1,True,True,True
+BAY 5,132.0,126.28,2.75,1,1,25.33,2.749,204,0.001,0.784,0.00,0.933,1,True,True,True
+BAY 6,139.0,132.26,-3.08,1,1,25.33,3.081,202,0.001,0.785,0.00,0.933,1,True,True,True
+BAY 7,146.0,137.36,3.41,1,1,25.27,3.408,204,0.001,0.785,0.00,0.933,1,True,True,True
+BAY 8,153.0,142.69,-3.74,1,1,25.20,3.742,203,0.001,0.783,0.00,0.933,1,True,True,True
+BAY 9,160.0,140.68,4.07,1,1,25.60,4.076,90,-0.001,0.784,0.00,0.933,1,True,True,True
+BAY 10,132.0,124.82,-4.40,1,1,25.40,4.401,202,0.001,0.782,0.00,0.933,1,True,True,True
+BAY 11,139.0,119.69,4.73,1,1,25.80,4.730,217,0.000,0.778,0.00,0.933,1,True,True,True
+ROUND RUNS 12 errors=0

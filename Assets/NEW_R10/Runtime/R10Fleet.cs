@@ -99,7 +99,9 @@ namespace VRRacing.Desktop
             Instance=g.AddComponent<R10Fleet>();g.AddComponent<R10Route>();g.AddComponent<R11Companion>();g.AddComponent<R11Weather>();
             g.AddComponent<R146World>();g.AddComponent<R146Motor>();g.AddComponent<R147Panel>();g.AddComponent<R148Drive>();
             g.AddComponent<R161Flight>();
+            g.AddComponent<R164Navigator>();
             g.AddComponent<R162Rivals>();g.AddComponent<R162Sprint>();
+            g.AddComponent<R164Race>();g.AddComponent<R164Finish>();
         }
         void OnEnable(){
             PlayerVehicleSwitcher.PlayerVehicleChanged+=Select;
@@ -356,7 +358,7 @@ namespace VRRacing.Desktop
             ActiveProbe=index;
             Shader.SetGlobalVector(Capture,new Vector4(6*index,6*secondary,w,Mode==0?.32f:0));
             if(!view)return;
-            bool cabin=view.DesktopCockpit||view.XrActive;
+            bool cabin=(view.DesktopCockpit||view.XrActive)&&!(R164Finish.Current&&R164Finish.Current.Showing);
             if(lastCabin!=cabin){
                 lastCabin=cabin;
                 outerGlass.SetFloat(InsideId,cabin?1:0);
@@ -429,7 +431,7 @@ namespace VRRacing.Desktop
             return false;
         }
         void Reflect(ScriptableRenderContext context,Camera camera){
-            if(!ready||capturing||!car||!view||(!view.XrActive&&!view.DesktopCockpit)||camera!=view.ActiveCamera)return;
+            if(!ready||capturing||!car||!view||(R164Finish.Current&&R164Finish.Current.Showing)||(!view.XrActive&&!view.DesktopCockpit)||camera!=view.ActiveCamera)return;
             if(lastRearFrame==Time.frameCount)return;
             int width=Mode==0?320:Mode==1?576:864;
             bool resize=!rear||rear.width!=width;

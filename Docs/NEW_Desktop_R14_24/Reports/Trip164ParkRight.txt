@@ -1,0 +1,55 @@
+R161 EVENT exit.skyReady f=0 real=2.140887 ms=0.093 count=0
+R161 aperture Barriers_0002 removed=912
+R161 aperture Markings_0003 removed=304
+R161 aperture FinishFins_0006 removed=288
+R161 aperture Ribs_Pylons_0005 removed=192
+R161 fork ready plate=922 rail=1844 support=168
+R161 harbour ready groups=3 triangles=69546 mist=3568
+R161 fork ready=True root=(-8674.50, -98.00, -787.00) frame=(-8674.50, -98.00, -787.00) entry=(-11564.48, 28.00, -514.02)
+R162 rivals ready 3 independent drivers
+R164 grid owned by full-course rivals
+STAGE City t=0 kmh=0.1 real=0.09
+R160 BENCH name=Trip164ParkRight tier=2 target=2 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT city.enter f=1602 real=8.730226 ms=0.001 count=0
+R161 EVENT city.stop f=1630 real=8.847643 ms=0.030 count=5012
+R164 PORTAL tick=1629 prev=1218.914 now=1235.999 valid=True
+STAGE Spiral t=1629 kmh=0.0 real=5.18
+STAGE Stone t=4982 kmh=123.4 real=13.87
+STAGE Exit t=6647 kmh=108.9 real=18.55
+R161 EVENT bridge.request f=7077 real=23.404579 ms=0.397 count=0
+R161 stream Bridge_Standalone frame=7083 seconds=23.42877 tick=7082
+R161 EVENT bridge.ready f=7083 real=23.430733 ms=26.551 count=0
+R161 EVENT bridge.detailFinished f=7093 real=23.468476 ms=40.537 count=8141
+R161 EVENT bridge.prepared f=7093 real=23.469395 ms=38.392 count=10
+R161 EVENT bridge.lods f=7108 real=23.508647 ms=79.386 count=612
+R161 EVENT bridge.swap f=7236 real=23.816493 ms=3.350 count=6751
+STAGE Bridge t=7262 kmh=154.7 real=20.20
+R161 EVENT ocean.request f=7273 real=23.897301 ms=0.028 count=1
+R161 stream Ocean_Tunnel_Track frame=7440 seconds=24.53575 tick=7439
+R161 EVENT ocean.ready f=7440 real=24.538221 ms=640.948 count=0
+R161 EVENT ocean.restore f=7440 real=24.538372 ms=0.002 count=2
+R161 EVENT ocean.roots f=7440 real=24.539130 ms=0.380 count=5
+R161 EVENT ocean.companion f=7441 real=24.546057 ms=1.953 count=0
+R161 EVENT ocean.voices f=7442 real=24.551242 ms=0.790 count=0
+R161 EVENT ocean.skins f=7443 real=24.558966 ms=3.809 count=0
+R161 EVENT ocean.detailFinished f=7460 real=24.613943 ms=78.543 count=10037
+STAGE Ocean t=8329 kmh=176.0 real=23.26
+R161 EVENT finale.switch f=10784 real=33.233915 ms=2.019 count=630
+R161 EVENT finale.fork f=10784 real=33.234941 ms=0.071 count=0
+R164 PORTAL tick=10783 prev=18065.16 now=18186 valid=True
+STAGE Finale t=10783 kmh=140.2 real=29.56
+R161 CROSS lane=1 local=(554.95, 126.89, 3060.19) support=False flat=False kmh=146.42
+R164 DOCK initial speed=147.20 active=True position=3
+R164 RESULT Trip164ParkRight stageMask=127 gates=6 launches=1 finished=True elapsed=634.669 slot=0 level=1 P=3 gap=1.578 pass=15 loss=15 chimes=29 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=80.5149 drawn=1597/1610/1628
+R164 SPLIT 1 time=167.6739 drawn=3353/3349/3304
+R164 SPLIT 2 time=83.2601 drawn=1665/1665/1665
+R164 SPLIT 3 time=30.7623 drawn=615/615/615
+R164 SPLIT 4 time=53.3383 drawn=1067/1067/1067
+R164 SPLIT 5 time=122.6609 drawn=2443/2436/2454
+R164 SPLIT 6 time=96.4591 drawn=2543/2543/2509
+R164 DOCK time=30.70 stable=0.000000 P=3/3 parked=True gap=0.78 side=0.00 AI=True/True/True
+R163 PILOTS Trip164ParkRight models=0/1/5 banks=3 pass=0 attack=10 defence=0 error=1 corrected=1 yield=15 contacts=0 pushes=0 guard=True upload=32MB stream=True pool=2048 full=958566938 actual=662311450 nonstreamed=314966154 pending=0
+R162 TRIP Trip164ParkRight frames=13325 lanes=7 merge=3 finish=3 minRival=9.20 minPlayer=3.65 both=0.450 takeoffs=1 touchdown=1 position=3 split=1.578 travel=85.0 district=69546
+R161 TRIP lane=1 selected=True armedKph=145.43 launch=1 land=1 inAir=0.808 impact=3.770 sound=1/1 rescue=0 chimes=1
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13326 wall=35.26

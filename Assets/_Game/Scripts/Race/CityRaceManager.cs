@@ -107,6 +107,7 @@ namespace VRRacing
 
         public static void TriggerStartNow()
         {
+            if (Desktop.R164Course.Ready && Desktop.R162Rivals.Current) return;
             var existing = FindObjectOfType<CityRaceManager>();
             if (existing != null)
             {
@@ -145,8 +146,26 @@ namespace VRRacing
             if (car != null) playerTransform = car.transform;
         }
 
+        // NEW R14.24. A single fleet owns the entire route. Park the three
+        // scene donors before the first physics step. Keep the baked manager
+        // available in projects without the full-course runtime.
+        bool HandOverGrid()
+        {
+            if (!Desktop.R164Course.Ready || !Desktop.R162Rivals.Current)
+                return false;
+            foreach (var name in AiNames)
+            {
+                var donor = FindIncludingInactive(name);
+                if (donor && donor.activeSelf) donor.SetActive(false);
+            }
+            aiActive = false;
+            Debug.Log("R164 grid owned by full-course rivals");
+            return true;
+        }
+
         void Start()
         {
+            if (HandOverGrid()) return;
             if (!skipAutoStart)
                 StartCoroutine(RunStartSequence(0.5f));
         }

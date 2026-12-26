@@ -1,0 +1,261 @@
+NEW R14.24    /    Summit to skyport
+
+本版以原项目的赛道、十二款玩家车和上一版三辆云港对手为基础，扩展全程比赛、路线数据、车手行为、计时与成绩牌、停车辅助和云港车库。名次变化的提示音由程序生成。沿用游戏内已有的录音与音乐。相关来源、作者和许可见下文。
+
+NEW R14.23    /    Cloudport rivals
+
+三台对手车使用游戏工程内的 812 GTS、V8 FASTBACK 和 RALLY HATCH 车辆资源。发动机使用既有 R158Voice00、01 和 05 录音的中转区间，分别来自 Ferrari 812 Superfast、Ford Mustang GT (S550)、Subaru WRX STI，作者和 CC BY 3.0 许可沿用下文及 Docs/NEW_Desktop_R14_19/RECORDINGS.md。游戏内调速、距离衰减及短促侧擦音效为本轮新增。浮岛港岩层与建筑、瀑布云雾及动态由本项目制作。
+
+NEW R14.22    /    Island sprint
+
+本次新增三辆对手视觉模型，取自本项目已有车辆几何与车漆。近车空间发动机声为程序合成的循环音效。岛港建筑、缆车和货运机械为本项目制作。此前车辆实录及素材署名沿用如下。
+
+NEW R14.21    /    Island routes
+
+本轮新增浮岛几何、路标、引导灯和飞跃音效。飞跃音效由程序实时合成，包含气流、轮胎接地、悬挂与车身短促共振。沿用项目原车辆、引擎实录和环境声音，相关署名见下文。
+
+NEW R14.20   新做驾驶视角环境、道路面层、灯光照射、体积光与三档性能预算
+
+本轮沿用原工程授权资产、车辆、录音和声音署名。新增地貌、材质与车灯为本项目新增内容。
+
+NEW R14.19 / Driver controls, cabin surfaces, layered field recordings and road lighting
+
+# NEW R14.19 · 实车录音与署名
+
+每台车采用七个 24 kHz 单声道循环。前三段为不同转速或速度区，另外四段在燃油车上分别用于怠速、进气、负载排气、收油，在电动车上分别用于低速滚动、电驱啸声、驱动力与制动回收。四段由同一实车素材作频段和时间选取，没有独立麦克风分轨。场景混音保留实时合成、路面及其他声音。游戏车型与录音车型有差异，812 GTS 使用 812 Superfast。
+
+These new, independently stored PCM files adapt the referenced Wikimedia Commons vehicle recordings. Seven windows per vehicle were downmixed, resampled, filtered, levelled, looped and blended at variable speed. Source locations, credits and original publication links follow. The edited sound samples retain the indicated licenses. The two CC BY-SA adaptations and the new audio demonstrations of those samples retain CC BY-SA 3.0. All other components retain their respective terms. The authors do not endorse this project.
+
+部分转载录音尚待 Commons 进行人工许可复核，商业发行前建议再向原作者核实。准确的时间窗、每段长度和滤波范围见 Source/Audio/Layers.csv，原件与改编文件的校验值见 recordings.json 和 Samples.txt。
+
+| 资源 | 录音描述 | 原作者与发布页 | 许可 |
+|---|---|---|---|
+| R158Voice00.bytes | [Ferrari 812 Superfast](https://commons.wikimedia.org/wiki/File:Ferrari_812_Superfast_-_engine_and_exhaust_sound_%28YouTube_UbQ5e4z5WXc%29.opus) | [Hungarian Supercar Spotters](https://www.youtube.com/watch?v=UbQ5e4z5WXc) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| R158Voice01.bytes | [Ford Mustang GT (S550)](https://commons.wikimedia.org/wiki/File:Ford_Mustang_GT_%28S550%29_-_engine_and_exhaust_sound_%28YouTube_2ceiDjGgpI8%29.opus) | [Cestni dirkač](https://www.youtube.com/watch?v=2ceiDjGgpI8) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| R158Voice02.bytes | [Tesla Roadster](https://commons.wikimedia.org/wiki/File:Tesla_Roadster.ogg) | [Edvvc](https://commons.wikimedia.org/wiki/File:Tesla_Roadster.ogg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| R158Voice03.bytes | [Lamborghini Aventador](https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_-_engine_and_exhaust_sound_%28YouTube_oMKxhIcSmZs%29.opus) | [Super Cars for you](https://www.youtube.com/watch?v=oMKxhIcSmZs) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| R158Voice04.bytes | [Volkswagen Golf GTI](https://commons.wikimedia.org/wiki/File:Volkswagen_Golf_GTI_-_engine_and_exhaust_sound_%28YouTube_NrA1GgbjFRg%29.opus) | [9000 Giri • Elaborazioni Auto Sportive](https://www.youtube.com/watch?v=NrA1GgbjFRg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| R158Voice05.bytes | [Subaru WRX STI](https://commons.wikimedia.org/wiki/File:Subaru_WRX_STI_-_engine_and_exhaust_sound_%28YouTube--bynUdphkbc%29.opus) | [Hungarian Supercar Spotters](https://www.youtube.com/watch?v=-bynUdphkbc) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| R158Voice06.bytes | [Porsche 992](https://commons.wikimedia.org/wiki/File:Porsche_992_-_engine_and_exhaust_sound_%28YouTube_PqvY5ONBjxw%29.opus) | [Mr.Alexandre](https://www.youtube.com/watch?v=PqvY5ONBjxw) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| R158Voice07.bytes | [Ferrari 458 Speciale](https://commons.wikimedia.org/wiki/File:Ferrari_458_Speciale_-_engine_and_exhaust_sound_%28YouTube_nltPXKAN6BI%29.opus) | [TvdL Films](https://www.youtube.com/watch?v=nltPXKAN6BI) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| R158Voice08.bytes | [Toyota Supra (A80)](https://commons.wikimedia.org/wiki/File:Toyota_Supra_%28A80%29_-_engine_and_exhaust_sound_%28YouTube_YlRjnMnHRO4%29.opus) | [Fabio Rojas Pichardo](https://www.youtube.com/watch?v=YlRjnMnHRO4) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| R158Voice09.bytes | [Subaru BRZ](https://commons.wikimedia.org/wiki/File:Subaru_BRZ_-_engine_and_exhaust_sound_%28YouTube_YtkrB7Hcv7A%29.opus) | [M4C477](https://www.youtube.com/watch?v=YtkrB7Hcv7A) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| R158Voice10.bytes | [Nissan Skyline R34](https://commons.wikimedia.org/wiki/File:Nissan_Skyline_R34_-_engine_and_exhaust_sound_%28YouTube_2L4tuUZNQ_Q%29.opus) | [ApelSINKA](https://www.youtube.com/watch?v=2L4tuUZNQ_Q) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| R158Voice11.bytes | [Trophy Truck and American V8s](https://commons.wikimedia.org/wiki/File:Trophy_Truck_and_American_V8s.ogg) | [Edvvc](https://commons.wikimedia.org/wiki/File:Trophy_Truck_and_American_V8s.ogg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+NEW R14.18 / Road response, recorded vehicle layers, mechanical controls, courtesy lighting and bodywork
+The recording terms below apply to the individual vehicle recording assets. Game code and other works keep their existing credits.
+
+# NEW R14.18 · 实车声音来源与署名
+
+每辆车使用独立的三段实车声音纹理。保留实时合成层提供连续的转速、扭矩和换挡反馈。下表标明音色参考车型，实车并未逐台对应游戏车辆。812 GTS 使用 812 Superfast，同车系也会有排气和收音差异。
+
+The following original vehicle field recordings were obtained from Wikimedia Commons. Each source links to its file description, uploader credits, original publication and license. For each game vehicle we selected three short sections, downmixed to mono, resampled to 24 kHz, filtered, levelled and phase-matched the loop joints. The resulting PCM samples are used at variable speed and mixed with real-time synthesis. No affiliation or endorsement is implied.
+
+The individual modified recording assets retain the linked Creative Commons 3.0 terms. The independently stored Electric GT and GMS 4×4 sample files and their new audio demos are distributed under CC BY-SA 3.0. Other new recording samples are CC BY 3.0. The underlying field recordings remain credited to the authors below. Historical demonstrations and project code keep their existing terms.
+
+素材信息按抓取时文件说明页的署名和许可记录。部分转载录音在 Commons 尚未完成人工许可复核。公开商业发行前建议向原作者再确认。
+
+| 文件 | 游戏车辆 | 原作者 | 原始录音与说明 | 许可 | 采样区间（秒） |
+|---|---|---|---|---|---|
+| R158Voice00.bytes | 812 GTS | Hungarian Supercar Spotters | [Ferrari 812 Superfast - engine and exhaust sound (YouTube UbQ5e4z5WXc)](https://commons.wikimedia.org/wiki/File:Ferrari_812_Superfast_-_engine_and_exhaust_sound_%28YouTube_UbQ5e4z5WXc%29.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 47.064–47.387, 157.254–157.545, 103.284–103.584 |
+| R158Voice01.bytes | V8 Fastback | Cestni dirkač | [Ford Mustang GT (S550) - engine and exhaust sound (YouTube 2ceiDjGgpI8)](https://commons.wikimedia.org/wiki/File:Ford_Mustang_GT_%28S550%29_-_engine_and_exhaust_sound_%28YouTube_2ceiDjGgpI8%29.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 59.704–60.033, 166.644–166.940, 74.324–74.727 |
+| R158Voice02.bytes | Electric GT | Edvvc | [Tesla Roadster](https://commons.wikimedia.org/wiki/File:Tesla_Roadster.ogg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | 4.774–5.099, 5.094–5.408, 5.574–5.877 |
+| R158Voice03.bytes | Hypercar | Super Cars for you | [Lamborghini Aventador - engine and exhaust sound (YouTube oMKxhIcSmZs)](https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_-_engine_and_exhaust_sound_%28YouTube_oMKxhIcSmZs%29.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 54.934–55.245, 258.024–258.404, 388.664–389.036 |
+| R158Voice04.bytes | Pocket Rocket | 9000 Giri • Elaborazioni Auto Sportive | [Volkswagen Golf GTI - engine and exhaust sound (YouTube NrA1GgbjFRg)](https://commons.wikimedia.org/wiki/File:Volkswagen_Golf_GTI_-_engine_and_exhaust_sound_%28YouTube_NrA1GgbjFRg%29.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 383.094–383.495, 266.804–267.121, 271.414–271.774 |
+| R158Voice05.bytes | Rally Hatch | Hungarian Supercar Spotters | [Subaru WRX STI - engine and exhaust sound (YouTube--bynUdphkbc)](https://commons.wikimedia.org/wiki/File:Subaru_WRX_STI_-_engine_and_exhaust_sound_%28YouTube--bynUdphkbc%29.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 48.294–48.604, 250.264–250.568, 147.014–147.310 |
+| R158Voice06.bytes | Targa | Mr.Alexandre | [Porsche 992 - engine and exhaust sound (YouTube PqvY5ONBjxw)](https://commons.wikimedia.org/wiki/File:Porsche_992_-_engine_and_exhaust_sound_%28YouTube_PqvY5ONBjxw%29.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 13.604–14.012, 35.044–35.336, 31.384–31.764 |
+| R158Voice07.bytes | Track Day | TvdL Films | [Ferrari 458 Speciale - engine and exhaust sound (YouTube nltPXKAN6BI)](https://commons.wikimedia.org/wiki/File:Ferrari_458_Speciale_-_engine_and_exhaust_sound_%28YouTube_nltPXKAN6BI%29.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 1.414–1.715, 11.124–11.425, 29.974–30.282 |
+| R158Voice08.bytes | Widebody | Fabio Rojas Pichardo | [Toyota Supra (A80) - engine and exhaust sound (YouTube YlRjnMnHRO4)](https://commons.wikimedia.org/wiki/File:Toyota_Supra_%28A80%29_-_engine_and_exhaust_sound_%28YouTube_YlRjnMnHRO4%29.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 0.404–0.806, 20.054–20.437, 1.364–1.669 |
+| R158Voice09.bytes | PG86 | M4C477 | [Subaru BRZ - engine and exhaust sound (YouTube YtkrB7Hcv7A)](https://commons.wikimedia.org/wiki/File:Subaru_BRZ_-_engine_and_exhaust_sound_%28YouTube_YtkrB7Hcv7A%29.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 330.584–330.876, 33.334–33.682, 344.084–344.483 |
+| R158Voice10.bytes | S34 | ApelSINKA | [Nissan Skyline R34 - engine and exhaust sound (YouTube 2L4tuUZNQ Q)](https://commons.wikimedia.org/wiki/File:Nissan_Skyline_R34_-_engine_and_exhaust_sound_%28YouTube_2L4tuUZNQ_Q%29.opus) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 409.704–410.001, 230.614–230.925, 232.884–233.214 |
+| R158Voice11.bytes | GMS 4x4 | Edvvc | [Trophy Truck and American V8s](https://commons.wikimedia.org/wiki/File:Trophy_Truck_and_American_V8s.ogg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | 24.774–25.076, 52.104–52.412, 11.864–12.162 |
+
+## Original publications and reproducibility
+
+The recording description links above supply the attribution and license for each excerpt. These additional links point to the original uploads. Two Goodwood recordings are credited directly to their author on Commons. Source positions are in seconds, measured before crossfade.
+
+- 00 · [Hungarian Supercar Spotters](https://www.youtube.com/watch?v=UbQ5e4z5WXc)
+- 01 · [Cestni dirkač](https://www.youtube.com/watch?v=2ceiDjGgpI8)
+- 02 · [Edvvc](https://commons.wikimedia.org/wiki/File:Tesla_Roadster.ogg)
+- 03 · [Super Cars for you](https://www.youtube.com/watch?v=oMKxhIcSmZs)
+- 04 · [9000 Giri • Elaborazioni Auto Sportive](https://www.youtube.com/watch?v=NrA1GgbjFRg)
+- 05 · [Hungarian Supercar Spotters](https://www.youtube.com/watch?v=-bynUdphkbc)
+- 06 · [Mr.Alexandre](https://www.youtube.com/watch?v=PqvY5ONBjxw)
+- 07 · [TvdL Films](https://www.youtube.com/watch?v=nltPXKAN6BI)
+- 08 · [Fabio Rojas Pichardo](https://www.youtube.com/watch?v=YlRjnMnHRO4)
+- 09 · [M4C477](https://www.youtube.com/watch?v=YtkrB7Hcv7A)
+- 10 · [ApelSINKA](https://www.youtube.com/watch?v=2L4tuUZNQ_Q)
+- 11 · [Edvvc](https://commons.wikimedia.org/wiki/File:Trophy_Truck_and_American_V8s.ogg)
+
+NEW R14.17 / Player suspension, vehicle sound, door hardware and 812 revisions
+Original procedural powertrain synthesis, new door cues, vehicle geometry edits and shader work on the existing project. Engine audio is synthesized for gameplay and does not claim to be OEM recordings. Review media captures the existing game mix and new effects. Prior credits and licenses remain applicable.
+
+NEW R14.16 / Clear coat, laminated glass, tyre contact, rotors and 812 body details
+New procedural finishes and component meshes on existing vehicles. Original game mix in entry clip. Silent studio gallery. All prior credits and licenses apply.
+
+NEW R14.15 / Twelve wheel designs and showroom configuration
+Original procedural rims, calipers, tyre details and 812 grille, bumper and liner inserts. Existing vehicle bodywork, lighting, audio and third-party terms retained. Silent wheel gallery and a simulated boarding clip with the game mix. No new third-party assets.
+
+NEW R14.14 / Rally 06 and 812 panel reflections
+New original wheels, wheel arch trim, mud flaps and paint graphics on the existing Rally Hatch model. Existing rally auxiliary lamps separated into a detachable kit. Refined normals along the 812 doors. The silent track reel and showroom recording use the project assets and original game mix. All prior credits and licenses apply.
+
+NEW R14.13 / Track paint, vehicle signals and 812 surface refinement
+Reuses existing project models and light assemblies. The route montage is silent. The entry preview uses the original game mix. No new third-party assets. All original credits and licenses apply.
+
+NEW R14.12 / Showroom optics and finishes
+New optical inserts fitted to the existing vehicle meshes, suspended studio lighting and a revised clear coat. The lighting reel is silent. The entry clip uses the existing project audio. Original asset terms continue to apply. No additional third-party recordings, models or textures.
+
+NEW R14.11 / Showroom material and lighting pass
+New contact volume baked from project geometry, exhibition mirrors, bucket-seat and threshold detailing, corrected hardware faces and tyre placement. The clip uses Tuanjie frame capture and the original project mix. Original asset terms continue to apply. No additional third-party music, models or textures.
+
+NEW R14.10 / Showroom close inspection
+New door trim, material response and near-field mesh refinements using the existing project vehicles and cabin assets. Original asset terms continue to apply. No additional third-party assets.
+
+NEW R14.9 / VR boarding and exhibition finishes
+New tracked gallery navigation, driver-side waiting, seated pose handoff, readiness fade, material and lighting updates. No new third-party models, textures or music. The preview uses simulated head poses in Tuanjie and the existing project sound assets. Original asset terms continue to apply.
+
+NEW R14.8 / Approach, entry and ignition
+New exhibition lighting, door articulation and edge trim, camera paths, cluster self-test, radio sequencing and fifteen original synthesised sounds. All show cars continue to reference the project vehicles. Original asset terms continue to apply.
+
+NEW R14.7 / Harbour showroom and car stereo
+New exhibition space and finishes, walking and vehicle handoff, door latch, stereo controls, and three original synthesised loops made for VR Racing. The static show cars reference the visual assets of the existing drivable fleet. Original terms continue to apply. The 48-second music sampler is edited from the three new stereo loops.
+
+NEW R14.6 / City, highlands and karst
+New street and terrain geometry, sunlight bake, material response, cockpit colour transitions and engine EQ. The game continues to use its existing models, textures and audio under their original terms. The A/B file is an offline four-layer comparison using the 812 source clips, without other effects.
+
+NEW R14.5 / Ocean encounter
+Both existing MoonHarvest creatures use the project's original assets and animation. New path controls, water shading, cabin response and five synthetic audio cues were made for this game. Original asset terms continue to apply. The preview uses in-engine footage, scripted driver head rotations and a stereo reconstruction from game event data, with Thermocline and Velvet12 from the project.
+
+NEW R14.4 / Cabin lighting
+The light samples are baked from this project. Added front footwells and sills, optical and mirror tuning, front-door glass from existing vehicles, and interior responses to the route. The driving reel uses the existing Headland score. All previous credits and terms continue to apply.
+
+NEW R14.3 / Driver view
+New interior curves, roof trim, material response and contact shading for the existing roster. The driver-view film uses in-engine captures with a scripted glance and the project theme Headland. Base vehicles and textures retain their original terms.
+
+NEW R14.2 / Rear cabins
+Rear trim, seating and accessory meshes are project-specific designs for the existing roster. Original vehicle credits and terms below continue to apply.
+
+NEW R14.1 / Cabin finishes
+Reuses the project R08 leather_white, Metal032 and Rubber004 normal and roughness assets. See the earlier attribution entries below. Added material responses, seat assignments and local surface projection.
+
+NEW R14 / Body and upholstery
+Panel curvature, wheel arch returns, cabin upholstery, facade details and terrain additions are project-specific modifications of the previous version. The orbit uses in-engine footage with the project theme Headland. Prior model, engine and third-party asset terms continue to apply.
+
+NEW R13 / Desktop
+The main race cycles through twelve cars. Cabin contact lighting, control movements, fitted rear-view surfaces and animated wet windscreens were developed for this project. The accompanying comparison uses R12 and R13 captures. The control reel uses Headland and the rain reel uses R11Drizzle from this project. Previous credits follow for source and attribution history.
+
+NEW R12 / Cockpit
+Custom trim, door fittings, switchgear, shifters, control surfaces and tiled grain made for this project. All underlying vehicles retain their respective original terms. Tour footage uses the project's existing Headland theme. No third-party reference photographs are embedded.
+
+NEW R11 / Desktop
+All twenty cockpit designs are original project-specific adaptations of the supplied vehicles. Added rain and exhaust transients are synthesized. The companion sound is based on the project's procedural Abyss_Call.
+The underlying models, materials, audio and software retain their original terms. The two driving films include the in-game mix. The two detail films are silent.
+
+NEW R10 / 812 and route update
+
+The vehicle panels are derived from the project's existing 812. The panel refinement, mirror binding, wheel package, lighting and track additions were prepared for this branch. The source vehicle and previous art remain subject to their respective terms.
+
+This version uses two excerpts from Creative Commons Zero recordings.
+Beetlemuse, Car Go Fast!, https://freesound.org/people/Beetlemuse/sounds/678961/
+Source https://cdn.freesound.org/previews/678/678961_10334845-hq.mp3
+R10Lift uses a filtered mono excerpt from 2.578 s to 3.983 s with fades.
+
+holderall, Open header V8 cars idling and revving, https://freesound.org/people/holderall/sounds/432508/
+Source https://cdn.freesound.org/previews/432/432508_2758260-hq.mp3
+R10Pulse uses a mono low-frequency excerpt from 19.59 s to 20.84 s with a loop crossfade.
+
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+The clips add engine and exhaust texture. Neither is identified as a recording of the 812.
+The route reflection samples and recordings were captured in the local game project. The art and audio notes for the preceding versions follow.
+
+NEW R09 / Desktop / Audio
+
+Headland, three music stems, seven ambiences, eight accents and five tonal engine layers are original procedural audio for this project. The source recipes and test captures accompany this build. No commercial soundtrack or third-party creature recording was sampled in this update. Previous gameplay audio, vehicle and environment asset terms still apply.
+
+NEW R08 / 终章 • 月下云港
+
+Lunar surface texture adapted from CGI Moon Kit
+NASA's Scientific Visualization Studio, Ernie Wright (USRA), Noah Petro (NASA/GSFC), LRO/LROC WAC.
+https://svs.gsfc.nasa.gov/4720/
+https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg
+The lunar albedo is resampled to a 1K texture. Lunar phase, scale, position, halo and illumination are artistic.
+
+Night sky adapted from Deep Star Maps 2020
+NASA/Goddard Space Flight Center Scientific Visualization Studio, Ernie Wright.
+Gaia DR2, ESA/Gaia/DPAC.
+https://svs.gsfc.nasa.gov/4851/
+https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004800/a004851/starmap_2020_4k_gal.exr
+Tone-mapped and compressed in Galactic coordinates. No endorsement by any contributing organization is implied.
+
+R07 CC0 surface sets, rescaled and repacked for PCVR
+snow_field_aerial | Rob Tuytel | https://polyhaven.com/a/snow_field_aerial
+snow_02 | Rob Tuytel | https://polyhaven.com/a/snow_02
+marble_cliff_04 | Amal Kumar | https://polyhaven.com/a/marble_cliff_04
+asphalt_track | Dimitrios Savva | https://polyhaven.com/a/asphalt_track
+grey_roof_tiles | Rob Tuytel | https://polyhaven.com/a/grey_roof_tiles
+japanese_cedar_planks | Charlotte Baglioni,Rico Cilliers | https://polyhaven.com/a/japanese_cedar_planks
+granite_tile | Charlotte Baglioni | https://polyhaven.com/a/granite_tile
+grey_plaster | Rob Tuytel | https://polyhaven.com/a/grey_plaster
+leather_white | Rob Tuytel | https://polyhaven.com/a/leather_white
+Metal032 | ambientCG | https://ambientcg.com/view?id=Metal032
+Rubber004 | ambientCG | https://ambientcg.com/view?id=Rubber004
+
+NEW R08 uses original synthesized noise, tuned resonances, bridge and wheel sounds and a four-note chime. Motor harmonics are used for the preview mix only. Runtime car audio stays with the original game. No external recording or music sample.
+
+The preview shows the team's original 812, R06/R07 add-ons and custom scenery. No original 812 mesh or game-owned gate is distributed in the R08 packages.
+
+Credit lines for Sports Cars (CC BY 4.0). Copy the lines for the models you use.
+
+"Hypercar" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Track Day Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Mid-Engine Sports Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"V12 Grand Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Widebody Drift Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Targa Sports Car" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Classic V8 Fastback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Drag Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Super Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Electric Sports Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Rally Hatchback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Pocket Rocket Hatch" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+
+If you use the whole pack, one line is enough:
+"Sports Cars" by vinish.dev (https://vinish.dev/free-3d-models/sports-cars/), CC BY 4.0
+
+https://creativecommons.org/licenses/by/4.0/
+Changes in the VR12 adaptation: coordinate conversion, wheel orientation normalization, material batching with palettes, URP materials, altered glass transparency and camera mount suggestions and removal of 112 duplicate lamp lens triangles on Rally Hatchback. Original models and textures by vinish.dev. Cockpit previews are renders of the models. No endorsement implied.
+
+R04 builds on R03. Added seat upholstery, bolsters, door hardware and safety belt fittings. Rebuilt the islands, freight docks, waterfalls and airships.
+R03 added steering geometry, door switches, trim, driver instruments, console and vents.
+R02 changes: whitebox-only surface remapping, physical switches, dials, paddles,
+steering markers, console geometry, normalized transforms and optional driver markers.
+Dials, display plots and switch faces are static scale studies. No working telemetry.
+No original Ferrari mesh or HollowRift content is included. The optional editor
+menu locates the project's own portal in the current scene.
+
+Additional sources: Poly Haven (CC0, https://polyhaven.com/license).
+Selected components, mesh reduction, reassembly, rescaling, placement,
+geometry-only material replacement. No endorsement is implied.
+
+Bronze Whale Statue / Tina / https://polyhaven.com/a/bronze_whale_statue
+Coastal Cliff 04 / Rob Tuytel, Rico Cilliers / https://polyhaven.com/a/coastal_cliff_04
+Large Castle Door / Tina / https://polyhaven.com/a/large_castle_door
+Modular Factory Facade / James Ray Cock / https://polyhaven.com/a/modular_factory_facade
+Modular Wooden Pier / Rico Cilliers / https://polyhaven.com/a/modular_wooden_pier
+Mountainside / Dario Barresi, Rico Cilliers / https://polyhaven.com/a/mountainside
+Namaqualand Cliff 01 / Jenelle van Heerden, Rico Cilliers / https://polyhaven.com/a/namaqualand_cliff_01
+Overhead Crane / Timothy3D / https://polyhaven.com/a/overhead_crane
+Vintage Suitcase / Maximilian Schuster / https://polyhaven.com/a/vintage_suitcase
+Wooden Barrels 01 / James Ray Cock / https://polyhaven.com/a/wooden_barrels_01
+Wooden Crate 01 / James Ray Cock / https://polyhaven.com/a/wooden_crate_01
+Wooden Crate 02 / James Ray Cock, Jurita Burger / https://polyhaven.com/a/wooden_crate_02
+
+R08 remaps the sports cars to night finishes and restores the separate body and wheel material slots. Retains R04 controls and cabin detail.
+
+NEW R08.1 / Highland additions
+rock_face_03 by Dario Barresi and Rico Cilliers | CC0 | https://polyhaven.com/a/rock_face_03
+mossy_rock by Rob Tuytel | CC0 | https://polyhaven.com/a/mossy_rock
+concrete_wall_005 by Dario Barresi and Dimitrios Savva | CC0 | https://polyhaven.com/a/concrete_wall_005
+Triplanar rock, lichen and aggregate maps are adapted from the existing R07 material library. Repeated rock ledges, spurs and pines use R06 and R08 geometry.
+The existing project model and swim animation are used in the encounter. The R08.1 call is an original synthesized sound made with pitch curves, harmonic resonances, filtered noise and convolution. No audio recording or sample was taken from another game.

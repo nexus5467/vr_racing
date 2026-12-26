@@ -62,21 +62,27 @@ namespace VRRacing
                 viewDirector = FindObjectOfType<XrViewDirector>();
         }
 
+        bool diagnostics;
         void Update()
         {
             if (telemetry == null)
                 return;
 
+            // Let the new race panel own the default sight line. Keep F8,
+            // recording and the manually requested diagnostic overlay intact.
+            if (Keyboard.current != null && Keyboard.current.backquoteKey.wasPressedThisFrame)
+                diagnostics = !diagnostics;
+            bool show = diagnostics || !Desktop.R164Race.Current;
             bool xrActive = viewDirector != null
                 ? viewDirector.XrActive
                 : XRSettings.isDeviceActive;
 
-            if (worldCanvas != null && worldCanvas.gameObject.activeSelf != xrActive)
-                worldCanvas.gameObject.SetActive(xrActive);
-            if (overlayCanvas != null && overlayCanvas.gameObject.activeSelf != !xrActive)
-                overlayCanvas.gameObject.SetActive(!xrActive);
+            if (worldCanvas != null && worldCanvas.gameObject.activeSelf != (show && xrActive))
+                worldCanvas.gameObject.SetActive(show && xrActive);
+            if (overlayCanvas != null && overlayCanvas.gameObject.activeSelf != (show && !xrActive))
+                overlayCanvas.gameObject.SetActive(show && !xrActive);
 
-            if (Time.unscaledTime >= nextHudRefresh)
+            if (show && Time.unscaledTime >= nextHudRefresh)
             {
                 nextHudRefresh = Time.unscaledTime + Mathf.Max(0.016f, hudRefreshInterval);
                 UpdateText();

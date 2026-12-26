@@ -71,11 +71,25 @@ namespace VRRacing.Desktop
 
         void Dress(Scene scene,LoadSceneMode mode){
             if(!scene.isLoaded)return;
+            bool delay=scene.name=="Bridge_Standalone";
+            var job=AssignSurfaces(scene,delay);
+            if(delay)StartCoroutine(job);
+            else while(job.MoveNext()){}
+        }
+        System.Collections.IEnumerator AssignSurfaces(Scene scene,bool delay){
+            if(delay)yield return null;
+            if(!scene.isLoaded)yield break;
+            int remaining=48;
             foreach(var root in scene.GetRootGameObjects()){
                 string key=root.name;
                 if(key!="CitySite_Buildings_Random"&&key!="Sixpercentstreet"&&key!="NEW_R05_City"
                     &&key!="CitySite_Deck"&&key!="CitySite_Seawall"&&key!="NEW_R05_Bridge")continue;
                 foreach(var r in root.GetComponentsInChildren<MeshRenderer>(true)){
+                    if(delay&&--remaining<=0){
+                        remaining=48;yield return null;
+                        if(!scene.isLoaded)yield break;
+                    }
+                    if(!r)continue;
                     var slots=r.sharedMaterials;
                     string parent=r.transform.parent?r.transform.parent.name:string.Empty;
                     bool dirty=false;

@@ -1,0 +1,1138 @@
+{
+  "Base164_1": {
+    "backend": "Direct3D11",
+    "calc": {
+      "activation_m": 380,
+      "city_gpu": 2.08282,
+      "city_main": 3.3145,
+      "head_allocation": 74.63962650299072,
+      "head_over": 0,
+      "head_peak": 7.4807,
+      "head_wait": 1.8746,
+      "mirror_count": 121,
+      "mirror_no": 3.2767,
+      "mirror_yes": 3.913,
+      "total_allocation": 137.3662109375
+    },
+    "camera": "True",
+    "complete": true,
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "dimensions": "1600x900",
+    "events": {
+      "Bridge_Standalone": {
+        "frame": 7082,
+        "tick": 7081
+      },
+      "Ocean_Tunnel_Track": {
+        "frame": 7418,
+        "tick": 7417
+      },
+      "bridge.prepared": {
+        "count": 10,
+        "frame": 7092,
+        "ms": 29.187,
+        "tick": 7091
+      },
+      "bridge.ready": {
+        "count": 0,
+        "frame": 7082,
+        "ms": 28.431,
+        "tick": 7081
+      },
+      "bridge.request": {
+        "count": 0,
+        "frame": 7075,
+        "ms": 0.334,
+        "tick": 7074
+      },
+      "bridge.swap": {
+        "count": 6751,
+        "frame": 7233,
+        "ms": 3.333,
+        "tick": 7232
+      },
+      "city.enter": {
+        "count": 0,
+        "frame": 1599,
+        "ms": 0.167,
+        "tick": 1598
+      },
+      "city.stop": {
+        "count": 5012,
+        "frame": 1627,
+        "ms": 0.022,
+        "tick": 1626
+      },
+      "finale.fork": {
+        "count": 0,
+        "frame": 10781,
+        "ms": 0.083,
+        "tick": 10780
+      },
+      "finale.switch": {
+        "count": 628,
+        "frame": 10781,
+        "ms": 1.784,
+        "tick": 10780
+      },
+      "ocean.companion": {
+        "count": 0,
+        "frame": 7419,
+        "ms": 1.79,
+        "tick": 7418
+      },
+      "ocean.detailFinished": {
+        "count": 10037,
+        "frame": 7438,
+        "ms": 61.963,
+        "tick": 7437
+      },
+      "ocean.ready": {
+        "count": 0,
+        "frame": 7418,
+        "ms": 507.456,
+        "tick": 7417
+      },
+      "ocean.request": {
+        "count": 1,
+        "frame": 7270,
+        "ms": 0.035,
+        "tick": 7269
+      },
+      "ocean.restore": {
+        "count": 2,
+        "frame": 7418,
+        "ms": 0.003,
+        "tick": 7417
+      },
+      "ocean.roots": {
+        "count": 5,
+        "frame": 7418,
+        "ms": 0.251,
+        "tick": 7417
+      },
+      "ocean.skins": {
+        "count": 0,
+        "frame": 7421,
+        "ms": 2.562,
+        "tick": 7420
+      },
+      "ocean.voices": {
+        "count": 0,
+        "frame": 7420,
+        "ms": 0.77,
+        "tick": 7419
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "target": "1",
+    "tier": "1",
+    "timings": "True",
+    "vram": "7956MiB",
+    "vsync": "0",
+    "xr": "False"
+  },
+  "Base164_2": {
+    "backend": "Direct3D11",
+    "calc": {
+      "activation_m": 360,
+      "city_gpu": 2.06131,
+      "city_main": 3.3661000000000003,
+      "head_allocation": 74.87233543395996,
+      "head_over": 1,
+      "head_peak": 16.6091,
+      "head_wait": 14.36,
+      "mirror_count": 119,
+      "mirror_no": 3.3434,
+      "mirror_yes": 3.9158,
+      "total_allocation": 124.23208332061768
+    },
+    "camera": "True",
+    "complete": true,
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "dimensions": "1600x900",
+    "events": {
+      "Bridge_Standalone": {
+        "frame": 7082,
+        "tick": 7081
+      },
+      "Ocean_Tunnel_Track": {
+        "frame": 7410,
+        "tick": 7409
+      },
+      "bridge.prepared": {
+        "count": 10,
+        "frame": 7092,
+        "ms": 28.676,
+        "tick": 7091
+      },
+      "bridge.ready": {
+        "count": 0,
+        "frame": 7082,
+        "ms": 26.932,
+        "tick": 7081
+      },
+      "bridge.request": {
+        "count": 0,
+        "frame": 7075,
+        "ms": 0.349,
+        "tick": 7074
+      },
+      "bridge.swap": {
+        "count": 6751,
+        "frame": 7233,
+        "ms": 3.677,
+        "tick": 7232
+      },
+      "city.enter": {
+        "count": 0,
+        "frame": 1599,
+        "ms": 0.101,
+        "tick": 1598
+      },
+      "city.stop": {
+        "count": 5012,
+        "frame": 1627,
+        "ms": 0.02,
+        "tick": 1626
+      },
+      "finale.fork": {
+        "count": 0,
+        "frame": 10781,
+        "ms": 0.067,
+        "tick": 10780
+      },
+      "finale.switch": {
+        "count": 628,
+        "frame": 10781,
+        "ms": 2.057,
+        "tick": 10780
+      },
+      "ocean.companion": {
+        "count": 0,
+        "frame": 7411,
+        "ms": 1.779,
+        "tick": 7410
+      },
+      "ocean.detailFinished": {
+        "count": 10037,
+        "frame": 7430,
+        "ms": 51.49,
+        "tick": 7429
+      },
+      "ocean.ready": {
+        "count": 0,
+        "frame": 7410,
+        "ms": 483.39,
+        "tick": 7409
+      },
+      "ocean.request": {
+        "count": 1,
+        "frame": 7270,
+        "ms": 0.038,
+        "tick": 7269
+      },
+      "ocean.restore": {
+        "count": 2,
+        "frame": 7410,
+        "ms": 0.002,
+        "tick": 7409
+      },
+      "ocean.roots": {
+        "count": 5,
+        "frame": 7410,
+        "ms": 0.271,
+        "tick": 7409
+      },
+      "ocean.skins": {
+        "count": 0,
+        "frame": 7413,
+        "ms": 2.653,
+        "tick": 7412
+      },
+      "ocean.voices": {
+        "count": 0,
+        "frame": 7412,
+        "ms": 0.544,
+        "tick": 7411
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "target": "1",
+    "tier": "1",
+    "timings": "True",
+    "vram": "7956MiB",
+    "vsync": "0",
+    "xr": "False"
+  },
+  "Base164_3": {
+    "backend": "Direct3D11",
+    "calc": {
+      "activation_m": 384,
+      "city_gpu": 2.05056,
+      "city_main": 3.19265,
+      "head_allocation": 74.63842105865479,
+      "head_over": 0,
+      "head_peak": 6.2609,
+      "head_wait": 2.8534,
+      "mirror_count": 114,
+      "mirror_no": 3.1517999999999997,
+      "mirror_yes": 3.7044,
+      "total_allocation": 140.12634658813477
+    },
+    "camera": "True",
+    "complete": true,
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "dimensions": "1600x900",
+    "events": {
+      "Bridge_Standalone": {
+        "frame": 7083,
+        "tick": 7082
+      },
+      "Ocean_Tunnel_Track": {
+        "frame": 7420,
+        "tick": 7419
+      },
+      "bridge.prepared": {
+        "count": 10,
+        "frame": 7093,
+        "ms": 24.874,
+        "tick": 7092
+      },
+      "bridge.ready": {
+        "count": 0,
+        "frame": 7083,
+        "ms": 27.15,
+        "tick": 7082
+      },
+      "bridge.request": {
+        "count": 0,
+        "frame": 7075,
+        "ms": 0.344,
+        "tick": 7074
+      },
+      "bridge.swap": {
+        "count": 6751,
+        "frame": 7233,
+        "ms": 3.178,
+        "tick": 7232
+      },
+      "city.enter": {
+        "count": 0,
+        "frame": 1599,
+        "ms": 0.086,
+        "tick": 1598
+      },
+      "city.stop": {
+        "count": 5012,
+        "frame": 1627,
+        "ms": 0.018,
+        "tick": 1626
+      },
+      "finale.fork": {
+        "count": 0,
+        "frame": 10781,
+        "ms": 0.061,
+        "tick": 10780
+      },
+      "finale.switch": {
+        "count": 628,
+        "frame": 10781,
+        "ms": 1.606,
+        "tick": 10780
+      },
+      "ocean.companion": {
+        "count": 0,
+        "frame": 7421,
+        "ms": 1.828,
+        "tick": 7420
+      },
+      "ocean.detailFinished": {
+        "count": 10037,
+        "frame": 7440,
+        "ms": 59.036,
+        "tick": 7439
+      },
+      "ocean.ready": {
+        "count": 0,
+        "frame": 7420,
+        "ms": 448.415,
+        "tick": 7419
+      },
+      "ocean.request": {
+        "count": 1,
+        "frame": 7270,
+        "ms": 0.028,
+        "tick": 7269
+      },
+      "ocean.restore": {
+        "count": 2,
+        "frame": 7420,
+        "ms": 0.003,
+        "tick": 7419
+      },
+      "ocean.roots": {
+        "count": 5,
+        "frame": 7420,
+        "ms": 0.253,
+        "tick": 7419
+      },
+      "ocean.skins": {
+        "count": 0,
+        "frame": 7423,
+        "ms": 4.482,
+        "tick": 7422
+      },
+      "ocean.voices": {
+        "count": 0,
+        "frame": 7422,
+        "ms": 0.53,
+        "tick": 7421
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "target": "1",
+    "tier": "1",
+    "timings": "True",
+    "vram": "7956MiB",
+    "vsync": "0",
+    "xr": "False"
+  },
+  "Lap164_1": {
+    "backend": "Direct3D11",
+    "calc": {
+      "activation_m": 432,
+      "city_gpu": 1.9712,
+      "city_main": 2.161,
+      "head_allocation": 74.61762714385986,
+      "head_over": 0,
+      "head_peak": 6.5287,
+      "head_wait": 2.9808,
+      "mirror_count": 79,
+      "mirror_no": 2.1449,
+      "mirror_yes": 2.4951,
+      "total_allocation": 132.70468139648438
+    },
+    "camera": "True",
+    "complete": true,
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "dimensions": "1600x900",
+    "events": {
+      "Bridge_Standalone": {
+        "frame": 7092,
+        "tick": 7091
+      },
+      "Ocean_Tunnel_Track": {
+        "frame": 7442,
+        "tick": 7441
+      },
+      "bridge.detailFinished": {
+        "count": 8141,
+        "frame": 7102,
+        "ms": 34.11,
+        "tick": 7101
+      },
+      "bridge.prepared": {
+        "count": 10,
+        "frame": 7102,
+        "ms": 33.082,
+        "tick": 7101
+      },
+      "bridge.ready": {
+        "count": 0,
+        "frame": 7092,
+        "ms": 45.128,
+        "tick": 7091
+      },
+      "bridge.request": {
+        "count": 0,
+        "frame": 7077,
+        "ms": 0.352,
+        "tick": 7076
+      },
+      "bridge.swap": {
+        "count": 6751,
+        "frame": 7236,
+        "ms": 2.641,
+        "tick": 7235
+      },
+      "city.enter": {
+        "count": 0,
+        "frame": 1602,
+        "ms": 0.001,
+        "tick": 1601
+      },
+      "city.stop": {
+        "count": 5012,
+        "frame": 1630,
+        "ms": 0.02,
+        "tick": 1629
+      },
+      "exit.skyReady": {
+        "count": 0,
+        "frame": 0,
+        "ms": 0.082,
+        "tick": -1
+      },
+      "finale.fork": {
+        "count": 0,
+        "frame": 10784,
+        "ms": 0.056,
+        "tick": 10783
+      },
+      "finale.switch": {
+        "count": 624,
+        "frame": 10784,
+        "ms": 1.666,
+        "tick": 10783
+      },
+      "ocean.companion": {
+        "count": 0,
+        "frame": 7443,
+        "ms": 1.814,
+        "tick": 7442
+      },
+      "ocean.detailFinished": {
+        "count": 10037,
+        "frame": 7462,
+        "ms": 49.304,
+        "tick": 7461
+      },
+      "ocean.ready": {
+        "count": 0,
+        "frame": 7442,
+        "ms": 469.344,
+        "tick": 7441
+      },
+      "ocean.request": {
+        "count": 1,
+        "frame": 7273,
+        "ms": 0.024,
+        "tick": 7272
+      },
+      "ocean.restore": {
+        "count": 2,
+        "frame": 7442,
+        "ms": 0.002,
+        "tick": 7441
+      },
+      "ocean.roots": {
+        "count": 5,
+        "frame": 7442,
+        "ms": 0.372,
+        "tick": 7441
+      },
+      "ocean.skins": {
+        "count": 0,
+        "frame": 7445,
+        "ms": 2.909,
+        "tick": 7444
+      },
+      "ocean.voices": {
+        "count": 0,
+        "frame": 7444,
+        "ms": 0.484,
+        "tick": 7443
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "target": "1",
+    "tier": "1",
+    "timings": "True",
+    "vram": "7956MiB",
+    "vsync": "0",
+    "xr": "False"
+  },
+  "Ship164_1": {
+    "backend": "Direct3D11",
+    "calc": {
+      "activation_m": 438,
+      "city_gpu": 1.96813,
+      "city_main": 2.1903,
+      "head_allocation": 74.62620639801025,
+      "head_over": 0,
+      "head_peak": 8.5093,
+      "head_wait": 4.258,
+      "mirror_count": 80,
+      "mirror_no": 2.1742,
+      "mirror_yes": 2.6021,
+      "total_allocation": 133.5674057006836
+    },
+    "camera": "True",
+    "complete": true,
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "dimensions": "1600x900",
+    "events": {
+      "Bridge_Standalone": {
+        "frame": 7094,
+        "tick": 7093
+      },
+      "Ocean_Tunnel_Track": {
+        "frame": 7445,
+        "tick": 7444
+      },
+      "bridge.detailFinished": {
+        "count": 8141,
+        "frame": 7104,
+        "ms": 32.157,
+        "tick": 7103
+      },
+      "bridge.lods": {
+        "count": 612,
+        "frame": 7119,
+        "ms": 61.421,
+        "tick": 7118
+      },
+      "bridge.prepared": {
+        "count": 10,
+        "frame": 7104,
+        "ms": 30.493,
+        "tick": 7103
+      },
+      "bridge.ready": {
+        "count": 0,
+        "frame": 7094,
+        "ms": 42.246,
+        "tick": 7093
+      },
+      "bridge.request": {
+        "count": 0,
+        "frame": 7077,
+        "ms": 0.35,
+        "tick": 7076
+      },
+      "bridge.swap": {
+        "count": 6751,
+        "frame": 7236,
+        "ms": 3.104,
+        "tick": 7235
+      },
+      "city.enter": {
+        "count": 0,
+        "frame": 1602,
+        "ms": 0.001,
+        "tick": 1601
+      },
+      "city.stop": {
+        "count": 5012,
+        "frame": 1630,
+        "ms": 0.021,
+        "tick": 1629
+      },
+      "exit.skyReady": {
+        "count": 0,
+        "frame": 0,
+        "ms": 0.09,
+        "tick": -1
+      },
+      "finale.fork": {
+        "count": 0,
+        "frame": 10784,
+        "ms": 0.075,
+        "tick": 10783
+      },
+      "finale.switch": {
+        "count": 624,
+        "frame": 10784,
+        "ms": 1.762,
+        "tick": 10783
+      },
+      "ocean.companion": {
+        "count": 0,
+        "frame": 7446,
+        "ms": 1.841,
+        "tick": 7445
+      },
+      "ocean.detailFinished": {
+        "count": 10037,
+        "frame": 7465,
+        "ms": 60.904,
+        "tick": 7464
+      },
+      "ocean.ready": {
+        "count": 0,
+        "frame": 7445,
+        "ms": 494.984,
+        "tick": 7444
+      },
+      "ocean.request": {
+        "count": 1,
+        "frame": 7273,
+        "ms": 0.027,
+        "tick": 7272
+      },
+      "ocean.restore": {
+        "count": 2,
+        "frame": 7445,
+        "ms": 0.002,
+        "tick": 7444
+      },
+      "ocean.roots": {
+        "count": 5,
+        "frame": 7445,
+        "ms": 0.425,
+        "tick": 7444
+      },
+      "ocean.skins": {
+        "count": 0,
+        "frame": 7448,
+        "ms": 3.825,
+        "tick": 7447
+      },
+      "ocean.voices": {
+        "count": 0,
+        "frame": 7447,
+        "ms": 0.75,
+        "tick": 7446
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "target": "1",
+    "tier": "1",
+    "timings": "True",
+    "vram": "7956MiB",
+    "vsync": "0",
+    "xr": "False"
+  },
+  "Ship164_2": {
+    "backend": "Direct3D11",
+    "calc": {
+      "activation_m": 396,
+      "city_gpu": 2.01626,
+      "city_main": 2.278,
+      "head_allocation": 74.66956520080566,
+      "head_over": 0,
+      "head_peak": 8.8308,
+      "head_wait": 5.0912,
+      "mirror_count": 83,
+      "mirror_no": 2.24765,
+      "mirror_yes": 2.7,
+      "total_allocation": 140.3786506652832
+    },
+    "camera": "True",
+    "complete": true,
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "dimensions": "1600x900",
+    "events": {
+      "Bridge_Standalone": {
+        "frame": 7083,
+        "tick": 7082
+      },
+      "Ocean_Tunnel_Track": {
+        "frame": 7427,
+        "tick": 7426
+      },
+      "bridge.detailFinished": {
+        "count": 8141,
+        "frame": 7093,
+        "ms": 36.518,
+        "tick": 7092
+      },
+      "bridge.lods": {
+        "count": 612,
+        "frame": 7108,
+        "ms": 73.474,
+        "tick": 7107
+      },
+      "bridge.prepared": {
+        "count": 10,
+        "frame": 7093,
+        "ms": 34.189,
+        "tick": 7092
+      },
+      "bridge.ready": {
+        "count": 0,
+        "frame": 7083,
+        "ms": 25.158,
+        "tick": 7082
+      },
+      "bridge.request": {
+        "count": 0,
+        "frame": 7077,
+        "ms": 0.348,
+        "tick": 7076
+      },
+      "bridge.swap": {
+        "count": 6751,
+        "frame": 7236,
+        "ms": 3.708,
+        "tick": 7235
+      },
+      "city.enter": {
+        "count": 0,
+        "frame": 1602,
+        "ms": 0.001,
+        "tick": 1601
+      },
+      "city.stop": {
+        "count": 5012,
+        "frame": 1630,
+        "ms": 0.019,
+        "tick": 1629
+      },
+      "exit.skyReady": {
+        "count": 0,
+        "frame": 0,
+        "ms": 0.124,
+        "tick": -1
+      },
+      "finale.fork": {
+        "count": 0,
+        "frame": 10784,
+        "ms": 0.075,
+        "tick": 10783
+      },
+      "finale.switch": {
+        "count": 624,
+        "frame": 10784,
+        "ms": 1.767,
+        "tick": 10783
+      },
+      "ocean.companion": {
+        "count": 0,
+        "frame": 7428,
+        "ms": 1.904,
+        "tick": 7427
+      },
+      "ocean.detailFinished": {
+        "count": 10037,
+        "frame": 7447,
+        "ms": 60.025,
+        "tick": 7446
+      },
+      "ocean.ready": {
+        "count": 0,
+        "frame": 7427,
+        "ms": 480.955,
+        "tick": 7426
+      },
+      "ocean.request": {
+        "count": 1,
+        "frame": 7273,
+        "ms": 0.03,
+        "tick": 7272
+      },
+      "ocean.restore": {
+        "count": 2,
+        "frame": 7427,
+        "ms": 0.002,
+        "tick": 7426
+      },
+      "ocean.roots": {
+        "count": 5,
+        "frame": 7427,
+        "ms": 0.43,
+        "tick": 7426
+      },
+      "ocean.skins": {
+        "count": 0,
+        "frame": 7430,
+        "ms": 3.261,
+        "tick": 7429
+      },
+      "ocean.voices": {
+        "count": 0,
+        "frame": 7429,
+        "ms": 0.56,
+        "tick": 7428
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "target": "1",
+    "tier": "1",
+    "timings": "True",
+    "vram": "7956MiB",
+    "vsync": "0",
+    "xr": "False"
+  },
+  "Ship164_3": {
+    "backend": "Direct3D11",
+    "calc": {
+      "activation_m": 384,
+      "city_gpu": 2.02342,
+      "city_main": 2.2994,
+      "head_allocation": 74.61557102203369,
+      "head_over": 0,
+      "head_peak": 8.5425,
+      "head_wait": 3.8347,
+      "mirror_count": 82,
+      "mirror_no": 2.2799,
+      "mirror_yes": 2.7074499999999997,
+      "total_allocation": 136.59054946899414
+    },
+    "camera": "True",
+    "complete": true,
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "dimensions": "1600x900",
+    "events": {
+      "Bridge_Standalone": {
+        "frame": 7084,
+        "tick": 7083
+      },
+      "Ocean_Tunnel_Track": {
+        "frame": 7422,
+        "tick": 7421
+      },
+      "bridge.detailFinished": {
+        "count": 8141,
+        "frame": 7094,
+        "ms": 40.466,
+        "tick": 7093
+      },
+      "bridge.lods": {
+        "count": 612,
+        "frame": 7109,
+        "ms": 77.917,
+        "tick": 7108
+      },
+      "bridge.prepared": {
+        "count": 10,
+        "frame": 7094,
+        "ms": 38.801,
+        "tick": 7093
+      },
+      "bridge.ready": {
+        "count": 0,
+        "frame": 7084,
+        "ms": 26.932,
+        "tick": 7083
+      },
+      "bridge.request": {
+        "count": 0,
+        "frame": 7077,
+        "ms": 0.382,
+        "tick": 7076
+      },
+      "bridge.swap": {
+        "count": 6751,
+        "frame": 7236,
+        "ms": 3.464,
+        "tick": 7235
+      },
+      "city.enter": {
+        "count": 0,
+        "frame": 1602,
+        "ms": 0.001,
+        "tick": 1601
+      },
+      "city.stop": {
+        "count": 5012,
+        "frame": 1630,
+        "ms": 0.018,
+        "tick": 1629
+      },
+      "exit.skyReady": {
+        "count": 0,
+        "frame": 0,
+        "ms": 0.114,
+        "tick": -1
+      },
+      "finale.fork": {
+        "count": 0,
+        "frame": 10784,
+        "ms": 0.072,
+        "tick": 10783
+      },
+      "finale.switch": {
+        "count": 624,
+        "frame": 10784,
+        "ms": 1.677,
+        "tick": 10783
+      },
+      "ocean.companion": {
+        "count": 0,
+        "frame": 7423,
+        "ms": 1.697,
+        "tick": 7422
+      },
+      "ocean.detailFinished": {
+        "count": 10037,
+        "frame": 7442,
+        "ms": 56.471,
+        "tick": 7441
+      },
+      "ocean.ready": {
+        "count": 0,
+        "frame": 7422,
+        "ms": 483.429,
+        "tick": 7421
+      },
+      "ocean.request": {
+        "count": 1,
+        "frame": 7273,
+        "ms": 0.028,
+        "tick": 7272
+      },
+      "ocean.restore": {
+        "count": 2,
+        "frame": 7422,
+        "ms": 0.002,
+        "tick": 7421
+      },
+      "ocean.roots": {
+        "count": 5,
+        "frame": 7422,
+        "ms": 0.381,
+        "tick": 7421
+      },
+      "ocean.skins": {
+        "count": 0,
+        "frame": 7425,
+        "ms": 3.196,
+        "tick": 7424
+      },
+      "ocean.voices": {
+        "count": 0,
+        "frame": 7424,
+        "ms": 0.554,
+        "tick": 7423
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "target": "1",
+    "tier": "1",
+    "timings": "True",
+    "vram": "7956MiB",
+    "vsync": "0",
+    "xr": "False"
+  },
+  "Try164_1": {
+    "backend": "Direct3D11",
+    "calc": {
+      "activation_m": 490,
+      "city_gpu": 1.88621,
+      "city_main": 2.0727,
+      "head_allocation": 69.82964706420898,
+      "head_over": 1,
+      "head_peak": 13.0618,
+      "head_wait": 9.766,
+      "mirror_count": 75,
+      "mirror_no": 2.0583,
+      "mirror_yes": 2.4626,
+      "total_allocation": 116.73430919647217
+    },
+    "camera": "True",
+    "complete": true,
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "dimensions": "1600x900",
+    "events": {
+      "Bridge_Standalone": {
+        "frame": 7096,
+        "tick": 7095
+      },
+      "Ocean_Tunnel_Track": {
+        "frame": 7466,
+        "tick": 7465
+      },
+      "bridge.detailFinished": {
+        "count": 8141,
+        "frame": 7106,
+        "ms": 35.516,
+        "tick": 7105
+      },
+      "bridge.prepared": {
+        "count": 10,
+        "frame": 7106,
+        "ms": 30.045,
+        "tick": 7105
+      },
+      "bridge.ready": {
+        "count": 0,
+        "frame": 7096,
+        "ms": 67.31,
+        "tick": 7095
+      },
+      "bridge.request": {
+        "count": 0,
+        "frame": 7077,
+        "ms": 0.346,
+        "tick": 7076
+      },
+      "bridge.swap": {
+        "count": 6751,
+        "frame": 7236,
+        "ms": 2.892,
+        "tick": 7235
+      },
+      "city.enter": {
+        "count": 0,
+        "frame": 1602,
+        "ms": 0.097,
+        "tick": 1601
+      },
+      "city.stop": {
+        "count": 5012,
+        "frame": 1630,
+        "ms": 0.019,
+        "tick": 1629
+      },
+      "finale.fork": {
+        "count": 0,
+        "frame": 10784,
+        "ms": 0.065,
+        "tick": 10783
+      },
+      "finale.switch": {
+        "count": 625,
+        "frame": 10784,
+        "ms": 1.53,
+        "tick": 10783
+      },
+      "ocean.companion": {
+        "count": 0,
+        "frame": 7467,
+        "ms": 2.003,
+        "tick": 7466
+      },
+      "ocean.detailFinished": {
+        "count": 10037,
+        "frame": 7486,
+        "ms": 62.682,
+        "tick": 7485
+      },
+      "ocean.ready": {
+        "count": 0,
+        "frame": 7466,
+        "ms": 516.756,
+        "tick": 7465
+      },
+      "ocean.request": {
+        "count": 1,
+        "frame": 7273,
+        "ms": 0.027,
+        "tick": 7272
+      },
+      "ocean.restore": {
+        "count": 2,
+        "frame": 7466,
+        "ms": 0.002,
+        "tick": 7465
+      },
+      "ocean.roots": {
+        "count": 5,
+        "frame": 7466,
+        "ms": 0.378,
+        "tick": 7465
+      },
+      "ocean.skins": {
+        "count": 0,
+        "frame": 7469,
+        "ms": 4.025,
+        "tick": 7468
+      },
+      "ocean.voices": {
+        "count": 0,
+        "frame": 7468,
+        "ms": 0.545,
+        "tick": 7467
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "target": "1",
+    "tier": "1",
+    "timings": "True",
+    "vram": "7956MiB",
+    "vsync": "0",
+    "xr": "False"
+  }
+}

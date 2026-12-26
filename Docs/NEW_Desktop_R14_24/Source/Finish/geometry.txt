@@ -1,0 +1,18 @@
+Road_0001 finish centre [ 529.534   126.     3345.3757]
+Last eight vertices of the actual finish apron:
+[[ 518.534   126.     3845.3755]
+ [ 540.534   126.     3845.3755]
+ [ 557.534   126.     3867.3755]
+ [ 557.534   126.     3910.3755]
+ [ 549.534   126.     3918.3755]
+ [ 509.534   126.     3918.3755]
+ [ 501.534   126.     3910.3755]
+ [ 501.534   126.     3867.3755]]
+supported path and bay samples 5550 630
+pier sha256 a813f0649694bb4dcd2ca33f3d2344a040e0400571335350135a3f2782167018
+v2 pad top (m) 0.00868 contact layer (m) 0.019
+single mesh 29536 vertices 14768 faces. 20 m central envelope clear, road paint below 9 cm.
+0 0 b'vert' 7944
+0 0 b'frag' 13524
+1 0 b'vert' 5056
+1 0 b'frag' 14020

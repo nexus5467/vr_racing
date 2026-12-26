@@ -1,0 +1,99 @@
+route: 11298 alternate: 851 steepest bank: 30.00 degrees
+cant sha256: fdf5325b87ea15b6e0748d287e4ad7fedc6da1b893c8bb140b1e8273a0ea3acb
+course sha256: f6817fd39589e05482d892c66b4b6b4aec3f737716b69c14b6c1530eb74c530e
+Lap164Easy_track.csv.gz 3239 records, player station 7.0 .. 22520.7, ranks [1 2 3 4]
+stage 0 samples 407 visible [407, 407, 407] within_50m 100.0% relative_at_exit [-20.7, -35.5, -72.2]
+stage 1 samples 838 visible [828, 816, 653] within_50m 2.5% relative_at_exit [-281.4, -306.8, -336.5]
+stage 2 samples 416 visible [231, 139, 0] within_50m 0.0% relative_at_exit [-353.1, -348.9, -369.9]
+stage 3 samples 154 visible [0, 0, 0] within_50m 0.0% relative_at_exit [-542.0, -532.3, -564.7]
+stage 4 samples 267 visible [0, 0, 0] within_50m 0.0% relative_at_exit [-704.1, -672.0, -741.2]
+stage 5 samples 613 visible [0, 0, 0] within_50m 0.0% relative_at_exit [-706.4, -706.7, -762.3]
+stage 6 samples 544 visible [0, 0, 0] within_50m 0.0% relative_at_exit [-796.2, -756.9, -804.0]
+sample closest to the lip [-849.01 -812.82 -869.19]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.947 m
+car 0 last local [548.5, 126.0, 2975.5] last m/s 37.69
+car 0 portal count 2 min step 0.000 m, max ordinary step 9.510 m
+pair 0/1 centre 10.853 m, projected box margin 7.360 m at player 851.3 m
+pair 0/2 centre 15.621 m, projected box margin 10.797 m at player 38.6 m
+pair 0/3 centre 3.823 m, projected box margin 1.177 m at player 538.1 m
+car 1 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.946 m
+car 1 last local [504.72, 129.14, 3014.8] last m/s 37.51
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.620 m
+pair 1/2 centre 12.034 m, projected box margin 6.635 m at player 7.0 m
+pair 1/3 centre 6.609 m, projected box margin 3.802 m at player 300.9 m
+car 2 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.289 m
+car 2 last local [526.29, 126.0, 2967.66] last m/s 39.19
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.490 m
+pair 2/3 centre 3.804 m, projected box margin 0.581 m at player 7.0 m
+Lap164_1_track.csv.gz 3239 records, player station 7.0 .. 22520.7, ranks [1 2 3 4]
+stage 0 samples 407 visible [399, 402, 407] within_50m 100.0% relative_at_exit [17.8, -0.9, -30.7]
+stage 1 samples 838 visible [838, 837, 826] within_50m 100.0% relative_at_exit [2.8, 0.7, -67.3]
+stage 2 samples 416 visible [416, 416, 416] within_50m 100.0% relative_at_exit [0.9, 8.0, -45.9]
+stage 3 samples 154 visible [154, 154, 154] within_50m 100.0% relative_at_exit [11.8, 24.7, -63.4]
+stage 4 samples 267 visible [267, 267, 267] within_50m 100.0% relative_at_exit [8.4, 43.2, -81.4]
+stage 5 samples 613 visible [610, 609, 613] within_50m 99.5% relative_at_exit [142.5, 155.9, -73.9]
+stage 6 samples 544 visible [544, 544, 535] within_50m 100.0% relative_at_exit [33.7, 58.1, 10.9]
+sample closest to the lip [ 12.89  58.78 -33.78]
+car 0 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.396 m
+car 0 last local [537.14, 126.0, 3805.36] last m/s 20.96
+car 0 portal count 2 min step 0.000 m, max ordinary step 9.850 m
+pair 0/1 centre 10.661 m, projected box margin 5.084 m at player 517.8 m
+pair 0/2 centre 15.762 m, projected box margin 10.943 m at player 38.6 m
+pair 0/3 centre 3.670 m, projected box margin 1.174 m at player 8866.7 m
+car 1 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.943 m
+car 1 last local [521.94, 126.0, 3829.78] last m/s 15.71
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 10.586 m, projected box margin 5.002 m at player 449.5 m
+pair 1/3 centre 6.343 m, projected box margin 3.716 m at player 982.3 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.945 m
+car 2 last local [525.89, 126.0, 3782.55] last m/s 24.87
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 3.688 m, projected box margin 0.581 m at player 7.0 m
+Lap164Pro_track.csv.gz 3239 records, player station 7.0 .. 22520.7, ranks [3 4]
+stage 0 samples 407 visible [388, 390, 401] within_50m 100.0% relative_at_exit [39.5, 32.6, -0.9]
+stage 1 samples 838 visible [838, 838, 838] within_50m 31.7% relative_at_exit [223.9, 207.5, 181.9]
+stage 2 samples 416 visible [384, 379, 390] within_50m 0.0% relative_at_exit [398.5, 411.7, 375.9]
+stage 3 samples 154 visible [0, 0, 0] within_50m 0.0% relative_at_exit [528.2, 547.4, 493.0]
+stage 4 samples 267 visible [0, 0, 0] within_50m 0.0% relative_at_exit [495.1, 526.8, 462.9]
+stage 5 samples 613 visible [0, 0, 0] within_50m 0.0% relative_at_exit [810.4, 836.2, 774.8]
+stage 6 samples 544 visible [32, 32, 32] within_50m 0.0% relative_at_exit [127.3, 127.3, 127.3]
+sample closest to the lip [724.49 749.82 727.12]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 3.857 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.180 m
+pair 0/1 centre 10.177 m, projected box margin 4.728 m at player 451.8 m
+pair 0/2 centre 14.025 m, projected box margin 7.508 m at player 9113.6 m
+pair 0/3 centre 17.430 m, projected box margin 11.933 m at player 7.0 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.827 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 portal count 2 min step 0.000 m, max ordinary step 10.290 m
+pair 1/2 centre 9.195 m, projected box margin 4.453 m at player 22347.5 m
+pair 1/3 centre 10.511 m, projected box margin 6.629 m at player 7.0 m
+car 2 sampled road normal residual p99/max 0.005/0.006 m; lateral max 5.181 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 portal count 2 min step 0.000 m, max ordinary step 10.160 m
+pair 2/3 centre 3.678 m, projected box margin 0.581 m at player 7.0 m
+Trip164LapParkRight_track.csv.gz 3331 records, player station 7.0 .. 22594.0, ranks [1 2 3 4]
+stage 0 samples 407 visible [399, 402, 407] within_50m 100.0% relative_at_exit [17.8, -0.9, -30.7]
+stage 1 samples 838 visible [838, 837, 826] within_50m 100.0% relative_at_exit [2.8, 0.7, -67.3]
+stage 2 samples 416 visible [416, 416, 416] within_50m 100.0% relative_at_exit [0.9, 8.0, -45.9]
+stage 3 samples 154 visible [154, 154, 154] within_50m 100.0% relative_at_exit [11.8, 24.7, -63.4]
+stage 4 samples 267 visible [267, 267, 267] within_50m 100.0% relative_at_exit [8.4, 43.2, -81.4]
+stage 5 samples 613 visible [610, 609, 613] within_50m 99.5% relative_at_exit [142.5, 155.9, -73.9]
+stage 6 samples 636 visible [636, 636, 627] within_50m 93.9% relative_at_exit [54.0, 54.0, 54.0]
+sample closest to the lip [ 15.09  60.98 -31.58]
+car 0 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.396 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 portal count 2 min step 0.000 m, max ordinary step 9.850 m
+pair 0/1 centre 10.661 m, projected box margin 5.084 m at player 517.8 m
+pair 0/2 centre 15.762 m, projected box margin 9.032 m at player 22580.7 m
+pair 0/3 centre 3.670 m, projected box margin 1.174 m at player 8866.7 m
+car 1 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.943 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 9.195 m, projected box margin 4.453 m at player 22594.0 m
+pair 1/3 centre 6.343 m, projected box margin 3.716 m at player 982.3 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.945 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 3.646 m, projected box margin 0.581 m at player 7.0 m

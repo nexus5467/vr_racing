@@ -1,0 +1,42 @@
+PASS isolated batch session
+PASS race and showroom available in original build settings
+PASS race components available
+PASS 812 uses player UVCP adapter
+PASS pre-line idle
+PASS practice only, record writes isolated
+cross_kph=121.00 elapsed=28.20 brake_ticks=868 handbrake_ticks=144 max_abs_dx=0.0106 dx=-0.0054 dz=0.7375 stop_kph=0.004 hold=0.900
+PASS single scored practice crossing
+PASS player brake and handbrake without assist
+PASS manual bay and hold
+PASS P enters showcase
+PASS P exits, clock frozen
+PASS Replay loads showroom
+PASS 12-car showroom reloaded
+PASS unloaded old race and standings
+PASS Enter selects 812 at showroom door
+scene wait j=0 name=NEW_R147_Showroom budget=90.0 t=0.066
+scene wait j=5000 name=NEW_R147_Showroom budget=89.0 t=0.000
+scene=RaceTest_NewTrack_2500 hall=False sw=True camera=True race=True AI=True dock=True route=True
+PASS second race loaded
+PASS second player control ready
+restart stage=0 time=0 started=False valid=True launches=0 rivals=3 finishers=0
+PASS new race timer and splits reset
+PASS split empty 0
+PASS split empty 1
+PASS split empty 2
+PASS split empty 3
+PASS split empty 4
+PASS split empty 5
+PASS split empty 6
+PASS parking reset
+PASS new grid has three opponents and no previous finish data
+PASS stationary opponent 0
+PASS stationary opponent 1
+PASS stationary opponent 2
+next elapsed=2.833 metres=17.18 speed=43.72 launches=1
+PASS new W launch and fresh timer
+PASS opponent launched 0
+PASS opponent launched 1
+PASS opponent launched 2
+ROUND RUNS 1 errors=0
+EXIT 0

@@ -20,6 +20,9 @@ Shader "VRRacing/BridgeSky"
 {
     Properties
     {
+        [HideInInspector] _StartMap ("Approach cubemap", Cube) = "black" {}
+        [HideInInspector] _StartTint ("Approach color", Color) = (1,1,1,1)
+        [HideInInspector] _StartGain ("Approach intensity", Float) = 0
         _Blend ("Blend  0 Fog Cold  1 Bridge Sky", Range(0, 1)) = 0
 
         [Header(Stone Forest Side)]
@@ -112,6 +115,11 @@ Shader "VRRacing/BridgeSky"
             #pragma shader_feature_local _USE_BAKED_SKY_CUBEMAP
 
             #include "BridgeSkyCommon.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl"
+            TEXTURECUBE(_StartMap);
+            SAMPLER(sampler_StartMap);
+            half4 _StartMap_HDR, _StartTint;
+            float _StartGain;
 
             struct Attributes
             {
@@ -140,6 +148,17 @@ Shader "VRRacing/BridgeSky"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
                 // 石林段 _Blend=0 时跳过全部星空/行星环/流星计算，避免浪费 VR 片元算力
+                UNITY_BRANCH if (_StartGain > 0.0 && _Blend <= 0.001)
+                {
+                    half4 day = SAMPLE_TEXTURECUBE(_StartMap, sampler_StartMap, i.dir);
+                    half3 c = DecodeHDREnvironment(day, _StartMap_HDR);
+                    #if defined(UNITY_COLORSPACE_GAMMA)
+                    const half multiplier=2.0h;
+                    #else
+                    const half multiplier=4.5947938h;
+                    #endif
+                    return half4(c * _StartTint.rgb * multiplier * _StartGain, 1);
+                }
                 if (_Blend <= 0.001)
                     return half4(_FogColor.rgb, 1.0);
 

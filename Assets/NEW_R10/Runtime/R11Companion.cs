@@ -181,7 +181,8 @@ namespace VRRacing.Desktop
             if(pending.IsValid()&&(Time.frameCount>pendingFrame||!driver||driver.transform.position.x< -3700)){
                 if(pending.isLoaded)AttachPair(pending);else pending=default;
             }
-            if(!attached&&driver&&driver.transform.position.x< -570)voices.Prepare();
+            // Queue these five small clips separately at the start, before the mountain exit.
+            if(!attached&&driver)voices.Prepare();
             if(!attached||!Companion||!Primary||!driver)return;
             if(setupStep!=0)FinishSetup(driver.transform.position.x < -3700);
             Vector3 p=driver.transform.position;

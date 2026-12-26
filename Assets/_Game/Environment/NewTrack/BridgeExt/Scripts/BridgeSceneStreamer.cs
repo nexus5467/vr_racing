@@ -96,6 +96,7 @@ namespace VRRacing.BridgeExt
         bool _loadStarted, _loadDone, _swapped;
         readonly List<Renderer> _hidden = new List<Renderer>();
         Material _runtimeBridgeSky;
+        bool _sharedDaySky;
         float _nextPlayerFindTime;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         GUIStyle _debugGuiStyle;
@@ -150,6 +151,21 @@ namespace VRRacing.BridgeExt
             {
                 _runtimeBridgeSky = new Material(bridgeSky) { name = bridgeSky.name + " (Runtime)" };
                 _runtimeBridgeSky.SetFloat(ID_BLEND, 0f);
+                // Reuse the original day cubemap until the existing fog transition.
+                // Changing RenderSettings.skybox in the tunnel forces expensive
+                // environment work on both eyes on the same frame.
+                if (_origSkybox && _origSkybox.HasProperty("_Tex") &&
+                    _origSkybox.GetTexture("_Tex") is Cubemap day &&
+                    _runtimeBridgeSky.HasProperty("_StartMap") &&
+                    (!_origSkybox.HasProperty("_Rotation") || Mathf.Abs(_origSkybox.GetFloat("_Rotation")) < .001f))
+                {
+                    _runtimeBridgeSky.SetTexture("_StartMap", day);
+                    _runtimeBridgeSky.SetColor("_StartTint", _origSkybox.GetColor("_Tint"));
+                    _runtimeBridgeSky.SetFloat("_StartGain", _origSkybox.GetFloat("_Exposure"));
+                    _sharedDaySky = true;
+                    RenderSettings.skybox = _runtimeBridgeSky;
+                    VRRacing.Desktop.R161Trace.End("exit.skyReady",VRRacing.Desktop.R161Trace.Now);
+                }
                 bridgeSky.SetFloat(ID_BLEND, 0f);
             }
             if (bridgeSea != null) bridgeSea.SetFloat(ID_ALPHA, 0f);
@@ -218,7 +234,7 @@ namespace VRRacing.BridgeExt
             {
                 activeSky.SetFloat(ID_BLEND, t);
                 // blend=0 与石林天空视觉等价，所以可以放心提前挂上去
-                var want = t > 0.001f ? activeSky : _origSkybox;
+                var want = _sharedDaySky || t > 0.001f ? activeSky : _origSkybox;
                 if (RenderSettings.skybox != want) RenderSettings.skybox = want;
             }
 
@@ -245,7 +261,7 @@ namespace VRRacing.BridgeExt
                 RenderSettings.ambientEquatorColor = Color.Lerp(_origAmbEq, SrgbToLinear(bridgeAmbientEquator), t);
                 RenderSettings.ambientGroundColor = Color.Lerp(_origAmbGnd, SrgbToLinear(bridgeAmbientGround), t);
             }
-            else if (RenderSettings.skybox != _origSkybox)
+            else if (!_sharedDaySky && RenderSettings.skybox != _origSkybox)
             {
                 RestoreAtmosphere();
             }

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>VR Racing · F9 帧时间分析</title>
+<style>
+:root{--ink:#101e30;--muted:#46596d;--line:#cbd4dc;--yellow:#ffd053;--green:#6bdbc7;--coral:#ff9788}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f3f5f6;color:var(--ink);font:14px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+header,#deck{background:var(--ink);color:#f9faf9}
+.wrap{width:min(94%,1200px);margin:auto}
+.row,.brand,.bar,.options{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row{justify-content:space-between}
+header .row{min-height:68px}
+.brand{font:italic 900 22px Arial,sans-serif;letter-spacing:-.8px}
+.brand i{width:42px;height:21px;background:repeating-conic-gradient(var(--yellow) 0 25%,transparent 0 50%) 0 0/14px 14px;transform:skew(-16deg);margin-left:4px}
+.tag,.num,td,output{font:600 14px/1.55 Consolas,"Courier New","Microsoft YaHei",monospace;font-variant-numeric:tabular-nums}
+.tag{letter-spacing:1.5px;color:var(--yellow)}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px}
+h1:before{content:"";display:inline-block;height:.83em;width:7px;background:#d8a007;margin:0 11px 0 4px;transform:skew(-14deg)}
+h2{font-size:18px}h3{font-size:15px}
+main.wrap{padding:20px 0 32px}
+button{background:transparent;border:1px solid #bfcad4;color:inherit;font:inherit;font-weight:600;cursor:pointer;min-height:38px;padding:7px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid #00889f;outline-offset:3px}
+button[aria-pressed=true],#browse{background:var(--yellow);border-color:var(--yellow);color:var(--ink);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+#drop{margin:17px 0 18px;background:white;border:1.5px dashed #879aae;padding:23px 26px;transition:background .12s}
+#drop.empty{min-height:185px;justify-content:center;display:flex;flex-direction:column;text-align:center}
+#drop.active{background:#d0f2ec;border-color:#168573}
+#filename{overflow-wrap:anywhere;font-size:18px}
+#drop>div{min-width:0;max-width:100%}
+#browse{padding:11px 23px;font-size:15px}
+#clear{border:none}
+#info,#subtitle,.small,.note{color:var(--muted);font-size:13px}
+#error{color:#a12113;font-weight:650;margin-bottom:12px}
+#rates{gap:4px}
+#rates button{font-size:13px}
+#stats{display:grid;grid-template-columns:repeat(5,1fr);margin:16px 0;background:white;border-block:1px solid var(--line)}
+#stats>div{padding:12px 16px;min-width:0}
+#stats strong{font:700 clamp(22px,2.45vw,34px)/1.3 Consolas,monospace;display:block}
+#stats>div:last-child strong{color:#b74429}
+#deck{padding:18px 22px 16px}
+.options{gap:10px 23px}
+.options label{display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+.options input{width:16px;height:16px;accent-color:currentColor;margin:0}
+.opt1{color:var(--green)}.opt2{color:#94bafa}
+#deck .small{color:#c3d3dc}
+#budget{color:var(--yellow)}
+#chart{position:relative;margin:12px 0 7px;height:clamp(188px,22vw,285px)}
+canvas{display:block;width:100%;height:100%}
+#seek{position:absolute;inset:0 9px 0 51px;width:calc(100% - 60px);height:100%;opacity:0;margin:0;cursor:crosshair;touch-action:pan-y}
+#chart:focus-within{outline:2px solid var(--yellow);outline-offset:4px}
+#readouts{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;margin-top:7px;border-top:1px solid #394c62;padding-top:12px;gap:5px}
+#readouts span{color:#afc1d3;font-size:12px}
+output{display:block;font-size:16px}
+#coords{color:#d3e0ee;overflow-wrap:anywhere;margin-top:8px;font-size:13px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:21px 0}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);text-align:right;padding:8px 9px}
+th{font-size:13px;font-weight:600;background:#e1e7eb}
+tr>*:first-child{text-align:left}
+tr.selected{background:#ffeab3}
+td button{border:none;padding:0 4px;min-height:26px;text-decoration:underline;text-underline-offset:3px;font:inherit}
+.caption{font-size:12px;color:var(--muted);margin-top:9px}
+#slowList tr.active{background:#d5ebe6}
+#slowList tr{cursor:pointer}
+#slowList tr:hover{background:#dce7ee}
+#slowList td:last-child{white-space:nowrap}
+#pager button{padding:4px 10px;min-height:33px;font-size:13px}
+#none{padding:13px 0;color:var(--muted)}
+#help{margin-top:24px;padding-top:17px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:15px 26px}
+#help p{margin-top:5px;font-size:13px;color:var(--muted)}
+@media(max-width:900px){
+ #grid{grid-template-columns:1fr;gap:20px}
+ #stats>div{padding:10px 9px}
+ #help{grid-template-columns:1fr}
+}
+@media(max-width:670px){
+ .wrap{width:calc(100% - 28px)}
+ header .row{min-height:56px}.brand{font-size:18px;gap:9px}.brand i{width:36px;height:18px}.tag{font-size:12px}
+ main.wrap{padding-top:14px}h1{font-size:22px}h2{font-size:16px}
+ .row{gap:7px}
+ #drop{padding:14px;margin-block:12px}#filename{font-size:15px}
+ #stats{grid-template-columns:repeat(6,1fr);margin-block:12px}
+ #stats>div{grid-column:span 2;padding:8px}
+ #stats>div:nth-child(n+4){grid-column:span 3;border-top:1px solid #e0e6eb}
+ #stats strong{font-size:21px}.small{font-size:12px}
+ #deck{padding:13px 10px}
+ #rates{display:grid;grid-template-columns:repeat(5,1fr);width:100%}
+ #rates button{font-size:12px;padding:5px 1px}
+ #readouts{grid-template-columns:1fr 1fr}
+ #readouts span{font-size:11px}output{font-size:14px}
+ .options{gap:6px 13px}
+ th,td{padding:7px 4px;font-size:12px}
+ #slowList table,#slowList tbody{display:block}
+ #slowList thead{display:none}
+ #slowList tr{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;border-bottom:1px solid var(--line);padding-block:7px}
+ #slowList td{border:0;text-align:left;min-width:0;padding:2px 1px;font-size:12px;overflow-wrap:anywhere}
+ #slowList td:last-child{grid-column:1/-1}
+ #slowList td:before{content:attr(data-label);font:11px/1.4 "Microsoft YaHei",sans-serif;display:block;color:var(--muted)}
+ #slowList td:last-child:before{display:inline;margin-right:6px}
+ #slowList td button{min-height:18px;padding:0}
+}
+@media(max-width:380px){th,td{font-size:11px;padding:6px 2px}.options{gap:5px 10px}#stats strong{font-size:18px}}
+</style></head>
+<body>
+<header><div class="wrap row"><div class="brand"><i></i>VR RACING</div><span class="tag">F9　/　R14.20</span></div></header>
+<main class="wrap">
+<div class="row"><h1>帧时间分析</h1><span class="small">本地离线处理　·　不上传文件</span></div>
+<div id="drop" class="row empty"><div><h2 id="filename">将 F9 录制的 CSV 拖到这里</h2><p id="info">支持桌面和 VR 记录，选择新的文件可替换当前数据。</p></div>
+<div class="bar"><button id="browse">选择 CSV 文件</button><button id="clear" hidden>清空</button></div>
+<input id="file" type="file" hidden accept=".csv,text/csv"></div>
+<p id="error" role="alert" hidden></p>
+<div id="report" hidden>
+<div class="row"><h2>目标刷新率</h2><div id="rates" class="bar" role="group" aria-label="目标刷新率"></div></div>
+<div id="stats">
+<div><span class="small">平均 FPS</span><strong id="fps"></strong></div>
+<div><span class="small">中位数 ms</span><strong id="median"></strong></div>
+<div><span class="small">P95 ms</span><strong id="p95"></strong></div>
+<div><span class="small">P99 ms</span><strong id="p99"></strong></div>
+<div><span class="small">超预算帧占比</span><strong id="over"></strong></div>
+</div>
+<section id="deck">
+<div class="row"><div class="options"><label><input type="checkbox" id="w" checked>帧间隔</label><label class="opt1"><input type="checkbox" id="c" checked>CPU</label><label class="opt2"><input type="checkbox" id="g" checked>GPU</label></div><b class="num" id="budget"></b></div>
+<div id="chart"><canvas id="plot" aria-label="时间曲线，横轴为采样顺序，纵轴为毫秒"></canvas><input id="seek" type="range" min="0" value="0" aria-label="选中采样帧"></div>
+<div class="row small"><span>横轴为采样顺序，点击或拖动查看帧详情。</span><span>虚线为帧预算　·　红点为超预算帧</span></div>
+<div id="readouts"><div><span>帧号 / 累计时间</span><output id="frame"></output></div><div><span>帧间隔</span><output id="wall"></output></div><div class="opt1"><span>CPU 计时</span><output id="cpu"></output></div><div class="opt2"><span>GPU 计时</span><output id="gpu"></output></div></div>
+<p id="coords"></p>
+</section>
+<div id="grid">
+<section><h2>刷新率与帧预算</h2><table><thead><tr><th>刷新率</th><th>预算 ms</th><th>超预算帧</th><th>占比</th></tr></thead><tbody id="compare"></tbody></table>
+<p class="caption">帧间隔严格大于 1000 ÷ 刷新率时计为超预算。选中刷新率可同步调整图表和下方列表。</p></section>
+<section><h2>采样覆盖</h2><table><thead><tr><th>项目</th><th>有效帧</th><th>中位 ms</th><th>P95 ms</th></tr></thead><tbody id="hardware"></tbody></table>
+<p class="caption" id="coverage"></p></section>
+</div>
+<section id="slowList"><div class="row"><h2 id="slowTitle"></h2><div class="bar" id="pager"><button id="prev">上一页</button><span class="num" id="pages"></span><button id="next">下一页</button></div></div>
+<p class="note">按帧间隔从长到短排列，选择帧号回看曲线。位置取自采样时的相机世界坐标。</p>
+<p id="none" hidden>当前预算下没有慢帧。</p>
+<table id="slowTable"><thead><tr><th>帧号</th><th>累计秒数</th><th>间隔 ms</th><th>超出 ms</th><th>相机 X / Y / Z（米）</th></tr></thead><tbody id="slow"></tbody></table>
+</section>
+</div>
+<section id="help">
+<div><h3>如何录制</h3><p>在游戏中按 F9 开始采样，再按一次可提前结束。约 20 秒或 8192 帧后自动保存到本机游戏数据目录的 Performance 文件夹。</p></div>
+<div><h3>怎样读图</h3><p>帧间隔取相邻两次采样的真实时间差。平均 FPS 为帧数除以累计秒数。P95 表示 95% 的采样间隔未超过该值。刷新率对照只用于比较预算，不能直接推断头显丢帧。</p></div>
+<div><h3>硬件计时</h3><p>CPU 和 GPU 可并行，耗时不能相加。引擎计时可能延迟数帧，位置只用于复查。零值、缺测和重复时间戳不参与硬件统计，也不会用帧间隔填补。</p></div>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),rates=[60,72,80,90,120],keys=['w','c','g'],colors=['#edf4fc','#6bdbc7','#94bafa'];
+let rows=[],hz=90,slow=[],page=0,index=0,token=0;
+const fmt=(v,n=2)=>v==null?'—':v.toFixed(n),pct=n=>(100*n/rows.length).toFixed(2)+'%';
+function parse(text){
+ const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+ const fields=s=>s.split(',').map(x=>x.trim().replace(/^"(.*)"$/,'$1'));
+ const header=fields(lines.shift());
+ if(!header.includes('wall_ms')||!header.includes('frame'))throw Error('需要包含 frame 和 wall_ms 列的游戏 F9 记录。');
+ const at=Object.fromEntries(header.map((k,i)=>[k,i])),seen=new Set(),result=[];
+ let skipped=0,elapsed=0;
+ for(const line of lines){
+  if(!line.trim())continue;
+  const cells=fields(line),get=k=>cells[at[k]]||'',num=k=>get(k)&&Number.isFinite(+get(k))?+get(k):null;
+  const w=num('wall_ms'),frame=num('frame');
+  if(!(w>0)||!Number.isInteger(frame)||frame<0){skipped++;continue}
+  const stamp=get('engine_stamp'),ok=at.engine_stamp===undefined||(/^\d+$/.test(stamp)&&!/^0+$/.test(stamp)&&!seen.has(stamp));
+  if(ok&&stamp)seen.add(stamp);
+  const hw=k=>ok&&num(k)>0?num(k):null;
+  elapsed+=w;
+  result.push({w,frame,c:hw('cpu_ms'),g:hw('gpu_ms'),time:elapsed/1000,xyz:['x','y','z'].map(k=>fmt(num(k))).join(' / '),mirror:num('mirror_frames')});
+ }
+ if(!result.length)throw Error('文件没有有效的帧间隔，请重新录制并选择 CSV。');
+ return {result,skipped,unstamped:at.engine_stamp===undefined};
+}
+function quantile(sorted,p){
+ if(!sorted.length)return null;
+ const x=(sorted.length-1)*p,l=Math.floor(x);
+ return sorted[l]+(sorted[Math.ceil(x)]-sorted[l])*(x-l);
+}
+function cell(tr,v,label){
+ const td=tr.insertCell();if(label)td.dataset.label=label;td.textContent=v;return td;
+}
+function button(text,fn){
+ const e=document.createElement('button');e.textContent=text;e.onclick=fn;return e;
+}
+function summary(){
+ const labels=['帧间隔','CPU','GPU'];$('hardware').replaceChildren();
+ keys.forEach((k,i)=>{
+  const values=rows.map(r=>r[k]).filter(v=>v!=null).sort((a,b)=>a-b),tr=$('hardware').insertRow();
+  [labels[i],values.length+' / '+rows.length,fmt(quantile(values,.5)),fmt(quantile(values,.95))].forEach(v=>cell(tr,v));
+  if(i===0){
+   $('median').textContent=fmt(quantile(values,.5));$('p95').textContent=fmt(quantile(values,.95));
+   $('p99').textContent=fmt(quantile(values,.99));$('fps').textContent=fmt(rows.length/rows.at(-1).time,1);
+  }
+  $(k).checked=values.length>0;$(k).disabled=!values.length;
+ });
+}
+function budget(rate){
+ hz=rate;page=0;const target=1000/hz;
+ slow=rows.map((r,i)=>i).filter(i=>rows[i].w>target).sort((a,b)=>rows[b].w-rows[a].w);
+ $('over').textContent=pct(slow.length);
+ $('budget').textContent=hz+' Hz  /  '+fmt(target,3)+' ms';
+ $('compare').replaceChildren();
+ rates.forEach((h,i)=>{
+  const tr=$('compare').insertRow(),n=rows.filter(r=>r.w>1000/h).length;
+  $('rates').children[i].setAttribute('aria-pressed',String(h===hz));
+  if(h===hz)tr.className='selected';
+  cell(tr,'').append(button(h+' Hz',()=>budget(h)));
+  [fmt(1000/h,3),n,pct(n)].forEach(v=>cell(tr,v));
+ });
+ $('slowTitle').textContent='慢帧位置 · '+slow.length+' 帧';
+ list();draw();
+}
+function list(){
+ const count=Math.ceil(slow.length/12);
+ $('slow').replaceChildren();$('slowTable').hidden=!count;$('none').hidden=!!count;
+ $('pager').hidden=count<2;$('prev').disabled=page===0;$('next').disabled=page>=count-1;
+ $('pages').textContent=(page+1)+' / '+count;
+ slow.slice(page*12,page*12+12).forEach(i=>{
+  const r=rows[i],tr=$('slow').insertRow();
+  tr.dataset.i=i;tr.onclick=()=>{choose(i);$('seek').focus({preventScroll:true});$('deck').scrollIntoView({block:'center'})};
+  const link=document.createElement('button');link.textContent=r.frame;link.setAttribute('aria-label','查看第 '+r.frame+' 帧');
+  cell(tr,'','帧号').append(link);cell(tr,fmt(r.time,3),'累计秒数');cell(tr,fmt(r.w,3),'间隔 ms');cell(tr,fmt(r.w-1000/hz,3),'超出 ms');cell(tr,r.xyz,'相机 XYZ');
+  tr.classList.toggle('active',i===index);
+ });
+}
+function choose(i){
+ index=Math.min(rows.length-1,Math.max(0,i));$('seek').value=index;
+ const r=rows[index];
+ $('frame').textContent=r.frame+' / '+fmt(r.time,3)+' s';
+ keys.forEach((k,j)=>$(['wall','cpu','gpu'][j]).textContent=r[k]==null?'—':fmt(r[k],3)+' ms');
+ $('coords').textContent='相机 XYZ　'+r.xyz+' m　 ·　镜面累计更新 '+(r.mirror??'—');
+ $('seek').setAttribute('aria-valuetext','第 '+r.frame+' 帧，间隔 '+fmt(r.w,3)+' 毫秒');
+ for(const tr of $('slow').children)tr.classList.toggle('active',+tr.dataset.i===index);
+ draw();
+}
+function draw(){
+ if(!rows.length||$('report').hidden)return;
+ const c=$('plot'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight;
+ const ratio=Math.min(devicePixelRatio||1,2);
+ c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);ctx.scale(ratio,ratio);
+ const target=1000/hz;
+ let top=target*1.17;
+ for(const r of rows)for(const k of keys)if($(k).checked&&r[k]>top)top=r[k];
+ top=Math.ceil(top*1.05);
+ const X=i=>51+i*(w-60)/Math.max(1,rows.length-1),Y=v=>h-23-v/top*(h-36);
+ function line(x,y,xx,yy,color){
+  ctx.beginPath();ctx.strokeStyle=color;ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke();
+ }
+ ctx.font='11px Consolas,monospace';ctx.fillStyle='#b6c8d9';ctx.textAlign='right';
+ for(let j=0;j<=4;j++){
+  const v=top*j/4,y=Y(v);line(51,y,w-9,y,'#324359');ctx.fillText(fmt(v,top>100?0:1),44,y+4);
+ }
+ ctx.textAlign='left';ctx.fillText('ms',2,11);ctx.fillText('#'+rows[0].frame,51,h-4);
+ ctx.textAlign='right';if(rows.length>1)ctx.fillText('#'+rows.at(-1).frame,w-9,h-4);
+ ctx.setLineDash([5,4]);line(51,Y(target),w-9,Y(target),'#ffd053');ctx.setLineDash([]);
+ for(let j=2;j>=0;j--){
+  const k=keys[j];if(!$(k).checked)continue;
+  ctx.strokeStyle=ctx.fillStyle=colors[j];ctx.lineWidth=1.3;ctx.beginPath();
+  let pen=false;
+  rows.forEach((r,i)=>{
+   if(r[k]==null){pen=false;return}
+   const x=X(i),y=Y(r[k]);
+   if(pen)ctx.lineTo(x,y);else{ctx.moveTo(x,y);ctx.fillRect(x-1,y-1,2,2)}
+   pen=true;
+  });
+  ctx.stroke();
+ }
+ if($('w').checked){ctx.fillStyle='#ff8d7f';for(const i of slow)ctx.fillRect(X(i)-1.4,Y(rows[i].w)-1.4,2.8,2.8)}
+ line(X(index),7,X(index),h-22,'#ffffffb5');
+ keys.forEach((k,j)=>{
+  if(!$(k).checked||rows[index][k]==null)return;
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(index),Y(rows[index][k]),3.6,0,Math.PI*2);ctx.fill();
+ });
+}
+const initial=$('filename').textContent,hint=$('info').textContent;
+function clear(){
+ token++;rows=[];slow=[];$('file').value='';$('filename').textContent=initial;$('info').textContent=hint;
+ $('drop').classList.add('empty');$('error').hidden=$('report').hidden=$('clear').hidden=true;
+ $('slow').replaceChildren();$('hardware').replaceChildren();$('compare').replaceChildren();$('plot').width=0;
+}
+async function load(file){
+ if(!file)return;
+ const local=++token;
+ try{
+  if(!/\.csv$/i.test(file.name))throw Error('请选择 F9 导出的 CSV 文件。');
+  if(file.size>8*1024*1024)throw Error('文件过大，请选择游戏单次 F9 录制的 CSV。');
+  const parsed=parse(await file.text());
+  if(local!==token)return;
+  rows=parsed.result;$('filename').textContent=file.name;
+  $('info').textContent=rows.length+' 个有效帧　·　'+fmt(rows.at(-1).time,3)+' 秒'+(parsed.skipped?'　·　跳过 '+parsed.skipped+' 个无效行':'');
+  $('coverage').textContent=(parsed.unstamped?'文件无时间戳，硬件计时只按正值统计。':'硬件计时仅统计有效时间戳的首次记录和正值。')+'横线表示本帧无有效读数。';
+  $('error').hidden=true;$('drop').classList.remove('empty');$('clear').hidden=$('report').hidden=false;
+  $('seek').max=rows.length-1;index=0;summary();budget(hz);choose(slow[0]??0);
+ }catch(e){
+  if(local!==token)return;
+  $('error').hidden=false;$('error').textContent=e.message+(rows.length?' 当前仍显示上一个文件。':'');
+ }
+}
+rates.forEach(h=>$('rates').append(button(h+' Hz',()=>budget(h))));
+$('browse').onclick=()=>$('file').click();
+$('clear').onclick=clear;
+$('file').onchange=e=>{const file=e.target.files[0];e.target.value='';load(file)};
+document.ondragover=e=>{e.preventDefault();$('drop').classList.add('active')};
+document.ondragleave=e=>{if(!e.relatedTarget)$('drop').classList.remove('active')};
+document.ondrop=e=>{e.preventDefault();$('drop').classList.remove('active');load(e.dataTransfer.files[0])};
+$('prev').onclick=()=>{page--;list()};$('next').onclick=()=>{page++;list()};
+keys.forEach(k=>$(k).onchange=()=>{if(!keys.some(t=>$(t).checked))$(k).checked=true;draw()});
+$('seek').oninput=e=>choose(+e.target.value);
+function drag(e){
+ const b=$('seek').getBoundingClientRect();choose(Math.round((e.clientX-b.left)/b.width*(rows.length-1)));
+}
+$('seek').onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();$('seek').focus({preventScroll:true});$('seek').setPointerCapture(e.pointerId);drag(e)};
+$('seek').onpointermove=e=>{if($('seek').hasPointerCapture(e.pointerId))drag(e)};
+window.addEventListener('resize',draw);
+</script></body></html>

@@ -27,6 +27,7 @@ namespace VRRacing.Desktop
         R09Soundscape audioDirector;
         int startIndex,mode=-1;
         bool inFinale;
+        int portalScan;
         Vector3 last;
         public int VisualMeshes => visited.Count;
         public int Registrations => parts.Count;
@@ -71,7 +72,7 @@ namespace VRRacing.Desktop
             if(!s.isLoaded||!included.Add(s.handle))return;
             bool ocean=s.name=="Ocean_Tunnel_Track";
             var work=Register(s,ocean);
-            if(ocean)StartCoroutine(work);
+            if(ocean||s.name=="Bridge_Standalone")StartCoroutine(work);
             else while(work.MoveNext()){}
         }
         System.Collections.IEnumerator Register(Scene s,bool ocean)
@@ -80,7 +81,10 @@ namespace VRRacing.Desktop
             // Spread their bookkeeping over that interval. Populate immediately
             // on direct entry below the waterline or a teleport into that area.
             double started=R161Trace.Now;
-            bool stagger=ocean&&view&&view.ActiveCamera&&view.ActiveCamera.transform.position.x > -3700;
+            // Both additive scenes have an approach window. Keep activation light.
+            bool span=s.name=="Bridge_Standalone";
+            float edge=span?-1400:-3700;
+            bool stagger=(ocean||span)&&view&&view.ActiveCamera&&view.ActiveCamera.transform.position.x>edge;
             if(stagger)yield return null;
             if(!s.isLoaded)yield break;
             var roots=s.GetRootGameObjects();
@@ -112,7 +116,7 @@ namespace VRRacing.Desktop
                         chunk=0;
                         yield return null;
                         if(!s.isLoaded)yield break;
-                        stagger=view&&view.ActiveCamera&&view.ActiveCamera.transform.position.x > -3700;
+                        stagger=view&&view.ActiveCamera&&view.ActiveCamera.transform.position.x>edge;
                     }
                     if(!f)continue;
                     var mesh=f.sharedMesh;
@@ -134,6 +138,7 @@ namespace VRRacing.Desktop
                     parts.Add(new Piece{renderer=r,center=b.center,away=distance*distance,back=(distance-18)*(distance-18),additive=additive});
                 }
             }
+            if(span)R161Trace.End("bridge.detailFinished",started,parts.Count);
             if(ocean)R161Trace.End("ocean.detailFinished",started,parts.Count);
             Debug.Log($"R09 detail {s.name} meshes={VisualMeshes} culledByDistance={Registrations} lod={LodGroups} shadows={ShadowSavings}");
         }
@@ -153,6 +158,10 @@ namespace VRRacing.Desktop
             // Leave 'last' on the previous road and force a pass when returning.
             if(night){inFinale=true;return;}
             bool jump=inFinale||(p-last).sqrMagnitude>75*75;
+            // Cover the existing two-frame blackout after the first portal.
+            // The road and the car are not distance-managed by this pass.
+            bool peakArrival=jump&&last.x>1100&&p.y>490&&p.z>930;
+            if(jump)portalScan=0;
             inFinale=false;
             last=p;
             int n=parts.Count;
@@ -160,6 +169,12 @@ namespace VRRacing.Desktop
             int level=R160Quality.Tier;
             float rangeSq=level==0?.64f:level==2?1.21f:1;
             int steps=jump?n:Mathf.Min(n,Mathf.Max(level==0?336:420,n/(level==0?12:10)));
+            if(peakArrival){
+                steps=(n+1)/2;
+                portalScan=n-steps;
+            }else if(portalScan>0){
+                steps=portalScan;portalScan=0;
+            }
             for(int k=0;k<steps;k++){
                 if(startIndex>=n)startIndex=0;
                 var it=parts[startIndex++];
