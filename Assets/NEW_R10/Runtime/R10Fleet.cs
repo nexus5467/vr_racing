@@ -119,6 +119,27 @@ namespace VRRacing.Desktop
                         lip[v].y-=.0045f;hits++;
                     }
                 }
+                // The donor's upward-facing interior floor sits above both
+                // R12 heel pads. Recess its inner web, leaving the sill, outer
+                // shell, pedals, colliders and car height unchanged. Reject
+                // unknown revisions before touching the private render copy.
+                bool floors=(lip[40321]-new Vector3(-.396f,.215f,.258f)).sqrMagnitude<.000006f
+                    && (lip[40935]-new Vector3(-.492f,.219f,-.032f)).sqrMagnitude<.000006f;
+                if(floors){
+                    int count=0;
+                    for(int j=40308;j<=40941;j++){
+                        var p=lip[j];
+                        if(Mathf.Abs(p.x)<.70f&&p.y>.195f&&p.y<.258f&&p.z>-.46f&&p.z<.62f)count++;
+                    }
+                    if(count==111){
+                        for(int j=40308;j<=40941;j++){
+                            var p=lip[j];
+                            if(Mathf.Abs(p.x)<.70f&&p.y>.195f&&p.y<.258f&&p.z>-.46f&&p.z<.62f)
+                                lip[j].y=.184f+(p.y-.195f)*.21f;
+                        }
+                        Debug.Log("R159 fitted inner floor");
+                    }
+                }
                 if(hits==8)trim.vertices=lip;
                 Debug.Log("R152 nose overlap vertices="+hits);
             }

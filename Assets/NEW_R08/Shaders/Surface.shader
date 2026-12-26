@@ -21,6 +21,7 @@ Shader "VRRacing/NewR08/MoonLit" {
   #pragma fragment frag
   #pragma multi_compile_instancing
   #include "Nocturne.hlsl"
+  #include "../../NEW_R10/Shaders/R159RoadLight.hlsl"
   TEXTURE2D(_Base);SAMPLER(sampler_Base);
   TEXTURE2D(_Mask);SAMPLER(sampler_Mask);
   TEXTURE2D(_R08Snow);SAMPLER(sampler_R08Snow);
@@ -38,13 +39,13 @@ Shader "VRRacing/NewR08/MoonLit" {
   struct App {float4 v:POSITION;float3 normal:NORMAL;UNITY_VERTEX_INPUT_INSTANCE_ID};
   struct Vis {
    float4 clip:SV_POSITION;float3 pos:TEXCOORD0;float3 n:TEXCOORD1;
-   float3 local:TEXCOORD2;float3 axis:TEXCOORD3;float3 focus:TEXCOORD4;
+   float3 local:TEXCOORD2;float3 axis:TEXCOORD3;float3 focus:TEXCOORD4;float3 ws:TEXCOORD5;
    UNITY_VERTEX_OUTPUT_STEREO
   };
   Vis vert(App i){
    Vis o;UNITY_SETUP_INSTANCE_ID(i);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
    float3 pos=TransformObjectToWorld(i.v.xyz);
-   o.clip=TransformWorldToHClip(pos);o.pos=route(pos);o.n=dir8(TransformObjectToWorldNormal(i.normal));
+   o.ws=pos;o.clip=TransformWorldToHClip(pos);o.pos=route(pos);o.n=dir8(TransformObjectToWorldNormal(i.normal));
    o.axis=i.normal;o.local=i.v.xyz*float3(length(unity_ObjectToWorld._m00_m10_m20),length(unity_ObjectToWorld._m01_m11_m21),length(unity_ObjectToWorld._m02_m12_m22));
    o.focus=route(TransformObjectToWorld(float3(0,0,0)));
    return o;
@@ -212,7 +213,10 @@ Shader "VRRacing/NewR08/MoonLit" {
     float3 v2=p-eye;float gap=length(v2.xz);
     float spot=exp2(-gap*.058);
     float beam=spot*spot;
-    lit+=beam*(albedo*float3(.71,.84,.97)+.001);
+    if(_R159Response.w>.5){
+     float3 worldNormal=_R08WorldToRoute[3][3]>.5?mul(n,(float3x3)_R08WorldToRoute):n;
+     lit=R159Pavement(lit,i.ws,worldNormal,albedo,.23);
+    }else lit+=beam*(albedo*float3(.71,.84,.97)+.001);
     if(role==7)lit=lit*.45+float3(.06,.09,.13);
     if(role==1){
      float wav=WEATHER(p.xz*.037).a;

@@ -44,6 +44,8 @@ Shader "VRRacing/R147/Showroom enamel"{
    #include "R155Paint.cginc"
    #include "R156Paint.cginc"
    #include "R156BodySeam.cginc"
+   #include "R159Stitch.cginc"
+   static const int R159Bays[12]={0,1,3,4,6,7,9,10,12,13,15,17};
    #include "../Shaders/R148Door.hlsl"
    // R14.8. The entry order matches the two banks of six hanging softboxes.
    float4 _R148Bays[12];
@@ -190,7 +192,7 @@ Shader "VRRacing/R147/Showroom enamel"{
     int surface=(int)_Pack.w;
     bool alloy=surface==2||surface==6;
     bool rubber=surface==3;
-    bool hide=surface==4;
+    bool hide=surface==4||surface==13;
     bool enamel=surface==8||surface==11;
     int trim=surface==7?(int)round(i.uv.x):-1;
     [branch] if(surface==1||surface==6){
@@ -271,7 +273,7 @@ Shader "VRRacing/R147/Showroom enamel"{
     float stitchPhase=dot(local,float3(164,173,157));
     float stitchWidth=fwidth(stitchPhase);
     float fine=1-smoothstep(1.44,10.24,rangeSq);
-    bool pile=trim==19||trim==16||(surface==4&&coat<.1);
+    bool pile=(surface==13&&local.y<_Upholstery.x+.063)||trim==19||trim==16||(surface==4&&coat<.1);
     bool satin=trim==3||trim==4||trim==14||trim==18||
                (surface==0&&metal>.6&&glow==0)||alloy;
     float brush=0,fibre=0,flake=0;
@@ -485,6 +487,35 @@ Shader "VRRacing/R147/Showroom enamel"{
     [branch] if(rangeSq<25&&_Tint.a>=.99&&glow==0&&!front&&!back&&
                 !enamel&&!alloy&&!rubber&&surface!=9&&surface!=10&&surface!=1){
      lit*=lerp(1,R151Contact(i.p,index,body,geometric),1-smoothstep(12.25,25,rangeSq));
+    }
+    [branch] if(surface==7&&rangeSq<12.25){
+     float3 refined=R159Trim(lit,i.original.xyz,trim,geometric,view,R159Bays[index]);
+     lit=lerp(lit,refined,1-smoothstep(6.25,12.25,rangeSq));
+    }
+    [branch] if(surface==13&&rangeSq<12.25){
+     float4 a=_Upholstery;
+     float3 p=i.original.xyz;
+     float3 fp=fwidth(p);
+     float pix=max(.00022,max(fp.x,max(fp.y,fp.z)));
+     float3 refined=lit;
+     float h=p.y-a.x;
+     if(h<.063&&abs(p.x)<.633&&abs(p.x)>.163){
+      float2 floorUV=float2(abs(p.x)-.398,p.z-a.z-.152);
+      float2 size=float2(.2335,a.w*.28);
+      refined=R159Pile(lit,floorUV,size,pix,1-saturate(dot(geometric,view)));
+      float toe=smoothstep(.11,size.y,floorUV.y);
+      float ribs=saturate(.5+(.006-abs(frac((abs(p.x)-.27)*20+.5)-.5)*.05)/(.019+pix));
+      float under=1-smoothstep(.163,.203,abs(floorUV.y-.036));
+      refined*=1-.31*toe-.32*ribs*under*(1-smoothstep(.13,.15,abs(floorUV.x)));
+     }else if(h>.063&&abs(p.x)<.305){
+      // Remain in the driver's hinge space during the entire opening.
+      float2 q=float2(p.z+.5*a.w-.0575,h-.47*a.y);
+      float edge=-R159Rounded(q,float2(.5*a.w-.174,.42*a.y-.044),.048);
+      float inset=-R159Rounded(q-float2(-.025,.10*a.y),float2(.281*a.w,.049),.027);
+      refined*=R159Cord(edge,q.x+q.y,pix);
+      refined*=1-.44*(1-smoothstep(.002,.054,abs(inset)))-.20*(1-smoothstep(.0,.15,edge));
+     }
+     lit=lerp(lit,refined,1-smoothstep(6.25,12.25,rangeSq));
     }
     // Closed lamp housings: emissive elements have their own meshes.
     // Some donor slots share the plate panel or side reflectors.

@@ -1,0 +1,31 @@
+R12Cabins.bytes b1289b441e2a5b30e7ba2a21f299ff51126761aa412414e894b211f20dfff93c
+R149PG.bytes 8866092b793409017632f024b253e8b6fd5863dc288126269068292c843395b7
+R12Cabins.bytes cc56abd07c0e65a807621053306e58cff38e3e273a030fc68cdbe44da615cbbd
+Old static vertex records exact, all 11 CAB3 door spans re-derived from old channel-0 offsets.
+bay id  bodyV  movingV crossing   floor  door console   matHeight_mm
+  0  0  29269     1032        0    2597  1940    1472            208
+  1  1  38160     2511        0    3314  8261    1569            437
+  2  3  37252     2511        0    3162  6124     769            336
+  3  4  36912     2511        0    3334  3954    1134            256
+  4  6  38020     2511        0    2870  4962     771            377
+  5  7  37486     2615        0    3178  3236     869            396
+  6  9  37816     2511        0    3182  7327     997            309
+  7 10  36624     2615        0    3334  4057    1180            256
+  8 12  37686     2615        0    3182  3498     867            309
+  9 13  44874     2672        0    2447  4828    1121            249
+ 10 15  45246     2860        0    2869  5390     129            249
+ 11 17  47450     3010        0    4559 11937     459            463
+PASS 12 chassis. Sample columns count static triangle centroids inside trim zones, not visible pixels.
+11 CAB3 slots verified with no faces crossing the door split. Bay 09 has separate PG86 gallery door geometry.
+No new draw, texture, light or triangle from stitch shading. The CAB3 controls and tunnel liners have separate geometry budgets.
+CAB3  pedal   minimumY_mm   rib_top_mm  gapY_mm  gapX_mm
+   0      1       233.882      212.630   21.252   56.000
+   0      2       275.055      212.630   62.425  166.000
+  13      1       282.882      254.529   28.352  201.972
+  13      2       324.055      254.529   69.525   34.972
+  15      1       282.882      254.529   28.352  202.037
+  15      2       324.055      254.529   69.525   35.037
+PASS 1001 positions each. Lower bounds use highest heel rib and widest liner, even at different depths.
+Driver tunnel returns for 00 / 09 / 10 append 56 vertices, 84 triangles per car, static cabin draw.
+PASS 812 interior floor: 111 station vertices, 156 triangles, 0 flipped, minimum normal dot 0.858607
+Changed y range 197.97..251.13 mm -> 184.62..195.79 mm

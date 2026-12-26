@@ -4,16 +4,16 @@ using UnityEngine;
 namespace VRRacing.Desktop
 {
     // One small independent PCM bank per model. Attribution, licenses, sources
-    // and edit intervals are in Docs/NEW_Desktop_R14_18/RECORDINGS.md.
+    // and edit intervals are in Docs/NEW_Desktop_R14_19/RECORDINGS.md.
     internal sealed class R158Samples
     {
         static readonly R158Samples[] cache=new R158Samples[12];
-        readonly float[][] loops=new float[3][];
+        readonly float[][] loops=new float[7][];
         R158Samples(byte[] data){
-            if(data.Length<16||data[0]!='R'||data[1]!='1'||data[2]!='8'||data[3]!='P')
+            if(data.Length<16||data[0]!='R'||data[1]!='1'||data[2]!='9'||data[3]!='P')
                 throw new ArgumentException("Powertrain PCM header");
             int offset=4;
-            for(int i=0;i<3;i++){
+            for(int i=0;i<7;i++){
                 if(offset+4>data.Length)throw new ArgumentException("Powertrain PCM header length");
                 int count=BitConverter.ToInt32(data,offset);offset+=4;
                 if(count<128||count>24000||offset+count*2>data.Length)
@@ -34,10 +34,24 @@ namespace VRRacing.Desktop
         }
         float Scan(int i,ref float head,float delta){
             float[] a=loops[i];float size=a.Length-1;
+            // A switch publishes the immutable bank and epoch separately.
+            // A pending read head from the previous car may exceed this loop.
+            if(head>=size)head=0;
             head+=delta;
             if(head>=size)head-=size;
             int n=(int)head;
             return a[n]+(a[n+1]-a[n])*(head-n);
+        }
+        // All seven read heads are private to the mixer, not this shared
+        // bank. Idle, load, air and coast never reset at a throttle change.
+        public struct Heads {
+            public float idle,air,pipe,coast;
+        }
+        public void Detail(float r,float step,ref Heads p,out float idle,out float air,out float pipe,out float coast){
+            idle=Scan(3,ref p.idle,step*(.90f+.46f*r));
+            air=Scan(4,ref p.air,step*(.60f+.63f*r));
+            pipe=Scan(5,ref p.pipe,step*(.50f+1.08f*r));
+            coast=Scan(6,ref p.coast,step*(.48f+.80f*r));
         }
         // Read heads belong to the audio thread. Preserve phase even at zero
         // gain so that crossing a band boundary never restarts the recording.

@@ -1,0 +1,63 @@
+R157 motor slot=0 812 / V12 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=1 peak=0.000
+R158 812 retired donor projectors
+R159 fitted inner floor
+R159 STOP slot=0 from=0.0 gear=0
+R159 STOPPING slot=0 velocity=0.00 gear=0 actual=0.00
+R159 BEAM slot=0 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 0
+R157 motor slot=1 Fastback / cross-plane V8 rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=140 peak=0.000
+R159 STOP slot=1 from=43.4 gear=1
+R159 STOPPING slot=1 velocity=11.98 gear=1 actual=1.00
+R159 BEAM slot=1 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 1
+R157 motor slot=2 Electric GT / twin motor rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=156 peak=0.107
+R159 STOP slot=2 from=43.4 gear=1
+R159 STOPPING slot=2 velocity=11.99 gear=1 actual=1.00
+R159 BEAM slot=2 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 2
+R157 motor slot=3 Hyper / boosted twelve rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=174 peak=0.094
+R159 STOP slot=3 from=43.4 gear=1
+R159 STOPPING slot=3 velocity=11.99 gear=1 actual=1.00
+R159 BEAM slot=3 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 3
+R157 motor slot=4 Pocket / turbo four rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=190 peak=0.120
+R159 STOP slot=4 from=43.4 gear=1
+R159 STOPPING slot=4 velocity=11.98 gear=1 actual=1.00
+R159 BEAM slot=4 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 4
+R157 motor slot=5 Rally / unequal four rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=206 peak=0.084
+R159 STOP slot=5 from=43.4 gear=1
+R159 STOPPING slot=5 velocity=11.98 gear=1 actual=1.00
+R159 BEAM slot=5 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 5
+R157 motor slot=6 Targa / flat six rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=223 peak=0.101
+R159 STOP slot=6 from=43.4 gear=1
+R159 STOPPING slot=6 velocity=11.98 gear=1 actual=1.00
+R159 BEAM slot=6 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 6
+R157 motor slot=7 Track / flat-plane V8 rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=240 peak=0.101
+R159 STOP slot=7 from=43.4 gear=1
+R159 STOPPING slot=7 velocity=11.99 gear=1 actual=1.00
+R159 BEAM slot=7 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 7
+R157 motor slot=8 Widebody / turbo six rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=256 peak=0.096
+R159 STOP slot=8 from=43.4 gear=1
+R159 STOPPING slot=8 velocity=11.98 gear=1 actual=1.00
+R159 BEAM slot=8 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 8
+R157 motor slot=9 PG86 / individual throttles rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=272 peak=0.111
+R159 STOP slot=9 from=44.1 gear=2
+R159 STOPPING slot=9 velocity=12.21 gear=2 actual=1.00
+R159 BEAM slot=9 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 9
+R157 motor slot=10 S34 / twin turbo six rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=289 peak=0.089
+R159 STOP slot=10 from=44.0 gear=1
+R159 STOPPING slot=10 velocity=12.14 gear=1 actual=1.00
+R159 BEAM slot=10 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 10
+R157 motor slot=11 4x4 / long-stroke V8 rpm=0 gear=0 load=0.00 tunnel=1.00 shifts=0 pops=0 blocks=302 peak=0.123
+R159 STOP slot=11 from=43.4 gear=1
+R159 STOPPING slot=11 velocity=11.97 gear=1 actual=1.00
+R159 BEAM slot=11 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 11
+ROUND DONE errors=0

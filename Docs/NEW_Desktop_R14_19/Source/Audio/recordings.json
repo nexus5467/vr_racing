@@ -1,0 +1,110 @@
+{
+  "812": {
+    "file": "812.opus",
+    "recording": "Ferrari 812 Superfast - engine and exhaust sound (YouTube UbQ5e4z5WXc)",
+    "description": "https://commons.wikimedia.org/wiki/File:Ferrari_812_Superfast_-_engine_and_exhaust_sound_(YouTube_UbQ5e4z5WXc).opus",
+    "source": "https://www.youtube.com/watch?v=UbQ5e4z5WXc",
+    "license": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "Hungarian Supercar Spotters",
+    "file_sha256": "5eec17b2aec8090fe0f0c406ee2dc12d19480924f60da1d93f4784d2224f41ae"
+  },
+  "mustang": {
+    "file": "mustang.opus",
+    "recording": "Ford Mustang GT (S550) - engine and exhaust sound (YouTube 2ceiDjGgpI8)",
+    "description": "https://commons.wikimedia.org/wiki/File:Ford_Mustang_GT_(S550)_-_engine_and_exhaust_sound_(YouTube_2ceiDjGgpI8).opus",
+    "source": "https://www.youtube.com/watch?v=2ceiDjGgpI8",
+    "license": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "Cestni dirkač",
+    "file_sha256": "2f863f5fb528929c27eab593fb0ff8fa3e5ea2fbdc401bd5a2012a7bd77805f5"
+  },
+  "ev": {
+    "file": "ev.ogg",
+    "recording": "Tesla Roadster",
+    "description": "https://commons.wikimedia.org/wiki/File:Tesla_Roadster.ogg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tesla_Roadster.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Edvvc",
+    "file_sha256": "aa2879ee4a1d78120595154edc618184430418add095b05a29d895fe9d83de97"
+  },
+  "avent": {
+    "file": "avent.opus",
+    "recording": "Lamborghini Aventador - engine and exhaust sound (YouTube oMKxhIcSmZs)",
+    "description": "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_-_engine_and_exhaust_sound_(YouTube_oMKxhIcSmZs).opus",
+    "source": "https://www.youtube.com/watch?v=oMKxhIcSmZs",
+    "license": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "Super Cars for you",
+    "file_sha256": "9fc15c3ac4325ce931556a63f63bd0fcda0a47d0a24244fbc2156b3ed2058074"
+  },
+  "golf": {
+    "file": "golf.opus",
+    "recording": "Volkswagen Golf GTI - engine and exhaust sound (YouTube NrA1GgbjFRg)",
+    "description": "https://commons.wikimedia.org/wiki/File:Volkswagen_Golf_GTI_-_engine_and_exhaust_sound_(YouTube_NrA1GgbjFRg).opus",
+    "source": "https://www.youtube.com/watch?v=NrA1GgbjFRg",
+    "license": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "9000 Giri • Elaborazioni Auto Sportive",
+    "file_sha256": "c725bf75b00f314fa9e1ed146039bba318351dbfbe2c951abe9248b2078c9479"
+  },
+  "sti": {
+    "file": "sti.opus",
+    "recording": "Subaru WRX STI - engine and exhaust sound (YouTube--bynUdphkbc)",
+    "description": "https://commons.wikimedia.org/wiki/File:Subaru_WRX_STI_-_engine_and_exhaust_sound_(YouTube--bynUdphkbc).opus",
+    "source": "https://www.youtube.com/watch?v=-bynUdphkbc",
+    "license": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "Hungarian Supercar Spotters",
+    "file_sha256": "d46af6ee7c9fe6766109a2489125a7826c0bfe77d54705827660600b0e8caf97"
+  },
+  "porsche": {
+    "file": "porsche.opus",
+    "recording": "Porsche 992 - engine and exhaust sound (YouTube PqvY5ONBjxw)",
+    "description": "https://commons.wikimedia.org/wiki/File:Porsche_992_-_engine_and_exhaust_sound_(YouTube_PqvY5ONBjxw).opus",
+    "source": "https://www.youtube.com/watch?v=PqvY5ONBjxw",
+    "license": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "Mr.Alexandre",
+    "file_sha256": "10d79570a2cc35357653f892849326f2756201497bbd82fe2ba3143f091229b6"
+  },
+  "speciale": {
+    "file": "speciale.opus",
+    "recording": "Ferrari 458 Speciale - engine and exhaust sound (YouTube nltPXKAN6BI)",
+    "description": "https://commons.wikimedia.org/wiki/File:Ferrari_458_Speciale_-_engine_and_exhaust_sound_(YouTube_nltPXKAN6BI).opus",
+    "source": "https://www.youtube.com/watch?v=nltPXKAN6BI",
+    "license": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "TvdL Films",
+    "file_sha256": "6c357f7e94ba68467dd4f82baf6a2307203ced7baa1f6507855cc5dbe69afe49"
+  },
+  "supra": {
+    "file": "supra.opus",
+    "recording": "Toyota Supra (A80) - engine and exhaust sound (YouTube YlRjnMnHRO4)",
+    "description": "https://commons.wikimedia.org/wiki/File:Toyota_Supra_(A80)_-_engine_and_exhaust_sound_(YouTube_YlRjnMnHRO4).opus",
+    "source": "https://www.youtube.com/watch?v=YlRjnMnHRO4",
+    "license": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "Fabio Rojas Pichardo",
+    "file_sha256": "c7d7345ff0fa0386cfbe740805d21bcef6d59b6787cc9d30bddcbb26c9535891"
+  },
+  "brz": {
+    "file": "brz.opus",
+    "recording": "Subaru BRZ - engine and exhaust sound (YouTube YtkrB7Hcv7A)",
+    "description": "https://commons.wikimedia.org/wiki/File:Subaru_BRZ_-_engine_and_exhaust_sound_(YouTube_YtkrB7Hcv7A).opus",
+    "source": "https://www.youtube.com/watch?v=YtkrB7Hcv7A",
+    "license": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "M4C477",
+    "file_sha256": "c1e81031afe4c6c61ff11f52428880b6e297dadc2ad9f7487c69321c032115ce"
+  },
+  "sky": {
+    "file": "sky.opus",
+    "recording": "Nissan Skyline R34 - engine and exhaust sound (YouTube 2L4tuUZNQ Q)",
+    "description": "https://commons.wikimedia.org/wiki/File:Nissan_Skyline_R34_-_engine_and_exhaust_sound_(YouTube_2L4tuUZNQ_Q).opus",
+    "source": "https://www.youtube.com/watch?v=2L4tuUZNQ_Q",
+    "license": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "ApelSINKA",
+    "file_sha256": "f7c939eb8aade5192b5f725e7e7aa53e18ad23325720beda63272bd46e547f8f"
+  },
+  "truck": {
+    "file": "truck.ogg",
+    "recording": "Trophy Truck and American V8s",
+    "description": "https://commons.wikimedia.org/wiki/File:Trophy_Truck_and_American_V8s.ogg",
+    "source": "https://commons.wikimedia.org/wiki/File:Trophy_Truck_and_American_V8s.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Edvvc",
+    "file_sha256": "490af5ee47260a16b7e6701ecaab7e9a81fac48a22b53a37caecfc6f824505b6"
+  }
+}

@@ -133,6 +133,10 @@ namespace VRRacing.Desktop
             float mid=(shape.front+rear)*.5f;
             float x=shape.x;
             float bottom=shape.sill;
+            // Carry measured dimensions on the existing leather batch. The
+            // stationary floor and hinge have their own object coordinates.
+            hide.SetVector("_Pack",new Vector4(.12f,.03f,0,13));
+            hide.SetVector("_Upholstery",new Vector4(bottom,height,mid,length));
             // The padded lower return, pull recess and bevels rotate with the metal.
             float backing=id==0?.828f:shape.inner+.069f;
             Bead(Hinge,backing,bottom+height*.47f,mid+.025f,.13f,height*.84f,length-.247f,.071f,hide);

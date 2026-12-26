@@ -1,0 +1,159 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using VRRacing.Desktop;
+using VRRacing;
+using VRRacing.Finale;
+using System.Linq;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine.SceneManagement;
+[DefaultExecutionOrder(2200)] public class R159Runner:MonoBehaviour,PG.ICarControl{
+    string dir="../VRwork/R14/Drive159/";
+    Camera cam;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");new GameObject().AddComponent<R159Runner>();
+    }
+    float startTime;
+    void Update(){if(Time.realtimeSinceStartup-startTime>420)EditorApplication.Exit(5);}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    public float Acceleration{get;private set;}
+    public float BrakeReverse{get;private set;}
+    public float Horizontal{get;private set;}
+    public bool HandBrake=>false;
+    public float Pitch=>0;
+    public bool Boost=>false;
+    PG.CarController car;Rigidbody rb;R08Passage pass;R153Lamps lamps;
+    List<Vector3> line=new List<Vector3>();List<float> limit=new List<float>();List<int> stages=new List<int>();
+    int[] begins=new int[7]; int prevStage=-1,best,index=4,j;float bestT;
+    string[] section={"City","Spiral","Stone","Exit","Bridge","Ocean","Finale"};
+    int[] segments={0,1,1,1,2,3,4,5,5,6,6,6};
+    int[] reach={42,1162,1264,1366,302,834,865,1900,3680,530,2520,3930};
+    int next,clip;bool recording;XrViewDirector viewer;WheelCollider[] wheels;
+    R146Motor power;float maxTunnel; bool active;
+    BinaryWriter mix;StreamWriter cue,contacts,illum;
+    void Start(){
+        Directory.CreateDirectory(dir+"frames");
+        startTime=Time.realtimeSinceStartup;
+        Time.captureDeltaTime=.05f;QualitySettings.vSyncCount=0;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();
+        car=sw.CurrentCar;rb=car.GetComponent<Rigidbody>();lamps=car.GetComponent<R153Lamps>();
+        wheels=car.GetComponentsInChildren<WheelCollider>();pass=FindObjectOfType<R08Passage>();
+        viewer=FindObjectOfType<XrViewDirector>();
+        var so=new SerializedObject(viewer);
+        so.FindProperty("desktopCockpit").boolValue=true;so.ApplyModifiedPropertiesWithoutUndo();viewer.SendMessage("Apply");
+        foreach(var row in File.ReadLines("../VRwork/R14/routeL.csv")){
+            var f=row.Split(',').Select(x=>float.Parse(x,CultureInfo.InvariantCulture)).ToArray();
+            int k=(int)f[0];if(stages.Count==0||stages.Last()!=k)begins[k]=line.Count;
+            stages.Add(k);line.Add(new Vector3(f[1],f[2],f[3]));limit.Add(f[4]);
+        }
+        car.CarControl=this;bestT=Time.time;
+        cam=viewer.ActiveCamera;
+        mix=new BinaryWriter(File.Create(dir+"native.f32"));
+        cue=new StreamWriter(dir+"clips.csv");
+        illum=new StreamWriter(dir+"exposure.csv");
+        illum.WriteLine("tick,stage,metres,mode,low,high,brake,tunnel,adaptation,bounce,reach,ocean");
+        contacts=new StreamWriter(dir+"contacts.csv");
+        contacts.WriteLine("tick,stage,meters,surface,impact,rolling,front,rear,mask,groundRms,sampleRms,steeringFeedback,steering,speedNeedle,tunnel");
+        active=AudioRenderer.Start();
+        Debug.Log($"ROAD AUDIO {active} {AudioSettings.outputSampleRate} {AudioSettings.speakerMode}");
+    }
+    void LateUpdate(){
+        car.CarControl=this;
+        if(!power)power=FindObjectOfType<R146Motor>();
+        maxTunnel=Mathf.Max(maxTunnel,power.Tunnel);
+        var ride=car.GetComponent<R157Ride>();
+        if(!ride||!power.Recorded){Debug.LogError("FAIL source binding");EditorApplication.Exit(4);enabled=false;return;}
+        var cockpit=R10Fleet.Instance.GetComponent<R13Cockpit>();
+        var p=rb.position;
+        if(index<begins[1]&&p.y>420)index=begins[1]+6;
+        if(index>begins[5]&&index<begins[6]&&p.x < -8730)index=begins[6]+44;
+        int at=index;float cost=999999;
+        for(int i=Mathf.Max(0,index-7);i<Mathf.Min(line.Count,index+30);i++){
+            float q=(line[i]-p).sqrMagnitude;
+            if(q<cost){cost=q;at=i;}
+        }
+        index=at;
+        float v=rb.velocity.magnitude;
+        var forward=(line[Mathf.Min(index+2,line.Count-1)]-line[Mathf.Max(index-1,0)]).normalized;
+        float across=Vector3.Dot(p-line[index],Vector3.Cross(Vector3.up,forward).normalized);
+        float dy=p.y-line[index].y;
+        int stage=stages[index];int m=(index-begins[stage])*2;
+        if(stage==4&&m>150&&!SceneManager.GetSceneByName("Ocean_Tunnel_Track").isLoaded)System.Threading.Thread.Sleep(12);
+        if(index>best){best=index;bestT=Time.time;}
+        var tr=car.transform;
+        var look=tr.InverseTransformPoint(line[Mathf.Min(index+Mathf.RoundToInt(Mathf.Clamp(v*.31f+3.2f,4,22)/2),line.Count-1)]);
+        float angle=Mathf.Atan2(look.x,look.z);
+        float desired=limit[index];
+        if(stage==6&&m>4200)desired=Mathf.Min(desired,Mathf.Sqrt(Mathf.Max(0,4455-m)*8));
+        Horizontal=Mathf.Clamp(angle*(stage==0?1.88f:1.4f),-1,1);
+        Acceleration=Mathf.Clamp01((desired-v)*.35f+.19f);BrakeReverse=Mathf.Clamp01((v-desired-.2f)*.23f);
+        if(j<18)Acceleration=BrakeReverse=Horizontal=0;
+        var lamp=car.GetComponent<R159RoadLight>();
+        if(!lamp){Debug.LogError("FAIL missing light");EditorApplication.Exit(9);enabled=false;return;}
+        illum.WriteLine(System.FormattableString.Invariant($"{j},{stage},{m},{lamp.Mode},{lamp.Low:F4},{lamp.High:F4},{lamp.Brake:F4},{lamp.Tunnel:F4},{lamp.Adaptation:F4},{lamp.Bounce:F4},{lamp.Reach:F1},{lamp.OceanBound}"));
+        if(j%6==0)contacts.WriteLine(System.FormattableString.Invariant($"{j},{stage},{m},{ride.Road},{ride.Thump:F3},{ride.RollNoise:F3},{ride.FrontHits},{ride.RearHits},{ride.ContactMask},{power.GroundRms:F5},{power.SampleRms:F5},{cockpit.WheelOffsetDegrees:F4},{cockpit.SteeringDegrees:F2},{cockpit.SpeedNeedle:F1},{power.Tunnel:F3}"));
+        if(prevStage!=stage)Debug.Log($"STAGE {section[stage]} m={m} offset={across:F2} kmh={v*3.6f:F1} contacts={wheels.Count(w=>w.isGrounded)}");
+        prevStage=stage;
+        if(next<segments.Length&&stage==segments[next]&&m>=reach[next])recording=true;
+        int samples=AudioRenderer.GetSampleCountForCaptureFrame();
+        if(samples>0)using(var data=new Unity.Collections.NativeArray<float>(samples*2,Unity.Collections.Allocator.Temp)){
+            AudioRenderer.Render(data);
+            if(recording){
+                var raw=data.ToArray();byte[] bin=new byte[raw.Length*4];
+                System.Buffer.BlockCopy(raw,0,bin,0,bin.Length);
+                mix.Write(bin);
+            }
+        }
+        if(recording){
+            cue.WriteLine(System.FormattableString.Invariant($"{clip},{mix.BaseStream.Position/8},{power.Rpm:F0},{power.Load:F3},{power.Tunnel:F3},{power.Gear},{power.Shifts},{power.Backfires}"));
+            cam=viewer.ActiveCamera;
+            Shot("frames/T"+clip.ToString("D4"));
+            if(clip%60==18){
+                string id=next.ToString("00");
+                float lowest=100,highest=-100;
+                foreach(var w in wheels)if(w.GetGroundHit(out var h)){
+                    w.GetWorldPose(out var center,out _);
+                    float gap=Vector3.Dot(center-h.point,h.normal)-w.radius;
+                    lowest=Mathf.Min(lowest,gap);highest=Mathf.Max(highest,gap);
+                }
+                Debug.Log($"WHEEL {id} contact gap range={lowest:F4}..{highest:F4}");
+                Debug.Log($"CUE {id} {section[stage]} m={m} kmh={v*3.6f:F1} probe={R10Fleet.Instance.ActiveProbe} lights={lamps.Signals} journey={Shader.GetGlobalVector("_R146Journey")}");
+                var kit=car.GetComponent<R155Wheels>();
+                var f=R10Fleet.Instance;
+                if(!f.MirrorReady||!kit.Rim(0).GetComponent<MeshRenderer>().forceRenderingOff||!viewer.DesktopCockpit){
+                    Debug.LogError("FAIL camera "+id);EditorApplication.Exit(8);return;
+                }
+                Debug.Log($"R159 ROAD {id} mirrorFrames={f.MirrorFrames} pressureMm={kit.Compression(0)*1000:F1} heat={kit.BrakeHeat(0):F3}");
+                Debug.Log($"R159 CONTACT {id} road={ride.Road} mask={ride.ContactMask} roll={ride.RollNoise:F3} hits={ride.FrontHits}/{ride.RearHits} pressure={power.GroundRms:F4} bed={power.SampleRms:F4} wheel={cockpit.WheelOffsetDegrees:F4}");
+                Debug.Log($"R159 LAMP {id} light={lamp.Low:F2} tunnel={lamp.Tunnel:F2} adapt={lamp.Adaptation:F2} bounce={lamp.Bounce:F2} ocean={lamp.OceanBound}");
+                Debug.Log(power.Describe());
+                Shot("driver"+id);
+            }
+            clip++;
+            if(clip%60==0){next++;recording=false;}
+        }
+        if(stage==6&&m>4430){
+            illum.Dispose();contacts.Dispose();mix.Dispose();cue.Dispose();if(active)AudioRenderer.Stop();
+            Debug.Log($"R159 SUMMARY maxTunnel={maxTunnel:F2} shifts={power.Shifts} fires={power.Backfires} tunnelEnd={power.Tunnel:F3}");
+            Debug.Log($"ROUND FINISH m={m} chimes={pass.Chimes} sampleTicks={clip} ticks={j}");
+            EditorApplication.Exit(pass.Chimes==1&&clip==720&&maxTunnel>.9f&&power.Tunnel<.1f&&power.Shifts>1?0:3);enabled=false;
+        }else if(Time.time-bestT>9||Mathf.Abs(dy)>12||Mathf.Abs(across)>40){
+            Debug.LogError($"BLOCK {section[stage]} {m} y={dy} offset={across}");EditorApplication.Exit(3);enabled=false;
+        }
+        j++;
+    }
+}
+#endif

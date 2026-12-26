@@ -1,0 +1,286 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using VRRacing.Desktop;
+using VRRacing;
+using System.IO;
+using System.Collections;
+
+// Dedicated batch scene. LateUpdate records the solved vehicle after the
+// adapter, cabin channels, steering rig, needles and road feedback have run.
+[DefaultExecutionOrder(31500)]
+public class R159Runner : MonoBehaviour, PG.ICarControl
+{
+    public float Acceleration {get;private set;}
+    public float BrakeReverse {get;private set;}
+    public float Horizontal {get;private set;}
+    public bool HandBrake {get;private set;}
+    public float Pitch=>0;
+    public bool Boost=>false;
+    const string dir="../VRwork/R14/Cockpit159/";
+    static readonly int[] variants={0,1,3,4,6,7,9,10,12,13,15,17};
+    static readonly int[] channels={198,14,38,14534,14,30,14,14534,30,30,30,14};
+    Camera cam;
+    PG.CarController car;
+    PG.ICarControl old;
+    Rigidbody rb;
+    XrViewDirector viewer;
+    R13Cockpit rig;
+    BinaryWriter mix;
+    StreamWriter cut,motion;
+    RenderTexture target;
+    Texture2D image;
+    float startTime,peakSteer,peakGas,peakStop,peakHand,peakShift,peakSpeed;
+    int errors,clip,slot,localFrame;
+    int previousGear,upshift=-1;
+    bool pullSeen;
+    float previousSpeed;
+    bool request,record,active,finished;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");
+        new GameObject("R159 cabin capture").AddComponent<R159Runner>();
+    }
+    void Awake(){startTime=Time.realtimeSinceStartup;}
+    void Check(bool ok,string name){if(ok)return;Debug.LogError("FAIL R159 "+slot+" "+name);errors++;}
+    void Update(){
+        if(!finished&&Time.realtimeSinceStartup-startTime>510){
+            Debug.LogError("R159 capture timeout");
+            Cleanup();EditorApplication.Exit(5);
+        }
+    }
+    void Capture(bool keep=true){
+        int count=AudioRenderer.GetSampleCountForCaptureFrame();
+        if(count<=0)return;
+        using(var data=new Unity.Collections.NativeArray<float>(count*2,Unity.Collections.Allocator.Temp)){
+            if(!AudioRenderer.Render(data))throw new IOException("AudioRenderer.Render failed");
+            if(!keep)return;
+            var raw=data.ToArray();
+            var bytes=new byte[raw.Length*4];
+            System.Buffer.BlockCopy(raw,0,bytes,0,bytes.Length);
+            mix.Write(bytes);
+        }
+    }
+    void Aim(Vector3 from,Vector3 at,float fov){
+        var t=car.transform;
+        cam.transform.SetPositionAndRotation(t.TransformPoint(from),
+            Quaternion.LookRotation(t.TransformDirection(at-from),t.up));
+        cam.fieldOfView=fov;
+    }
+    // Each cut uses one fixed pose in the actual car's axes. The wheel
+    // shots use the real eye point. Inserts use the packed cabin dimensions.
+    string Lens(int part){
+        if(slot==0&&part==1){
+            Aim(new Vector3(-.337f,1.027f,-.493f),new Vector3(-.347f,.866f,.017f),34);
+            return "column";
+        }
+        if(slot==0&&part==2){
+            Aim(new Vector3(-.345f,.448f,-.032f),new Vector3(-.331f,.307f,.401f),32);
+            return "pedals";
+        }
+        if(slot==2&&part==0){
+            Aim(new Vector3(-.028f,.849f,.106f),new Vector3(0,.505f,.166f),30);
+            return "rotary";
+        }
+        if(slot==2&&part==2){
+            Aim(new Vector3(-.172f,1.088f,-.124f),new Vector3(-.063f,.963f,.482f),29);
+            return "power";
+        }
+        if(slot==5&&part==1){
+            Aim(new Vector3(-.070f,.906f,-.215f),new Vector3(-.027f,.641f,.048f),42);
+            return "sequential";
+        }
+        if(slot==5&&part==2){
+            Aim(new Vector3(-.344f,.524f,-.010f),new Vector3(-.314f,.486f,.326f),39);
+            return "pedals";
+        }
+        if(slot==9&&part!=1){
+            if(part==0)Aim(new Vector3(.041f,.957f,.021f),new Vector3(.098f,.682f,.284f),42);
+            else Aim(new Vector3(.207f,.959f,.034f),new Vector3(.088f,.693f,.282f),43);
+            return part==0?"gate":"handbrake";
+        }
+        if(slot!=0&&slot!=2&&slot!=5&&slot!=9){
+            var kit=R10Fleet.Instance.GetComponent<R12Coach>();
+            var a=(MeshRenderer[])typeof(R12Coach).GetField("parts",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(kit);
+            var p=a[0].sharedMaterial.GetVectorArray("_R13Pivots");
+            var side=rig.RightHandDrive?1:-1;
+            if(part==1){
+                if(slot==3||slot==7){
+                    var w=car.transform.InverseTransformPoint(a[1].transform.position);
+                    if(slot==7)Aim(w+new Vector3(-.008f,.139f,-.327f),w+new Vector3(.097f,.019f,-.005f),40);
+                    else Aim(w+new Vector3(-.033f,.153f,-.296f),w+new Vector3(.104f,.021f,-.005f),39);
+                    return "paddle";
+                }
+                var g=(Vector3)p[3]+Vector3.up*(slot==8?.115f:.073f);
+                Aim(g+new Vector3(side*.106f,.273f,-.219f),g,43);return "shifter";
+            }
+            if(part==2){
+                var pads=(Vector3)((p[1]+p[2])*.5f)-Vector3.up*.13f;
+                Aim(pads+new Vector3(-side*.005f,.132f,-.381f),pads,37);return "pads";
+            }
+        }
+        cam.fieldOfView=48;
+        cam.transform.rotation*=Quaternion.Euler(23,rig.RightHandDrive?-9:9,0);
+        return "wheel";
+    }
+    string Shot(){
+        var tr=cam.transform;var pos=tr.position;var rot=tr.rotation;
+        float fov=cam.fieldOfView,near=cam.nearClipPlane;
+        int mask=cam.cullingMask;
+        var prev=cam.targetTexture;var rt=RenderTexture.active;
+        try{
+            string lens=Lens(localFrame/60);
+            // The original 812 knee panel intersects this low insert from
+            // 9 to 162 mm. Clip behind it, well before the pads at 400 mm.
+            cam.nearClipPlane=slot==0&&lens=="pedals"?.236f:lens=="pads"?.232f:.016f;cam.cullingMask=mask&~(1<<5);
+            cam.targetTexture=target;cam.Render();
+            RenderTexture.active=target;
+            image.ReadPixels(new Rect(0,0,target.width,target.height),0,0,false);
+            image.Apply(false,false);
+            File.WriteAllBytes(dir+"frames/T"+clip.ToString("D4")+".jpg",image.EncodeToJPG(94));
+            return lens;
+        }finally{
+            tr.SetPositionAndRotation(pos,rot);
+            cam.fieldOfView=fov;cam.nearClipPlane=near;cam.cullingMask=mask;
+            cam.targetTexture=prev;RenderTexture.active=rt;
+        }
+    }
+    void LateUpdate(){
+        if(finished||!active)return;
+        try{
+            if(!request){Capture(false);return;}
+            request=false;
+            var controls=rig.Travel;
+            peakSteer=Mathf.Max(peakSteer,Mathf.Abs(rig.SteeringDegrees));
+            peakGas=Mathf.Max(peakGas,controls.x);peakStop=Mathf.Max(peakStop,controls.y);
+            peakHand=Mathf.Max(peakHand,controls.z);peakShift=Mathf.Max(peakShift,Mathf.Abs(controls.w));
+            peakSpeed=Mathf.Max(peakSpeed,rig.SpeedKph);
+            Check(!float.IsNaN(rig.SpeedKph)&&Mathf.Abs(rig.SpeedKph-rb.velocity.magnitude*3.6f)<.2f,"speed");
+            Check(rig.Gear==car.CurrentGear&&Mathf.Abs(rig.WheelOffsetDegrees)<=.351f,"linkage");
+            if(!record){Capture(false);return;}
+            if(slot==0){
+                if(previousGear==1&&car.CurrentGear==2){
+                    upshift=localFrame;
+                    Debug.Log($"R159 genuine 1->2 frame={localFrame} speed={rig.SpeedKph:F2}");
+                }
+                if(localFrame>=60&&localFrame<120&&upshift>=60&&controls.w>.45f)pullSeen=true;
+                previousGear=car.CurrentGear;
+            }
+            if(localFrame>0)Check(previousSpeed-rig.SpeedKph<13,"abrupt speed loss frame "+clip);
+            previousSpeed=rig.SpeedKph;
+            string lens=Shot();
+            Capture();
+            float tilt=Mathf.Asin(Mathf.Clamp(car.transform.forward.y,-1f,1f))*Mathf.Rad2Deg;
+            // Original Ride.csv schema: frame, cumulative stereo sample frames,
+            // gallery slot, km/h, pitch, accelerator request, brake request.
+            cut.WriteLine(System.FormattableString.Invariant($"{clip},{mix.BaseStream.Position/8},{slot},{rb.velocity.magnitude*3.6f:F2},{tilt:F3},{Acceleration},{BrakeReverse}"));
+            var gate=rig.Linkage;
+            motion.WriteLine(System.FormattableString.Invariant($"{clip},{slot},{lens},{rig.Gear},{rig.SteeringDegrees:F3},{rig.WheelOffsetDegrees:F4},{controls.x:F3},{controls.y:F3},{controls.z:F3},{controls.w:F3},{gate.x:F3},{gate.y:F3},{gate.z:F3},{rig.RevFraction:F3}"));
+            clip++;
+        }catch(System.Exception e){
+            Debug.LogException(e);Cleanup();EditorApplication.Exit(9);
+        }
+    }
+    void Rest(){Acceleration=BrakeReverse=Horizontal=0;HandBrake=false;}
+    void Cleanup(){
+        if(finished)return;
+        finished=true;request=false;Rest();
+        if(car&&object.ReferenceEquals(car.CarControl,this))car.CarControl=old;
+        if(active){AudioRenderer.Stop();active=false;}
+        mix?.Dispose();cut?.Dispose();motion?.Dispose();
+        if(target)RenderTexture.ReleaseTemporary(target);
+        if(image)Destroy(image);
+    }
+    void OnDestroy(){Cleanup();}
+    IEnumerator Start(){
+        Directory.CreateDirectory(dir+"frames");
+        Time.captureDeltaTime=1f/30; QualitySettings.vSyncCount=0;
+        yield return null;yield return null;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();viewer=FindObjectOfType<XrViewDirector>();
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        for(int n=0;n<203;n++)yield return null;
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        if(viewer.XrActive||sw.CurrentIndex!=0||AudioSettings.speakerMode!=AudioSpeakerMode.Stereo){
+            Debug.LogError("R159 needs desktop, slot 00 and stereo output");
+            Cleanup();EditorApplication.Exit(6);yield break;
+        }
+        // City route samples 365..406 provide an 82 m straight. First grid
+        // position runs into a tight bend only 45 m after launch.
+        Vector3 p=new Vector3(1352.098f,2.84f,312.806f);
+        Quaternion rot=Quaternion.LookRotation(new Vector3(-2.723f,0,81.908f),Vector3.up);
+        var so=new SerializedObject(viewer);so.FindProperty("desktopCockpit").boolValue=true;
+        so.ApplyModifiedPropertiesWithoutUndo();viewer.SendMessage("Apply");
+        cam=viewer.ActiveCamera;
+        target=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        image=new Texture2D(1440,810,TextureFormat.RGB24,false);
+        active=AudioRenderer.Start();Debug.Log($"R159 AUDIO {active} {AudioSettings.outputSampleRate} {AudioSettings.speakerMode}");
+        if(!active){Cleanup();EditorApplication.Exit(7);yield break;}
+        mix=new BinaryWriter(File.Create(dir+"native.f32"));cut=new StreamWriter(dir+"clips.csv");
+        motion=new StreamWriter(dir+"mechanics.csv");
+        motion.WriteLine("frame,slot,lens,gear,steering,road,gas,brake,hand,pulse,gateX,gateY,rangeDial,revs");
+        for(slot=0;slot<12;slot++){
+            if(slot>0){sw.SwitchToNext();yield return null;}
+            car=sw.CurrentCar;var t=car.transform;rb=car.GetComponent<Rigidbody>();
+            rb.position=p+Vector3.up*.1f;rb.rotation=rot;rb.velocity=rb.angularVelocity=Vector3.zero;
+            t.SetPositionAndRotation(rb.position,rot);Physics.SyncTransforms();
+            Rest();old=car.CarControl;car.CarControl=this;
+            for(int n=0;n<30;n++){car.CarControl=this;yield return null;}
+            rig=R10Fleet.Instance.GetComponent<R13Cockpit>();
+            if(!rig||rig.Variant!=variants[slot]||sw.CurrentIndex!=slot){
+                Debug.LogError("FAIL cockpit binding "+slot);Cleanup();EditorApplication.Exit(4);yield break;
+            }
+            Check(rig.ChannelMask==channels[slot],"geometry mask");
+            Debug.Log($"R159 FILTER slot={slot} removed={rig.RetiredSelectorTriangles}");
+            Check(rig.RetiredSelectorTriangles==(slot>=9?53:0),"original selector");
+            Check(rig.Electric==(slot==2)&&rig.RightHandDrive==(slot==9||slot==10),"identity");
+            record=true;
+            peakSteer=peakGas=peakStop=peakHand=peakShift=peakSpeed=0;
+            int first=clip;
+            if(slot==0){
+                // Roll into the shot in first gear. This only supplies throttle.
+                // No simulated RPM, forced shifts or assigned launch velocity.
+                Acceleration=1;
+                for(int pre=0;pre<150&&(car.CurrentGear!=1||rig.SpeedKph<4);pre++){
+                    car.CarControl=this;yield return null;
+                }
+                Check(car.CurrentGear==1,"812 first gear lead-in");
+                previousGear=car.CurrentGear;
+            }
+            bool stopping=false;
+            for(int k=0;k<(record?180:42);k++){
+                car.CarControl=this;localFrame=k;
+                // Only driver commands are injected. Factory gearing, road contact,
+                // wheel angular velocity, chassis and instrument dynamics remain live.
+                int start=slot==0?0:record?10:2;
+                int off=slot==0?116:slot==2?98:slot==5?112:slot==9?119:slot==8?112:103;
+                float metres=Vector3.Dot(t.position-p,rot*Vector3.forward);
+                if(k>=off||metres>43f||(slot==0&&upshift>=0&&k>=upshift+11))stopping=true;
+                Acceleration=k>=start&&!stopping?1:0;
+                BrakeReverse=stopping&&Vector3.Dot(rb.velocity,t.forward)>.48f?1:0;
+                int centre=record?(slot==0?12:61):0;
+                int span=record?42:20;
+                float u=Mathf.Clamp01((k-centre)/(float)span);
+                Horizontal=(record?.057f:.17f)*Mathf.Sin(2*Mathf.PI*u)*Mathf.Sin(Mathf.PI*u);
+                HandBrake=(slot==5&&k>=104&&k<114)||(slot==9&&k>=138&&k<151)||((slot==10||slot==8)&&k>=108&&k<119);
+                request=true;yield return null;
+                if(finished)yield break;
+            }
+            if(slot==0)Check(upshift>=60&&upshift<120&&pullSeen,"812 real 1->2 and right paddle inside frames 60..119");
+            Check(!request&&clip-first==(record?180:0),"frame count");
+            Check(peakSteer>1&&peakGas>.6f,"wheel and throttle");
+            if(!rig.Electric)Check(peakShift>.45f,"shift pulse");
+            if(rig.Electric)Check(peakShift<.001f&&rig.RevFraction<.001f,"electric");
+            Debug.Log($"ROUND Cockpit slot={slot} variant={rig.Variant} style={rig.ShiftStyle} mask={rig.ChannelMask} frames={first}..{clip-1} speed={peakSpeed:F1} steer={peakSteer:F1} gas={peakGas:F2} brake={peakStop:F2} hand={peakHand:F2} shift={peakShift:F2} changes={rig.Changes}");
+            Rest();car.CarControl=old;cut.Flush();motion.Flush();mix.Flush();
+            rb.position=p;rb.rotation=rot;rb.velocity=rb.angularVelocity=Vector3.zero;
+            t.SetPositionAndRotation(p,rot);Physics.SyncTransforms();
+        }
+        Check(clip==2160&&mix.BaseStream.Position>0,"video/audio output");
+        Cleanup();
+        Debug.Log($"ROUND DONE frames={clip} errors={errors}");EditorApplication.Exit(errors==0?0:2);
+    }
+}
+#endif

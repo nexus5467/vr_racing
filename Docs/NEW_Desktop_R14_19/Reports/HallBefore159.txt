@@ -1,0 +1,158 @@
+R158 812 retired donor projectors
+R148 foley cue=unlock slot=0 name=R148Unlock t=3.794 real=3.992 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=0 phase=Near focus=0 id=0 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=0 name=R148Handle t=4.266 real=4.282 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=0 name=R148Open t=4.266 real=4.282 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=0 name=R157 door check t=4.266 real=4.315 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=0 name=R157 door buffer t=4.266 real=4.316 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=0 phase=Open focus=0 id=0 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=0 phase=Seat focus=0 id=0 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=0 name=R148Close t=4.317 real=4.486 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=0 phase=Shut focus=0 id=0 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 0 p=(-0.8725, 0.6473, -0.9663)
+ROUND 0 open=63.0 closed=0.00 side=-1
+R158 LIGHT slot=0 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=1 name=R148Unlock t=4.518 real=4.570 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=1 phase=Near focus=1 id=1 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=1 name=R148Handle t=4.847 real=4.849 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=1 name=R148Open t=4.847 real=4.849 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=1 name=R157 door check t=4.847 real=4.885 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=1 name=R157 door buffer t=4.847 real=4.885 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=1 phase=Open focus=1 id=1 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=1 phase=Seat focus=1 id=1 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=1 name=R148Close t=4.886 real=5.087 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=1 phase=Shut focus=1 id=1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 1 p=(-0.7814, 0.6698, -0.7429)
+ROUND 1 open=63.0 closed=0.00 side=-1
+R158 LIGHT slot=1 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=2 name=R148Unlock t=5.119 real=5.175 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=2 phase=Near focus=2 id=2 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=2 name=R148Handle t=5.454 real=5.456 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=2 name=R148Open t=5.454 real=5.456 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=2 name=R157 door check t=5.454 real=5.487 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=2 name=R157 door buffer t=5.454 real=5.487 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=2 phase=Open focus=2 id=2 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=2 phase=Seat focus=2 id=2 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=2 name=R148Close t=5.488 real=5.679 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=2 phase=Shut focus=2 id=2 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 2 p=(-0.7708, 0.6564, -0.5378)
+ROUND 2 open=63.0 closed=0.00 side=-1
+R158 LIGHT slot=2 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=3 name=R148Unlock t=5.711 real=5.771 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=3 phase=Near focus=3 id=3 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=3 name=R148Handle t=6.052 real=6.055 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=3 name=R148Open t=6.052 real=6.055 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=3 name=R157 door check t=6.052 real=6.089 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=3 name=R157 door buffer t=6.052 real=6.089 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=3 phase=Open focus=3 id=3 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=3 phase=Seat focus=3 id=3 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=3 name=R148Close t=6.090 real=6.283 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=3 phase=Shut focus=3 id=3 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 3 p=(-0.7183, 0.5768, -0.6634)
+ROUND 3 open=57.0 closed=0.00 side=-1
+R158 LIGHT slot=3 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=4 name=R148Unlock t=6.310 real=6.364 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=4 phase=Near focus=4 id=4 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=4 name=R148Handle t=6.641 real=6.644 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=4 name=R148Open t=6.641 real=6.644 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=4 name=R157 door check t=6.641 real=6.679 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=4 name=R157 door buffer t=6.641 real=6.679 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=4 phase=Open focus=4 id=4 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=4 phase=Seat focus=4 id=4 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=4 name=R148Close t=6.680 real=6.877 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=4 phase=Shut focus=4 id=4 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 4 p=(-0.6867, 0.6386, -0.7135)
+ROUND 4 open=63.0 closed=0.00 side=-1
+R158 LIGHT slot=4 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=5 name=R148Unlock t=6.907 real=6.965 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=5 phase=Near focus=5 id=5 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=5 name=R148Handle t=7.243 real=7.245 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=5 name=R148Open t=7.243 real=7.245 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=5 name=R157 door check t=7.243 real=7.280 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=5 name=R157 door buffer t=7.243 real=7.280 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=5 phase=Open focus=5 id=5 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=5 phase=Seat focus=5 id=5 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=5 name=R148Close t=7.281 real=7.480 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=5 phase=Shut focus=5 id=5 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 5 p=(-0.7541, 0.6514, -0.7945)
+ROUND 5 open=63.0 closed=0.00 side=-1
+R158 LIGHT slot=5 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=6 name=R148Unlock t=7.511 real=7.568 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=6 phase=Near focus=6 id=6 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=6 name=R148Handle t=7.848 real=7.850 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=6 name=R148Open t=7.848 real=7.850 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=6 name=R157 door check t=7.848 real=7.885 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=6 name=R157 door buffer t=7.848 real=7.885 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=6 phase=Open focus=6 id=6 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=6 phase=Seat focus=6 id=6 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=6 name=R148Close t=7.886 real=8.088 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=6 phase=Shut focus=6 id=6 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 6 p=(-0.7341, 0.6202, -0.7977)
+ROUND 6 open=63.0 closed=0.00 side=-1
+R158 LIGHT slot=6 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=7 name=R148Unlock t=8.120 real=8.175 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=7 phase=Near focus=7 id=7 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=7 name=R148Handle t=8.455 real=8.457 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=7 name=R148Open t=8.455 real=8.458 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=7 name=R157 door check t=8.455 real=8.488 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=7 name=R157 door buffer t=8.455 real=8.488 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=7 phase=Open focus=7 id=7 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=7 phase=Seat focus=7 id=7 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=7 name=R148Close t=8.489 real=8.675 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=7 phase=Shut focus=7 id=7 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 7 p=(-0.7173, 0.5814, -0.6329)
+ROUND 7 open=56.0 closed=0.00 side=-1
+R158 LIGHT slot=7 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=8 name=R148Unlock t=8.703 real=8.755 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=8 phase=Near focus=8 id=8 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=8 name=R148Handle t=9.031 real=9.033 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=8 name=R148Open t=9.031 real=9.034 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=8 name=R157 door check t=9.031 real=9.068 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=8 name=R157 door buffer t=9.031 real=9.068 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=8 phase=Open focus=8 id=8 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=8 phase=Seat focus=8 id=8 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=8 name=R148Close t=9.069 real=9.282 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=8 phase=Shut focus=8 id=8 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 8 p=(-0.7386, 0.6176, -0.7902)
+ROUND 8 open=63.0 closed=0.00 side=-1
+R158 LIGHT slot=8 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=9 name=R148Unlock t=9.312 real=9.367 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=9 phase=Near focus=9 id=9 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=9 name=R148Handle t=9.643 real=9.646 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=9 name=R148Open t=9.643 real=9.646 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=9 name=R157 door check t=9.643 real=9.679 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=9 name=R157 door buffer t=9.643 real=9.679 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=9 phase=Open focus=9 id=9 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=9 phase=Seat focus=9 id=9 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=9 name=R148Close t=9.680 real=9.863 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=9 phase=Shut focus=9 id=9 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 9 p=(0.6752, 0.7272, -0.5886)
+ROUND 9 open=63.0 closed=0.00 side=1
+R158 LIGHT slot=9 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=10 name=R148Unlock t=9.894 real=9.945 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=10 phase=Near focus=10 id=10 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=10 name=R148Handle t=10.224 real=10.226 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=10 name=R148Open t=10.224 real=10.226 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=10 name=R157 door check t=10.224 real=10.253 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=10 name=R157 door buffer t=10.224 real=10.254 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=10 phase=Open focus=10 id=10 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=10 phase=Seat focus=10 id=10 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=10 name=R148Close t=10.254 real=10.424 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=10 phase=Shut focus=10 id=10 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 10 p=(0.7254, 0.7860, -0.5547)
+ROUND 10 open=63.0 closed=0.00 side=1
+R158 LIGHT slot=10 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R148 foley cue=unlock slot=11 name=R148Unlock t=10.458 real=10.506 seconds=0.410 gain=0.3215 paused=False
+R158 LIGHT slot=11 phase=Near focus=11 id=11 entry=1.000 intensity=0.965 courtesy=1.000 foot=0.550 seat=0.360 sill=0.000 door=0.000
+R148 foley cue=handle slot=11 name=R148Handle t=10.780 real=10.783 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=11 name=R148Open t=10.780 real=10.783 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=11 name=R157 door check t=10.780 real=10.809 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=11 name=R157 door buffer t=10.780 real=10.809 seconds=0.134 gain=0.1929 paused=False
+R158 LIGHT slot=11 phase=Open focus=11 id=11 entry=1.000 intensity=0.965 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R158 LIGHT slot=11 phase=Seat focus=11 id=11 entry=1.000 intensity=0.704 courtesy=1.000 foot=1.000 seat=1.000 sill=1.000 door=1.000
+R148 foley cue=close slot=11 name=R148Close t=10.810 real=10.974 seconds=0.640 gain=0.5425 paused=False
+R158 LIGHT slot=11 phase=Shut focus=11 id=11 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+R158 LATCH 11 p=(-0.6796, 1.0260, -0.2317)
+ROUND 11 open=59.0 closed=0.00 side=-1
+R158 LIGHT slot=11 phase=Return focus=-1 id=-1 entry=1.000 intensity=0.675 courtesy=0.000 foot=0.000 seat=0.000 sill=0.000 door=0.000
+ROUND DONE

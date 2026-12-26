@@ -1,0 +1,169 @@
+{
+  "before": "cc56abd07c0e65a807621053306e58cff38e3e273a030fc68cdbe44da615cbbd",
+  "after": "b1289b441e2a5b30e7ba2a21f299ff51126761aa412414e894b211f20dfff93c",
+  "tested_slots": 12,
+  "unchanged_variants": 8,
+  "sequential_mark": {
+    "cab": 15,
+    "slabs": 4,
+    "channel": 3,
+    "material": 26,
+    "vertices": 136,
+    "triangles": 256,
+    "upshift_z_mm": -16,
+    "downshift_z_mm": 16,
+    "mark_centres_z_mm": [
+      -9.4,
+      9.4,
+      0,
+      -9.4
+    ],
+    "inverted_faces": 0
+  },
+  "pedal_envelope": [
+    {
+      "cab": 0,
+      "pedal": 1,
+      "bottom_shift_mm": -0.0,
+      "front_shift_mm": -0.0
+    },
+    {
+      "cab": 0,
+      "pedal": 2,
+      "bottom_shift_mm": -0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 1,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": -0.0
+    },
+    {
+      "cab": 1,
+      "pedal": 2,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": -0.0
+    },
+    {
+      "cab": 3,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 3,
+      "pedal": 2,
+      "bottom_shift_mm": -0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 4,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 4,
+      "pedal": 2,
+      "bottom_shift_mm": -0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 6,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": -0.0
+    },
+    {
+      "cab": 6,
+      "pedal": 2,
+      "bottom_shift_mm": -0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 7,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 7,
+      "pedal": 2,
+      "bottom_shift_mm": -0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 9,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 9,
+      "pedal": 2,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": -0.0
+    },
+    {
+      "cab": 10,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 10,
+      "pedal": 2,
+      "bottom_shift_mm": -0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 12,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 12,
+      "pedal": 2,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": -0.0
+    },
+    {
+      "cab": 13,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 13,
+      "pedal": 2,
+      "bottom_shift_mm": -0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 15,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 15,
+      "pedal": 2,
+      "bottom_shift_mm": -0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 17,
+      "pedal": 1,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": 0.0
+    },
+    {
+      "cab": 17,
+      "pedal": 2,
+      "bottom_shift_mm": 0.0,
+      "front_shift_mm": 0.0
+    }
+  ]
+}

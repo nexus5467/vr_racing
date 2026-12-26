@@ -1,0 +1,167 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using VRRacing.Desktop;
+using VRRacing;
+using System.IO;
+using System.Collections;
+
+// Dedicated batch scene. LateUpdate records the solved vehicle after the
+// adapter, cabin channels, steering rig, needles and road feedback have run.
+[DefaultExecutionOrder(31500)]
+public class R159Runner : MonoBehaviour, PG.ICarControl
+{
+    public float Acceleration {get;private set;}
+    public float BrakeReverse {get;private set;}
+    public float Horizontal {get;private set;}
+    public bool HandBrake {get;private set;}
+    public float Pitch=>0;
+    public bool Boost=>false;
+    const string dir="../VRwork/R14/AltTrim159/";
+    static readonly int[] variants={0,1,3,4,6,7,9,10,12,13,15,17};
+    static readonly int[] channels={198,14,38,14534,14,30,14,14534,30,30,30,14};
+    Camera cam;
+    PG.CarController car;
+    PG.ICarControl old;
+    Rigidbody rb;
+    XrViewDirector viewer;
+    R13Cockpit rig;
+    BinaryWriter mix;
+    StreamWriter cut,motion;
+    RenderTexture target;
+    Texture2D image;
+    float startTime,peakSteer,peakGas,peakStop,peakHand,peakShift,peakSpeed;
+    int errors,clip,slot,localFrame;
+    int previousGear,upshift=-1;
+    bool pullSeen;
+    float previousSpeed;
+    bool request,record,active,finished;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");
+        new GameObject("R158 cabin capture").AddComponent<R159Runner>();
+    }
+    void Awake(){startTime=Time.realtimeSinceStartup;}
+    void Check(bool ok,string name){if(ok)return;Debug.LogError("FAIL R158 "+slot+" "+name);errors++;}
+    void Update(){
+        if(!finished&&Time.realtimeSinceStartup-startTime>320){
+            Debug.LogError("R158 capture timeout");
+            Cleanup();EditorApplication.Exit(5);
+        }
+    }
+    void Aim(Vector3 from,Vector3 at,float fov){
+        var t=car.transform;
+        cam.transform.SetPositionAndRotation(t.TransformPoint(from),
+            Quaternion.LookRotation(t.TransformDirection(at-from),t.up));
+        cam.fieldOfView=fov;
+    }
+    void LateUpdate(){
+        if(!request)return;
+        request=false;
+        cam=viewer.ActiveCamera;
+        var tr=cam.transform;var pos=tr.position;var rot=tr.rotation;
+        float fov=cam.fieldOfView,near=cam.nearClipPlane;
+        int mask=cam.cullingMask;
+        var prev=cam.targetTexture;var rt=RenderTexture.active;
+        try{
+            var kit=R10Fleet.Instance.GetComponent<R12Coach>();
+            var draw=(MeshRenderer[])typeof(R12Coach).GetField("parts",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(kit);
+            Check(kit.Visible&&kit.Count==2,"two visible meshes");
+            var mesh=draw[1].GetComponent<MeshFilter>().sharedMesh;
+            var fixedMesh=draw[0].GetComponent<MeshFilter>().sharedMesh;
+            var t=car.transform;
+            var wheel=t.InverseTransformPoint(draw[1].transform.TransformPoint(mesh.bounds.center));
+            Vector3 eye=t.InverseTransformPoint(pos);
+            var anchors=draw[0].sharedMaterial.GetVectorArray("_R13Pivots");
+            var pads=(Vector3)((anchors[1]+anchors[2])*.5f)-Vector3.up*.13f;
+            var gear=(Vector3)anchors[3]+Vector3.up*(slot==5||slot==8?.118f:.077f);
+            if(slot==2)gear=anchors[5];
+            if(slot==3||slot==7)gear=anchors[12];
+            if(slot==0)gear=new Vector3(-.036f,.60f,.09f);
+            float side=rig.RightHandDrive?1:-1;
+            Debug.Log($"R159 TRIM slot={slot} cabin={fixedMesh.GetIndexCount(0)/3} wheel={mesh.GetIndexCount(0)/3} vc={fixedMesh.vertexCount} vw={mesh.vertexCount} eye={eye:F3} at={wheel:F3} gear={gear:F3} pads={pads:F3}");
+            void Take(string tag,Vector3 from,Vector3 at,float lens,float clipPlane=.018f){
+                Aim(from,at,lens);cam.nearClipPlane=clipPlane;cam.cullingMask=mask&~(1<<5);
+                cam.targetTexture=target;cam.Render();RenderTexture.active=target;
+                image.ReadPixels(new Rect(0,0,target.width,target.height),0,0,false);image.Apply(false,false);
+                File.WriteAllBytes(dir+tag+slot.ToString("00")+".jpg",image.EncodeToJPG(94));
+            }
+            if(slot!=4&&slot!=6&&slot!=8)return;
+            Take("driver",eye,eye+new Vector3(-side*.20f,-.32f,1),59);
+            Take("wheel",wheel+new Vector3(-side*.006f,.122f,-.445f),wheel,54);
+            Take("grip",wheel+new Vector3(-side*.03f,.14f,-.264f),wheel+new Vector3(side*.112f,.026f,-.012f),34);
+            Take("gear",gear+new Vector3(side*.098f,.286f,-.206f),gear,42);
+            Take("pads",pads+new Vector3(-side*.005f,.132f,-.381f),pads,37,slot==0?.216f:.232f);
+            if(slot==4||slot==6||slot==8){
+                Take("wellA",pads+new Vector3(0,.094f,-.228f),pads+new Vector3(0,-.103f,-.056f),65,.063f);
+                Take("wellB",pads+new Vector3(0,.145f,-.197f),pads+new Vector3(0,-.100f,-.051f),67,.105f);
+                Take("wellC",pads+new Vector3(0,.106f,-.265f),pads+new Vector3(0,-.073f,-.047f),59,.169f);
+            }
+            Take("carpet",pads+new Vector3(-side*.041f,.15f,-.316f),pads+new Vector3(-side*.035f,-.092f,-.04f),61,.137f);
+            Take("door",eye,eye+new Vector3(side*.53f,-.42f,.145f),55);
+            Take("tunnel",eye,gear+new Vector3(0,.025f,0),57);
+        }finally{
+            tr.SetPositionAndRotation(pos,rot);
+            cam.fieldOfView=fov;cam.nearClipPlane=near;cam.cullingMask=mask;
+            cam.targetTexture=prev;RenderTexture.active=rt;
+        }
+    }
+    void Rest(){Acceleration=BrakeReverse=Horizontal=0;HandBrake=false;}
+    void Cleanup(){
+        if(finished)return;
+        finished=true;request=false;Rest();
+        if(car&&object.ReferenceEquals(car.CarControl,this))car.CarControl=old;
+        if(active){AudioRenderer.Stop();active=false;}
+        mix?.Dispose();cut?.Dispose();motion?.Dispose();
+        if(target)RenderTexture.ReleaseTemporary(target);
+        if(image)Destroy(image);
+    }
+    void OnDestroy(){Cleanup();}
+    IEnumerator Start(){
+        Directory.CreateDirectory(dir+"frames");
+        Time.captureDeltaTime=1f/30; QualitySettings.vSyncCount=0;
+        yield return null;yield return null;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();viewer=FindObjectOfType<XrViewDirector>();
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        for(int n=0;n<203;n++)yield return null;
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        if(viewer.XrActive||sw.CurrentIndex!=0||AudioSettings.speakerMode!=AudioSpeakerMode.Stereo){
+            Debug.LogError("R158 needs desktop, slot 00 and stereo output");
+            Cleanup();EditorApplication.Exit(6);yield break;
+        }
+        // City route samples 365..406 provide an 82 m straight. First grid
+        // position runs into a tight bend only 45 m after launch.
+        Vector3 p=new Vector3(1352.098f,2.84f,312.806f);
+        Quaternion rot=Quaternion.LookRotation(new Vector3(-2.723f,0,81.908f),Vector3.up);
+        var so=new SerializedObject(viewer);so.FindProperty("desktopCockpit").boolValue=true;
+        so.ApplyModifiedPropertiesWithoutUndo();viewer.SendMessage("Apply");
+        cam=viewer.ActiveCamera;
+        target=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        image=new Texture2D(1440,810,TextureFormat.RGB24,false);
+        for(slot=0;slot<12;slot++){
+            if(slot>0){sw.SwitchToNext();yield return null;}
+            if(slot!=4&&slot!=6&&slot!=8)continue;
+            car=sw.CurrentCar;var t=car.transform;rb=car.GetComponent<Rigidbody>();
+            rb.position=p+Vector3.up*.1f;rb.rotation=rot;rb.velocity=rb.angularVelocity=Vector3.zero;
+            t.SetPositionAndRotation(rb.position,rot);Physics.SyncTransforms();
+            Rest();old=car.CarControl;car.CarControl=this;
+            for(int n=0;n<30;n++){car.CarControl=this;yield return null;}
+            rig=R10Fleet.Instance.GetComponent<R13Cockpit>();
+            if(!rig||rig.Variant!=variants[slot]||sw.CurrentIndex!=slot){
+                Debug.LogError("FAIL cockpit binding "+slot);Cleanup();EditorApplication.Exit(4);yield break;
+            }
+            Check(rig.ChannelMask==channels[slot],"geometry mask");
+            Debug.Log($"R158 FILTER slot={slot} removed={rig.RetiredSelectorTriangles}");
+            Check(rig.RetiredSelectorTriangles==(slot>=9?53:0),"original selector");
+            Check(rig.Electric==(slot==2)&&rig.RightHandDrive==(slot==9||slot==10),"identity");
+            request=true;yield return null;Check(!request,"picture");
+            Debug.Log("ROUND cabin "+slot);
+            car.CarControl=old;
+        }
+        Cleanup();Debug.Log("ROUND DONE errors="+errors);EditorApplication.Exit(errors==0?0:3);
+    }
+}
+#endif

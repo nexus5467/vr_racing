@@ -1,0 +1,121 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using VRRacing.Desktop;
+using VRRacing;
+public class R159Runner:MonoBehaviour,PG.ICarControl{
+    public float Acceleration{get;private set;}
+    public float BrakeReverse{get;private set;}
+    public float Horizontal{get;private set;}
+    public bool HandBrake=>false;
+    public float Pitch=>0;
+    public bool Boost=>false;
+    BinaryWriter mix;
+    void Capture(){
+        int samples=AudioRenderer.GetSampleCountForCaptureFrame();
+        if(samples<=0)return;
+        using(var data=new Unity.Collections.NativeArray<float>(samples*2,Unity.Collections.Allocator.Temp)){
+            AudioRenderer.Render(data);var raw=data.ToArray();
+            byte[] bin=new byte[raw.Length*4];System.Buffer.BlockCopy(raw,0,bin,0,bin.Length);mix.Write(bin);
+        }
+    }
+    int errors;
+    void Check(bool ok,string name){if(!ok){Debug.LogError("FAIL "+name);errors++;}}
+
+    string dir="../VRwork/R14/Beam159/";
+    Camera cam;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");new GameObject().AddComponent<R159Runner>();
+    }
+    float startTime;
+    void Update(){if(Time.realtimeSinceStartup-startTime>320)EditorApplication.Exit(5);}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    IEnumerator Start(){
+        startTime=Time.realtimeSinceStartup;Directory.CreateDirectory(dir);
+        Time.captureDeltaTime=1f/30; QualitySettings.vSyncCount=0;
+        yield return null; yield return null;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();var viewer=FindObjectOfType<XrViewDirector>();
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        for(int n=0;n<203;n++)yield return null;
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        var origin=sw.CurrentCar.transform;Vector3 p=origin.position;Quaternion rot=origin.rotation;
+        void Mode(bool inside){
+           var so=new SerializedObject(viewer);so.FindProperty("desktopCockpit").boolValue=inside;
+           so.ApplyModifiedPropertiesWithoutUndo();viewer.SendMessage("Apply");
+        }
+        var cameraObject=new GameObject("Inspection");
+        cam=cameraObject.AddComponent<Camera>();cam.enabled=false;cam.CopyFrom(viewer.ActiveCamera);cam.enabled=false;
+        cam.nearClipPlane=.04f;cam.fieldOfView=48;cam.cullingMask&=~(1<<5);
+        p=new Vector3(-891.1f,45.76f,-93.12f);
+        rot=Quaternion.LookRotation(new Vector3(-.9962f,-.0104f,-.0871f),Vector3.up);
+        for(int i=0;i<12;i++){
+            if(i!=0){sw.SwitchToNext();yield return null;}
+            var car=sw.CurrentCar;var t=car.transform;var rb=car.GetComponent<Rigidbody>();
+            var old=car.CarControl;car.CarControl=this;
+            var prev=rb.constraints;
+            rb.position=p;rb.rotation=rot;rb.velocity=rb.angularVelocity=Vector3.zero;
+            t.SetPositionAndRotation(p,rot);rb.constraints=RigidbodyConstraints.FreezeAll;
+            Physics.SyncTransforms();Mode(false);
+            BrakeReverse=0;
+            var light=car.GetComponent<R159RoadLight>();
+            if(!light||light.Model!=i){Debug.LogError("FAIL lamp binding "+i);EditorApplication.Exit(6);yield break;}
+            void Look(bool tail){
+                cam.transform.position=t.TransformPoint(tail?new Vector3(-2.09f,1.59f,-5.89f):new Vector3(0,3.67f,-5.51f));
+                cam.transform.LookAt(t.TransformPoint(tail?new Vector3(0,.21f,-2.46f):new Vector3(0,0,9.3f)),t.up);
+                cam.fieldOfView=tail?40:34;
+            }
+            light.SetMode(0);
+            for(int k=0;k<24;k++){car.CarControl=this;yield return null;}
+            float auto=light.Low;
+            Check(auto>.8f&&light.Adaptation>.75f,"auto "+i);
+            for(int mode=0;mode<3;mode++){
+                int setting=mode==0?3:mode;
+                light.SetMode(setting);
+                for(int k=0;k<14;k++){car.CarControl=this;yield return null;}
+                Check(Mathf.Abs(light.Reach-(mode==0?0:mode==1?44:94))<.1f,"beam "+i+" "+mode);
+                Look(false);if(i==0)Shot(mode==0?"off":mode==1?"low":"high");
+                if(mode==2)Shot("beam"+i.ToString("00"));
+            }
+            if(i>0){
+                // At rest, BrakeReverse requests reverse on automatic gearboxes.
+                // Roll into the braking test in a positive gear instead.
+                rb.constraints=prev;Acceleration=1;
+                for(int k=0;k<105&&rb.velocity.magnitude<12;k++){car.CarControl=this;yield return null;}
+                Acceleration=0;
+                Check(car.CurrentGear>0&&rb.velocity.magnitude>8,"forward "+i);
+            }
+            Look(true);
+            if(i==0)Shot("tail");
+            float off=light.Brake;
+            Debug.Log($"R159 STOP slot={i} from={rb.velocity.magnitude*3.6f:F1} gear={car.CurrentGear}");
+            BrakeReverse=1;
+            for(int k=0;k<3;k++){car.CarControl=this;yield return null;}
+            float on=light.Brake;Debug.Log($"R159 STOPPING slot={i} velocity={rb.velocity.magnitude:F2} gear={car.CurrentGear} actual={car.CurrentBrake:F2}");
+            if(i==0)Shot("brake");
+            Check(on>.92f&&off<.1f,"brake "+i);
+            Debug.Log($"R159 BEAM slot={i} auto={auto:F3} low={light.Low:F3} high={light.High:F3} tunnel={light.Tunnel:F3} adapt={light.Adaptation:F3} brake={off:F2}/{on:F2}");
+            light.SetMode(3);
+            for(int k=0;k<10;k++){car.CarControl=this;yield return null;}
+            Check(light.Reach<.1f&&light.Brake>.92f,"brake with headlights off "+i);
+            light.enabled=false;
+            Check(Shader.GetGlobalVector("_R159Beam")==Vector4.zero&&Shader.GetGlobalVector("_R159Response")==Vector4.zero,"released "+i);
+            light.enabled=true;light.SetMode(0);
+            BrakeReverse=0;car.CarControl=old;rb.constraints=prev;
+            Debug.Log("ROUND light "+i);
+        }
+        Debug.Log("ROUND DONE errors="+errors);EditorApplication.Exit(errors==0?0:8);
+    }
+}
+#endif

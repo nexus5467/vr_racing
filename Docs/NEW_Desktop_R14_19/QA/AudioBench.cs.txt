@@ -1,0 +1,237 @@
+// Create a .NET 6+ console project outside Unity. Copy this file to Program.cs,
+// and add unchanged R157Powertrain.cs and R158Samples.cs from R14.19.
+// Run: dotnet run -c Release -- path/to/Resources Source/Audio/Samples.txt result.txt
+// First argument must contain the 12 R158VoiceXX.bytes banks. Pass the SHA-256 manifest next. The optional
+// report path must not exist. Without it, output goes to standard output.
+// The file-backed adapter below replaces only Unity resource lookup.
+// R158Samples.Fetch, its PCM decoder and R157Synth.Render are unchanged.
+using System;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using VRRacing.Desktop;
+namespace UnityEngine
+{
+    public class MonoBehaviour {}
+    public sealed class TextAsset
+    {
+        public readonly byte[] bytes;
+        public TextAsset(byte[] data){bytes=data;}
+        public static bool operator !(TextAsset file)=>file==null;
+    }
+    public static class Resources
+    {
+        internal static string Folder;
+        internal static int Loaded;
+        internal static string[] Hashes;
+        public static T Load<T>(string name) where T:class
+        {
+            byte[] bytes=File.ReadAllBytes(Path.Combine(Folder,name+".bytes"));
+            if(bytes.Length<32||Encoding.ASCII.GetString(bytes,0,4)!="R19P")throw new InvalidDataException(name);
+            string digest=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
+            if(Array.IndexOf(Hashes,digest+"  "+name+".bytes")<0)throw new InvalidDataException("Manifest mismatch "+name);
+            int offset=4;
+            var lengths=new int[7];
+            for(int k=0;k<7;k++){
+                int n=lengths[k]=BitConverter.ToInt32(bytes,offset);
+                if(n<128||n>24000)throw new InvalidDataException(name);
+                if(offset+4+2*n>bytes.Length)throw new InvalidDataException(name);
+                bool live=false;
+                for(int j=0;j<n;j++)if(BitConverter.ToInt16(bytes,offset+4+2*j)!=0)live=true;
+                if(!live)throw new InvalidDataException("Silent recording "+name+" #"+k);
+                offset+=4+n*2;
+            }
+            if(offset!=bytes.Length)throw new InvalidDataException(name);
+            Loaded++;
+            Console.WriteLine($"{name}.bytes  {bytes.Length,6} B  {string.Join("/",lengths)}  {digest}");
+            return (T)(object)new TextAsset(bytes);
+        }
+    }
+    public static class Debug
+    {
+        public static void LogWarning(string message)=>throw new InvalidDataException(message);
+    }
+}
+
+static class AudioBench
+{
+    const int Frames=512, Channels=2, Warm=128, Blocks=1024;
+    static readonly float[] buffer=new float[Frames*Channels];
+    static readonly long[] timing=new long[Blocks];
+    static long activeBank,activeRoad,impactBlocks;
+    static long totalTicks,totalAlloc,bad,peakAlloc,late;
+    static double duration;
+    static readonly double us=1e6/Stopwatch.Frequency;
+
+    static void Input(R157Synth s,int i)
+    {
+        int t=i%256;
+        float ramp=t<176?t/176f:(256-t)/80f;
+        s.Rpm=900+6950*ramp;
+        s.Rev=ramp;
+        s.Speed=3+59*ramp;
+        s.Load=t<176?.95f:.06f;
+        s.Boost=s.Load*s.Rev;
+        s.Brake=t>=200?.74f:0;
+        s.Cabin=i%512<256?1:0;
+        s.Pan=.42f*(2*ramp-1);
+        s.Track=.08f+.54f*ramp;
+        s.Material=t<128?.36f:.78f;
+        s.Width=.38f*(2*ramp-1);
+        // Four axle crossings per 256-block cycle. Targets decay on the
+        // block clock using the same exp(-24*t) envelope as R158Road.
+        int offset=t%64;
+        s.Impact=offset<18?.76f*(float)Math.Exp(-24.0*offset*Frames/s.Rate):0;
+        if(s.Model==2){s.Gear=1;return;}
+        s.Gear=t<86?1:t<150?2:t<220?3:2;
+        if(t==86||t==150||t==220)s.Shift++;
+        if(t==176)s.Pop++;
+    }
+
+    static void CheckBands(R158Samples b)
+    {
+        // These positions are on each flat part of the three-band crossfade.
+        foreach(float blend in new float[]{0f,.48f,1f}){
+            float l=0,m=0,h=0;
+            double e=0;
+            for(int j=0;j<24000;j++){
+                float x=b.Sample(blend,1f,ref l,ref m,ref h);
+                e+=x*x;
+            }
+            if(!double.IsFinite(e)||e<=0)throw new Exception("Silent sample band");
+        }
+    }
+    static R157Synth Create(int id,int hz,int wet)=>new R157Synth{
+        Rate=hz,Model=id,Epoch=1,Tunnel=wet,Gain=.53f,
+        Bank=R158Samples.Fetch(id)??throw new InvalidDataException("Bank missing")
+    };
+    static void Switch()
+    {
+        Console.WriteLine();
+        Console.WriteLine("独立开关检查，48 kHz。同一输入、同一初态，与全程干声逐样本对照。先同步预热 128 块，每阶段 256 块，比较各阶段后 64 块双声道差值 RMS。该测试不计入下方性能汇总。");
+        Console.WriteLine("warm_pair_B 统计同步预热时两次 Render 合计的托管分配，warm_max_B 是单对调用最大值。仅首车覆盖进程首次调用，可能包含运行时初始化。toggle_B 只计预热后的开关组。");
+        Console.WriteLine(" id  initial_off    tunnel_on    after_off  NaNInf  toggle_B   warm_pair_B  warm_max_B");
+        var dry=new float[Frames*Channels];
+        for(int id=0;id<12;id++){
+            var baseline=Create(id,48000,0);
+            var toggle=Create(id,48000,0);
+            var power=new double[3];
+            long initBytes=0,initMax=0;
+            for(int j=0;j<Warm;j++){
+                Input(baseline,j);Input(toggle,j);
+                long startBytes=GC.GetAllocatedBytesForCurrentThread();
+                baseline.Render(dry,Channels);toggle.Render(buffer,Channels);
+                long growth=GC.GetAllocatedBytesForCurrentThread()-startBytes;
+                initBytes+=growth;initMax=Math.Max(initMax,growth);
+            }
+            long invalid=0,bytes=0;
+            for(int j=0;j<3*256;j++){
+                Input(baseline,j);Input(toggle,j);
+                toggle.Tunnel=j/256==1?1:0;
+                baseline.Render(dry,Channels);
+                long a=GC.GetAllocatedBytesForCurrentThread();
+                toggle.Render(buffer,Channels);
+                bytes+=GC.GetAllocatedBytesForCurrentThread()-a;
+                for(int k=0;k<buffer.Length;k++){
+                    double delta=buffer[k]-dry[k];
+                    if(!double.IsFinite(delta))invalid++;
+                    if(j%256>=192)power[j/256]+=delta*delta;
+                }
+            }
+            for(int j=0;j<3;j++)power[j]=Math.Sqrt(power[j]/(64*buffer.Length));
+            Console.WriteLine($"{id,3}  {power[0],11:F8}  {power[1],11:F8}  {power[2],11:F8} {invalid,7}  {bytes,8}  {initBytes,12}  {initMax,10}");
+            if(invalid!=0||bytes!=0||power[0]!=0||power[1]<1e-6||power[2]>1e-6)throw new Exception("Reverb switch check");
+        }
+    }
+
+    static void Run(int hz,int wet)
+    {
+        double budget=Frames*1e6/hz;
+        long groupTicks=0;
+        Console.WriteLine();
+        Console.WriteLine($"Hz={hz}  stereo  Tunnel={wet}  block_ms={budget/1000:F3}");
+        Console.WriteLine(" id  sum_ms  mean_us   p95_us   p99_us   max_us  mean_pct   B/block  max_B  NaNInf  late    peak    L-R_RMS   PCM_RMS  Road_RMS  HitBlocks      Idle       Air      Pipe     Coast");
+        for(int id=0;id<12;id++){
+            var s=Create(id,hz,wet);
+            for(int i=0;i<Warm;i++){Input(s,i+128);s.Render(buffer,Channels);}
+            long ticks=0,alloc=0,high=0,invalid=0,over=0;
+            float peak=0;double difference=0,pcmEnergy=0,groundEnergy=0,idleEnergy=0,airEnergy=0,pipeEnergy=0,coastEnergy=0;
+            int hits=0;
+            for(int i=0;i<Blocks;i++){
+                Input(s,i);
+                long prior=GC.GetAllocatedBytesForCurrentThread();
+                long start=Stopwatch.GetTimestamp();
+                s.Render(buffer,Channels);
+                long elapsed=Stopwatch.GetTimestamp()-start;
+                long bytes=GC.GetAllocatedBytesForCurrentThread()-prior;
+                double live=s.SampleRms,road=s.GroundRms;
+                if(!double.IsFinite(live)||!double.IsFinite(road))throw new ArithmeticException("Non-finite layer");
+                pcmEnergy+=live*live;groundEnergy+=road*road;
+                idleEnergy+=s.IdleRms*s.IdleRms;airEnergy+=s.AirRms*s.AirRms;
+                pipeEnergy+=s.PipeRms*s.PipeRms;coastEnergy+=s.CoastRms*s.CoastRms;
+                if(live>0)activeBank++;
+                if(road>0)activeRoad++;
+                if(s.Impact>0){hits++;impactBlocks++;}
+                timing[i]=elapsed;ticks+=elapsed;alloc+=bytes;high=Math.Max(high,bytes);
+                if(elapsed*us>=budget)over++;
+                for(int j=0;j<buffer.Length;j++){
+                    float v=buffer[j];
+                    if(!float.IsFinite(v)){invalid++;continue;}
+                    peak=Math.Max(peak,Math.Abs(v));
+                    if((j&1)==1){double delta=buffer[j-1]-v;difference+=delta*delta;}
+                }
+            }
+            Array.Sort(timing);
+            double mean=ticks*us/Blocks,side=Math.Sqrt(difference/(Frames*Blocks));
+            double p95=timing[(int)Math.Ceiling(Blocks*.95)-1]*us;
+            double p99=timing[(int)Math.Ceiling(Blocks*.99)-1]*us;
+            Console.WriteLine($"{id,3} {ticks*us/1000,7:F2} {mean,8:F2} {p95,8:F2} {p99,8:F2} {timing[Blocks-1]*us,8:F2} {100*mean/budget,9:F3} {alloc/(double)Blocks,9:F3} {high,6} {invalid,7} {over,5} {peak,7:F4} {side,10:F6} {Math.Sqrt(pcmEnergy/Blocks),9:F6} {Math.Sqrt(groundEnergy/Blocks),9:F6} {hits,8} {Math.Sqrt(idleEnergy/Blocks),10:F7} {Math.Sqrt(airEnergy/Blocks),9:F7} {Math.Sqrt(pipeEnergy/Blocks),9:F7} {Math.Sqrt(coastEnergy/Blocks),9:F7}");
+            if(!double.IsFinite(idleEnergy+airEnergy+pipeEnergy+coastEnergy)||idleEnergy<=0||airEnergy<=0||pipeEnergy<=0||coastEnergy<=0)throw new Exception("Inactive sample detail");
+            if(pcmEnergy<=0||groundEnergy<=0||hits!=288)throw new Exception("Missing source layer");
+            groupTicks+=ticks;totalAlloc+=alloc;peakAlloc=Math.Max(peakAlloc,high);
+            bad+=invalid;late+=over;
+            if(s.Blocks!=Warm+Blocks||peak==0||side==0)throw new Exception("Unexpected block count or silent output");
+        }
+        double seconds=12.0*Frames*Blocks/hz;
+        duration+=seconds;totalTicks+=groupTicks;
+        Console.WriteLine($"本组共 {seconds:F3} 秒音频，Render 累计 {groupTicks*us/1000:F2} ms，平均每块 {groupTicks*us/(12*Blocks):F2} µs，占播放时长 {groupTicks*us/seconds/10000:F3}%。");
+    }
+
+    static int Main(string[] args)
+    {
+        CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        if(args.Length<2 || args.Length>3)throw new ArgumentException("Usage: AudioBench Resources Samples.txt [report.txt]");
+        UnityEngine.Resources.Folder=args[0];
+        UnityEngine.Resources.Hashes=File.ReadAllLines(args[1]);
+        if(UnityEngine.Resources.Hashes.Length!=12)throw new InvalidDataException("Manifest count");
+        using var output=args.Length==2?null:new StreamWriter(File.Open(args[2],FileMode.CreateNew),new UTF8Encoding(false));
+        if(output!=null)Console.SetOut(output);
+        Console.WriteLine("NEW R14.19  |  动力声、实录采样与路面声离线微基准");
+        Console.WriteLine($"{RuntimeInformation.FrameworkDescription} / {RuntimeInformation.ProcessArchitecture} / {RuntimeInformation.OSDescription} / stopwatch {Stopwatch.Frequency} Hz");
+        Console.WriteLine("仅测原版 R157Synth.Render 单线程调用，未运行团结引擎。数据不代表引擎整帧、实际音频设备延迟或头显帧率。");
+        Console.WriteLine("12 种车型按展厅顺序编号 0–11，分别独立执行。每组每车预热 128 块，再计 1024 块，每块 512 帧双声道。");
+        Console.WriteLine("Gain 固定为 0.53，模拟加速、收油、制动及驾驶位切换。燃油车注入换挡与回火，2 号电车无这些事件。");
+        Console.WriteLine("输入与输出检查不计时。耗时是 Stopwatch 墙钟差，可能受系统调度影响。mean_pct 为单块平均耗时占本块播放时长的百分比。");
+        Console.WriteLine("B/block 和 max_B 为 GC.GetAllocatedBytesForCurrentThread 测得的每块平均及最大托管分配，不含预热、原生内存或其他线程。");
+        Console.WriteLine("NaNInf 统计两个声道的非有限样本。late 统计墙钟耗时达到单块播放时长的块数。peak 是样本峰值，L-R_RMS 是左右声道差的均方根。");
+        Console.WriteLine("Track 从 0.08 随转速斜坡升至 0.62，Material 分两段取 0.36、0.78，Width 从 −0.38 到 0.38。");
+        Console.WriteLine("每 64 块注入一次过缝冲击，峰值 0.76，按实际块时长指数衰减 18 块。HitBlocks 统计 Impact 大于零的块数。");
+        Console.WriteLine("PCM_RMS、Road_RMS 是 Render 实际回传的采样层和路面层能量均方根，未经过最终混音限幅。");
+        Console.WriteLine("单独调用工程中的 R158Samples.Fetch 读取 12 份实录库。逐库核对 Source/Audio/Samples.txt，检查 R19P 头、七段非静音 PCM 长度和 SHA256。加载与解码不计入音频块耗时或托管分配。");
+        Console.WriteLine("低、中、高主带分别取 Sample 的 0、0.48、1 检查有效能量。Idle、Air、Pipe、Coast 为 Render 四个附加层的实际 RMS，纯电模型使用同通道的电驱声。");
+        for(int i=0;i<12;i++)CheckBands(R158Samples.Fetch(i)??throw new InvalidDataException("Bank missing"));
+        if(UnityEngine.Resources.Loaded!=12)throw new InvalidDataException("Bank count");
+        GC.GetAllocatedBytesForCurrentThread();Stopwatch.GetTimestamp();
+        Switch();
+        Run(48000,1);Run(48000,0);Run(44100,1);Run(96000,1);
+        Console.WriteLine();
+        Console.WriteLine($"总计 {4*12*Blocks} 块，{duration:F3} 秒音频，Render 累计 {totalTicks*us/1000:F2} ms。");
+        Console.WriteLine($"非有限样本 {bad}，托管分配总计 {totalAlloc} B，单块最大 {peakAlloc} B，达到播放时长 {late} 块。");
+        Console.WriteLine($"实录层有效 {activeBank} 块，路面层有效 {activeRoad} 块，过缝输入有效 {impactBlocks} 块。");
+        Console.WriteLine("复现时将 QA/AudioBench.cs.txt 作为独立控制台项目的 Program.cs，与 R157Powertrain.cs、R158Samples.cs 一起构建。运行 dotnet run -c Release -- Resources Source/Audio/Samples.txt，其中 Resources 是含 12 份 R158VoiceXX.bytes 的目录。");
+        Console.WriteLine("本次使用 .NET 6 运行时、Roslyn 优化编译，DOTNET_TieredCompilation=0。不同平台及运行时的计时可能有差异。");
+        return bad==0&&totalAlloc==0&&activeBank==4*12*Blocks&&activeRoad==4*12*Blocks&&impactBlocks==13824?0:1;
+    }
+}

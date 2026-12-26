@@ -81,6 +81,10 @@ namespace VRRacing.Desktop
         internal volatile float Peak,Rms;
         internal volatile int Blocks;
         internal volatile R158Samples Bank;
+        internal volatile float IdleRms,AirRms,PipeRms,CoastRms;
+        R158Samples.Heads heads;
+        float heldLoad,airEnvelope,releaseEnvelope;
+
         internal volatile float Track,Impact,Width,Material,SampleRms,GroundRms;
         float lower,upper,run,track,impact,width,texture,roadLow,roadBand,roadBass,bodyRattle,bed;
         readonly float[] left=new float[DelayMask+1],right=new float[DelayMask+1];
@@ -102,6 +106,8 @@ namespace VRRacing.Desktop
         static float Low(float hz,float sr)=>1-(float)Math.Exp(-Tau*hz/sr);
         static float Soft(float x)=>x/(1+.58f*Math.Abs(x));
         void Reset(int token){
+            heads=default;
+            heldLoad=Load;airEnvelope=releaseEnvelope=0;
             lower=upper=run=track=impact=width=texture=roadLow=roadBand=roadBass=bodyRattle=bed=0;
             epoch=token;lastShift=Shift;lastPop=Pop;
             speed=Speed;rpm=Rpm;load=Load;gain=0;cabin=Cabin;pan=Pan;wet=0;
@@ -143,6 +149,10 @@ namespace VRRacing.Desktop
             float pace=24000f/hz;
             float tow=Track,strike=Impact,balance=Width,grain=Material;
             float samplePower=0,roadPower=0;
+            float idlePower=0,airPower=0,pipePower=0,coastPower=0;
+            float keep=Low(1.82f,hz),breathe=Low(4.5f,hz),lift=Low(2.6f,hz);
+            float intakeTrim=.147f+.080f*profile.breath;
+            float pipeTrim=.238f+.146f*profile.growl;
             float road1=Low(64,hz),road2=Low(195+610*grain,hz),road3=Low(38,hz);
             float cRoll=Low(12,hz),cShock=Low(39,hz),cRelease=Low(4,hz);
             float bumpStep=step*(68+grain*31);
@@ -202,18 +212,36 @@ namespace VRRacing.Desktop
                 body+=lowExhaust*(exhaust-body);
                 head+=lowIntake*(intake-head);
                 float tail=body*(1-.26f*cabin),nose=head*(.89f+.09f*cabin);
-                // Field recordings supply load and surface colour. Retain the
-                // synthesized low orders, transients and continuous EV regen.
-                float live=0;
+                // Four more field-recording loops share the output bus and
+                // existing delay lines. Place induction toward the front and
+                // the low collector behind the seat, using listener yaw.
+                float live=0,nearField=0;
                 if(bank!=null){
-                    float rpmBand=ev?Math.Min(1,speed/46):rev;
-                    float raw=bank.Sample(rpmBand,pace,ref lower,ref run,ref upper);
+                    float band=ev?Math.Min(1,speed/46):rev;
+                    float raw=bank.Sample(band,pace,ref lower,ref run,ref upper);
+                    bank.Detail(band,pace,ref heads,out float i0,out float i1,out float i2,out float i3);
+                    heldLoad+=keep*(load-heldLoad);
+                    airEnvelope+=breathe*(load-airEnvelope);
+                    float falling=Math.Min(1,Math.Max(0,heldLoad-load)*2.7f);
+                    float runout=Math.Min(1,speed*.17f)*(1-load);
+                    float decel=ev?brake*runout:Math.Min(1,runout*(.6f+rev)+.55f*falling);
+                    releaseEnvelope+=lift*(decel-releaseEnvelope);
+                    float turning=ev?Math.Min(1,speed*.15f):Math.Min(1,rpm*.002f);
+                    float idleGate=ev?turning*(1-band):turning*Math.Max(0,1-band*3.94f)*(1-.82f*load);
+                    float idle=i0*idleGate*(ev?.078f:.29f);
+                    float pull=turning*airEnvelope*(1-.55f*clutch);
+                    float gulp=ev?pull*.089f:pull*(.56f+.44f*rev)*intakeTrim;
+                    float air=i1*gulp*(1-.29f*cabin);
+                    float pipe=i2*pull*(ev?.106f:pipeTrim)*(1-.21f*cabin);
+                    float coast=i3*releaseEnvelope*turning*(ev?.14f:.108f+.196f*rev)*(1-.14f*cabin);
+                    idlePower+=idle*idle;airPower+=air*air;pipePower+=pipe*pipe;coastPower+=coast*coast;
+                    float weight=ev?.11f+.121f*load:.25f+.296f*load;
+                    float bedGain=turning*weight*(1-.48f*clutch)*(1-.16f*cabin);
                     bed+=lowExhaust*(raw-bed);
-                    float amount=ev?Math.Min(1,speed*.14f)*(.12f+.16f*load):
-                        Math.Min(1,rpm*.002f)*(.32f+.37f*load)*(1-.46f*clutch);
-                    live=bed*amount*(1-.15f*cabin);
-                    tail*=ev?.93f:.69f;
-                    nose*=ev?.93f:.77f;
+                    live=bed*bedGain+idle+air+pipe+coast;
+                    nearField=(pipe+coast-air)*.265f+bed*bedGain*.12f;
+                    tail*=ev?.91f:.685f;
+                    nose*=ev?.90f:.735f;
                 }
                 samplePower+=live*live;
                 // A separate short suspension knock and granular tyre bed
@@ -229,7 +257,7 @@ namespace VRRacing.Desktop
                 roadPower+=ground*ground;
                 float dry=tail+nose+live+ground;
                 float side=(tail-nose)*pan*.53f+wind*(.018f+.025f*load);
-                side+=ground*width*.5f-live*pan*.18f;
+                side+=ground*width*.5f-nearField*pan;
                 // Short body reflections retain width straight ahead and
                 // cancel in a mono fold-down. The tunnel path stays separate.
                 side+=(left[(cursor-closeL)&DelayMask]-right[(cursor-closeR)&DelayMask])*(.078f+.027f*cabin);
@@ -258,6 +286,8 @@ namespace VRRacing.Desktop
             if(rebound<1e-12f)rebound=0;
             if(Math.Abs(ring)<1e-15f)ring=0;
             Peak=maximum;Rms=(float)Math.Sqrt(energy/(frames*2));Blocks++;
+            IdleRms=(float)Math.Sqrt(idlePower/frames);AirRms=(float)Math.Sqrt(airPower/frames);
+            PipeRms=(float)Math.Sqrt(pipePower/frames);CoastRms=(float)Math.Sqrt(coastPower/frames);
             SampleRms=(float)Math.Sqrt(samplePower/frames);GroundRms=(float)Math.Sqrt(roadPower/frames);
         }
     }

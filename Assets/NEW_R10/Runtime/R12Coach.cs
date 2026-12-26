@@ -124,6 +124,8 @@ namespace VRRacing.Desktop
                     }
                     var triangles=new int[count];
                     for(int j=0;j<count;j++)triangles[j]=r.ReadUInt16();
+                    if(k==0&&(id==0||id==13||id==15))
+                        TunnelReturn(id,ref p,ref normals,ref uv,ref triangles);
                     if(k==1&&(id==4||id==10)&&(channels&192)==192)
                         PaddleArms(ref p,ref normals,ref uv,ref triangles);
                     var mesh=new Mesh{name=k==0?"R12 cabin":"R12 steering",vertices=p,normals=normals,uv=uv,triangles=triangles};
@@ -146,6 +148,42 @@ namespace VRRacing.Desktop
             }
             BindWheel(steering,id);
             LateUpdate();
+        }
+        // A rolled textile return for the exposed sides of the transmission
+        // tunnel. Chassis space, existing static batch, no input channel.
+        static void TunnelReturn(int id,ref Vector3[] p,ref Vector3[] normals,ref Vector2[] uv,ref int[] tris){
+            bool left=id==0;
+            float sign=left?-1f:1f, rail=left?.164f:id==13?.193f:.271f;
+            float baseY=left?.194f:.235f;
+            float back=left?-.121f:.167f,front=left?.543f:.817f;
+            const int cols=8, rows=7;
+            int first=p.Length,k=tris.Length;
+            Array.Resize(ref p,first+cols*rows);
+            Array.Resize(ref normals,p.Length);
+            Array.Resize(ref uv,p.Length);
+            Array.Resize(ref tris,k+6*(cols-1)*(rows-1));
+            for(int col=0;col<cols;col++){
+                float u=col/(cols-1f);
+                float depth=Mathf.Lerp(back,front,u);
+                float top=baseY+.171f+.139f*u*u+.048f*u;
+                float x=rail-.016f*(1-u)*(1-u);
+                for(int row=0;row<rows;row++){
+                    int j=first+col*rows+row;
+                    float y=row==0?baseY:row==1?baseY+.015f:row==2?baseY+.033f:
+                            row==3?top-.035f:row==4?top-.012f:row==5?top:top+.006f;
+                    float shift=row==0?.019f:row==1?.005f:row==2?0:
+                                row==3?-.006f:row==4?-.012f:row==5?-.024f:-.103f;
+                    float slope=row==0?1.4f:row==1?.46f:row==2?.075f:
+                                row==3?.14f:row==4?.59f:row==5?1.8f:12f;
+                    p[j]=new Vector3(sign*(x+shift),y,depth);
+                    normals[j]=new Vector3(sign,slope,-(.04f+.38f*u)*slope).normalized;
+                    uv[j]=new Vector2(19,row==0?.81f:row==1?.66f:row==6?.63f:.27f);
+                    if(row==0||col==0)continue;
+                    int a=j-rows-1,b=left?j-1:j-rows,c=left?j-rows:j-1;
+                    tris[k++]=a;tris[k++]=b;tris[k++]=c;
+                    tris[k++]=b;tris[k++]=j;tris[k++]=c;
+                }
+            }
         }
         // The two rotating paddles used to pivot through the middle of their
         // faces. Pivot the new short arms behind the spoke instead, keeping

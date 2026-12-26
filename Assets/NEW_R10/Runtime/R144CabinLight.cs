@@ -170,6 +170,7 @@ namespace VRRacing.Desktop
                 caustic*=1-.88f*shade;
                 local=local*(1-.7f*shade)+glow*.155f;
             }
+            R159RoadLight.ApplyCabin(car,roof,ref fill,ref local);
             Shader.SetGlobalVector(Wake,shadow);
             Shader.SetGlobalVector(Scatter,new Vector4(glow.x,glow.y,glow.z,0));
             sky=Vector4.Lerp(sky,new Vector4(fill.x,fill.y,fill.z,roof),blend);

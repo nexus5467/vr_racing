@@ -10,6 +10,7 @@ Shader "VRRacing/TrackSurface"
         _BumpScale("Normal Scale", Range(0, 2)) = 0.6
         _Smoothness("Smoothness", Range(0, 1)) = 0.15
         _Metallic("Metallic", Range(0, 1)) = 0
+        [HideInInspector] _R159OceanDeck("Underwater deck", Float) = 0
         _TileScale("Tile Scale (1 / meters)", Float) = 0.125
 
         [Toggle(_MARKINGS)] _Markings("Draw Curbs & Center Line", Float) = 0
@@ -46,6 +47,7 @@ Shader "VRRacing/TrackSurface"
             half   _BumpScale;
             half   _Smoothness;
             half   _Metallic;
+            float  _R159OceanDeck;
             float  _TileScale;
             float  _Markings;
             float  _KerbMode;
@@ -79,6 +81,7 @@ Shader "VRRacing/TrackSurface"
 
             #include "../../../../NEW_R10/Shaders/Light.hlsl"
             #include "../../../../NEW_R10/Shaders/R146Air.hlsl"
+            #include "../../../../NEW_R10/Shaders/R159RoadLight.hlsl"
             float4 _R11Wet;
 
             struct Attributes
@@ -133,6 +136,18 @@ Shader "VRRacing/TrackSurface"
                 float2 uvN = i.uv * _TileScale;
 
                 half4 albedo = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, uvA, _Markings > .5 ? .85 : 0) * _BaseColor;
+                // M_OceanRoad has no specular or environment reflections.
+                // Avoid importing the bridge probe into the submerged tunnel.
+                UNITY_BRANCH if (_R159OceanDeck > .5)
+                {
+                    float deep=smoothstep(1,92,-i.positionWS.y);
+                    float3 base=albedo.rgb;
+                    float3 water=lerp(float3(.061,.122,.18),float3(.023,.055,.096),deep);
+                    float3 dim=float3(.0014,.003,.0058)+base*water;
+                    float3 road=R159Pavement(dim,i.positionWS,normalize(i.normalWS),
+                        min(base*.64,float3(.046,.064,.085)),0);
+                    return half4(MixFog(road,i.fogCoord),1);
+                }
                 half3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvN), _BumpScale);
 
                 // ---- 实体路缘石：沿路方向红白交替 ----
@@ -242,6 +257,7 @@ Shader "VRRacing/TrackSurface"
                 float rangeWS=distance(GetCameraPositionWS(),i.positionWS);
                 if(i.positionWS.x> -1540)
                     color.rgb=R146Day(color.rgb,i.positionWS,normalWS,rangeWS,.98);
+                color.rgb=R159Pavement(color.rgb,i.positionWS,normalWS,albedo.rgb,_R11Wet.y);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 return color;
             }

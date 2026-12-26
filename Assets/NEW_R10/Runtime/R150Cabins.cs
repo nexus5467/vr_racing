@@ -23,18 +23,18 @@ namespace VRRacing.Desktop
             }
         }
         static readonly Fit[] fits={
-            new Fit(0,27813,8765,9797,0,0,0xd33426,0,76,0),
-            new Fit(1,36864,9097,11328,26524,26804,0xc4834b,40,181,93),
-            new Fit(3,35178,7781,10012,25208,25488,0x62c6d0,6,208,119),
-            new Fit(4,35722,8153,10384,25580,25860,0x9574cd,16,186,88),
-            new Fit(6,36576,9181,11412,26608,26888,0xeeb438,54,151,69),
-            new Fit(7,35336,7823,10158,25458,25738,0xd54830,19,187,102),
-            new Fit(9,36520,8753,10984,26180,26460,0x5eb0a7,44,156,61),
-            new Fit(10,35434,7657,9992,25292,25572,0x4e99be,9,188,90),
-            new Fit(12,35536,7653,9988,25288,25568,0xd54872,35,157,62),
+            new Fit(0,29269,8765,9797,0,0,0xd33426,0,76,0),
+            new Fit(1,38160,8469,10700,25304,25584,0xc4834b,40,181,93),
+            new Fit(3,37252,7363,9594,24198,24478,0x62c6d0,6,208,119),
+            new Fit(4,36912,7829,10060,24664,24944,0x9574cd,16,186,88),
+            new Fit(6,38020,8495,10726,25330,25610,0xeeb438,54,151,69),
+            new Fit(7,37486,7211,9546,24254,24534,0xd54830,19,187,102),
+            new Fit(9,37816,8125,10356,24960,25240,0x5eb0a7,44,156,61),
+            new Fit(10,36624,7333,9668,24376,24656,0x4e99be,9,188,90),
+            new Fit(12,37686,7041,9376,24084,24364,0xd54872,35,157,62),
             null, // PG86 uses its own seat padding and steering kit.
-            new Fit(15,42976,2274,4548,36189,36775,0xd5c641,0,-75,-43),
-            new Fit(17,46010,0,2424,34026,34612,0xe89541,0,84,82)
+            new Fit(15,45246,2274,4548,34607,35193,0xd5c641,0,-75,-43),
+            new Fit(17,47450,0,2424,32552,33138,0xe89541,0,84,82)
         };
 
         sealed class Display
@@ -163,7 +163,12 @@ namespace VRRacing.Desktop
                         if(hinge)p.x+=card?fit.upperShift:fit.lowerShift;
                         dst.pos[k]=p;
                         dst.norm[k]=new Vector3(b.ReadSByte(),b.ReadSByte(),b.ReadSByte())*(1f/127f);
-                        dst.uv[k]=new Vector2(b.ReadByte(),b.ReadByte()/256f);
+                        // CAB3 moving contacts use dedicated race slots. Reuse the
+                        // gallery thread, bright metal, rubber, perforated hide,
+                        // satin alloy, recessed black and white-metal finishes.
+                        int m=b.ReadByte();
+                        int gallery=m==20?7:m==21?3:m==22?13:m==23?15:m==24?4:m==25?5:m==26?14:m;
+                        dst.uv[k]=new Vector2(gallery,b.ReadByte()/256f);
                         b.ReadByte();
                     }
                     for(int j=0;j<c;j+=3){

@@ -25,6 +25,9 @@ namespace VRRacing.Desktop
         public float Rms=>synth==null?0:synth.Rms;
         public bool Recorded=>synth!=null&&synth.Bank!=null;
         public float SampleRms=>synth==null?0:synth.SampleRms;
+        // Before the final fader. The EV channels are rolling, whine, drive,
+        // and regeneration respectively. Read only for diagnostics.
+        public Vector4 LayerRms=>synth==null?Vector4.zero:new Vector4(synth.IdleRms,synth.AirRms,synth.PipeRms,synth.CoastRms);
         public float GroundRms=>synth==null?0:synth.GroundRms;
         R157Ride road;
         CarController driver;

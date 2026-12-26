@@ -1,0 +1,4 @@
+R12Cabins.bytes SHA-256 b1289b441e2a5b30e7ba2a21f299ff51126761aa412414e894b211f20dfff93c
+R12Finish.shader SHA-256 c91479a1d32ba7f1c80bf74aab4e47ac15634e358fe2c7d6eeae36e76b699ef0
+Reproduction matches validation.json and motion.csv
+Four extra recorded bands measured across 347 time steps x 12 vehicles

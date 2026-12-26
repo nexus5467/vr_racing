@@ -1,0 +1,41 @@
+R157 motor slot=0 812 / V12 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=0 peak=0.000
+R158 812 retired donor projectors
+R159 fitted inner floor
+R159 AUDIO True 48000 Stereo
+R159 FILTER slot=0 removed=0
+R159 genuine 1->2 frame=81 speed=78.95
+ROUND Cockpit slot=0 variant=0 style=Paddle mask=198 frames=0..179 speed=82.3 steer=7.9 gas=1.00 brake=1.00 hand=0.00 shift=1.00 changes=5
+R157 motor slot=1 Fastback / cross-plane V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=497 peak=0.073
+R159 FILTER slot=1 removed=0
+ROUND Cockpit slot=1 variant=1 style=H-gate mask=14 frames=180..359 speed=79.9 steer=7.9 gas=1.00 brake=1.00 hand=0.00 shift=1.00 changes=5
+R157 motor slot=2 Electric GT / twin motor rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=827 peak=0.067
+R159 FILTER slot=2 removed=0
+ROUND Cockpit slot=2 variant=3 style=Rotary mask=38 frames=360..539 speed=79.3 steer=7.9 gas=1.00 brake=1.00 hand=0.00 shift=0.00 changes=5
+R157 motor slot=3 Hyper / boosted twelve rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=1156 peak=0.013
+R159 FILTER slot=3 removed=0
+ROUND Cockpit slot=3 variant=4 style=Paddle mask=14534 frames=540..719 speed=79.1 steer=7.9 gas=1.00 brake=1.00 hand=0.00 shift=1.00 changes=5
+R157 motor slot=4 Pocket / turbo four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=1486 peak=0.069
+R159 FILTER slot=4 removed=0
+ROUND Cockpit slot=4 variant=6 style=H-gate mask=14 frames=720..899 speed=79.9 steer=7.9 gas=1.00 brake=1.00 hand=0.00 shift=1.00 changes=5
+R157 motor slot=5 Rally / unequal four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=1816 peak=0.070
+R159 FILTER slot=5 removed=0
+ROUND Cockpit slot=5 variant=7 style=Sequential mask=30 frames=900..1079 speed=82.2 steer=7.9 gas=1.00 brake=1.00 hand=1.00 shift=1.00 changes=5
+R157 motor slot=6 Targa / flat six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=2145 peak=0.092
+R159 FILTER slot=6 removed=0
+ROUND Cockpit slot=6 variant=9 style=H-gate mask=14 frames=1080..1259 speed=79.6 steer=7.9 gas=1.00 brake=1.00 hand=0.00 shift=1.00 changes=5
+R157 motor slot=7 Track / flat-plane V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=2475 peak=0.067
+R159 FILTER slot=7 removed=0
+ROUND Cockpit slot=7 variant=10 style=Paddle mask=14534 frames=1260..1439 speed=79.1 steer=7.9 gas=1.00 brake=1.00 hand=0.00 shift=1.00 changes=5
+R157 motor slot=8 Widebody / turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=2805 peak=0.078
+R159 FILTER slot=8 removed=0
+ROUND Cockpit slot=8 variant=12 style=Sequential mask=30 frames=1440..1619 speed=83.7 steer=7.9 gas=1.00 brake=1.00 hand=1.00 shift=1.00 changes=3
+R157 motor slot=9 PG86 / individual throttles rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=3135 peak=0.043
+R159 FILTER slot=9 removed=53
+ROUND Cockpit slot=9 variant=13 style=H-gate mask=30 frames=1620..1799 speed=70.2 steer=7.9 gas=1.00 brake=1.00 hand=1.00 shift=1.00 changes=6
+R157 motor slot=10 S34 / twin turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=3464 peak=0.082
+R159 FILTER slot=10 removed=53
+ROUND Cockpit slot=10 variant=15 style=Sequential mask=30 frames=1800..1979 speed=77.7 steer=7.9 gas=1.00 brake=1.00 hand=1.00 shift=1.00 changes=5
+R157 motor slot=11 4x4 / long-stroke V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=3794 peak=0.035
+R159 FILTER slot=11 removed=53
+ROUND Cockpit slot=11 variant=17 style=H-gate mask=14 frames=1980..2159 speed=57.7 steer=7.9 gas=1.00 brake=1.00 hand=0.00 shift=1.00 changes=5
+ROUND DONE frames=2160 errors=0

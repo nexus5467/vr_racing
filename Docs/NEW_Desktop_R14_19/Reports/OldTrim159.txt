@@ -1,0 +1,50 @@
+R157 motor slot=0 812 / V12 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=0 peak=0.000
+R158 812 retired donor projectors
+R158 FILTER slot=0 removed=0
+R159 TRIM slot=0 cabin=54666 wheel=24584 vc=27813 vw=12516 eye=(-0.380, 1.069, -0.534) at=(-0.381, 0.821, -0.089) gear=(-0.036, 0.600, 0.090) pads=(-0.330, 0.318, 0.424)
+ROUND cabin 0
+R157 motor slot=1 Fastback / cross-plane V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=135 peak=0.000
+R158 FILTER slot=1 removed=0
+R159 TRIM slot=1 cabin=72488 wheel=28296 vc=36864 vw=14424 eye=(-0.370, 1.134, -0.435) at=(-0.370, 0.774, 0.091) gear=(0.000, 0.671, -0.113) pads=(-0.324, 0.543, 0.145)
+ROUND cabin 1
+R157 motor slot=2 Electric GT / twin motor rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=151 peak=0.040
+R158 FILTER slot=2 removed=0
+R159 TRIM slot=2 cabin=69108 wheel=27360 vc=35178 vw=13966 eye=(-0.370, 1.124, -0.141) at=(-0.370, 0.779, 0.372) gear=(0.000, 0.507, 0.180) pads=(-0.333, 0.442, 0.418)
+ROUND cabin 2
+R157 motor slot=3 Hyper / boosted twelve rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=168 peak=0.012
+R158 FILTER slot=3 removed=0
+R159 TRIM slot=3 cabin=70112 wheel=30312 vc=35722 vw=15520 eye=(-0.350, 0.925, -0.136) at=(-0.350, 0.594, 0.421) gear=(0.000, 0.425, 0.225) pads=(-0.301, 0.362, 0.491)
+ROUND cabin 3
+R157 motor slot=4 Pocket / turbo four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=183 peak=0.064
+R158 FILTER slot=4 removed=0
+R159 TRIM slot=4 cabin=71888 wheel=27352 vc=36576 vw=13958 eye=(-0.310, 1.150, -0.388) at=(-0.310, 0.780, 0.256) gear=(0.000, 0.611, 0.040) pads=(-0.273, 0.483, 0.323)
+ROUND cabin 4
+R157 motor slot=5 Rally / unequal four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=200 peak=0.038
+R158 FILTER slot=5 removed=0
+R159 TRIM slot=5 cabin=69372 wheel=28480 vc=35336 vw=14510 eye=(-0.360, 1.160, -0.305) at=(-0.360, 0.773, 0.260) gear=(0.000, 0.671, 0.043) pads=(-0.322, 0.502, 0.322)
+ROUND cabin 5
+R157 motor slot=6 Targa / flat six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=215 peak=0.017
+R158 FILTER slot=6 removed=0
+R159 TRIM slot=6 cabin=71832 wheel=28216 vc=36520 vw=14400 eye=(-0.340, 1.025, -0.477) at=(-0.340, 0.683, 0.122) gear=(0.000, 0.543, -0.110) pads=(-0.303, 0.415, 0.191)
+ROUND cabin 6
+R157 motor slot=7 Track / flat-plane V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=232 peak=0.057
+R158 FILTER slot=7 removed=0
+R159 TRIM slot=7 cabin=69488 wheel=30352 vc=35434 vw=15540 eye=(-0.350, 0.925, -0.136) at=(-0.350, 0.589, 0.420) gear=(0.000, 0.425, 0.218) pads=(-0.313, 0.362, 0.491)
+ROUND cabin 7
+R157 motor slot=8 Widebody / turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=249 peak=0.075
+R158 FILTER slot=8 removed=0
+R159 TRIM slot=8 cabin=69780 wheel=28680 vc=35536 vw=14618 eye=(-0.340, 1.025, -0.477) at=(-0.340, 0.683, 0.120) gear=(0.000, 0.584, -0.114) pads=(-0.303, 0.415, 0.191)
+ROUND cabin 8
+R157 motor slot=9 PG86 / individual throttles rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=266 peak=0.083
+R158 FILTER slot=9 removed=53
+R159 TRIM slot=9 cabin=83620 wheel=30056 vc=42604 vw=15328 eye=(0.330, 1.080, 0.057) at=(0.330, 0.824, 0.425) gear=(0.063, 0.655, 0.305) pads=(0.366, 0.367, 0.659)
+ROUND cabin 9
+R157 motor slot=10 S34 / twin turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=279 peak=0.044
+R158 FILTER slot=10 removed=53
+R159 TRIM slot=10 cabin=84348 wheel=31024 vc=42976 vw=15828 eye=(0.408, 1.081, 0.133) at=(0.400, 0.855, 0.420) gear=(0.063, 0.585, 0.246) pads=(0.445, 0.367, 0.659)
+ROUND cabin 10
+R157 motor slot=11 4x4 / long-stroke V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=294 peak=0.065
+R158 FILTER slot=11 removed=53
+R159 TRIM slot=11 cabin=90416 wheel=26576 vc=46010 vw=13564 eye=(-0.407, 1.274, 0.120) at=(-0.413, 0.981, 0.466) gear=(-0.101, 0.805, 0.363) pads=(-0.381, 0.588, 0.696)
+ROUND cabin 11
+ROUND DONE errors=0

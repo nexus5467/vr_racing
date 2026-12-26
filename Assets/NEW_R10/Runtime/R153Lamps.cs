@@ -37,6 +37,7 @@ namespace VRRacing.Desktop
         public Vector4 Signals { get; private set; }
         public bool Reverse { get; private set; }
 
+        R159RoadLight road;
         PG.CarController car;
         PG.LightObject[] switches;
         Material front,tail,cover,liner,ruby;
@@ -87,9 +88,11 @@ namespace VRRacing.Desktop
                 kit.FitBacking();
                 kit.Front=kit.Part(kit.headMesh,kit.front);
                 kit.Tail=kit.Part(kit.tailMesh,kit.tail);
-                kit.Sync(true);
+                kit.road=car.gameObject.AddComponent<R159RoadLight>();
             }
             if(!kit.enabled)return;
+            kit.road.Select(kit);
+            kit.Sync(true);
             if(hardware&&index==0) hardware.SetFloat(Road,1);
             if(!exterior.Contains(kit.Front))exterior.Add(kit.Front);
             if(!exterior.Contains(kit.Tail))exterior.Add(kit.Tail);
@@ -226,6 +229,7 @@ namespace VRRacing.Desktop
                     case PG.CarLightType.Alarm: state.z=state.w=1;break;
                 }
             }
+            if(!force&&road&&road.isActiveAndEnabled)state.x=road.Step(state.x,state.y,reverse);
             if(force||state!=Signals){
                 Signals=state;
                 front.SetVector(State,state);

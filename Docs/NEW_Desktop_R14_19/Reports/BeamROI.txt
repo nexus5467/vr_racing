@@ -1,0 +1,4 @@
+1440 x 810 D3D11, matched 812 frames. Mean encoded-value differences (0-255), pixel box [left,top,right,bottom), not lux.
+Low minus off, RGB [540,260,900,525) = 45.338
+High minus low, RGB [620,105,820,260) = 20.078
+Brake minus tail, red [730,590,1290,785) = 30.894
