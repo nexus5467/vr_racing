@@ -1,0 +1,10 @@
+STAGE City t=0 kmh=0.1 real=0.09
+STAGE Spiral t=1689 kmh=0.0 real=4.54
+STAGE Stone t=5041 kmh=123.3 real=11.41
+STAGE Exit t=6706 kmh=108.9 real=14.70
+R161 stream Bridge_Standalone frame=7171 seconds=20.75027 tick=7170
+STAGE Bridge t=7321 kmh=154.7 real=16.01
+STAGE Ocean t=8387 kmh=176.2 real=17.99
+R166 XRSIM protected=True grid=7 playerForce=0 peak=0 table=0 intensity=2 stereo=True
+ROUND BENCH done=False stage=5 m=70 cross=0.00 dy=-12.57 chimes=0 ticks=8417 wall=18.04
+R161 stream Ocean_Tunnel_Track frame=8417 seconds=28.84506 tick=8416

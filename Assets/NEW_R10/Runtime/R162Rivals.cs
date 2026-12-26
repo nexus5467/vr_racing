@@ -13,8 +13,17 @@ namespace VRRacing.Desktop
         public static R162Rivals Current {get;private set;}
         public int Count=>Running?field:0;
         int field=3;
-        public static int SlotFor(int i)=>i==0?0:i==1||i==3?1:i==2||i==4?5:-1;
-        public static int NumberFor(int i)=>i==0?12:i==1?34:i==2?57:i==3?81:i==4?96:-1;
+        public static int SlotFor(int i)=>i==0?0:i==1||i==3?1:i==2||i==4?5:i==5?9:i==6?10:-1;
+        public static int NumberFor(int i)=>i==0?12:i==1?34:i==2?57:i==3?81:i==4?96:i==5?28:i==6?73:-1;
+        public Transform DriverRoot(int i)=>i>=0&&i<field?cars[i].root:null;
+        public int RearCount {get;private set;}
+        public int SideHitCount {get;private set;}
+        public int RubCount {get;private set;}
+        public int RivalHitCount {get;private set;}
+        public int SlideCount {get;private set;}
+        public int StabilizedCount {get;private set;}
+        public float PeakSlip {get;private set;}
+        public int LastImpactKind {get;private set;}=-1;
         public int DriverNumber(int i)=>NumberFor(i);
         public int FollowingCount {get;private set;}
         public int BlockCount {get;private set;}
@@ -83,6 +92,8 @@ namespace VRRacing.Desktop
             public float lateral,hold,battle,rest;
             public bool portal,alternate,joining,passing;
             public float draft,shield,scuff,lift;
+            public float slip,skidTime,skidAngle,skidAway,impactLock,blockRest;
+            public bool overtaking;
             public MeshRenderer contact;
             public int lane,rank,startLane;
             public bool air,flew,merged,finished;
@@ -90,8 +101,8 @@ namespace VRRacing.Desktop
             public float finishTime=-1,ability,avoid;
             public Vector3 p;
         }
-        readonly Pace[] cars={new Pace(),new Pace(),new Pace(),new Pace(),new Pace()};
-        readonly Pace[] order=new Pace[5];
+        readonly Pace[] cars={new Pace(),new Pace(),new Pace(),new Pace(),new Pace(),new Pace(),new Pace()};
+        readonly Pace[] order=new Pace[7];
         Mesh shadow;
         GameObject group;
         Transform frame;
@@ -143,14 +154,14 @@ namespace VRRacing.Desktop
                                   new Vector3(1.32f,0,2.34f),new Vector3(1.32f,0,-2.34f)};
             shadow.uv=new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right};
             shadow.triangles=new[]{0,1,2,2,3,0};shadow.UploadMeshData(true);
-            field=R164Race.FieldSize==6?5:3;
-            for(int k=0;k<5;k++){
+            field=Mathf.Clamp(R164Race.FieldSize-1,3,7);
+            for(int k=0;k<cars.Length;k++){
                 var a=cars[k];var g=new GameObject("R163 challenger "+(k+1));
                 a.root=g.transform;a.root.SetParent(group.transform,false);
                 a.number=k;
-                a.model=R163Models.Fit(a.root,k,k<3?null:cars[k-2].model);
+                a.model=R163Models.Fit(a.root,k,k==3||k==4?cars[k-2].model:null);
                 if(!a.model){Debug.LogWarning("R163 model unavailable");return;}
-                a.style=k==0||k==3?2:k==1||k==4?1:0;
+                a.style=k==0||k==3||k==5?2:k==1||k==4||k==6?1:0;
                 a.root.gameObject.SetActive(k<field);
                 var pad=new GameObject("Axle contact");pad.transform.SetParent(a.root,false);
                 pad.transform.localPosition=Vector3.up*.017f;
@@ -173,7 +184,7 @@ namespace VRRacing.Desktop
             released=false;
             PlayerProgress=0;closest=0;
             built=true;
-            Debug.Log("R165 rivals ready "+field+" drivers, three shared models");
+            Debug.Log("R166 rivals ready "+field+" drivers, "+(field==7?5:3)+" model sets");
         }
         static MeshRenderer Draw(GameObject g,Material m){
             var r=g.AddComponent<MeshRenderer>();r.sharedMaterial=m;r.shadowCastingMode=ShadowCastingMode.Off;
@@ -211,7 +222,7 @@ namespace VRRacing.Desktop
             float track=Mathf.Lerp(a.startLane,a.lane,assignment);
             float ready=ThroughRace?1:Ramp(2510,2770,p.z);
             float spread=track*(6.45f+1.15f*ready);
-            float inner=a.rank==3?3.36f:-3.24f;
+            float inner=RightInside(a)?3.36f:-3.24f;
             if(p.z<2765)return p+across*(spread+(a.lane==0?inner*ready:0)+a.avoid+a.bias);
             float z=p.z;
             // Fold in the outside line before the old barrier ends. Widen
@@ -219,13 +230,14 @@ namespace VRRacing.Desktop
             float offset=7.6f-4.7f*(Ramp(2855,2920,z)-Ramp(3260,3320,z))
                        +.89f*(Ramp(2943,2998,z)-Ramp(3205,3242,z));
             var pos=R161Isles.DrivePath(a.lane,z);
-            float centreTrack=Mathf.Lerp(inner,a.rank==3?3.65f:field>3?-3.65f:mainLine,Ramp(3002,3188,z));
+            float centreTrack=Mathf.Lerp(inner,RightInside(a)?3.65f:field>3?-3.65f:mainLine,Ramp(3002,3188,z));
             pos.x+=(a.lane==0?centreTrack:offset*track)+a.avoid+a.bias;
             pos=Vector3.Lerp(p+across*(spread+(a.lane==0?inner:0)+a.avoid+a.bias),pos,Ramp(2765,2835,z));
+            if(a.rank==5)pos.x=Mathf.Lerp(pos.x,Centre+7.6f,Ramp(3410,3590,z));
             if(z>3845.376f){
                 // Independent side bays. Leave the central lane and the driver's
                 // inspection camera free even after the timer has stopped.
-                float bay=a.lane==0?(a.rank==3?13.8f:-13.8f):23f*a.lane;
+                float bay=a.rank==5?23f:a.lane==0?(a.rank==3?13.8f:-13.8f):23f*a.lane;
                 pos.x=Mathf.Lerp(pos.x,Centre+bay,Ramp(3845.376f,3889,z));
             }
             return pos;
@@ -235,6 +247,7 @@ namespace VRRacing.Desktop
             gridAt=at;mainLine=-3.65f;entrySpeed=turnLoss=0;
             released=!approach&&speed>1;seedBridge=false;RequestBridge=false;
             Position=3;DriverFinishPlace=LeadChanges=Passes=0;
+            ClearImpacts();
             FollowingCount=BlockCount=RivalRubCount=LiftOffCount=CourseTouchCount=0;
             courseRub=false;rubCooldown=0;LastTouchDriver=-1;LastTouchStation=0;LastTouchSide=0;
             for(int i=0;i<cars.Length;i++)cars[i].root.gameObject.SetActive(i<field);
@@ -251,8 +264,8 @@ namespace VRRacing.Desktop
             for(int k=0;k<field;k++){
                 var a=order[k]=cars[k<3?(head+k)%3:k];a.rank=k;
                 a.draft=a.shield=a.scuff=a.lift=0;
-                a.startLane=a.lane=k==0?1:k==1||k==3?0:-1;
-                a.s=at+(k==0?16.7f:k==1?7.4f:k==2?-15:k==3?-28:-48);a.speed=released?speed:0;a.avoid=0;
+                a.startLane=a.lane=k==0?1:k==2||k==4?-1:0;
+                a.s=at+(k==0?16.7f:k==1?7.4f:k==2?-15:k==3?-28:k==4?-48:k==5?-62:-78);a.speed=released?speed:0;a.avoid=0;
                 a.air=a.flew=a.finished=a.merged=false;
                 a.finishTime=-1;
                 a.action=0;a.bias=a.curveYaw=a.attack=a.defend=a.wait=a.errorTime=a.yieldTime=a.brush=0;
@@ -278,13 +291,13 @@ namespace VRRacing.Desktop
             for(int i=0;i<field;i++){
                 var a=order[i];DecisionMask|=1<<(a.lane+1);
                 // Per-driver engine trim sampled once, independent of player pace.
-                a.ability=(Array.IndexOf(cars,a)-1)*.19f+Mathf.Clamp((gap-10)*.018f,-.12f,.12f);
+                a.ability=(SpeedProfile(a))+Mathf.Clamp((gap-10)*.018f,-.12f,.12f);
                 if(player.z>=2765)a.startLane=a.lane;
             }
         }
         void LateUpdate(){
             if(!built)return;
-            int chosen=R164Race.FieldSize==6?5:3;
+            int chosen=Mathf.Clamp(R164Race.FieldSize-1,3,7);
             if(field!=chosen&&!R164Course.Active){
                 StopRace();field=chosen;
             }
@@ -365,7 +378,7 @@ namespace VRRacing.Desktop
             float lead=a.s-PlayerProgress;
             var q=Road(a.s);
             float free=ThroughRace?1:committed?EaseThrough(q.z):0;
-            float target=a.rank==0?17.2f:a.rank==1?7.3f:a.rank==2?-13.8f:a.rank==3?-28:-48;
+            float target=a.rank==0?17.2f:a.rank==1?7.3f:a.rank==2?-13.8f:a.rank==3?-28:a.rank==4?-48:a.rank==5?-62:-78;
             if(a.rank==2&&q.z<2480)target+=12.65f*Ramp(60,220,q.z)*(1-Ramp(2240,2470,q.z));
             float desired=Mathf.Clamp(playerSpeed+(target-lead)*.84f,0,64);
             if(stopped>.32f&&playerSpeed<.3f)desired=0;
@@ -427,12 +440,13 @@ namespace VRRacing.Desktop
                         desired=Mathf.Min(desired,Mathf.Max(0,rival.speed+(delta-6.3f)*1.4f));
                 }
             }
-            if(a.rank==4){
-                foreach(var other in cars)if(other!=a&&other.number<field&&other.lane==-1){
+            if(a.rank>=4){
+                foreach(var other in cars)if(other!=a&&other.number<field&&IsLeader(a,other)){
                     float gap=other.s-a.s;
                     desired=Mathf.Min(desired,Mathf.Max(0,other.speed+(gap-(q.z>3730?8.5f:11))*1.25f));
                 }
             }
+            if(a.skidTime>0)desired=Mathf.Max(0,desired-2.8f*Skid(a));
             float stop=Stall(a);
             if(q.z>3580){
                 // Brake for the apron first; turn into the stall at <= 11 m/s.
@@ -471,7 +485,10 @@ namespace VRRacing.Desktop
             float steer=Vector3.SignedAngle(tangent,Route(a,next+5)-pos,Vector3.up)*Mathf.Deg2Rad;
             a.brake=Mathf.MoveTowards(a.brake,old>a.speed+.002f?1:0,dt*6);
             a.p=pos;
-            if(a.lane==0&&a.rank!=3&&z>=2990&&z<=3182)CheckBrush(a,player,playerSpeed,ride);
+            RecoverTraction(a,dt);
+            if(a.lane==0&&z>=2990&&z<=3182&&!a.air&&released)
+                CheckContact(a,frame.TransformPoint(a.p),frame.right,frame.forward,playerSpeed,false,ride);
+            if(!a.air)tangent.x+=a.slip*tangent.z;
             if(!a.air)tangent.x+=a.curveYaw*tangent.z;
             a.root.SetPositionAndRotation(frame.TransformPoint(a.p),frame.rotation*Quaternion.LookRotation(tangent,Vector3.up));
             float d=(pos-player).sqrMagnitude;
@@ -483,7 +500,8 @@ namespace VRRacing.Desktop
             if(scenario==4)return true;
 #endif
             return !view||view.XrActive||UnityEngine.XR.XRSettings.isDeviceActive||
-                !ride||ride.Mode!=0||ride.LockVehicle;
+                (R164Race.Current&&R164Race.Current.ContactProtected)||!ride||
+                ride.Mode==2||(ride.Mode==1&&Level<2)||ride.LockVehicle;
         }
         void GiveSpace(Pace a){
             if(a.yieldTime<=0)YieldCount++;
@@ -506,7 +524,7 @@ namespace VRRacing.Desktop
             a.brush=Mathf.Max(0,a.brush-dt);
             a.action=a.brush>0?6:a.yieldTime>0?5:0;
             bool wide=z>185&&z<2300;
-            bool straight=a.lane==0&&a.rank!=3&&z>2928&&z<3200&&Mathf.Abs(p.x-Centre)<3.5f;
+            bool straight=a.lane==0&&a.rank<3&&z>2928&&z<3200&&Mathf.Abs(p.x-Centre)<3.5f;
             bool commit=(sequence+a.rank)%3!=2||a.style==1;
             bool mistake=(sequence+roster.CurrentIndex)%3==1;
 #if UNITY_EDITOR
@@ -544,7 +562,7 @@ namespace VRRacing.Desktop
                         // Reserve the outside half of the main deck, never
                         // squeeze at a fork or the edge of a landing ramp.
                         if(z>2948&&next> -16&&next<9&&Mathf.Abs(p.x-Centre)<1.35f&&abs>1.92f){
-                            bool closeRun=next> -15&&next<3&&touchCooldown<=0&&side<0&&
+                            bool closeRun=Level>0&&next> -15&&next<3&&touchCooldown<=0&&side<0&&
                                 !ComfortProtected&&speed>26&&Mathf.Abs(a.speed-speed)<8.2f;
                             float dist=closeRun?SideGap(a)+.056f:room+.28f;
                             float dir=side>0?1:-1;
@@ -606,32 +624,13 @@ namespace VRRacing.Desktop
             a.curveYaw=Mathf.MoveTowards(a.curveYaw,Mathf.Clamp(yaw,-.095f,.095f),dt*.44f);
             return a.duel;
         }
-        // Gentle door-to-door response on the horizontal through lane.
-        // Use the centre of mass so the impulse adds no angular velocity.
+        // Only the isolated, horizontal through deck qualifies.
         bool SafeDeck(Vector3 player,R161Flight ride){
             return Running&&ride&&!Protected(ride)&&ride.Wheels>=3&&ride.Lane==0&&
                 player.z>=2990&&player.z<=3182&&Mathf.Abs(player.y-126)<.55f&&
                 Mathf.Abs(player.x-Centre)<5.5f&&body&&!body.isKinematic&&
                 Vector3.Dot(driver.transform.forward,frame.forward)>.992f&&
-                Mathf.Abs(Vector3.Dot(body.velocity,frame.right))<1.85f;
-        }
-        void CheckBrush(Pace a,Vector3 p,float speed,R161Flight ride){
-            if(a.lane!=0||a.air||touchCooldown>0||Mathf.Abs(a.p.y-p.y)>.5f)return;
-            float gap=a.p.x-p.x;
-            if(Mathf.Abs(a.p.z-p.z)>1.05f||Mathf.Abs(gap)>SideGap(a)+.082f)return;
-            if(gap>=0||Mathf.Abs(a.p.x-Centre)<=Mathf.Abs(p.x-Centre)||
-               Mathf.Abs(a.curveYaw*a.speed-Vector3.Dot(body.velocity,frame.right))>.65f){
-                GiveSpace(a);return;
-            }
-            if(!SafeDeck(p,ride)||Mathf.Abs(speed-a.speed)>8.25f||speed<18){
-                GiveSpace(a);return;
-            }
-            courseRub=false;
-            LastTouchDriver=a.number;LastTouchStation=CourseMetres(a.number);LastTouchSide=-1;
-            pulse=Mathf.Clamp(.18f+.012f*Mathf.Abs(speed-a.speed),.18f,.28f);
-            pulseTime=.18f;pulseApplied=0;
-            touchCooldown=3.6f;ContactCount++;LastContactZ=p.z;a.brush=.43f;a.action=6;
-            a.speed=Mathf.Max(0,a.speed-.45f);
+                Mathf.Abs(Vector3.Dot(body.velocity,frame.right))<4.5f;
         }
         void FixedUpdate(){
             if(pulseTime<=0)return;
@@ -643,7 +642,15 @@ namespace VRRacing.Desktop
             pulseTime=Mathf.Max(0,pulseTime-Time.fixedDeltaTime);
             float step=pulse*(1-Ramp(0,.18f,pulseTime));
             if(pulseApplied==0&&step!=0)PushCount++;
-            body.AddForce((courseRub?pushAxis:frame.right)*(step-pulseApplied),ForceMode.VelocityChange);
+            body.AddForce(pushAxis*(step-pulseApplied),ForceMode.VelocityChange);
+            // The reaction is bounded and applied to the chassis only.
+            // Apply equal, opposite yaw increments during the same pulse.
+            if(yawKick!=0){
+                float wave=Mathf.Sin(Mathf.PI*Mathf.Clamp01(1-pulseTime/.18f));
+                float target=wave*yawKick;
+                body.AddTorque(Vector3.up*(target-lastYaw),ForceMode.VelocityChange);
+                lastYaw=target;
+            }
             pulseApplied=step;
             PeakPush=Mathf.Max(PeakPush,Mathf.Abs(step));
         }

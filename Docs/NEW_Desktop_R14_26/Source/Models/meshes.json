@@ -1,0 +1,184 @@
+[
+  {
+    "slot": 9,
+    "lod": 0,
+    "vertices": 18869,
+    "triangles": 13377,
+    "parts": {
+      "coachwork0": 2571,
+      "coachwork1": 1697,
+      "coachwork3": 56,
+      "coachwork4": 40,
+      "coachwork5": 56,
+      "coachwork9": 84,
+      "tail": 1179,
+      "tailglass": 380,
+      "tailreflector": 127,
+      "ice": 680,
+      "shell": 321,
+      "rim0": 885,
+      "tyre0": 560,
+      "caliper0": 102,
+      "rim1": 885,
+      "tyre1": 560,
+      "caliper1": 102,
+      "rim2": 885,
+      "tyre2": 560,
+      "caliper2": 102,
+      "rim3": 883,
+      "tyre3": 560,
+      "caliper3": 102
+    },
+    "bounds": [
+      [
+        -0.8929700255393982,
+        0.0,
+        -2.0975277423858643
+      ],
+      [
+        0.8929672241210938,
+        1.3406163454055786,
+        2.1046993732452393
+      ]
+    ]
+  },
+  {
+    "slot": 9,
+    "lod": 1,
+    "vertices": 7025,
+    "triangles": 4015,
+    "parts": {
+      "coachwork0": 1385,
+      "coachwork1": 368,
+      "coachwork3": 56,
+      "coachwork4": 40,
+      "coachwork5": 56,
+      "coachwork9": 62,
+      "tail": 176,
+      "tailglass": 87,
+      "tailreflector": 48,
+      "ice": 160,
+      "shell": 65,
+      "rim0": 207,
+      "tyre0": 160,
+      "caliper0": 20,
+      "rim1": 211,
+      "tyre1": 160,
+      "caliper1": 20,
+      "rim2": 172,
+      "tyre2": 160,
+      "caliper2": 20,
+      "rim3": 202,
+      "tyre3": 160,
+      "caliper3": 20
+    },
+    "bounds": [
+      [
+        -0.8766080737113953,
+        0.0,
+        -2.096876621246338
+      ],
+      [
+        0.8929672241210938,
+        1.3406163454055786,
+        2.1046993732452393
+      ]
+    ]
+  },
+  {
+    "pack": "R166PG86",
+    "sha256": "a5f158d640b25cd828ae4dc51d987b8fccf465eb9fdc0bd6914d53b31a939888"
+  },
+  {
+    "slot": 10,
+    "lod": 0,
+    "vertices": 21179,
+    "triangles": 15268,
+    "parts": {
+      "coachwork0": 1687,
+      "coachwork1": 3831,
+      "coachwork3": 100,
+      "coachwork4": 120,
+      "coachwork5": 96,
+      "coachwork9": 52,
+      "tail": 1179,
+      "tailglass": 380,
+      "tailreflector": 128,
+      "ice": 1070,
+      "beam": 116,
+      "shell": 321,
+      "rim0": 885,
+      "tyre0": 560,
+      "caliper0": 102,
+      "rim1": 885,
+      "tyre1": 560,
+      "caliper1": 102,
+      "rim2": 885,
+      "tyre2": 560,
+      "caliper2": 102,
+      "rim3": 885,
+      "tyre3": 560,
+      "caliper3": 102
+    },
+    "bounds": [
+      [
+        -0.9927871227264404,
+        0.0,
+        -2.299609899520874
+      ],
+      [
+        0.9926454424858093,
+        1.3777971267700195,
+        2.262848377227783
+      ]
+    ]
+  },
+  {
+    "slot": 10,
+    "lod": 1,
+    "vertices": 8127,
+    "triangles": 4924,
+    "parts": {
+      "coachwork0": 1389,
+      "coachwork1": 774,
+      "coachwork3": 100,
+      "coachwork4": 120,
+      "coachwork5": 90,
+      "coachwork9": 52,
+      "tail": 177,
+      "tailglass": 87,
+      "tailreflector": 48,
+      "ice": 159,
+      "beam": 32,
+      "shell": 65,
+      "rim0": 279,
+      "tyre0": 160,
+      "caliper0": 20,
+      "rim1": 283,
+      "tyre1": 160,
+      "caliper1": 20,
+      "rim2": 258,
+      "tyre2": 160,
+      "caliper2": 20,
+      "rim3": 291,
+      "tyre3": 160,
+      "caliper3": 20
+    },
+    "bounds": [
+      [
+        -0.9927871227264404,
+        0.0,
+        -2.2996139526367188
+      ],
+      [
+        0.9926454424858093,
+        1.3777971267700195,
+        2.262848377227783
+      ]
+    ]
+  },
+  {
+    "pack": "R166S34",
+    "sha256": "34ecc300ec338e819b5504bfcbba45c4136a4e6dd3becab6d6f9f23cc40dcbb9"
+  }
+]

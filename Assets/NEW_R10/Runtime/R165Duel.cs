@@ -19,14 +19,14 @@ namespace VRRacing.Desktop
                 !OpenStraight(R164Course.PlayerMetres)||R164Course.Relocated||AudioListener.pause)return false;
             int grounded=0;
             foreach(var w in wheels)if(w&&w.isGrounded)grounded++;
-            return grounded>=3&&Mathf.Abs(Vector3.Dot(body.velocity,pushAxis))<1.5f&&
+            return grounded>=3&&Mathf.Abs(Vector3.Dot(body.velocity,body.transform.right))<5.8f&&
                 Vector3.Dot(body.transform.up,Vector3.up)>.975f;
         }
         void Follow(Pace a,Pace b,float s,int stage,float gap,ref float target,ref bool occupied){
             if(Mathf.Abs(gap)>55)return;
-            bool queue=a.number==4&&b.number==1;
+            bool queue=a.rank>=4&&IsLeader(a,b);
             bool bend=stage==0&&s>25&&s<1175&&
-                (a.number==4&&b.number==2||a.number==3&&b.number==0);
+                (a.number==4&&b.number==2||a.number==3&&b.number==0||a.number==6&&b.number==4||a.number==5&&b.number==3);
             if(RunningPair(a,b,s)&&s<19400)return;
             // The two right runners exchange line at the final approach.
             // Arrange longitudinal separation first, whichever is leading.
@@ -38,7 +38,7 @@ namespace VRRacing.Desktop
             if(!queue&&!bend&&Mathf.Abs(a.lateral-b.lateral)>2.58f)return;
             if(gap<=0&&!queue&&!bend)return;
             float closing=Mathf.Max(0,a.speed-b.speed);
-            float reserve=bend?19f:queue?11.8f+a.speed*.23f:6.9f+a.speed*.20f;
+            float reserve=bend?19f:queue?11.8f+a.speed*(Level==0?.31f:Level==1?.23f:.19f):6.9f+a.speed*.20f;
             reserve+=closing*.32f+closing*closing/20;
             if(gap>=reserve+3)return;
             if(a.draft<=0)FollowingCount++;
@@ -47,7 +47,7 @@ namespace VRRacing.Desktop
             target=Mathf.Min(target,Mathf.Max(0,b.speed+(gap-reserve)*.9f));
         }
         bool SideBySide(Pace a,float s,float lead,float side,float speed)=>
-            a.number==0&&OpenStraight(s)&&!ComfortProtected&&touchCooldown<=0&&side>2.04f&&
+            Level>0&&a.number==0&&s>contestUntil&&OpenStraight(s)&&!ComfortProtected&&touchCooldown<=0&&side>2.04f&&
             Mathf.Abs(speed-a.speed)<5.8f&&speed>22&&Mathf.Abs(lead)<8.4f&&a.scuff<=0;
         void Duel(Pace a,float s,int stage,float lead,float side,float speed,float dt,
                    ref float rate,ref float aim,ref float shift){
@@ -77,7 +77,7 @@ namespace VRRacing.Desktop
                 if(lead<6.7f||lateral<2.92f||lead>32)a.shield=0;
                 else{
                     float dir=side>0?1:-1;
-                    float close=(a.style==1?1.17f:.78f)*Ramp(0,.38f,a.shield);
+                    float close=(a.style==1?1.17f:.78f)*(Level==0?.62f:Level==1?1:1.21f)*Ramp(0,.38f,a.shield);
                     aim-=dir*Mathf.Min(close,Mathf.Max(0,lateral-2.94f));
                     shift=Mathf.Min(shift,1.42f);a.action=2;
                 }
@@ -90,7 +90,7 @@ namespace VRRacing.Desktop
                 float dz=inside.s-a.s;
                 bool clear=inside.lateral<4.95f&&inside.lateral>2.3f;
                 if(clear&&Mathf.Abs(dz)<14&&rubCooldown<=0&&a.scuff<=0){
-                    float separation=OpenStraight(s)||stage==1?2.214f:3.28f;
+                    float separation=OpenStraight(s)||stage==1?(Level==0?2.88f:Level==1?2.214f:2.174f):3.28f;
                     aim=Mathf.Max(inside.lateral+separation,5.56f);
                     shift=Mathf.Min(shift,1.21f);
                     if(dz>0&&dz<12&&a.action==0)a.action=1;
@@ -104,9 +104,9 @@ namespace VRRacing.Desktop
             // corridor remains open and there is no shove in XR.
             if(a.number==0&&Mathf.Abs(lead)<13&&OpenStraight(s)&&side>1.82f&&side<5.4f){
                 bool brush=SideBySide(a,s,lead,side,speed);
-                float goal=brush?SideGap(a)+.054f:3.87f;
+                float goal=brush?SideGap(a)+.077f:3.87f;
                 aim=Mathf.Clamp(a.lateral-side+goal,2.06f,5.55f);
-                shift=brush?1.15f:2.25f;
+                shift=brush?(side<SideGap(a)+.29f?.58f:1.15f):2.25f;
                 if(!brush&&Mathf.Abs(lead)<7&&side<3.48f)GiveSpace(a);
             }
             if(a.scuff>0){a.action=6;rate=Mathf.Max(0,rate-1.25f);}
@@ -120,34 +120,11 @@ namespace VRRacing.Desktop
                    Mathf.Abs(a.speed-inside.speed)<6.8f&&d.sqrMagnitude<7.5f){
                     a.scuff=.5f;inside.scuff=.24f;a.speed*=.983f;inside.speed*=.994f;
                     rubCooldown=8.5f;RivalRubCount++;
+                    RivalStrike(a,inside,0,-right,.21f);
                 }
             }
-            if(!OpenStraight(s)||ComfortProtected||touchCooldown>0||speed<20||
-               Mathf.Abs(a.speed-speed)>6||Vector3.Dot(driver.transform.forward,forward)<.995f)return;
-            var delta=a.root.position-body.position;
-            float side=Vector3.Dot(delta,right);
-            // Any opponent can brush either side. Only the inside driver
-            // deliberately approaches the player. A third car on the escape
-            // side or a nearby barrier vetoes the response.
-            float width=Mathf.Abs(side);
-            if(width<1.98f||width>SideGap(a)+.085f||Mathf.Abs(Vector3.Dot(delta,forward))>1.14f||
-                Mathf.Abs(delta.y)>.4f||Mathf.Abs(a.curveYaw*a.speed-Vector3.Dot(body.velocity,right))>.69f)return;
-            var away=side>0?-right:right;
-            if(Mathf.Abs(Vector3.Dot(body.position-Axis(a,s),right))>6.45f)return;
-            for(int k=0;k<field;k++){
-                var other=cars[k];
-                if(other==a||other.portal)continue;
-                Vector3 nearby=other.root.position-body.position;
-                if(Mathf.Abs(Vector3.Dot(nearby,forward))<5.6f&&
-                   Vector3.Dot(nearby,away)>0&&nearby.sqrMagnitude<46)return;
-            }
-            pushAxis=Vector3.ProjectOnPlane(away,Vector3.up).normalized;
-            if(!SafeRub(R161Flight.Current))return;
-            courseRub=true;touchCooldown=7.4f;pulseTime=.18f;pulseApplied=0;
-            pulse=Mathf.Min(.225f,.155f+.011f*Mathf.Abs(a.speed-speed));
-            LastTouchDriver=a.number;LastTouchStation=s;LastTouchSide=side>0?1:-1;
-            a.scuff=.52f;a.action=6;a.speed=Mathf.Max(0,a.speed-.46f);
-            ContactCount++;CourseTouchCount++;LastContactZ=a.p.z;
+            if(a.number>=4)TrailingContact(a,s,right,forward);
+            if(OpenStraight(s))CheckContact(a,a.root.position,right,forward,speed,true,R161Flight.Current);
         }
     }
 }

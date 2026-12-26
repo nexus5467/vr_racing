@@ -8,7 +8,7 @@ namespace VRRacing.Desktop
     {
         const float Gate=1218,Arrival=1236,DeepGate=18058,Cloud=18090;
         const float BayMark=4553.624f;
-        static float Stall(Pace a)=>a.rank==4?BayMark-10:BayMark;
+        static float Stall(Pace a)=>a.rank>=4?BayMark-10:BayMark;
         public bool Parked(int i)=>i>=0&&i<field&&cars[i].s>=Stall(cars[i])-.001f&&cars[i].speed<.01f;
         float lastCourse;
         int challenge;
@@ -35,25 +35,27 @@ namespace VRRacing.Desktop
             {-.04f,.06f,.21f,.14f,.33f,-.15f,.08f},
             {-.12f,.37f,.26f,-.27f,-.31f,-.09f,.1f},
             {-.12f,.90f,.06f,.21f,.12f,-.28f,-.12f},
-            {.03f,.29f,.26f,.08f,.19f,.16f,.11f}
+            {.03f,.29f,.26f,.08f,.19f,.16f,.11f},
+            {-.11f,.46f,.49f,-.22f,-.36f,.31f,.21f},
+            { .02f,.34f,.12f, .38f, .42f,.10f,.23f}
         };
-        static float Strip(int i)=>i==0?3.85f:i==1||i==4?-6.82f:i==3?7.05f:-3.42f;
+        static float Strip(int i)=>i==0||i==5?3.85f:i==1||i==4?-6.82f:i==3?7.05f:-3.42f;
 
         void SetGrid(float metres,Vector3 local){
             ThroughRace=true;
             grid=true;PortalCount=StageMask=CoursePasses=0;
             Begin(metres-Cloud,0,Vector3.zero);
             challenge=Mathf.Clamp(R164Course.Difficulty,0,2)-1;
-            Position=3;lastCourse=metres;
+            Position=field==7?4:3;lastCourse=metres;
             for(int i=0;i<field;i++){
                 var a=order[i]=cars[i];
                 a.number=a.rank=i;
                 a.lane=a.startLane=i==0?1:i==1||i==4?-1:0;
-                a.s=metres-Cloud+(i==0?17:i==1?8:i==2?(field==5?-1.65f:-5.3f):i==3?-3.6f:-5.65f);
+                a.s=metres-Cloud+GridOffset(i);
                 a.s=Mathf.Max(2.6f-Cloud,a.s);
-                a.ability=i==4?-.13f:i==3?.27f:(i-1)*.19f;
+                a.ability=SpeedProfile(a);
                 a.lateral=Strip(i);a.hold=a.battle=a.rest=0;
-                a.alternate=i==0||i==3;
+                a.alternate=i==0||i==3||i==5;
                 a.joining=a.passing=a.portal=false;
                 a.root.gameObject.SetActive(true);
                 Travel(a,local,0,0);
@@ -170,7 +172,7 @@ namespace VRRacing.Desktop
                 if(i==0)x-=.42f*(1-clear);
             }else if(at>Cloud){
                 float u=Ramp(Cloud+2060,Cloud+2360,at);
-                x=Mathf.Lerp(x,i==0?7.6f:i==1||i==4?-7.6f:i==3?3.36f:-3.24f,u);
+                x=Mathf.Lerp(x,i==0?7.6f:i==1||i==4?-7.6f:RightInside(a)?3.36f:-3.24f,u);
             }
             return x;
         }
@@ -179,7 +181,7 @@ namespace VRRacing.Desktop
             int i=a.number,stage=R164Course.Stage(s);
             if(a.portal){
                 a.hold-=dt;
-                if(a.hold>0||i==4&&cars[1].s+Cloud<Arrival+10.5f)return;
+                if(a.hold>0||!GateClear(a))return;
                 s=Arrival;a.s=s-Cloud;a.portal=false;a.speed=0;
                 PortalCount++;
             }
@@ -247,7 +249,7 @@ namespace VRRacing.Desktop
             }
             if(near&&Mathf.Abs(lead)<21&&Mathf.Abs(contactSide)<4.5f){
                 float dir=contactSide>=0?1:-1;
-                float space=ComfortProtected?3.8f:3.4f;
+                float space=ComfortProtected?3.8f:Level==0?3.94f:Level==2?3.20f:3.4f;
                 float reserve=dir*(space-Mathf.Abs(contactSide));
                 if(Mathf.Abs(contactSide)<space){
                     aim=dir>0?Mathf.Max(aim,a.lateral+reserve):Mathf.Min(aim,a.lateral+reserve);
@@ -255,7 +257,8 @@ namespace VRRacing.Desktop
                 }
                 // When a parallel run has already been accepted, do not
                 // accelerate away before the two mirror lines have met.
-                if(Mathf.Abs(contactSide)<2.76f&&!SideBySide(a,s,lead,contactSide,playerSpeed)){
+                if(Mathf.Abs(contactSide)<2.76f&&!SideBySide(a,s,lead,contactSide,playerSpeed)&&
+                    !Contested(a,s,lead+a.speed*dt,contactSide,playerSpeed)){
                     if(lead<0&&-lead<9+Mathf.Pow(Mathf.Max(0,a.speed-playerSpeed),2)*.034f)
                         rate=Mathf.Min(rate,Mathf.Max(0,playerSpeed+(-lead-8)*1.2f));
                     if(lead>=0&&lead<8)rate=Mathf.Max(rate,playerSpeed+1.5f);
@@ -267,19 +270,45 @@ namespace VRRacing.Desktop
             // at the reef fork and again at the sweeping exit. Do not let
             // the inside runner yield into the outside runner's corridor.
             // Keep the same centre-line acceleration and lateral speed limit.
-            if(field==5&&stage==5&&(i==0||i==3)){
+            if(field>=5&&stage==5&&(i==0||i==3||i==5)){
                 float fan=Ramp(14380,14500,s)-Ramp(17895,18035,s);
-                if(i==0)aim=Mathf.Min(aim,Mathf.Lerp(7.94f,5.00f,fan));
+                if(i==0||i==5)aim=Mathf.Min(aim,Mathf.Lerp(7.94f,5.00f,fan));
                 else aim=Mathf.Max(aim,Mathf.Lerp(5.50f,7.82f,fan));
             }
+            if(dt>0){
+                RecoverTraction(a,dt);
+                AdjustTraffic(a,s,lead,contactSide,playerSpeed,dt,ref aim,ref rate,ref shiftRate);
+                ReserveLines(a,s,ref aim,ref rate);
+            }
             float room=stage==2?7.28f:7.94f;
+            // Use a small strip of the bridge shoulder when a flank is
+            // already under load. Reserve projected corners as the pair
+            // changes heading; keep a rear approach on its own axis.
+            if(near&&s>10920&&s<12970&&Mathf.Abs(lead+a.speed*dt)<3.65f&&
+               Mathf.Abs(contactSide)>1.55f&&Mathf.Abs(contactSide)<SideGap(a)+.37f){
+                float dir=Mathf.Sign(contactSide);
+                float yawReserve=Mathf.Abs(Vector3.Dot(driver.transform.forward,right))*PlayerHalfLength+
+                                 Mathf.Abs(a.curveYaw+a.slip)*a.model.HalfLength;
+                float clearance=SideGap(a)+.027f+Mathf.Min(.19f,yawReserve);
+                if(a.skidTime>0)clearance=Mathf.Max(clearance,SideGap(a)+.124f);
+                float needed=clearance-Mathf.Abs(contactSide);
+                if(needed>0){
+                    if(i==1||i==3||i==4)room+=.48f;
+                    float bound=a.lateral+dir*needed;
+                    aim=dir>0?Mathf.Max(aim,bound):Mathf.Min(aim,bound);
+                    shiftRate=Mathf.Max(shiftRate,3.85f);
+                    ReserveLines(a,s,ref aim,ref rate);
+                }
+            }
+            room=Mathf.Max(room,Mathf.Abs(a.lateral)-dt*2.6f);
             aim=Mathf.Clamp(aim,-room,room);
             float oldX=a.lateral;
             a.lateral=Mathf.MoveTowards(a.lateral,aim,dt*Mathf.Min(shiftRate,.165f*a.speed));
             float old=a.speed;
-            float acceleration=i==0?6.05f:i==1?6.55f:i==2?6.3f:i==3?5.95f:6.12f;
+            float acceleration=i==0?6.05f:i==1?6.55f:i==2?6.3f:i==3?5.95f:i==5?5.86f:i==6?6.62f:6.12f;
             a.speed=Mathf.MoveTowards(old,rate,dt*(rate<old?11:acceleration));
             float ds=a.speed*dt;
+            if(dt>0)AdvanceSafely(a,s,facing,right,centre,dt,oldX,ref ds);
             float next=s+ds;
             if(s<Gate&&next>=Gate){
                 a.portal=true;a.hold=1.1f;a.s=Gate-Cloud;a.speed=0;
@@ -300,7 +329,7 @@ namespace VRRacing.Desktop
             }
             float angle=Mathf.Clamp((a.lateral-oldX)/Mathf.Max(.12f,ds),-.12f,.12f);
             a.curveYaw=Mathf.MoveTowards(a.curveYaw,angle,dt*.55f);
-            var yaw=Quaternion.LookRotation(f+x*a.curveYaw,up);
+            var yaw=Quaternion.LookRotation(f+x*(a.curveYaw+a.slip),up);
             a.root.SetPositionAndRotation(pos,yaw);
             a.p=frame.InverseTransformPoint(pos);
             if(dt>0)ResolveDuel(a,next,x,f,playerSpeed,dt);
@@ -314,7 +343,7 @@ namespace VRRacing.Desktop
             float sq=(a.p-local).sqrMagnitude;
             if(sq<330*330){
                 float steer=Vector3.SignedAngle(f,Direction(a,next+5),up)*.5f*Mathf.Deg2Rad;
-                a.model.Pose(a.spin,steer+a.curveYaw*.55f,a.brake,0,sq);
+                a.model.Pose(a.spin,steer+a.curveYaw*.55f-a.slip*.7f,a.brake,0,sq);
                 a.contact.enabled=sq<(i<3?125*125:36*36);
             }
         }

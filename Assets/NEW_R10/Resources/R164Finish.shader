@@ -11,7 +11,7 @@ Shader "VRRacing/NewR164/Arrival" {
    #include "../../NEW_R08/Shaders/Nocturne.hlsl"
    CBUFFER_START(UnityPerMaterial)
    float4 _Dock;
-   float4 _R165Bays[5];
+   float4 _R165Bays[7];
    CBUFFER_END
    struct A {float4 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
    struct V {float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float k:TEXCOORD2;UNITY_VERTEX_OUTPUT_STEREO};
@@ -22,7 +22,8 @@ Shader "VRRacing/NewR164/Arrival" {
     if(o.k==8){i.p.y*=.31;i.p.x*=.978;}
     o.clip=TransformObjectToHClip(i.p.xyz);o.p=i.p.xyz;o.n=i.n;
     if(o.k>=11&&o.k<=16&&abs(o.k-10-max(1,_Dock.w))>.3)o.clip=float4(0,0,-2,1);
-    if(o.k>=20&&_R165Bays[clamp((int)o.k-20,0,4)].w<.5)o.clip=float4(0,0,-2,1);
+    if(o.k>=27&&abs(o.k-20-_Dock.w)>.3)o.clip=float4(0,0,-2,1);
+    if(o.k>=20&&o.k<=26&&_R165Bays[clamp((int)o.k-20,0,6)].w<.5)o.clip=float4(0,0,-2,1);
     return o;
    }
    half4 frag(V i):SV_Target{
@@ -83,9 +84,9 @@ Shader "VRRacing/NewR164/Arrival" {
      float3 warm=k==17?float3(.95,.742,.525):float3(.536,.826,.975);
      c=warm*(.77+.21*abs(n.y))*(.91+.09*saturate(3.52-abs(q.z)));
     }
-    [branch] if(k==8||k>=20){
+    [branch] if(k==8||(k>=20&&k<=26)){
      bool sideBay=k>=20;
-     float4 pad=_R165Bays[clamp(k-20,0,4)];
+     float4 pad=_R165Bays[clamp(k-20,0,6)];
      float2 local=sideBay?q.xz-pad.xy:q.xz;
      float r=length(local);
      float2 tiles=q.xz*float2(.89,.51)+.5;
@@ -128,7 +129,7 @@ Shader "VRRacing/NewR164/Arrival" {
       c=matt*(.57+.43*apron)+signal*ends*(lineCover+.23*exp2(-marker*7));
      }
     }
-    if(k>=11&&k<=16)c=_Dock.w<.5?float3(.058,.094,.135):float3(1,.56,.162);
+    if((k>=11&&k<=16)||k>=27)c=_Dock.w<.5?float3(.058,.094,.135):float3(1,.56,.162);
     return display8(air8(c,p,v,d),1);
    }
    ENDHLSL

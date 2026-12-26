@@ -1,0 +1,24 @@
+R166PG86 sha256 a5f158d640b25cd828ae4dc51d987b8fccf465eb9fdc0bd6914d53b31a939888 bytes 933752
+Rebuild matches installed file byte for byte
+LOD 0 vertices 18869 faces 13377 min [-0.893   0.     -2.0975] max [0.893  1.3406 2.1047]
+LOD 1 vertices 7025 faces 4015 min [-0.8766  0.     -2.0969] max [0.893  1.3406 2.1047]
+R166S34 sha256 34ecc300ec338e819b5504bfcbba45c4136a4e6dd3becab6d6f9f23cc40dcbb9 bytes 1062888
+Rebuild matches installed file byte for byte
+LOD 0 vertices 21179 faces 15268 min [-0.9928  0.     -2.2996] max [0.9926 1.3778 2.2628]
+LOD 1 vertices 8127 faces 4924 min [-0.9928  0.     -2.2996] max [0.9926 1.3778 2.2628]
+loop slot 0 mono 24000 Hz 9141 samples rms 0.20499 sha256 671ae624eb07097ca960441acd708e5b6070b862fd6c1acadc84dd2a9f95beb0
+loop slot 1 mono 24000 Hz 9589 samples rms 0.20499 sha256 859d0895dd475359063df8186894ae2b44e45a7967997e13aae51a6472e1f284
+loop slot 5 mono 24000 Hz 9526 samples rms 0.20499 sha256 270c1b71a176cab8d002d4f0377fe33102386ce7ec85d422a06546eabef0a70b
+loop slot 9 mono 24000 Hz 11754 samples rms 0.20499 sha256 3decbf1a8173a287316acf42cef9433c08340a9daab452929ff1eb9a3a43d95b
+loop slot 10 mono 24000 Hz 12128 samples rms 0.20499 sha256 e8ed6484ba9528fb099aaa608b93ce84b700715b44114e84cfb93cd49e8df4b3
+Arrival mesh with 100 additional faces: 29936 vertices 14968 triangles
+PASS: 2 packs, 4 meshes, 16 tyre groups, 5 distinct source loops, 7 side positions
+Final measured positions relative to player bay in metres arrival.csv
+player [ 0.0017 -0.7858]
+opponent 0 [2.29992e+01 4.40000e-03] error 0.0044
+opponent 1 [-2.29977e+01  3.00000e-04] error 0.0023
+opponent 2 [-1.38029e+01 -4.50000e-03] error 0.0053
+opponent 3 [ 1.38034e+01 -8.00000e-04] error 0.0035
+opponent 4 [-23.0028  -9.9976] error 0.0037
+opponent 5 [ 23.0031 -10.0044] error 0.0054
+opponent 6 [-13.798  -10.0033] error 0.0038

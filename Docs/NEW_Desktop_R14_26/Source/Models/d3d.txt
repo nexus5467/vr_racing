@@ -1,0 +1,28 @@
+R166Impact
+0 0 b'vert' 7796
+0 0 b'frag' 2636
+1 0 b'vert' 8512
+1 0 b'frag' 2684
+R10Enamel
+0 0 b'vert' 9204
+0 0 b'frag' 29880
+0 1 b'vert' 9492
+0 1 b'frag' 31048
+0 2 b'vert' 9204
+0 2 b'frag' 33568
+1 0 b'vert' 5432
+1 0 b'frag' 30360
+1 1 b'vert' 5720
+1 1 b'frag' 31512
+1 2 b'vert' 5432
+1 2 b'frag' 34052
+R162Rival
+0 0 b'vert' 10732
+0 0 b'frag' 30044
+1 0 b'vert' 7116
+1 0 b'frag' 30556
+R164Finish
+0 0 b'vert' 8396
+0 0 b'frag' 17096
+1 0 b'vert' 5508
+1 0 b'frag' 17592

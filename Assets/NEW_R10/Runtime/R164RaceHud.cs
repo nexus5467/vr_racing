@@ -18,17 +18,18 @@ namespace VRRacing.Desktop
         readonly VrCockpitRig rig;
         readonly Text rank,title,timer,distance,line,summary,details,grid;
         readonly Text[] signals=new Text[3];
-        readonly Text[] order=new Text[6],intervals=new Text[6];
-        readonly int[] lastDrivers={-2,-2,-2,-2,-2,-2};
-        readonly int[] lastValues={-1,-1,-1,-1,-1,-1};
-        readonly RectTransform lights,board;
-        readonly Text go,completed,choices;
-        readonly string[] drivers=new string[5];
+        readonly Text[] order=new Text[8],intervals=new Text[8];
+        readonly int[] lastDrivers={-2,-2,-2,-2,-2,-2,-2,-2};
+        readonly int[] lastValues={-1,-1,-1,-1,-1,-1,-1,-1};
+        readonly RectTransform lights,board,playerRow;
+        readonly Text go,completed,choices,safety;
+        readonly string[] drivers=new string[7];
         static readonly string[] Labels={"812 GTS","V8 FASTBACK","ELECTRIC GT","HYPERCAR","POCKET ROCKET","RALLY HATCH",
             "TARGA","TRACK DAY","WIDEBODY","PG86","S34","GMS 4×4"};
         static readonly Color32[] Colours={new Color32(128,194,255,255),new Color32(255,152,141,255),
-            new Color32(222,232,240,255),new Color32(255,213,103,255),new Color32(103,229,200,255)};
-        int oldSize=-1,signal=-1,known=-1;
+            new Color32(222,232,240,255),new Color32(255,213,103,255),new Color32(103,229,200,255),
+            new Color32(255,122,91,255),new Color32(190,155,255,255)};
+        int oldSize=-1,signal=-1,known=-1,contact=-1;
         Camera camera;
         float next;
         string previous;
@@ -75,7 +76,7 @@ namespace VRRacing.Desktop
             bar=Block("Progress",panel,16,76,1,3,Aqua);
             rank=Label("Place",15,0,68,73,39,Gold);
             grid=Label("Grid",79,7,40,61,18,Muted);
-            title=Label("Sector",123,3,228,30,17,Muted);
+            title=Label("Sector",122,3,233,30,16,Muted);
             timer=Label("Clock",122,27,135,44,26,White);
             distance=Label("Interval",247,29,106,42,17,Aqua,true);
             line=Label("Status",16,79,336,36,17,White);
@@ -84,7 +85,8 @@ namespace VRRacing.Desktop
             line.verticalOverflow=VerticalWrapMode.Truncate;
             summary=Label("Personal",16,117,336,33,17,Gold);
             details=Label("Sector times",16,149,336,84,16,White);
-            choices=Label("Grid controls",16,106,336,34,16,Muted);
+            choices=Label("Grid controls",16,107,336,31,16,Muted);
+            safety=Label("Contact mode",16,135,336,28,16,Aqua);
             lights=Block("Starting signals",panel,0,118,368,68,new Color32(7,18,30,232));
             for(int i=0;i<3;i++)
                 signals[i]=Label("Lens",16+51*i,0,51,63,41,Muted,false,lights);
@@ -94,10 +96,11 @@ namespace VRRacing.Desktop
             Block("Rule",board,16,0,336,2,new Color32(87,143,168,144));
             completed=Label("Finishers",16,4,196,30,16,Muted,false,board);
             Label("Leader gap",216,4,136,30,15,Muted,true,board).text="用时 / 距榜首";
-            for(int i=0;i<6;i++){
-                int y=34+i*25;
-                order[i]=Label("Driver",16,y,222,25,16,White,false,board);
-                intervals[i]=Label("Gap",234,y,118,25,16,Aqua,true,board);
+            playerRow=Block("Player row",board,7,34,354,22,new Color32(248,149,66,39));
+            for(int i=0;i<8;i++){
+                int y=34+i*22;
+                order[i]=Label("Driver",16,y,222,22,16,White,false,board);
+                intervals[i]=Label("Gap",234,y,118,22,16,Aqua,true,board);
             }
             board.gameObject.SetActive(false);
         }
@@ -155,6 +158,7 @@ namespace VRRacing.Desktop
                 int value=gap<0? -Mathf.CeilToInt(race.Remaining(i+1))-1:Mathf.RoundToInt(gap*1000);
                 if(id==lastDrivers[i]&&value==lastValues[i])continue;
                 if(id!=lastDrivers[i]){
+                    if(id<0)playerRow.anchoredPosition=new Vector2(7,-34-i*22);
                     order[i].text="P"+(i+1)+"    "+(id<0?"你    "+Labels[Mathf.Clamp(race.Slot,0,11)]:drivers[id]);
                     order[i].color=id<0?Gold:Colours[id];
                     lastDrivers[i]=id;
@@ -169,17 +173,20 @@ namespace VRRacing.Desktop
             result=true;
             known=-1;
             int size=R164Race.FieldSize;
-            for(int i=0;i<6;i++){
-                if(i<size-1)drivers[i]="#"+R162Rivals.NumberFor(i)+"  "+Labels[R162Rivals.SlotFor(i)];
+            for(int i=0;i<8;i++){
+                if(i<size-1){
+                    int slot=R162Rivals.SlotFor(i);
+                    drivers[i]="#"+R162Rivals.NumberFor(i)+"  "+((uint)slot<Labels.Length?Labels[slot]:"待定");
+                }
                 lastDrivers[i]=-2;
                 order[i].gameObject.SetActive(i<size);intervals[i].gameObject.SetActive(i<size);
             }
-            board.sizeDelta=new Vector2(368,45+25*size);
+            board.sizeDelta=new Vector2(368,45+22*size);
             board.gameObject.SetActive(true);
-            panel.sizeDelta=new Vector2(368,286+25*size);
+            panel.sizeDelta=new Vector2(368,286+22*size);
             float delta=race.PreviousBest-race.Elapsed;
             string personal=race.PreviousBest<0?"首次完赛    "+Stamp(race.Elapsed):
-                (race.NewBest?"新纪录    快 ":"距最佳    慢 ")+Mathf.Abs(delta).ToString("F2",CultureInfo.InvariantCulture)+" s";
+                Mathf.Abs(delta)<.0005f?"追平个人纪录":(race.NewBest?"新纪录    快 ":"距最佳    慢 ")+Mathf.Abs(delta).ToString("F3",CultureInfo.InvariantCulture)+" s";
             summary.text=race.Practising?"练习结束    不计入纪录":personal+"     超越 "+race.Passes+" 次";
             var sb=new System.Text.StringBuilder(140);
             for(int i=0;i<7;i++){
@@ -211,7 +218,7 @@ namespace VRRacing.Desktop
             if(!canvas.enabled){canvas.enabled=true;next=0;}
             string message=race.Message;
             if(Time.unscaledTime<next&&previous==message&&race.Finished==result&&race.Position==place&&
-                level==R164Race.Difficulty&&oldSize==R164Race.FieldSize&&signal==race.StartSignal)return;
+                level==R164Race.Difficulty&&contact==R164Race.ContactLevel&&oldSize==R164Race.FieldSize&&signal==race.StartSignal)return;
             if(signal!=race.StartSignal)Signal(race.StartSignal);
             if(oldSize!=R164Race.FieldSize){
                 oldSize=R164Race.FieldSize;
@@ -220,24 +227,30 @@ namespace VRRacing.Desktop
             next=Time.unscaledTime+.085f;
             previous=message;
             if(place!=race.Position){place=race.Position;rank.text="P"+place;}
-            level=R164Race.Difficulty;
+            level=R164Race.Difficulty;contact=R164Race.ContactLevel;
             if(race.Finished&&!result)Result(race);
             if(!race.Finished&&result){
                 result=false;summary.text=details.text="";board.gameObject.SetActive(false);
             }
             if(result)RefreshRows(race);
             bool waiting=!race.Started&&!race.CountingDown;
-            if(!result)panel.sizeDelta=new Vector2(368,waiting?145:118);
-            choices.text=waiting?(xr?"左 X 长按调难度    右 A 长按调车数":"F1   调难度        F11   选 4 / 6 车"):"";
-            title.text=(race.Practising?"练习   ":race.Finished?"完赛   ":"0"+(race.Stage+1)+" / 07   ")+
-                R164Race.StageName(race.Stage)+"   ·   "+R164Race.DifficultyName(level);
+            if(!result)panel.sizeDelta=new Vector2(368,waiting?171:118);
+            choices.text=waiting?(xr?"长按 1 秒    X 难度    A 车数    B 对抗":"F1  难度       F11  车数       F12  对抗"):"";
+            string intensity=R164Race.ContactName(contact);
+            if(waiting){
+                var flight=R161Flight.Current;
+                bool soft=flight&&(flight.Mode==2||flight.Mode==1&&contact<2);
+                safety.text=intensity+"对抗    ·    "+(xr?"VR 车身保护开启":soft?"车身保护开启":"允许有限接触");
+            }else safety.text="";
+            string leg=race.Practising?"练习":race.Finished?"完赛":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
+            title.text=leg+"   ·   "+R164Race.DifficultyName(level)+(waiting?"难度":"   ·   "+intensity+"对抗");
             timer.text=Stamp(race.Elapsed);
             distance.text=race.Finished?(place==1?"冠军":"+"+race.FinalGap.ToString("F2")+" s"):
                 race.CountingDown?"发车倒计时":!race.Started?"待发车":!race.HasGap?"":(place==1?"领先 ":"距前 ")+Mathf.RoundToInt(Mathf.Abs(race.Gap))+" m";
             bar.sizeDelta=new Vector2(336*Mathf.Clamp01(race.Finished?1:race.Progress/R164Course.Finish),3);
             string hint=R164Finish.Current?.Hint;
             line.text=race.Finished?(string.IsNullOrEmpty(hint)?"驶入停车区":hint):
-                message??(race.CountingDown?"已锁定发车位    可保持油门":!race.Started?
+                message??(race.CountingDown?(xr?"VR 保护开启    可保持油门":"已锁定发车位    可保持油门"):!race.Started?
                     "踩油门开始倒计时"+(race.PreviousBest>0?"    最佳 "+Stamp(race.PreviousBest):"    准备 3 秒"):
                     "分段    "+Stamp(race.StageTime)+"       全程    "+(race.Progress*.001f).ToString("F2")+" km");
             line.color=message!=null?Gold:White;

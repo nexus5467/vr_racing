@@ -1,0 +1,256 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using VRRacing.Desktop;
+using VRRacing;
+using VRRacing.Finale;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.IO;
+using System.Reflection;
+
+[DefaultExecutionOrder(2500)]
+public sealed class R162Runner : MonoBehaviour, PG.ICarControl {
+    public float Acceleration{get;private set;}
+    public float BrakeReverse{get;private set;}
+    public float Horizontal{get;private set;}
+    public bool HandBrake=>false;
+    public float Pitch=>0;
+    public bool Boost=>false;
+    PG.CarController car;Rigidbody rb;R08Passage pass;R153Lamps lamps;
+    List<Vector3> line=new List<Vector3>();List<float> limit=new List<float>();List<int> stages=new List<int>();
+    int[] begins=new int[7]; int prevStage=-1,best,index=4,j;float bestT;
+    string[] section={"City","Spiral","Stone","Exit","Bridge","Ocean","Finale"};
+
+    int tier,lane,tierAI;
+
+    R164Race hud; R164Finish finish;
+    const string dir="../VRwork/R14/Tour166/";
+    bool takeover;int errors;float since; int settled;float result;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Init(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");
+        new GameObject("R164 tour capture").AddComponent<R162Runner>();
+    }
+    R162Rivals rivals;R162Sprint race;R161Harbor port;
+    int frames;float both,cabinMin=999,cabinMax=-999;
+    bool routed;XrViewDirector viewer;WheelCollider[] wheels;
+    int part,taken,number; bool rolling;
+    BinaryWriter mix;StreamWriter sheet;
+    double first;
+    string output="tour", folder="../VRwork/R14/";
+    bool alt=false;
+    int[] chapters={0,1,2,3,4,5,6,6,6,6,6,6};
+    int[] points={0,4632,640,485,202,305,1998,3368,3626,3918};
+    void Start(){
+        Directory.CreateDirectory(dir+"frames");
+        tier=2;tierAI=1;lane=1;
+        Application.runInBackground=true;Application.targetFrameRate=-1;QualitySettings.vSyncCount=0;
+        Time.captureDeltaTime=1f/30;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();
+        car=sw.CurrentCar;rb=car.GetComponent<Rigidbody>();lamps=car.GetComponent<R153Lamps>();
+        wheels=car.GetComponentsInChildren<WheelCollider>();pass=FindObjectOfType<R08Passage>();
+        viewer=FindObjectOfType<XrViewDirector>();
+        if(viewer.XrActive){Debug.LogError("FAIL expected desktop");Application.Quit(3);return;}
+        typeof(XrViewDirector).GetField("desktopCockpit",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(viewer,true);viewer.SendMessage("Apply");
+        foreach(var row in File.ReadLines(Path.Combine(folder,alt?"right.csv":"routeL.csv"))){
+            var f=row.Split(',').Select(x=>float.Parse(x,CultureInfo.InvariantCulture)).ToArray();
+            int k=(int)f[0];if(stages.Count==0||stages.Last()!=k)begins[k]=line.Count;
+            stages.Add(k);line.Add(new Vector3(f[1],f[2],f[3]));limit.Add(f[4]);
+        }
+        car.CarControl=this;bestT=Time.time;first=Time.realtimeSinceStartupAsDouble;
+    }
+    void Shot(string name,Camera eye){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=eye.targetTexture;var active=RenderTexture.active;
+        var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        try{
+            eye.targetTexture=rt;Canvas.ForceUpdateCanvases();eye.Render();RenderTexture.active=rt;
+            tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+            File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));
+        }finally{eye.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);Destroy(tex);}
+    }
+    Camera lens;RenderTexture surface,original;
+    void RestoreScreen(){
+        if(!surface)return;
+        if(viewer&&viewer.ActiveCamera&&viewer.ActiveCamera.targetTexture==surface)viewer.ActiveCamera.targetTexture=original;
+        RenderTexture.ReleaseTemporary(surface);surface=null;
+    }
+    void OnDisable(){RestoreScreen();}
+    void Look(string name,Vector3 at,Vector3 to,float field=53){
+        lens.transform.position=at;lens.transform.LookAt(to,Vector3.up);lens.fieldOfView=field;
+        Shot(name,lens);
+    }
+    void Inspect(Vector3 p){
+        if(part==0&&taken==31){
+            var a=rivals.DriverRoot(5);var b=rivals.DriverRoot(6);
+            Look("PG86",a.TransformPoint(new Vector3(2.65f,1.55f,5.4f)),a.position+Vector3.up*.66f,51);
+            Look("S34",b.TransformPoint(new Vector3(-2.85f,1.66f,-5.4f)),b.position+Vector3.up*.63f,53);
+            var tr0=car.transform;
+            Look("allEight",p+tr0.up*13-tr0.forward*19+tr0.right*1.8f,p+tr0.forward*1.5f,65);
+        }
+        if(part==10&&taken==159){
+            var f=R161Flight.Current.Frame;
+            Look("garage",f.TransformPoint(new Vector3(529.534f,140,3861)),f.TransformPoint(new Vector3(529.534f,127,3899)),48);
+            Look("garageHero",f.TransformPoint(new Vector3(536.534f,131,3884)),f.TransformPoint(new Vector3(529.534f,127,3899)),45);
+        }
+        if(taken!=30&&taken!=105&&taken!=156)return;
+        var tr=car.transform;string tag=part+"_"+taken+"_";
+        var aim=p+Vector3.up*.85f;
+        Look(tag+"follow",tr.TransformPoint(new Vector3(1.5f,3.2f,-7.4f)),aim+tr.forward*4,54);
+        Look(tag+"nose",tr.TransformPoint(new Vector3(3.6f,1.8f,7.5f)),aim-tr.forward*2,49);
+        Look(tag+"fleet",p+tr.up*8.6f-tr.forward*14+tr.right*2.2f,aim+tr.forward*15,60);
+        if(part>=9){
+            var rig=R161Flight.Current.Frame;var local=rig.InverseTransformPoint(p);
+            Look(tag+"view",rig.TransformPoint(local+new Vector3(-7,3.6f,-5)),aim+tr.forward*2,55);
+        }
+    }
+    void Capture(int stage,int m,Vector3 p){
+        if(j==12){
+            lens=new GameObject("R164 exterior").AddComponent<Camera>();lens.CopyFrom(viewer.ActiveCamera);
+            lens.enabled=false;lens.nearClipPlane=.05f;lens.cullingMask&=~(1<<5);
+            mix=new BinaryWriter(File.Create(dir+"native.f32"));sheet=new StreamWriter(dir+"clips.csv");
+            var active=AudioRenderer.Start();Debug.Log($"ROAD AUDIO {active} {AudioSettings.outputSampleRate} {AudioSettings.speakerMode}");
+        }
+        if(mix==null||part>=12)return;
+        // Match the actual V-key view mode so exterior headlamps and wheel
+        // LOD are alive before any outside take. Changes occur between cuts.
+        if(!rolling&&!finish.Showing){
+            bool inside=part!=4&&part!=5&&part!=8&&part!=10;
+            if(viewer.DesktopCockpit!=inside){
+                typeof(XrViewDirector).GetField("desktopCockpit",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(viewer,inside);
+                viewer.SendMessage("Apply");
+            }
+        }
+        if(!surface&&j>66&&part<12&&stage==chapters[part]&&(part<10?m>=points[part]-40:part==10?takeover&&since>=19:finish.Parked)){
+            var eye=viewer.ActiveCamera;
+            original=eye.targetTexture;
+            surface=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+            eye.targetTexture=surface;Canvas.ForceUpdateCanvases();
+        }
+        if(!rolling&&j>=85&&stage==chapters[part]&&(part<10?m>=points[part]:part==10?takeover&&since>=20:finish.Showing)){
+            rolling=true;taken=0;Debug.Log($"R164 ROLL part={part} frame={number} t={Time.time:F2} track={m}");
+        }
+        int samples=AudioRenderer.GetSampleCountForCaptureFrame();
+        if(samples>0)using(var data=new Unity.Collections.NativeArray<float>(samples*2,Unity.Collections.Allocator.Temp)){
+            AudioRenderer.Render(data);
+            if(rolling){
+                var buffer=data.ToArray();byte[] bin=new byte[buffer.Length*4];
+                System.Buffer.BlockCopy(buffer,0,bin,0,bin.Length);mix.Write(bin);
+            }
+        }
+        if(!rolling)return;
+        string file="frames/T"+number.ToString("D4");
+        var tr=car.transform;
+        var frame=R161Flight.Current.Frame;
+        bool cockpit=part!=4&&part!=5&&part!=8&&part!=10;
+        if(part==5){
+            var at=tr.TransformPoint(new Vector3(-2.9f,2.5f,-6.35f));
+            Look(file,at,p+tr.forward*3+tr.up*.73f+tr.right*.91f,53);
+        }else if(part==4){
+            float x=Mathf.Lerp(2.20f,1.1f,taken/180f);
+            var focus=tr.TransformPoint(new Vector3(0,1.08f,5.2f));
+            Look(file,tr.TransformPoint(new Vector3(x,3.05f,-7.4f)),focus,54);
+        }else if(part==8){
+            var pos=frame.InverseTransformPoint(p);float z=pos.z;
+            float f=Mathf.SmoothStep(0,1,Mathf.InverseLerp(3010,3079,z))*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(3110,3187,z)));
+            Vector3 at=Vector3.Lerp(pos+new Vector3(-1,3,-8),pos+new Vector3(-12,5.5f,-6),f);
+            Look(file,frame.TransformPoint(at),p+tr.forward*(4-1.9f*f)+Vector3.up*.8f,54);
+        }else if(part==10)Look(file,p+frame.TransformDirection(new Vector3(2.2f,2.25f,-7.45f)),p+frame.forward*4+Vector3.up*1.3f,51);
+        else Shot(file,viewer.ActiveCamera);
+        Inspect(p);
+        sheet.WriteLine(System.FormattableString.Invariant($"{number},{mix.BaseStream.Position/8},{part},{stage},{m},{hud.Elapsed:F4},{hud.Position},{hud.Gap:F2},{rb.velocity.magnitude*3.6f:F2},{R161Flight.Current.InAir},{finish.Parked},{finish.Showing},{cockpit}"));
+        number++;taken++;
+        if(taken>=180){part++;taken=0;rolling=false;sheet.Flush();RestoreScreen();}
+    }
+    void LateUpdate(){
+        if(!takeover)car.CarControl=this;
+        double now=Time.realtimeSinceStartupAsDouble;
+        if(j==1){
+            hud=R164Race.Current;finish=R164Finish.Current;R164Race.TrySetDifficulty(tierAI,false);R164Race.TrySetFieldSize(8,false);R164Race.TrySetContactLevel(2,false);
+            rivals=R162Rivals.Current;race=FindObjectOfType<R162Sprint>();port=FindObjectOfType<R161Harbor>();
+            var fleet=R10Fleet.Instance;
+            fleet.GetComponent<R160Quality>().Set(tier,false);
+            var fork=R161Flight.Current;
+            if(fork)fork.Choose(0,false);
+            if(lane!=0 && fork && fork.Frame){
+                fork.Choose(0,false);
+                var rig=fork.Frame;
+                for(int i=begins[6];i<line.Count;i++){
+                    float z=rig.InverseTransformPoint(line[i]).z;
+                    if(z>R161Isles.StartZ && z<R161Isles.EndZ)
+                        line[i]=rig.TransformPoint(R161Isles.Path(lane,z));
+                }
+            }
+            Debug.Log($"R160 BENCH name={output} tier={fleet.Mode} target={tier} dimensions={Screen.width}x{Screen.height} backend={SystemInfo.graphicsDeviceType} gpu={SystemInfo.graphicsDeviceName} cpu={SystemInfo.processorType} vram={SystemInfo.graphicsMemorySize}MiB xr={viewer.XrActive} camera={viewer.DesktopCockpit} vsync={QualitySettings.vSyncCount} timings={FrameTimingManager.IsFeatureEnabled()}");
+        }
+        var p=rb.position;
+        var ride=R161Flight.Current;
+        if(ride&&ride.Frame&&!routed){
+            var q=ride.Frame.InverseTransformPoint(p);
+            if(q.z>3060 && q.z<3110 && ride.Lane==lane && Mathf.Abs(q.x-529.534f-lane*23)<6){
+                routed=true;Debug.Log($"R161 CROSS lane={ride.Lane} local={q} support={R161Isles.SupportEnabled} flat={R161Isles.BypassEnabled} kmh={rb.velocity.magnitude*3.6f:F2}");
+            }
+        }
+        if(index<begins[1]&&p.y>420)index=begins[1]+6;
+        if(index>begins[5]&&index<begins[6]&&p.x < -8730)index=begins[6]+44;
+        int at=index;float cost=999999;
+        for(int i=Mathf.Max(0,index-7);i<Mathf.Min(line.Count,index+30);i++){
+            float q=(line[i]-p).sqrMagnitude;
+            if(q<cost){cost=q;at=i;}
+        }
+        index=at;
+        float v=rb.velocity.magnitude;
+        var forward=(line[Mathf.Min(index+2,line.Count-1)]-line[Mathf.Max(index-1,0)]).normalized;
+        float across=Vector3.Dot(p-line[index],Vector3.Cross(Vector3.up,forward).normalized);
+        float dy=p.y-line[index].y;
+        int stage=stages[index];int m=(index-begins[stage])*2;
+        if(index>best){best=index;bestT=Time.time;}
+        var tr=car.transform;
+        var look=tr.InverseTransformPoint(line[Mathf.Min(index+Mathf.RoundToInt(Mathf.Clamp(v*.31f+3.2f,4,22)/2),line.Count-1)]);
+        float angle=Mathf.Atan2(look.x,look.z);
+        float desired=limit[index];
+        if(stage==6&&m>4200)desired=Mathf.Min(desired,Mathf.Sqrt(Mathf.Max(0,4455-m)*8));
+        Horizontal=Mathf.Clamp(angle*(stage==0?1.88f:1.4f),-1,1);
+        Acceleration=Mathf.Clamp01((desired-v)*.35f+.19f);BrakeReverse=Mathf.Clamp01((v-desired-.2f)*.23f);
+        if(j<100)Acceleration=BrakeReverse=Horizontal=0;
+
+        if(rivals && rivals.Running){
+            frames++;cabinMin=Mathf.Min(cabinMin,port.CabinA.x);cabinMax=Mathf.Max(cabinMax,port.CabinA.x);
+            if(ride.InAir){
+                Acceleration=.83f;Horizontal=BrakeReverse=0;
+                if(rivals.Airborne(0)||rivals.Airborne(1)||rivals.Airborne(2))both+=Time.deltaTime;
+            }
+        }
+
+        if(stage!=prevStage){Debug.Log($"STAGE {section[stage]} t={j} kmh={v*3.6f:F1} real={now-first:F2}");prevStage=stage;}
+        if(j>12&&finish&&finish.Crossed&&!takeover){
+            takeover=true;result=hud.Elapsed;finish.Assist(true);
+            Debug.Log($"R164 TOUR LINE elapsed={result:F3} P={hud.Position} valid={!hud.Practising} pass={hud.Passes} loss={hud.Passed} both={both:F2} portals={rivals.PortalCount}");
+        }
+        if(takeover){
+            since+=Time.deltaTime;
+            if(finish.Parked)settled++;
+            if(part==11&&!finish.Showing&&settled>14)finish.Showcase(true);
+            bestT=Time.time;
+        }
+        var flash=R166Impact.Current;
+        if(flash&&Time.time-flash.LastStrike<.025f)Debug.Log($"R166 EFFECT n={j} m={m} stage={stage} cut={part} frame={number} kind={flash.LastKind} hits={rivals.ContactCount}");
+        Capture(stage,m,p);
+        if(part>=12||Time.time-bestT>14||Mathf.Abs(dy)>12||(!takeover&&Mathf.Abs(across)>43)||now-first>1200||since>62){
+            AudioRenderer.Stop();mix?.Close();sheet?.Close();
+            bool ok=part==12&&number==2160&&finish.Showing&&finish.Parked&&hud.Finished&&hud.CompletedStages==7&&!hud.Practising&&routed&&hud.Elapsed==result&&ride.Flights==1&&ride.Landings==1&&ride.Recoveries==0&&pass.Chimes==1;
+
+            Debug.Log($"R166 EFFECTS contacts={rivals.ContactCount} yaw={rivals.PeakYawRate:F3} rears={rivals.RearCount} sides={rivals.SideHitCount} slides={rivals.SlideCount}/{rivals.StabilizedCount} sparks={flash.Sparks} smoke={flash.Smoke} paint={flash.Scuffs} audio={flash.Heard} entries={hud.Finishers} parked={rivals.Parked(5)}/{rivals.Parked(6)}");
+            Debug.Log($"R165 TOUR rubs={rivals.RivalRubCount} sides={rivals.CourseTouchCount} pushes={rivals.PushCount} peak={rivals.PeakPush:F3} signals={hud.CountdownCues}/{hud.GreenCues}/{hud.FinishCues} active={rivals.Count} finishers={hud.Finishers} bays={finish.ArrivalBays} shine={finish.PierLight} parked={rivals.Parked(3)}/{rivals.Parked(4)}");
+            Debug.Log($"ROUND FILM {number} errors={(ok?0:1)} part={part} parked={finish.Parked} show={finish.Showing} stable={hud.Elapsed==result} AI={rivals.Parked(0)}/{rivals.Parked(1)}/{rivals.Parked(2)} near={finish.Remaining:F2} stages={hud.CompletedStages} chimes={pass.Chimes} jump={ride.Flights}/{ride.Landings} p={p} m={m}");
+            EditorApplication.Exit(ok?0:3);enabled=false;
+        }
+        j++;
+    }
+}
+#endif

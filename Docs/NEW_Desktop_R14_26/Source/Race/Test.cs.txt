@@ -1,0 +1,234 @@
+using System;
+using System.Reflection;
+using System.Collections.Generic;
+using VRRacing.Desktop;
+using UnityEngine;
+// Stand-ins exercise the actual R164Race.cs state machine. No engine or files.
+namespace UnityEngine {
+public class Object {public static void Destroy(Object x){} public static T FindObjectOfType<T>() where T:new()=>typeof(T)==typeof(PlayerVehicleSwitcher)?(T)(object)Program.roster:new T();public static implicit operator bool(Object o)=>o!=null;}
+public class Transform:Object {public void SetParent(Transform t,bool v){} public Vector3 position;public Vector3 InverseTransformPoint(Vector3 p)=>p;}
+public class GameObject:Object{
+ public GameObject(string name=""){}
+ public T AddComponent<T>() where T:new()=>new T();
+}
+public class MonoBehaviour:Object{
+ public GameObject gameObject=new GameObject();
+ bool active=true;
+ public bool enabled{get=>active;set{if(active==value)return;active=value;if(!active)GetType().GetMethod("OnDisable",BindingFlags.Instance|BindingFlags.NonPublic)?.Invoke(this,null);}}
+ public Transform transform=new Transform();
+}
+public class DefaultExecutionOrder:Attribute{public DefaultExecutionOrder(int x){}}
+public class DisallowMultipleComponent:Attribute{}
+public class RuntimeInitializeOnLoadMethod:Attribute{public RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType t){}}
+public enum RuntimeInitializeLoadType{SubsystemRegistration}
+public class Application{public static bool isBatchMode=>Array.IndexOf(Environment.GetCommandLineArgs(),"-batchmode")>=0;}
+public static class Time{public static float timeScale=1,time=10,deltaTime=.05f,unscaledDeltaTime=.05f;}
+public static class AudioListener{public static bool pause;}
+public class AudioClip:Object{
+ public static int samples;
+ public static AudioClip Create(string name,int n,int channels,int hz,bool stream)=>new AudioClip();
+ public void SetData(float[] data,int offset){
+  float peak=0;foreach(float f in data){if(!float.IsFinite(f)||Math.Abs(f)>1)throw new Exception("invalid cue");peak=Math.Max(Math.Abs(f),peak);}
+  if(peak<.05f)throw new Exception("silent cue");samples+=data.Length;
+ }
+}
+public class AudioSource:MonoBehaviour {public bool playOnAwake; public float spatialBlend,dopplerLevel,volume;public AudioClip clip;public void Play(){}}
+[Flags]public enum RigidbodyConstraints{FreezePositionX=1,FreezePositionZ=4,FreezeRotationZ=8}
+public class Rigidbody:Object{public bool isKinematic;public Vector3 position,velocity;public RigidbodyConstraints constraints=RigidbodyConstraints.FreezeRotationZ;}
+public class Mathf{
+ public static float Clamp(float a,float b,float c)=>Math.Clamp(a,b,c);
+ public static int Min(int a,int b)=>Math.Min(a,b);
+ public static float Sin(float a)=>(float)Math.Sin(a);
+ public const float PI=(float)Math.PI;
+ public static int CeilToInt(float t)=>(int)Math.Ceiling(t);
+ public static int Clamp(int a,int b,int c)=>Math.Clamp(a,b,c);
+ public static float Min(float a,float b)=>Math.Min(a,b);
+ public static float Max(float a,float b)=>Math.Max(a,b);
+ public static float Abs(float a)=>Math.Abs(a);
+ public static float InverseLerp(float a,float b,float x)=>a==b?0:Math.Clamp((x-a)/(b-a),0,1);
+ public static float Lerp(float a,float b,float t)=>a+(b-a)*t;
+}
+public struct Vector3{
+ public float x,y,z;public static Vector3 zero,up;public static Vector3 ProjectOnPlane(Vector3 a,Vector3 b)=>a;
+ public static Vector3 operator -(Vector3 a,Vector3 b)=>new Vector3{x=a.x-b.x,y=a.y-b.y,z=a.z-b.z};
+ public float sqrMagnitude=>x*x+z*z;
+}
+public class PlayerPrefs {
+ public static readonly Dictionary<string,float> data=new Dictionary<string,float>();
+ public static int GetInt(string key,int d)=>(int)GetFloat(key,d);
+ public static float GetFloat(string key,float d)=>data.TryGetValue(key,out float x)?x:d;
+ public static void SetInt(string k,int v)=>data[k]=v;
+ public static void SetFloat(string k,float v)=>data[k]=v;
+ public static void Save(){}
+}
+}
+namespace UnityEngine.InputSystem {public class Keyboard {public static Keyboard current;public Keyboard f1Key,f11Key,f12Key;public bool wasPressedThisFrame;}}
+namespace UnityEngine.XR {
+ public class InputDevices {public static InputDevices GetDeviceAtXRNode(XRNode node)=>new InputDevices();
+ public bool TryGetFeatureValue(int _,out bool x){x=false;return false;}}
+ public enum XRNode {LeftHand,RightHand}
+ public class CommonUsages{public static int primaryButton,secondaryButton;}
+}
+namespace PG {
+ public interface ICarControl{float Acceleration{get;}float Horizontal{get;}bool HandBrake{get;}}
+ public class CarController:MonoBehaviour,ICarControl{
+  public CarController(){CarControl=this;}
+  public ICarControl CarControl{get;set;}public float Acceleration{get;set;}public float Horizontal=>.51f;public bool HandBrake=>false;
+  public Rigidbody RB=new Rigidbody();
+ }
+}
+public class PlayerVehicleSwitcher:MonoBehaviour{public PG.CarController CurrentCar=new PG.CarController();public int CurrentIndex;}
+public class XrViewDirector:MonoBehaviour{public bool XrActive;}
+public class R164Course {public const float Finish=22094.41f;public static int PlayerStage;public static float PlayerMetres=8;public static bool Ready=true,ValidRun=true,Relocated;
+public static float Start(int i)=>new float[]{0,1224,6890,9392,10694,13296,18090}[i];}
+public class R161Flight:MonoBehaviour {public static R161Flight Current=new R161Flight();public Transform Frame=>transform;}
+public class R148Drive{public static bool Starting;}
+public class R162Rivals:MonoBehaviour{public static R162Rivals Current=new R162Rivals();public bool Running=true;public int CoursePlace=3;public float GapMetres(int i)=>i==0?5:i==1?10:-3;public int Count=>R164Race.FieldSize-1;
+public float CourseMetres(int i)=>22000-i*10;public float[] finish={-1,-1,-1,-1,-1,-1,-1};
+public float FinishTime(int i)=>finish[i];}
+public class R164RaceHud {public R164RaceHud(Transform t,XrViewDirector d){}public bool Visible,Stereo;public void Hide(){}public void Tick(R164Race r,PG.CarController c,bool b){}public void Dispose(){}public static string Stamp(float t)=>t.ToString();}
+public class R09Soundscape:MonoBehaviour{public float FXLevel=>.5f;}
+public class Program {
+ public static PlayerVehicleSwitcher roster=new PlayerVehicleSwitcher();static R164Race r;static int checks;
+ static void Check(bool ok,string what){if(!ok)throw new Exception(what);checks++;}
+ static void Call(string n)=>typeof(R164Race).GetMethod(n,BindingFlags.Instance|BindingFlags.NonPublic).Invoke(r,null);
+ static void Tick(int n=1){
+  for(int i=0;i<n;i++){
+   var car=roster.CurrentCar;
+   var gate=(R165StartGate)typeof(R164Race).GetField("gate",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(r);
+   if(gate.enabled)typeof(R165StartGate).GetMethod("FixedUpdate",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(gate,null);
+   if(r.GridHeld)Check(car.CarControl.Acceleration==0&&car.CarControl.HandBrake&&car.CarControl.Horizontal==.51f,"grid mask");
+   Call("FixedUpdate");Check(ReferenceEquals(car,car.CarControl),"restored live driver");
+   Time.time+=Time.deltaTime;Call("Update");Call("LateUpdate");
+  }
+ }
+ static void Grid(int slot,int level,int field,bool warp=false){
+  r=new R164Race();roster.CurrentIndex=slot;roster.CurrentCar=new PG.CarController();Time.time=10;
+  R164Course.ValidRun=true;R164Course.PlayerStage=warp?6:0;R164Course.PlayerMetres=warp?21000:8;
+  R162Rivals.Current=new R162Rivals{CoursePlace=field==8?4:3};
+  Call("Awake");Call("Start");Check(R164Race.TrySetDifficulty(level),"grid difficulty");
+  Check(R164Race.TrySetFieldSize(field)&&!R164Race.TrySetFieldSize(5),"field choice");
+  Tick(2);Check(r.Started==warp&&r.Position==(field==8?4:3),"grid");
+ }
+ static void Run(int slot,int level,int field,int contact,bool warp=false){
+  Grid(slot,level,field,warp);
+  if(!warp){
+   Check(R164Race.TrySetContactLevel(contact)&&!R164Race.TrySetContactLevel(3),"valid contact range");
+   r.SimulateVR(true);Check(r.ContactProtected,"XR protected");
+   Check(!r.HoldContactLevel(true,.98f)&&r.HoldContactLevel(true,.05f)&&!r.HoldContactLevel(true,1.2f),"one-shot contact");
+   Check(R164Race.ContactLevel==(contact+1)%3&&r.ContactProtected,"XR level changed with protection");
+   r.HoldContactLevel(false,0);r.SimulateVR(false);Check(!r.ContactProtected,"back to desktop");
+   Check(R164Race.TrySetContactLevel(contact),"contact reset");
+   Check(!r.HoldDifficulty(true,.8f)&&r.HoldDifficulty(true,.21f)&&!r.HoldDifficulty(true,2),"one-shot hold");
+   r.HoldDifficulty(false,0);Check(R164Race.TrySetDifficulty(level),"level reset");
+   Check(!r.HoldFieldSize(true,.75f)&&r.HoldFieldSize(true,.26f)&&!r.HoldFieldSize(true,2),"one-shot field");
+   Check(R164Race.FieldSize==(field==8?4:field+2),"size cycle");r.HoldFieldSize(false,0);Check(R164Race.TrySetFieldSize(field),"field reset");
+  }
+  R148Drive.Starting=true;roster.CurrentCar.Acceleration=1;Tick();Check(r.Started==warp,"interlock");
+  R148Drive.Starting=false;Tick();
+  if(!warp){
+   Check(r.CountingDown&&r.StartSignal==3&&r.Countdown==3&&r.GridHeld,"countdown begins");
+   Check(!R164Race.TrySetDifficulty(1)&&!R164Race.TrySetFieldSize(4)&&!R164Race.TrySetContactLevel(0)&&r.ContactLocked,"lock on red");
+   Time.timeScale=0;Tick(6);Time.timeScale=1;Check(r.Countdown==3&&!r.Started,"paused countdown");
+   Tick(20);Check(r.StartSignal==2,"two");Tick(20);Check(r.StartSignal==1,"one");
+   Tick(19);Check(!r.Started&&r.Elapsed==0&&r.GridHeld&&r.CountdownCues==3,"no jump start");
+   Check((int)roster.CurrentCar.RB.constraints==13,"lateral hold");
+   Tick();Check(r.Started&&r.Elapsed==0&&!r.GridHeld&&r.StartSignal==4&&r.GreenCues==1,"go");
+   Check(roster.CurrentCar.Acceleration==1&&(int)roster.CurrentCar.RB.constraints==8,"driver throttle restored");
+  }
+  Tick(25);Check(r.Started&&!R164Race.TrySetDifficulty(0)&&!R164Race.TrySetFieldSize(6)&&!R164Race.TrySetContactLevel(2),"locked");
+  float start=r.Elapsed;AudioListener.pause=true;Tick(11);AudioListener.pause=false;
+  Check(start==r.Elapsed,"pause");
+  R162Rivals.Current.CoursePlace=2;Tick(25);R162Rivals.Current.CoursePlace=3;Tick(8);
+  Check(r.Passes==(field==8?2:1)&&r.Passed==1&&r.AudioCues==(warp?2:6),"passes");
+  if(!warp)for(int i=1;i<7;i++){
+   R164Course.PlayerStage=i;R164Course.PlayerMetres=R164Course.Start(i)+1;R164Course.Relocated=i==1||i==6;
+   Tick();R164Course.Relocated=false;Tick(9);
+  }
+  roster.CurrentCar.transform.position=new Vector3{x=529.534f,y=126,z=3344.376f};Tick();
+  R162Rivals.Current.finish[0]=Time.time-.35f;
+  roster.CurrentCar.transform.position.z+=2;Tick();
+  Check(r.Finished&&r.Position==2&&Math.Abs(r.FinalGap-.375f)<.0001f,"finish");
+  Check(r.Finishers==2&&r.StandingDriver(1)==0&&r.StandingDriver(2)==-1&&r.StandingGap(3)<0&&r.Remaining(3)>0,"partial result");
+  float elapsed=r.Elapsed;Tick(13);Check(elapsed==r.Elapsed,"frozen");
+  Check(!R164Race.TrySetContactLevel(0)&&r.Practising==warp&&r.FinishCues==1,"practice");
+  for(int j=field-2;j>=1;j--){R162Rivals.Current.finish[j]=Time.time;Tick(3);}
+  Check(r.Finishers==field&&r.StandingDriver(3)==field-2&&r.StandingDriver(field)==1,"live finish order");
+  for(int j=2;j<=field;j++)Check(r.StandingGap(j)>=r.StandingGap(j-1),"ordered gaps");
+  var ids=new HashSet<int>();
+  for(int j=1;j<=field;j++)Check(ids.Add(r.StandingDriver(j))&&r.StandingTime(j)>0,"unique driver");
+  Check(r.StandingDriver(field+1)==-2&&r.StandingGap(-1)==-1,"out of bounds");
+  if(!warp){
+   float sum=0;for(int i=0;i<7;i++){sum+=r.Split(i);Check(R164Race.BestSplit(slot,level,i,field,contact)==r.Split(i)&&R164Race.BestSplit(slot,level,i)==r.Split(i)&&r.Split(i)>0,"split");}
+   Check(Math.Abs(sum-r.Elapsed)<.0001f&&R164Race.Best(slot,level,field,contact)==elapsed&&R164Race.Best(slot,level)==elapsed&&r.NewBest,"total");
+  }
+  Call("OnDisable");
+ }
+ public static void Main(string[] args){
+  Check(R164Race.FieldSize==8&&R164Race.ContactLevel==1,"new preference");
+  Check(R164Race.Best(0,0,7,0)<0&&R164Race.BestSplit(0,1,0,8,3)<0,"invalid record");
+  if(!R164Race.Isolated){
+   PlayerPrefs.data["VRRacing.R164.7"]=605.56f;
+   PlayerPrefs.data["VRRacing.R164.295"]=622.45f;
+   Check(R164Race.Best(0,0,4)==605.56f&&R164Race.Best(0,0,6)==622.45f,"legacy 4 and 6");
+   Check(R164Race.Best(0,0,4,0)<0&&R164Race.Best(0,0,6,2)<0&&R164Race.Best(0,0,8,1)<0,"isolated categories");
+  }
+  Grid(0,1,8);
+  var k=UnityEngine.InputSystem.Keyboard.current=new UnityEngine.InputSystem.Keyboard();
+  k.f1Key=new UnityEngine.InputSystem.Keyboard();
+  k.f11Key=new UnityEngine.InputSystem.Keyboard{wasPressedThisFrame=true};
+  k.f12Key=new UnityEngine.InputSystem.Keyboard{wasPressedThisFrame=true};
+  Tick();Check(R164Race.FieldSize==4&&R164Race.ContactLevel==2&&R164Race.Difficulty==1,"F11 and F12");
+  k.f11Key.wasPressedThisFrame=false;Tick();Check(R164Race.ContactLevel==0&&R164Race.FieldSize==4,"F12 wraps");
+  k.f12Key.wasPressedThisFrame=false;k.f1Key.wasPressedThisFrame=true;Tick();
+  Check(R164Race.Difficulty==2&&R164Race.FieldSize==4&&R164Race.ContactLevel==0,"F1 independent");
+  roster.CurrentCar.Acceleration=1;Tick();k.f11Key.wasPressedThisFrame=k.f12Key.wasPressedThisFrame=true;
+  Tick();Check(R164Race.Difficulty==0&&R164Race.FieldSize==4&&R164Race.ContactLevel==0,"keyboard locked");
+  UnityEngine.InputSystem.Keyboard.current=null;Call("OnDisable");
+  foreach(int f in new[]{4,6,8})for(int c=0;c<3;c++)for(int s=0;s<12;s++)for(int d=0;d<3;d++)Run(s,d,f,c);
+  // Test every player position with all opponents already across the line
+  // on the same sampled frame. Absolute times bracket the interpolated finish.
+  for(int p=1;p<=8;p++){
+   Grid(3,1,8,true);
+   roster.CurrentCar.transform.position=new Vector3{x=529.534f,y=126,z=3344.376f};Tick(6);
+   for(int i=0;i<7;i++)R162Rivals.Current.finish[i]=Time.time+.025f+.005f*(i+1.5f-p);
+   roster.CurrentCar.transform.position.z+=2;Tick();
+   Check(r.Finished&&r.Position==p&&r.StandingDriver(p)==-1&&r.Finishers==8,"all eight positions");
+   Check(Math.Abs(r.StandingGap(p)-r.FinalGap)<.0001f,"player deficit");
+   Call("OnDisable");
+  }
+  float best=R164Race.Best(11,2);Run(11,2,8,2,true);Check(best==R164Race.Best(11,2),"practice overwrite");
+  Grid(0,0,6);roster.CurrentCar.RB.velocity=new Vector3{y=-2};Tick(2);Check(!r.Started,"vertical settling");
+  R164Course.ValidRun=false;Tick();Check(r.Practising,"invalid station");
+  Grid(1,1,6);roster.CurrentCar.Acceleration=1;Tick(62);roster.CurrentIndex=9;Tick();Check(r.Practising,"switched car");
+  Grid(2,2,6);roster.CurrentCar.Acceleration=1;Tick(62);R164Course.PlayerStage=2;Tick();Check(r.Practising,"skipped stage");
+  Grid(3,2,6);roster.CurrentCar.Acceleration=1;Tick(85);
+  R164Course.PlayerStage=1;R164Course.PlayerMetres=1226;R164Course.Relocated=true;Tick();
+  R164Course.PlayerStage=0;R164Course.PlayerMetres=1215;R164Course.Relocated=false;Tick(2);
+  R164Course.PlayerStage=1;R164Course.PlayerMetres=1228;Tick(2);
+  Check(!r.Practising&&r.CompletedStages==1&&r.Elapsed>r.Split(0),"reverse recross");
+  foreach(int hz in new[]{20,24,30,60,72,80,90,120,144}){
+   Time.deltaTime=Time.unscaledDeltaTime=1f/hz;
+   Grid(7,2,6);roster.CurrentCar.Acceleration=1;Tick();
+   Check(r.StartSignal==3&&r.Countdown==3,"count-in");
+   Tick(3*hz-1);Check(r.StartSignal==1&&!r.Started&&r.GridHeld,"no release before 3s");
+   Tick();Check(r.StartSignal==4&&r.Started&&r.Elapsed==0&&r.CountdownCues==3&&r.GreenCues==1,"exact release");
+   Tick(hz);Check(Math.Abs(r.Elapsed-1)<.0001f,"1s racing");
+   Call("OnDisable");
+  }
+  Grid(1,1,4);roster.CurrentCar.Acceleration=1;Tick(6);
+  Check(r.GridHeld&&r.CountingDown,"partial count");Call("OnDisable");
+  Check((int)roster.CurrentCar.RB.constraints==8,"unload during countdown");
+  Grid(2,1,4);roster.CurrentCar.Acceleration=1;Tick(6);
+  roster.CurrentCar.RB.position.z=4500;R164Course.PlayerStage=6;R164Course.PlayerMetres=21340;Tick();
+  Check(r.Practising&&r.Started&&!r.GridHeld&&r.GreenCues==0&&(int)roster.CurrentCar.RB.constraints==8,"warp mid count");
+  Call("OnDisable");
+  if(!R164Race.Isolated){
+   typeof(R164Race).GetMethod("Clear",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,null);
+   Check(R164Race.FieldSize==4&&R164Race.Difficulty==1&&R164Race.ContactLevel==2&&R164Race.Best(0,0,6)>0&&R164Race.Best(0,0,4)>0,"persisted preferences");
+  }
+  Check(R164Race.Isolated==(args.Length>0),"isolated");
+  Check(PlayerPrefs.data.Count==(args.Length>0?0:2595),"pref keys");
+  Console.WriteLine($"PASS checks={checks} isolated={R164Race.Isolated} mockPrefKeys={PlayerPrefs.data.Count} slots=12 difficulties=3 grids=4/6/8 contact=3 samples={AudioClip.samples}");
+ }
+}

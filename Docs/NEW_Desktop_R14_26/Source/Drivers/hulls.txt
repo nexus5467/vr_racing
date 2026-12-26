@@ -1,0 +1,31 @@
+R162Pack 21798800a6aed6953e846604a383fd35dc79496cd8a466c784f3ccdde9cfc64a
+ mesh 0 50268 referenced, bounds [-1.0587 -0.0405 -2.3811] [1.0648 1.2622 2.3193]
+R163Fastback a30868428b9344ef573afbec01042efa05761ccb02388d33fac000e40ff9101a
+ mesh 0 47826 referenced, bounds [-1.0538  0.     -2.4595] [1.0549 1.3683 2.4104]
+R10Kit 65b2e63ab681bb9a790a81061549912edf674379eb5a045bda666e8bad229f8a
+ mesh 0 64918 referenced, bounds [-1.0526  0.1556 -2.3318] [1.066  1.2625 2.3212]
+ mesh 1 4576 referenced, bounds [-0.8011  0.7694 -2.2235] [ 0.7809  0.9356 -2.0429]
+ShipRun166WildOuterRearPark_track.csv
+tick 8244 elapsed 408.250 s station 12960.99 pair 0/7 centre 4.0220 m, box -0.0111 m, hull +0.1700 m
+  xz A [-3726.94  -337.12] B [-3730.16  -339.53] directions [-0.99676 -0.08044] [-0.99588 -0.09063]
+  independent heading offsets +/- 1 deg (1 deg step), min/max +0.1230 / +0.2257 m
+  independent heading offsets +/- 3 deg (1 deg step), min/max +0.0295 / +0.3352 m
+ShipRun166WildSidePark_track.csv
+tick 8844 elapsed 438.250 s station 14204.82 pair 0/3 centre 2.6000 m, box -0.0059 m, hull +0.1106 m
+  xz A [-4960.15  -444.14] B [-4961.71  -442.06] directions [-0.99529 -0.09699] [-0.99859 -0.05302]
+  independent heading offsets +/- 1 deg (1 deg step), min/max +0.0848 / +0.1365 m
+  independent heading offsets +/- 3 deg (1 deg step), min/max +0.0240 / +0.1816 m
+tick 11892 elapsed 590.650 s station 20330.77 pair 3/7 centre 2.1136 m, box -0.0201 m, hull +0.0119 m
+  xz A [-10795.01   -820.87] B [-10793.17   -821.91] directions [-0.49015 -0.87164] [-0.49515 -0.86881]
+  independent heading offsets +/- 1 deg (1 deg step), min/max -0.0003 / +0.0131 m
+  independent heading offsets +/- 3 deg (1 deg step), min/max -0.0281 / +0.0136 m
+  20mm longitudinal triangle bins: nominal lateral gap +0.0581 m at z 0.420 m
+  binned minimum, headings +/- 1 deg: +0.0402 m
+  binned minimum, headings +/- 3 deg: -0.0152 m
+tick 11896 elapsed 590.850 s station 20338.93 pair 3/7 centre 2.0988 m, box -0.0292 m, hull -0.0030 m
+  xz A [-10799.07   -828.19] B [-10797.16   -829.06] directions [-0.47919 -0.87771] [-0.47821 -0.87825]
+  independent heading offsets +/- 1 deg (1 deg step), min/max -0.0132 / -0.0021 m
+  independent heading offsets +/- 3 deg (1 deg step), min/max -0.0465 / -0.0018 m
+  20mm longitudinal triangle bins: nominal lateral gap +0.0395 m at z 0.460 m
+  binned minimum, headings +/- 1 deg: +0.0196 m
+  binned minimum, headings +/- 3 deg: -0.0449 m

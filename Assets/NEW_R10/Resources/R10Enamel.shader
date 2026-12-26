@@ -42,6 +42,7 @@ Shader "VRRacing/NewR10/Enamel" {
    CBUFFER_END
    #include "R155Paint.cginc"
    #include "R156Paint.cginc"
+   #include "../Shaders/R166Marks.hlsl"
    #include "R156BodySeam.cginc"
    float4x4 _R13Local;
    float4 _R144Sky,_R144Bounce,_R144Source,_R144Edges,_R144Beam,_R144Water;
@@ -251,6 +252,7 @@ Shader "VRRacing/NewR10/Enamel" {
     lit+=wheel?spec/(1+.42*max(spec.x,max(spec.y,spec.z))):R156Shoulder(spec);
     lit*=ao*lerp(1,.55+.45*smoothstep(.06,.53,body.y),active);
     if(_Finish.w>.5)lit=R156DoorFold(lit,i.local);
+    if(!wheel)lit=R166Score(lit,i.ws,n,-1);
     float peak=max(lit.r,max(lit.g,lit.b));
     float extra=max(0,peak-.454);
     lit*=(min(peak,.454)+.508*extra/(extra+.508))/max(.0001,peak);

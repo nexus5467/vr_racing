@@ -1,0 +1,50 @@
+R166 rivals ready 7 drivers, 5 model sets
+R164 grid owned by full-course rivals
+STAGE City t=0 kmh=0.1 real=0.12
+R160 BENCH name=ShipRun166WildOuterRearPark tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R164 PORTAL tick=1689 prev=1218.914 now=1235.999 valid=True
+STAGE Spiral t=1689 kmh=0.0 real=3.35
+R166 CUT n=4366 metres=5733.79 driver=3 kind=0 speed=123.38 pushes=0 sparks=20 smoke=4 scuffs=2 audio=1
+R166 CUT n=4550 metres=6047.70 driver=3 kind=0 speed=123.47 pushes=0 sparks=40 smoke=44 scuffs=4 audio=2
+STAGE Stone t=5041 kmh=123.3 real=8.77
+STAGE Exit t=6706 kmh=108.9 real=11.41
+STAGE Bridge t=7321 kmh=154.7 real=12.44
+R166 target car=1 gap=39.56
+R166 CUT n=7424 metres=10942.58 driver=3 kind=0 speed=175.83 pushes=0 sparks=60 smoke=84 scuffs=6 audio=3
+R166 CUT n=8239 metres=12948.70 driver=0 kind=1 speed=177.26 pushes=0 sparks=86 smoke=136 scuffs=8 audio=4
+STAGE Ocean t=8381 kmh=176.1 real=14.94
+R166 CUT n=8870 metres=14261.51 driver=0 kind=0 speed=141.42 pushes=1 sparks=104 smoke=200 scuffs=10 audio=5
+R166 CUT n=8885 metres=14290.98 driver=3 kind=0 speed=141.41 pushes=2 sparks=124 smoke=204 scuffs=12 audio=6
+R164 PORTAL tick=10833 prev=18066.11 now=18186 valid=True
+STAGE Finale t=10833 kmh=140.3 real=19.53
+R161 CROSS lane=0 local=(530.03, 126.02, 3060.51) support=True flat=False kmh=147.44
+R164 DOCK initial speed=147.45 active=True position=3
+R164 RESULT ShipRun166WildOuterRearPark stageMask=127 gates=14 launches=1 finished=True elapsed=633.906 slot=0 level=1 P=3 gap=1.127 pass=24 loss=21 chimes=43 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=80.4649 drawn=1661/1666/1688
+R164 SPLIT 1 time=167.6260 drawn=3352/3352/3306
+R164 SPLIT 2 time=83.2493 drawn=1665/1665/1665
+R164 SPLIT 3 time=30.7409 drawn=615/615/615
+R164 SPLIT 4 time=53.0064 drawn=1060/1060/1060
+R164 SPLIT 5 time=122.5725 drawn=2445/2439/2452
+R164 SPLIT 6 time=96.2465 drawn=2539/2539/2497
+R164 DOCK time=30.70 stable=0.000000 P=3/3 parked=True gap=0.78 side=0.00 AI=True/True/True
+R163 PILOTS ShipRun166WildOuterRearPark models=0/1/5 banks=5 pass=6 attack=23 defence=23 error=1 corrected=1 yield=21 contacts=2 pushes=2 guard=False upload=32MB stream=True pool=2048 full=961420164 actual=665092996 nonstreamed=317742844 pending=0
+R162 TRIP ShipRun166WildOuterRearPark frames=13371 lanes=7 merge=7 finish=7 minRival=2.20 minPlayer=3.16 both=0.000 takeoffs=1 touchdown=1 position=3 split=1.127 travel=85.0 district=69546
+R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+R166 HIT mode=2 attack=23 blocks=22 sides=1 rears=0 rubs=1 carhits=4 slides=9 recoveries=9 slip=2.611 pushes=2 peak=0.7630 sparks=124 smoke=240 sounds=6 scuffs=12 live=72 player=2 events=6 draws=134 banks=5 yaw=2.938 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=36 blocks=22 rubs=4 lift=216 sides=2 contact=2 pushes=2 peak=0.763 activeCar=0 loc=14259.2 bays=7 light=1.00 safe=False
+R165 TABLE place=1 id=1 slot=1 time=632.7798 delta=0.0000
+R165 TABLE place=2 id=3 slot=1 time=632.8264 delta=0.0466
+R165 TABLE place=3 id=-1 slot=0 time=633.9064 delta=1.1266
+R165 TABLE place=4 id=0 slot=0 time=633.9957 delta=1.2159
+R165 TABLE place=5 id=5 slot=9 time=634.8005 delta=2.0208
+R165 TABLE place=6 id=2 slot=5 time=635.2030 delta=2.4232
+R165 TABLE place=7 id=4 slot=5 time=636.3371 delta=3.5573
+R165 TABLE place=8 id=6 slot=10 time=637.7980 delta=5.0182
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13372 wall=23.62

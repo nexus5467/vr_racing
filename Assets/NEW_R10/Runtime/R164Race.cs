@@ -13,20 +13,35 @@ namespace VRRacing.Desktop
         const float Line=3345.376f;
         const string Prefix="VRRacing.R164.";
         static readonly string[] Levels={"轻松","标准","挑战"};
+        static readonly string[] Contacts={"休闲","标准","激烈"};
         static readonly string[] Regions={"城市","盘山","石林","山口","大桥","海底","终章"};
-        static readonly float[] scratch=new float[12*3*8*2];
+        static readonly float[] scratch=new float[12*3*8*3*3];
         static bool loaded,isolated;
-        static int difficulty,field;
+        static int difficulty,field,contact;
+        public static int ContactLevel {get{Init();return contact;}}
+        public static string ContactName(int level)=>Contacts[Mathf.Clamp(level,0,2)];
+        public static bool TrySetContactLevel(int level,bool persist=true){
+            Init();
+            if((uint)level>=3||(Current&&Current.ContactLocked))return false;
+            contact=level;
+            if(persist&&!isolated){
+                PlayerPrefs.SetInt(Prefix+"Contact",level);
+                PlayerPrefs.Save();
+            }
+            if(Current)Current.RefreshBest();
+            return true;
+        }
+        static bool ValidSize(int size)=>size==4||size==6||size==8;
         public static int FieldSize {get{Init();return field;}}
         public static bool TrySetFieldSize(int size,bool persist=true){
             Init();
-            if((size!=4&&size!=6)||(Current&&Current.DifficultyLocked))return false;
+            if(!ValidSize(size)||(Current&&Current.DifficultyLocked))return false;
             field=size;
             if(persist&&!isolated){
                 PlayerPrefs.SetInt(Prefix+"Field",size);
                 PlayerPrefs.Save();
             }
-            if(Current)Current.RefreshBest();
+            if(Current){Current.Position=size==8?4:3;Current.RefreshBest();}
             return true;
         }
         public static R164Race Current {get;private set;}
@@ -35,9 +50,12 @@ namespace VRRacing.Desktop
         public static string DifficultyName(int level)=>Levels[Mathf.Clamp(level,0,2)];
         public static string StageName(int stage)=>Regions[Mathf.Clamp(stage,0,6)];
         public static float Best(int slot,int level)=>Best(slot,level,FieldSize);
-        public static float Best(int slot,int level,int size)=>Read(slot,level,7,size);
+        public static float Best(int slot,int level,int size)=>Best(slot,level,size,ContactLevel);
+        public static float Best(int slot,int level,int size,int contactLevel)=>Read(slot,level,7,size,contactLevel);
         public static float BestSplit(int slot,int level,int stage)=>BestSplit(slot,level,stage,FieldSize);
-        public static float BestSplit(int slot,int level,int stage,int size)=>(uint)stage<7?Read(slot,level,stage,size):-1;
+        public static float BestSplit(int slot,int level,int stage,int size)=>BestSplit(slot,level,stage,size,ContactLevel);
+        public static float BestSplit(int slot,int level,int stage,int size,int contactLevel)=>
+            (uint)stage<7?Read(slot,level,stage,size,contactLevel):-1;
         public static bool TrySetDifficulty(int level,bool persist=true){
             Init();
             if((uint)level>=3 || (Current&&Current.DifficultyLocked))return false;
@@ -61,21 +79,28 @@ namespace VRRacing.Desktop
 #if UNITY_EDITOR
             isolated|=Application.isBatchMode;
 #endif
-            field=!isolated&&PlayerPrefs.GetInt(Prefix+"Field",6)==4?4:6;
+            field=isolated?8:PlayerPrefs.GetInt(Prefix+"Field",8);
+            if(!ValidSize(field))field=8;
+            contact=isolated?1:PlayerPrefs.GetInt(Prefix+"Contact",1);
+            if((uint)contact>2)contact=1;
             difficulty=isolated?1:Mathf.Clamp(PlayerPrefs.GetInt(Prefix+"Level",1),0,2);
         }
-        // 0..287 are precisely the original four-car keys.
-        static int Record(int slot,int level,int part,int size)=>(size==6?288:0)+(slot*3+level)*8+part;
-        static float Read(int slot,int level,int part,int size){
-            if(size!=4&&size!=6)return -1;
+        // Standard contact retains the old four-car (0..287) and six-car
+        // (288..575) records. New fields never overwrite these keys.
+        static int Record(int slot,int level,int part,int size,int strength){
+            int mode=strength==1?0:strength==0?1:2;
+            return ((mode*3+(size-4)/2)*12*3+slot*3+level)*8+part;
+        }
+        static float Read(int slot,int level,int part,int size,int strength){
+            if(!ValidSize(size)||(uint)strength>=3)return -1;
             if((uint)slot>=12||(uint)level>=3||(uint)part>=8)return -1;
             Init();
-            int index=Record(slot,level,part,size);
+            int index=Record(slot,level,part,size,strength);
             float t=isolated?scratch[index]:PlayerPrefs.GetFloat(Prefix+index,-1);
             return t>0&&t<float.PositiveInfinity?t:-1;
         }
         static void Write(int slot,int level,int part,float time){
-            int index=Record(slot,level,part,FieldSize);
+            int index=Record(slot,level,part,FieldSize,ContactLevel);
             if(isolated)scratch[index]=time;
             else PlayerPrefs.SetFloat(Prefix+index,time);
         }
@@ -86,6 +111,8 @@ namespace VRRacing.Desktop
         public bool CountingDown=>Countdown>0;
         public float Countdown{get;private set;}
         public bool DifficultyLocked=>Started||CountingDown;
+        public bool ContactLocked=>DifficultyLocked;
+        public bool ContactProtected=>simulate||(view&&view.XrActive);
         public bool GridHeld=>gate&&gate.Holding;
         public int StartSignal=>CountingDown?Mathf.Clamp(Mathf.CeilToInt(Countdown),1,3):green>0?4:0;
         public int CountdownCues=>cues!=null?cues.Reds:0;
@@ -105,8 +132,8 @@ namespace VRRacing.Desktop
             int id=StandingDriver(place);
             return id==-2||StandingTime(place)>=0?0:Mathf.Max(0,R164Course.Finish-metres[id+1]);
         }
-        readonly int[] board={0,1,-1,2,3,4};
-        readonly float[] times={-1,-1,-1,-1,-1,-1},metres=new float[6];
+        readonly int[] board={0,1,-1,2,3,4,5,6};
+        readonly float[] times={-1,-1,-1,-1,-1,-1,-1,-1},metres=new float[8];
         public int Slot {get;private set;}=-1;
         public int Stage {get;private set;}
         public int CompletedStages {get;private set;}
@@ -134,8 +161,8 @@ namespace VRRacing.Desktop
         R164RaceCues cues;
         R165StartGate gate;
         double clock,remaining;
-        float fieldTime,green;
-        bool fieldHeld,justLaunched;
+        float fieldTime,contactTime,green;
+        bool fieldHeld,contactHeld,justLaunched;
         float startedAt;
         float lastProgress,lastZ,lastSplit,noticeTime,quiet,changedFor,padTime,cueDelay;
         int confirmed=3,candidate=3,notified=3;
@@ -145,6 +172,7 @@ namespace VRRacing.Desktop
 
         void Awake(){
             Init();
+            Position=FieldSize==8?4:3;
             Current=this;
             roster=FindObjectOfType<PlayerVehicleSwitcher>();
             view=FindObjectOfType<XrViewDirector>();
@@ -187,7 +215,7 @@ namespace VRRacing.Desktop
             return Cycle();
         }
         bool CycleField(){
-            if(TrySetFieldSize(FieldSize==6?4:6)){
+            if(TrySetFieldSize(FieldSize==8?4:FieldSize+2)){
                 Notify("参赛车辆    "+FieldSize+" 辆",1.3f);
                 return true;
             }
@@ -200,6 +228,22 @@ namespace VRRacing.Desktop
             fieldTime+=Mathf.Max(dt,0);
             if(fieldTime<1)return false;
             fieldHeld=true;return CycleField();
+        }
+        bool CycleContact(){
+            if(TrySetContactLevel((ContactLevel+1)%3)){
+                Notify("对抗    "+ContactName(ContactLevel)+(ContactProtected?"    VR 保护开启":""),1.5f);
+                return true;
+            }
+            Notify("本场对抗强度已锁定",1.35f);
+            return false;
+        }
+        public bool HoldContactLevel(bool held,float dt){
+            if(!held){contactTime=0;contactHeld=false;return false;}
+            if(contactHeld)return false;
+            contactTime+=Mathf.Max(dt,0);
+            if(contactTime<1)return false;
+            contactHeld=true;
+            return CycleContact();
         }
         void RefreshBest(){PreviousBest=Best(Slot,Difficulty);}
         void Notify(string text,float duration){
@@ -227,11 +271,15 @@ namespace VRRacing.Desktop
             var key=Keyboard.current;
             if(key!=null&&key.f1Key.wasPressedThisFrame)Cycle();
             if(key!=null&&key.f11Key.wasPressedThisFrame)CycleField();
+            if(key!=null&&key.f12Key.wasPressedThisFrame)CycleContact();
             if(xr){
                 bool hold=XRDevices.GetDeviceAtXRNode(XRNode.LeftHand).TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var x)&&x;
                 if(!simulate||hold)HoldDifficulty(hold,Mathf.Min(Time.unscaledDeltaTime,.1f));
-                bool select=XRDevices.GetDeviceAtXRNode(XRNode.RightHand).TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var a)&&a;
+                var right=XRDevices.GetDeviceAtXRNode(XRNode.RightHand);
+                bool select=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var a)&&a;
                 if(!simulate||select)HoldFieldSize(select,Mathf.Min(Time.unscaledDeltaTime,.1f));
+                bool change=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton,out var b)&&b;
+                if(!simulate||change)HoldContactLevel(change,Mathf.Min(Time.unscaledDeltaTime,.1f));
             }
             if(Started||R148Drive.Starting||!R164Course.Ready||!initialised||AudioListener.pause)return;
             if(R164Course.PlayerStage!=0||R164Course.PlayerMetres>65||!R164Course.ValidRun)return;
@@ -382,10 +430,12 @@ namespace VRRacing.Desktop
                 CompletedStages=Passes=Passed=0;
                 Stage=stage;Progress=lastProgress=progress;lastZ=p.z;
                 FinalGap=0;quiet=.65f;Finishers=0;startedAt=Time.time;
-                for(int k=0;k<6;k++){times[k]=-1;metres[k]=0;board[k]=k-1;}
+                for(int k=0;k<times.Length;k++){times[k]=-1;metres[k]=0;board[k]=k-1;}
                 for(int i=0;i<7;i++)splits[i]=-1;
             }
             if(!Started){
+                var grid=R162Rivals.Current;
+                Position=grid&&grid.Running&&grid.Count==FieldSize-1?Mathf.Clamp(grid.CoursePlace,1,FieldSize):FieldSize==8?4:3;
                 Stage=stage;Progress=lastProgress=progress;
                 Practising=stage!=0||progress>65||!R164Course.ValidRun;
                 lastZ=p.z;initialised=true;

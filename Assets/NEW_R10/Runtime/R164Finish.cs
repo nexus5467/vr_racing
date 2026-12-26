@@ -90,12 +90,12 @@ namespace VRRacing.Desktop
             draw.receiveShadows=false;draw.lightProbeUsage=LightProbeUsage.Off;
             draw.reflectionProbeUsage=ReflectionProbeUsage.Off;
         }
-        // Augment the decoded pier before its single mesh upload. Five ground
-        // inlays, the two additional rank numerals and paired suspended lamps
+        // Augment the decoded pier before its single mesh upload. Seven ground
+        // inlays, the four additional rank numerals and paired suspended lamps
         // share the source's material and coordinate system.
         static Mesh DecodeApron(BinaryReader b){
             int n=b.ReadInt32(),m=b.ReadInt32();
-            const int faces=5+11+2*6*6;
+            const int faces=7+21+2*6*6;
             if(n<3||n+4*faces>65535||m<3||m>400000||m%3!=0)
                 throw new InvalidDataException("R165 apron");
             Vector3 V()=>new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
@@ -120,17 +120,18 @@ namespace VRRacing.Desktop
                 Face(c+a,d,e,family);Face(c-a,e,d,family);
                 Face(c+d,e,a,family);Face(c-d,a,e,family);
             }
-            for(int i=0;i<5;i++)
+            for(int i=0;i<7;i++)
                 Face(BayOffset(i)+y*.007f,x*3.57f,-z*4.10f,20+i);
-            for(int rank=5;rank<=6;rank++){
+            for(int rank=5;rank<=8;rank++){
                 // Match the original pierced seven-segment fascia.
                 for(int j=0;j<7;j++){
-                    if(j==1||(rank==5&&j==4))continue;
+                    int segments=rank==5?109:rank==6?125:rank==7?7:127;
+                    if((segments&(1<<j))==0)continue;
                     bool horizontal=j==0||j==3||j==6;
-                    float u=horizontal?0:(j==2?.244f:-.244f);
-                    float v=j==0?.46f:j==3?-.46f:j==6?0:j==5?.23f:-.23f;
+                    float u=horizontal?0:(j==1||j==2?.244f:-.244f);
+                    float v=j==0?.46f:j==3?-.46f:j==6?0:j==1||j==5?.23f:-.23f;
                     var c=new Vector3(1.58f+3.66f*u,5.2f+3.66f*v,19.61f-.003f*rank);
-                    Face(c,x*(1.83f*(horizontal?.41f:.075f)),y*(1.83f*(horizontal?.075f:.405f)),10+rank);
+                    Face(c,x*(1.83f*(horizontal?.41f:.075f)),y*(1.83f*(horizontal?.075f:.405f)),(rank<7?10:20)+rank);
                 }
             }
             for(int j=-1;j<=1;j+=2){
@@ -146,12 +147,12 @@ namespace VRRacing.Desktop
             var mesh=new Mesh{name="R165 observatory and arrival lane",vertices=p,normals=normal,uv=uv,triangles=t};
             mesh.UploadMeshData(true);return mesh;
         }
-        static Vector3 BayOffset(int i)=>new Vector3(i==0?23:i==1?-23:i==2?-13.8f:i==3?13.8f:-23,0,i==4?-10:0);
+        static Vector3 BayOffset(int i)=>new Vector3(i==0?23:i==1?-23:i==2?-13.8f:i==3?13.8f:i==4?-23:i==5?23:-13.8f,0,i>=4?-10:0);
         static readonly int ArrivalId=Shader.PropertyToID("_R165Arrival");
         static readonly int AxesId=Shader.PropertyToID("_R165Axes");
         static readonly int BaysId=Shader.PropertyToID("_R165Bays");
         static readonly int DockId=Shader.PropertyToID("_Dock");
-        readonly Vector4[] bays=new Vector4[5];
+        readonly Vector4[] bays=new Vector4[7];
         bool illuminated;
         public int ArrivalBays {get;private set;}
         public float PierLight {get;private set;}
@@ -177,7 +178,7 @@ namespace VRRacing.Desktop
             bool dirty=count!=ArrivalBays;
             ArrivalBays=count;
             var rivals=R162Rivals.Current;
-            for(int i=0;i<5;i++){
+            for(int i=0;i<7;i++){
                 var b=BayOffset(i);
                 bool parked=false;
                 if(i<count&&rivals){

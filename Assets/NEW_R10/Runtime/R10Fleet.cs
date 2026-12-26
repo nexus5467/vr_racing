@@ -101,7 +101,7 @@ namespace VRRacing.Desktop
             g.AddComponent<R161Flight>();
             g.AddComponent<R164Navigator>();
             g.AddComponent<R162Rivals>();g.AddComponent<R162Sprint>();
-            g.AddComponent<R164Race>();g.AddComponent<R164Finish>();
+            g.AddComponent<R164Race>();g.AddComponent<R164Finish>();g.AddComponent<R166Impact>();
         }
         void OnEnable(){
             PlayerVehicleSwitcher.PlayerVehicleChanged+=Select;

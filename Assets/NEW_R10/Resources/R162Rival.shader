@@ -19,6 +19,7 @@ Shader "VRRacing/R162/Rival" {
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
    #include "../Shaders/R160Light.hlsl"
+   #include "../Shaders/R166Marks.hlsl"
    CBUFFER_START(UnityPerMaterial)
     float4 _Pigment,_Gear,_FrontHub,_RearHub,_Entry;
     float _Model;
@@ -84,7 +85,7 @@ Shader "VRRacing/R162/Rival" {
     float3 glow=0;
     if(k==0){
      metal=.26;
-     if(_Model>4){
+     if(_Model==5){
       // Deep-blue lower rally livery, with an amber pinstripe wrapping the sill.
       float height=p.y-.046*p.z;
       float mask=smoothstep(.56,.84,abs(p.x))*(1-smoothstep(.34,.365,height));
@@ -92,6 +93,27 @@ Shader "VRRacing/R162/Rival" {
       base=lerp(base,float3(.96,.26,.016),mask*smoothstep(.28,.31,height));
      }
      float aa=clamp(.0012*dist,.002,.023);
+     [branch] if(_Model==9){
+      // 28: dark belt, red lower doors and twin vermilion bonnet threads.
+      float height=p.y+.018*p.z;
+      float sill=1-smoothstep(.423-aa,.423+aa,height);
+      float belt=1-smoothstep(.019-aa,.019+aa,abs(height-.447));
+      float nose=smoothstep(.78,.94,p.z)*smoothstep(.5,.64,p.y);
+      float stripes=1-smoothstep(.021-aa,.021+aa,abs(abs(p.x+.237)-.046));
+      float3 red=float3(.916,.048,.019);
+      base=lerp(base,red,max(sill,nose*stripes));
+      base=lerp(base,float3(.014,.019,.027),max(belt,1-smoothstep(.234,.255,p.y)));
+     }else if(_Model==10){
+      // 73: twin swept silver flanks, broad rear-quarter accent.
+      float flank=smoothstep(.668,.779,abs(p.x));
+      float shape=p.y+.197*p.z;
+      float lower=1-smoothstep(.098-aa,.098+aa,abs(shape-.341));
+      float blade=1-smoothstep(.018-aa,.018+aa,abs(shape-.493));
+      float3 ice=float3(.645,.777,.887);
+      base=lerp(base,ice,max(lower,blade)*flank*(1-smoothstep(.89,.975,p.y)));
+      base=lerp(base,float3(.016,.018,.038),1-smoothstep(.197,.224,p.y));
+      if(p.y>1.04&&p.z< -1.97)base=float3(.044,.023,.078);
+     }
      if(_Entry.w>.5){
       float edge=abs(p.x+.30)-.123;
       float ribbon=1-smoothstep(-aa,aa,edge);
@@ -100,7 +122,7 @@ Shader "VRRacing/R162/Rival" {
       base=lerp(base,float3(.94,.88,.67),1-smoothstep(.004,.007+aa,abs(edge-.030)));
      }
      if(dist<53&&abs(p.x)>.66&&abs(p.z)<.68){
-      float2 panel=float2(sign(p.x)*(p.z-.09),p.y-(_Model<.5?.57:_Model<3?.59:.64));
+      float2 panel=float2(sign(p.x)*(p.z-.09),p.y-(_Model<.5?.57:_Model<3?.59:_Model==9?.593:.64));
       panel.x-=.087*panel.y;
       float edge=length(panel)-.225;
       float outer=1-smoothstep(-aa,aa,edge);
@@ -150,6 +172,12 @@ Shader "VRRacing/R162/Rival" {
     if(k==22){base=_Entry.w>.5?float3(.017,.026,.044):float3(.80,.83,.85);metal=.23;}
     if(k==23){base=float3(.085,.12,.165);metal=.235;}
     if(k==24){base=float3(.018,.11,.49);metal=.25;}
+    if(_Model==10&&k==6){
+     // Preserve a dark centre in both pairs of factory tail rings.
+     float2 centres=abs(abs(p.x)-float2(.677,.475));
+     float2 r2=centres*centres+pow(abs(p.y-float2(.870,.84)),2);
+     glow*=.46+.54*smoothstep(.0015,.005,min(r2.x,r2.y));
+    }
     if(_Model==1&&(k==23||k==0||k==1)&&abs(p.z)<1.25){
      // A continuous anodized sill across the outer skirt and its returns.
      float sill=smoothstep(.65,.79,abs(p.x))*(1-smoothstep(.281,.303,p.y));
@@ -164,6 +192,7 @@ Shader "VRRacing/R162/Rival" {
     lit+=reflectivity*metal*pow(saturate(dot(r,lunar)),40)*.23;
     lit=lerp(lit,R160Receiver(lit,i.p,n,base),k==0?.53:.32);
     lit=lit/(1+.38*lit)+glow;
+    [branch] if(k==0)lit=R166Scuff(lit,i.p,i.n);
     lit=lerp(lit,float3(.065,.106,.19),.32*smoothstep(55,225,dist));
     return half4(lit,1);
    }
