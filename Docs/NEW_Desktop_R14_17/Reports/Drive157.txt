@@ -1,0 +1,51 @@
+R157 motor slot=0 812 / V12 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=0 peak=0.000
+ROAD AUDIO True 48000 Stereo
+STAGE City m=8 offset=0.00 kmh=0.1 contacts=4
+WHEEL 00 contact gap range=-0.0005..-0.0004
+CUE 00 City m=56 kmh=47.1 probe=0 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R157 ROAD 00 mirrorFrames=10 pressureMm=15.1 heat=0.031
+R157 motor slot=0 812 / V12 rpm=3161 gear=1 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=299 peak=0.053
+STAGE Spiral m=12 offset=0.00 kmh=0.0 contacts=4
+WHEEL 01 contact gap range=-0.0005..-0.0003
+CUE 01 Spiral m=1194 kmh=123.4 probe=5 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R157 ROAD 01 mirrorFrames=42 pressureMm=14.1 heat=0.208
+R157 motor slot=0 812 / V12 rpm=5433 gear=2 load=0.07 tunnel=0.00 shifts=1 pops=7 blocks=5561 peak=0.042
+STAGE Stone m=0 offset=-1.04 kmh=123.2 contacts=4
+WHEEL 02 contact gap range=-0.0003..-0.0003
+CUE 02 Stone m=330 kmh=108.9 probe=7 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R157 ROAD 02 mirrorFrames=74 pressureMm=14.6 heat=0.221
+R157 motor slot=0 812 / V12 rpm=4824 gear=2 load=0.08 tunnel=0.00 shifts=1 pops=7 blocks=12201 peak=0.048
+STAGE Exit m=0 offset=0.20 kmh=108.9 contacts=4
+WHEEL 03 contact gap range=-0.0004..-0.0004
+CUE 03 Exit m=872 kmh=154.6 probe=9 lights=(0.00, 0.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R157 ROAD 03 mirrorFrames=114 pressureMm=15.2 heat=0.004
+R157 motor slot=0 812 / V12 rpm=5213 gear=3 load=0.16 tunnel=0.98 shifts=2 pops=8 blocks=16570 peak=0.043
+STAGE Bridge m=0 offset=0.00 kmh=154.7 contacts=4
+WHEEL 04 contact gap range=-0.0005..-0.0005
+CUE 04 Bridge m=910 kmh=175.8 probe=10 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 0.00, 0.00, 0.00)
+R157 ROAD 04 mirrorFrames=158 pressureMm=15.3 heat=0.000
+R157 motor slot=0 812 / V12 rpm=5990 gear=3 load=0.20 tunnel=0.00 shifts=2 pops=8 blocks=17917 peak=0.045
+STAGE Ocean m=0 offset=0.00 kmh=176.0 contacts=4
+WHEEL 05 contact gap range=-0.0005..-0.0003
+CUE 05 Ocean m=1934 kmh=140.7 probe=11 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 0.00, 0.00)
+R157 ROAD 05 mirrorFrames=189 pressureMm=15.6 heat=0.019
+R157 motor slot=0 812 / V12 rpm=6320 gear=2 load=0.13 tunnel=0.58 shifts=3 pops=8 blocks=21848 peak=0.045
+WHEEL 06 contact gap range=-0.0005..-0.0003
+CUE 06 Ocean m=3714 kmh=140.3 probe=12 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 0.00, 0.00)
+R157 ROAD 06 mirrorFrames=221 pressureMm=14.6 heat=0.052
+R157 motor slot=0 812 / V12 rpm=4739 gear=3 load=0.17 tunnel=1.00 shifts=4 pops=8 blocks=24011 peak=0.048
+STAGE Finale m=96 offset=0.00 kmh=140.2 contacts=4
+WHEEL 07 contact gap range=-0.0007..-0.0005
+CUE 07 Finale m=566 kmh=146.0 probe=13 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 1.00, 0.00)
+R157 ROAD 07 mirrorFrames=254 pressureMm=15.2 heat=0.000
+R157 motor slot=0 812 / V12 rpm=5051 gear=3 load=0.28 tunnel=0.00 shifts=4 pops=8 blocks=25830 peak=0.062
+WHEEL 08 contact gap range=-0.0005..-0.0004
+CUE 08 Finale m=2556 kmh=146.6 probe=14 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 1.00, 0.00)
+R157 ROAD 08 mirrorFrames=289 pressureMm=15.6 heat=0.000
+R157 motor slot=0 812 / V12 rpm=5028 gear=3 load=0.24 tunnel=0.00 shifts=4 pops=8 blocks=28124 peak=0.064
+WHEEL 09 contact gap range=-0.0004..-0.0004
+CUE 09 Finale m=3966 kmh=147.4 probe=16 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 1.00, 1.00)
+R157 ROAD 09 mirrorFrames=329 pressureMm=15.0 heat=0.000
+R157 motor slot=0 812 / V12 rpm=4977 gear=3 load=0.17 tunnel=0.00 shifts=4 pops=8 blocks=29756 peak=0.066
+R157 SUMMARY maxTunnel=1.00 shifts=6 fires=8 tunnelEnd=0.000
+ROUND FINISH m=4432 chimes=1 sampleTicks=600 ticks=12953

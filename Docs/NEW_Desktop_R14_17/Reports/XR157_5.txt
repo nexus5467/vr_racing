@@ -1,0 +1,72 @@
+XRTEST initial True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+R148 foley cue=unlock slot=5 name=R148Unlock t=4.230 real=4.232 seconds=0.410 gain=0.3215 paused=False
+XRTEST near 5 eye=(2.70, 1.54, 8.65) unlock=5
+XRTEST physical approach True
+XRTEST open workshop True
+XRTEST no forced VR movement True
+XRTEST thumbstick hold one step True
+XRTEST reset preview True
+XRTEST cancel preview True
+XRTEST rally stand without rack True
+XRTEST VR held Y single mount True
+XRTEST VR unmount True
+XRTEST VR reset auto True
+R148 foley cue=handle slot=5 name=R148Handle t=4.495 real=4.495 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=5 name=R148Open t=4.497 real=4.497 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=5 name=R157 door check t=4.504 real=4.506 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=5 name=R157 door buffer t=4.509 real=4.509 seconds=0.134 gain=0.1929 paused=False
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+R148 foley cue=close slot=5 name=R148Close t=4.565 real=4.566 seconds=0.640 gain=0.5425 paused=False
+R148 foley cue=unlock slot=5 name=R148Unlock t=4.573 real=4.573 seconds=0.410 gain=0.3215 paused=False
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+XRTEST second mount True
+XRTEST four selections True
+XRTEST confirm without boarding True
+R148 foley cue=handle slot=5 name=R148Handle t=4.825 real=4.825 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=5 name=R148Open t=4.827 real=4.827 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=5 name=R157 door check t=4.831 real=4.832 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=5 name=R157 door buffer t=4.835 real=4.835 seconds=0.134 gain=0.1929 paused=False
+XRTEST second visit True
+XRTEST physical lean True
+XRTEST seat centre True
+R148 foley cue=close slot=5 name=R148Close t=5.118 real=5.118 seconds=0.640 gain=0.5425 paused=False
+XRTEST door shut True
+R157 motor slot=5 Rally / unequal four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=0 peak=0.000
+R148 foley cue=belt slot=5 name=R148Belt t=10.074 real=10.084 seconds=0.860 gain=0.3918 paused=True
+XRTEST configuration carried to grid 1/6/3/0 True
+XRTEST rack selection persists True
+XRTEST race Rally / unequal four
+XRTEST retained lean at grid err=3.814697E-06 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+R148 foley cue=ignition slot=5 name=R148Four t=10.144 real=10.146 seconds=1.620 gain=0.3918 paused=True
+R148 foley cue=sweep slot=5 name=R148Sweep t=10.174 real=10.175 seconds=0.840 gain=0.1095 paused=False
+XRTEST dash True
+R148 foley cue=radio slot=5 name=R148Radio t=10.298 real=10.299 seconds=0.360 gain=0.1989 paused=False
+XRTEST drive ready True
+XRTEST grid drift=0.0002729575
+XRTEST no late reset True
+XRTEST suspension True
+XRTEST single powertrain True
+R157 motor slot=5 Rally / unequal four rpm=700 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=59 peak=0.046
+R157 motor slot=6 Targa / flat six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=64 peak=0.055
+R157 motor slot=7 Track / flat-plane V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=70 peak=0.000
+R157 motor slot=8 Widebody / turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=77 peak=0.000
+R157 motor slot=9 PG86 / individual throttles rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=83 peak=0.000
+R157 motor slot=10 S34 / twin turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=85 peak=0.000
+R157 motor slot=11 4x4 / long-stroke V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=88 peak=0.000
+R157 motor slot=0 812 / V12 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=91 peak=0.000
+R157 motor slot=1 Fastback / cross-plane V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=99 peak=0.000
+R157 motor slot=2 Electric GT / twin motor rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+R157 motor slot=3 Hyper / boosted twelve rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=113 peak=0.000
+R157 motor slot=4 Pocket / turbo four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=119 peak=0.000
+R157 motor slot=5 Rally / unequal four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=126 peak=0.000
+XRTEST one active rig and sound after twelve switches True
+XRTEST configuration retained after 12 switches True
+XRTEST DONE errors=0 frames=0

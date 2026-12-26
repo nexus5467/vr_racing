@@ -164,7 +164,8 @@ namespace VRRacing.Desktop
         PG.CarController car;
         float throttle,next;
 
-        public int Overruns{get;private set;}
+        int previousOverruns;
+        public int Overruns=>mix&&mix.CustomMotor?mix.CustomMotor.Backfires:previousOverruns;
         public void Attach(PG.CarController driver,R09Soundscape sound){
             if(!pulse){
                 AudioSource Source(string key){
@@ -187,6 +188,11 @@ namespace VRRacing.Desktop
         }
         void LateUpdate(){
             if(!car||!mix||!pulse)return;
+            if(mix.CustomMotor){
+                if(pulse.isPlaying)pulse.Stop();
+                if(lift.isPlaying)lift.Stop();
+                return;
+            }
             var mode=mix.Timbre;
             bool combustion=mode=="Hammer8"||mode=="Velvet12"||mode=="Tour6";
             if(!combustion){if(pulse.isPlaying)pulse.Stop();return;}
@@ -205,7 +211,7 @@ namespace VRRacing.Desktop
                 lift.pitch=.81f+.38f*rpm;lift.volume=.32f*gain;
                 lift.Play();
                 if(crack&&rpm>.62f&&gas<.09f)lift.PlayOneShot(crack,.49f);
-                next=Time.time+2.7f;Overruns++;
+                next=Time.time+2.7f;previousOverruns++;
             }
             throttle=Mathf.Lerp(throttle,gas,Time.deltaTime*10);
         }

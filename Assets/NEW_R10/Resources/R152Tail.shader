@@ -67,6 +67,33 @@ Shader "VRRacing/R152/Rear optics"
     // Gunmetal carrier, ruby light pipe, amber turn diodes, unlit clear reverse cups.
     half3 pigment=half3(.021,.026,.035);
     half3 hot=0;
+    // Four recessed 812 modules. The physical diffuser faces carry their
+    // own intensities: black carrier, ruby return, stop ring, outboard
+    // indicator and inboard reversing optic. Preserve the car's switch data.
+    [branch] if(type>3.5){
+        half band=saturate(1-abs(abs(r.y+.19*r.x)-.585)*7);
+        half spec=(.043+.19*edge+band*band*(.12+.65*closeUp))*(.15+.85*level);
+        half3 red=half3(1,.009,.0035);
+        half3 metal=half3(.71,.83,1);
+        if(type<4.5){
+            return half4(half3(.011,.014,.021)+metal*(spec*.58+.045*level),1);
+        }
+        half3 glass=red*(.042+.22*level);
+        half3 emission=red*(.018+.071*light+1.26*i.data.w);
+        if(type<5.5){
+            glass=red*(.011+.084*level);
+            emission*=.29;
+        }else if(type>6.5 && type<7.5){
+            glass=half3(.12,.021,.003)*(.4+.6*level);
+            emission=half3(1,.241,.009)*(.012+1.95*i.data.z);
+        }else if(type>=7.5){
+            glass=half3(.12,.14,.169)*(.26+.54*level);
+            emission=half3(1,.95,.846)*(1.84*_RoadReverse);
+        }
+        half3 lit=glass*(.68+.27*face+.13*light)+emission*level*level;
+        lit+=metal*(spec*(.39+.15*light));
+        return half4(lit,1);
+    }
     if(type>.5 && type<1.5){
      pigment=half3(.058,.0018,.0025);
      hot=half3(1,.013,.008)*(.014+.052*light+1.18*i.data.w);

@@ -1,0 +1,50 @@
+R157 motor slot=0 812 / V12 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=0 peak=0.000
+R157 AUDIO True 48000 Stereo
+SPEC 0 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=32000 damper=4091 target=0.500 forceHeight=0.000 anti=0.67 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=0 name=812 / V12 model=0 electric=False shifts=2 fires=1 blocks=542 peak=0.2429 rms=0.0852 tunnel=0.000 damperMin=4075.2 damperMax=4519.6
+ROUND 0 lift=0.735 dive=1.536 roll=0.756 stroke=0.0221 kmh=105.5 gear=2
+R157 motor slot=1 Fastback / cross-plane V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=658 peak=0.132
+SPEC 1 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=23000 damper=3285 target=0.500 forceHeight=0.000 anti=0.42 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=1 name=Fastback / cross-plane V8 model=1 electric=False shifts=4 fires=1 blocks=542 peak=0.2124 rms=0.0884 tunnel=0.000 damperMin=3239.9 damperMax=3891.3
+ROUND 1 lift=1.400 dive=2.300 roll=1.153 stroke=0.0336 kmh=123.2 gear=3
+R157 motor slot=2 Electric GT / twin motor rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=1200 peak=0.047
+SPEC 2 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=29000 damper=4452 target=0.500 forceHeight=0.000 anti=0.6 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=2 name=Electric GT / twin motor model=2 electric=True shifts=0 fires=0 blocks=542 peak=0.1285 rms=0.0505 tunnel=0.000 damperMin=4432.5 damperMax=4947.5
+ROUND 2 lift=1.026 dive=1.743 roll=0.831 stroke=0.0241 kmh=123.1 gear=3
+R157 motor slot=3 Hyper / boosted twelve rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=1742 peak=0.018
+SPEC 3 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=39000 damper=4678 target=0.500 forceHeight=0.000 anti=0.93 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=3 name=Hyper / boosted twelve model=3 electric=False shifts=4 fires=1 blocks=542 peak=0.2545 rms=0.0822 tunnel=0.000 damperMin=4667.0 damperMax=5160.7
+ROUND 3 lift=0.733 dive=1.300 roll=0.569 stroke=0.0166 kmh=122.9 gear=3
+R157 motor slot=4 Pocket / turbo four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=2284 peak=0.125
+SPEC 4 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=22000 damper=3274 target=0.500 forceHeight=0.000 anti=0.33 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=4 name=Pocket / turbo four model=4 electric=False shifts=4 fires=2 blocks=542 peak=0.1851 rms=0.0836 tunnel=0.000 damperMin=3224.4 damperMax=3831.9
+ROUND 4 lift=1.481 dive=2.405 roll=1.294 stroke=0.0376 kmh=123.1 gear=3
+R157 motor slot=5 Rally / unequal four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=2826 peak=0.050
+SPEC 5 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=21000 damper=3615 target=0.500 forceHeight=0.000 anti=0.26 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=5 name=Rally / unequal four model=5 electric=False shifts=4 fires=1 blocks=543 peak=0.2099 rms=0.1083 tunnel=0.000 damperMin=3526.4 damperMax=4271.8
+ROUND 5 lift=1.510 dive=2.433 roll=1.417 stroke=0.0412 kmh=123.2 gear=3
+R157 motor slot=6 Targa / flat six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=3369 peak=0.104
+SPEC 6 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=27000 damper=3627 target=0.500 forceHeight=0.000 anti=0.55 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=6 name=Targa / flat six model=6 electric=False shifts=4 fires=1 blocks=542 peak=0.2275 rms=0.0980 tunnel=0.000 damperMin=3593.5 damperMax=4191.6
+ROUND 6 lift=1.126 dive=1.908 roll=0.926 stroke=0.0269 kmh=123.1 gear=3
+R157 motor slot=7 Track / flat-plane V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=3911 peak=0.080
+SPEC 7 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=44000 damper=5393 target=0.500 forceHeight=0.000 anti=1.06 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=7 name=Track / flat-plane V8 model=7 electric=False shifts=4 fires=2 blocks=542 peak=0.2298 rms=0.0813 tunnel=0.000 damperMin=5387.2 damperMax=5786.3
+ROUND 7 lift=0.657 dive=1.157 roll=0.507 stroke=0.0148 kmh=122.9 gear=3
+R157 motor slot=8 Widebody / turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=4453 peak=0.077
+SPEC 8 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=30000 damper=3891 target=0.500 forceHeight=0.000 anti=0.52 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=8 name=Widebody / turbo six model=8 electric=False shifts=4 fires=2 blocks=542 peak=0.2121 rms=0.0919 tunnel=0.000 damperMin=3862.5 damperMax=4410.1
+ROUND 8 lift=1.038 dive=1.752 roll=0.834 stroke=0.0243 kmh=123.1 gear=3
+R157 motor slot=9 PG86 / individual throttles rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=4995 peak=0.073
+SPEC 9 kg=1200 com=(0.000, 0.450, 0.310) constraints=None inertia=(1689.3, 1773.1, 317.5) travel=0.170 spring=28000 damper=3976 target=0.500 forceHeight=0.000 anti=0.5 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=9 name=PG86 / individual throttles model=9 electric=False shifts=3 fires=1 blocks=542 peak=0.1742 rms=0.0772 tunnel=0.000 damperMin=3874.8 damperMax=4856.8
+ROUND 9 lift=1.936 dive=3.878 roll=1.294 stroke=0.0312 kmh=101.5 gear=3
+R157 motor slot=10 S34 / twin turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=5537 peak=0.047
+SPEC 10 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2507.5, 2538.7, 658.6) travel=0.200 spring=34000 damper=4292 target=0.500 forceHeight=0.000 anti=0.58 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=10 name=S34 / twin turbo six model=10 electric=False shifts=4 fires=2 blocks=543 peak=0.1965 rms=0.0834 tunnel=0.000 damperMin=4281.4 damperMax=4570.1
+ROUND 10 lift=0.990 dive=1.651 roll=1.111 stroke=0.0315 kmh=121.7 gear=3
+R157 motor slot=11 4x4 / long-stroke V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=6080 peak=0.062
+SPEC 11 kg=2000 com=(0.000, 0.100, 0.259) constraints=None inertia=(3082.3, 2460.7, 1481.1) travel=0.300 spring=30000 damper=4319 target=0.500 forceHeight=0.000 anti=0.58 root=(1.00, 1.00, 1.00) car=Player Car
+R157 AUDIOCAR slot=11 name=4x4 / long-stroke V8 model=11 electric=False shifts=4 fires=1 blocks=542 peak=0.2117 rms=0.0950 tunnel=0.000 damperMin=4116.7 damperMax=5362.6
+ROUND 11 lift=1.921 dive=2.401 roll=2.603 stroke=0.0643 kmh=90.6 gear=3
+ROUND DONE errors=0

@@ -19,7 +19,7 @@ namespace VRRacing.Desktop
         public float ActionTime=>Elapsed-approach;
         public float Brightness(int id)=>lights[id].w;
         float dwell,since,away,stride,approach,travel;
-        bool handle,opening,closing,shut;
+        bool handle,opening,closing;
         Vector3 previous;
         Quaternion initial;
         public void Setup(R147Catalogue cat,Camera camera){
@@ -81,11 +81,11 @@ namespace VRRacing.Desktop
         public void Begin(int id,bool xr){
             Unlock(id);Focused=id;
             Elapsed=travel=stride=0;
-            handle=opening=closing=shut=false;points.Clear();
+            handle=opening=closing=false;points.Clear();
             var car=book.cars[id];
             Door=car.root.GetComponent<R148Door>();
-            if(!Door){Door=car.root.gameObject.AddComponent<R148Door>();Door.Rig(car,id);}
-            Door.Open(0);
+            if(!Door||!Door.Hinge){Door=car.root.gameObject.AddComponent<R148Door>();Door.Rig(car,id);}
+            Door.Open(0);Door.Connect(sound);
             var t=car.root;initial=eye.transform.rotation;
             points.Add(eye.transform.position);
             var q=t.InverseTransformPoint(points[0]);
@@ -150,13 +150,17 @@ namespace VRRacing.Desktop
             float t=ActionTime;
             for(int i=0;i<12;i++)lights[i].w=Mathf.Lerp(lights[i].w,i==Focused?1:0,1-Mathf.Exp(-dt*5));
             Publish(dt);
+            Door.Release(t);
             if(!handle&&t>=0){handle=true;sound.Play("handle",Focused,Door.Handle);}
             if(!opening&&t>=.193f){opening=true;sound.Play("open",Focused,Door.Handle);}
             if(!closing&&t>=2.79f)closing=true;
             float swing=Fade((t-.21f)/.79f);
-            if(closing)swing=1-Fade((t-2.79f)/.57f);
+            if(closing){
+                float u=Mathf.Clamp01((t-2.79f)/.57f);
+                // The closer picks up speed after the initial pull.
+                swing=1-Fade(u*(.81f+.19f*u));
+            }
             Door.Open(swing);
-            if(!shut&&t>=3.29f){shut=true;sound.Play("close",Focused,Door.Handle);}
             if(!xr)Desktop(t);
             return t;
         }

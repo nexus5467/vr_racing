@@ -1,0 +1,30 @@
+NEW R14.17 / 812
+Rebuilt from NEW R14.16 inputs. All three hashes match player sources.
+rear arch -1 74 rim samples
+rear arch 1 75 rim samples
+shell 62831 112900 step mm 2.6385218010086895 arch max mm 23.093911057374626 bad 0
+old negative 0
+step points 322 signed normal min 7.983231279343466e-09
+ring error
+-1 [ 5.60228679 14.66001737 23.09391106] [1.78069885e-05 4.99517590e-05 6.07807233e-03]
+1 [ 3.48824839  7.77619084 20.23317771] [2.08765795e-05 4.74984897e-05 9.59879904e-03]
+retired old rear reflector triangles 12000
+retired nested front projector triangles 10096
+front lights 2340 -> 7084
+tail lights 7024 -> 11136
+net triangles -11383
+R10Kit.bytes 6032364 d1911f119a52122695aab7778f7faebec56c986e075e2ee5107309f1e8ed02d8
+R152FrontOptics.bytes 390758 cdbdbd1908176e83a3e6622c8286c661ddc367cafe3bab982afb8d3000f8c88d
+R152TailFit.bytes 1822812 5d6fb78f0e70455b9a3f78b6ea928ef393cb3dc43850d28871d0eb16f788ef3a
+Belt rise over 17 mm under hinge, before/after mm 0.287 2.783
+R152FrontOptics.bytes 5076 vertices 7084 triangles. All 11 other records identical
+R152TailFit.bytes 7844 vertices 11136 triangles. All 11 other records identical
+Net 812 triangles -11383
+Front -1 (8, 9, 10, 12) inside cover, sampled axial margin mm 0.379
+Front -1 (11,) inside cover, sampled axial margin mm 11.734
+Rear -1 False above backing, sampled axial margin mm 7.425
+Rear -1 True above backing, sampled axial margin mm 7.426
+Front 1 (8, 9, 10, 12) inside cover, sampled axial margin mm 1.022
+Front 1 (11,) inside cover, sampled axial margin mm 13.307
+Rear 1 False above backing, sampled axial margin mm 6.817
+Rear 1 True above backing, sampled axial margin mm 6.817

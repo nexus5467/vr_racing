@@ -1,0 +1,97 @@
+R148 foley cue=unlock slot=0 name=R148Unlock t=3.849 real=3.853 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=0 name=R148Handle t=4.104 real=4.120 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=0 name=R148Open t=4.104 real=4.120 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=0 name=R157 door check t=4.104 real=4.291 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=0 name=R157 door buffer t=4.104 real=4.292 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=0 name=R148Close t=4.293 real=4.383 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 0 p=(-0.8725, 0.6473, -0.9663)
+ROUND 0 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=1 name=R148Unlock t=4.386 real=4.386 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=1 name=R148Handle t=4.637 real=4.639 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=1 name=R148Open t=4.637 real=4.639 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=1 name=R157 door check t=4.637 real=4.684 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=1 name=R157 door buffer t=4.637 real=4.685 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=1 name=R148Close t=4.685 real=4.783 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 1 p=(-0.7814, 0.6698, -0.7429)
+ROUND 1 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=2 name=R148Unlock t=4.785 real=4.785 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=2 name=R148Handle t=5.036 real=5.038 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=2 name=R148Open t=5.036 real=5.038 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=2 name=R157 door check t=5.036 real=5.077 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=2 name=R157 door buffer t=5.036 real=5.077 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=2 name=R148Close t=5.078 real=5.170 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 2 p=(-0.7708, 0.6564, -0.5378)
+ROUND 2 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=3 name=R148Unlock t=5.172 real=5.172 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=3 name=R148Handle t=5.422 real=5.427 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=3 name=R148Open t=5.422 real=5.427 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=3 name=R157 door check t=5.422 real=5.462 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=3 name=R157 door buffer t=5.422 real=5.462 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=3 name=R148Close t=5.463 real=5.562 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 3 p=(-0.7183, 0.5768, -0.6634)
+ROUND 3 open=57.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=4 name=R148Unlock t=5.563 real=5.564 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=4 name=R148Handle t=5.814 real=5.817 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=4 name=R148Open t=5.814 real=5.817 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=4 name=R157 door check t=5.814 real=5.852 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=4 name=R157 door buffer t=5.814 real=5.852 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=4 name=R148Close t=5.853 real=5.951 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 4 p=(-0.6867, 0.6386, -0.7135)
+ROUND 4 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=5 name=R148Unlock t=5.953 real=5.953 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=5 name=R148Handle t=6.203 real=6.205 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=5 name=R148Open t=6.203 real=6.206 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=5 name=R157 door check t=6.203 real=6.254 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=5 name=R157 door buffer t=6.203 real=6.255 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=5 name=R148Close t=6.256 real=6.388 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 5 p=(-0.7541, 0.6514, -0.7945)
+ROUND 5 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=6 name=R148Unlock t=6.407 real=6.415 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=6 name=R148Handle t=6.670 real=6.673 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=6 name=R148Open t=6.670 real=6.673 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=6 name=R157 door check t=6.670 real=6.708 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=6 name=R157 door buffer t=6.670 real=6.708 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=6 name=R148Close t=6.709 real=6.812 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 6 p=(-0.7341, 0.6202, -0.7977)
+ROUND 6 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=7 name=R148Unlock t=6.813 real=6.814 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=7 name=R148Handle t=7.064 real=7.067 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=7 name=R148Open t=7.064 real=7.067 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=7 name=R157 door check t=7.064 real=7.100 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=7 name=R157 door buffer t=7.064 real=7.100 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=7 name=R148Close t=7.101 real=7.193 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 7 p=(-0.7173, 0.5814, -0.6329)
+ROUND 7 open=56.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=8 name=R148Unlock t=7.195 real=7.195 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=8 name=R148Handle t=7.446 real=7.448 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=8 name=R148Open t=7.446 real=7.449 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=8 name=R157 door check t=7.446 real=7.520 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=8 name=R157 door buffer t=7.446 real=7.520 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=8 name=R148Close t=7.521 real=7.585 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 8 p=(-0.7386, 0.6176, -0.7902)
+ROUND 8 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=9 name=R148Unlock t=7.587 real=7.587 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=9 name=R148Handle t=7.837 real=7.840 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=9 name=R148Open t=7.837 real=7.840 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=9 name=R157 door check t=7.837 real=7.863 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=9 name=R157 door buffer t=7.837 real=7.863 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=9 name=R148Close t=7.864 real=7.926 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 9 p=(0.6752, 0.7272, -0.5886)
+ROUND 9 open=63.0 closed=0.00 side=1
+R148 foley cue=unlock slot=10 name=R148Unlock t=7.927 real=7.927 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=10 name=R148Handle t=8.178 real=8.180 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=10 name=R148Open t=8.178 real=8.180 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=10 name=R157 door check t=8.178 real=8.203 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=10 name=R157 door buffer t=8.178 real=8.203 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=10 name=R148Close t=8.204 real=8.264 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 10 p=(0.7254, 0.7860, -0.5547)
+ROUND 10 open=63.0 closed=0.00 side=1
+R148 foley cue=unlock slot=11 name=R148Unlock t=8.265 real=8.265 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=11 name=R148Handle t=8.516 real=8.518 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=11 name=R148Open t=8.516 real=8.518 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=11 name=R157 door check t=8.516 real=8.540 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=11 name=R157 door buffer t=8.516 real=8.540 seconds=0.134 gain=0.1929 paused=False
+R148 foley cue=close slot=11 name=R148Close t=8.541 real=8.605 seconds=0.640 gain=0.5425 paused=False
+R157 LATCH 11 p=(-0.6796, 1.0260, -0.2317)
+ROUND 11 open=59.0 closed=0.00 side=-1
+ROUND DONE

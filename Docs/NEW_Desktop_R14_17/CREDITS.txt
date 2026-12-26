@@ -1,0 +1,171 @@
+NEW R14.17 / Player suspension, vehicle sound, door hardware and 812 revisions
+Original procedural powertrain synthesis, new door cues, vehicle geometry edits and shader work on the existing project. Engine audio is synthesized for gameplay and does not claim to be OEM recordings. Review media captures the existing game mix and new effects. Prior credits and licenses remain applicable.
+
+NEW R14.16 / Clear coat, laminated glass, tyre contact, rotors and 812 body details
+New procedural finishes and component meshes on existing vehicles. Original game mix in entry clip. Silent studio gallery. All prior credits and licenses apply.
+
+NEW R14.15 / Twelve wheel designs and showroom configuration
+Original procedural rims, calipers, tyre details and 812 grille, bumper and liner inserts. Existing vehicle bodywork, lighting, audio and third-party terms retained. Silent wheel gallery and a simulated boarding clip with the game mix. No new third-party assets.
+
+NEW R14.14 / Rally 06 and 812 panel reflections
+New original wheels, wheel arch trim, mud flaps and paint graphics on the existing Rally Hatch model. Existing rally auxiliary lamps separated into a detachable kit. Refined normals along the 812 doors. The silent track reel and showroom recording use the project assets and original game mix. All prior credits and licenses apply.
+
+NEW R14.13 / Track paint, vehicle signals and 812 surface refinement
+Reuses existing project models and light assemblies. The route montage is silent. The entry preview uses the original game mix. No new third-party assets. All original credits and licenses apply.
+
+NEW R14.12 / Showroom optics and finishes
+New optical inserts fitted to the existing vehicle meshes, suspended studio lighting and a revised clear coat. The lighting reel is silent. The entry clip uses the existing project audio. Original asset terms continue to apply. No additional third-party recordings, models or textures.
+
+NEW R14.11 / Showroom material and lighting pass
+New contact volume baked from project geometry, exhibition mirrors, bucket-seat and threshold detailing, corrected hardware faces and tyre placement. The clip uses Tuanjie frame capture and the original project mix. Original asset terms continue to apply. No additional third-party music, models or textures.
+
+NEW R14.10 / Showroom close inspection
+New door trim, material response and near-field mesh refinements using the existing project vehicles and cabin assets. Original asset terms continue to apply. No additional third-party assets.
+
+NEW R14.9 / VR boarding and exhibition finishes
+New tracked gallery navigation, driver-side waiting, seated pose handoff, readiness fade, material and lighting updates. No new third-party models, textures or music. The preview uses simulated head poses in Tuanjie and the existing project sound assets. Original asset terms continue to apply.
+
+NEW R14.8 / Approach, entry and ignition
+New exhibition lighting, door articulation and edge trim, camera paths, cluster self-test, radio sequencing and fifteen original synthesised sounds. All show cars continue to reference the project vehicles. Original asset terms continue to apply.
+
+NEW R14.7 / Harbour showroom and car stereo
+New exhibition space and finishes, walking and vehicle handoff, door latch, stereo controls, and three original synthesised loops made for VR Racing. The static show cars reference the visual assets of the existing drivable fleet. Original terms continue to apply. The 48-second music sampler is edited from the three new stereo loops.
+
+NEW R14.6 / City, highlands and karst
+New street and terrain geometry, sunlight bake, material response, cockpit colour transitions and engine EQ. The game continues to use its existing models, textures and audio under their original terms. The A/B file is an offline four-layer comparison using the 812 source clips, without other effects.
+
+NEW R14.5 / Ocean encounter
+Both existing MoonHarvest creatures use the project's original assets and animation. New path controls, water shading, cabin response and five synthetic audio cues were made for this game. Original asset terms continue to apply. The preview uses in-engine footage, scripted driver head rotations and a stereo reconstruction from game event data, with Thermocline and Velvet12 from the project.
+
+NEW R14.4 / Cabin lighting
+The light samples are baked from this project. Added front footwells and sills, optical and mirror tuning, front-door glass from existing vehicles, and interior responses to the route. The driving reel uses the existing Headland score. All previous credits and terms continue to apply.
+
+NEW R14.3 / Driver view
+New interior curves, roof trim, material response and contact shading for the existing roster. The driver-view film uses in-engine captures with a scripted glance and the project theme Headland. Base vehicles and textures retain their original terms.
+
+NEW R14.2 / Rear cabins
+Rear trim, seating and accessory meshes are project-specific designs for the existing roster. Original vehicle credits and terms below continue to apply.
+
+NEW R14.1 / Cabin finishes
+Reuses the project R08 leather_white, Metal032 and Rubber004 normal and roughness assets. See the earlier attribution entries below. Added material responses, seat assignments and local surface projection.
+
+NEW R14 / Body and upholstery
+Panel curvature, wheel arch returns, cabin upholstery, facade details and terrain additions are project-specific modifications of the previous version. The orbit uses in-engine footage with the project theme Headland. Prior model, engine and third-party asset terms continue to apply.
+
+NEW R13 / Desktop
+The main race cycles through twelve cars. Cabin contact lighting, control movements, fitted rear-view surfaces and animated wet windscreens were developed for this project. The accompanying comparison uses R12 and R13 captures. The control reel uses Headland and the rain reel uses R11Drizzle from this project. Previous credits follow for source and attribution history.
+
+NEW R12 / Cockpit
+Custom trim, door fittings, switchgear, shifters, control surfaces and tiled grain made for this project. All underlying vehicles retain their respective original terms. Tour footage uses the project's existing Headland theme. No third-party reference photographs are embedded.
+
+NEW R11 / Desktop
+All twenty cockpit designs are original project-specific adaptations of the supplied vehicles. Added rain and exhaust transients are synthesized. The companion sound is based on the project's procedural Abyss_Call.
+The underlying models, materials, audio and software retain their original terms. The two driving films include the in-game mix. The two detail films are silent.
+
+NEW R10 / 812 and route update
+
+The vehicle panels are derived from the project's existing 812. The panel refinement, mirror binding, wheel package, lighting and track additions were prepared for this branch. The source vehicle and previous art remain subject to their respective terms.
+
+This version uses two excerpts from Creative Commons Zero recordings.
+Beetlemuse, Car Go Fast!, https://freesound.org/people/Beetlemuse/sounds/678961/
+Source https://cdn.freesound.org/previews/678/678961_10334845-hq.mp3
+R10Lift uses a filtered mono excerpt from 2.578 s to 3.983 s with fades.
+
+holderall, Open header V8 cars idling and revving, https://freesound.org/people/holderall/sounds/432508/
+Source https://cdn.freesound.org/previews/432/432508_2758260-hq.mp3
+R10Pulse uses a mono low-frequency excerpt from 19.59 s to 20.84 s with a loop crossfade.
+
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+The clips add engine and exhaust texture. Neither is identified as a recording of the 812.
+The route reflection samples and recordings were captured in the local game project. The art and audio notes for the preceding versions follow.
+
+NEW R09 / Desktop / Audio
+
+Headland, three music stems, seven ambiences, eight accents and five tonal engine layers are original procedural audio for this project. The source recipes and test captures accompany this build. No commercial soundtrack or third-party creature recording was sampled in this update. Previous gameplay audio, vehicle and environment asset terms still apply.
+
+NEW R08 / 终章 • 月下云港
+
+Lunar surface texture adapted from CGI Moon Kit
+NASA's Scientific Visualization Studio, Ernie Wright (USRA), Noah Petro (NASA/GSFC), LRO/LROC WAC.
+https://svs.gsfc.nasa.gov/4720/
+https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg
+The lunar albedo is resampled to a 1K texture. Lunar phase, scale, position, halo and illumination are artistic.
+
+Night sky adapted from Deep Star Maps 2020
+NASA/Goddard Space Flight Center Scientific Visualization Studio, Ernie Wright.
+Gaia DR2, ESA/Gaia/DPAC.
+https://svs.gsfc.nasa.gov/4851/
+https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004800/a004851/starmap_2020_4k_gal.exr
+Tone-mapped and compressed in Galactic coordinates. No endorsement by any contributing organization is implied.
+
+R07 CC0 surface sets, rescaled and repacked for PCVR
+snow_field_aerial | Rob Tuytel | https://polyhaven.com/a/snow_field_aerial
+snow_02 | Rob Tuytel | https://polyhaven.com/a/snow_02
+marble_cliff_04 | Amal Kumar | https://polyhaven.com/a/marble_cliff_04
+asphalt_track | Dimitrios Savva | https://polyhaven.com/a/asphalt_track
+grey_roof_tiles | Rob Tuytel | https://polyhaven.com/a/grey_roof_tiles
+japanese_cedar_planks | Charlotte Baglioni,Rico Cilliers | https://polyhaven.com/a/japanese_cedar_planks
+granite_tile | Charlotte Baglioni | https://polyhaven.com/a/granite_tile
+grey_plaster | Rob Tuytel | https://polyhaven.com/a/grey_plaster
+leather_white | Rob Tuytel | https://polyhaven.com/a/leather_white
+Metal032 | ambientCG | https://ambientcg.com/view?id=Metal032
+Rubber004 | ambientCG | https://ambientcg.com/view?id=Rubber004
+
+NEW R08 uses original synthesized noise, tuned resonances, bridge and wheel sounds and a four-note chime. Motor harmonics are used for the preview mix only. Runtime car audio stays with the original game. No external recording or music sample.
+
+The preview shows the team's original 812, R06/R07 add-ons and custom scenery. No original 812 mesh or game-owned gate is distributed in the R08 packages.
+
+Credit lines for Sports Cars (CC BY 4.0). Copy the lines for the models you use.
+
+"Hypercar" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Track Day Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Mid-Engine Sports Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"V12 Grand Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Widebody Drift Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Targa Sports Car" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Classic V8 Fastback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Drag Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Super Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Electric Sports Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Rally Hatchback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Pocket Rocket Hatch" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+
+If you use the whole pack, one line is enough:
+"Sports Cars" by vinish.dev (https://vinish.dev/free-3d-models/sports-cars/), CC BY 4.0
+
+https://creativecommons.org/licenses/by/4.0/
+Changes in the VR12 adaptation: coordinate conversion, wheel orientation normalization, material batching with palettes, URP materials, altered glass transparency and camera mount suggestions and removal of 112 duplicate lamp lens triangles on Rally Hatchback. Original models and textures by vinish.dev. Cockpit previews are renders of the models. No endorsement implied.
+
+R04 builds on R03. Added seat upholstery, bolsters, door hardware and safety belt fittings. Rebuilt the islands, freight docks, waterfalls and airships.
+R03 added steering geometry, door switches, trim, driver instruments, console and vents.
+R02 changes: whitebox-only surface remapping, physical switches, dials, paddles,
+steering markers, console geometry, normalized transforms and optional driver markers.
+Dials, display plots and switch faces are static scale studies. No working telemetry.
+No original Ferrari mesh or HollowRift content is included. The optional editor
+menu locates the project's own portal in the current scene.
+
+Additional sources: Poly Haven (CC0, https://polyhaven.com/license).
+Selected components, mesh reduction, reassembly, rescaling, placement,
+geometry-only material replacement. No endorsement is implied.
+
+Bronze Whale Statue / Tina / https://polyhaven.com/a/bronze_whale_statue
+Coastal Cliff 04 / Rob Tuytel, Rico Cilliers / https://polyhaven.com/a/coastal_cliff_04
+Large Castle Door / Tina / https://polyhaven.com/a/large_castle_door
+Modular Factory Facade / James Ray Cock / https://polyhaven.com/a/modular_factory_facade
+Modular Wooden Pier / Rico Cilliers / https://polyhaven.com/a/modular_wooden_pier
+Mountainside / Dario Barresi, Rico Cilliers / https://polyhaven.com/a/mountainside
+Namaqualand Cliff 01 / Jenelle van Heerden, Rico Cilliers / https://polyhaven.com/a/namaqualand_cliff_01
+Overhead Crane / Timothy3D / https://polyhaven.com/a/overhead_crane
+Vintage Suitcase / Maximilian Schuster / https://polyhaven.com/a/vintage_suitcase
+Wooden Barrels 01 / James Ray Cock / https://polyhaven.com/a/wooden_barrels_01
+Wooden Crate 01 / James Ray Cock / https://polyhaven.com/a/wooden_crate_01
+Wooden Crate 02 / James Ray Cock, Jurita Burger / https://polyhaven.com/a/wooden_crate_02
+
+R08 remaps the sports cars to night finishes and restores the separate body and wheel material slots. Retains R04 controls and cabin detail.
+
+NEW R08.1 / Highland additions
+rock_face_03 by Dario Barresi and Rico Cilliers | CC0 | https://polyhaven.com/a/rock_face_03
+mossy_rock by Rob Tuytel | CC0 | https://polyhaven.com/a/mossy_rock
+concrete_wall_005 by Dario Barresi and Dimitrios Savva | CC0 | https://polyhaven.com/a/concrete_wall_005
+Triplanar rock, lichen and aggregate maps are adapted from the existing R07 material library. Repeated rock ledges, spurs and pines use R06 and R08 geometry.
+The existing project model and swim animation are used in the encounter. The R08.1 call is an original synthesized sound made with pitch curves, harmonic resonances, filtered noise and convolution. No audio recording or sample was taken from another game.

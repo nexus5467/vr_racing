@@ -51,6 +51,31 @@ namespace PG
         float[] EngineSourcesRanges = new float[1] { 1f };
         List<AudioSource> EngineSources = new List<AudioSource>();
 
+        // R157 uses one stereo motor for the selected player. Only suspend
+        // our own dedicated engine buses; wheel, wind, glass, collision and
+        // suspension remain under VehicleSFX. AI never opts into this path.
+        bool externalMotor, electricMotor;
+        public void ExternalMotor(bool active, bool electric)
+        {
+            externalMotor = active;
+            electricMotor = active && electric;
+            HoldMotorSources();
+        }
+
+        void HoldMotorSources()
+        {
+            void Hold(AudioSource s)
+            {
+                if (!s || !s.isActiveAndEnabled) return;
+                if (externalMotor) s.Pause();
+                else s.UnPause();
+            }
+            if (EngineSources.Count == 0) Hold(EngineSourceRef);
+            else foreach (var source in EngineSources) Hold(source);
+            Hold(TurboSource);
+            Hold(BoostSource);
+        }
+
         protected override void Start ()
         {
             base.Start ();
@@ -165,6 +190,8 @@ namespace PG
                 UpdateAction += UpdateEngine;
             }
 
+            // On a switch the request can precede Start and the engine clones.
+            if (externalMotor) HoldMotorSources();
             if (SpeedWindSource && SpeedWindSource.gameObject.activeInHierarchy)
             {
                 UpdateAction += UpdateWindEffect;
@@ -174,7 +201,7 @@ namespace PG
 
         void StartEngine (float startDellay)
         {
-            if (StartEngineClip != null)
+            if (!electricMotor && StartEngineClip != null)
             {
                 OtherEffectsSource.PlayOneShot (StartEngineClip);
             }
@@ -182,7 +209,7 @@ namespace PG
 
         void StopEngine ()
         {
-            if (StopEngineClip != null)
+            if (!electricMotor && StopEngineClip != null)
             {
                 OtherEffectsSource.PlayOneShot (StartEngineClip);
             }
@@ -191,6 +218,7 @@ namespace PG
         //Base engine sounds
         void UpdateEngine ()
         {
+            if (externalMotor) return;
             if (Car.EngineIsOn)
             {
                 if (EngineSources.Count == 0 && EngineSourceRef && EngineSourceRef.gameObject.activeInHierarchy)
@@ -256,6 +284,7 @@ namespace PG
         //Additional turbo sound
         void UpdateTurbo ()
         {
+            if (externalMotor) return;
             if (Car.Engine.EnableTurbo && TurboSource && TurboSource.gameObject.activeInHierarchy)
             {
                 TurboSource.volume = Mathf.Lerp (0, MaxTurboVolume, Car.CurrentTurbo);
@@ -271,6 +300,7 @@ namespace PG
         //Additional boost sound
         void UpdateBoost ()
         {
+            if (externalMotor) return;
             if (Car.Engine.EnableBoost && BoostSource && BoostSource.gameObject.activeInHierarchy)
             {
                 if (Car.InBoost && !BoostSource.isPlaying)
@@ -304,6 +334,7 @@ namespace PG
 
         void OnBackFire ()
         {
+            if (externalMotor) return;
             if (BackFireClips != null && BackFireClips.Count > 0)
             {
                 OtherEffectsSource.PlayOneShot (BackFireClips[Random.Range (0, BackFireClips.Count - 1)]);

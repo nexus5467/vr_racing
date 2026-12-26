@@ -1,0 +1,26 @@
+R157 AUDIO True 48000 Stereo
+SPEC 0 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=25000 damper=3500 target=0.500 forceHeight=0.000 anti=0.9 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 0 lift=0.896 dive=1.911 roll=0.670 stroke=0.0197 kmh=105.7 gear=2
+SPEC 1 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=25000 damper=3500 target=0.500 forceHeight=0.000 anti=0.9 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 1 lift=1.156 dive=1.998 roll=0.689 stroke=0.0202 kmh=123.1 gear=3
+SPEC 2 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=25000 damper=3500 target=0.500 forceHeight=0.000 anti=0.9 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 2 lift=1.157 dive=1.998 roll=0.689 stroke=0.0202 kmh=123.1 gear=3
+SPEC 3 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=25000 damper=3500 target=0.500 forceHeight=0.000 anti=0.9 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 3 lift=1.156 dive=2.002 roll=0.690 stroke=0.0202 kmh=123.1 gear=3
+SPEC 4 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=25000 damper=3500 target=0.500 forceHeight=0.000 anti=0.9 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 4 lift=1.156 dive=2.002 roll=0.689 stroke=0.0202 kmh=123.1 gear=3
+SPEC 5 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=25000 damper=3500 target=0.500 forceHeight=0.000 anti=0.9 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 5 lift=1.156 dive=1.999 roll=0.689 stroke=0.0202 kmh=123.1 gear=3
+SPEC 6 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=25000 damper=3500 target=0.500 forceHeight=0.000 anti=0.9 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 6 lift=1.156 dive=1.998 roll=0.689 stroke=0.0202 kmh=123.1 gear=3
+SPEC 7 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=25000 damper=3500 target=0.500 forceHeight=0.000 anti=0.9 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 7 lift=1.157 dive=1.998 roll=0.689 stroke=0.0202 kmh=123.1 gear=3
+SPEC 8 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=25000 damper=3500 target=0.500 forceHeight=0.000 anti=0.9 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 8 lift=1.156 dive=1.998 roll=0.689 stroke=0.0202 kmh=123.1 gear=3
+SPEC 9 kg=1200 com=(0.000, 0.450, 0.310) constraints=None inertia=(1689.3, 1773.1, 317.5) travel=0.170 spring=20000 damper=3200 target=0.500 forceHeight=0.000 anti=0.5 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 9 lift=2.223 dive=4.303 roll=1.408 stroke=0.0340 kmh=101.8 gear=3
+SPEC 10 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2507.5, 2538.7, 658.6) travel=0.200 spring=25000 damper=3500 target=0.500 forceHeight=0.000 anti=0.9 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 10 lift=1.244 dive=2.115 roll=0.968 stroke=0.0277 kmh=121.6 gear=3
+SPEC 11 kg=2000 com=(0.000, 0.100, 0.259) constraints=None inertia=(3082.3, 2460.7, 1481.1) travel=0.300 spring=25000 damper=2000 target=0.500 forceHeight=0.000 anti=0.5 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 11 lift=2.789 dive=2.832 roll=3.293 stroke=0.0810 kmh=90.6 gear=3
+ROUND DONE errors=0

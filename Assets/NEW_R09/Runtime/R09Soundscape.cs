@@ -17,7 +17,8 @@ namespace VRRacing.Desktop
         public float Speed { get; private set; }
         public int Events { get; private set; }
         public bool MusicOn { get; private set; }
-        public string Timbre => tone && tone.clip ? tone.clip.name : "";
+        public R146Motor CustomMotor {get;internal set;}
+        public string Timbre => CustomMotor?CustomMotor.Voice:tone && tone.clip ? tone.clip.name : "";
         public AudioSource[] Score { get; private set; }
         public AudioSource[] Beds { get; private set; }
         public AudioSource Tone => tone;
@@ -310,6 +311,11 @@ namespace VRRacing.Desktop
                 Level(a,vol,dt,.96f);
                 if(a.volume>.001f)filters[i].cutoffFrequency=Mathf.Lerp(filters[i].cutoffFrequency,Cabin?(deep?1100:2350):14500,1-Mathf.Exp(-dt*7));
             }
+            if(CustomMotor){
+                if(tone.isPlaying)tone.Stop();
+                tone.volume=0;
+                gear=car.CurrentGear;
+            }else{
             var control=car.CarControl;
             float gas=control!=null?Mathf.Clamp01(control.Acceleration):0;
             float rpm=Mathf.Clamp(car.EngineRPM,0,12000);
@@ -319,6 +325,7 @@ namespace VRRacing.Desktop
             if(gear!=car.CurrentGear){
                if(v>4&&Time.time>lastGearTime+.19f){Strike(0,.39f,0,car.CurrentGear>gear?1.07f:.86f);lastGearTime=Time.time;}
                gear=car.CurrentGear;
+            }
             }
             bool slide=drift&&drift.IsDrifting;
             if(slide&&!wasDrifting&&v>5&&Time.time>=slideCooldown){

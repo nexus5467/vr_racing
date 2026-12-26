@@ -1,0 +1,52 @@
+XRTEST initial True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+R148 foley cue=unlock slot=10 name=R148Unlock t=4.067 real=4.069 seconds=0.410 gain=0.3215 paused=False
+XRTEST near 10 eye=(-2.70, 1.46, 26.65) unlock=10
+XRTEST physical approach True
+XRTEST open workshop True
+XRTEST no forced VR movement True
+XRTEST thumbstick hold one step True
+XRTEST reset preview True
+XRTEST cancel preview True
+R148 foley cue=handle slot=10 name=R148Handle t=4.203 real=4.203 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=10 name=R148Open t=4.204 real=4.204 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=10 name=R157 door check t=4.206 real=4.208 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=10 name=R157 door buffer t=4.209 real=4.210 seconds=0.134 gain=0.1929 paused=False
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+R148 foley cue=close slot=10 name=R148Close t=4.269 real=4.270 seconds=0.640 gain=0.5425 paused=False
+R148 foley cue=unlock slot=10 name=R148Unlock t=4.276 real=4.276 seconds=0.410 gain=0.3215 paused=False
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+XRTEST four selections True
+XRTEST confirm without boarding True
+R148 foley cue=handle slot=10 name=R148Handle t=4.523 real=4.523 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=10 name=R148Open t=4.524 real=4.524 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=10 name=R157 door check t=4.526 real=4.526 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=10 name=R157 door buffer t=4.528 real=4.528 seconds=0.134 gain=0.1929 paused=False
+XRTEST second visit True
+XRTEST physical lean True
+XRTEST seat centre True
+R148 foley cue=close slot=10 name=R148Close t=4.780 real=4.780 seconds=0.640 gain=0.5425 paused=False
+XRTEST door shut True
+R157 motor slot=10 S34 / twin turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=0 peak=0.000
+R148 foley cue=belt slot=10 name=R148Belt t=9.486 real=9.493 seconds=0.860 gain=0.3918 paused=True
+XRTEST configuration carried to grid 1/11/3/3 True
+XRTEST race S34 / twin turbo six
+XRTEST retained lean at grid err=3.822141E-06 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+R148 foley cue=ignition slot=10 name=R148Six t=9.544 real=9.546 seconds=1.620 gain=0.3918 paused=True
+R148 foley cue=sweep slot=10 name=R148Sweep t=9.571 real=9.571 seconds=0.840 gain=0.1095 paused=False
+XRTEST dash True
+R148 foley cue=radio slot=10 name=R148Radio t=9.707 real=9.708 seconds=0.360 gain=0.1989 paused=False
+XRTEST drive ready True
+XRTEST grid drift=0.0003967285
+XRTEST no late reset True
+XRTEST suspension True
+XRTEST single powertrain True
+R157 motor slot=10 S34 / twin turbo six rpm=700 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=51 peak=0.065
+XRTEST DONE errors=0 frames=0

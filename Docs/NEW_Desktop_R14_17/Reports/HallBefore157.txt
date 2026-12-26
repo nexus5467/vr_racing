@@ -1,0 +1,61 @@
+R148 foley cue=unlock slot=0 name=R148Unlock t=3.765 real=3.769 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=0 name=R148Handle t=4.020 real=4.032 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=0 name=R148Open t=4.020 real=4.033 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=0 name=R148Close t=4.198 real=4.290 seconds=0.640 gain=0.5425 paused=False
+ROUND 0 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=1 name=R148Unlock t=4.293 real=4.293 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=1 name=R148Handle t=4.544 real=4.546 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=1 name=R148Open t=4.544 real=4.546 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=1 name=R148Close t=4.591 real=4.686 seconds=0.640 gain=0.5425 paused=False
+ROUND 1 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=2 name=R148Unlock t=4.687 real=4.688 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=2 name=R148Handle t=4.938 real=4.940 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=2 name=R148Open t=4.938 real=4.941 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=2 name=R148Close t=4.985 real=5.082 seconds=0.640 gain=0.5425 paused=False
+ROUND 2 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=3 name=R148Unlock t=5.084 real=5.084 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=3 name=R148Handle t=5.335 real=5.336 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=3 name=R148Open t=5.335 real=5.337 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=3 name=R148Close t=5.373 real=5.477 seconds=0.640 gain=0.5425 paused=False
+ROUND 3 open=57.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=4 name=R148Unlock t=5.479 real=5.479 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=4 name=R148Handle t=5.729 real=5.731 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=4 name=R148Open t=5.729 real=5.731 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=4 name=R148Close t=5.766 real=5.872 seconds=0.640 gain=0.5425 paused=False
+ROUND 4 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=5 name=R148Unlock t=5.874 real=5.874 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=5 name=R148Handle t=6.125 real=6.127 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=5 name=R148Open t=6.125 real=6.127 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=5 name=R148Close t=6.163 real=6.270 seconds=0.640 gain=0.5425 paused=False
+ROUND 5 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=6 name=R148Unlock t=6.290 real=6.291 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=6 name=R148Handle t=6.548 real=6.552 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=6 name=R148Open t=6.548 real=6.552 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=6 name=R148Close t=6.606 real=6.750 seconds=0.640 gain=0.5425 paused=False
+ROUND 6 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=7 name=R148Unlock t=6.754 real=6.755 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=7 name=R148Handle t=7.006 real=7.007 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=7 name=R148Open t=7.006 real=7.008 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=7 name=R148Close t=7.042 real=7.145 seconds=0.640 gain=0.5425 paused=False
+ROUND 7 open=56.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=8 name=R148Unlock t=7.147 real=7.147 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=8 name=R148Handle t=7.398 real=7.400 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=8 name=R148Open t=7.398 real=7.400 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=8 name=R148Close t=7.442 real=7.555 seconds=0.640 gain=0.5425 paused=False
+ROUND 8 open=63.0 closed=0.00 side=-1
+R148 foley cue=unlock slot=9 name=R148Unlock t=7.557 real=7.557 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=9 name=R148Handle t=7.808 real=7.809 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=9 name=R148Open t=7.808 real=7.809 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=9 name=R148Close t=7.846 real=7.953 seconds=0.640 gain=0.5425 paused=False
+ROUND 9 open=63.0 closed=0.00 side=1
+R148 foley cue=unlock slot=10 name=R148Unlock t=7.955 real=7.955 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=10 name=R148Handle t=8.206 real=8.207 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=10 name=R148Open t=8.206 real=8.207 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=10 name=R148Close t=8.238 real=8.330 seconds=0.640 gain=0.5425 paused=False
+ROUND 10 open=63.0 closed=0.00 side=1
+R148 foley cue=unlock slot=11 name=R148Unlock t=8.331 real=8.332 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=handle slot=11 name=R148Handle t=8.582 real=8.584 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=11 name=R148Open t=8.582 real=8.584 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=close slot=11 name=R148Close t=8.613 real=8.697 seconds=0.640 gain=0.5425 paused=False
+ROUND 11 open=59.0 closed=0.00 side=-1
+ROUND DONE

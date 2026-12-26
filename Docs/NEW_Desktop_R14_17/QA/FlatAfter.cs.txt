@@ -1,0 +1,146 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using VRRacing.Desktop;
+using VRRacing;
+public class R157Runner:MonoBehaviour,PG.ICarControl{
+    public float Acceleration{get;private set;}
+    public float BrakeReverse{get;private set;}
+    public float Horizontal{get;private set;}
+    public bool HandBrake=>false;
+    public float Pitch=>0;
+    public bool Boost=>false;
+    BinaryWriter mix;
+    void Capture(){
+        int samples=AudioRenderer.GetSampleCountForCaptureFrame();
+        if(samples<=0)return;
+        using(var data=new Unity.Collections.NativeArray<float>(samples*2,Unity.Collections.Allocator.Temp)){
+            AudioRenderer.Render(data);var raw=data.ToArray();
+            byte[] bin=new byte[raw.Length*4];System.Buffer.BlockCopy(raw,0,bin,0,bin.Length);mix.Write(bin);
+        }
+    }
+    int errors;
+    void Check(bool ok,string name){if(!ok){Debug.LogError("FAIL "+name);errors++;}}
+
+    string dir="../VRwork/R14/FlatAfter157/";
+    Camera cam;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");new GameObject().AddComponent<R157Runner>();
+    }
+    float startTime;
+    void Update(){if(Time.realtimeSinceStartup-startTime>320)EditorApplication.Exit(5);}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    IEnumerator Start(){
+        startTime=Time.realtimeSinceStartup;Directory.CreateDirectory(dir);
+        Time.captureDeltaTime=1f/30; QualitySettings.vSyncCount=0;
+        yield return null; yield return null;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();var viewer=FindObjectOfType<XrViewDirector>();
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        for(int n=0;n<203;n++)yield return null;
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        var origin=sw.CurrentCar.transform;Vector3 p=origin.position;Quaternion rot=origin.rotation;
+        void Mode(bool inside){
+           var so=new SerializedObject(viewer);so.FindProperty("desktopCockpit").boolValue=inside;
+           so.ApplyModifiedPropertiesWithoutUndo();viewer.SendMessage("Apply");
+        }
+        var cameraObject=new GameObject("Inspection");
+        cam=cameraObject.AddComponent<Camera>();cam.enabled=false;cam.CopyFrom(viewer.ActiveCamera);cam.enabled=false;
+        cam.nearClipPlane=.04f;cam.fieldOfView=48;cam.cullingMask&=~(1<<5);
+        var pad=new GameObject("QA isolated dynamics bench");var box=pad.AddComponent<BoxCollider>();
+        var donor=sw.CurrentCar.GetComponent<R155Wheels>().Hub(0);
+        if(donor.GetGroundHit(out var road)){pad.layer=road.collider.gameObject.layer;box.sharedMaterial=road.collider.sharedMaterial;}
+        p=new Vector3(0,1250,0);rot=Quaternion.identity;
+        box.size=new Vector3(900,1,1000);pad.transform.SetPositionAndRotation(p-Vector3.up*.545f,rot);
+        Physics.SyncTransforms();
+        var active=AudioRenderer.Start();Debug.Log($"R157 AUDIO {active} {AudioSettings.outputSampleRate} {AudioSettings.speakerMode}");
+        for(int i=0;i<12;i++){
+            if(i>0){sw.SwitchToNext();yield return null;}
+            var car=sw.CurrentCar;var t=car.transform;var rb=car.GetComponent<Rigidbody>();
+            rb.position=p+Vector3.up*.1f;rb.rotation=rot;rb.velocity=rb.angularVelocity=Vector3.zero;
+            t.SetPositionAndRotation(rb.position,rot);Physics.SyncTransforms();
+            Mode(false);
+            for(int k=0;k<45;k++)yield return null;
+            string label=i.ToString("00");
+            var kit=car.GetComponent<R155Wheels>();
+            var tone=FindObjectOfType<R146Motor>();var ride=car.GetComponent<R157Ride>();
+            Check(ride&&ride.enabled&&ride.Slot==i,"ride "+i);
+            Check(tone&&tone.Model==i,"voice "+i);
+            int startBlocks=tone.Blocks;float peak=0;float rms=0;float lo=ride.Damping(0),hi=lo;
+            var w=kit.Hub(0);var spring=w.suspensionSpring;
+            Debug.Log($"SPEC {i} kg={rb.mass:F0} com={rb.centerOfMass:F3} constraints={rb.constraints} inertia={rb.inertiaTensor:F1} travel={w.suspensionDistance:F3} spring={spring.spring:F0} damper={spring.damper:F0} target={spring.targetPosition:F3} forceHeight={w.forceAppPointDistance:F3} anti={w.GetComponent<PG.Wheel>()?.AntiRollBar} root={t.lossyScale} car={car.name}");
+            var old=car.CarControl;car.CarControl=this;
+            float ax0=0,az0=0,up=0,down=0,roll=0,top=0,stroke=0;int maxGear=0;
+            mix=new BinaryWriter(File.Create(dir+"engine"+label+".f32"));
+            using(var csv=new StreamWriter(dir+"motion"+label+".csv")){
+              csv.WriteLine("frame,speed,gear,rpm,tilt,lean,h0,h1,h2,h3,throttle,turn,brake");
+              for(int k=0;k<347;k++){
+                car.CarControl=this;
+                Acceleration=k>=20&&k<184?1:0;
+                Horizontal=k>=124&&k<149?.22f:k>=149&&k<169?-.19f:0;
+                BrakeReverse=k>=204&&k<=332&&Vector3.Dot(rb.velocity,t.forward)>.7f?1:0;
+                yield return null;
+                Capture(); peak=Mathf.Max(peak,tone.Peak);rms=Mathf.Max(rms,tone.Rms);lo=Mathf.Min(lo,ride.Damping(0));hi=Mathf.Max(hi,ride.Damping(0));
+                if(k==19||k==110||k==222||k==332)Debug.Log($"MASS {i} {k} pos={t.position:F3} speed={rb.velocity.magnitude:F3} wheels={kit.Grounded(0)}/{kit.Grounded(3)}");
+                float pitch=Mathf.Asin(t.forward.y)*Mathf.Rad2Deg;
+                float lean=Mathf.Asin(t.right.y)*Mathf.Rad2Deg;
+                float speed=rb.velocity.magnitude;
+                if(k==19){ax0=pitch;az0=lean;}
+                if(k>=20&&k<96)up=Mathf.Max(up,pitch-ax0);
+                if(k>=204)down=Mathf.Max(down,ax0-pitch);
+                if(k>=124&&k<183)roll=Mathf.Max(roll,Mathf.Abs(lean-az0));
+                top=Mathf.Max(top,speed);maxGear=Mathf.Max(maxGear,car.CurrentGear);
+                float H(int n){kit.Hub(n).GetWorldPose(out var c,out _);return t.InverseTransformPoint(c).y;}
+                stroke=Mathf.Max(stroke,Mathf.Abs(H(0)-H(1)));
+                csv.WriteLine(System.FormattableString.Invariant($"{k},{speed:F3},{car.CurrentGear},{car.EngineRPM:F1},{pitch:F4},{lean:F4},{H(0):F4},{H(1):F4},{H(2):F4},{H(3):F4},{Acceleration},{Horizontal},{BrakeReverse}"));
+              }
+            }
+            Debug.Log($"R157 AUDIOCAR slot={i} name={tone.Voice} model={tone.Model} electric={tone.Electric} shifts={tone.Shifts} fires={tone.Backfires} blocks={tone.Blocks-startBlocks} peak={peak:F4} rms={rms:F4} tunnel={tone.Tunnel:F3} damperMin={lo:F1} damperMax={hi:F1}");
+            Check(tone.Blocks>startBlocks&&peak>.001f,"sample "+i);
+            Check(!tone.Electric||(tone.Shifts==0&&tone.Backfires==0),"EV "+i);
+            Check(hi-lo>5&&up>.15f&&down>.15f&&roll>.1f,"motion "+i);
+            mix.Dispose();
+            var geom=new GameObject("measured ripple");
+            geom.layer=pad.layer;geom.transform.position=p+new Vector3(0,-.045f,0);
+            var ramp=new Mesh();
+            var points=new Vector3[82];var tris=new int[240];
+            for(int m=0;m<=40;m++){
+               float h=.0175f*(1-Mathf.Cos(2*Mathf.PI*m/40))-.00015f;
+               points[2*m]=new Vector3(-2,h,7+.1f*m);points[2*m+1]=new Vector3(2,h,7+.1f*m);
+               if(m==40)break;
+               int b=2*m;int j=6*m;
+               tris[j]=b;tris[j+1]=b+2;tris[j+2]=b+1;tris[j+3]=b+1;tris[j+4]=b+2;tris[j+5]=b+3;
+            }
+            ramp.vertices=points;ramp.triangles=tris;ramp.RecalculateNormals();
+            geom.AddComponent<MeshCollider>().sharedMesh=ramp;
+            rb.position=p;rb.rotation=Quaternion.identity;rb.velocity=Vector3.forward*11;rb.angularVelocity=Vector3.zero;
+            BrakeReverse=0;Physics.SyncTransforms();
+            using(var bump=new StreamWriter(dir+"ripple"+label+".csv")){
+               bump.WriteLine("frame,z,bodyY,pitch,fl,rl,groundFL,groundRL");
+               for(int f=0;f<114;f++){
+                 yield return null;
+                 kit.Hub(0).GetWorldPose(out var front,out _);kit.Hub(2).GetWorldPose(out var rear,out _);
+                 bump.WriteLine(System.FormattableString.Invariant($"{f},{t.position.z:F4},{t.position.y-p.y:F5},{Mathf.Asin(t.forward.y)*Mathf.Rad2Deg:F4},{t.InverseTransformPoint(front).y:F4},{t.InverseTransformPoint(rear).y:F4},{kit.Grounded(0)},{kit.Grounded(2)}"));
+               }
+            }
+            Destroy(geom);Destroy(ramp);
+            Acceleration=Horizontal=BrakeReverse=0;car.CarControl=old;
+            rb.position=p;rb.rotation=rot;rb.velocity=rb.angularVelocity=Vector3.zero;
+            Physics.SyncTransforms();
+            Debug.Log($"ROUND {i} lift={up:F3} dive={down:F3} roll={roll:F3} stroke={stroke:F4} kmh={top*3.6:F1} gear={maxGear}");
+        }
+        if(active)AudioRenderer.Stop();Debug.Log("ROUND DONE errors="+errors);EditorApplication.Exit(errors==0?0:8);
+    }
+}
+#endif

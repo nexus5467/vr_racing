@@ -177,6 +177,7 @@ namespace VRRacing
             if (car == null)
                 return;
 
+            Desktop.R157Ride.Install(car, currentIndex);
             Transform seat = car.FirstPersonCameraPos != null
                 ? car.FirstPersonCameraPos
                 : car.transform;

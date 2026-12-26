@@ -234,6 +234,8 @@ namespace VRRacing.Desktop
                     if(select&&phaseAge>.28f&&stable>.42f)Enter(Stage.ToSeat);
                 }
             }else if(Phase==Stage.Return){
+                // Also relax a half-pulled handle if B arrived before hinge travel.
+                arrival.Door.Release(arrival.ActionTime,1-Fade(phaseAge/.12f));
                 arrival.Door.Open(cancelFraction*(1-Fade(phaseAge/.49f)));
                 cover.Cover(Fade((phaseAge-.3f)/.23f));
                 if(phaseAge>=.56f){Rebase(f,returnPoint,returnAim);ReturnNow();}

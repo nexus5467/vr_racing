@@ -57,6 +57,33 @@ Shader "VRRacing/R152/Front optics"
     float3 gold=float3(1,.33,.035);
     if(abs(i.uv.w-5)<.25) on.y*=.73;
     float3 c=.009+.067*env;
+    // Only the new 812 shells use IDs 8 and higher. The filament and
+    // refracted pupil are evaluated in the physical lens' tangent disk.
+    [branch] if(k>=8){
+        float facing=saturate(abs(dot(n,v)));
+        float3 steel=float3(.72,.81,.93);
+        float3 cold=float3(.36,.67,1);
+        float3 shell=env*(.23+.43*f)+float3(.018,.024,.036);
+        if(k==8)c=.29*shell;
+        if(k==9)c=.063+steel*(.72*env+.11*facing);
+        if(k==10)c=float3(.043,.057,.081)+.48*env+ice*(.067+.19*on.y);
+        if(k==11){
+            float2 uv=q+float2(r.x,-r.y)*.115;
+            float rho=length(uv);
+            float halo=exp2(-36*abs(rho-.667));
+            float pupil=1-smoothstep(.06,.58,rho);
+            float shoulder=pow(saturate(d),3);
+            float catchLight=exp2(-66*dot(uv-float2(-.19,.29),uv-float2(-.19,.29)));
+            c=float3(.006,.015,.034)+env*(.19+.32*shoulder);
+            c+=cold*(.087*shoulder+.21*halo+.072*pupil)+catchLight*ice*.62;
+            c+=ice*on.y*(.215+1.08*pupil+.31*halo);
+        }
+        if(k==12)c=.19*env+ice*(.133+.52*on.y+.108*_RoadSet);
+        if(k==13)c=.024+.33*env;
+        if(k==14)c=ice*(.17+.31*_RoadSet+on.y*.56)+.24*env;
+        if(k==15)c=gold*(.13+1.24*on.x)+.16*env;
+        return half4(c,1);
+    }
     if(k==1) c=.052+.72*env;
     if(k==2) c=(.06+.72*env)*(.56+.44*d)+ice*.09*on.y;
     if(k==3)
