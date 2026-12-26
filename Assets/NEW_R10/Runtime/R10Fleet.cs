@@ -16,7 +16,7 @@ namespace VRRacing.Desktop
         public static R10Fleet Instance {get;private set;}
         public int MirrorFrames {get;private set;}
         public bool Equipped => body!=null;
-        public int Mode {get;private set;}
+        public int Mode => R160Quality.Tier;
         public int ActiveProbe {get;private set;}
 
         public Texture RearTexture => rear;
@@ -29,7 +29,7 @@ namespace VRRacing.Desktop
         RenderTexture rear;
         Camera rearCamera;
         bool capturing,ready,live;
-        float next,titleUntil;
+        float next;
         int lastRearFrame=-1;
         R12Coach rearCoach;
         Material boundGlass,outerGlass;
@@ -172,7 +172,7 @@ namespace VRRacing.Desktop
         }
         void Start(){
             view=FindObjectOfType<XrViewDirector>();
-            Mode=Mathf.Clamp(PlayerPrefs.GetInt("VRRacing.R10.Quality",1),0,2);
+            gameObject.AddComponent<R160Quality>().Bind(view);
             var models=Resources.Load<TextAsset>("R10Kit");
             using(var b=new BinaryReader(new MemoryStream(models.bytes))){
                 skin=Decode(b,"812 body");optics=Decode(b,"Lamp and exhaust");
@@ -330,17 +330,8 @@ namespace VRRacing.Desktop
                 corners.Add(new Corner{pivot=pivot,rotor=w,wheel=wheel});
             }
         }
-        void Update(){
-            var k=Keyboard.current;
-            if(k!=null&&k.f7Key.wasPressedThisFrame&&view&&!view.XrActive){
-                Mode=(Mode+1)%3;PlayerPrefs.SetInt("VRRacing.R10.Quality",Mode);
-                titleUntil=Time.unscaledTime+2.8f;next=0;
-            }
-        }
         void OnGUI(){
             if(view&&!view.XrActive&&R154Rally.Current)R154Rally.Current.Hint();
-            if(titleUntil<=Time.unscaledTime)return;
-            GUI.Box(new Rect(18,16,320,35),"F7   /   Detail + mirrors     "+(Mode==0?"ECO   12 Hz":Mode==1?"NORMAL   24 Hz":"HIGH   36 Hz"));
         }
         void LateUpdate(){
             if(!ready||!car)return;

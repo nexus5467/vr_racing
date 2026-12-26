@@ -35,6 +35,8 @@ Shader "VRRacing/NewR146/Facade" {
    #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
    #include "../Shaders/R146Air.hlsl"
+   #include "../Shaders/Light.hlsl"
+   #include "R160City.cginc"
    half4 Facade(Varyings i):SV_Target{
      half4 c;
      LitPassFragment(i,c);
@@ -46,6 +48,8 @@ Shader "VRRacing/NewR146/Facade" {
        c.rgb*=float3(.945,.965,1.04);
        return c;
      }
+     if(p.x>1100 && p.x<1840 && p.z>90 && p.z<690)
+       c.rgb=R160Wall(c.rgb,p,n,d,max(0,-_Cutoff));
      float ground=saturate(n.y);
      float nearDetail=1-smoothstep(35,124,d);
      [branch] if(nearDetail>0){

@@ -1,0 +1,49 @@
+R160 highland groups 108
+R10 street groups 365
+R146 sunlight ready materials=49 R160 windows=85 facades=1321
+R160 XR gesture 90Hz and 72Hz count=2
+R160 SITE wall mode=0 tunnel=1.000 sets=30 slices=0 visible=False ai=False
+R160 SITE wall mode=1 tunnel=1.000 sets=30 slices=7 visible=True ai=False
+R160 SITE wall mode=2 tunnel=1.000 sets=30 slices=7 visible=True ai=False
+R160 SITE rail mode=0 tunnel=1.000 sets=30 slices=0 visible=False ai=False
+R160 SITE rail mode=1 tunnel=1.000 sets=30 slices=7 visible=True ai=False
+R160 SITE rail mode=2 tunnel=1.000 sets=30 slices=7 visible=True ai=False
+R160 CAR Paint_Racing_Blue VRRacing/NewR08/MoonLit
+R160 CAR M_Paint Universal Render Pipeline/Lit
+R160 SITE traffic mode=0 tunnel=1.000 sets=30 slices=0 visible=False ai=True
+R160 SITE traffic mode=1 tunnel=1.000 sets=30 slices=7 visible=True ai=True
+R160 SITE traffic mode=2 tunnel=1.000 sets=30 slices=7 visible=True ai=True
+R160 SITE tunnel mode=0 tunnel=1.000 sets=30 slices=0 visible=False ai=False
+R160 SITE tunnel mode=1 tunnel=1.000 sets=30 slices=7 visible=True ai=False
+R160 SITE tunnel mode=2 tunnel=1.000 sets=30 slices=7 visible=True ai=False
+R160 SITE volume mode=0 tunnel=1.000 sets=30 slices=0 visible=False ai=False
+R160 SITE volume mode=1 tunnel=1.000 sets=30 slices=7 visible=True ai=False
+R160 SITE volume mode=2 tunnel=1.000 sets=30 slices=7 visible=True ai=False
+R160 TIER 0 slices=0 bias=1.50
+R160 TIER 1 slices=4 bias=2.00
+R160 TIER 2 slices=7 bias=2.30
+R160 BEAM slot=0 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 0
+R160 BEAM slot=1 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 1
+R160 BEAM slot=2 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 2
+R160 BEAM slot=3 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 3
+R160 BEAM slot=4 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 4
+R160 BEAM slot=5 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 5
+R160 BEAM slot=6 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 6
+R160 BEAM slot=7 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 7
+R160 BEAM slot=8 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 8
+R160 BEAM slot=9 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 9
+R160 BEAM slot=10 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 10
+R160 BEAM slot=11 auto=1.000 low=0.000 high=1.000 tunnel=1.000 adapt=1.000 brake=0.00/1.00
+ROUND light 11
+ROUND DONE errors=0

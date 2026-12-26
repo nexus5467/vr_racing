@@ -21,7 +21,8 @@ Shader "VRRacing/NewR08/MoonLit" {
   #pragma fragment frag
   #pragma multi_compile_instancing
   #include "Nocturne.hlsl"
-  #include "../../NEW_R10/Shaders/R159RoadLight.hlsl"
+  #include "../../NEW_R10/Shaders/R160Light.hlsl"
+  #include "../../NEW_R10/Shaders/R160Asphalt.hlsl"
   TEXTURE2D(_Base);SAMPLER(sampler_Base);
   TEXTURE2D(_Mask);SAMPLER(sampler_Mask);
   TEXTURE2D(_R08Snow);SAMPLER(sampler_R08Snow);
@@ -216,9 +217,11 @@ Shader "VRRacing/NewR08/MoonLit" {
     if(_R159Response.w>.5){
      float3 worldNormal=_R08WorldToRoute[3][3]>.5?mul(n,(float3x3)_R08WorldToRoute):n;
      lit=R159Pavement(lit,i.ws,worldNormal,albedo,.23);
+     if(worldNormal.y<.65)lit=R160Receiver(lit,i.ws,worldNormal,albedo);
     }else lit+=beam*(albedo*float3(.71,.84,.97)+.001);
     if(role==7)lit=lit*.45+float3(.06,.09,.13);
     if(role==1){
+     if(i.ws.x < -8687.2)lit=R160Joint(lit,-i.ws.x-8687.2,83,fwidth(i.ws.x));
      float wav=WEATHER(p.xz*.037).a;
      float3 ref=reflect(-view,n);
      float streak=pow(saturate(dot(ref,normalize(float3(-.48,.018,.85)))),34);
@@ -254,9 +257,11 @@ Shader "VRRacing/NewR08/MoonLit" {
     float rim = saturate(1-dot(view,n));
     coat = coat*env + (rim*rim)*(.022+.107*strip) *
         (e.x*float3(.03,.88,1.0) + e.y*float3(.42,.56,1) + (e.w+.48*e.z)*float3(1,.39,.115));
+    coat=R160Receiver(coat,i.ws,_R08WorldToRoute[3][3]>.5?mul(n,(float3x3)_R08WorldToRoute):n,albedo);
     return display8(air8(coat+emit,p,view,dist),1);
    }
    if(role==8){
+    lit=R160Receiver(lit,i.ws,_R08WorldToRoute[3][3]>.5?mul(n,(float3x3)_R08WorldToRoute):n,albedo);
     // The 812 shares one atlas slot between headlights, tail lenses and plate.
     if(_R09LensCenter.w>.5){
      float3 q=p-route(_R09LensCenter.xyz);

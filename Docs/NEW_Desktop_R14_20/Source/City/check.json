@@ -1,0 +1,32 @@
+{
+  "prefab_shops": 85,
+  "prefab_glass_panels": 255,
+  "models": 12,
+  "front_glass_area_m2": [
+    6.3416,
+    8.0923,
+    6.3416
+  ],
+  "route_tiles": {
+    "0": {
+      "groups": 30,
+      "glass_faces": 5832,
+      "walk_faces": 1572,
+      "kerb_faces": 10488,
+      "tactile_faces": 396
+    },
+    "5": {
+      "groups": 17,
+      "glass_faces": 432,
+      "walk_faces": 888,
+      "kerb_faces": 8460,
+      "tactile_faces": 0
+    }
+  },
+  "sha256": {
+    "Runtime/R146World.cs": "6424f052b66d7c4c3f7e0fc6d56c17d01b3d49397bc10c386491edb91f28e5e0",
+    "Resources/R146Facade.shader": "f24b0ffdba2998c1c2741109a9ff2613db968fb3598394bcf3174e3cfa9b6c02",
+    "Resources/R10Street.shader": "df7b960c83440fea1fb6c7c31fa3dcd14018531197c6cb9126942dff14c3fa19",
+    "Resources/R160City.cginc": "b2898be5bc37d309768e53d3749a15364c89c95110deaf4c6ef0e1d6bb3140b8"
+  }
+}

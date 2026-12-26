@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云桥岔道 · 终章飞跃设计草案</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e0ebf2;background:#0d1723;font:16px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1080px;margin:auto;padding:24px}header{height:245px;background:linear-gradient(to right,#081423f7,#0d1723b3 50%,#09112226),url('Frames/After_street19.jpg') center 52%/cover;border:1px solid #3a4c5d;display:flex;align-items:center;padding:30px}h1{font-size:clamp(30px,5vw,52px);margin:8px 0 0;line-height:1.2}h2{font-size:22px;margin:0 0 10px}p{margin:6px 0 12px;color:#c1d1dd}small,.small{font-size:13px;color:#95aebf}a{color:#99e6df}strong,b{color:#f6cb7f}section{padding:24px 0;border-bottom:1px solid #324253}svg{display:block;width:100%;height:auto}svg text{font:17px "Microsoft YaHei",sans-serif;fill:#d6e3ef}button{border:1px solid #475d70;color:inherit;background:#172937;font:inherit;border-radius:6px;padding:8px 12px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#94e1d3;color:#0b292d;border-color:transparent}button:focus-visible,input:focus-visible{outline:3px solid #f6cb7f}nav,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}nav{justify-content:flex-start}.path{fill:none;stroke-width:6;stroke-linecap:round}.dim{opacity:.23}.key{font-size:12px;letter-spacing:2px;color:#f6cb7f;font-weight:bold}.panel{background:#142332;border:1px solid #304556;padding:18px;border-radius:12px;margin-top:18px}input{width:100%;accent-color:#7edac9}output{font-size:28px;font-weight:650;font-variant-numeric:tabular-nums}dl{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0 16px}dd{margin:0;font:600 24px/1.45 Consolas,monospace;color:#f6cb7f}dt{color:#aabfce;font-size:14px}footer{padding:22px 0}.diagram{overflow-x:auto}.diagram svg{min-width:570px}@media(max-width:660px){main{padding:14px}header{padding:16px;height:207px}dl{grid-template-columns:1fr 1fr;gap:9px}button{font-size:14px}dd{font-size:20px}.panel{padding:13px}nav{gap:6px}}
+</style><main><header><div><div class="key">VR RACING　 /　 终章设计草案　 /　 未接入游戏</div><h1>云桥岔道</h1><p>先看见浮岛，再决定从哪条路上去。</p><a href="Review.html">查看当前实机画面 ↗</a></div></header>
+<section><div class="key">01　 选线</div><h2>同一座港城，三种到达方式</h2>
+<p>以现有终章路线的里程为基准。先给约 5 秒选道，直行保留原桥。两侧只做缓慢外展，跳跃结束后再合流。示意图横向偏移放大。</p>
+<nav id="routes"><button aria-pressed="true">中间 · 主桥</button><button>左侧 · 观景廊桥</button><button>右侧 · 短跳</button></nav>
+<div class="diagram"><svg viewBox="0 0 960 248" aria-label="终章三条路线示意">
+<g stroke="#2c4355" stroke-dasharray="3 6"><path d="M65 30V208 M267 30V208 M556 30V208 M813 30V208 M913 30V208"/></g>
+<g fill="#203748"><path d="M368 47L400 20 626 24 660 48 614 77 439 81Z"/><path d="M580 184L611 158 694 168 721 201 608 211Z"/></g>
+<path stroke="#b9cee1" stroke-width="4" d="M25 118H941"/>
+<path class="path" stroke="#f6cb7f" d="M261 118H818"/><path class="path" stroke="#79d5cd" d="M261 118C380 118 373 48 475 48H602C715 48 693 118 818 118"/>
+<path class="path" stroke="#ffa78c" d="M261 118C380 118 373 185 470 185H550 M578 185H631C709 185 717 118 818 118"/>
+<path d="M550 185Q564 163 578 185" fill="none" stroke="#ffa78c" stroke-width="3" stroke-dasharray="4 3"/>
+<g fill="#dcebf9"><circle cx="65" cy="118" r="5"/><circle cx="261" cy="118" r="7"/><circle cx="818" cy="118" r="7"/><circle cx="913" cy="118" r="5"/></g>
+<g text-anchor="middle"><text x="65" y="100">预告</text><text x="261" y="100">分流</text><text x="527" y="100">原桥直行</text><text x="528" y="32">抬升观景台</text><text x="487" y="168">坡顶</text><text x="647" y="174">下沿平台</text><text x="818" y="100">合流</text><text x="913" y="100">鸣铃</text><text x="65" y="236">3,400 m</text><text x="267" y="236">3,600 m</text><text x="556" y="236">约 3,755 m</text><text x="813" y="236">3,940 m</text><text x="913" y="236">4,004 m</text></g>
+</svg></div><p id="hint" aria-live="polite"></p></section>
+<section><div class="key">02　 飞跃估算</div><h2>先沿坡上升，再跨过 14 米云隙</h2>
+<p>现有大浮岛位置高，拟在下沿新做一座可行驶的平台。起飞端抬头 5°，平台前缘比起飞唇低 0.55 米，向前以 5.5% 的下坡接车。有效接车段暂定 34 米。拖动速度查看落点。</p>
+<div class="panel"><div class="row"><label for="speed">离开坡顶时的车速</label><output id="v"></output></div><input id="speed" type="range" min="70" max="185" value="147" step="1"><nav id="preset"><button>80</button><button>120</button><button>147</button><button>180</button></nav>
+<div class="diagram"><svg viewBox="0 0 960 265" role="img" aria-label="断口剖面与估计飞行轨迹，垂直方向放大">
+<defs><linearGradient id="cloud" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#55899c" stop-opacity=".5"/><stop offset="1" stop-color="#182735" stop-opacity=".1"/></linearGradient></defs>
+<path d="M26 173Q110 146 140 171T331 175T518 182T861 178V253H26Z" fill="url(#cloud)"/>
+<g stroke="#36516a" stroke-dasharray="3 6"><path d="M12 90H944 M105 35V220 M287 35V220 M729 35V220"/></g>
+<path d="M14 113L105 90V238H14Z M287 111L729 182V238H287Z" fill="#274758"/>
+<path d="M14 113L105 90 M287 111L729 182" fill="none" stroke="#7acbbc" stroke-width="5"/>
+<path d="M729 182L910 211" fill="none" stroke="#90a5b9" stroke-width="3" stroke-dasharray="7 4"/>
+<path d="M105 176v14m0 -7h182m0 -7v14" stroke="#91adbf"/><path id="arc" stroke="#ffcf78" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle id="dot" cx="0" cy="0" r="7" stroke="#101d2a" stroke-width="2" fill="#ffcf78"/>
+<g text-anchor="middle"><text x="105" y="28">起飞唇</text><text x="287" y="28">平台前缘</text><text x="196" y="211">14 m</text><text x="508" y="225">34 m 下倾接坡</text><text x="729" y="28">接坡末端</text></g>
+</svg></div>
+<dl><div><dt>估算离地时间</dt><dd id="dur"></dd></div><div><dt>水平距离</dt><dd id="dist"></dd></div><div><dt>最高点相对坡顶</dt><dd id="rise"></dd></div><div><dt>越过前缘的余高</dt><dd id="clear"></dd></div></dl><p id="result" aria-live="polite"></p>
+<div class="small">示意图纵向放大，黄线代表单点模型。低速时轨迹截到平台前缘高度，高速超出接坡时虚线仅表示延长线。速度按钮单位为 km/h。图中没有假设能在空中转向或加速。</div></div>
+</section><section><div class="key">03　 驾驶体验</div><h2>让玩家始终看得见落点</h2><p>先露出岛缘，再让两道灯带延伸到接坡。座舱保留方向盘、车头与远方水平线，头显按真实转头更新。舒适模式以连续路为默认，跳跃不加镜头震动、强制低头、视野拉伸或空中急转。速度不足或过高时提前提示转入连续支路，落空时回到最近的安全路面。</p>
+<p class="small">工程依据为终章 routeL.csv、R08Passage、VrCockpitRig 和 ArcadeDriftController。812 参考模型按 g = 9.81 m/s²、阻尼 0.02、离地前 0.35 秒依车速施加原脚本下压力，以 1 毫秒步长积分。忽略轮轴先后离地、悬挂、姿态变化与碰撞体。区间只用于灰盒选型。需实车和头显验证后才能确定坡度、速度和接车长度。</p>
+<a href="https://developers.meta.com/vr/resources/locomotion-comfort-usability/">Meta VR 移动舒适度参考 ↗</a></section><footer class="small">NEW R14.20　 /　 独立设计试算　 ·　 当前 Windows 版本仍行驶原路线</footer></main>
+<script>
+const $=id=>document.getElementById(id)
+function predict(kmh,angle=5,gap=14) {
+ const a=angle*Math.PI/180,v=kmh/3.6,dt=.001,df=kmh>60?Math.min(13,9.5*(kmh/250)**2):0
+ let x=0,y=0,u=v*Math.cos(a),w=v*Math.sin(a),peak=0,lip=-10,hit=-1,tag=0,samples=[[0,0]]
+ for(let j=1;j<2001;j++){
+   const f=j<=350?df:0
+   u=(u+f*Math.sin(a)*dt)/(1+.02*dt)
+   w=(w-(9.81+f*Math.cos(a))*dt)/(1+.02*dt)
+   x+=u*dt;y+=w*dt;peak=Math.max(peak,y)
+   if(j%8===0)samples.push([x,y])
+   if(x>=gap && hit<0){lip=y+.55;hit=1}
+   if((x>=gap&&y<=-.55-.055*(x-gap))||y<-.55&&x<gap || x>64){
+     samples.push([x,y])
+     return {x,y,time:j*dt,peak,lip,df,miss:hit<0||lip<.01,long:x>gap+34,delta:Math.abs(w+.055*u),samples}
+   }
+ }
+}
+const notes=['不需要选道。连续桥面穿过岛群，保留原车速和鸣铃区。','同样登上浮岛下沿，走连续坡桥。从侧面看到短跳支路和港口。','主动进入挑战线。先铺宽缓直坡，跳一次，落稳后再并线。'];
+function focusRoute(i){document.querySelectorAll('#routes button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));document.querySelectorAll('.path').forEach((p,j)=>p.classList.toggle('dim',i!==j));$('hint').textContent=notes[i]}
+document.querySelectorAll('#routes button').forEach((b,i)=>b.onclick=()=>focusRoute(i));focusRoute(0)
+function update(){
+ let v=+$('speed').value,o=predict(v)
+ $('v').textContent=v+' km/h'
+ $('dur').textContent=o.time.toFixed(2)+' s';$('dist').textContent=o.x.toFixed(1)+' m';$('rise').textContent=o.peak.toFixed(2)+' m';$('clear').textContent=o.miss?'未跨过':o.lip.toFixed(2)+' m'
+ const point=([x,y])=>[105+x*13,90-y*38]
+ $('arc').setAttribute('d','M'+o.samples.map(point).join(' L'))
+ let [x,y]=point([o.x,o.y]);$('dot').setAttribute('cx',x);$('dot').setAttribute('cy',y)
+ $('result').textContent=o.miss?'距离不足，按方案应走连续桥面。':o.long?'超过接坡范围，需在分岔前减速或走主路。':v<120||v>150?'几何上可以越过，但不在首轮试车的 120–150 km/h 区间。':'预计在进入接坡后 '+(o.x-14).toFixed(1)+' 米接触坡面。需进一步检查车头、后轮与落地冲击。'
+ document.querySelectorAll('#preset button').forEach(b=>b.setAttribute('aria-pressed',+b.textContent===v))
+}
+$('speed').oninput=update;document.querySelectorAll('#preset button').forEach(b=>b.onclick=()=>{$('speed').value=b.textContent;update()});update()
+</script></html>

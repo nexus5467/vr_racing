@@ -52,6 +52,8 @@ Shader "VRRacing/SeaWater"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
+            TEXTURE2D(_R160Bank); SAMPLER(sampler_R160Bank);
+            float _R160Shore;
             CBUFFER_START(UnityPerMaterial)
                 half4 _DeepColor;
                 half4 _ShallowColor;
@@ -152,6 +154,22 @@ Shader "VRRacing/SeaWater"
 
                 // 雾必须逐像素算：整片海只有 4 个顶点，顶点雾坐标插值会把
                 // 几公里外的大气深度抹到脚下，整片水会被糊成一片灰白。
+                // R160. Project the actual limestone-water intersections in
+                // world space. Keep distant open water and the bridge untouched.
+                float extent=max(abs(p.x),abs(p.z));
+                [branch] if(_R160Shore>.5 && extent<509 && dCam<490){
+                    float2 st=p.xz*(1.0/1024.0)+.5;
+                    float coast=SAMPLE_TEXTURE2D_LOD(_R160Bank,sampler_R160Bank,st,0).r;
+                    float coverage=(1-smoothstep(402,509,extent))*(1-smoothstep(260,490,dCam));
+                    float softBank=smoothstep(.14,.95,coast);
+                    float shade=coast*coast*coverage;
+                    float crest=1-smoothstep(.014,.068,abs(coast-.849-.046*h));
+                    float ripple=saturate(.42+.63*h+1.9*g.x-.75*g.y);
+                    float3 lagoon=col*float3(.46,.64,.68)+float3(.002,.009,.012);
+                    col=lerp(col,lagoon,coverage*softBank);
+                    col*=1-.41*shade;
+                    col+=float3(.082,.106,.108)*ripple*crest*coverage;
+                }
                 float fogFactor = ComputeFogFactorZ0ToFar(dCam);
                 col = MixFog(col, fogFactor);
                 return half4(col, 1.0);

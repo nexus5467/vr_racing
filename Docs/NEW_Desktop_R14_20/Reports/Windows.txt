@@ -1,0 +1,93 @@
+[BuildTools] result=Succeeded, scenes=4, size=1909MB, errors=0, time=00:00:33.5811001
+R160Quality present in player assembly
+R160Scatter present in player assembly
+R159RoadLight present in player assembly
+R12Coach present in player assembly
+R158Samples present in player assembly
+R13Cockpit present in player assembly
+R157Synth present in player assembly
+R157Powertrain present in player assembly
+R157Ride present in player assembly
+R146Motor present in player assembly
+R148Door present in player assembly
+R156Profiles present in player assembly
+R155Garage present in player assembly
+R10Fleet present in player assembly
+R155Aero present in player assembly
+R155Wheels present in player assembly
+R155Paint present in player assembly
+QA runner names absent from player assembly
+R160Highlands.bytes included
+R160Mist.shader included
+R160Solid.shader included
+Highland.shader included
+R146Facade.shader included
+R10Street.shader included
+TrackSurface.shader included
+NEW_R08/Shaders/Surface.shader included
+R152Front.shader included
+R152Tail.shader included
+R152FrontOptics.bytes included
+R152TailFit.bytes included
+R147Hall.shader included
+R11Lens.shader included
+R12Finish.shader included
+R12Cabins.bytes included
+R155Rim.shader included
+R10Kit.bytes included
+R156Glass.shader included
+R13Screen.shader included
+R10Mirror.shader included
+R13Mirror.shader included
+R151Mirror.shader included
+R08Windscreen.shader included
+R155Aero.shader included
+R155AeroData.bytes included
+R147Finish.shader included
+R10Enamel.shader included
+R158Voice00.bytes included
+R158Voice01.bytes included
+R158Voice02.bytes included
+R158Voice03.bytes included
+R158Voice04.bytes included
+R158Voice05.bytes included
+R158Voice06.bytes included
+R158Voice07.bytes included
+R158Voice08.bytes included
+R158Voice09.bytes included
+R158Voice10.bytes included
+R158Voice11.bytes included
+Assembly-CSharp.dll SHA256 d23d8b71aa6ed242b35b4d8ebeffb2518bca1d9c5e33caa171dd2df8dfa8d474
+R158 812 retired donor projectors
+R156 812 retired four donor pipes
+R159 fitted inner floor
+R155 rally guards fitted
+R155 812 aero fitted, vertices=29472 race=False
+R155 fitted 0 hall=True rim=0 hidden=12 front=0.360 rear=0.369
+R155 stand 0 paint=1 wheels=True spec=0/0/0/1
+R155 fitted 1 hall=True rim=1 hidden=4 front=0.350 rear=0.360
+R155 stand 1 paint=1 wheels=True spec=0/1/0/0
+R155 fitted 2 hall=True rim=2 hidden=4 front=0.345 rear=0.345
+R155 stand 2 paint=1 wheels=True spec=0/2/0/2
+R155 fitted 3 hall=True rim=3 hidden=4 front=0.330 rear=0.355
+R155 stand 3 paint=1 wheels=True spec=0/3/0/0
+R155 fitted 4 hall=True rim=4 hidden=4 front=0.290 rear=0.290
+R155 stand 4 paint=1 wheels=True spec=0/4/0/1
+R155 fitted 5 hall=True rim=5 hidden=4 front=0.325 rear=0.325
+R155 stand 5 paint=1 wheels=True spec=0/5/0/3
+R155 fitted 6 hall=True rim=6 hidden=4 front=0.335 rear=0.350
+R155 stand 6 paint=1 wheels=True spec=0/6/0/0
+R155 fitted 7 hall=True rim=7 hidden=4 front=0.330 rear=0.355
+R155 stand 7 paint=1 wheels=True spec=0/7/0/0
+R155 fitted 8 hall=True rim=8 hidden=4 front=0.335 rear=0.350
+R155 stand 8 paint=1 wheels=True spec=0/8/0/0
+R155 fitted 9 hall=True rim=9 hidden=12 front=0.320 rear=0.320
+R155 stand 9 paint=1 wheels=True spec=0/9/0/0
+R155 fitted 10 hall=True rim=10 hidden=12 front=0.340 rear=0.340
+R155 stand 10 paint=1 wheels=True spec=0/10/0/2
+R155 fitted 11 hall=True rim=11 hidden=8 front=0.400 rear=0.400
+R155 stand 11 paint=1 wheels=True spec=0/11/0/0
+R147 showroom ready exhibits=12
+R150 display ready CAB3 1
+R150 display ready CAB3 0
+xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE

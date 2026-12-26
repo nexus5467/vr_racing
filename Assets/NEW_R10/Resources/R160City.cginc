@@ -1,0 +1,133 @@
+#ifndef R160_CITY_INCLUDED
+#define R160_CITY_INCLUDED
+#include "../Shaders/R160Light.hlsl"
+
+// Distances are world metres. Reduce the active footprint continuously before
+// dropping the interior layers. Nothing is derived from screen coordinates.
+float R160Range(float d) {
+ float reach=_R160Quality<.5?48:(_R160Quality<1.5?86:127);
+ return 1-smoothstep(.57*reach,reach,d);
+}
+float R160Band(float x,float width,float aa){
+ return 1-smoothstep(width-aa,width+aa,abs(x));
+}
+float R160Box(float2 p,float2 r,float aa){
+ float2 q=abs(p)-r;
+ return 1-smoothstep(-aa,aa,max(q.x,q.y));
+}
+float3 R160Pane(float3 sky,float3 n,float3 v,float2 q,float2 eye,float seed,float shop,float d,float3 old){
+ float near=R160Range(d);
+ if(near<=0)return old;
+ float aa=clamp((length(ddx(q))+length(ddy(q)))*.255,.002,.089);
+ float facing=saturate(abs(dot(n,v)));
+ // Three real depths in the reveal, with bounded displacement at grazing angles.
+ float2 ray=eye/(.42+.79*facing);
+ float2 wall=q-ray*float2(.39,.29);
+ float2 counter=q-ray*float2(.142,.12);
+ float lit=smoothstep(.13,.76,seed+shop*.21);
+ float3 lamp=lerp(float3(.97,.52,.245),float3(1,.79,.505),frac(seed*13));
+ float3 room=lerp(float3(.029,.058,.083),float3(.27,.149,.072),lit);
+ room*=.71+.29*saturate(wall.y);
+ float opening=R160Box(wall-.52,float2(.49,.48),aa);
+ float shelf=R160Band(wall.y-.37,.024,aa)+R160Band(wall.y-.62,.018,aa);
+ float upright=R160Band(wall.x-.19,.015,aa)+R160Band(wall.x-.78,.019,aa);
+ room*=1-.56*saturate(shelf+upright);
+ // A physical shade silhouette belongs only in a measured storefront.
+ // Upper bands sit behind several different window spacings. Keep their
+ // indirect light broad so that no projected fixture crosses a frame.
+ float3 lampLight=lamp*(.39+.61*lit);
+ if(shop>.5){
+   float2 h=wall-float2(.32+.29*seed,.79-.11*seed);
+   float shade=R160Box(h,float2(.106-.61*h.y,.034),aa);
+   float cable=R160Band(h.x,.009,aa)*smoothstep(.024,.07,h.y);
+   room*=1-.52*cable;
+   room+=lampLight*(shade*.83+.37*saturate(1-length(h*float2(4.3,5.8))));
+ }else{
+   float2 delta=(wall-float2(.51,.63))*float2(1.26,1.05);
+   float bounce=saturate(1-dot(delta,delta));
+   room+=lampLight*(.082*bounce*bounce);
+ }
+ room=lerp(float3(.031,.044,.057)+.074*lit,room,opening*.92+.08);
+ if(_R160Quality>.5){
+   // Vary the shelf stock by window, and the low front display independently.
+   float u=counter.x*6.0+seed*3;
+   float cell=floor(u);
+   float b=R146Hash(float2(cell,seed*87));
+   float stock=R160Box(float2((frac(u)-.5)*.1667,counter.y-.255-.072*b),float2(.057,.039+.083*b),aa);
+   float lip=R160Band(counter.y-.211,.027,aa);
+   float3 pigment=lerp(float3(.045,.178,.174),float3(.43,.176,.063),b);
+   room=lerp(room,pigment,shop*stock*.93);
+   room=lerp(room,float3(.055,.031,.021),shop*saturate(lip+.89*(1-smoothstep(.11,.24,counter.y))));
+   float fold=.5+.5*cos(32*counter.x+seed*5);
+   float curtain=1-smoothstep(.09,.128+aa,counter.x-.19*seed);
+   room=lerp(room,float3(.21,.213,.184)*(.62+.38*fold),curtain*(1-shop));
+   if(_R160Quality>1.5 && d<48){
+     float slat=R160Band(frac(q.y*14)-.5,.215,aa*12);
+     room*=1-.31*slat*smoothstep(.67+.14*seed,.73+.14*seed,q.y)*(1-smoothstep(.012,.041,aa));
+   }
+ }
+ float2 e=min(q,1-q);
+ float frame=1-smoothstep(.013-aa,.028+aa,min(e.x,e.y));
+ float glass=.107+.36*Pow4(1-facing);
+ float3 c=room*(.56+.22*lit)+min(sky,1.45)*glass;
+ c+=float3(.025,.051,.067)*(1-q.y);
+ c*=1-.32*smoothstep(.66,.96,q.y);
+ c=lerp(c,float3(.037,.054,.061)+.037*sky,frame*.86);
+ return lerp(old,c,near*(.66+.28*shop));
+}
+float3 R160Wall(float3 c,float3 p,float3 n,float d,float type){
+ float near=R160Range(d);
+ float3 incoming=c;
+ if(near>0 && type>.5){
+   float3 view=normalize(GetCameraPositionWS()-p);
+   float3 local=TransformWorldToObject(p);
+   float2 wall=float2(dot(p,float3(-n.z,0,n.x)),p.y);
+   float seed=R146Hash(floor(TransformObjectToWorld(float3(0,0,0)).xz*.5));
+   // R05 shop fronts have three recessed panels. Restrict the display to
+   // the clear surface behind the existing mullions, door handles and canopy.
+   if(type==1 && local.y>.16 && local.y<2.94 && abs(local.x)<3.795 && local.z<-.545){
+     float width=abs(local.x)<1.46?2.82:2.21;
+     float center=abs(local.x)<1.46?0:sign(local.x)*2.68;
+     float2 q=float2((local.x-center)/width+.5,(local.y-.155)/2.87);
+     if(min(q.x,1-q.x)>0){
+       float3 eye=TransformWorldToObjectDir(view);
+       c=R160Pane(R10Env(reflect(-view,n),2.49),n,view,saturate(q),eye.xy,frac(seed+.22*center),1,d,c);
+       float2 tint=q-float2(.5,.62);
+       float stripeMark=R160Band(tint.y,.008,max(.001,fwidth(q.y)*.45));
+       c=lerp(c,float3(.78,.593,.358),stripeMark*.55*near);
+     }
+   }
+   if(type==2 && abs(n.y)<.25){
+     float2 cell=wall/float2(2.38,3.55);
+     float2 q=frac(cell);
+     float bias=R146Hash(floor(cell));
+     float2 eye=float2(dot(view,float3(-n.z,0,n.x)),view.y);
+     c=R160Pane(R10Env(reflect(-view,n),2.49),n,view,q,eye,bias,0,d,c);
+   }
+   if(type==3 && abs(n.y)<.24){
+     // Restrict sky tint and the reflected skyline to the blue glass of
+     // the source atlases. Mortar, painted keylines and shop signs stay intact.
+     float mask=smoothstep(.006,.048,c.b-c.r)*smoothstep(.002,.022,c.g-c.r);
+     mask*=1-smoothstep(.27,.44,c.r);
+     if(mask>.025){
+       float3 r=reflect(-view,n);
+       float3 sky=R10Env(r,2.73);
+       float curtain=R146Hash(floor(wall/float2(1.64,2.91)));
+       float blind=1-smoothstep(.055,.133,abs(frac(wall.y*.88)-.50));
+       c=lerp(c,c*(.53+.31*curtain)+sky*.15+float3(.15,.095,.043)*blind*curtain,near*mask);
+     }
+     float trim=1-smoothstep(.012,.047+fwidth(wall.y),abs(frac((p.y-2.79)/3.39)-.5));
+     c*=1-.072*trim*near;
+   }
+   if(type==4 && n.y>.7){
+      float2 uv=p.xz/.676;
+      float grain=R146Noise(uv*7.25);
+      float2 aa=min(.35,fwidth(uv));
+      float2 joint=1-smoothstep(.013-aa,.023+aa,abs(frac(uv+.5)-.5));
+      c*=1+near*(.12*(grain-.5)-.23*max(joint.x,joint.y));
+   }
+ }
+ if(d<95)c=R160Receiver(c,p,n,incoming);
+ return c;
+}
+#endif

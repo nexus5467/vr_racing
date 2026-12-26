@@ -181,7 +181,7 @@ namespace VRRacing.Desktop
             depth=Mathf.Lerp(depth,caustic,blend);
             var beam=car.InverseTransformDirection(key.normalized);
             var phase=pos.x*.103f+pos.z*.137f+Time.time*.58f;
-            bool lean=R10Fleet.Instance&&R10Fleet.Instance.Mode==0&&!view.XrActive;
+            bool lean=R160Quality.Tier==0;
             Shader.SetGlobalVector(Sky,sky);Shader.SetGlobalVector(Source,source);
             Shader.SetGlobalVector(Bounce,bounce);Shader.SetGlobalVector(Edges,edges);
             Shader.SetGlobalVector(Beam,new Vector4(beam.x,beam.y,beam.z,lean?0:1));

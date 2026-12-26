@@ -1,0 +1,46 @@
+{
+  "BeforeReal160": {
+    "tier": "1",
+    "target": "1",
+    "dimensions": "1600x900",
+    "backend": "Direct3D11",
+    "xr": "False",
+    "camera": "True",
+    "vsync": "0",
+    "timings": "True",
+    "complete": true
+  },
+  "EconomyReal160": {
+    "tier": "0",
+    "target": "0",
+    "dimensions": "1600x900",
+    "backend": "Direct3D11",
+    "xr": "False",
+    "camera": "True",
+    "vsync": "0",
+    "timings": "True",
+    "complete": true
+  },
+  "BalancedReal160": {
+    "tier": "1",
+    "target": "1",
+    "dimensions": "1600x900",
+    "backend": "Direct3D11",
+    "xr": "False",
+    "camera": "True",
+    "vsync": "0",
+    "timings": "True",
+    "complete": true
+  },
+  "HighReal160": {
+    "tier": "2",
+    "target": "2",
+    "dimensions": "1600x900",
+    "backend": "Direct3D11",
+    "xr": "False",
+    "camera": "True",
+    "vsync": "0",
+    "timings": "True",
+    "complete": true
+  }
+}

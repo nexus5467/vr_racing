@@ -61,6 +61,7 @@ Shader "VRRacing/OceanTunnelGlass"
                 float _CausticZeroX;
             CBUFFER_END
 
+            #include "../../../../NEW_R10/Shaders/R160Light.hlsl"
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -151,6 +152,8 @@ Shader "VRRacing/OceanTunnelGlass"
                 float scatter = (.046 + .089 * path) * smoothstep(0, 21, -i.positionWS.y);
                 col = (col * alpha + haze * scatter * (1 - alpha)) / max(.001, alpha + scatter * (1 - alpha));
                 alpha += scatter * (1 - alpha);
+                float3 spill=R160Receiver(0,i.positionWS,n,float3(.21,.305,.39));
+                col+=spill*(.58/max(.20,alpha));
                 return half4(col, alpha);
             }
             ENDHLSL

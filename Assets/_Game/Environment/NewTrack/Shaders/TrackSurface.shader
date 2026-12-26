@@ -81,7 +81,9 @@ Shader "VRRacing/TrackSurface"
 
             #include "../../../../NEW_R10/Shaders/Light.hlsl"
             #include "../../../../NEW_R10/Shaders/R146Air.hlsl"
-            #include "../../../../NEW_R10/Shaders/R159RoadLight.hlsl"
+            #include "../../../../NEW_R10/Shaders/R160Light.hlsl"
+            #define R160_PAVED
+            #include "../../../../NEW_R10/Shaders/R160Asphalt.hlsl"
             float4 _R11Wet;
 
             struct Attributes
@@ -141,7 +143,7 @@ Shader "VRRacing/TrackSurface"
                 UNITY_BRANCH if (_R159OceanDeck > .5)
                 {
                     float deep=smoothstep(1,92,-i.positionWS.y);
-                    float3 base=albedo.rgb;
+                    float3 base=R160Joint(albedo.rgb,-i.positionWS.x-4065.3,64,fwidth(i.positionWS.x));
                     float3 water=lerp(float3(.061,.122,.18),float3(.023,.055,.096),deep);
                     float3 dim=float3(.0014,.003,.0058)+base*water;
                     float3 road=R159Pavement(dim,i.positionWS,normalize(i.normalWS),
@@ -151,6 +153,7 @@ Shader "VRRacing/TrackSurface"
                 half3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvN), _BumpScale);
 
                 // ---- 实体路缘石：沿路方向红白交替 ----
+                half polish=0;
                 float facingUp = i.normalWS.y;
                 if (_KerbMode > 0.5 && facingUp > 0.55)
                 {
@@ -189,6 +192,7 @@ Shader "VRRacing/TrackSurface"
                     albedo.rgb=lerp(albedo.rgb,half3(.089,.077,.059)*(.57+.55*chips),shoulder*.52);
                     nTS.xy *= lerp(.192, .042, fade);
                     nTS.z = sqrt(saturate(1-dot(nTS.xy, nTS.xy)));
+                    R160Binder(albedo.rgb,nTS,polish,road,across,shoulder,rubber,wear,chips,_CurbWidth);
                     // 路缘石：靠两侧边缘
                     if (edge < _CurbWidth)
                     {
@@ -205,7 +209,10 @@ Shader "VRRacing/TrackSurface"
                         float dash = frac(along / max(_LineDash, 0.01));
                         if (dash < 0.32)
                         {
-                            albedo.rgb = _LineColor.rgb;
+                            float abrasion=R146Noise(road*float2(27,12));
+                            float paint=.93-.35*smoothstep(.52,.91,abrasion)*(1-fade)-.08*wear;
+                            albedo.rgb = lerp(albedo.rgb,_LineColor.rgb,paint);
+                            polish=.066;
                             nTS = half3(0, 0, 1);
                         }
                     }
@@ -216,13 +223,18 @@ Shader "VRRacing/TrackSurface"
                     float join=i.uv1.y/max(_CurbStripeLength*.5,.1);
                     float crease=1-smoothstep(.003,.021+fwidth(join),abs(frac(join+.5)-.5));
                     float scuff=R146Noise(i.uv*float2(1.3,3.7));
-                    albedo.rgb*=.68+.22*scuff-.22*crease*(1-smoothstep(.04,.27,fwidth(join)));
+                    float exposed=R146Noise(i.positionWS.xz*6.24);
+                    albedo.rgb*=.69+.22*scuff-.22*crease*(1-smoothstep(.04,.27,fwidth(join)));
+                    albedo.rgb=lerp(albedo.rgb,half3(.13,.122,.11),.37*smoothstep(.60,.92,exposed)*scuff);
+                    polish=.025;
                 }
+                if(i.positionWS.x < -1476.4 && i.positionWS.x > -4065.3 && facingUp>.67 && _Markings>.5)
+                    albedo.rgb=R160Joint(albedo.rgb,(-i.positionWS.x-1476.4)*1.0038,43.2,fwidth(i.positionWS.x));
                 SurfaceData surf = (SurfaceData)0;
                 surf.albedo = albedo.rgb;
                 surf.alpha = 1.0;
                 surf.metallic = _Metallic;
-                surf.smoothness = _Markings > .5 ? min(.16, _Smoothness) : _Smoothness;
+                surf.smoothness = _Markings > .5 ? min(.16, _Smoothness)+polish : _Smoothness;
                 surf.normalTS = nTS;
                 surf.occlusion = 1.0;
                 surf.specular = 0.0;
@@ -258,6 +270,7 @@ Shader "VRRacing/TrackSurface"
                 if(i.positionWS.x> -1540)
                     color.rgb=R146Day(color.rgb,i.positionWS,normalWS,rangeWS,.98);
                 color.rgb=R159Pavement(color.rgb,i.positionWS,normalWS,albedo.rgb,_R11Wet.y);
+                if(normalWS.y<.65)color.rgb=R160Receiver(color.rgb,i.positionWS,normalWS,albedo.rgb);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 return color;
             }

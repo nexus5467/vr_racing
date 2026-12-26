@@ -1,0 +1,71 @@
+R160 highland groups 108
+R10 street groups 365
+R146 sunlight ready materials=49 R160 windows=85 facades=1321
+STAGE City m=8 offset=0.00 kmh=0.1 contacts=4
+CUE 00 City m=56 kmh=47.1 probe=0 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 00 mirrorFrames=14 pressureMm=15.1 heat=0.031
+R159 LAMP 00 light=0.00 tunnel=0.00 adapt=0.00 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+CUE 01 City m=300 kmh=55.0 probe=1 lights=(0.00, 0.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 01 mirrorFrames=51 pressureMm=14.3 heat=0.343
+R159 LAMP 01 light=0.00 tunnel=0.00 adapt=0.00 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+CUE 02 City m=696 kmh=73.1 probe=2 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 02 mirrorFrames=99 pressureMm=14.4 heat=0.355
+R159 LAMP 02 light=0.00 tunnel=0.00 adapt=0.00 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+CUE 03 City m=1006 kmh=58.7 probe=3 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 03 mirrorFrames=139 pressureMm=14.1 heat=0.456
+R159 LAMP 03 light=0.00 tunnel=0.00 adapt=0.00 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+STAGE Spiral m=12 offset=0.00 kmh=0.0 contacts=4
+CUE 04 Spiral m=626 kmh=123.4 probe=4 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 04 mirrorFrames=179 pressureMm=13.9 heat=0.209
+R159 LAMP 04 light=0.00 tunnel=0.00 adapt=0.00 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+CUE 05 Spiral m=1194 kmh=123.4 probe=5 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 05 mirrorFrames=212 pressureMm=14.1 heat=0.208
+R159 LAMP 05 light=0.00 tunnel=0.00 adapt=0.00 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+CUE 06 Spiral m=1296 kmh=123.4 probe=5 lights=(1.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 06 mirrorFrames=248 pressureMm=14.1 heat=0.207
+R159 LAMP 06 light=1.00 tunnel=1.00 adapt=1.00 bounce=0.85 ocean=False tier=1 mist=0.710 slices=4 sets=30
+CUE 07 Spiral m=2170 kmh=123.4 probe=6 lights=(1.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 07 mirrorFrames=288 pressureMm=13.9 heat=0.203
+R159 LAMP 07 light=1.00 tunnel=1.00 adapt=1.00 bounce=0.85 ocean=False tier=1 mist=0.710 slices=4 sets=30
+CUE 08 Spiral m=3430 kmh=123.4 probe=5 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 08 mirrorFrames=324 pressureMm=15.0 heat=0.190
+R159 LAMP 08 light=0.00 tunnel=0.00 adapt=0.00 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+CUE 09 Spiral m=4752 kmh=123.5 probe=6 lights=(0.06, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 09 mirrorFrames=362 pressureMm=14.5 heat=0.167
+R159 LAMP 09 light=0.06 tunnel=0.17 adapt=0.27 bounce=0.03 ocean=False tier=1 mist=0.008 slices=4 sets=30
+STAGE Stone m=0 offset=-1.04 kmh=123.2 contacts=4
+CUE 10 Stone m=226 kmh=109.0 probe=7 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 10 mirrorFrames=400 pressureMm=15.1 heat=0.258
+R159 LAMP 10 light=0.00 tunnel=0.00 adapt=0.00 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+CUE 11 Stone m=832 kmh=108.8 probe=8 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 11 mirrorFrames=439 pressureMm=14.5 heat=0.085
+R159 LAMP 11 light=0.00 tunnel=0.00 adapt=0.01 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+CUE 12 Stone m=1446 kmh=107.7 probe=8 lights=(0.00, 0.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 12 mirrorFrames=475 pressureMm=13.9 heat=0.017
+R159 LAMP 12 light=0.00 tunnel=0.00 adapt=0.00 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+CUE 13 Stone m=2168 kmh=108.7 probe=8 lights=(0.00, 0.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 13 mirrorFrames=516 pressureMm=14.1 heat=0.006
+R159 LAMP 13 light=0.00 tunnel=0.00 adapt=0.00 bounce=0.00 ocean=False tier=1 mist=0.000 slices=0 sets=30
+STAGE Exit m=0 offset=0.20 kmh=108.9 contacts=4
+CUE 14 Exit m=822 kmh=154.7 probe=9 lights=(1.00, 0.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R159 ROAD 14 mirrorFrames=547 pressureMm=15.2 heat=0.004
+R159 LAMP 14 light=1.00 tunnel=1.00 adapt=1.00 bounce=0.85 ocean=False tier=1 mist=0.710 slices=4 sets=30
+STAGE Bridge m=0 offset=0.00 kmh=154.7 contacts=4
+CUE 15 Bridge m=910 kmh=175.8 probe=10 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 0.00, 0.00, 0.00)
+R159 ROAD 15 mirrorFrames=580 pressureMm=15.3 heat=0.000
+R159 LAMP 15 light=1.00 tunnel=0.00 adapt=0.00 bounce=0.36 ocean=True tier=1 mist=0.362 slices=4 sets=32
+STAGE Ocean m=0 offset=0.00 kmh=176.0 contacts=4
+CUE 16 Ocean m=1934 kmh=140.7 probe=11 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 0.00, 0.00)
+R159 ROAD 16 mirrorFrames=620 pressureMm=15.6 heat=0.019
+R159 LAMP 16 light=1.00 tunnel=0.58 adapt=0.58 bounce=0.64 ocean=True tier=1 mist=0.412 slices=4 sets=32
+CUE 17 Ocean m=3714 kmh=140.3 probe=12 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 0.00, 0.00)
+R159 ROAD 17 mirrorFrames=654 pressureMm=14.6 heat=0.052
+R159 LAMP 17 light=1.00 tunnel=1.00 adapt=0.98 bounce=0.84 ocean=True tier=1 mist=0.710 slices=4 sets=32
+STAGE Finale m=96 offset=0.00 kmh=140.2 contacts=4
+CUE 18 Finale m=566 kmh=146.0 probe=13 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 1.00, 0.00)
+R159 ROAD 18 mirrorFrames=688 pressureMm=15.2 heat=0.000
+R159 LAMP 18 light=1.00 tunnel=0.00 adapt=0.00 bounce=0.36 ocean=True tier=1 mist=0.362 slices=4 sets=32
+CUE 19 Finale m=3836 kmh=147.4 probe=15 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 1.00, 1.00)
+R159 ROAD 19 mirrorFrames=719 pressureMm=15.1 heat=0.000
+R159 LAMP 19 light=1.00 tunnel=0.00 adapt=0.00 bounce=0.36 ocean=True tier=1 mist=0.362 slices=4 sets=32
+ROUND FINISH m=4432 chimes=1 sampleTicks=1200 ticks=12953

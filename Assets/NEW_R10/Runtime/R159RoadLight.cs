@@ -25,6 +25,12 @@ namespace VRRacing.Desktop
         public float Bounce {get;private set;}
         public float Reach => Low*44f+High*94f;
         public bool OceanBound => deck&&replacement&&deck.sharedMaterial==replacement;
+        R160Scatter scatter;
+        static readonly int DuskId=Shader.PropertyToID("_R146Journey");
+        public float Mist=>scatter?.Density??0;
+        public bool MistVisible=>scatter!=null&&scatter.Visible;
+        public int MistSlices=>scatter?.Slices??0;
+        public int ReceiverSets=>scatter?.Sets??0;
         R153Lamps kit;
         Light[] native;
         int[] masks;
@@ -62,6 +68,7 @@ namespace VRRacing.Desktop
             var scene=SceneManager.GetSceneByName("Ocean_Tunnel_Track");
             if(scene.isLoaded)Ocean(scene,LoadSceneMode.Additive);
             Shader.SetGlobalVector(AimId,aim);
+            scatter=new R160Scatter(transform);
         }
         void Ocean(Scene scene,LoadSceneMode mode){
             if(scene.name!="Ocean_Tunnel_Track"||deck)return;
@@ -95,6 +102,7 @@ namespace VRRacing.Desktop
         }
         void OnDisable(){if(owner==this)Release();}
         void Release(){
+            scatter?.Release();scatter=null;
             SceneManager.sceneLoaded-=Ocean;
             SceneManager.sceneUnloaded-=Leave;
             RestoreDeck();
@@ -126,6 +134,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalMatrix(FrameId,transform.worldToLocalMatrix);
             Shader.SetGlobalVector(BeamId,new Vector4(Low,High,Tail,Brake));
             Shader.SetGlobalVector(ResponseId,new Vector4(Tunnel,Adaptation,reverse?1:0,1));
+            scatter?.Step(Low,High,Tunnel,Shader.GetGlobalVector(DuskId).x);
             reset=false;
             return Tail;
         }

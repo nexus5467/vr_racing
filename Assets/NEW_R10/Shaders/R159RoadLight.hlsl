@@ -1,6 +1,7 @@
 #ifndef R159_ROAD_LIGHT
 #define R159_ROAD_LIGHT
 float4x4 _R159Frame;
+float4 _R160Car; // nearest visible opponent in vehicle coordinates
 float4 _R159Beam;       // low, high, running lights, brake
 float4 _R159Response;   // enclosed, adapted, reverse, live
 float4 _R159Aim;        // half spacing, projector z, taillight z, projector y
@@ -25,6 +26,7 @@ float3 R159Pavement(float3 color,float3 ws,float3 normalWS,float3 albedo,float w
     color*=1+nearCar*(-.19*_R159Response.x+.14*_R159Response.y);
     float3 paint=min(.28,albedo);
     float3 n=mul((float3x3)_R159Frame,normalWS);
+    float floorWeight=smoothstep(.20,.67,n.y);
     float bounce=.93+.33*_R159Response.x+.12*_R159Response.y;
     UNITY_BRANCH if(d>0 && _R159Beam.z>.001){
         // Horizontal main cutoff with a slight rise toward the right verge.
@@ -40,11 +42,20 @@ float3 R159Pavement(float3 color,float3 ws,float3 normalWS,float3 albedo,float w
         float main=core*high*(1-smoothstep(47,94,d))/(1+.00052*d*d);
         float pool=dipped*(_R159Beam.x+.78*_R159Beam.y)+main*_R159Beam.y*1.26;
         float face=saturate(.29+.76*n.y-.62*n.z);
-        float energy=pool*face*lower*smoothstep(.14,2.65,d)*bounce;
+        float energy=floorWeight*pool*face*lower*smoothstep(.14,2.65,d)*bounce;
         // Concentrate throw beyond the hood. Keep the near field and
         // reflective markings under control when high beams overlap.
         float throwGain=smoothstep(4,15,d)*(1-smoothstep(33,62,d));
         energy*=1+throwGain*(.76*_R159Beam.x+.29*_R159Beam.y);
+        UNITY_BRANCH if(_R160Car.w>.5 && p.z>_R160Car.y-2.2){
+            float spread=max(0,p.z-_R160Car.y);
+            float ratio=saturate((_R160Car.y-_R159Aim.y)/max(.2,d));
+            float abeam=abs(p.x*ratio-_R160Car.x);
+            float softness=.09+.47*(1-ratio);
+            float mask=1-smoothstep(_R160Car.z-softness,_R160Car.z+softness,abeam);
+            float behind=smoothstep(-2.2,-1.63,p.z-_R160Car.y)*(1-smoothstep(4,29,spread));
+            energy*=1-.91*mask*behind;
+        }
         float sheen=wet*core*saturate(n.y);
         color+=float3(.91,.979,1.07)*(.043+1.24*paint+.021*sheen)*energy;
     }else if(r>-.38){
@@ -55,7 +66,7 @@ float3 R159Pavement(float3 color,float3 ws,float3 normalWS,float3 albedo,float w
         float face=saturate(.27+.76*n.y+.56*n.z);
         float red=.31*_R159Beam.z+1.54*_R159Beam.w;
         float3 radiance=red*float3(1,.025,.009)+_R159Response.z*float3(.45,.50,.56);
-        color+=radiance*(.054+paint*.82)*fall*face*vertical*bounce*(1+.28*wet);
+        color+=radiance*(.054+paint*.82)*fall*floorWeight*face*vertical*bounce*(1+.28*wet);
     }
     return color;
 }

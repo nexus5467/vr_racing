@@ -21,6 +21,7 @@ Shader "VRRacing/NewR08/Highland"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
    #include "../NEW_R10/Shaders/R146Air.hlsl"
+   #include "../NEW_R10/Shaders/R160Light.hlsl"
    TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
    TEXTURE2D(_Rough); SAMPLER(sampler_Rough);
    TEXTURE2D(_Moss); SAMPLER(sampler_Moss);
@@ -57,9 +58,10 @@ Shader "VRRacing/NewR08/Highland"
     float3 grid=p/(pier?3.1:7.6);
     if(!pier)grid.y+=p.x*.014+p.z*.009+broad*.33;
     float3 albedo=planar(TEXTURE2D_ARGS(_Stone,sampler_Stone),grid,w).rgb;
-    float fade=1-smoothstep(54,250,d);
+    float reach=_R160Quality<.5?112:(_R160Quality>1.5?268:195);
+    float fade=1-smoothstep(31,reach,d);
     float rough=.76;
-    [branch] if(d<253){
+    [branch] if(d<reach){
      float4 r=planar(TEXTURE2D_ARGS(_Rough,sampler_Rough),grid,w);
      float2 u=r.ag*2-1;
      float3 grain=w.x*float3(0,u.y,u.x)+w.y*float3(u.x,0,u.y)+w.z*float3(u.x,u.y,0);
@@ -80,6 +82,7 @@ Shader "VRRacing/NewR08/Highland"
     float groove=1-smoothstep(0,.16,sed);
     float occ=.61+.33*patch+.21*dapple;
     float3 base;
+    float strataAO=1, rimStone=0;
     if(pier){
       float seam=abs(frac(p.y/3.5)-.5);
       float3 cement=clamp(albedo*3.15,.22,1.38)*float3(.34,.341,.32);
@@ -98,9 +101,13 @@ Shader "VRRacing/NewR08/Highland"
       float3 plant=clamp(lichen*3.86,.32,1.51)*lerp(float3(.026,.063,.044),float3(.162,.228,.077),broad);
       if(_Mode<=.5){
        float grass=surface.y*.64+gully*.37+patch*.23+broad*.073+dapple*.16;
+       // Fold and slip remain continuous across the terrain, the separate
+       // limestone towers and the rooted fins, including reversed normals.
        float2 fluteUV=float2(p.x*.047+p.z*.064,p.y*.0057);
        float drain=R146Noise(fluteUV+float2(patch*.31,gully*.24));
-       float streak=R146Noise(fluteUV*4.7+drain*.46);
+       float streak=dapple;
+       [branch] if(_R160Quality>.5&&d<420)
+        streak=lerp(dapple,R146Noise(fluteUV*4.7+drain*.46),1-smoothstep(270,420,d));
        float exposed=1-smoothstep(.25,.71,surface.y);
        float runoff=smoothstep(.4,.83,.61*drain+.29*streak+.19*dapple);
        rock*=lerp(float3(1.05,1.012,.97),float3(.51,.613,.716),runoff*exposed);
@@ -113,6 +120,37 @@ Shader "VRRacing/NewR08/Highland"
        plant=clamp(lichen*3.31+.12,.39,1.37)*
              lerp(float3(.034,.073,.044),float3(.139,.194,.081),broad*.69+patch*.31);
        green*=1-.58*scree;
+       // Carbonate shelves have warm broken lips, blue-grey cavities and
+       // greener wet joints. Displace the bedding coordinate, not the UVs.
+       float karst=1-smoothstep(102,245,p.y);
+       float bed=(p.y+.073*p.x-.037*p.z+7.1*broad+1.53*patch+.24*dapple)*.186;
+       float frost=frac(bed)-.5;
+       float px=max(.0005,fwidth(bed));
+       float cliff=1-smoothstep(.25,.81,abs(surface.y));
+       float shoulder=smoothstep(.19,.56,surface.y)*(1-smoothstep(.68,.97,surface.y));
+       float readable=cliff*(1-smoothstep(.064,.35,px))*(1-smoothstep(234,650,d));
+       float edge=1-smoothstep(.006,.043+px,abs(frost));
+       float tip=1-smoothstep(.012,.085+px,abs(frost-.071));
+       float joint=p.x*.118+p.z*.161+.082*p.y+.43*drain+.145*dapple;
+       float fault=(1-smoothstep(.003,.033+fwidth(joint),abs(frac(joint)-.5)))*smoothstep(.26,.68,patch);
+       float cuts=saturate(edge*.89+fault*.91);
+       float seam=readable*cuts;
+       float water=runoff*cliff*(.58+.42*karst);
+       float moss=smoothstep(.475,.76,.41*patch+.42*gully+.28*drain+.27*tip*readable);
+       green=saturate(green*(.84+.16*smoothstep(.2,.67,dapple))
+                    +moss*(.35*shoulder+water*.47+.22*seam)*(.74+.26*karst));
+       float3 chalk=lerp(float3(.89,.95,1.02),float3(1.19,1.108,.955),saturate(.75*dapple+.43*patch));
+       rock*=lerp(float3(.94,.97,1.01),chalk,.37+.48*karst);
+       rock*=lerp(float3(1.04,.969,.86),float3(.77,.95,1.085),saturate(drain*.71+water*.47));
+       rock*=1+.17*readable*(smoothstep(-.29,.22,frost)-.5);
+       strataAO=1-.41*seam-.20*water;
+       rimStone=readable*tip*(1-.63*green);
+       float3 lift=float3(.073,1,-.037);
+       n=normalize(n+(lift-surface*dot(surface,lift))*readable*(.26*tip-.41*edge));
+       plant*=lerp(float3(.56,.83,.91),float3(1.08,1.17,.965),saturate(.72*gully+.58*dapple));
+       // Use the aggregate already present on the material for the scree toe.
+       float gravel=shoulder*(1-green)*(.53+.47*scree);
+       rock=lerp(rock,rock*float3(.74,.81,.79)+float3(.046,.032,.018)*dapple,gravel);
        rock=lerp(rock,rock*float3(1.21,1.23,1.16),altitude*saturate(surface.y)*.51);
       }
       base=lerp(rock,plant,green*(_Mode>1.5?.39:1));
@@ -122,7 +160,8 @@ Shader "VRRacing/NewR08/Highland"
     Light sun=GetMainLight();
     float nl=saturate(dot(n,sun.direction));
     float3 sky=lerp(float3(.132,.164,.202),float3(.51,.595,.656),saturate(.51+.49*n.y));
-    float3 lit=base*occ*(sky+sun.color*(.48*nl));
+    float3 lit=base*occ*strataAO*(sky+sun.color*(.48*nl));
+    lit+=base*rimStone*float3(.33,.29,.22)*(.5+nl);
     if(_Mode>1.5)lit*=.79;
     float ridgeLight=pow(1-saturate(dot(view,n)),3)*saturate(dot(n,sun.direction)+.18);
     lit+=float3(.058,.083,.126)*ridgeLight;
@@ -141,10 +180,20 @@ Shader "VRRacing/NewR08/Highland"
     if(_Mode<=.5){
      float valleyFog=1-smoothstep(-40,340,p.y);
      float3 air=lerp(float3(.222,.330,.431),float3(.329,.412,.475),saturate(p.y*.0012));
-     lit=lerp(lit,air,haze*lerp(.22,.4,valleyFog));
+     // A cooler, denser layer pools at the feet of the towers, with
+     // increasing separation between the successive ridges above it.
+     float valley=smoothstep(72,475,d)*valleyFog*(.082+.126*(1-broad));
+     float blue=smoothstep(194,1110,d);
+     float high=smoothstep(350,760,p.y);
+     float3 nearAir=lerp(float3(.084,.173,.209),float3(.198,.312,.407),high);
+     lit=lerp(lit,nearAir,valley);
+     lit=lerp(lit,air*float3(.82,.96,1.08),haze*lerp(.28,.43,valleyFog));
+     lit*=lerp(float3(1.045,1.026,.993),float3(.779,.917,1.083),blue);
+     lit*=1-.24*(1-smoothstep(.16,.78,surface.y))*smoothstep(.08,.86,gully)*(1-.71*blue);
     }else{
      lit=lerp(lit,float3(.237,.348,.46),haze*.51);
     }
+    [branch] if(d<115)lit=R160Receiver(lit,p,n,base);
     return half4(MixFog(lit,i.fog),1);
    }
    ENDHLSL

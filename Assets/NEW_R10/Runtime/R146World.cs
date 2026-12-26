@@ -13,14 +13,30 @@ namespace VRRacing.Desktop
         static readonly int Solar=Shader.PropertyToID("_R146Sun");
         static readonly int State=Shader.PropertyToID("_R146Atlas");
         static readonly int Rain=Shader.PropertyToID("_R11Wet");
-        readonly Dictionary<Material,Material> finishes=new Dictionary<Material,Material>();
+        readonly Dictionary<(Material,int),Material> finishes=new Dictionary<(Material,int),Material>();
+        public int ShopWindows {get; private set;}
+        public int CityFaces {get; private set;}
+        static int CityType(string key,string parent,Material m,int slot){
+            if(key=="NEW_R05_City"){
+                if(slot==3 && parent.StartsWith("Shop",System.StringComparison.Ordinal))return 1;
+                if(slot==3 && (parent.StartsWith("Arcade",System.StringComparison.Ordinal)||
+                    parent.StartsWith("Block",System.StringComparison.Ordinal)))return 2;
+                if(slot==2 && parent.StartsWith("Skyline",System.StringComparison.Ordinal))return 2;
+            }
+            if(key=="CitySite_Buildings_Random"||key=="Sixpercentstreet"){
+                string n=m.name;
+                if(n.Contains("Building")||n.Contains("Wall_"))return 3;
+                if(n.Contains("Sidewalk")||n.Contains("Pavement"))return 4;
+            }
+            return key=="CitySite_Deck" && m.name.Contains("Pavement")?4:0;
+        }
         Texture2D atlas;
         Shader wall;
         Vector4 settings;
-        XrViewDirector view;
+
 
         void Start(){
-            view=FindObjectOfType<XrViewDirector>();
+
             var asset=Resources.Load<TextAsset>("R146Sun");
             if(!asset||!SystemInfo.SupportsTextureFormat(TextureFormat.R16)){
                 if(asset)Resources.UnloadAsset(asset);
@@ -50,7 +66,7 @@ namespace VRRacing.Desktop
                 for(int i=0;i<SceneManager.sceneCount;i++)Dress(SceneManager.GetSceneAt(i),LoadSceneMode.Additive);
                 SceneManager.sceneLoaded+=Dress;
             }
-            Debug.Log("R146 sunlight ready materials="+finishes.Count);
+            Debug.Log("R146 sunlight ready materials="+finishes.Count+" R160 windows="+ShopWindows+" facades="+CityFaces);
         }
 
         void Dress(Scene scene,LoadSceneMode mode){
@@ -61,14 +77,21 @@ namespace VRRacing.Desktop
                     &&key!="CitySite_Deck"&&key!="CitySite_Seawall"&&key!="NEW_R05_Bridge")continue;
                 foreach(var r in root.GetComponentsInChildren<MeshRenderer>(true)){
                     var slots=r.sharedMaterials;
+                    string parent=r.transform.parent?r.transform.parent.name:string.Empty;
                     bool dirty=false;
                     for(int i=0;i<slots.Length;i++){
                         Material m=slots[i];
                         if(!m||m.shader.name!="Universal Render Pipeline/Lit"||m.renderQueue>2450
                             ||m.GetFloat("_Surface")>.5f||m.GetFloat("_AlphaClip")>.5f)continue;
-                        if(!finishes.TryGetValue(m,out var copy)){
+                        int type=CityType(key,parent,m,i);
+                        if(type==1)ShopWindows++;
+                        if(type!=0)CityFaces++;
+                        if(!finishes.TryGetValue((m,type),out var copy)){
                             copy=new Material(m){shader=wall,name=m.name+" R146"};
-                            finishes.Add(m,copy);
+                            // Opaque only. _Cutoff is unused, and already occupies a slot in
+                            // URP LitInput's fixed UnityPerMaterial layout.
+                            if(type!=0)copy.SetFloat("_Cutoff",-type);
+                            finishes.Add((m,type),copy);
                         }
                         slots[i]=copy;
                         dirty=true;
@@ -80,7 +103,7 @@ namespace VRRacing.Desktop
 
         void LateUpdate(){
             if(!atlas)return;
-            settings.z=R10Fleet.Instance&&R10Fleet.Instance.Mode==0&&view&&!view.XrActive?1:2;
+            settings.z=R160Quality.Tier==0?1:2;
             settings.w=Shader.GetGlobalVector(Rain).x;
             Shader.SetGlobalVector(State,settings);
         }

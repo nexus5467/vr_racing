@@ -152,6 +152,7 @@ Shader "VRRacing/RockWall"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../../../../../NEW_R10/Shaders/R160Light.hlsl"
 
             struct Attributes
             {
@@ -276,6 +277,7 @@ Shader "VRRacing/RockWall"
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
 
                 half4 color = UniversalFragmentPBR(inputData, surf);
+                color.rgb=R160Receiver(color.rgb,p,nLit,col);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 return color;
             }

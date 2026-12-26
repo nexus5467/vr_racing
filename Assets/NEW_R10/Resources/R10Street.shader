@@ -12,6 +12,7 @@ Shader "VRRacing/NewR10/Street" {
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
    #include "../Shaders/R146Air.hlsl"
+   #include "R160City.cginc"
    CBUFFER_START(UnityPerMaterial)
     float _R11Harbour;
    CBUFFER_END
@@ -81,7 +82,18 @@ Shader "VRRacing/NewR10/Street" {
      float inside=smoothstep(.32,.82,tone);
      float3 interior=lerp(float3(.017,.035,.047),float3(.14,.091,.056),inside)*(.73+.36*slats);
      float edge=1-saturate(abs(dot(n,v)));
-     return half4(MixFog(interior+sky*(.19+.43*edge*edge),i.local.x),1);
+     float3 c0=interior+sky*(.19+.43*edge*edge);
+     if(p.x>1100 && d<128 && abs(n.y)<.25){
+      float2 across=float2(-n.z,n.x);
+      float2 eye=float2(dot(v.xz,across),v.y);
+      float high=step(7.0,p.y);
+      float2 uv=float2(dot(p.xz,across)/lerp(1.09,1.91,high)+tone,
+         lerp((p.y-3.292)/1.93,(p.y-7.7565)/3.35,high));
+      float2 q=float2(frac(uv.x),lerp(saturate(uv.y),frac(uv.y),high));
+      c0=R160Pane(sky,n,v,q,eye,tone,1-high,d,c0);
+     }
+     if(d<95)c0=R160Receiver(c0,p,n,interior);
+     return half4(MixFog(c0,i.local.x),1);
     }
     if(k==23)col=float3(.47,.405,.289);
     if(k==30)col=float3(.77,.66,.47);
@@ -163,8 +175,27 @@ Shader "VRRacing/NewR10/Street" {
      float green=smoothstep(.47,.86,n.y*.59+mass*.41+chips*.12);
      col=lerp(col,float3(.088,.126,.065),green);
     }
+    [branch] if(p.x>1100 && p.y<3.12 && d<92 && (k==15||k==18||k==19)){
+     float nearCity=R160Range(d);
+     // Stone coping, dipped return and tactile blocks share the original kerb.
+     float2 q=p.xz*float2(.915,1.07);
+     float2 aa=min(.45,fwidth(q));
+     if(k==18){
+      float top=smoothstep(2.928,2.99,p.y);
+      float edge=R160Band(p.y-2.956,.008,.005+fwidth(p.y)*.45);
+      float2 cuts=1-smoothstep(.01-aa,.017+aa,abs(frac(q+.5)-.5));
+      col*=1+nearCity*(.42*top-.18*edge-.16*max(cuts.x,cuts.y)-.18*(1-top));
+     }
+     if(k==15){
+      float2 curb=abs(frac((p.xz+3.15)/2.84)-.5);
+      float inset=R160Band(max(curb.x,curb.y)-.46,.012,.005+max(aa.x,aa.y)*.24);
+      col*=1+nearCity*(.16*inset-.072);
+     }
+     if(k==19)col*=1+.28*nearCity;
+    }
     float3 c=(col*(.79+.35*tone)*(shade+.62*direct*main.color)+transmit)*R10Night();
     c=R146Day(c,p,n,d,.95);
+    if(d<95 && p.x>1100)c=R160Receiver(c,p,n,col);
     if(k==36)c+=float3(.33,.138,.03);
     return half4(MixFog(c,i.local.x),1);
    }
