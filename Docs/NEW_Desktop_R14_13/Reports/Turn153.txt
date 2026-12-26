@@ -1,0 +1,103 @@
+ROUND 0 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 0 paint=1 front=(0.023, 0.663, 1.921) tail=(-0.010, 0.852, -2.148) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 0 gear=1 engine=True speed=6.007605 ticks=78 control=True
+BRAKE 0 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.62
+TURN 0 (0.00, 0.00, 1.00, 0.00)
+BEAM 0 state=1
+REVERSE 0 gear=-1 reverse=True braking=0
+R153 paint slots=2 wheel atlases=0 finishes=2
+ROUND 1 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 1 paint=2 front=(0.000, 0.635, 2.200) tail=(0.000, 0.828, -2.394) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 1 gear=1 engine=True speed=6.00772 ticks=55 control=True
+BRAKE 1 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.62
+TURN 1 (0.00, 0.00, 1.00, 0.00)
+BEAM 1 state=1
+REVERSE 1 gear=-1 reverse=True braking=0
+R153 paint slots=2 wheel atlases=0 finishes=2
+ROUND 2 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 2 paint=2 front=(0.000, 0.661, 1.767) tail=(0.000, 0.873, -2.010) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 2 gear=1 engine=True speed=6.00772 ticks=55 control=True
+BRAKE 2 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.62
+TURN 2 (0.00, 0.00, 1.00, 0.00)
+BEAM 2 state=1
+REVERSE 2 gear=-1 reverse=True braking=0
+R153 paint slots=1 wheel atlases=0 finishes=1
+ROUND 3 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 3 paint=1 front=(0.000, 0.594, 1.738) tail=(0.000, 0.711, -2.178) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 3 gear=1 engine=True speed=6.007717 ticks=55 control=True
+BRAKE 3 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.62
+TURN 3 (0.00, 0.00, 1.00, 0.00)
+BEAM 3 state=1
+REVERSE 3 gear=-1 reverse=True braking=0
+R153 paint slots=2 wheel atlases=0 finishes=2
+ROUND 4 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 4 paint=2 front=(0.000, 0.570, 1.898) tail=(0.000, 0.799, -1.948) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 4 gear=1 engine=True speed=6.007724 ticks=55 control=True
+BRAKE 4 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.62
+TURN 4 (0.00, 0.00, 1.00, 0.00)
+BEAM 4 state=1
+REVERSE 4 gear=-1 reverse=True braking=0
+R153 paint slots=2 wheel atlases=0 finishes=2
+ROUND 5 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 5 paint=2 front=(0.000, 0.663, 1.951) tail=(0.000, 0.855, -1.964) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 5 gear=1 engine=True speed=6.007722 ticks=55 control=True
+BRAKE 5 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.62
+TURN 5 (0.00, 0.00, 1.00, 0.00)
+BEAM 5 state=1
+REVERSE 5 gear=-1 reverse=True braking=0
+R153 paint slots=2 wheel atlases=0 finishes=2
+ROUND 6 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 6 paint=2 front=(0.000, 0.571, 2.011) tail=(0.000, 0.749, -2.234) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 6 gear=1 engine=True speed=6.007725 ticks=55 control=True
+BRAKE 6 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.62
+TURN 6 (0.00, 0.00, 1.00, 0.00)
+BEAM 6 state=1
+REVERSE 6 gear=-1 reverse=True braking=0
+R153 paint slots=2 wheel atlases=0 finishes=2
+ROUND 7 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 7 paint=2 front=(0.000, 0.594, 1.738) tail=(0.000, 0.711, -2.178) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 7 gear=1 engine=True speed=6.007729 ticks=55 control=True
+BRAKE 7 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.62
+TURN 7 (0.00, 0.00, 1.00, 0.00)
+BEAM 7 state=1
+REVERSE 7 gear=-1 reverse=True braking=0
+R153 paint slots=1 wheel atlases=0 finishes=1
+ROUND 8 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 8 paint=1 front=(0.000, 0.571, 2.014) tail=(0.000, 0.749, -2.234) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 8 gear=1 engine=True speed=6.007724 ticks=55 control=True
+BRAKE 8 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.62
+TURN 8 (0.00, 0.00, 1.00, 0.00)
+BEAM 8 state=1
+REVERSE 8 gear=-1 reverse=True braking=0
+R153 paint slots=12 wheel atlases=4 finishes=4
+ROUND 9 Player Car wheels=4 mode=False car=(1549.30, 2.84, 250.42) probe=0
+FIT 9 paint=16 front=(0.000, 0.498, 2.027) tail=(0.000, 0.742, -1.980) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 9 gear=1 engine=True speed=6.119096 ticks=62 control=True
+BRAKE 9 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.64
+TURN 9 (0.00, 0.00, 1.00, 0.00)
+BEAM 9 state=1
+REVERSE 9 gear=-1 reverse=True braking=0
+R153 paint slots=10 wheel atlases=4 finishes=2
+ROUND 10 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 10 paint=14 front=(0.000, 0.624, 1.991) tail=(0.000, 0.827, -2.178) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 10 gear=1 engine=True speed=6.168791 ticks=53 control=True
+BRAKE 10 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.75
+TURN 10 (0.00, 0.00, 1.00, 0.00)
+BEAM 10 state=1
+REVERSE 10 gear=-1 reverse=True braking=0
+R153 paint slots=5 wheel atlases=4 finishes=2
+ROUND 11 Player Car wheels=4 mode=False car=(1549.31, 3.11, 250.41) probe=0
+FIT 11 paint=9 front=(0.000, 0.748, 2.131) tail=(0.000, 0.720, -2.090) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 11 gear=1 engine=True speed=6.119256 ticks=71 control=True
+BRAKE 11 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.86
+TURN 11 (0.00, 0.00, 1.00, 0.00)
+BEAM 11 state=1
+REVERSE 11 gear=-1 reverse=True braking=0
+ROUND 12 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+FIT 12 paint=1 front=(0.023, 0.663, 1.921) tail=(-0.010, 0.852, -2.148) ground=True lamps=(0.00, 0.00, 0.00, 0.00) sets=1
+ROLL 12 gear=1 engine=True speed=6.006751 ticks=55 control=True
+BRAKE 12 demand=1.000 gear=1 engine=True control=True raw=1 lamps=(0.00, 1.00, 0.00, 0.00) speed=5.62
+TURN 12 (0.00, 0.00, 1.00, 0.00)
+BEAM 12 state=1
+REVERSE 12 gear=-1 reverse=True braking=0
+ROUND DONE errors=0

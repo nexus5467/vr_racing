@@ -1,0 +1,28 @@
+XRTEST initial True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+XRTEST near 9 eye=(2.70, 1.46, 20.65) unlock=9
+XRTEST physical approach True
+XRTEST PG86 normal active T_PG86_MainMtl_Normal True
+XRTEST PG86 new seat present True
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+XRTEST second visit True
+XRTEST door trim linked True
+XRTEST physical lean True
+XRTEST seat centre True
+XRTEST door shut True
+R153 paint slots=12 wheel atlases=4 finishes=4
+XRTEST race Tour6
+XRTEST retained lean at grid err=3.814697E-06 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+XRTEST dash True
+XRTEST drive ready True
+XRTEST grid drift=0.0008654572
+XRTEST no late reset True
+XRTEST DONE errors=0 frames=0

@@ -1,0 +1,65 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using VRRacing.Desktop;
+using VRRacing;
+public class R153Runner:MonoBehaviour{
+    string dir="../VRwork/R14/Before153/";
+    Camera cam;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");new GameObject().AddComponent<R153Runner>();
+    }
+    float startTime;
+    void Update(){if(Time.realtimeSinceStartup-startTime>150)EditorApplication.Exit(5);}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    IEnumerator Start(){
+        startTime=Time.realtimeSinceStartup;Directory.CreateDirectory(dir);
+        Time.captureDeltaTime=1f/40; QualitySettings.vSyncCount=0;
+        yield return null; yield return null;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();var viewer=FindObjectOfType<XrViewDirector>();
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        for(int n=0;n<203;n++)yield return null;
+        var origin=sw.CurrentCar.transform;Vector3 p=origin.position;Quaternion rot=origin.rotation;
+        void Mode(bool inside){
+           var so=new SerializedObject(viewer);so.FindProperty("desktopCockpit").boolValue=inside;
+           so.ApplyModifiedPropertiesWithoutUndo();viewer.SendMessage("Apply");
+        }
+        var cameraObject=new GameObject("Inspection");
+        cam=cameraObject.AddComponent<Camera>();cam.enabled=false;cam.CopyFrom(viewer.ActiveCamera);cam.enabled=false;
+        cam.nearClipPlane=.04f;cam.fieldOfView=48;cam.cullingMask&=~(1<<5);
+        for(int i=0;i<13;i++){
+            if(i>0){sw.SwitchToNext();yield return null;}
+            var car=sw.CurrentCar;var t=car.transform;var rb=car.GetComponent<Rigidbody>();
+            rb.position=p+Vector3.up*.1f;rb.rotation=rot;rb.velocity=rb.angularVelocity=Vector3.zero;
+            t.SetPositionAndRotation(rb.position,rot);Physics.SyncTransforms();
+            Mode(false);
+            for(int k=0;k<22;k++)yield return null;
+            string label=i.ToString("00");
+            void Frame(float x,float y,float z,float ax,float ay,float az){
+                cam.transform.position=t.TransformPoint(x,y,z);cam.transform.LookAt(t.TransformPoint(ax,ay,az));
+            }
+            Frame(-1.95f,1.02f,4.24f,0,.64f,.56f);Shot("front"+label);
+            Frame(-1.69f,1.04f,-4.25f,0,.68f,-.57f);Shot("rear"+label);
+            Frame(-1.06f,.94f,2.98f,-.585f,.64f,1.87f);Shot("head"+label);
+            Frame(-1.09f,.93f,-3.12f,-.51f,.78f,-2.04f);Shot("tail"+label);
+            Frame(-2.45f,.926f,1.90f,-.76f,.74f,.68f);Shot("flank"+label);
+            Debug.Log($"ROUND {i} {car.name} wheels={t.GetComponentsInChildren<WheelCollider>().Length} mode={viewer.DesktopCockpit} car={t.position} probe={R10Fleet.Instance.ActiveProbe}");
+            Mode(true);for(int k=0;k<8;k++)yield return null;
+            var studio=cam;cam=viewer.ActiveCamera;Shot("driver"+label);cam=studio;
+        }
+        Debug.Log("ROUND DONE");EditorApplication.Exit(0);
+    }
+}
+#endif

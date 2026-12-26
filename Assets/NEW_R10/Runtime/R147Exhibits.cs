@@ -200,19 +200,7 @@ namespace VRRacing.Desktop
             var shell=System.Array.Find(chassis.GetComponentsInChildren<MeshFilter>(),m=>m.name=="body_car");
             if(!shell||!shell.sharedMesh.isReadable)return;
             var trim=Instantiate(shell.sharedMesh);owned.Add(trim);
-            // The upper return of the stock splitter intersects the fitted
-            // 812 nose. Adjust its eight vertices on the display clone only.
-            if(trim.vertexCount==45471){
-                var lip=trim.vertices;int hits=0;
-                for(int v=0;v<lip.Length;v++){
-                    var p=lip[v];float x=Mathf.Abs(p.x-.027f);
-                    if(p.y>.195f&&p.y<.202f&&p.z>2.208f&&p.z<2.262f&&x>.21f&&x<.49f){
-                        lip[v].y-=.0045f;hits++;
-                    }
-                }
-                if(hits==8)trim.vertices=lip;
-                Debug.Log("R152 nose overlap vertices="+hits);
-            }
+            R10Fleet.FitSplitter(trim);
             trim.SetTriangles(System.Array.Empty<int>(),0,false);trim.UploadMeshData(true);
             shell.sharedMesh=trim;
             var src=Resources.Load<TextAsset>("R10Kit");

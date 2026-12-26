@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛道车辆对照 · VR Racing / NEW R14.13</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 3%;max-width:1540px;background:#0b1117;color:#eef3f4;font:15px system-ui,"Microsoft YaHei",sans-serif}
+header,.bar,.actions,footer{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header{border-bottom:1px solid #30404d;padding-bottom:15px}
+small,footer,.num{font-size:12px;letter-spacing:1px;color:#98adba}strong,.num,a{color:#9aeee4} h1{font-size:clamp(21px,2.3vw,34px);margin:0;font-weight:550}header strong{font-size:15px;letter-spacing:2px}
+.bar{padding:17px 0}button{font:inherit;color:inherit;background:transparent;cursor:pointer;border:1px solid #33424c;border-radius:6px;padding:8px 15px;line-height:21px}
+button:hover{background:#1a2831}button[aria-pressed=true]{color:#a3f3e5;border-color:#76d8c7;background:#172e32}
+main{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:20px}
+nav{display:grid;gap:4px;grid-template-rows:repeat(12,1fr)}
+nav button{display:flex;align-items:center;gap:10px;text-align:left;font-weight:500;font-size:13px;padding:5px 9px}
+figure{margin:0;aspect-ratio:16/9;position:relative;overflow:hidden;background:#131c27;border-radius:8px;--pos:34%}
+img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#old{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#divide{position:absolute;top:0;bottom:0;width:2px;background:#cef9ef;left:var(--pos);box-shadow:0 0 6px #15232c}
+#divide:after{content:'‹ ›';position:absolute;background:#c9fff6;color:#103135;width:37px;text-align:center;line-height:37px;border-radius:50%;left:-18px;top:47%;font-size:19px;font-weight:700}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}figure:focus-within{outline:1px solid #c8fcf3}
+.tag{position:absolute;top:12px;background:#071720d9;padding:7px 11px;border-radius:4px;font-size:12px}#l{left:12px}#r{right:12px;color:#b2f2e4}
+[hidden]{display:none!important}.actions{padding-top:14px}.actions span{color:#adbec6;font-size:13px}#tabs{display:flex;flex-wrap:wrap;gap:4px}#tabs button{padding:6px 11px;font-size:14px}.short{margin:14px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:14px;color:#abbeca}summary{cursor:pointer;color:#91e7d8}details{background:#121d27;padding:15px;border-radius:8px}video{width:100%;max-height:70vh;margin:14px auto 0;display:block}details+details{margin-top:8px}footer{border-top:1px solid #30404d;margin-top:20px;padding-top:14px}
+@media(max-width:1060px){main{grid-template-columns:1fr}nav{grid-template-columns:repeat(4,1fr);grid-template-rows:auto}}
+@media(max-width:650px){nav{grid-template-columns:repeat(2,1fr)}button{padding:6px 9px;font-size:13px}body{padding-top:14px}nav button{gap:6px;font-size:11px}.tag{top:5px;padding:4px 6px;font-size:10px}#tabs{display:flex;gap:5px;flex-wrap:wrap}.bar{padding:12px 0}}
+
+#tabs button:nth-child(n+7){border-style:dashed}
+#tabs button[aria-pressed=true]{border-style:solid}
+#stage{--pos:32%}
+#slider{touch-action:pan-y}
+#stage img{pointer-events:none}
+#l,#r{pointer-events:none}
+#r{background:#062c30e6}
+#rally{border-left:3px solid #80ded0;padding:4px 12px;margin:12px 0;color:#daf0ed;line-height:1.7}
+#rally button{border:0;text-decoration:underline;text-underline-offset:3px;padding:0 2px;color:#a3f3e5}
+.short{line-height:1.7}
+.links{display:flex;gap:18px;flex-wrap:wrap}
+a{text-underline-offset:3px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
+section,nav{min-width:0}
+@media(max-width:650px){#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}#tabs button{padding:7px 2px;font-size:12px}#l{left:6px}#r{right:6px}#divide:after{width:30px;line-height:30px;left:-14px;top:calc(50% - 15px)}#hint{order:3;width:100%}nav button{min-height:36px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav .num{font-size:10px}}
+</style>
+<body>
+<header><strong>VR RACING　 /　赛道车辆对照</strong><small>NEW R14.13　·　12 辆赛车　·　72 组对照　·　24 张灯光特写</small></header>
+<div class="bar"><h1 id="title" aria-live="polite"></h1><div id="tabs" role="group" aria-label="机位和灯光状态"></div></div>
+<main>
+<section aria-label="车辆画面">
+<figure id="stage">
+<img id="fresh" alt=""><img id="old" alt="">
+<div id="divide"></div><b id="l" class="tag">R14.12</b><b class="tag" id="r">NEW R14.13</b>
+<input id="slider" type="range" min="0" max="100" value="32" aria-label="调节左侧旧版画面的占比">
+</figure>
+<div class="actions">
+<div><button id="prev" aria-label="上一辆">←</button> <button id="next" aria-label="下一辆">→</button> <button id="mode">只看新版</button></div>
+<span id="hint"></span>
+<div class="links"><a id="prior" target="_blank" rel="noopener">旧版原图 ↗</a><a id="link" target="_blank" rel="noopener">新版原图 ↗</a></div>
+</div>
+<p id="rally" hidden>RALLY HATCH 的车头横排四盏圆形辅助灯。近景只拍到其中三盏，<button id="wide">切到车头全景</button>可查看完整灯组。</p>
+</section>
+<nav id="cars" aria-label="切换车辆"></nav>
+</main>
+<div class="short">
+<span>两版采用相同的车身相对机位。新版隐藏了 AI 对手车，截帧时刻也可能不同。前灯点亮和刹车灯仅展示新版。</span>
+<div class="links"><a href="NEW_R14_13_Route.mp4" target="_blank" rel="noopener">赛道视频 ↗</a><a href="NEW_R14_13_Entry.mp4" target="_blank" rel="noopener">上车视频 ↗</a></div>
+</div>
+<details><summary>播放赛道视频</summary><video preload="none" controls playsinline src="NEW_R14_13_Route.mp4"></video></details>
+<details><summary>播放从展厅上车到发车的演示</summary><video preload="none" controls playsinline src="NEW_R14_13_Entry.mp4"></video></details>
+<footer><span>团结引擎　 /　1440 × 810</span><span>左右方向键切换车辆　·　选中分隔线后按方向键微调</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+const names=['812 GTS','V8 FASTBACK','ELECTRIC GT','HYPERCAR','POCKET ROCKET','RALLY HATCH','TARGA','TRACK DAY','WIDEBODY','PG86','S34','GMS 4×4'];
+const files=['front','rear','head','tail','flank','driver','beam','brake'];
+const views=['车头','车尾','前灯特写','尾灯特写','侧面','驾驶位','前灯点亮','刹车灯'];
+let idx=0,tab=0,compare=true;
+const no=n=>String(n).padStart(2,'0');
+function buttons(where,list,set){
+ list.forEach((name,i)=>{
+  const b=document.createElement('button');
+  if(where==='cars'){
+   const number=document.createElement('span');
+   number.className='num';number.textContent=no(i+1);b.append(number);
+  }
+  b.append(name);b.onclick=()=>{set(i);render()};$(where).append(b)
+ })
+}
+buttons('cars',names,n=>idx=n);
+buttons('tabs',views,n=>tab=n);
+function place(){
+ const x=Number($('slider').value);
+ $('stage').style.setProperty('--pos',x+'%');
+ $('slider').setAttribute('aria-valuetext','旧版 '+x+'%，新版 '+(100-x)+'%');
+ $('l').hidden=$('slider').hidden||x===0;
+ $('r').hidden=!$('slider').hidden&&x===100;
+}
+function render(){
+ const paired=tab<6,both=paired&&compare,src=files[tab]+no(idx)+'.jpg';
+ const caption=names[idx]+' · '+views[tab];
+ $('title').textContent=names[idx];
+ $('link').href=$('fresh').src='Frames/After_'+src;
+ $('fresh').alt='R14.13 · '+caption;
+ if(paired){
+  $('prior').href=$('old').src='Frames/Before_'+src;
+  $('old').alt='R14.12 · '+caption
+ }else{
+  $('old').removeAttribute('src');$('prior').removeAttribute('href')
+ }
+ for(const x of ['old','divide','slider'])$(x).hidden=!both;
+ $('prior').hidden=$('mode').hidden=!paired;
+ $('mode').textContent=compare?'只看新版':'新旧对比';
+ $('hint').textContent=both?'拖动画面对照，左旧右新':paired?'完整新版画面':'仅新版 · '+views[tab];
+ $('rally').hidden=idx!==5;
+ for(const [key,i] of [['cars',idx],['tabs',tab]])Array.from($(key).children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ place();
+}
+$('slider').oninput=place;
+$('prev').onclick=()=>{idx=(idx+names.length-1)%names.length;render()};
+$('next').onclick=()=>{idx=(idx+1)%names.length;render()};
+$('mode').onclick=()=>{compare=!compare;render()};
+$('wide').onclick=()=>{tab=0;compare=false;render()};
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('video,input,summary')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft')$('prev').click();
+ if(e.key==='ArrowRight')$('next').click();
+});
+for(const panel of document.querySelectorAll('details')){
+ const movie=panel.querySelector('video');
+ panel.ontoggle=()=>{if(!panel.open)movie.pause()};
+ movie.onplay=()=>{for(const other of document.querySelectorAll('video'))if(other!==movie)other.pause()};
+}
+render();
+</script>
+</body></html>

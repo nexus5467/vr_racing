@@ -1,0 +1,15 @@
+[BuildTools] result=Succeeded, scenes=4, size=1900MB, errors=0, time=00:00:30.6739876
+R153Paint present in player assembly and build log
+R153Footprint present in player assembly and build log
+R153Lamps present in player assembly and build log
+QA runner names absent from player assembly
+R153LampBacking.shader included
+R153Footprint.shader included
+R10Enamel.shader included
+R152Front.shader included
+R152Tail.shader included
+Assembly-CSharp.dll SHA256 f8281b35c44ce7a90377ab8132b71fde67ee1b54221ae232f504d31c61c1a2b3
+R152 nose overlap vertices=8
+R152 rails=24 triangles=2928
+R147 showroom ready exhibits=12
+xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE

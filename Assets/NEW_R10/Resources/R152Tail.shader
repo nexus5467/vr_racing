@@ -1,5 +1,10 @@
 Shader "VRRacing/R152/Rear optics"
 {
+ Properties {
+  [HideInInspector] _RoadSet("Race",Float)=0
+  [HideInInspector] _RoadSignals("Main, brake, left, right",Vector)=(0,0,0,0)
+  [HideInInspector] _RoadReverse("Reverse",Float)=0
+ }
  SubShader {
   Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
   Pass {
@@ -13,6 +18,10 @@ Shader "VRRacing/R152/Rear optics"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    float4 _R148Bays[12];
    float4 _R148Welcome;
+   CBUFFER_START(UnityPerMaterial)
+    float4 _RoadSignals;
+    float _RoadSet,_RoadReverse;
+   CBUFFER_END
    struct A {
     float3 p:POSITION;float3 n:NORMAL;float3 optic:TEXCOORD0;
     UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -29,10 +38,18 @@ Shader "VRRacing/R152/Rear optics"
     o.p=TransformObjectToWorld(v.p);
     o.pos=TransformWorldToHClip(o.p);
     o.n=TransformObjectToWorldNormal(v.n);
-    int k=clamp((int)round(v.optic.z),0,11);
-    float2 welcome=abs(_R148Welcome.x-k)<.35?saturate(_R148Welcome.yz):float2(0,0);
-    o.data=half4(v.optic.xy,welcome);
-    o.power=saturate(_R148Bays[k].w);
+    if(_RoadSet>.5){
+     half turn=v.p.x<0?_RoadSignals.z:_RoadSignals.w;
+     half stop=_RoadSignals.y;
+     half running=lerp(.115,.38,_RoadSignals.x);
+     o.data=half4(v.optic.xy,turn,running+stop*2.18);
+     o.power=1-.76*_RoadSignals.x;
+    }else{
+     int k=clamp((int)round(v.optic.z),0,11);
+     float2 welcome=abs(_R148Welcome.x-k)<.35?saturate(_R148Welcome.yz):float2(0,0);
+     o.data=half4(v.optic.xy,welcome);
+     o.power=saturate(_R148Bays[k].w);
+    }
     return o;
    }
    half4 frag(V i):SV_Target {
@@ -58,6 +75,7 @@ Shader "VRRacing/R152/Rear optics"
      hot=half3(1,.245,.009)*(.01+1.84*i.data.z);
     }else if(type>2.5){
      pigment=half3(.123,.145,.162);
+     hot=half3(1,.96,.87)*(1.58*_RoadReverse);
     }
     half energy=level*level;
     half3 colour=pigment*(.25+.46*face+.32*light+.56*level)+hot*(.035*level+.91*energy);
@@ -65,6 +83,7 @@ Shader "VRRacing/R152/Rear optics"
     half band=saturate(1-abs(abs(r.y)-.64)*5);
     half glint=band*band*(.13+.54*closeUp);
     half spec=(.025+.086*edge+glint)*(.28+.72*level);
+    if(_RoadSet>.5)spec*=.22+.46*light;
     colour+=spec*half3(.78,.9,1)*(type<.5?1.16:.56);
     return half4(colour,1);
    }

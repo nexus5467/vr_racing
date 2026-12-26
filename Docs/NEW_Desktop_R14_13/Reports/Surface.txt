@@ -1,0 +1,11 @@
+Vertices 61810 triangles 111043 normal edits 28146 position edits 21437 max mm 0.80003
+Fixed vertices 40310 foldovers 0, reversed normals 0
+Normal derivative discontinuity (rad/m), manifold edges of smooth patches, p50/p90:
+hood 9339 [0.844 3.062] -> [0.119 0.403] normal rotation p90 degrees 2.584
+wing 41569 [0.863 3.938] -> [0.125 0.569] normal rotation p90 degrees 5.336
+doors 3413 [0.793 3.696] -> [0.37  1.505] normal rotation p90 degrees 7.624
+rear quarters 4586 [0.817 3.706] -> [0.269 1.065] normal rotation p90 degrees 6.049
+Front arch subset 32325 [0.792 3.621] -> [0.115 0.392]
+Index buffer and subsequent parts SHA256 df851b6345371a8d069a2820fe006ba313be79974fbbae38b27dfaa8034b1f9b
+Subsequent parts offset 3063204 bytes 4167156 SHA256 28eecb6da24d970c57ed342c9f3ff3175434b76d0476b34f4396483b0667e058
+Output SHA256 e0e16b36d4b82ab37a0fa3c6692221cde9f81e5f78272069f3662528773e2d45

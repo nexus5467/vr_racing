@@ -1,5 +1,5 @@
 Shader "VRRacing/NewR10/Fittings" {
- Properties{_Brake("Brake",Float)=0}
+ Properties{_Brake("Brake",Float)=0 [HideInInspector] _RoadSet("Fitted optics",Float)=0}
  SubShader{
   Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
   Pass{
@@ -11,7 +11,7 @@ Shader "VRRacing/NewR10/Fittings" {
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
    CBUFFER_START(UnityPerMaterial)
-   float _Brake;
+   float _Brake,_RoadSet;
    CBUFFER_END
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
@@ -35,6 +35,9 @@ Shader "VRRacing/NewR10/Fittings" {
     if(id==4){paint=float3(.96,.41,.014);metal=.14;}
     if(id==5){paint=float3(.59,.006,.003);metal=.08;}
     if(id==6){paint=float3(.158,.001,.003);metal=.09;}
+    // Keep the 812 sockets, bezels and exhaust. Fitted optics own the emitters.
+    if(_RoadSet>.5 && id>=7 && id<=9)
+        return half4((id==7?float3(.076,.002,.004):float3(.012,.023,.031))*f+sky*.074,1);
     if(id==7)return half4(float3(.68,.008,.003)*(1+_Brake*1.75)+float3(.22,.04,.01)*_Brake+sky*.06,1);
     if(id==8){
        float f0=.05+.89*pow(1-nv,5);

@@ -39,6 +39,7 @@ namespace VRRacing
         int currentIndex;
 
         public PG.CarController CurrentCar => currentCar;
+        public int CurrentIndex => currentIndex;
 
         void OnEnable()
         {

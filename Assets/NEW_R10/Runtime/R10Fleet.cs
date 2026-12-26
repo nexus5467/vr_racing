@@ -57,6 +57,7 @@ namespace VRRacing.Desktop
         R10Exhaust exhaust;
         R13Cockpit cockpitEffects;
         R09Soundscape mix;
+        PlayerVehicleSwitcher roster;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register(){
             SceneManager.sceneLoaded-=Load;
@@ -76,6 +77,21 @@ namespace VRRacing.Desktop
         void OnDisable(){
             PlayerVehicleSwitcher.PlayerVehicleChanged-=Select;
             RenderPipelineManager.beginCameraRendering-=Reflect;
+        }
+        internal static void FitSplitter(Mesh trim){
+            // The upper return of the stock splitter intersects the fitted
+            // 812 nose. Adjust its eight vertices on the private render clone only.
+            if(trim.isReadable&&trim.vertexCount==45471){
+                var lip=trim.vertices;int hits=0;
+                for(int v=0;v<lip.Length;v++){
+                    var p=lip[v];float x=Mathf.Abs(p.x-.027f);
+                    if(p.y>.195f&&p.y<.202f&&p.z>2.208f&&p.z<2.262f&&x>.21f&&x<.49f){
+                        lip[v].y-=.0045f;hits++;
+                    }
+                }
+                if(hits==8)trim.vertices=lip;
+                Debug.Log("R152 nose overlap vertices="+hits);
+            }
         }
         internal static Mesh Decode(BinaryReader b,string label,bool alignWinding=false){
             int size=b.ReadInt32(),count=b.ReadInt32();
@@ -139,7 +155,8 @@ namespace VRRacing.Desktop
             leather.SetFloat("_MaterialKind",1);rubber.SetFloat("_MaterialKind",2);
             mix=FindObjectOfType<R09Soundscape>();exhaust=gameObject.AddComponent<R10Exhaust>();
             ready=true;
-            if(!car){var sw=FindObjectOfType<PlayerVehicleSwitcher>();if(sw)car=sw.CurrentCar;}
+            roster=FindObjectOfType<PlayerVehicleSwitcher>();
+            if(!car&&roster)car=roster.CurrentCar;
             Select(car);
             Debug.Log("R11 active, 17 reflections, loaded 812="+Equipped);
         }
@@ -152,15 +169,22 @@ namespace VRRacing.Desktop
             if(outside)exterior.Add(r);
             return t;
         }
+        PG.CarController installed;
         void Select(PG.CarController nextCar){
-            if(body&&nextCar==car)return;
+            if(ready&&car&&nextCar==car&&installed==car)return;
             car=nextCar;if(!ready)return;
+            installed=car;
             exhaust.Attach(car,mix);
             corners.Clear();exterior.Clear();body=null;lastCabin=false;live=false;
             if(boundGlass)boundGlass.SetFloat(RearLive,0);
             boundGlass=null;rearCount=0;next=0;
             if(!car)return;
+            int slot=roster&&roster.CurrentCar==car?roster.CurrentIndex:-1;
+            R153Paint.Fit(car,colour);
+            R153Footprint.Attach(car,slot,exterior);
             if(car.GetComponent<R08WheelRig>()){
+                // R11Cabins snapshots the material array on installation.
+                R153Lamps.Install(car,slot,exterior,hardware);
                 R11Cabins.Install(car,view);
                 return;
             }
@@ -173,6 +197,7 @@ namespace VRRacing.Desktop
             }
             if(!shell||!cockpit||shell.sharedMaterials.Length!=22||cockpit.sharedMaterials.Length<7){
                 R11Heritage.Install(car,view);
+                R153Lamps.Install(car,slot,exterior,hardware);
                 return;
             }
             body=car.transform;
@@ -201,6 +226,7 @@ namespace VRRacing.Desktop
                         Debug.Log("R14 fitted front liners");
                     }
                 }
+                FitSplitter(trim);
                 trim.SetTriangles(Array.Empty<int>(),0,false);
                 trim.UploadMeshData(true);
             }
@@ -231,6 +257,7 @@ namespace VRRacing.Desktop
             Part(body,"R11_Projectors",units,hardware,true);
             Part(body,"R11_Fins",grille,hardware,true);
             Part(body,"R10_Lining",wells,rubber,true);
+            R153Lamps.Install(car,slot,exterior,hardware);
             foreach(var wheel in car.GetComponentsInChildren<WheelCollider>()){
                 var hub=body.InverseTransformPoint(wheel.transform.position);
                 var pivot=new GameObject("R10 hub").transform;pivot.SetParent(body,false);pivot.localPosition=hub;

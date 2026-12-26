@@ -1,0 +1,14 @@
+ROUND 0 Player Car wheels=4 mode=False car=(1549.30, 2.91, 250.42) probe=0
+ROUND 1 Player Car wheels=4 mode=False car=(1549.30, 2.91, 250.42) probe=0
+ROUND 2 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.42) probe=0
+ROUND 3 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+ROUND 4 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+ROUND 5 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+ROUND 6 Player Car wheels=4 mode=False car=(1549.29, 2.90, 250.41) probe=0
+ROUND 7 Player Car wheels=4 mode=False car=(1549.29, 2.91, 250.41) probe=0
+ROUND 8 Player Car wheels=4 mode=False car=(1549.29, 2.90, 250.41) probe=0
+ROUND 9 Player Car wheels=4 mode=False car=(1549.30, 2.84, 250.41) probe=0
+ROUND 10 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.41) probe=0
+ROUND 11 Player Car wheels=4 mode=False car=(1549.29, 3.10, 250.42) probe=0
+ROUND 12 Player Car wheels=4 mode=False car=(1549.30, 2.89, 250.47) probe=0
+ROUND DONE
