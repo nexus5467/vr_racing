@@ -1,0 +1,51 @@
+XRTEST initial True
+XRTEST 12 hall dyes True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+XRTEST near 10 eye=(-2.70, 1.46, 26.65) unlock=10
+XRTEST physical approach True
+XRTEST open workshop True
+XRTEST no forced VR movement True
+XRTEST thumbstick hold one step True
+XRTEST reset preview True
+XRTEST cancel preview True
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+XRTEST four selections True
+XRTEST confirm without boarding True
+XRTEST paint revision reflected True
+XRTEST R165 hall sources=12 updates=6
+XRTEST second visit True
+XRTEST open courtesy lights in wait True
+XRTEST physical lean True
+XRTEST seat centre True
+XRTEST door shut True
+XRTEST door lamp cutoff True
+R165 rivals ready 5 drivers, three shared models
+R164 grid owned by full-course rivals
+XRTEST configuration carried to grid 1/11/3/3 True
+XRTEST race S34 / twin turbo six
+XRTEST retained lean at grid err=3.822141E-06 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+XRTEST dash True
+XRTEST drive ready True
+XRTEST grid drift=3.051758E-05
+XRTEST no late reset True
+XRTEST suspension True
+XRTEST single powertrain True
+XRTEST cabin channels True
+XRTEST road lighting True
+XRTEST shared cabin batches True
+XRTEST full race grid idle True
+XRTEST stereo score layout True
+XRTEST difficulty long press exactly once True
+XRTEST four cars switch once True
+XRTEST return to six True
+XRTEST six cars after reselect True
+XRTEST desktop layout restored True
+XRTEST DONE errors=0 frames=0

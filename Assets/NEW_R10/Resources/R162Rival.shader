@@ -4,6 +4,7 @@ Shader "VRRacing/R162/Rival" {
   _FrontHub("Front half-track, axle Z, radius, lift",Vector)=(.83,1.358,.36,.036)
   _RearHub("Rear half-track, axle Z, radius, lift",Vector)=(.85,-1.353,.36,.036)
   _Model("Vehicle slot",Float)=0
+  _Entry("Door number and team",Vector)=(1,2,0,0)
   _Gear("Spin, steer, brake, suspension",Vector)=(0,0,0,0)
  }
  SubShader{
@@ -19,7 +20,7 @@ Shader "VRRacing/R162/Rival" {
    #include "../Shaders/Light.hlsl"
    #include "../Shaders/R160Light.hlsl"
    CBUFFER_START(UnityPerMaterial)
-    float4 _Pigment,_Gear,_FrontHub,_RearHub;
+    float4 _Pigment,_Gear,_FrontHub,_RearHub,_Entry;
     float _Model;
    CBUFFER_END
    struct A { float4 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -58,6 +59,18 @@ Shader "VRRacing/R162/Rival" {
     o.local=float4(local,tag);
     o.clip=TransformWorldToHClip(o.p);return o;
    }
+   // Opaque door paint. A seven-stroke figure uses local body coordinates,
+   // so the same livery survives LOD changes and both stereo projections.
+   float digit(float2 q,int n,float aa){
+    int bits=n==1?6:n==2?91:n==3?79:n==4?102:n==5?109:n==6?125:n==7?7:n==8?127:111;
+    float2 t=abs(q);
+    float h=max(t.x-.048,min(t.y,abs(t.y-.102))-.014);
+    float v=max(abs(t.x-.054)-.014,abs(t.y-.051)-.044);
+    int mid=t.y<.05?64:q.y>0?1:8;
+    int side=q.x<0?(q.y>0?32:16):(q.y>0?2:4);
+    float edge=min((bits&mid)!=0?h:.2,(bits&side)!=0?v:.2);
+    return 1-smoothstep(-aa,aa,edge);
+   }
    half4 frag(B i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float3 eye=GetCameraPositionWS()-i.p;float dist=max(.01,length(eye));
@@ -77,6 +90,26 @@ Shader "VRRacing/R162/Rival" {
       float mask=smoothstep(.56,.84,abs(p.x))*(1-smoothstep(.34,.365,height));
       base=lerp(base,float3(.017,.093,.40),mask);
       base=lerp(base,float3(.96,.26,.016),mask*smoothstep(.28,.31,height));
+     }
+     float aa=clamp(.0012*dist,.002,.023);
+     if(_Entry.w>.5){
+      float edge=abs(p.x+.30)-.123;
+      float ribbon=1-smoothstep(-aa,aa,edge);
+      float side=abs(p.x)>.68?1-smoothstep(-aa,aa,abs(p.y-.05*p.z-.36)-.066):0;
+      base=lerp(base,float3(.014,.024,.043),max(ribbon,side));
+      base=lerp(base,float3(.94,.88,.67),1-smoothstep(.004,.007+aa,abs(edge-.030)));
+     }
+     if(dist<53&&abs(p.x)>.66&&abs(p.z)<.68){
+      float2 panel=float2(sign(p.x)*(p.z-.09),p.y-(_Model<.5?.57:_Model<3?.59:.64));
+      panel.x-=.087*panel.y;
+      float edge=length(panel)-.225;
+      float outer=1-smoothstep(-aa,aa,edge);
+      float inner=1-smoothstep(-aa,aa,edge+.018);
+      float ink=digit(panel+float2(.085,0),(int)_Entry.x,aa)+digit(panel-float2(.085,0),(int)_Entry.y,aa);
+      float3 cream=float3(.93,.91,.82);
+      float3 number=lerp(float3(.012,.018,.026),cream,inner*(1-saturate(ink)));
+      base=lerp(base,number,outer*(1-smoothstep(34,53,dist)));
+      metal=lerp(metal,.12,outer);
      }
      base*=.56+.48*saturate(n.y+.34);
     }
@@ -114,7 +147,7 @@ Shader "VRRacing/R162/Rival" {
      metal=rim?.158:.013;
     }
     if(k>=18&&k<22){base=_Model<3?float3(.82,.046,.014):float3(.9,.27,.012);metal=.21;}
-    if(k==22){base=float3(.80,.83,.85);metal=.23;}
+    if(k==22){base=_Entry.w>.5?float3(.017,.026,.044):float3(.80,.83,.85);metal=.23;}
     if(k==23){base=float3(.085,.12,.165);metal=.235;}
     if(k==24){base=float3(.018,.11,.49);metal=.25;}
     if(_Model==1&&(k==23||k==0||k==1)&&abs(p.z)<1.25){

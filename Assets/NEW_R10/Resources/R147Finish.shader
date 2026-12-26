@@ -91,7 +91,14 @@ Shader "VRRacing/R147/Showroom enamel"{
     float sd=length(max(q,0))+min(0,max(q.x,q.y))-.62;
     float tube=coatRibbon(sd,.086,.054+.44*haze);
     float glow=exp2(-4.5*abs(sd));
-    env+=float3(1,.931,.835)*(tube*7.2+glow*1.15)*up*(.46+.69*source.w);
+    env+=float3(1,.931,.835)*(tube*6.46+glow*1.06)*up*(.46+.69*source.w);
+    // Twin timber soffits over the brass aisle, in hall coordinates.
+    float2 vault=p.xz+slope*(6.87-p.y);
+    float profile=abs(vault.x)-2.54;
+    float cove=coatRibbon(profile,.121,.199+.58*haze);
+    float ribs=.72+.28*cos(vault.y*1.0472);
+    float vaultWeight=up*(1-smoothstep(20.5,23.25,abs(vault.y-14)));
+    env+=float3(1,.719,.437)*vaultWeight*(1.14*cove+.36*exp2(-abs(profile)*1.41))*ribs;
     // Two 140 mm x 3.6 m shoulder lights at world Y=3.55. The moving door
     // and static body both reference the bay, independent of mesh transforms.
     float2 lamp=body+localAxes(slope,side)*(3.55-p.y);
@@ -115,7 +122,22 @@ Shader "VRRacing/R147/Showroom enamel"{
     float frame=(1-smoothstep(.012,.066+.45*spread.y,mullion))*
                 (.078/(.078+.45*spread.y));
     float sky=wall*(.56+.44*saturate(pane.x*.26))*(1-.74*frame*closeUp);
-    env+=float3(.281,.463,.704)*sky;
+    // The curtain wall looks onto a blue harbour. Separate the lit
+    // city from the sky using the same 1.5 m mullion spacing as the hall.
+    // An angular footprint fades the smaller lights before they shimmer.
+    float paneFade=1-smoothstep(.29,1.01,spread.y);
+    float skyline=1-smoothstep(1.41,3.58,pane.x);
+    float rhythm=.5+.5*cos((pane.y+8.95)*4.18879);
+    float piers=skyline*paneFade*(.23+.77*rhythm);
+    float sill=exp2(-3.65*abs(pane.x-1.12));
+    float3 colour=lerp(float3(.276,.498,.795),float3(.145,.273,.445),skyline);
+    env+=colour*sky;
+    env+=float3(.965,.504,.193)*sky*piers*(.28+1.23*sill);
+    env+=float3(.117,.33,.47)*wall*exp2(-6.3*abs(pane.x-.41));
+    // A broad sweep from the opposite wall gives a continuous waist
+    // highlight alongside the smaller rectangular returns.
+    float waist=exp2(-1.41*abs(pane.x-2.51));
+    env+=float3(.245,.407,.614)*sky*waist*(.55+.45*weight);
     // Trace to the actual 2.996 x 5.68 m podium used by R147Hall.stone.
     // Its cyan and brass inlays now travel across the lower door with the
     // observer, including when the painted leaf rotates off the stand.
@@ -357,6 +379,13 @@ Shader "VRRacing/R147/Showroom enamel"{
      float3 filmRay=reflect(-view,SafeNormalize(n+peel*clear*(1-.78*coach)));
      float facing=saturate(dot(filmRay,keyDir));
      float scatter=exp2((facing-1)*10)*(.38+.62*weight);
+     // Diffuse light from the paired shoulder banks at actual car heading.
+     // Grain and reflections remain tied to each panel, including the door.
+     float2 across=localAxes(n.xz,side);
+     float ledFacing=saturate(.71*abs(across.x)+.68*n.y);
+     float ledLevel=ledFacing*ledFacing*(.39+.61*weight)*smoothstep(.08,.66,bodyHeight);
+     float3 ledDye=lerp(float3(.173,.109,.061),float3(.067,.122,.183),smoothstep(-.44,.44,across.x));
+     irradiance+=ledDye*ledLevel;
      lit=R156Base(paint,irradiance,float3(1,.941,.884),float3(.84,.92,1),
                   metal,clear,edge,key,scatter,flake,bodyHeight,n.y);
      float3 env=paintReflection(i.p,body,bodyHeight,side,filmRay,coat,weight,closeUp);

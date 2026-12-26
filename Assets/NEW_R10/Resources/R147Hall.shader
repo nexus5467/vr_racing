@@ -56,6 +56,7 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     return c;
    }
    float4 _R148Bays[12];
+   float4 _R165Dyes[12];
    float4 _R151Wheels[12];
    float4 _R151DoorSegment, _R151Swing;
    float4 _R148Welcome;
@@ -175,6 +176,12 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float2 wideBand=float2(max(abs(coord.x)-1.29,0),abs(coord.y)-1.46);
      direct+=float3(.16,.36,.52)*exp2(-dot(wideBand,wideBand)*3.5)*level*fade;
      direct+=float3(1,.56,.25)*warm*1.34;
+     // Falloff from the actual shoulder strips. A lighter apron beside
+     // each tyre breaks up the pool without lifting the contact shadow.
+     float railDist=abs(abs(coord.y)-1.5);
+     float skirt=exp2(-railDist*railDist*2.32)*fade*(1-smoothstep(1.34,2.69,abs(coord.x)));
+     float3 foil=coord.y<0?float3(.97,.653,.353):float3(.365,.659,1);
+     direct+=foil*skirt*(.48+.99*level);
      float3 lit=surface*direct;
      float3 metal=brass*(.53+.27*direct+.29*(1-saturate(view.y)));
      lit=lerp(lit,metal,trimAA(edge,.017,aa));
@@ -200,7 +207,7 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float2 uv=localAxes(rail-origin.xz,rail.x>=0?1:-1);
      float strip=exp2(-abs(abs(uv.x)-1.5)/(.14+blur))*(1-smoothstep(1.56,2.19,abs(uv.y)));
      float3 glow=lerp(float3(1,.876,.734),float3(.728,.882,1),step(0,uv.x));
-     float3 spec=glow*strip*(.014+.068*origin.w)+float3(.159,.156,.15)*reflected+float3(.009,.022,.042)*sideGlass
+     float3 spec=glow*strip*(.039+.103*origin.w)+float3(.196,.183,.169)*reflected+float3(.018,.039,.069)*sideGlass
                 +float3(.023,.013,.006)*cove;
      lit+=spec*(1-.55*inlay-.29*grout-.53*rough)*(1-smoothstep(.08,.42,pixel));
      lit=lerp(lit,float3(.321,.414,.426),.67*trimAA(ax-1.335,.015,feather));
@@ -217,6 +224,30 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float2 d=wheel*float2(4.4,5.02);
      float2 toe=max(abs(wheel)-float2(.036,.079),0);
      float contact=.59*exp2(-dot(d,d))+.39*exp2(-dot(toe,toe)*318);
+     // Trace the reflected sight line through the lower body and wheel
+     // envelopes in the stand frame. This is a rough stone reflection,
+     // not another scene render. Its tint follows the workshop preview.
+     float2 slope=localAxes(-view.xz,side).yx/max(.155,view.y);
+     float2 lower=coord+slope*.34;
+     float2 upper=coord+slope*.76;
+     float blurSize=.11+min(.32,pixel*2.9);
+     float halfBody=.105+(tracks.x+tracks.z)*.5;
+     float lowerEdge=boxDistance(lower,float2(len+.106,halfBody),.34);
+     float upperEdge=boxDistance(upper,float2(len+.056,halfBody-.048),.46);
+     float door=(1-smoothstep(-blurSize,.115+blurSize,lowerEdge));
+     float arch=(1-smoothstep(-blurSize,.123+blurSize,upperEdge));
+     float2 tyreAt=abs(lower)-(lower.x>0?tracks.xy:tracks.zw).yx;
+     float tyres=exp2(-dot(tyreAt*tyreAt,float2(11,7)));
+     float energy=fade*(1-smoothstep(.039,.181,pixel))*smoothstep(.086,.32,view.y);
+     float reflectedBody=(.62*door+.38*arch)*energy;
+     float3 dye=saturate(_R165Dyes[index].rgb);
+     float skirtLine=exp2(-abs(upperEdge)*7.6)*energy;
+     float3 reflection=dye*(.29+.41*level)+float3(.029,.046,.079);
+     float grazing=1-saturate(view.y);
+     float gloss=.19+.25*grazing*grazing;
+     lit=lerp(lit,reflection,gloss*reflectedBody*(1-.79*tyres));
+     lit+=skirtLine*(float3(.018,.028,.039)+dye*.053)*(.59+.41*level);
+     lit*=1-.42*tyres*energy;
      lit*=(1-occlusion)*(1-contact)*(1-.67*smoothstep(9.42,10.18,ax));
      [branch] if(_R151Swing.y>0 && abs(index-_R151Swing.x)<.5){
       // The shadow follows the yaw of the driver door. Its closest end has a
@@ -279,6 +310,14 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float frame=exp2(-abs(frac((pane.z+8.95)/1.5+.5)-.5)*26);
      float3 tint=exterior*float3(.92,.956,.99)*(1-.117*frame-fresnel*.43);
      float3 inside=float3(.019,.039,.067)*(.55+.16*pane.y)+float3(1,.93,.83)*reflection;
+     // Secondary strip in the curtain wall, under the existing canopy.
+     float2 rail=pane.xz+float2(-ray.x,ray.z)*((3.55-pane.y)/max(.067,ray.y));
+     float4 lamp=_R148Bays[station(rail)];
+     float2 nearLens=localAxes(rail-lamp.xz,rail.x>=0?1:-1);
+     float strip=exp2(-abs(abs(nearLens.x)-1.5)*5.2)*(1-smoothstep(1.46,1.99,abs(nearLens.y)));
+     float3 lens=nearLens.x<0?float3(1,.82,.61):float3(.56,.819,1);
+     inside+=lens*strip*(.45+.65*lamp.w)*smoothstep(.075,.25,ray.y);
+     inside+=float3(.35,.192,.081)*exp2(-abs(pane.y-4.27)*5.7);
      exterior=tint+inside*fresnel;
     }
     return exterior;
@@ -353,6 +392,15 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     float3 light=float3(.78,.86,1)*(.24+.19*up+.105*abs(n.z));
     light+=float3(1,.91,.80)*bounce+float3(.46,.66,1)*window*(.117+.19*abs(n.x));
     light*=.51+.49*smoothstep(.04,.63,p.y);
+    // Make the inter-bay ceiling read as a shaded vault. Coolest
+    // near the glazing, warmer at the timber returns along the nave.
+    float rib=abs(frac((p.z+3)/6+.5)-.5)*6;
+    float canopy=smoothstep(4.12,5.79,p.y);
+    float cornice=exp2(-abs(ax-2.54)*2.32);
+    float archLight=exp2(-rib*1.38)*canopy;
+    light+=float3(.33,.19,.077)*(archLight*.89+cornice*canopy*.68);
+    light+=float3(.074,.139,.224)*window*(.38+.55*exp2(-rib*2.02));
+    light*=1-.22*exp2(-abs(p.y-4.68)*4.64)*smoothstep(8.83,10.13,ax);
     float3 base=float3(.018,.025,.041);
     [branch] if(k==5){
         // Rift-cut oak runs along the vault, vertically on the two end walls.
@@ -366,6 +414,11 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
         base=float3(.212,.095,.041)*(.61+.58*t+.10*pore+.37*grain);
         light+=float3(.60,.325,.14)*cove*(.48+.48*_R158Guest.x+.37*nearest.w);
         float sheen=exp2(-abs(ray.y+.41)*6.4);
+        float led=exp2(-abs(ray.y+.28)*10)*cornice*canopy;
+        light+=float3(.27,.16,.089)*led;
+        float board=uv.x*3.2+t;
+        float joint=trimAA(frac(board+.5)-.5,.012,max(.001,.71*fwidth(board)));
+        base*=1-.34*joint;
         return half4(base*light+float3(.034,.022,.015)*sheen*edge,1);
     }
     if(k==2)base=float3(.35,.37,.38);
@@ -384,7 +437,8 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
         float cold=exp2(-abs(ray.y+.12)*7.8);
         float brushed=dot(p,float3(59,108,42));
         float brush=cos(brushed*6.2831853)*(1-smoothstep(.14,.54,fwidth(brushed)));
-        float3 spec=float3(.108,.09,.064)*strip+float3(.025,.049,.083)*cold;
+        float3 spec=float3(.155,.109,.059)*strip+float3(.034,.068,.117)*cold;
+        spec+=float3(.083,.107,.13)*exp2(-abs(ray.y-.79)*14)*(.35+.65*bounce);
         if(k==4)spec*=float3(1.64,1.06,.53);
         c=c*(1+.085*brush)+spec*(.46+.53*edge+bounce)*(.92+.12*brush);
     }

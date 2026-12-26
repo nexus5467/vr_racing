@@ -73,6 +73,61 @@ namespace VRRacing.Desktop
             }
         }
 
+        // Resolve the actual gallery pigment once, then update only on
+        // workshop colour changes (including cancellation of a preview).
+        static readonly int LayerId=Shader.PropertyToID("_R155Layer");
+        static readonly int PigmentId=Shader.PropertyToID("_R155Pigment");
+        static readonly int DyesId=Shader.PropertyToID("_R165Dyes");
+        readonly Vector4[] dyes=new Vector4[12];
+        readonly Material[] bodies=new Material[12];
+        readonly int[] lastChoice=new int[12];
+        R155Garage garage;
+        public int ReflectedCars {get;private set;}
+        public int DyeRevisions {get;private set;}
+        void Start(){
+            garage=GetComponentInParent<R155Garage>();
+            if(!garage||!finish)return;
+            var parts=new System.Collections.Generic.List<MeshRenderer>();
+            var mats=new System.Collections.Generic.List<Material>();
+            for(int i=0;i<bodies.Length;i++){
+                lastChoice[i]=-1;
+                var coat=garage.Coats[i];
+                if(!coat)continue;
+                coat.GetComponentsInChildren(true,parts);
+                foreach(var renderer in parts){
+                    renderer.GetSharedMaterials(mats);
+                    foreach(var m in mats){
+                        if(!m||!m.HasProperty(LayerId)||m.GetFloat(LayerId)<.5f)continue;
+                        bodies[i]=m;ReflectedCars++;break;
+                    }
+                    if(bodies[i])break;
+                }
+            }
+            LateUpdate();
+        }
+        void LateUpdate(){
+            if(!garage||!finish)return;
+            bool dirty=false;
+            for(int i=0;i<bodies.Length;i++){
+                var coat=garage.Coats[i];
+                if(!coat||lastChoice[i]==coat.Index)continue;
+                var body=bodies[i];
+                Vector4 value=body?body.GetVector(PigmentId):Vector4.zero;
+                if(value.w<=0){
+                    // Texture-atlas cars carry neutral material tints. Use the
+                    // average colour of the original doors for their broad return.
+                    if(i==9)value=new Vector4(.51f,.54f,.59f,1);
+                    else if(i==10)value=new Vector4(.018f,.153f,.66f,1);
+                    else if(i==11)value=new Vector4(.29f,.023f,.026f,1);
+                    else if(i==5)value=new Vector4(.062f,.19f,.68f,1);
+                    else value=body?(Vector4)body.GetColor("_Tint"):new Vector4(.11f,.14f,.17f,1);
+                }
+                value.w=1;
+                dyes[i]=value;lastChoice[i]=coat.Index;dirty=true;
+            }
+            if(dirty){finish.SetVectorArray(DyesId,dyes);DyeRevisions++;}
+        }
+
         void OnDestroy()
         {
             if(meshes!=null)foreach(var mesh in meshes)if(mesh)Destroy(mesh);

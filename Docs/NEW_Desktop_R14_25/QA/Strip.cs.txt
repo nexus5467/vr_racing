@@ -1,0 +1,95 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using VRRacing.Desktop;
+using VRRacing;
+using VRRacing.Finale;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.IO;
+using System.Reflection;
+
+[DefaultExecutionOrder(2500)]
+public sealed class R162Runner : MonoBehaviour, PG.ICarControl {
+    public float Acceleration{get;private set;}
+    public float BrakeReverse{get;private set;}
+    public float Horizontal{get;private set;}
+    public bool HandBrake=>false;
+    public float Pitch=>0;
+    public bool Boost=>false;
+    PG.CarController car;Rigidbody rb;R08Passage pass;R153Lamps lamps;
+    List<Vector3> line=new List<Vector3>();List<float> limit=new List<float>();List<int> stages=new List<int>();
+    int[] begins=new int[7]; int prevStage=-1,best,index=4,j;float bestT;
+    string[] section={"City","Spiral","Stone","Exit","Bridge","Ocean","Finale"};
+
+    int tier,lane,tierAI;
+
+    R164Race hud; R164Finish finish;
+    const string dir="../VRwork/R14/__BENCH__/";
+    bool takeover;int errors;float since; int settled;float result;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Init(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");
+        new GameObject("R165 test strip").AddComponent<R162Runner>();
+    }
+    R162Rivals rivals;R162Sprint race;R161Harbor port;
+    int frames;float both,cabinMin=999,cabinMax=-999;
+    bool routed;XrViewDirector viewer;WheelCollider[] wheels;
+    int part,taken,number; bool rolling;
+    BinaryWriter mix;StreamWriter sheet;
+    double first;
+    string output="tour", folder="../VRwork/R14/";
+    bool alt=false;
+    int[] chapters={0,1,2,3,4,5,6,6,6,6,6,6};
+    int[] points={0,758,640,485,534,1570,1998,3368,3626,3918};
+
+    PlayerVehicleSwitcher sw;
+    float time,baseZ,t50,t100,t140,tBrake,firstBrake,peak,curve,t80,d80;int state,id=-1;
+    void Start(){
+        Time.captureDeltaTime=1f/30;Time.timeScale=1;QualitySettings.vSyncCount=0;
+        sw=FindObjectOfType<PlayerVehicleSwitcher>();
+        var strip=new GameObject("test pavement").AddComponent<BoxCollider>();
+        strip.transform.position=new Vector3(1460,99,700);strip.size=new Vector3(500,2,2000);
+        sheet=new StreamWriter(dir.TrimEnd('/')+".csv");sheet.WriteLine("id,mass,torque,drag,t50,t100,t140,v12,run,brake_from,brake_m,brake_s,peakdx");
+        Next();
+    }
+    void Next(){
+        if(++id>=12){sheet.Dispose();Debug.Log("ROUND STRIP 12 errors="+errors);EditorApplication.Exit(errors);return;}
+        if(id>0)sw.SwitchToNext();
+        car=sw.CurrentCar;rb=car.GetComponent<Rigidbody>();car.CarControl=this;
+        rb.position=new Vector3(1460,100.65f,80);rb.rotation=Quaternion.identity;
+        rb.velocity=rb.angularVelocity=Vector3.zero;rb.WakeUp();
+        Acceleration=0;BrakeReverse=1;time=0;state=0;t50=t100=t140=t80=d80=-1;curve=0;
+        Debug.Log($"STRIP {id} body={sw.CurrentIndex} kg={rb.mass} torque={car.Engine.MaxMotorTorque} speed={car.Engine.SpeedLimit}");
+    }
+    void LateUpdate(){
+        if(!car)return;
+        var race=R164Race.Current;if(race)race.enabled=false;
+        car.CarControl=this;
+        time+=Time.deltaTime;
+        float v=rb.velocity.magnitude*3.6f;float z=rb.position.z;
+        if(state==0){
+            if(time<2.1f)return;
+            time=0;state=1;baseZ=z;Acceleration=1;BrakeReverse=0;return;
+        }
+        curve=Mathf.Max(curve,Mathf.Abs(rb.position.x-1460));
+        if(state==1){
+            if(v>=50&&t50<0)t50=time;
+            if(v>=100&&t100<0)t100=time;
+            if(v>=140&&t140<0)t140=time;
+            if(time<11.999f)return;
+            time=0;state=2;peak=v;firstBrake=z;Acceleration=0;BrakeReverse=1;return;
+        }
+        if(v<100&&t80<0){t80=time;d80=z;}
+        if(v>4&&time<9)return;
+        var row=System.FormattableString.Invariant($"{id},{rb.mass},{car.Engine.MaxMotorTorque},{rb.drag:F4},{t50:F3},{t100:F3},{t140:F3},{peak:F2},{firstBrake-baseZ:F1},{peak:F2},{z-d80:F2},{time-t80:F3},{curve:F2}");
+        Debug.Log("STRIP RESULT "+row);sheet.WriteLine(row);sheet.Flush();
+        if(v>4||t100<0||rb.position.y<98||sw.CurrentIndex!=id)errors++;
+        Next();
+    }
+}
+#endif

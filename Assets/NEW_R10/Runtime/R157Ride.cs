@@ -49,7 +49,7 @@ namespace VRRacing.Desktop
             if(contacts.Length!=4)return;
             var rb=car.GetComponent<Rigidbody>();
             var ride=car.gameObject.AddComponent<R157Ride>();
-            ride.Slot=index;ride.setup=setups[index];
+            ride.driver=car;ride.Slot=index;ride.setup=setups[index];
             int mask=0;
             foreach(var c in contacts){
                 var local=car.transform.InverseTransformPoint(c.transform.position);
@@ -76,7 +76,9 @@ namespace VRRacing.Desktop
                 corner.wheel.AntiRollBar=i<2?ride.setup.frontBar:ride.setup.rearBar;
             }
         }
+        PG.CarController driver;
         void FixedUpdate(){
+            if(driver)driver.SetGridTorque(Slot);
             // These are wheel-local travel fractions. Never difference world
             // positions across a portal or use camera motion to infer load.
             float dt=Time.fixedDeltaTime;

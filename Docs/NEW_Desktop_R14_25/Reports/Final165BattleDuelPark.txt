@@ -1,0 +1,40 @@
+R165 rivals ready 5 drivers, three shared models
+R164 grid owned by full-course rivals
+STAGE City t=0 kmh=0.1 real=0.08
+R160 BENCH name=Final165BattleDuelPark tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=5
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=5
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=5
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=5
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=5
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=5
+R164 PORTAL tick=1689 prev=1218.914 now=1235.999 valid=True
+STAGE Spiral t=1689 kmh=0.0 real=2.23
+STAGE Stone t=5041 kmh=123.3 real=6.32
+STAGE Exit t=6706 kmh=108.9 real=8.43
+STAGE Bridge t=7321 kmh=154.7 real=9.19
+STAGE Ocean t=8599 kmh=175.6 real=10.89
+R164 PORTAL tick=11053 prev=18065.86 now=18186 valid=True
+STAGE Finale t=11053 kmh=140.3 real=14.24
+R161 CROSS lane=0 local=(530.06, 126.02, 3060.85) support=True flat=False kmh=147.46
+R164 DOCK initial speed=147.48 active=True position=6
+R164 RESULT Final165BattleDuelPark stageMask=127 gates=10 launches=1 finished=True elapsed=644.898 slot=0 level=1 P=6 gap=11.876 pass=16 loss=19 chimes=36 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=80.4649 drawn=1661/1673/1688
+R164 SPLIT 1 time=167.6260 drawn=3352/3345/3299
+R164 SPLIT 2 time=83.2493 drawn=1665/1665/1665
+R164 SPLIT 3 time=30.7409 drawn=615/615/615
+R164 SPLIT 4 time=63.9155 drawn=779/1278/916
+R164 SPLIT 5 time=122.6635 drawn=0/2448/0
+R164 SPLIT 6 time=96.2377 drawn=512/2539/522
+R164 DOCK time=30.75 stable=0.000000 P=6/6 parked=True gap=0.78 side=0.00 AI=True/True/True
+R163 PILOTS Final165BattleDuelPark models=0/1/5 banks=3 pass=4 attack=14 defence=4 error=1 corrected=1 yield=14 contacts=0 pushes=0 guard=False upload=32MB stream=True pool=2048 full=961420164 actual=665092996 nonstreamed=317742844 pending=0
+R162 TRIP Final165BattleDuelPark frames=13591 lanes=7 merge=5 finish=5 minRival=2.65 minPlayer=2.98 both=0.000 takeoffs=1 touchdown=1 position=6 split=11.876 travel=85.0 district=69546
+R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+R165 DATA draws=0 mirrors=0 field=6 active=5 parked=True end=6 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=21 blocks=4 rubs=1 lift=147 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=5 light=1.00 safe=False
+R165 TABLE place=1 id=3 slot=1 time=633.0215 delta=0.0000
+R165 TABLE place=2 id=0 slot=0 time=634.2109 delta=1.1893
+R165 TABLE place=3 id=2 slot=5 time=635.4432 delta=2.4217
+R165 TABLE place=4 id=1 slot=1 time=644.1310 delta=11.1094
+R165 TABLE place=5 id=4 slot=5 time=644.6537 delta=11.6322
+R165 TABLE place=6 id=-1 slot=0 time=644.8978 delta=11.8763
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13592 wall=17.19

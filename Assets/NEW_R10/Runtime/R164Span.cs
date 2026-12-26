@@ -1,14 +1,23 @@
 using UnityEngine;
 namespace VRRacing.Desktop
 {
-    // Win64 build decor only. Bridge physics, signage, camera and scene
-    // handoff all remain synchronous. Reach the seam with every LOD ready.
+    // NEW R14.25. The build keeps one exact visual shell per variant.
+    // Colliders, seams, scripts and roadway meshes stay in the scene.
     public sealed class R164Span : MonoBehaviour
     {
-        [HideInInspector] public GameObject[] pieces;
+        [System.Serializable]
+        public struct Placement {
+            public GameObject source;
+            public string label;
+            public Vector3 position,scale;
+            public Quaternion rotation;
+            public bool reuse;
+        }
+        [HideInInspector] public Placement[] pieces;
         int cursor;
         PlayerVehicleSwitcher roster;
         double begin;
+        public bool Complete=>pieces==null;
         void Start(){
             roster=FindObjectOfType<PlayerVehicleSwitcher>();
             begin=R161Trace.Now;
@@ -16,10 +25,18 @@ namespace VRRacing.Desktop
         void Update(){
             bool near=!roster || !roster.CurrentCar || roster.CurrentCar.transform.position.x < -1350;
             int n=pieces==null?0:pieces.Length;
-            int end=near?n:Mathf.Min(n,cursor+24);
+            int end=near?n:Mathf.Min(n,cursor+22);
             while(cursor<end){
-                var go=pieces[cursor++];
-                if(go)go.SetActive(true);
+                var p=pieces[cursor++];
+                GameObject go=p.source;
+                if(!p.reuse){
+                    go=Instantiate(go,transform,false);
+                    go.name=p.label;
+                    var t=go.transform;
+                    t.SetLocalPositionAndRotation(p.position,p.rotation);
+                    t.localScale=p.scale;
+                }
+                go.SetActive(true);
             }
             if(cursor>=n){
                 enabled=false;pieces=null;

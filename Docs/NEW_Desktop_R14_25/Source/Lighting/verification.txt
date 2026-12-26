@@ -1,0 +1,69 @@
+UTF-8 LF, trailing whitespace stripped Runtime/R147Hall.cs feace588edf78b580421aa9727c0bb7834bcd0915f5f9edf1ef7071a8b65bc0f
+UTF-8 LF, trailing whitespace stripped Runtime/R164Finish.cs 722758dfa460e51fa3cfee803844d9b48d4249e2eabfe33b17faa1ff2c54fe78
+UTF-8 LF, trailing whitespace stripped Resources/R147Hall.shader 39b99a73cba28c40c7e39c53a9ee03b93d0864afd26307562af7f4c96bacfb05
+UTF-8 LF, trailing whitespace stripped Resources/R147Finish.shader 61b0c273caf7751591df5ac25a4eeef6515f3b9285c2641578549985b640e926
+UTF-8 LF, trailing whitespace stripped Resources/R10Enamel.shader 27b31b2d04c3ef4f2e25325e1f6b8424f2ab2e8375e4d538618e80c2d4821dd5
+UTF-8 LF, trailing whitespace stripped Resources/R164Finish.shader b30617e3070e0452729c43e1ddc0db5079d966a87231ecc981f5d9d35f765ece
+R147Hall inline SAMPLE_TEXTURE2D instructions in source, excluding includes 0
+R147Finish inline SAMPLE_TEXTURE2D instructions in source, excluding includes 4
+R10Enamel inline SAMPLE_TEXTURE2D instructions in source, excluding includes 5
+R164Finish inline SAMPLE_TEXTURE2D instructions in source, excluding includes 0
+Arrival rectangle before chamfer, local x,z -28.000064453124992 27.999935546875008 -31.624267578125 11.375732421875
+side pad 0 centre 552.534 126.007 3899.0
+side pad 1 centre 506.534 126.007 3899.0
+side pad 2 centre 515.734 126.007 3899.0
+side pad 3 centre 543.334 126.007 3899.0
+side pad 4 centre 506.534 126.007 3889.0
+4 cars use 3 side pads, 6 cars use 5
+rank P1 bc
+rank P2 abdeg
+rank P3 abcdg
+rank P4 bcfg
+rank P5 acdfg
+rank P6 acdefg
+single mesh 29888 vertices 14944 triangles, extra 176
+support radius 4.850938053613961 ring radius 4.86
+Offline checks passed
+Final measured positions relative to player bay in metres arrival.csv
+player [ 0.0017 -0.7858]
+opponent 0 [2.29992e+01 4.40000e-03] error 0.0044
+opponent 1 [-2.29977e+01  3.00000e-04] error 0.0023
+opponent 2 [-1.38029e+01 -4.50000e-03] error 0.0053
+opponent 3 [ 1.38034e+01 -8.00000e-04] error 0.0035
+opponent 4 [-23.0028  -9.9976] error 0.0037
+R147Hall
+0 0 b'vert' 7880
+0 0 b'frag' 51560
+1 0 b'vert' 4568
+1 0 b'frag' 52132
+R147Finish
+0 0 b'vert' 8904
+0 0 b'frag' 75760
+0 1 b'vert' 9296
+0 1 b'frag' 76932
+0 2 b'vert' 8904
+0 2 b'frag' 77728
+1 0 b'vert' 5464
+1 0 b'frag' 76232
+1 1 b'vert' 5856
+1 1 b'frag' 77408
+1 2 b'vert' 5464
+1 2 b'frag' 78200
+R10Enamel
+0 0 b'vert' 8888
+0 0 b'frag' 26828
+0 1 b'vert' 9176
+0 1 b'frag' 27996
+0 2 b'vert' 8888
+0 2 b'frag' 30516
+1 0 b'vert' 5432
+1 0 b'frag' 27300
+1 1 b'vert' 5720
+1 1 b'frag' 28468
+1 2 b'vert' 5432
+1 2 b'frag' 30992
+R164Finish
+0 0 b'vert' 8296
+0 0 b'frag' 17056
+1 0 b'vert' 5408
+1 0 b'frag' 17552

@@ -1,0 +1,6 @@
+-r160probe
+PASS checks=28871 isolated=True mockPrefKeys=0 slots=12 difficulties=3 grids=4/6 samples=3491488
+-batchmode
+PASS checks=28871 isolated=True mockPrefKeys=0 slots=12 difficulties=3 grids=4/6 samples=3491488
+normal
+PASS checks=28873 isolated=False mockPrefKeys=578 slots=12 difficulties=3 grids=4/6 samples=3491488

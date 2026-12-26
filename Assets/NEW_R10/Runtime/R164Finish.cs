@@ -75,7 +75,7 @@ namespace VRRacing.Desktop
             var shader=Resources.Load<Shader>("R164Finish");
             if(!data||!shader){Debug.LogWarning("R164 arrival pier not installed");return;}
             using(var stream=new BinaryReader(new MemoryStream(data.bytes,false)))
-                geometry=R10Fleet.Decode(stream,"R164 observatory and arrival lane");
+                geometry=DecodeApron(stream);
             Resources.UnloadAsset(data);
             Triangles=(int)geometry.GetIndexCount(0)/3;
             var go=new GameObject("R164  /  Arrival observatory");
@@ -85,9 +85,112 @@ namespace VRRacing.Desktop
             draw=go.AddComponent<MeshRenderer>();
             draw.enabled=false;
             mat=new Material(shader){name="R164 night arrival"};
+            UpdateBays();
             draw.sharedMaterial=mat;draw.shadowCastingMode=ShadowCastingMode.Off;
             draw.receiveShadows=false;draw.lightProbeUsage=LightProbeUsage.Off;
             draw.reflectionProbeUsage=ReflectionProbeUsage.Off;
+        }
+        // Augment the decoded pier before its single mesh upload. Five ground
+        // inlays, the two additional rank numerals and paired suspended lamps
+        // share the source's material and coordinate system.
+        static Mesh DecodeApron(BinaryReader b){
+            int n=b.ReadInt32(),m=b.ReadInt32();
+            const int faces=5+11+2*6*6;
+            if(n<3||n+4*faces>65535||m<3||m>400000||m%3!=0)
+                throw new InvalidDataException("R165 apron");
+            Vector3 V()=>new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
+            var p=new Vector3[n+4*faces];var normal=new Vector3[p.Length];
+            var uv=new Vector2[p.Length];var t=new int[m+6*faces];
+            for(int j=0;j<n;j++){
+                p[j]=V();normal[j]=V();uv[j]=new Vector2(b.ReadSingle(),0);
+            }
+            System.Buffer.BlockCopy(b.ReadBytes(m*4),0,t,0,m*4);
+            void Face(Vector3 c,Vector3 a,Vector3 d,int family){
+                p[n]=c-a-d;p[n+1]=c+a-d;p[n+2]=c+a+d;p[n+3]=c-a+d;
+                Vector3 axis=Vector3.Cross(a,d).normalized;
+                for(int j=0;j<4;j++){normal[n+j]=axis;uv[n+j]=new Vector2(family+.25f,0);}
+                t[m++]=n;t[m++]=n+1;t[m++]=n+2;t[m++]=n;t[m++]=n+2;t[m++]=n+3;
+                n+=4;
+            }
+            var x=Vector3.right;var y=Vector3.up;var z=Vector3.forward;
+            void Block(float h,float height,float station,float w,float depth,float length,int family){
+                var a=x*(w*.5f);var d=y*(depth*.5f);var e=z*(length*.5f);
+                var c=new Vector3(h,height,station);
+                Face(c+e,a,d,family);Face(c-e,d,a,family);
+                Face(c+a,d,e,family);Face(c-a,e,d,family);
+                Face(c+d,e,a,family);Face(c-d,a,e,family);
+            }
+            for(int i=0;i<5;i++)
+                Face(BayOffset(i)+y*.007f,x*3.57f,-z*4.10f,20+i);
+            for(int rank=5;rank<=6;rank++){
+                // Match the original pierced seven-segment fascia.
+                for(int j=0;j<7;j++){
+                    if(j==1||(rank==5&&j==4))continue;
+                    bool horizontal=j==0||j==3||j==6;
+                    float u=horizontal?0:(j==2?.244f:-.244f);
+                    float v=j==0?.46f:j==3?-.46f:j==6?0:j==5?.23f:-.23f;
+                    var c=new Vector3(1.58f+3.66f*u,5.2f+3.66f*v,19.61f-.003f*rank);
+                    Face(c,x*(1.83f*(horizontal?.41f:.075f)),y*(1.83f*(horizontal?.075f:.405f)),10+rank);
+                }
+            }
+            for(int j=-1;j<=1;j+=2){
+                float h=j*3.40f;
+                Block(h,5.98f,0,.32f,.17f,7.24f,0);
+                Block(h,5.89f,0,.243f,.036f,7.02f,j<0?17:18);
+                for(int end=-1;end<=1;end+=2){
+                    Block(h,7.26f,3.46f*end,.046f,2.54f,.046f,5);
+                    Block(h,6.08f,3.46f*end,.34f,.075f,.22f,5);
+                }
+            }
+            if(n!=p.Length||m!=t.Length)throw new InvalidDataException("R165 fixture count");
+            var mesh=new Mesh{name="R165 observatory and arrival lane",vertices=p,normals=normal,uv=uv,triangles=t};
+            mesh.UploadMeshData(true);return mesh;
+        }
+        static Vector3 BayOffset(int i)=>new Vector3(i==0?23:i==1?-23:i==2?-13.8f:i==3?13.8f:-23,0,i==4?-10:0);
+        static readonly int ArrivalId=Shader.PropertyToID("_R165Arrival");
+        static readonly int AxesId=Shader.PropertyToID("_R165Axes");
+        static readonly int BaysId=Shader.PropertyToID("_R165Bays");
+        static readonly int DockId=Shader.PropertyToID("_Dock");
+        readonly Vector4[] bays=new Vector4[5];
+        bool illuminated;
+        public int ArrivalBays {get;private set;}
+        public float PierLight {get;private set;}
+        void LightOff(){
+            if(illuminated)Shader.SetGlobalVector(ArrivalId,Vector4.zero);
+            PierLight=0;illuminated=false;
+        }
+        void Lamps(Vector3 p){
+            float mix=Mathf.SmoothStep(0,1,Mathf.InverseLerp(3857,3888,p.z));
+            if(mix<=0||p.z>3940||Mathf.Abs(p.x-Centre)>40||Mathf.Abs(p.y-126)>9){LightOff();return;}
+            if(!illuminated){
+                var x=Frame.right;var z=Frame.forward;
+                Shader.SetGlobalVector(AxesId,new Vector4(x.x,x.z,z.x,z.z));
+            }
+            illuminated=true;
+            if(PierLight==mix)return;
+            var origin=Frame.TransformPoint(Target);
+            PierLight=mix;
+            Shader.SetGlobalVector(ArrivalId,new Vector4(origin.x,origin.y,origin.z,mix));
+        }
+        void UpdateBays(){
+            int count=R164Race.FieldSize-1;
+            bool dirty=count!=ArrivalBays;
+            ArrivalBays=count;
+            var rivals=R162Rivals.Current;
+            for(int i=0;i<5;i++){
+                var b=BayOffset(i);
+                bool parked=false;
+                if(i<count&&rivals){
+                    if(rivals.ThroughRace)parked=rivals.Parked(i);
+                    else for(int j=0;j<rivals.Count;j++){
+                        if(rivals.Parked(j)&&(rivals.LocalPosition(j)-Target-b).sqrMagnitude<12){parked=true;break;}
+                    }
+                }
+                float level=Mathf.MoveTowards(bays[i].z,parked?1:0,Time.deltaTime*1.64f);
+                if(level!=bays[i].z)dirty=true;
+                bays[i]=new Vector4(b.x,b.z,level,i<count?1:0);
+            }
+            if(dirty)mat.SetVectorArray(BaysId,bays);
         }
         void Take(){
             if(!owned){saved=car.CarControl;owned=true;pilot.Idle();}
@@ -100,6 +203,7 @@ namespace VRRacing.Desktop
         void ResetRun(){
             Release();ExitView();Crossed=AutoBrake=Parked=request=known=false;
             hintTime=StoppedFor=transition=returnTime=0;Hint="";
+            if(mat)mat.SetVector(DockId,Vector4.zero);
             if(fade)fade.Cover(0);
         }
         public void Assist(bool enable){
@@ -265,6 +369,8 @@ namespace VRRacing.Desktop
             Lateral=p.x-Centre;Remaining=StopZ-p.z;
             bool near=p.z>2630&&p.z<4010&&Mathf.Abs(Lateral)<450;
             if(draw&&draw.enabled!=near)draw.enabled=near;
+            if(mat&&((near&&p.z>3410)||ArrivalBays!=R164Race.FieldSize-1))UpdateBays();
+            if(near||illuminated)Lamps(p);
             if(!near||p.z<Line-20||Mathf.Abs(Lateral)>45||Mathf.Abs(p.y-126)>9){
                 if(Crossed||Showing||owned)ResetRun();
                 lastZ=p.z;known=true;return;
@@ -284,11 +390,13 @@ namespace VRRacing.Desktop
                     Take();pilot.Idle(true);AutoBrake=false;Parked=true;Parks++;hintTime=0;
                 }
             }else if(!inside||SpeedKph>5)Assist(false);
-            if(mat)mat.SetVector("_Dock",new Vector4(Parked?1:0,AutoBrake?1:0,Remaining,sprint?sprint.Position:0));
+            var race=R164Race.Current;
+            int rank=race&&race.Finished?race.Position:sprint?sprint.Position:0;
+            if(mat)mat.SetVector(DockId,new Vector4(Parked?1:0,AutoBrake?1:0,Remaining,rank));
             Guide();Present();
         }
         void OnDisable(){
-            ResetRun();if(draw)draw.enabled=false;
+            LightOff();ResetRun();if(draw)draw.enabled=false;
             if(Current==this)Current=null;
         }
         void OnDestroy(){

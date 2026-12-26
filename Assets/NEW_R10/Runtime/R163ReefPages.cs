@@ -9,6 +9,7 @@ namespace VRRacing.Desktop
     public sealed class R163ReefPages : MonoBehaviour
     {
         [HideInInspector] public Texture2D[] pages;
+        [HideInInspector] public Material[] palette;
         void OnEnable(){
             SceneManager.sceneLoaded+=Loaded;
         }
@@ -18,7 +19,7 @@ namespace VRRacing.Desktop
         void Loaded(Scene scene,LoadSceneMode mode){
             if(scene.name!="Ocean_Tunnel_Track")return;
             // The additive scene now owns all of these references.
-            pages=null;
+            pages=null;palette=null;
             enabled=false;
         }
     }

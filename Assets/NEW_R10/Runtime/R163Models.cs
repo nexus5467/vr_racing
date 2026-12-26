@@ -25,6 +25,7 @@ namespace VRRacing.Desktop
         static readonly Vector2[] Envelopes={
             new Vector2(1.065f,2.382f),new Vector2(1.055f,2.46f),new Vector2(1.05f,2.247f)};
         int id;
+        bool shared;
         readonly Mesh[] levels=new Mesh[2];
         MeshFilter filter;
         public int Slot=>Slots[id];
@@ -38,26 +39,33 @@ namespace VRRacing.Desktop
         public MeshRenderer Body {get; private set;}
         public Material Finish {get; private set;}
 
-        public static R163Models Fit(Transform root,int index){
+        public static R163Models Fit(Transform root,int driver,R163Models template=null){
+            int index=driver<3?driver:driver-2;
             if(!root||(uint)index>=Slots.Length)return null;
             if(root.TryGetComponent<R163Models>(out var current))return current;
-            var source=Resources.Load<TextAsset>(Packs[index]);
+            var source=template?null:Resources.Load<TextAsset>(Packs[index]);
             var shader=Resources.Load<Shader>("R162Rival");
             var bank=Resources.Load<R09AudioBank>("R09Mix");
-            if(!source||!shader||!shader.isSupported||!bank||bank.liveries.Length<=index){
+            if((!source&&!template)||!shader||!shader.isSupported||!bank||bank.liveries.Length<=index){
                 if(source)Resources.UnloadAsset(source);
                 Debug.LogError("R163 missing model "+Packs[index]);
                 return null;
             }
             var m=root.gameObject.AddComponent<R163Models>();
             m.id=index;
-            try{
+            if(template){
+                m.shared=true;
+                m.levels[0]=template.levels[0];m.levels[1]=template.levels[1];
+            }else try{
                 using(var b=new BinaryReader(new MemoryStream(source.bytes,false))){
                     for(int j=0;j<2;j++)m.levels[j]=R10Fleet.Decode(b,"R163 "+Names[index]+" LOD "+j);
                 }
             }finally{Resources.UnloadAsset(source);}
             m.Finish=new Material(shader){name="R163 "+Names[index]};
-            m.Finish.SetVector("_Pigment",bank.liveries[index].GetColor("_Tint"));
+            var colour=driver==3?new Color(1.0f,.39f,.016f):driver==4?new Color(.012f,.58f,.37f):bank.liveries[index].GetColor("_Tint");
+            m.Finish.SetVector("_Pigment",colour);
+            int number=R162Rivals.NumberFor(driver);
+            m.Finish.SetVector("_Entry",new Vector4(number/10,number%10,driver,driver==3||driver==4?1:0));
             m.Finish.SetVector("_FrontHub",Front[index]);
             m.Finish.SetVector("_RearHub",Rear[index]);
             m.Finish.SetFloat("_Model",Slots[index]);
@@ -85,7 +93,7 @@ namespace VRRacing.Desktop
             Finish.SetVector(Gear,new Vector4(spin,steer,Mathf.Clamp01(brake),suspension));
         }
         void OnDestroy(){
-            foreach(var m in levels)if(m)Destroy(m);
+            if(!shared)foreach(var m in levels)if(m)Destroy(m);
             if(Finish)Destroy(Finish);
         }
     }

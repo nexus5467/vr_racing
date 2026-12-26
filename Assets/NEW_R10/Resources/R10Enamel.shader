@@ -45,6 +45,56 @@ Shader "VRRacing/NewR10/Enamel" {
    #include "R156BodySeam.cginc"
    float4x4 _R13Local;
    float4 _R144Sky,_R144Bounce,_R144Source,_R144Edges,_R144Beam,_R144Water;
+   // R165. Camera-free local reflection of the real terminal light planes.
+   // No extra texture or per-car material is required. The uniform branch
+   // stays closed everywhere before the original apron.
+   float4 _R165Arrival,_R165Axes;
+   float3 pierLocal(float3 d){
+    return float3(dot(d.xz,_R165Axes.xy),d.y,dot(d.xz,_R165Axes.zw));
+   }
+   float pierRibbon(float sdf,float radius,float rough){
+    float w=rough+.62*fwidth(sdf);
+    return saturate((radius+w-abs(sdf))/(2*w))*min(1,2*radius/(radius+w));
+   }
+   void pierLight(float3 ws,float3 n,float3 ray,float coat,float3 paint,
+                  inout float3 env,inout float3 color){
+    float3 p=pierLocal(ws-_R165Arrival.xyz);
+    float3 r=pierLocal(ray);
+    float3 axis=pierLocal(n);
+    float gate=_R165Arrival.w*(1-smoothstep(3.5,7.4,abs(p.x)))*(1-smoothstep(4.1,11.1,abs(p.z)));
+    float rough=.054+.55*(1-coat)*(1-coat);
+    float2 slope=r.xz/max(.115,r.y);
+    float upper=smoothstep(.12,.35,r.y);
+    // A pair of neutral diffusers straddle the car beneath the circular frame.
+    float2 rail=p.xz+slope*(5.89-p.y);
+    float sd=abs(rail.x)-3.4;
+    float atten=1-smoothstep(3.19,3.84+rough,abs(rail.y));
+    float hot=pierRibbon(sd,.1215,rough)*6.87+1.66*exp2(-abs(sd)*2.52);
+    float3 panel=rail.x<0?float3(1,.763,.573):float3(.592,.828,1);
+    float3 light=panel*(hot*upper*atten);
+    float2 top=p.xz+slope*(8.37-p.y);
+    float rad=length(top);
+    float band=pierRibbon(rad-4.75,.111,rough+.065);
+    float inner=pierRibbon(rad-3.7,.108,rough+.065);
+    light+=upper*(float3(.86,.94,1)*(band*5.26+.75*exp2(-abs(rad-4.75)*1.9))+
+               float3(1,.48,.162)*(2.72*inner+.31*exp2(-abs(rad-3.7)*1.9)));
+    // Directional return from the rear glazing, with a cooler open apron.
+    float travel=(19.8-p.z)/max(.21,r.z);
+    float2 facade=p.xy+travel*r.xy;
+    float wall=smoothstep(.24,.63,r.z)*(1-smoothstep(21,27,abs(facade.x)));
+    float row=exp2(-1.6*abs(facade.y-8.4))+.41*exp2(-1.94*abs(facade.y-2.02));
+    float windows=smoothstep(6.7,9.2,abs(facade.x))*(1-smoothstep(7,9,abs(facade.y-5.4)));
+    light+=wall*(float3(.063,.72,1.17)*row+float3(.77,.391,.164)*windows);
+    float2 tile=p.xz+r.xz*(p.y/max(.073,-r.y));
+    float rim=length(tile)-5.57;
+    light+=float3(.122,.72,.617)*smoothstep(.062,.25,-r.y)*
+        (1.87*pierRibbon(rim,.066,rough+.11)+.54*exp2(-abs(rim)*1.8));
+    float cool=saturate(dot(axis,float3(.55,.809,.21)));
+    float warm=saturate(dot(axis,float3(-.51,.755,-.4)));
+    float3 diffuse=float3(.188,.146,.106)*warm+float3(.104,.166,.243)*cool;
+    color+=paint*gate*diffuse*(.64+.36*smoothstep(.2,.82,p.y));
+    env=env*(1-.22*gate*upper)+gate*light;
+   }
    struct App {
     float4 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD0;
     #if defined(_R153_NORMAL_MAP)
@@ -174,6 +224,8 @@ Shader "VRRacing/NewR10/Enamel" {
      float shoulder=(1-n.y*n.y)*smoothstep(-.55,.29,ray.y);
      env+=sky*float3(.22,1,.93)*deep*(.09+.64*shoulder);
     }
+    [branch] if(_R165Arrival.w>0&&!wheel)
+        pierLight(i.ws,n,ray,coat,paint,env,lit);
     float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
     // Keep the integrated solar glint bounded at sharp creases in stereo.
     float spread=1+min(38,variance*290+footprint*76);

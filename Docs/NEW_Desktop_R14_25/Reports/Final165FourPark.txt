@@ -1,0 +1,38 @@
+R165 rivals ready 5 drivers, three shared models
+R164 grid owned by full-course rivals
+STAGE City t=0 kmh=0.1 real=0.09
+R160 BENCH name=Final165FourPark tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=5
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=3
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=3
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=3
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=3
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=3
+R164 PORTAL tick=1689 prev=1218.914 now=1235.999 valid=True
+STAGE Spiral t=1689 kmh=0.0 real=2.25
+STAGE Stone t=5041 kmh=123.3 real=6.36
+STAGE Exit t=6706 kmh=108.9 real=8.39
+STAGE Bridge t=7321 kmh=154.7 real=9.21
+STAGE Ocean t=8387 kmh=176.1 real=10.65
+R164 PORTAL tick=10838 prev=18064.63 now=18186 valid=True
+STAGE Finale t=10838 kmh=140.3 real=14.10
+R161 CROSS lane=0 local=(530.06, 126.02, 3060.81) support=True flat=False kmh=147.46
+R164 DOCK initial speed=147.49 active=True position=2
+R164 RESULT Final165FourPark stageMask=127 gates=6 launches=1 finished=True elapsed=634.149 slot=0 level=1 P=2 gap=0.792 pass=16 loss=15 chimes=34 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=80.4649 drawn=1661/1673/1688
+R164 SPLIT 1 time=167.6260 drawn=3352/3345/3299
+R164 SPLIT 2 time=83.2493 drawn=1665/1665/1665
+R164 SPLIT 3 time=30.7409 drawn=615/615/615
+R164 SPLIT 4 time=53.3042 drawn=1066/1066/1066
+R164 SPLIT 5 time=122.5251 drawn=2443/2445/2451
+R164 SPLIT 6 time=96.2383 drawn=2539/2539/2495
+R164 DOCK time=30.75 stable=0.000000 P=2/2 parked=True gap=0.78 side=0.00 AI=True/True/True
+R163 PILOTS Final165FourPark models=0/1/5 banks=3 pass=2 attack=13 defence=19 error=0 corrected=0 yield=17 contacts=0 pushes=0 guard=True upload=32MB stream=True pool=2048 full=961420164 actual=665092996 nonstreamed=317742844 pending=0
+R162 TRIP Final165FourPark frames=13376 lanes=7 merge=3 finish=3 minRival=9.20 minPlayer=3.67 both=0.000 takeoffs=1 touchdown=1 position=2 split=0.792 travel=85.0 district=69546
+R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+R165 DATA draws=0 mirrors=0 field=4 active=3 parked=True end=4 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=1 blocks=18 rubs=0 lift=87 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=3 light=1.00 safe=True
+R165 TABLE place=1 id=1 slot=1 time=633.3567 delta=0.0000
+R165 TABLE place=2 id=-1 slot=0 time=634.1487 delta=0.7921
+R165 TABLE place=3 id=0 slot=0 time=634.1896 delta=0.8329
+R165 TABLE place=4 id=2 slot=5 time=635.5530 delta=2.1963
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=16.96

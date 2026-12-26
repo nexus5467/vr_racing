@@ -106,6 +106,10 @@ namespace VRRacing.Desktop
                 bool reef=n=="NEW_R07_Reef"||n=="Ocean_Batch_CoralsAndShip"||n=="Ocean_Batch_ReefRocks";
                 bool port=n=="NEW_R06_Finale";
                 if(!forest&&!mountain&&!city&&!bridge&&!reef&&!port)continue;
+                if(g.TryGetComponent<VRRacing.Desktop.R164Span>(out var spanLoad)){
+                    while(spanLoad&&spanLoad.isActiveAndEnabled&&!spanLoad.Complete)yield return null;
+                    if(!g)continue;
+                }
                 foreach(var l in g.GetComponentsInChildren<LODGroup>(true)){
                     if(!l.enabled||l.lodCount<1)continue;
                     l.size*=port?.91f:mountain?.83f:bridge?.79f:forest?.81f:.87f;

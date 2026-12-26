@@ -1,0 +1,18 @@
+R160 BENCH name=Perf165B2 tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT bridge.request f=7136 real=20.880578 ms=0.329 count=0
+R161 EVENT bridge.ready f=7141 real=20.901129 ms=20.879 count=0
+R161 EVENT bridge.prepared f=7151 real=20.939299 ms=38.058 count=10
+R161 EVENT bridge.lods f=7168 real=20.982343 ms=82.709 count=612
+R161 EVENT bridge.detailFinished f=7177 real=21.008760 ms=110.197 count=8141
+R161 EVENT bridge.swap f=7294 real=21.279121 ms=3.010 count=6751
+R161 EVENT ocean.request f=7331 real=21.364618 ms=0.024 count=1
+R161 EVENT ocean.ready f=7437 real=21.828584 ms=463.990 count=0
+R161 EVENT ocean.restore f=7437 real=21.828809 ms=0.002 count=2
+R161 EVENT ocean.roots f=7437 real=21.829521 ms=0.339 count=5
+R161 EVENT ocean.companion f=7438 real=21.836051 ms=1.673 count=0
+R161 EVENT ocean.voices f=7439 real=21.840961 ms=0.594 count=0
+R161 EVENT ocean.skins f=7440 real=21.846472 ms=2.678 count=0
+R161 EVENT ocean.detailFinished f=7457 real=21.889578 ms=63.846 count=10037
+R164 RESULT Perf165B2 stageMask=127 gates=10 launches=1 finished=True elapsed=634.149 slot=0 level=1 P=3 gap=1.127 pass=18 loss=18 chimes=36 best=True splits=7 practice=False valid=True cross=1 park=False hud=True isolated=True locked=True crossings=2
+R165 DATA draws=13008 mirrors=791 field=6 active=5 parked=False end=6 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=17 blocks=18 rubs=1 lift=149 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=5 light=0.00 safe=True
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13011 wall=34.23

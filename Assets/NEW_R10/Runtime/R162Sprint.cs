@@ -8,8 +8,8 @@ namespace VRRacing.Desktop
     public sealed class R162Sprint : MonoBehaviour
     {
         const float Line=3345.376f;
-        readonly AudioSource[] voices=new AudioSource[3];
-        readonly float[] distance=new float[3];
+        readonly AudioSource[] voices=new AudioSource[5];
+        readonly float[] distance=new float[5];
         R09Soundscape mix;
         R160Quality display;
         PlayerVehicleSwitcher roster;
@@ -54,9 +54,12 @@ namespace VRRacing.Desktop
                 var go=new GameObject("R162 pass "+i);
                 go.transform.SetParent(transform,false);
                 var s=voices[i]=go.AddComponent<AudioSource>();
-                int slot=i==2?5:i;
-                var bank=R158Samples.Fetch(slot);
-                if(bank!=null){s.clip=tones[i]=bank.RivalClip(slot);Banks++;}
+                int slot=R162Rivals.SlotFor(i);
+                if(i>=3)s.clip=tones[i-2];
+                else{
+                    var bank=R158Samples.Fetch(slot);
+                    if(bank!=null){s.clip=tones[i]=bank.RivalClip(slot);Banks++;}
+                }
                 s.playOnAwake=false;s.loop=true;s.volume=0;s.priority=142;
                 s.spatialBlend=1;s.rolloffMode=AudioRolloffMode.Linear;
                 s.minDistance=3;s.maxDistance=72;s.dopplerLevel=0;
@@ -87,7 +90,7 @@ namespace VRRacing.Desktop
             float fx=mix?mix.FXLevel:.53f;
             if(rivals.ContactCount>contacts && !rivals.ComfortProtected && fx>0){
                 int index=0;float closest=float.MaxValue;
-                for(int k=0;k<3;k++){
+                for(int k=0;k<rivals.Count;k++){
                     float sq=(rivals.LocalPosition(k)-p).sqrMagnitude;
                     if(sq<closest){closest=sq;index=k;}
                 }
@@ -97,11 +100,15 @@ namespace VRRacing.Desktop
             contacts=rivals.ContactCount;
             float reach=R160Quality.Tier==0?36:65;
             Audible=0;
-            for(int i=0;i<3;i++){
-                var s=voices[i];if(!tones[i])continue;
+            for(int i=0;i<voices.Length;i++){
+                var s=voices[i];
+                if(i>=rivals.Count||!rivals.Visible(i)||!s.clip){
+                    if(s.isPlaying){s.Stop();s.volume=0;}
+                    distance[i]=0;continue;
+                }
                 Vector3 car=rivals.LocalPosition(i);
                 float d=Vector3.Distance(car,p);
-                float close=(entered||R164Course.Relocated)?0:Mathf.Clamp((distance[i]-d)/dt,-38,38);
+                float close=(distance[i]<=0||entered||R164Course.Relocated)?0:Mathf.Clamp((distance[i]-d)/dt,-38,38);
                 distance[i]=d;
                 if(d>=reach+3||fx<=0){
                     if(s.isPlaying){s.Stop();s.volume=0;}
@@ -110,28 +117,28 @@ namespace VRRacing.Desktop
                 float speed=rivals.Speed(i);
                 s.transform.position=rivals.WorldPosition(i)+Vector3.up*.47f;
                 int action=rivals.ActionCode(i);
-                float voice=i==0?1.02f:i==1?.91f:1.07f;
+                float voice=i==0?1.02f:i==1?.91f:i==3?.98f:i==4?1.13f:1.07f;
                 float pitch=(.62f+speed*.0103f)*voice*(1+close*.0023f);
                 if(action==1)pitch*=1.055f;
                 if(action==3||action==5)pitch*=.93f;
                 if(rivals.Airborne(i))pitch*=1.12f;
                 s.pitch=Mathf.Lerp(s.pitch,pitch,Mathf.Min(1,dt*12));
                 float gain=(1-Mathf.SmoothStep(0,1,Mathf.Clamp01((d-5)/(reach-5))))*
-                    (mix&&mix.Cabin?.18f:.25f)*fx*Mathf.Clamp01(speed/12);
+                    (mix&&mix.Cabin?.18f:.25f)*fx*Mathf.Clamp01(speed/12)*(rivals.Count>3?.82f:1);
                 s.volume=Mathf.MoveTowards(s.volume,gain,dt*.82f);
-                if(!s.isPlaying&&gain>.0005f){s.timeSamples=(7919*i+913)%tones[i].samples;s.Play();}
+                if(!s.isPlaying&&gain>.0005f){s.timeSamples=(7919*i+913)%s.clip.samples;s.Play();}
                 if(s.isPlaying&&s.volume>.0005f)Audible++;
             }
             if(Position==0 && lastZ<Line && p.z>=Line && p.z-lastZ<8 && Mathf.Abs(p.x-529.534f)<15 && Mathf.Abs(p.y-126)<7){
                 FinishTime=Time.time-dt*(p.z-Line)/(p.z-lastZ);
                 Position=1;Crossings++;
                 float leading=FinishTime;
-                for(int i=0;i<3;i++){
+                for(int i=0;i<rivals.Count;i++){
                     float crossing=rivals.FinishTime(i);
                     if(crossing>=0&&crossing<FinishTime){Position++;leading=Mathf.Min(leading,crossing);}
                 }
                 Gap=FinishTime-leading;
-                if(display&&!R164Race.Current)display.Notify("ISLAND   /   P"+Position+" of 4"+(Position==1?"   WIN":$"   +{Gap:F2} s"));
+                if(display&&!R164Race.Current)display.Notify("ISLAND   /   P"+Position+" of "+(rivals.Count+1)+(Position==1?"   WIN":$"   +{Gap:F2} s"));
             }
             lastZ=p.z;
         }

@@ -11,6 +11,7 @@ Shader "VRRacing/NewR164/Arrival" {
    #include "../../NEW_R08/Shaders/Nocturne.hlsl"
    CBUFFER_START(UnityPerMaterial)
    float4 _Dock;
+   float4 _R165Bays[5];
    CBUFFER_END
    struct A {float4 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
    struct V {float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float k:TEXCOORD2;UNITY_VERTEX_OUTPUT_STEREO};
@@ -20,7 +21,8 @@ Shader "VRRacing/NewR164/Arrival" {
     // Keep the metal pad below the car's 19 mm contact-shadow mesh.
     if(o.k==8){i.p.y*=.31;i.p.x*=.978;}
     o.clip=TransformObjectToHClip(i.p.xyz);o.p=i.p.xyz;o.n=i.n;
-    if(o.k>10.5 && abs(o.k-10-max(1,_Dock.w))>.3)o.clip=float4(0,0,-2,1);
+    if(o.k>=11&&o.k<=16&&abs(o.k-10-max(1,_Dock.w))>.3)o.clip=float4(0,0,-2,1);
+    if(o.k>=20&&_R165Bays[clamp((int)o.k-20,0,4)].w<.5)o.clip=float4(0,0,-2,1);
     return o;
    }
    half4 frag(V i):SV_Target{
@@ -60,7 +62,14 @@ Shader "VRRacing/NewR164/Arrival" {
      baseLit+=float3(.22,.11,.04)*spot*beam*beam;
      baseLit+=float3(.015,.125,.192)*edgeGlow;
      baseLit*=.71+.29*smoothstep(.03,.13,frac((q.z+q.x)*.72));
-     if(k==5)baseLit*=.75;
+     if(k==5)baseLit*=.71;
+     // Narrow blue bounce below the curved roof and warmer jambs.
+     float aisle=exp2(-.62*abs(x-3.4)-.87*abs(q.y-5.94))*saturate(6.3-abs(q.z));
+     baseLit+=float3(.091,.176,.241)*aisle;
+     float3 reflected=reflect(-v,n);
+     float rimShade=exp2(-abs(reflected.y-.27)*9.7);
+     baseLit+=float3(.116,.088,.064)*rimShade*(k==5?.79:.27)*(.55+rim);
+     if(q.z>19&&abs(q.x)<7.33)baseLit*=.67+.33*smoothstep(.0,.53,abs(q.y-5.2));
     }
     c=baseLit+float3(.079,.101,.139)*rim*rim*.45;
     if(k==3)c=float3(.055,.627,.91);
@@ -70,8 +79,15 @@ Shader "VRRacing/NewR164/Arrival" {
      float wave=.5+.5*cos(q.z*.65-_R08Clock*3.3);
      c=lerp(float3(.092,.675,.93)*(.84+.16*wave),float3(.18,.95,.57),_Dock.x);
     }
-    if(k==8){
-     float r=length(q.xz);
+    if(k==17||k==18){
+     float3 warm=k==17?float3(.95,.742,.525):float3(.536,.826,.975);
+     c=warm*(.77+.21*abs(n.y))*(.91+.09*saturate(3.52-abs(q.z)));
+    }
+    [branch] if(k==8||k>=20){
+     bool sideBay=k>=20;
+     float4 pad=_R165Bays[clamp(k-20,0,4)];
+     float2 local=sideBay?q.xz-pad.xy:q.xz;
+     float r=length(local);
      float2 tiles=q.xz*float2(.89,.51)+.5;
      float2 seamDist=abs(frac(tiles)-.5);
      float2 aa=max(.002,fwidth(tiles)*.68);
@@ -88,9 +104,31 @@ Shader "VRRacing/NewR164/Arrival" {
      float2 l=abs(frac((mirrored+float2(.1,11.5))/float2(5,7)+.5)-.5)*float2(5,7);
      float lamp=rcp(1+1.41*l.x*l.x+4.17*l.y*l.y)*saturate(29-abs(mirrored.x))*saturate(16-abs(mirrored.y));
      c+=float3(.159,.129,.103)*lamp*(.61+shine);
-     c=(c+float3(.246,.31,.314)*glow)*seams;
+     // The lower lamps run between the steel supports. Their inverse
+     // image changes with each eye, and is softened by the tile roughness.
+     float2 low=q.xz-5.89*v.xz/max(.095,v.y);
+     float lineDistance=abs(abs(low.x)-3.4);
+     float shade=max(0,abs(low.y)-3.51);
+     float streak=rcp(1+lineDistance*lineDistance*3.3+shade*shade*2);
+     float3 source=low.x<0?float3(1,.697,.416):float3(.412,.759,1);
+     float gloss=.68+.19*brush+.27*shine;
+     c=(c+float3(.246,.31,.314)*glow+source*streak*.181*gloss)*seams;
+     if(sideBay){
+      float2 a=abs(local);
+      float marker=abs(max(a.x-2.39,a.y-3.37));
+      float aa=clamp(fwidth(marker),.007,.35);
+      float ends=smoothstep(3.45,4.35,a.x+a.y);
+      float lineCover=saturate((.067+aa-marker)/(.001+2*aa))*min(1,.072/aa);
+      float3 signal=lerp(float3(.73,.341,.121),float3(.087,.625,.533),pad.z);
+      float sheen=exp2(-abs(a.x-2.35)*2.75);
+      float pool=exp2(-dot(local*local,float2(.127,.072)));
+      float3 matt=(float3(.017,.027,.043)+float3(.044,.049,.059)*pool+
+                   float3(.17,.118,.076)*lamp+sheen*signal*.064)*seams;
+      float apron=smoothstep(0,.49,min(3.57-a.x,4.10-a.y));
+      c=matt*(.57+.43*apron)+signal*ends*(lineCover+.23*exp2(-marker*7));
+     }
     }
-    if(k>10)c=_Dock.w<.5?float3(.058,.094,.135):float3(1,.56,.162);
+    if(k>=11&&k<=16)c=_Dock.w<.5?float3(.058,.094,.135):float3(1,.56,.162);
     return display8(air8(c,p,v,d),1);
    }
    ENDHLSL

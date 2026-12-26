@@ -84,6 +84,10 @@ namespace VRRacing.Desktop
                 string key=root.name;
                 if(key!="CitySite_Buildings_Random"&&key!="Sixpercentstreet"&&key!="NEW_R05_City"
                     &&key!="CitySite_Deck"&&key!="CitySite_Seawall"&&key!="NEW_R05_Bridge")continue;
+                if(root.TryGetComponent<VRRacing.Desktop.R164Span>(out var spanLoad)){
+                    while(spanLoad&&spanLoad.isActiveAndEnabled&&!spanLoad.Complete)yield return null;
+                    if(!root)continue;
+                }
                 foreach(var r in root.GetComponentsInChildren<MeshRenderer>(true)){
                     if(delay&&--remaining<=0){
                         remaining=48;yield return null;
