@@ -125,8 +125,22 @@ namespace VRRacing.OceanTunnel
             VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged += OnPlayerVehicleChanged;
         }
 
+        int _originalSlice;
+        ThreadPriority _originalPriority;
+        bool _hasUploadBudget;
+        void RestoreUploadBudget()
+        {
+            if (!_hasUploadBudget) return;
+            _hasUploadBudget = false;
+            if (QualitySettings.asyncUploadTimeSlice == 1)
+                QualitySettings.asyncUploadTimeSlice = _originalSlice;
+            if (Application.backgroundLoadingPriority == ThreadPriority.Low)
+                Application.backgroundLoadingPriority = _originalPriority;
+        }
+
         void OnDisable()
         {
+            RestoreUploadBudget();
             VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
         }
 
@@ -155,6 +169,23 @@ namespace VRRacing.OceanTunnel
         void CacheOceanSceneObjects()
         {
             if (_oceanObjectsCached) return;
+            var trace = VRRacing.Desktop.R161Trace.Now;
+            var scene = SceneManager.GetSceneByName(oceanSceneName);
+            if (!scene.IsValid() || !scene.isLoaded) return;
+            // All named batches, the directional light and audio are root objects.
+            // The optional ceiling belongs under the tunnel core in older layouts.
+            var roots = scene.GetRootGameObjects();
+            GameObject FindInOceanScene(string key)
+            {
+                Transform core = null;
+                foreach (var item in roots)
+                {
+                    if (item.name == key) return item;
+                    if (item.name == "Ocean_TunnelCore") core = item.transform;
+                }
+                var child = core ? core.Find(key) : null;
+                return child ? child.gameObject : null;
+            }
             _oceanObjectsCached = true;
             if (_oceanDirLight == null)
             {
@@ -194,32 +225,7 @@ namespace VRRacing.OceanTunnel
                     if (g != null) _underwaterBatches.Add(g);
                 }
             }
-        }
-
-        GameObject FindInOceanScene(string exactName)
-        {
-            var sc = SceneManager.GetSceneByName(oceanSceneName);
-            if (!sc.IsValid() || !sc.isLoaded) return null;
-            var roots = sc.GetRootGameObjects();
-            for (int i = 0; i < roots.Length; i++)
-            {
-                if (roots[i].name == exactName) return roots[i];
-                var t = FindChildRecursive(roots[i].transform, exactName);
-                if (t != null) return t.gameObject;
-            }
-            return null;
-        }
-
-        static Transform FindChildRecursive(Transform parent, string exactName)
-        {
-            for (int i = 0; i < parent.childCount; i++)
-            {
-                var c = parent.GetChild(i);
-                if (c.name == exactName) return c;
-                var r = FindChildRecursive(c, exactName);
-                if (r != null) return r;
-            }
-            return null;
+            VRRacing.Desktop.R161Trace.End("ocean.roots",trace,_underwaterBatches.Count);
         }
 
         void LateUpdate()
@@ -293,23 +299,36 @@ namespace VRRacing.OceanTunnel
         {
             _loadStarted = true;
             state = "loading";
-            var prevPrio = Application.backgroundLoadingPriority;
-            Application.backgroundLoadingPriority = ThreadPriority.Low;
-
             var existing = SceneManager.GetSceneByName(oceanSceneName);
             if (!existing.isLoaded)
             {
-                var op = SceneManager.LoadSceneAsync(oceanSceneName, LoadSceneMode.Additive);
-                if (op == null)
+                // Limit work per render frame only while this additive scene
+                // is streaming. Retain the existing upload buffer and its size.
+                _originalSlice = QualitySettings.asyncUploadTimeSlice;
+                _originalPriority = Application.backgroundLoadingPriority;
+                _hasUploadBudget = true;
+                try
                 {
-                    Application.backgroundLoadingPriority = prevPrio;
-                    state = "load-failed(not in BuildSettings)";
-                    yield break;
+                    Application.backgroundLoadingPriority = ThreadPriority.Low;
+                    if (_originalSlice > 1) QualitySettings.asyncUploadTimeSlice = 1;
+                    var begin = VRRacing.Desktop.R161Trace.Now;
+                    var op = SceneManager.LoadSceneAsync(oceanSceneName, LoadSceneMode.Additive);
+                    VRRacing.Desktop.R161Trace.End("ocean.request",begin,QualitySettings.asyncUploadTimeSlice);
+                    if (op == null)
+                    {
+                        state = "load-failed(not in BuildSettings)";
+                        yield break;
+                    }
+                    while (!op.isDone) yield return null;
+                    VRRacing.Desktop.R161Trace.End("ocean.ready",begin);
                 }
-                while (!op.isDone) yield return null;
+                finally
+                {
+                    RestoreUploadBudget();
+                    VRRacing.Desktop.R161Trace.End("ocean.restore",VRRacing.Desktop.R161Trace.Now,QualitySettings.asyncUploadTimeSlice);
+                }
             }
 
-            Application.backgroundLoadingPriority = prevPrio;
             _loadDone = true;
             CacheOceanSceneObjects();
 

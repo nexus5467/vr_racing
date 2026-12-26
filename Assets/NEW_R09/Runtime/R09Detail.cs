@@ -68,9 +68,25 @@ namespace VRRacing.Desktop
         void Loaded(Scene s,LoadSceneMode _)
         {
             if(!s.isLoaded||!included.Add(s.handle))return;
+            bool ocean=s.name=="Ocean_Tunnel_Track";
+            var work=Register(s,ocean);
+            if(ocean)StartCoroutine(work);
+            else while(work.MoveNext()){}
+        }
+        System.Collections.IEnumerator Register(Scene s,bool ocean)
+        {
+            // The reef batches remain inactive for the whole bridge crossing.
+            // Spread their bookkeeping over that interval. Populate immediately
+            // on direct entry below the waterline or a teleport into that area.
+            double started=R161Trace.Now;
+            bool stagger=ocean&&view&&view.ActiveCamera&&view.ActiveCamera.transform.position.x > -3700;
+            if(stagger)yield return null;
+            if(!s.isLoaded)yield break;
             var roots=s.GetRootGameObjects();
-            bool additive=s.name=="Ocean_Tunnel_Track"||s.name=="Bridge_Standalone";
+            bool additive=ocean||s.name=="Bridge_Standalone";
+            int chunk=0;
             foreach(var g in roots){
+                if(!g)continue;
                 string n=g.name;
                 if(n.StartsWith("AI Car ")){
                     var ground=g.GetComponent<R09Footprint>();
@@ -91,6 +107,13 @@ namespace VRRacing.Desktop
                     LodGroups++;
                 }
                 foreach(var f in g.GetComponentsInChildren<MeshFilter>(true)){
+                    if(stagger&&++chunk>=96){
+                        chunk=0;
+                        yield return null;
+                        if(!s.isLoaded)yield break;
+                        stagger=view&&view.ActiveCamera&&view.ActiveCamera.transform.position.x > -3700;
+                    }
+                    if(!f)continue;
                     var mesh=f.sharedMesh;
                     if(!mesh||!f.TryGetComponent<MeshRenderer>(out var r)||!r.enabled||r.forceRenderingOff)continue;
                     visited.Add(mesh);
@@ -110,6 +133,7 @@ namespace VRRacing.Desktop
                     parts.Add(new Piece{renderer=r,center=b.center,away=distance*distance,back=(distance-18)*(distance-18),additive=additive});
                 }
             }
+            if(ocean)R161Trace.End("ocean.detailFinished",started,parts.Count);
             Debug.Log($"R09 detail {s.name} meshes={VisualMeshes} culledByDistance={Registrations} lod={LodGroups} shadows={ShadowSavings}");
         }
         void LateUpdate()

@@ -59,7 +59,7 @@ namespace VRRacing.Desktop
             PlayerPrefs.SetInt(Key(headset),Tier);
             Notify((headset?"VR   /   ":"F7   /   ")+Names[Tier]);
         }
-        void Notify(string message)
+        internal void Notify(string message)
         {
             until=Time.unscaledTime+2.6f;feedback=message;
             if(!headset || !view || !view.ActiveCamera)return;

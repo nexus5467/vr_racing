@@ -1,0 +1,54 @@
+XRTEST initial True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+XRTEST near 5 eye=(2.70, 1.54, 8.65) unlock=5
+XRTEST physical approach True
+XRTEST open workshop True
+XRTEST no forced VR movement True
+XRTEST thumbstick hold one step True
+XRTEST reset preview True
+XRTEST cancel preview True
+XRTEST rally stand without rack True
+XRTEST VR held Y single mount True
+XRTEST VR unmount True
+XRTEST VR reset auto True
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+XRTEST second mount True
+XRTEST four selections True
+XRTEST confirm without boarding True
+XRTEST second visit True
+XRTEST open courtesy lights in wait True
+XRTEST physical lean True
+XRTEST seat centre True
+XRTEST door shut True
+XRTEST door lamp cutoff True
+R161 aperture Barriers_0002 removed=912
+R161 aperture Markings_0003 removed=304
+R161 aperture FinishFins_0006 removed=288
+R161 aperture Ribs_Pylons_0005 removed=192
+R161 fork ready plate=922 rail=1844 support=168
+R161 harbour ready groups=3 triangles=35054
+R161 fork ready=True root=(-8674.50, -98.00, -787.00) frame=(-8674.50, -98.00, -787.00) entry=(-11564.48, 28.00, -514.02)
+XRTEST configuration carried to grid 1/6/3/0 True
+XRTEST rack selection persists True
+XRTEST race Rally / unequal four
+XRTEST retained lean at grid err=3.814697E-06 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+XRTEST dash True
+XRTEST drive ready True
+XRTEST grid drift=0.0002729575
+XRTEST no late reset True
+XRTEST suspension True
+XRTEST single powertrain True
+XRTEST cabin channels True
+XRTEST road lighting True
+XRTEST shared cabin batches True
+XRTEST one active rig and sound after twelve switches True
+XRTEST configuration retained after 12 switches True
+XRTEST DONE errors=0 frames=0

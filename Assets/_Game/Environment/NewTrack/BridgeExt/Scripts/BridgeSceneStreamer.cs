@@ -281,7 +281,9 @@ namespace VRRacing.BridgeExt
                 yield break;
             }
 
+            var begin = VRRacing.Desktop.R161Trace.Now;
             var op = SceneManager.LoadSceneAsync(bridgeSceneName, LoadSceneMode.Additive);
+            VRRacing.Desktop.R161Trace.End("bridge.request",begin);
             if (op == null)
             {
                 state = "load-failed(场景未加入 Build Settings?)";
@@ -290,6 +292,7 @@ namespace VRRacing.BridgeExt
 
             while (!op.isDone) yield return null;
 
+            VRRacing.Desktop.R161Trace.End("bridge.ready",begin);
             _bridgeScene = SceneManager.GetSceneByName(bridgeSceneName);
             if (!_bridgeScene.IsValid())
             {
@@ -308,33 +311,61 @@ namespace VRRacing.BridgeExt
 
             _loadDone = true;
             state = "loaded(waiting-seam)";
+            // Cache only static membership, retaining the original visibility
+            // cut at the seam. Late / teleported arrivals fall back to Swap.
+            var start = VRRacing.Desktop.R161Trace.Now;
+            foreach (var rootName in hideRoots)
+            {
+                yield return null;
+                if (_swapped) yield break;
+                var root = GameObject.Find(rootName);
+                if (root) Prepare(rootName,root);
+            }
+            VRRacing.Desktop.R161Trace.End("bridge.prepared",start,_prepared.Count);
         }
 
+        sealed class Set { public GameObject root; public Renderer[] renderers; public bool atSeam; }
+        readonly Dictionary<string,Set> _prepared=new Dictionary<string,Set>();
+        Set Prepare(string key,GameObject go)
+        {
+            var group = new Set { root=go,renderers=go.GetComponentsInChildren<Renderer>(true) };
+            group.atSeam=EndsAtSeam(group.renderers);
+            _prepared[key]=group;
+            return group;
+        }
         void Swap()
         {
+            var trace = VRRacing.Desktop.R161Trace.Now;
             _swapped = true;
             state = "swapped";
 
             foreach (var name in hideRoots)
             {
-                var go = GameObject.Find(name);
-                if (go == null) continue;
+                if (!_prepared.TryGetValue(name,out var group) || !group.root)
+                {
+                    var go = GameObject.Find(name);
+                    if (!go) continue;
+                    group=Prepare(name,go);
+                }
+                if (!group.root.activeInHierarchy) continue;
 
                 // 安全阀：几何「正好终止在接缝上」的对象不能隐藏，否则接缝前那段路会凭空消失。
-                if (EndsAtSeam(go))
+                if (group.atSeam)
                 {
                     Debug.LogWarning($"[BridgeStreamer] 跳过隐藏 '{name}'：它的几何终止于接缝，" +
                                      "隐藏会在接缝前留一段看不见的路。");
                     continue;
                 }
 
-                foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                foreach (var r in group.renderers)
                 {
-                    if (!r.enabled) continue;
+                    if (!r || !r.enabled) continue;
                     r.enabled = false;
                     _hidden.Add(r);
                 }
             }
+            VRRacing.Desktop.R161Trace.End("bridge.swap",trace,_hidden.Count);
+            _prepared.Clear();
         }
 
         /// <summary>
@@ -342,24 +373,19 @@ namespace VRRacing.BridgeExt
         /// 远端正落在接缝附近 [−10, +10] m，而近端在 50 m 以外。
         /// 海面 / 地面这类横跨接缝两侧的大平面会返回 false（它们的远侧一直延伸到接缝之外）。
         /// </summary>
-        bool EndsAtSeam(GameObject go)
+        bool EndsAtSeam(Renderer[] rs)
         {
-            var rs = go.GetComponentsInChildren<Renderer>(true);
             if (rs.Length == 0) return false;
 
             float minA = float.PositiveInfinity, maxA = float.NegativeInfinity;
             foreach (var r in rs)
             {
                 var b = r.bounds;
-                for (int i = 0; i < 8; i++)
-                {
-                    var c = new Vector3((i & 1) == 0 ? b.min.x : b.max.x,
-                                        (i & 2) == 0 ? b.min.y : b.max.y,
-                                        (i & 4) == 0 ? b.min.z : b.max.z);
-                    float a = Vector3.Dot(c - seamPoint, seamForward);
-                    if (a < minA) minA = a;
-                    if (a > maxA) maxA = a;
-                }
+                var e=b.extents;
+                float radius=Mathf.Abs(seamForward.x)*e.x+Mathf.Abs(seamForward.y)*e.y+Mathf.Abs(seamForward.z)*e.z;
+                float centre=Vector3.Dot(b.center-seamPoint,seamForward);
+                minA=Mathf.Min(minA,centre-radius);
+                maxA=Mathf.Max(maxA,centre+radius);
             }
             return maxA >= -10f && maxA <= 10f && minA < -50f;
         }

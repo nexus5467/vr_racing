@@ -69,7 +69,7 @@ Shader "VRRacing/NewR08/MoonLit" {
    if(_R08Lean>.5)return 1;
    if(id==2)return shadowMap(p,n,float3(100,340,2600),6300,2048,TEXTURE2D_ARGS(_R08ShadowPeak,sampler_R08ShadowPeak));
    if(abs(p.x-529.54)<77 && abs(p.z-3810)<99 && p.y<192)return shadowMap(p,n,float3(529.54,132,3810),238,1024,TEXTURE2D_ARGS(_R08ShadowDock,sampler_R08ShadowDock));
-   if(p.z>3260)return shadowMap(p,n,float3(502,240,4080),1600,1536,TEXTURE2D_ARGS(_R08ShadowCity,sampler_R08ShadowCity));
+   if(p.z>3260)return lerp(1,shadowMap(p,n,float3(502,240,4080),1600,1536,TEXTURE2D_ARGS(_R08ShadowCity,sampler_R08ShadowCity)),smoothstep(3260,3310,p.z));
    return 1;
   }
   float3 fres(float3 f0,float l){float u=1-saturate(l);float v=u*u;return f0+(1-f0)*v*v*u;}
@@ -233,7 +233,7 @@ Shader "VRRacing/NewR08/MoonLit" {
      float weld=.71+.29*smoothstep(0,.025,min(join,1-join));
 
      lit=lit*weld+float3(.002,.006,.009)+float3(.04,.015,.005)*day;
-     if(abs(n.y)<.52 && p.z>2945){
+     if(abs(n.y)<.52 && p.z>2945 && !(p.z<3278 && abs(p.x-529.534)>11.3)){
       float y=p.y-126;
       float u=frac((p.z-2945)/6);
       float marker=(1-smoothstep(.024,.048,abs(y-.88)))*smoothstep(.09,.115,u)*(1-smoothstep(.34,.371,u));
@@ -274,12 +274,18 @@ Shader "VRRacing/NewR08/MoonLit" {
     return display8(lit+emit,1);
    }
    // Pools of lamplight at 24 m dock bays; no individual shadow maps per luminaire.
-   if(p.z>3670 && p.z<3950 && abs(p.x-529.53)<71 && p.y<176){
+   // Feather the harbour fill and specular edge across the entire merge.
+   float dock=smoothstep(3670,3698,p.z)*(1-smoothstep(3920,3950,p.z))*
+       (1-smoothstep(63,71,abs(p.x-529.53)))*(1-smoothstep(165,176,p.y));
+   if(dock>0){
     float3 q=float3(abs(p.x-529.534)-38,p.y-130.31,frac((p.z-3756.376)/24+.5)*24-12);
     float3 ray=float3(q.x*sign(p.x-529.534),q.y,q.z);
-    float lamp=saturate(1-length(ray)/19);lamp*=lamp;
+    float lamp=saturate(1-length(ray)/19);lamp*=lamp*dock;
     lit+=sunlit(albedo,n,view,normalize(-ray+.0001),rough,metal)*float3(9.7,5.6,2.6)*lamp+albedo*float3(.174,.086,.031)*lamp;
-   }else if(p.z>3210 && p.y>114){
+   }
+   float skyline=smoothstep(3150,3350,p.z)*smoothstep(114,124,p.y)*(1-dock);
+   if(skyline>0){
+     float3 beforeHarbour=lit;
      float band=WEATHER((p.xz+p.y*float2(.11,.86))/295).a;
      float3 spill=float3(.32,.143,.039)*saturate(.32+band)*(.44+.42*saturate(-n.y));
      if(role==3){
@@ -288,8 +294,9 @@ Shader "VRRacing/NewR08/MoonLit" {
        lit=lerp(lit,float3(.106,.157,.32),.22*under*band);
      }else{
        lit+=spill*albedo;
-       lit+=float3(.046,.143,.193)*rim;
+       lit+=float3(.046,.143,.193)*rim*(role==1?.46:1);
      }
+     lit=lerp(beforeHarbour,lit,skyline);
     }
    if(role==9)lit+=float3(.069,.035,.013)*albedo;
    if(role==3||role==2){

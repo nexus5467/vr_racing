@@ -190,7 +190,10 @@ namespace VRRacing
             Vector3 seatPosition = playerTarget.position;
             Quaternion seatRotation = playerTarget.rotation;
 
-            if (!Mathf.Approximately(tiltWeight, 1f))
+            // Soften chassis tilt on the floating routes only. The physical
+            // eye offset and tracked rotation remain entirely under XR control.
+            float transfer = Mathf.Lerp(tiltWeight, Mathf.Min(.14f, tiltWeight), Desktop.R161Flight.Comfort);
+            if (!Mathf.Approximately(transfer, 1f))
             {
                 Vector3 flatForward = seatRotation * Vector3.forward;
                 flatForward.y = 0f;
@@ -198,7 +201,7 @@ namespace VRRacing
                     ? Quaternion.LookRotation(flatForward.normalized, Vector3.up)
                     : Quaternion.Euler(0f, seatRotation.eulerAngles.y, 0f);
                 Quaternion tilt = Quaternion.Inverse(heading) * seatRotation;
-                seatRotation = heading * Quaternion.Slerp(Quaternion.identity, tilt, tiltWeight);
+                seatRotation = heading * Quaternion.Slerp(Quaternion.identity, tilt, transfer);
             }
 
             Quaternion yawCorrection = hasHeadOffset

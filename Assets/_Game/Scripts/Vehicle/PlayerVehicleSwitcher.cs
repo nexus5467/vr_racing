@@ -85,6 +85,8 @@ namespace VRRacing
         void Update()
         {
             if (Desktop.R148Drive.Starting) return;
+            var flight = Desktop.R161Flight.Current;
+            if (flight && flight.LockVehicle) return;
             ButtonControl button = FindSwitchButton();
             bool pressed = (Keyboard.current != null && Keyboard.current[switchKey].wasPressedThisFrame) ||
                            (button != null && button.wasPressedThisFrame);

@@ -72,6 +72,8 @@ namespace VRRacing
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
             {
+                var flight = Desktop.R161Flight.Current;
+                if (flight && flight.LockVehicle) return;
                 car.ResetVehicle();
                 Debug.Log("[UvcpDriverAdapter] vehicle reset");
             }

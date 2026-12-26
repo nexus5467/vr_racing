@@ -34,7 +34,7 @@ namespace VRRacing.Desktop
         struct Corner {
             public PG.Wheel wheel;
             public WheelCollider collider;
-            public float damper,current,previous;
+            public float damper,current,previous,baseRate,rate;
             public bool loaded;
         }
         readonly Corner[] wheels=new Corner[4];
@@ -69,6 +69,7 @@ namespace VRRacing.Desktop
                 spring.spring=i<2?ride.setup.front:ride.setup.rear;
                 float mass=c.sprungMass;
                 if(mass<1)mass=c.attachedRigidbody.mass*.25f;
+                corner.baseRate=corner.rate=spring.spring;
                 corner.current=corner.damper=2*ride.setup.damping*Mathf.Sqrt(spring.spring*mass);
                 spring.damper=corner.current;
                 c.suspensionSpring=spring;
@@ -80,6 +81,9 @@ namespace VRRacing.Desktop
             // positions across a portal or use camera motion to infer load.
             float dt=Time.fixedDeltaTime;
             float follow=1-Mathf.Exp(-dt*30);
+            var jump=R161Flight.Current;
+            float valve=jump?jump.LandingValve:0;
+            if(Slot==1||Slot==4||Slot==5)valve*=1.34f;
             for(int i=0;i<4;i++){
                 ref var c=ref wheels[i];
                 var w=c.collider;
@@ -98,10 +102,14 @@ namespace VRRacing.Desktop
                         scale+=.24f*Mathf.SmoothStep(0,1,(travel-.80f)*6);
                     }
                 }
-                float next=Mathf.Lerp(c.current,c.damper*scale,follow);
-                if(Mathf.Abs(next-c.current)<4)continue;
+                // Engage a progressive bump stop over the landing and the
+                // transition back to level pavement. Recover each donor tune.
+                float boost=valve*(velocity<0?.39f:1.38f);
+                float next=Mathf.Lerp(c.current,c.damper*(scale+boost),follow);
+                float rate=c.baseRate*(1+.85f*valve);
+                if(Mathf.Abs(next-c.current)<4&&Mathf.Abs(rate-c.rate)<.1f)continue;
                 var spring=w.suspensionSpring;
-                spring.damper=next;w.suspensionSpring=spring;c.current=next;
+                spring.spring=rate;spring.damper=next;w.suspensionSpring=spring;c.current=next;c.rate=rate;
             }
             RoadUpdate(dt);
         }

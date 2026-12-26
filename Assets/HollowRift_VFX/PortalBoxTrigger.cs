@@ -74,7 +74,7 @@ public class PortalBoxTrigger : MonoBehaviour
         float lz = Mathf.Abs(Vector3.Dot(d, transform.forward));
 
         bool inside = lx <= halfWidth && ly <= halfHeight && lz <= halfDepth;
-        if (rift.preserveRoadSpeed)
+        if (rift.preserveRoadSpeed || rift.CityGate)
         {
             // A skipped render frame can carry the whole vehicle past the 7 m trigger.
             // Intersect the segment with the gate plane. Ignore switches and respawns.

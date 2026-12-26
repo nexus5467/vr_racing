@@ -1,0 +1,21 @@
+R161 aperture Barriers_0002 removed=912
+R161 aperture Markings_0003 removed=304
+R161 aperture FinishFins_0006 removed=288
+R161 aperture Ribs_Pylons_0005 removed=192
+R161 fork ready plate=922 rail=1844 support=168
+R161 harbour ready groups=3 triangles=35054
+R161 fork ready=True root=(-8674.50, -98.00, -787.00) frame=(-8674.50, -98.00, -787.00) entry=(-11564.48, 28.00, -514.02)
+R161 TEST frame=(-8674.50, -98.00, -787.00) car=0 up=(0.00, 1.00, 0.00) lip=(529.53, 126.00, 3082.00) world=(-11791.02, 28.00, -529.26)
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R161 restored (522.43, 126.06, 2842.64) wheels=4 ok=True
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R161 restored (522.43, 126.06, 2842.64) wheels=4 ok=True
+R161 restored (522.43, 126.06, 2842.64) wheels=4 ok=True
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R161 restored (522.27, 126.01, 2841.91) wheels=4 ok=True
+R161 restored (522.41, 126.06, 2842.54) wheels=4 ok=True
+R161 restored (522.54, 126.24, 2843.18) wheels=4 ok=True
+ROUND RUNS 86 errors=0

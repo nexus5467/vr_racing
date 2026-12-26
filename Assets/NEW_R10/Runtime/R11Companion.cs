@@ -92,7 +92,9 @@ namespace VRRacing.Desktop
             Release();
         }
         void Leave(Scene s){if(s.name=="Ocean_Tunnel_Track")Release();}
+        int setupStep,setupFrame;
         void Release(){
+            setupStep=0;
             ResetSwim();
             if(attached){voices.Clear();abyss.Clear();lead.Clear();}
             if(Companion){
@@ -113,6 +115,7 @@ namespace VRRacing.Desktop
                 }
             }
             if(!Companion||!Primary){Debug.LogError("R145 ocean pair not found");return;}
+            double trace=R161Trace.Now;
             originalActive=Companion.gameObject.activeSelf;originalPatrol=Companion.enabled;
             baseScale=Companion.transform.localScale;
             activeColliders=System.Array.FindAll(Companion.GetComponentsInChildren<Collider>(true),c=>c.enabled);
@@ -121,11 +124,31 @@ namespace VRRacing.Desktop
             anim=Companion.GetComponentInChildren<Animator>(true);
             if(anim){culling=anim.cullingMode;anim.cullingMode=AnimatorCullingMode.AlwaysAnimate;}
             lead.Bind(Primary);
-            voices.Bind(Companion.transform,Primary.transform);
-            abyss.Bind(Companion.transform,Primary.transform);
             attached=true;
             ResetSwim();
-            Debug.Log("R145 encounter ready, escort 2260");
+            setupStep=1;setupFrame=Time.frameCount;
+            R161Trace.End("ocean.companion",trace);
+            if(!driver||driver.transform.position.x < -3700)FinishSetup(true);
+        }
+        // Neither animal is visible at scene activation on the bridge.
+        // Bind exactly the same voice and material resources on separate
+        // subsequent frames. Direct starts and teleports bypass the delay.
+        void FinishSetup(bool immediate){
+            if(!immediate&&Time.frameCount<=setupFrame)return;
+            if(setupStep==1){
+                double trace=R161Trace.Now;
+                voices.Bind(Companion.transform,Primary.transform);
+                setupStep=2;setupFrame=Time.frameCount;
+                R161Trace.End("ocean.voices",trace);
+                if(!immediate)return;
+            }
+            if(setupStep==2){
+                double trace=R161Trace.Now;
+                abyss.Bind(Companion.transform,Primary.transform);
+                setupStep=0;
+                R161Trace.End("ocean.skins",trace);
+                Debug.Log("R145 encounter ready, escort 2260");
+            }
         }
         void ResetSwim(){
             moving=false;previous=0;Channel=decision=.5f;rest=0;clock=0;span=0;
@@ -144,7 +167,9 @@ namespace VRRacing.Desktop
             return 1-Ease(42*42*size,223*223*size,d);
         }
         void LateUpdate(){
+            if(!attached&&driver&&driver.transform.position.x< -570)voices.Prepare();
             if(!attached||!Companion||!Primary||!driver)return;
+            if(setupStep!=0)FinishSetup(driver.transform.position.x < -3700);
             Vector3 p=driver.transform.position;
             float x=-p.x;
             if(x<4360||x>8690||Mathf.Abs(p.z+553)>710){

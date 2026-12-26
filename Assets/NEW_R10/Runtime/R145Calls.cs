@@ -17,6 +17,25 @@ namespace VRRacing.Desktop
         readonly AudioClip[] clips=new AudioClip[5];
         readonly string[] names={"R145Reef","R145Answer","R145Arc","R145Trench","R145Wake"};
         int fired;
+        readonly AudioClip[] staged=new AudioClip[5];
+        ResourceRequest request;
+        int next;
+        // Single-flight I/O well before the ocean scene loads. Do not start
+        // simultaneous decompression jobs or create any audio sources early.
+        public void Prepare()
+        {
+            if(next>=staged.Length)return;
+            if(request==null){
+                request=Resources.LoadAsync<AudioClip>(names[next]);
+                request.priority=-10;
+                return;
+            }
+            if(!request.isDone)return;
+            var c=request.asset as AudioClip;
+            staged[next++]=c;
+            request=null;
+            if(c&&c.loadState==AudioDataLoadState.Unloaded)c.LoadAudioData();
+        }
         float route, previous, speed, proximityA, proximityB;
         bool entered;
         public int Count {get;private set;}
@@ -45,7 +64,7 @@ namespace VRRacing.Desktop
         {
             Clear();
             for(int i=0;i<clips.Length;i++){
-                var c=Resources.Load<AudioClip>(names[i]);
+                var c=staged[i]?staged[i]:Resources.Load<AudioClip>(names[i]);
                 clips[i]=c;
                 if(!c){Debug.LogWarning("R145 missing "+names[i]);continue;}
                 if(c.loadState==AudioDataLoadState.Unloaded)c.LoadAudioData();

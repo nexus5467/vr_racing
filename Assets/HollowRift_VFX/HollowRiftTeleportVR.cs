@@ -61,8 +61,41 @@ public class HollowRiftTeleportVR : MonoBehaviour
         VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged += OnPlayerVehicleChanged;
     }
 
+    private Rigidbody cityArrival;
+    internal bool CityGate { get; private set; }
+    // The city gate holds its original 1.35 s effect, then exits from rest.
+    // Limit forward and lateral drift only inside this already committed gate.
+    // The wall beyond the deck would otherwise dent the car before blackout.
+    private void FixedUpdate()
+    {
+        if (!cityArrival) return;
+        if (playerTransform != cityArrival.transform)
+        {
+            cityArrival = null;
+            return;
+        }
+        Vector3 axis = transform.forward;
+        float left = 5f - Vector3.Dot(cityArrival.position - transform.position, axis);
+        float limit = Mathf.Max(0f, left) / Mathf.Max(.18f, 2f * Time.fixedDeltaTime);
+        Vector3 velocity = cityArrival.velocity;
+        float closing = Vector3.Dot(velocity, axis);
+        if (closing > limit) velocity -= axis * (closing - limit);
+        Vector3 right=transform.right;
+        float side=Vector3.Dot(cityArrival.position-transform.position,right);
+        float slide=Vector3.Dot(velocity,right);
+        // Reserve the outside of the deck for the swept corners of a yawed car.
+        float desired=Mathf.Clamp(-side*.65f,-4f,4f);
+        float bounded=Mathf.Lerp(slide,desired,1f-Mathf.Exp(-10f*Time.fixedDeltaTime));
+        float scale=Mathf.Max(.17f,2f*Time.fixedDeltaTime);
+        float width=Mathf.Max(7.1f,Mathf.Abs(side));
+        bounded=Mathf.Clamp(bounded,(-width-side)/scale,(width-side)/scale);
+        cityArrival.velocity=velocity+right*(bounded-slide);
+        cityArrival.angularVelocity*=Mathf.Exp(-6f*Time.fixedDeltaTime);
+    }
+
     private void OnDisable()
     {
+        cityArrival = null;
         VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
     }
 
@@ -74,6 +107,8 @@ public class HollowRiftTeleportVR : MonoBehaviour
     private void Start()
     {
         _initialScale = transform.localScale;
+        CityGate = !preserveRoadSpeed && teleportDestination &&
+            teleportDestination.name == "Portal_Destination_SpiralStart" && string.IsNullOrEmpty(targetSceneName);
         _viewDirector = FindObjectOfType<VRRacing.XrViewDirector>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (!Enum.TryParse(testHotkey.ToString(), true, out _mappedTestKey))
@@ -193,6 +228,11 @@ public class HollowRiftTeleportVR : MonoBehaviour
             yield break;
         }
 
+        if (CityGate && enteringPlayer)
+        {
+            cityArrival = enteringPlayer.GetComponent<Rigidbody>();
+            VRRacing.Desktop.R161Trace.End("city.enter",VRRacing.Desktop.R161Trace.Now);
+        }
         _overlayMat.SetFloat(PropProgress, 0f);
         _overlayMat.SetFloat(PropBlackout, 0f);
 
@@ -233,6 +273,12 @@ public class HollowRiftTeleportVR : MonoBehaviour
         // 硬切纯黑并执行传送
         _overlayMat.SetFloat(PropProgress, 1f);
         _overlayMat.SetFloat(PropBlackout, 1f);
+        if (cityArrival)
+        {
+            VRRacing.Desktop.R161Trace.End("city.stop",VRRacing.Desktop.R161Trace.Now,
+                Mathf.RoundToInt(1000 * Vector3.Dot(cityArrival.position - transform.position,transform.forward)));
+            cityArrival = null;
+        }
         onTeleportBlackout?.Invoke();
 
         if (!string.IsNullOrEmpty(targetSceneName))
@@ -281,7 +327,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
             _overlayMat.SetFloat(PropBlackout, Mathf.SmoothStep(1f, 0f, t));
             yield return null;
         }
-        
+
         _overlayMat.SetFloat(PropBlackout, 0f);
         if (_overlayQuad != null) _overlayQuad.SetActive(false);
 

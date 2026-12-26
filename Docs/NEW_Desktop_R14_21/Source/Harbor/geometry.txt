@@ -1,0 +1,10 @@
+sha256 64d7b02ce89453f1a3cbcf90e57bd30648deb7829467eda471050ed4d4511bda bytes 1801940
+tier 0 vertices 18342 faces 12564 cumulative_faces 12564
+jump gap_intrusions 0 clearance_m 1.21 outside 1.1451
+flat gap_intrusions 0 clearance_m 1.21 outside 1.21
+tier 1 vertices 17373 faces 14502 cumulative_faces 27066
+jump gap_intrusions 0 clearance_m 3.21 outside 3.0457
+flat gap_intrusions 0 clearance_m 3.21 outside 3.0457
+tier 2 vertices 13616 faces 7988 cumulative_faces 35054
+jump gap_intrusions 0 clearance_m outside outside outside
+flat gap_intrusions 0 clearance_m outside outside outside

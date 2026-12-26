@@ -1,0 +1,34 @@
+R161 aperture Barriers_0002 removed=912
+R161 aperture Markings_0003 removed=304
+R161 aperture FinishFins_0006 removed=288
+R161 aperture Ribs_Pylons_0005 removed=192
+R161 fork ready plate=922 rail=1844 support=168
+R161 harbour ready groups=3 triangles=35054
+R161 fork ready=True root=(-8674.50, -98.00, -787.00) frame=(-8674.50, -98.00, -787.00) entry=(-11564.48, 28.00, -514.02)
+STAGE City t=0 kmh=0.1 real=0.07
+R160 BENCH name=Trip161Left tier=0 target=0 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT city.enter f=1598 real=13.736691 ms=0.106 count=0
+R161 EVENT city.stop f=1626 real=13.859452 ms=0.020 count=5010
+STAGE Spiral t=1625 kmh=0.0 real=10.38
+STAGE Stone t=4978 kmh=123.2 real=18.70
+STAGE Exit t=6643 kmh=108.9 real=22.52
+R161 EVENT bridge.request f=7073 real=26.885805 ms=0.377 count=0
+R161 stream Bridge_Standalone frame=7081 seconds=26.91434 tick=7080
+R161 EVENT bridge.ready f=7081 real=26.915260 ms=29.832 count=0
+R161 EVENT bridge.prepared f=7091 real=26.946722 ms=31.310 count=10
+R161 EVENT bridge.swap f=7232 real=27.215904 ms=3.161 count=6751
+STAGE Bridge t=7258 kmh=154.7 real=23.79
+R161 EVENT ocean.request f=7269 real=27.300361 ms=0.028 count=1
+R161 EVENT ocean.companion f=7405 real=27.802855 ms=1.823 count=0
+R161 stream Ocean_Tunnel_Track frame=7405 seconds=27.80325 tick=7404
+R161 EVENT ocean.ready f=7405 real=27.805271 ms=504.939 count=0
+R161 EVENT ocean.restore f=7405 real=27.805418 ms=0.003 count=2
+R161 EVENT ocean.roots f=7405 real=27.806032 ms=0.242 count=5
+R161 EVENT ocean.voices f=7406 real=27.809314 ms=0.487 count=0
+R161 EVENT ocean.skins f=7407 real=27.815879 ms=3.064 count=0
+R161 EVENT ocean.detailFinished f=7425 real=27.857518 ms=54.590 count=10037
+STAGE Ocean t=8325 kmh=176.0 real=26.14
+STAGE Finale t=10779 kmh=140.2 real=31.55
+R161 CROSS lane=-1 local=(504.12, 132.03, 3060.12) support=True flat=False kmh=146.65
+R161 TRIP lane=-1 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=12957 wall=35.91
