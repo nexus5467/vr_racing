@@ -7,6 +7,11 @@ namespace VRRacing.Desktop
     {
         static readonly int Bays=Shader.PropertyToID("_R148Bays");
         static readonly int Welcome=Shader.PropertyToID("_R148Welcome");
+        static readonly int Guest=Shader.PropertyToID("_R158Guest");
+        static readonly int FootLamp=Shader.PropertyToID("_R158Foot");
+        static readonly int SillLamp=Shader.PropertyToID("_R158Sill");
+        static readonly int SeatLamp=Shader.PropertyToID("_R158Seat");
+        static readonly int Marker=Shader.PropertyToID("_R158Marker");
         readonly Vector4[] lights=new Vector4[12];
         readonly List<Vector3> points=new List<Vector3>(6);
         R147Catalogue book;
@@ -18,13 +23,27 @@ namespace VRRacing.Desktop
         public float Elapsed {get;private set;}
         public float ActionTime=>Elapsed-approach;
         public float Brightness(int id)=>lights[id].w;
-        float dwell,since,away,stride,approach,travel;
+        public float Entry {get;private set;}
+        public float Courtesy {get;private set;}
+        public float SillLight {get;private set;}
+        public float Footwell {get;private set;}
+        public float SeatLight {get;private set;}
+        public float DoorLight {get;private set;}
+        public int LightBay=>Unlocked;
+        public Vector3 FootPoint {get;private set;}
+        public Vector3 SillPoint {get;private set;}
+        public Vector3 SeatPoint {get;private set;}
+        public Vector3 DoorPoint {get;private set;}
+        float dwell,since,away,stride,approach,travel,entryTime,plateLength,lastAngle;
+        int lastPublished=-1;
+        R155Garage shop;
         bool handle,opening,closing;
         Vector3 previous;
         Quaternion initial;
         public void Setup(R147Catalogue cat,Camera camera){
             eye=camera;book=cat;previous=eye.transform.position;
             sound=gameObject.AddComponent<R148Foley>();
+            shop=GetComponent<R155Garage>();
             for(int k=0;k<12;k++)lights[k]=book.cars[k].root.position;
             Publish(0);
         }
@@ -32,19 +51,56 @@ namespace VRRacing.Desktop
         void Unlock(int id){
             if(Unlocked==id)return;
             Unlocked=id;since=away=0;
+            R148Door.CourtesyPoints(book.cars[id],id,out var foot,out var sill,out var seat,out plateLength);
+            FootPoint=foot;SillPoint=sill;SeatPoint=seat;
             sound.Play("unlock",id,book.cars[id].root.position+Vector3.up*.91f);
             Debug.Log("R148 unlocked "+id);
         }
+        static Vector4 Lamp(Vector3 point,float intensity)=>new Vector4(point.x,point.y,point.z,intensity);
         void Publish(float dt){
+            lastPublished=Time.frameCount;
+            entryTime=Mathf.Min(2,entryTime+dt);
+            Entry=Fade(entryTime/1.55f);
             since+=dt;
             float flash=0,white=0;
+            Courtesy=Footwell=SillLight=SeatLight=DoorLight=0;
+            lastAngle=Door?Door.Angle:0;
+            DoorPoint=Vector3.zero;
             if(Unlocked>=0){
                 float phase=since% .32f;
                 flash=since<.61f?Fade(phase/.034f)*(1-Fade((phase-.135f)/.055f)):0;
-                white=Fade((since-.36f)/.52f);
+                float linger=1-Fade((away-.49f)/.86f);
+                white=Fade((since-.36f)/.52f)*linger;
+                float settle=Door?Fade((ActionTime-2.81f)/.98f):0;
+                Courtesy=Fade((since-.145f)/.57f)*linger*(1-settle);
+                if(Door&&Door.Hinge){
+                    DoorPoint=Door.CourtesyMarker;
+                    DoorLight=Fade((lastAngle-.6f)/19f);
+                }
+                Footwell=Courtesy*(.55f+.45f*DoorLight);
+                SeatLight=Courtesy*(.36f+.64f*DoorLight);
+                SillLight=DoorLight*Fade(since/.27f);
+                // Lamp pools remain lit while the VR visitor waits at the door.
             }
             Shader.SetGlobalVectorArray(Bays,lights);
             Shader.SetGlobalVector(Welcome,new Vector4(Unlocked,flash,white,0));
+            Shader.SetGlobalVector(Guest,new Vector4(Entry,LightBay,Courtesy,DoorLight));
+            Shader.SetGlobalVector(FootLamp,Lamp(FootPoint,Footwell));
+            Shader.SetGlobalVector(SeatLamp,Lamp(SeatPoint,SeatLight));
+            Shader.SetGlobalVector(SillLamp,Lamp(SillPoint,SillLight));
+            Shader.SetGlobalVector(Marker,Lamp(DoorPoint,plateLength));
+        }
+        void LateUpdate(){
+            if(lastPublished==Time.frameCount||!eye)return;
+            // VR cancellation rotates the hinge outside Tick. The workshop
+            // can also freeze gaze input mid-flash. Do not leave the lamp on.
+            if(Door&&Door.Hinge&&Mathf.Abs(Door.Angle-lastAngle)>.001f)Publish(0);
+            else if(shop&&shop.Active>=0){
+                int k=shop.Active;
+                float dt=Mathf.Min(.055f,Time.unscaledDeltaTime);
+                lights[k].w=Mathf.Lerp(lights[k].w,.96f,1-Mathf.Exp(-dt*6));
+                Publish(dt);
+            }
         }
         void Step(Vector3 p){
             float ds=Vector3.Distance(previous,p);
@@ -55,12 +111,13 @@ namespace VRRacing.Desktop
         public void Observe(int near,float dt){
             var cam=eye.transform;Step(cam.position);
             float score=.085f;
+            Vector3 look=cam.forward,pos=cam.position;
             int next=-1;
             for(int k=0;k<12;k++){
-                Vector3 delta=book.cars[k].root.position+Vector3.up*.88f-cam.position;
+                Vector3 delta=(Vector3)lights[k]+Vector3.up*.88f-pos;
                 float dist=delta.magnitude;
                 if(dist>10.6f)continue;
-                float dot=Vector3.Dot(delta,cam.forward)/Mathf.Max(.01f,dist);
+                float dot=Vector3.Dot(delta,look)/Mathf.Max(.01f,dist);
                 float rating=Fade((dot-.635f)/.294f)*(1-Fade((dist-3)/7.6f));
                 if(k==Focused)rating*=1.16f;
                 if(rating>score){next=k;score=rating;}
@@ -71,15 +128,24 @@ namespace VRRacing.Desktop
                 away=near==Unlocked?0:away+dt;
                 if(away>1.35f)Unlocked=-1;
             }
+            // A single restrained sweep from the first to the last pair.
+            // Head direction and proximity act independently. Do not unlock
+            // while just walking past or looking at another car.
+            float rise=1-Mathf.Exp(-dt*6.3f),fall=1-Mathf.Exp(-dt*3.25f);
             for(int k=0;k<12;k++){
-                float target=next==k?Fade((dwell-.075f)/.4f)*Mathf.Clamp01(score*1.5f):0;
-                if(k==Unlocked)target=Mathf.Max(.52f,target);
-                lights[k].w=Mathf.Lerp(lights[k].w,target,1-Mathf.Exp(-dt*(target>lights[k].w?5.8f:3.4f)));
+                float phase=entryTime-.148f*(k/2);
+                float wave=Fade(phase/.52f);
+                float rest=.025f+.115f*wave+.23f*wave*(1-Fade((phase-.50f)/.68f));
+                float focus=next==k?Fade((dwell-.058f)/.34f)*Mathf.Clamp01(score*1.55f):0;
+                float target=Mathf.Lerp(rest,.965f,focus);
+                if(near==k)target=Mathf.Max(target,.46f);
+                if(k==Unlocked)target=Mathf.Max(target,.71f*(1-Fade((away-.35f)/.93f)));
+                lights[k].w=Mathf.Lerp(lights[k].w,target,target>lights[k].w?rise:fall);
             }
             Publish(dt);
         }
         public void Begin(int id,bool xr){
-            Unlock(id);Focused=id;
+            Unlock(id);Focused=id;away=0;
             Elapsed=travel=stride=0;
             handle=opening=closing=false;points.Clear();
             var car=book.cars[id];
@@ -148,8 +214,9 @@ namespace VRRacing.Desktop
             Elapsed+=dt;
             if(waitForSeat)Elapsed=Mathf.Min(Elapsed,approach+1.06f);
             float t=ActionTime;
-            for(int i=0;i<12;i++)lights[i].w=Mathf.Lerp(lights[i].w,i==Focused?1:0,1-Mathf.Exp(-dt*5));
-            Publish(dt);
+            float blend=1-Mathf.Exp(-dt*5);
+            float level=.965f-.29f*Fade((t-1.15f)/1.47f);
+            for(int i=0;i<12;i++)lights[i].w=Mathf.Lerp(lights[i].w,i==Focused?level:.14f,blend);
             Door.Release(t);
             if(!handle&&t>=0){handle=true;sound.Play("handle",Focused,Door.Handle);}
             if(!opening&&t>=.193f){opening=true;sound.Play("open",Focused,Door.Handle);}
@@ -161,6 +228,7 @@ namespace VRRacing.Desktop
                 swing=1-Fade(u*(.81f+.19f*u));
             }
             Door.Open(swing);
+            Publish(dt);
             if(!xr)Desktop(t);
             return t;
         }
@@ -168,10 +236,32 @@ namespace VRRacing.Desktop
             if(Door){Door.RestoreExhibit();Door=null;}
             previous=eye.transform.position;
             Focused=Unlocked=-1;since=dwell=away=stride=0;
+            Publish(0);
         }
         void OnDestroy(){
+            Shader.SetGlobalVector(Guest,new Vector4(0,-1,0,0));
+            Shader.SetGlobalVector(FootLamp,Vector4.zero);Shader.SetGlobalVector(SeatLamp,Vector4.zero);
+            Shader.SetGlobalVector(SillLamp,Vector4.zero);Shader.SetGlobalVector(Marker,Vector4.zero);
             System.Array.Clear(lights,0,lights.Length);
             Shader.SetGlobalVectorArray(Bays,lights);Shader.SetGlobalVector(Welcome,new Vector4(-1,0,0,0));
         }
+    }
+
+    // Access the exact dimensions used by DressJamb and the existing red marker.
+    // No extra geometry, component, material or per-view light is created.
+    public sealed partial class R148Door
+    {
+        internal static void CourtesyPoints(R147Catalogue.Entry entry,int id,out Vector3 foot,out Vector3 sill,
+                                           out Vector3 seat,out float span){
+            var frame=entry.root.GetChild(0);
+            var profile=sizes[id];
+            float mid=.5f*(profile.front+profile.rear);
+            foot=frame.TransformPoint(new Vector3(profile.side*.383f,profile.sill+.174f,profile.front-.084f));
+            sill=frame.TransformPoint(new Vector3(profile.side*(profile.inner+.044f),profile.sill+.0545f,mid+.052f));
+            seat=entry.root.TransformPoint(new Vector3(entry.seat.x,entry.seat.y*.59f,entry.seat.z+.056f));
+            span=(profile.front-profile.rear)*.381f;
+        }
+        internal Vector3 CourtesyMarker=>Hinge.TransformPoint(
+            Point(shape.x-.109f,shape.sill+.22f*(shape.rail-shape.sill),shape.rear+.158f)-Hinge.localPosition);
     }
 }

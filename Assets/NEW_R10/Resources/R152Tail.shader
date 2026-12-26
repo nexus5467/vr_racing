@@ -90,7 +90,16 @@ Shader "VRRacing/R152/Rear optics"
             glass=half3(.12,.14,.169)*(.26+.54*level);
             emission=half3(1,.95,.846)*(1.84*_RoadReverse);
         }
-        half3 lit=glass*(.68+.27*face+.13*light)+emission*level*level;
+        // Depth-varying ruby acrylic, with a second broad highlight on
+        // the continuous cover above the segmented reflector cups.
+        half thick=rsqrt(.598+.402*face*face);
+        half3 filterTint=lerp(half3(1,1,1),half3(.88,.51,.45),
+                             saturate((thick-.91)*2.6)*step(type,6.5));
+        half3 lit=glass*(.54+.38*face+.18*light)*filterTint+emission*level*level;
+        half film=exp2(-31*abs(r.y+.21*r.x-.38));
+        half inner=exp2(-19*abs(r.y-.24*r.x+.42));
+        lit+=half3(.23,.33,.47)*(film+.23*inner)*(.24+.76*level)*closeUp;
+        lit+=half3(.26,.016,.008)*edge*level*step(type,6.5);
         lit+=metal*(spec*(.39+.15*light));
         return half4(lit,1);
     }

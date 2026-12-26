@@ -1,0 +1,39 @@
+R157 motor slot=0 812 / V12 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=0 peak=0.000
+R158 812 retired donor projectors
+R158 AUDIO True 48000 Stereo
+SPEC 0 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=32000 damper=4093 target=0.500 forceHeight=0.000 anti=0.67 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 0
+R157 motor slot=1 Fastback / cross-plane V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 1 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=23000 damper=3399 target=0.500 forceHeight=0.000 anti=0.42 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 1
+R157 motor slot=2 Electric GT / twin motor rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 2 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=29000 damper=4465 target=0.500 forceHeight=0.000 anti=0.6 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 2
+R157 motor slot=3 Hyper / boosted twelve rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 3 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=39000 damper=4676 target=0.500 forceHeight=0.000 anti=0.93 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 3
+R157 motor slot=4 Pocket / turbo four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 4 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=22000 damper=3382 target=0.500 forceHeight=0.000 anti=0.33 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 4
+R157 motor slot=5 Rally / unequal four rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 5 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=21000 damper=3741 target=0.500 forceHeight=0.000 anti=0.26 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 5
+R157 motor slot=6 Targa / flat six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 6 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=27000 damper=3681 target=0.500 forceHeight=0.000 anti=0.55 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 6
+R157 motor slot=7 Track / flat-plane V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 7 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=44000 damper=5396 target=0.500 forceHeight=0.000 anti=1.06 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 7
+R157 motor slot=8 Widebody / turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 8 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2794.8, 2942.4, 692.4) travel=0.200 spring=30000 damper=3920 target=0.500 forceHeight=0.000 anti=0.52 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 8
+R157 motor slot=9 PG86 / individual throttles rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 9 kg=1200 com=(0.000, 0.450, 0.310) constraints=None inertia=(1689.3, 1773.1, 317.5) travel=0.170 spring=28000 damper=4091 target=0.500 forceHeight=0.000 anti=0.5 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 9
+R157 motor slot=10 S34 / twin turbo six rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 10 kg=1400 com=(0.000, 0.200, 0.250) constraints=None inertia=(2507.5, 2538.7, 658.6) travel=0.200 spring=34000 damper=4290 target=0.500 forceHeight=0.000 anti=0.58 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 10
+R157 motor slot=11 4x4 / long-stroke V8 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=106 peak=0.000
+SPEC 11 kg=2000 com=(0.000, 0.100, 0.259) constraints=None inertia=(3082.4, 2460.9, 1481.2) travel=0.300 spring=30000 damper=4321 target=0.500 forceHeight=0.000 anti=0.58 root=(1.00, 1.00, 1.00) car=Player Car
+ROUND 11
+ROUND DONE errors=0

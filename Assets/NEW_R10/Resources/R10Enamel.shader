@@ -121,7 +121,7 @@ Shader "VRRacing/NewR10/Enamel" {
      grain=(grain-float2(.594,.510))*fine;
      flake=dot(grain,float2(.66,.34));
      // Convert car-space relief to world axes, independent of eye and heading.
-     film=SafeNormalize(n+mul(R156Peel(grain,dx,dy),(float3x3)_R13Local)*clear);
+     film=SafeNormalize(n+mul(R156Peel(grain,dx,dy),(float3x3)_R13Local)*clear*(1-.78*_Finish.w));
     }
     float3 ray=reflect(-v,film);
     float edge=1-saturate(dot(n,v));
@@ -156,6 +156,9 @@ Shader "VRRacing/NewR10/Enamel" {
     float footprint=max(dot(rx,rx),dot(ry,ry));
     float mip=.42+.5*log2(1+7300*footprint)+3.4*(1-coat)*(1-coat)+.32*edge;
     float wheelMip=2.03+1.73*saturate(variance*145)+3.5*(1-coat)*(1-coat)+.34*edge;
+    // Reuse the filtered route sample. A smoother film has a tighter
+    // angular response on the 812, without sharpening high-variance edges.
+    mip-=.19*_Finish.w/(1+4200*footprint);
     float3 env=R10Env(ray,wheel?wheelMip:min(4.6,mip));
     float lum=dot(env,float3(.22,.69,.09));
     // Lift the actual skyline in the LDR captures, preserving the relative
@@ -187,6 +190,11 @@ Shader "VRRacing/NewR10/Enamel" {
      float3 rubber=sky*(.004+.019*edge*edge)*(.38+.62*top);
      float3 rim=env*(.074+.16*edge*edge*edge*edge*edge)+direct*(.093*key*scatter);
      spec=lerp(rubber,rim,polished);
+    }
+    if(_Finish.w>.5){
+     float fres=.042+.82*Pow4(edge)*edge;
+     float3 filmSpec=env*(fres+.047*paint*metal);
+     spec+=.28*filmSpec+direct*(.13*key*exp2((facing-1)*124));
     }
     lit+=wheel?spec/(1+.42*max(spec.x,max(spec.y,spec.z))):R156Shoulder(spec);
     lit*=ao*lerp(1,.55+.45*smoothstep(.06,.53,body.y),active);

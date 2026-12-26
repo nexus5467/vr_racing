@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace VRRacing.Desktop
 {
     // Static occlusion, windows and responses are co-registered in each vehicle's local frame.
-    [DefaultExecutionOrder(1938)]
+    [DefaultExecutionOrder(1895)]
     public sealed class R13Cockpit : MonoBehaviour
     {
         static readonly int Field = Shader.PropertyToID("_R13Field");
@@ -55,9 +55,39 @@ namespace VRRacing.Desktop
         public bool[] Parked {get;private set;}
         public int Slot {get;private set;}
         public Material Screen => film;
+        // Each legacy donor bakes a second, stationary gear lever into its body.
+        // Validate both disjoint pieces in the unfiltered index buffer before cutting.
+        public int RetiredSelectorTriangles {get;private set;}
+        static int IndexSignature(int[] indices,int offset,int first,int count)
+        {
+            int sum=0;
+            for(int i=0;i<count*3;i++)sum+=(i+1)*(indices[first*3+i]+offset);
+            return sum;
+        }
+        bool FactoryLever(int[] indices,int offset,out int stem,out int cap)
+        {
+            stem=cap=-1;
+            if(Slot!=1 || !HasChannel(3))return false;
+            int bodyKey,capKey;
+            switch(id){
+                case 13:case 14: // PG86
+                    if(indices.Length!=1091*3)return false;
+                    stem=730;cap=1042;bodyKey=33293898;capKey=1612296;break;
+                case 15:case 16: // G34
+                    if(indices.Length!=3172*3)return false;
+                    stem=854;cap=3107;bodyKey=21303150;capKey=2232594;break;
+                case 17: // GMS
+                    if(indices.Length!=4799*3)return false;
+                    stem=4340;cap=4738;bodyKey=65070258;capKey=3021105;break;
+                default:return false;
+            }
+            // 8 shaft faces, 36 grip faces and the separate 9-face cap.
+            return IndexSignature(indices,offset,stem,44)==bodyKey &&
+                   IndexSignature(indices,offset,cap,9)==capKey;
+        }
         void Park()
         {
-            Removed=0;Parked=null;
+            Removed=0;RetiredSelectorTriangles=0;Parked=null;
             if(id==0||id==18)return;
             if(positions==null)positions=Bytes("R13Park");
             using(var b=new BinaryReader(new MemoryStream(positions,false))){
@@ -77,10 +107,14 @@ namespace VRRacing.Desktop
                 bladeFilter=item;original=item.sharedMesh;
                 var sub=original.GetSubMesh(Slot);
                 var tris=original.GetTriangles(Slot,false);
+                bool retire=FactoryLever(tris,sub.baseVertex,out int stem,out int cap);
                 var cut=new System.Collections.Generic.List<int>(tris.Length);
                 for(int j=0;j<tris.Length;j+=3){
                     int st=sub.baseVertex;
                     if(HideBlade(Slot,tris[j]+st,tris[j+1]+st,tris[j+2]+st))continue;
+                    if(retire && ((j>=stem*3 && j<(stem+44)*3) || (j>=cap*3 && j<(cap+9)*3))){
+                        RetiredSelectorTriangles++;continue;
+                    }
                     cut.Add(tris[j]);cut.Add(tris[j+1]);cut.Add(tris[j+2]);
                 }
                 opened=Instantiate(original);opened.SetTriangles(cut,Slot,false,sub.baseVertex);
@@ -172,11 +206,12 @@ namespace VRRacing.Desktop
             r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;
             return r;
         }
-        public void Install(PG.CarController driver,XrViewDirector view,int variant,Material trim)
+        public void Install(PG.CarController driver,XrViewDirector view,int variant,Material trim,int channels=0,Transform shaft=null)
         {
             Clear();
             car=driver;director=view;id=variant;finish=trim;lastGear=car.CurrentGear;Changes=0;
-            sign=throttle=brake=hand=rotary=0;gate=Vector2.zero;pulse=1;
+            wheelVisual=shaft;RoadPulse=0;
+            InitialiseDrive(channels);
             mirrors.SetFloat("_Live",0);
             Park();
             if(field){
@@ -226,38 +261,130 @@ namespace VRRacing.Desktop
                 if(oldControls[k])oldControls[k].forceRenderingOff=inside||hidden[k];
             Shader.SetGlobalVector(Volume,new Vector4(origin.x,origin.y,origin.z,inside&&field?1:0));
             Shader.SetGlobalMatrix(Local,car.transform.worldToLocalMatrix);
-            int gear=Mathf.Clamp(car.CurrentGear,-1,9);
+            AnimateControls();
+        }
+        // Calibrated from the packed CAB3 channels, not the order in the gallery.
+        Transform wheelVisual;
+        public float RoadPulse {get;set;}
+        public float WheelOffsetDegrees {get;private set;}
+        public int Variant=>id;
+        public int Gear {get;private set;}
+        public int ChannelMask {get;private set;}
+        public float SteeringDegrees {get;private set;}
+        public float SpeedKph {get;private set;}
+        public float RevFraction {get;private set;}
+        public float SpeedNeedle {get;private set;}
+        public float Tachometer {get;private set;}
+        public bool Electric=>id==3;
+        public bool RightHandDrive=>id>=13&&id<=16;
+        bool Sequential=>id==2||id==7||id==12||id==15;
+        bool HasChannel(int k)=>(ChannelMask&(1<<k))!=0;
+        public string ShiftStyle=>Electric?"Rotary":HasChannel(6)?"Paddle":Sequential?"Sequential":HasChannel(3)?"H-gate":"Range";
+        Rigidbody chassis;
+        UvcpDriverAdapter adapter;
+        Vector2 startGate;
+        float duration,needleSpeed,needleRev;
+        internal bool BoundTo(PG.CarController driver)=>car&&car==driver;
+        // Stable critically damped response in seconds, independent of frame rate.
+        static float Follow(float x,float target,ref float velocity,float frequency,float dt){
+            float dx=x-target;
+            float t=(velocity+frequency*dx)*dt;
+            float decay=Mathf.Exp(-frequency*dt);
+            velocity=(velocity-frequency*t)*decay;
+            return target+(dx+t)*decay;
+        }
+        static float Ease(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
+        Vector2 PositionFor(int gear){
+            if(gear==0||!HasChannel(3)||Sequential)return Vector2.zero;
+            // Keep reverse distinct from sixth. The exposed three-rail gates
+            // on the V8 and Targa have a 23 mm pitch and a 98 mm travel slot.
+            if(gear<0)return new Vector2(1.26f,-.86f);
+            return new Vector2(Mathf.Clamp((gear-1)/2-1,-1,1.27f),(gear&1)==1?1:-1);
+        }
+        void InitialiseDrive(int channels){
+            ChannelMask=channels;
+            chassis=car.GetComponent<Rigidbody>();
+            adapter=car.GetComponent<UvcpDriverAdapter>();
+            Gear=lastGear=car.CurrentGear;
+            throttle=brake=hand=sign=0;rotary=Mathf.Clamp(Gear,-1,1);
+            startGate=gate=PositionFor(Gear);pulse=1;duration=.2f;
+            needleSpeed=needleRev=0;
+            SpeedNeedle=SpeedKph=car.CurrentSpeed*3.6f;
+            Tachometer=RevFraction=Electric?0:Mathf.Clamp01(car.EngineRPM/Mathf.Max(1,car.MaxRPM));
+        }
+        void AnimateControls(){
             float dt=Mathf.Min(.1f,Time.deltaTime);
-            if(gear!=lastGear){
-                sign=gear>lastGear?1:-1;pulse=0;Changes++;
-                lastGear=gear;
+            var input=car.CarControl;
+            bool live=input!=null&&!R148Drive.Starting;
+            // UVCP swaps its power and brake channels in automatic reverse.
+            // The physical feet and drift lever still follow the driver's request.
+            float gas=live?Mathf.Clamp01(input.Acceleration):0;
+            float stop=live?Mathf.Clamp01(input.BrakeReverse):0;
+            bool pulled=live&&(input is UvcpDriverAdapter uvcp?uvcp.LastInput.Handbrake:input.HandBrake);
+            throttle=Mathf.MoveTowards(throttle,gas,dt*(gas>throttle?10.8f:15f));
+            brake=Mathf.MoveTowards(brake,stop,dt*(stop>brake?15.5f:11.5f));
+            hand=Mathf.MoveTowards(hand,pulled?1:0,dt*(pulled?8.7f:11.2f));
+            // The adapter and R08WheelRig already own the visible steering pose.
+            // Read the actual shaft twist, unwrapping against the calibrated lock.
+            float limit=adapter&&adapter.Settings?adapter.Settings.VisualSteerWheelAngle:car.SteerWheelMaxAngle;
+            float expected=(live?Mathf.Clamp(input.Horizontal,-1,1):0)*limit;
+            SteeringDegrees=expected;
+            if(car.SteerWheel){
+                var q=car.SteerWheel.localRotation;
+                float observed=Mathf.Atan2((q*Vector3.up).x,(q*Vector3.right).x)*Mathf.Rad2Deg;
+                SteeringDegrees=expected+Mathf.DeltaAngle(expected,observed);
             }
-            float stroke=Mathf.Sin(Mathf.PI*pulse)*sign;
-            pulse=Mathf.Min(1,pulse+dt*4.62f);
-            float rate=1-Mathf.Exp(-dt*24);
-            throttle=Mathf.Lerp(throttle,Mathf.Clamp01(car.CurrentAcceleration),rate);
-            brake=Mathf.Lerp(brake,Mathf.Clamp01(car.CurrentBrake),rate);
-            // Arcade drift can consume the handbrake before it reaches the tyre model.
-            // Use the driver's raw request for the visible lever only.
-            bool pulled=car.CarControl is UvcpDriverAdapter controls
-                ? controls.LastInput.Handbrake : car.InHandBrake;
-            hand=Mathf.MoveTowards(hand,pulled?1:0,dt*7);
-            float range=gear<0?-1:gear>0?1:0;
+            // The adapter restores the shaft from raw input every LateUpdate.
+            // Apply the road impulse only to its visual pivot, before the
+            // shear-free R12 wheel inherits that pose. Never integrate the angle.
+            WheelOffsetDegrees=0;
+            if(wheelVisual&&adapter&&adapter.isActiveAndEnabled&&
+               (director.DesktopCockpit||director.XrActive)&&!R148Drive.Starting){
+                float offset=.35f*Mathf.Clamp(RoadPulse,-1,1);
+                WheelOffsetDegrees=offset;
+                if(Mathf.Abs(offset)>.0001f)
+                    wheelVisual.localRotation*=Quaternion.AngleAxis(offset,Vector3.back);
+            }
+            SpeedKph=chassis?chassis.velocity.magnitude*3.6f:car.CurrentSpeed*3.6f;
+            RevFraction=Electric?0:Mathf.Clamp01(car.EngineRPM/Mathf.Max(1,car.MaxRPM));
+            SpeedNeedle=Follow(SpeedNeedle,SpeedKph,ref needleSpeed,25,dt);
+            Tachometer=Follow(Tachometer,RevFraction,ref needleRev,34,dt);
+            Gear=car.CurrentGear;
+            if(Gear!=lastGear){
+                bool up=Gear>lastGear;
+                // No paddle pulls when the automatic controller selects R/N/D.
+                sign=!Electric&&lastGear>0&&Gear>0?(up?1:-1):0;
+                float delay=up?car.Gearbox.ChangeUpGearTime:car.Gearbox.ChangeDownGearTime;
+                duration=Mathf.Clamp(delay,.16f,HasChannel(6)?.23f:.35f);
+                startGate=gate;pulse=0;Changes++;lastGear=Gear;
+            }
+            pulse=Mathf.Min(1,pulse+dt/duration);
+            float stroke=sign*Ease(0,.26f,pulse)*(1-Ease(.42f,1,pulse));
+            float range=Mathf.Clamp(Gear,-1,1);
             rotary=Mathf.MoveTowards(rotary,range,dt*6);
-            // Leave neutral through the gate before moving into the next slot.
-            Vector2 target=gear==0?Vector2.zero:gear<0?new Vector2(1,-1):
-                new Vector2(Mathf.Clamp((gear-1)/2-1,-1,1),(gear&1)==1?1:-1);
-            if(id==2||id==7||id==12||id==15)target=new Vector2(0,-stroke);
-            else if(pulse<.34f)target=new Vector2(gate.x,0);
-            else if(pulse<.61f)target.y=0;
-            gate=Vector2.Lerp(gate,target,1-Mathf.Exp(-dt*35));
+            if(HasChannel(3)){
+                if(Sequential){
+                    gate=new Vector2(0,-stroke+startGate.y*(1-Ease(0,.23f,pulse)));
+                }else{
+                    // Clear the current slot, traverse the neutral rail and
+                    // seat the lever. A second shift starts at its true position.
+                    Vector2 target=PositionFor(Gear);
+                    gate.x=Mathf.Lerp(startGate.x,target.x,Ease(.27f,.64f,pulse));
+                    gate.y=startGate.y*(1-Ease(0,.30f,pulse))+target.y*Ease(.61f,.96f,pulse);
+                }
+            }
             Travel=new Vector4(throttle,brake,hand,stroke);
             Linkage=new Vector4(gate.x,gate.y,rotary,range);
             finish.SetVector(Inputs,Travel);finish.SetVector(Motion,Linkage);
-            finish.SetVector(Selector,new Vector4(id,id>=13&&id<=17?.008f:.023f,id>=13&&id<=17?.011f:.033f,gear));
+            // Legacy cars have a donor shaft inside the boot. Keep its lower
+            // ring seated. Long rally sticks get a short spring-return stroke.
+            bool donor=id>=13&&id<=17;
+            float across=donor?.011f:.023f;
+            float reach=donor?.016f:Sequential?.038f:.033f;
+            finish.SetVector(Selector,new Vector4(id,across,reach,Gear));
             Shader.SetGlobalFloat(Unlit,1-R148Instruments.Level);
             Shader.SetGlobalFloat(Testing,R148Instruments.Testing?1:0);
-            float light=R148Instruments.Testing?R148Instruments.Needle:Mathf.Clamp01(car.EngineRPM/Mathf.Max(1,car.MaxRPM));
+            float light=R148Instruments.Testing?R148Instruments.Needle:Electric?throttle:Tachometer;
             Shader.SetGlobalVector(Glow,new Vector4(light,brake,hand,Mathf.Abs(stroke)));
         }
         void Clear()

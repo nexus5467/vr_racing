@@ -1,0 +1,85 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using VRRacing.Desktop;
+using VRRacing;
+public class R158Runner:MonoBehaviour{
+    string dir="../VRwork/R14/HallAfter158/";
+    Camera cam;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");new GameObject().AddComponent<R158Runner>();
+    }
+    float startTime;
+    void Update(){if(Time.realtimeSinceStartup-startTime>150)EditorApplication.Exit(5);}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    IEnumerator Start(){
+        startTime=Time.realtimeSinceStartup;Directory.CreateDirectory(dir);
+        Time.captureDeltaTime=1f/40; QualitySettings.vSyncCount=0;
+        yield return null; yield return null;
+        var hall=FindObjectOfType<R147Showroom>();hall.enabled=false;GameObject.Find("Dock signage").SetActive(false);cam=hall.Eye;cam.fieldOfView=49;
+        var tr=cam.transform;
+        for(int i=0;i<12;i++){
+            var root=hall.Book.cars[i].root;string label=i.ToString("00");
+            void Frame(float x,float y,float z,float ax,float ay,float az){
+                tr.position=root.TransformPoint(x,y,z);tr.LookAt(root.TransformPoint(ax,ay,az));
+            }
+            float side=i==9||i==10?1:-1;
+            Frame(side*2.85f,1.45f,-1.42f,side*.46f,.86f,.04f);
+            for(int n=0;n<62;n++)hall.Arrival.Observe(-1,.03f);
+            Frame(side*3.6f,1.35f,3.54f,0,.70f,.2f);
+            tr.rotation=Quaternion.LookRotation(root.right*side);
+            for(int n=0;n<95;n++)hall.Arrival.Observe(-1,.03f);
+            Frame(side*3.6f,1.35f,3.54f,0,.70f,.2f);
+            Shot("dark"+label);
+            for(int n=0;n<8;n++)hall.Arrival.Observe(i,.03f);
+            Shot("sense"+label);
+            for(int n=0;n<48;n++)hall.Arrival.Observe(i,.03f);
+            Shot("unlock"+label);
+            Frame(side*2.85f,1.45f,-1.42f,side*.46f,.86f,.04f);
+            yield return new WaitForSecondsRealtime(.25f);yield return null;
+            var a=hall.Arrival;a.Begin(i,true);var door=a.Door;side=door.Side;
+            float t=0;
+            void Read(string what){
+                Debug.Log($"R158 LIGHT slot={i} phase={what} focus={a.Focused} id={a.LightBay} entry={a.Entry:F3} intensity={a.Brightness(i):F3} courtesy={a.Courtesy:F3} foot={a.Footwell:F3} seat={a.SeatLight:F3} sill={a.SillLight:F3} door={a.DoorLight:F3}");
+            }
+            Read("Near");
+            float Step(bool wait=false)=>a.Tick(1f/30,true,wait);
+            while(t<.50f)t=Step();
+            Shot("swing"+label);
+            while(t<1.04f)t=Step();
+            for(int m=0;m<180;m++)t=Step(true);
+            if(t>1.067f||door.Angle<52){Debug.LogError("FAIL hold "+i);EditorApplication.Exit(7);yield break;}
+            while(t<1.15f)t=Step();
+            yield return null;
+            Frame(side*2.53f,1.21f,-1.39f,side*.58f,.76f,.12f);Shot("door"+label);
+            Frame(side*1.63f,1.07f,-.86f,side*.75f,.70f,.11f);Shot("sill"+label);
+            if(door.Angle<48){Debug.LogError("FAIL swing "+i);EditorApplication.Exit(6);yield break;}
+            Frame(side*1.46f,1.27f,-.56f,side*.22f,.57f,.04f);Shot("welcome"+label);Read("Open");
+            var open=door.Angle;
+            Frame(side*1.46f,.92f,-.41f,side*.87f,.57f,-.44f);Shot("edge"+label);
+            while(t<2.54f)t=Step();tr.position=door.Seat;tr.LookAt(root.TransformPoint(side*.85f,.56f,.03f));Shot("seat"+label);Read("Seat");
+            while(t<3.78f)t=Step();Shot("shut"+label);Read("Shut");
+            if(door.Angle>.05f){Debug.LogError("FAIL shut "+i);EditorApplication.Exit(7);yield break;}
+            var hinge=door.Hinge;
+            var latch=root.InverseTransformPoint(door.Latch);
+            Debug.Log($"R158 LATCH {i} p={latch:F4}");
+            Debug.Log($"ROUND {i} open={open:F1} closed={door.Angle:F2} side={side}");
+            a.ReturnToHall();Read("Return");yield return null;yield return null;
+            if(hinge||root.GetComponent<R148Door>()){Debug.LogError("FAIL retained "+i);EditorApplication.Exit(8);yield break;}
+        }
+        Debug.Log("ROUND DONE");EditorApplication.Exit(0);
+    }
+}
+#endif

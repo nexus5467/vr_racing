@@ -23,6 +23,10 @@ namespace VRRacing.Desktop
         public int Blocks=>synth==null?0:synth.Blocks;
         public float Peak=>synth==null?0:synth.Peak;
         public float Rms=>synth==null?0:synth.Rms;
+        public bool Recorded=>synth!=null&&synth.Bank!=null;
+        public float SampleRms=>synth==null?0:synth.SampleRms;
+        public float GroundRms=>synth==null?0:synth.GroundRms;
+        R157Ride road;
         CarController driver;
         CarSFX factory;
         PlayerVehicleSwitcher roster;
@@ -60,7 +64,7 @@ namespace VRRacing.Desktop
             if(mix)mix.CustomMotor=null;
             if(Source)Source.Stop();
             if(synth!=null)synth.Gain=0;
-            driver=null;factory=null;Model=-1;
+            driver=null;road=null;factory=null;Model=-1;
         }
         void EnginePop(){fire=true;}
         void Rebind(bool changed){
@@ -103,6 +107,9 @@ namespace VRRacing.Desktop
             Prepare();
             if(!mix)mix=FindObjectOfType<R09Soundscape>();
             driver=next;Model=id;
+            road=next.GetComponent<R157Ride>();
+            synth.Bank=R158Samples.Fetch(id);
+            synth.Track=synth.Impact=synth.Width=synth.Material=0;
             factory=driver.GetComponentInChildren<CarSFX>();
             if(factory)factory.ExternalMotor(true,Electric);
             if(mix)mix.CustomMotor=this;
@@ -194,6 +201,10 @@ namespace VRRacing.Desktop
             }
             float fx=mix?mix.FXLevel:.53f;
             synth.Gear=Gear;synth.Cabin=cabin?1:0;synth.Pan=pan;
+            if(road){
+                synth.Track=road.RollNoise;synth.Impact=road.Thump;
+                synth.Width=road.Balance;synth.Material=road.Texture;
+            }
             synth.Tunnel=Tunnel;synth.Load=Load;synth.Rpm=Rpm;synth.Rev=rev;
             synth.Speed=Mathf.Clamp(speed,0,155);
             synth.Brake=Mathf.Clamp01(driver.CurrentBrake);

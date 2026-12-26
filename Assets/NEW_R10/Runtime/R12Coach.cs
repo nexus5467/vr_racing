@@ -28,6 +28,7 @@ namespace VRRacing.Desktop
         Texture2D surface;
         Transform rigidSource;
         XrViewDirector cameras;
+        int channels;
         public int Index {get;private set;}=-1;
         public int Count => (parts[0]?1:0)+(parts[1]?1:0);
         public bool Visible => parts[0] && parts[0].enabled;
@@ -46,7 +47,7 @@ namespace VRRacing.Desktop
             kit.Select(car.transform,steering,index);
             var motion=fleet.GetComponent<R13Cockpit>();
             if(!motion)motion=fleet.gameObject.AddComponent<R13Cockpit>();
-            motion.Install(car,view,index,kit.finish);
+            motion.Install(car,view,index,kit.finish,kit.channels,steering);
             var rear=fleet.GetComponent<R14Rear>();
             if(!rear)rear=fleet.gameObject.AddComponent<R14Rear>();
             rear.Fit(car.transform,view,index,kit.finish);
@@ -96,13 +97,17 @@ namespace VRRacing.Desktop
         void Select(Transform body,Transform steering,int id)
         {
             Clear();
-            Index=id;
+            Index=id;channels=0;
             finish.SetColor("_Accent",Tint(Accent[id]));
             finish.SetColor("_Trim",Tint(Trim[id]));
             using(var r=new BinaryReader(new MemoryStream(raw,false))){
                 r.BaseStream.Position=offsets[id];
                 var pivots=new Vector4[15];
                 for(int j=0;j<15;j++)pivots[j]=new Vector4(r.ReadSingle(),r.ReadSingle(),r.ReadSingle(),0);
+                if(id==4||id==10){
+                    pivots[6]=new Vector4(-.068f,.007f,.052f,0);
+                    pivots[7]=new Vector4(.068f,.007f,.052f,0);
+                }
                 finish.SetVectorArray("_R13Pivots",pivots);
                 for(int k=0;k<2;k++){
                     int n=r.ReadInt32();int count=r.ReadInt32();
@@ -114,10 +119,13 @@ namespace VRRacing.Desktop
                         p[j]=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
                         normals[j]=new Vector3(r.ReadSByte(),r.ReadSByte(),r.ReadSByte())*(1f/127f);
                         int slot=r.ReadByte();float ao=r.ReadByte()/256f;int channel=r.ReadByte();
+                        if(channel>0&&channel<15)channels|=1<<channel;
                         uv[j]=new Vector2(slot+(k==1?32:0),channel+ao);
                     }
                     var triangles=new int[count];
                     for(int j=0;j<count;j++)triangles[j]=r.ReadUInt16();
+                    if(k==1&&(id==4||id==10)&&(channels&192)==192)
+                        PaddleArms(ref p,ref normals,ref uv,ref triangles);
                     var mesh=new Mesh{name=k==0?"R12 cabin":"R12 steering",vertices=p,normals=normals,uv=uv,triangles=triangles};
                     meshes[k]=mesh;
                     var box=mesh.bounds;box.Expand(.19f);mesh.bounds=box;mesh.UploadMeshData(true);
@@ -138,6 +146,38 @@ namespace VRRacing.Desktop
             }
             BindWheel(steering,id);
             LateUpdate();
+        }
+        // The two rotating paddles used to pivot through the middle of their
+        // faces. Pivot the new short arms behind the spoke instead, keeping
+        // both tips and their hinge bosses in the existing steering draw call.
+        static void PaddleArms(ref Vector3[] p,ref Vector3[] n,ref Vector2[] uv,ref int[] tris){
+            int start=p.Length,next=tris.Length;
+            const int sides=8;
+            Array.Resize(ref p,start+6*2*sides);Array.Resize(ref n,p.Length);
+            Array.Resize(ref uv,p.Length);Array.Resize(ref tris,next+6*sides*6);
+            var positions=p;var normals=n;var coords=uv;var indices=tris;
+            void Rod(Vector3 a,Vector3 b,float radius,int finishId,int channel){
+                Vector3 axis=(b-a).normalized;
+                var x=Vector3.Cross(axis,Mathf.Abs(axis.y)>.8f?Vector3.forward:Vector3.up).normalized;
+                var y=Vector3.Cross(axis,x);
+                for(int j=0;j<sides;j++){
+                    float t=j*(Mathf.PI*2/sides);
+                    var normal=x*Mathf.Cos(t)+y*Mathf.Sin(t);
+                    int m=start+j,k=start+(j+1)%sides;
+                    positions[m]=a+radius*normal;positions[m+sides]=b+radius*normal;
+                    normals[m]=normals[m+sides]=normal;
+                    coords[m]=coords[m+sides]=new Vector2(finishId+32,channel+.83f);
+                    indices[next++]=m;indices[next++]=k;indices[next++]=m+sides;
+                    indices[next++]=m+sides;indices[next++]=k;indices[next++]=k+sides;
+                }
+                start+=2*sides;
+            }
+            for(int side=-1;side<=1;side+=2){
+                var pin=new Vector3(side*.068f,.007f,.052f);
+                Rod(new Vector3(side*.068f,.007f,-.006f),pin,.009f,4,0);
+                Rod(pin-Vector3.up*.013f,pin+Vector3.up*.013f,.008f,3,0);
+                Rod(pin,new Vector3(side*.107f,.007f,.049f),.006f,4,side<0?6:7);
+            }
         }
         // The original 812 switch pods, centre cap and progressive LEDs stay on
         // their moving column. Only its grip and the supplementary sleeve retire.

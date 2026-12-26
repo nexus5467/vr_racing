@@ -5,7 +5,7 @@ namespace VRRacing.Desktop
     // Player-only suspension setup. The chassis is the rigidbody, not an animated
     // transform: tyre contact, travel, mirrors, seat mounts and VR all use one pose.
     [DefaultExecutionOrder(1515),DisallowMultipleComponent]
-    public sealed class R157Ride : MonoBehaviour
+    public sealed partial class R157Ride : MonoBehaviour
     {
         readonly struct Tune {
             public readonly float front,rear,damping,frontBar,rearBar,rebound,relief;
@@ -103,6 +103,7 @@ namespace VRRacing.Desktop
                 var spring=w.suspensionSpring;
                 spring.damper=next;w.suspensionSpring=spring;c.current=next;
             }
+            RoadUpdate(dt);
         }
     }
 }

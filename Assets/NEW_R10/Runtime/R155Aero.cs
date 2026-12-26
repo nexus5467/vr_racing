@@ -17,7 +17,7 @@ namespace VRRacing.Desktop
 
 
         // Called on the private, still-readable trim clone in both scenes.
-        // Keep the other 1,568 triangles of this mixed hardware submesh.
+        // The same donor also contains two earlier projector inserts.
         public static void StripStockPipes(Mesh trim)
         {
             if (!trim || !trim.isReadable || trim.vertexCount != 45471 ||
@@ -27,9 +27,29 @@ namespace VRRacing.Desktop
                 sub[1152*3] != 32355 || sub[1471*3+2] != 32770 ||
                 sub[2208*3] != 33444 || sub[2719*3+2] != 33849) return;
             var keep = new List<int>(sub);
+            // Both signatures must match before removing a single optical
+            // face. Retain the physical headlamp covers in slot 15.
+            int[] lenses = trim.GetTriangles(13);
+            bool lamps = lenses.Length == 360 && lenses[0] == 37144 && lenses[359] == 37290 &&
+                sub[0] == 31024 && sub[49*3+2] == 31110 &&
+                sub[566*3] == 31759 && sub[1023*3+2] == 32190 &&
+                sub[1540*3] == 32837 && sub[2023*3+2] == 33293 &&
+                sub[2104*3] == 33359 && sub[2127*3+2] == 33378;
             keep.RemoveRange(2208*3, 512*3);
+            if (lamps)
+            {
+                keep.RemoveRange(2104*3, 24*3);
+                keep.RemoveRange(1540*3, 484*3);
+            }
             keep.RemoveRange(1152*3, 320*3);
+            if (lamps) keep.RemoveRange(566*3, 458*3);
             keep.RemoveRange(178*3, 320*3);
+            if (lamps)
+            {
+                keep.RemoveRange(0, 50*3);
+                trim.SetTriangles(System.Array.Empty<int>(), 13, false);
+                Debug.Log("R158 812 retired donor projectors");
+            }
             trim.SetTriangles(keep, 7, false);
             Debug.Log("R156 812 retired four donor pipes");
         }

@@ -66,17 +66,29 @@ Shader "VRRacing/R152/Front optics"
         float3 shell=env*(.23+.43*f)+float3(.018,.024,.036);
         if(k==8)c=.29*shell;
         if(k==9)c=.063+steel*(.72*env+.11*facing);
-        if(k==10)c=float3(.043,.057,.081)+.48*env+ice*(.067+.19*on.y);
+        if(k==10)c=float3(.019,.025,.039)+.37*env+ice*(.042+.24*on.y);
+        if(k==9)c+=steel*(.055+.18*f);
         if(k==11){
-            float2 uv=q+float2(r.x,-r.y)*.115;
+            // Project each eye through the aspheric element. Keep the
+            // aperture in lamp space when the vehicle changes heading.
+            float3 eyeMap=TransformWorldToObjectDir(v);
+            float2 uv=q*float2(1,.985)+eyeMap.xy*.186;
+            float radial=dot(uv,uv);
+            uv*=.89+.17*radial;
             float rho=length(uv);
             float halo=exp2(-36*abs(rho-.667));
             float pupil=1-smoothstep(.06,.58,rho);
             float shoulder=pow(saturate(d),3);
             float catchLight=exp2(-66*dot(uv-float2(-.19,.29),uv-float2(-.19,.29)));
-            c=float3(.006,.015,.034)+env*(.19+.32*shoulder);
-            c+=cold*(.087*shoulder+.21*halo+.072*pupil)+catchLight*ice*.62;
-            c+=ice*on.y*(.215+1.08*pupil+.31*halo);
+            float cut=1-smoothstep(.017,.049,abs(uv.y+.132-.11*uv.x));
+            float arc=exp2(-54*abs(rho-.81));
+            float inner=1-smoothstep(.22,.47,rho);
+            float coat=saturate(.54+.45*r.y);
+            c=float3(.004,.012,.029)+env*(.17+.31*shoulder);
+            c+=cold*(.074*shoulder+.24*halo+.045*pupil)+catchLight*ice*.71;
+            c+=lerp(float3(.102,.049,.27),float3(.036,.34,.46),coat)*(arc+.15*inner);
+            c+=ice*cut*(.11+.16*on.y)*pupil;
+            c+=ice*on.y*(.173+1.25*inner+.29*halo);
         }
         if(k==12)c=.19*env+ice*(.133+.52*on.y+.108*_RoadSet);
         if(k==13)c=.024+.33*env;

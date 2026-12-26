@@ -1,0 +1,55 @@
+using System;
+using UnityEngine;
+
+namespace VRRacing.Desktop
+{
+    // One small independent PCM bank per model. Attribution, licenses, sources
+    // and edit intervals are in Docs/NEW_Desktop_R14_18/RECORDINGS.md.
+    internal sealed class R158Samples
+    {
+        static readonly R158Samples[] cache=new R158Samples[12];
+        readonly float[][] loops=new float[3][];
+        R158Samples(byte[] data){
+            if(data.Length<16||data[0]!='R'||data[1]!='1'||data[2]!='8'||data[3]!='P')
+                throw new ArgumentException("Powertrain PCM header");
+            int offset=4;
+            for(int i=0;i<3;i++){
+                if(offset+4>data.Length)throw new ArgumentException("Powertrain PCM header length");
+                int count=BitConverter.ToInt32(data,offset);offset+=4;
+                if(count<128||count>24000||offset+count*2>data.Length)
+                    throw new ArgumentException("Powertrain PCM length");
+                var samples=loops[i]=new float[count+1];
+                for(int j=0;j<count;j++,offset+=2)
+                    samples[j]=(short)(data[offset]|data[offset+1]<<8)*(1f/32768);
+                samples[count]=samples[0]; // guard sample for linear interpolation
+            }
+        }
+        public static R158Samples Fetch(int id){
+            if((uint)id>=cache.Length)return null;
+            if(cache[id]!=null)return cache[id];
+            var t=Resources.Load<TextAsset>("R158Voice"+id.ToString("00"));
+            if(!t){Debug.LogWarning("R158 missing motor recording "+id);return null;}
+            try{return cache[id]=new R158Samples(t.bytes);}
+            catch(ArgumentException ex){Debug.LogWarning("R158 sample fallback "+id+" "+ex.Message);return null;}
+        }
+        float Scan(int i,ref float head,float delta){
+            float[] a=loops[i];float size=a.Length-1;
+            head+=delta;
+            if(head>=size)head-=size;
+            int n=(int)head;
+            return a[n]+(a[n+1]-a[n])*(head-n);
+        }
+        // Read heads belong to the audio thread. Preserve phase even at zero
+        // gain so that crossing a band boundary never restarts the recording.
+        public float Sample(float r,float step,ref float low,ref float mid,ref float high){
+            float a=Scan(0,ref low,step*(.88f+.92f*r));
+            float b=Scan(1,ref mid,step*(.47f+1.18f*r));
+            float c=Scan(2,ref high,step*(.31f+.93f*r));
+            float w=Math.Min(1,Math.Max(0,(r-.09f)*2.83f));
+            float q=Math.Min(1,Math.Max(0,(r-.51f)*2.55f));
+            w=w*w*(3-2*w);q=q*q*(3-2*q);
+            float blend=a+(b-a)*w;
+            return (blend+(c-blend)*q)*(1+.62f*(w*(1-w)+q*(1-q)));
+        }
+    }
+}

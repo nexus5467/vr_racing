@@ -43,6 +43,7 @@ namespace VRRacing.Desktop
         static readonly int Telemetry = Shader.PropertyToID("_Telemetry");
         static readonly int InputData = Shader.PropertyToID("_InputData");
         static R11Cabins current;
+        R13Cockpit linkage;
 
         PG.CarController car;
         XrViewDirector view;
@@ -118,6 +119,7 @@ namespace VRRacing.Desktop
 
             bool detail = R12Coach.Fit(driver, cameras, model + 1, wheel);
             detailed = detail;
+            if(detail)linkage=R10Fleet.Instance.GetComponent<R13Cockpit>();
             if (detail) FitTunnel(dash, console);
             var colour = Housings[model];
             var parts = new Parts(transform.worldToLocalMatrix, colour, Markings[model]);
@@ -563,9 +565,11 @@ namespace VRRacing.Desktop
             Vector3 velocity = body.velocity;
             tripMetres += velocity.magnitude * Time.deltaTime;
             if (!view || !(view.DesktopCockpit || view.XrActive)) return;
-            rpm = Mathf.Lerp(rpm, car.EngineRPM, 1 - Mathf.Exp(-Time.deltaTime * 16));
-            float throttle = Mathf.Clamp01(car.CurrentAcceleration);
-            float brake = Mathf.Clamp01(car.CurrentBrake);
+            bool connected=linkage&&linkage.BoundTo(car);
+            rpm=connected?linkage.Tachometer*car.MaxRPM:
+                Mathf.Lerp(rpm, car.EngineRPM, 1 - Mathf.Exp(-Time.deltaTime * 16));
+            float throttle=connected?linkage.Travel.x:Mathf.Clamp01(car.CurrentAcceleration);
+            float brake=connected?linkage.Travel.y:Mathf.Clamp01(car.CurrentBrake);
             Vector3 local = car.transform.InverseTransformDirection(velocity);
             float slip = local.sqrMagnitude < 9 ? 0 : Mathf.Atan2(local.x, Mathf.Abs(local.z)) * Mathf.Rad2Deg;
             instruments.SetVector(Telemetry, R148Instruments.Readout(velocity.magnitude * 3.6f,

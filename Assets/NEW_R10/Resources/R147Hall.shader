@@ -59,6 +59,7 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
    float4 _R151Wheels[12];
    float4 _R151DoorSegment, _R151Swing;
    float4 _R148Welcome;
+   float4 _R158Guest,_R158Marker,_R158Sill;
    int station(float2 xz){
     return 2*(int)clamp(floor(xz.y/6+.5),0,5)+(xz.x>=0?1:0);
    }
@@ -128,7 +129,16 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float skylight=.5+.5*cos(q.y*1.0472);
      floorTone=lerp(float3(.004,.009,.015),float3(.008,.021,.033),border)*nap;
      floorTone+=float3(.005,.008,.011)*(.24+.76*skylight)*(1-.48*ax);
-     floorTone=lerp(floorTone,brass,trimAA(ax-1.252,.009,feather));
+     // A continuous guide along the brass aisle, brought up once at entry.
+     // Each pair responds to the brighter stand, independent of the eye.
+     float aisle=1-smoothstep(1.55,2.99,abs(q.y-6*clamp(floor(q.y/6+.5),0,5)));
+     int row=2*(int)clamp(floor(q.y/6+.5),0,5);
+     float active=max(_R148Bays[row].w,_R148Bays[row+1].w)*aisle;
+     float wave=1-smoothstep(0,7.8,abs(q.y-lerp(-8,42,_R158Guest.x)));
+     float ribbon=.26+.43*_R158Guest.x+.72*active+.7*wave;
+     floorTone+=float3(.014,.055,.065)*ribbon*exp2(-abs(ax-1.188)*6.4);
+     floorTone+=float3(.039,.146,.157)*ribbon*trimAA(ax-1.187,.012,feather);
+     floorTone=lerp(floorTone,brass*(.72+.61*ribbon),trimAA(ax-1.252,.009,feather));
     }
     [branch] if(central<.999){
      int index=station(q);
@@ -159,12 +169,18 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float window=smoothstep(5.2,10.1,ax)*(.81+.19*cos(p.z*1.0472));
      float warm=exp2(-abs(ax-9.94)*3.23);
      float3 direct=float3(.95,.93,.91)+float3(.46,.66,1)*window*1.23;
-     direct+=float3(1,.91,.80)*pool*(1.48+3.46*level);
+     float3 keyTint=lerp(float3(.67,.79,1),float3(1,.90,.75),smoothstep(.17,.85,level));
+     direct+=keyTint*pool*(.83+3.92*level+.18*_R158Guest.x);
+     // A diffused second footprint follows the car axis, clear of the aisle.
+     float2 wideBand=float2(max(abs(coord.x)-1.29,0),abs(coord.y)-1.46);
+     direct+=float3(.16,.36,.52)*exp2(-dot(wideBand,wideBand)*3.5)*level*fade;
      direct+=float3(1,.56,.25)*warm*1.34;
      float3 lit=surface*direct;
      float3 metal=brass*(.53+.27*direct+.29*(1-saturate(view.y)));
      lit=lerp(lit,metal,trimAA(edge,.017,aa));
-     lit=lerp(lit,float3(.25,.549,.68),(.34+.51*level)*trimAA(edge+.057,.008,aa));
+     lit=lerp(lit,float3(.21,.57,.635),(.19+.72*level)*trimAA(edge+.057,.008,aa));
+     float rimGlow=exp2(-abs(edge+.057)*10.7);
+     lit+=float3(.013,.061,.069)*rimGlow*level;
 
      // Trace a single reflected ray to the light plane. Broad rough lobes on the
      // satin podium and a finer, brighter reflection on polished stone.
@@ -212,14 +228,24 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
       float r2=dot(shadowDist,shadowDist);
       float density=.31*exp2(-r2*9.5)+.38*exp2(-r2*42);
       lit*=1-_R151Swing.y*density*(1-.21*u);
-      float2 sill=coord-float2(-.13,_R151Swing.z*1.03);
-      float2 halo=sill*float2(1.89,4.6);
-      lit+=float3(.079,.052,.027)*exp2(-dot(halo,halo))*_R151Swing.y;
+      // A door-mounted pool sweeps over the floor towards the visitor.
+      float2 marker=q-_R158Marker.xz;
+      float2 stepLight=localAxes(q-_R158Sill.xz,side);
+      stepLight.x-=_R151Swing.z*.49;
+      stepLight*=float2(2.38,1.87);
+      float open=_R158Sill.w;
+      lit+=float3(.195,.119,.061)*exp2(-dot(stepLight,stepLight))*open;
+      lit+=float3(.116,.041,.016)*exp2(-dot(marker,marker)*5.4)*open;
+      float2 streak=marker-view.xz*(_R158Marker.y/max(view.y,.28));
+      lit+=float3(.113,.018,.004)*exp2(-dot(streak,streak)*7.6)*open;
      }
      floorTone=lerp(lit,floorTone,central);
     }
     [branch] if(_R148Welcome.x>-.5)floorTone+=welcomeLight(q,view)*(1-.68*central);
-    return floorTone;
+    // Preserve the low-light contrast; round off only coincident reflections.
+    float peak=max(max(floorTone.r,floorTone.g),floorTone.b);
+    float excess=max(0,peak-.47);
+    return floorTone*(1-(excess*excess)/max(.001,peak*(.47+excess)));
    }
    float3 harbour(float3 p,float3 n,float tone){
     tone=floor(tone*64+.5)/64;
@@ -299,10 +325,10 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     if(k==24||k==25){
         float w=saturate(_R148Bays[station(p.xz)].w);
         float3 lens=k==24?float3(1,.876,.734):float3(.728,.882,1);
-        return half4(lens*(.255+.72*w)*(.72+.28*saturate(abs(dot(n,v)))),1);
+        return half4(lens*(.143+.106*_R158Guest.x+.588*w)*(.72+.28*saturate(abs(dot(n,v)))),1);
     }
     if(k==7){
-        float lamp=p.y>4.69&&p.y<5.10?.34+.63*saturate(_R148Bays[station(p.xz)].w):.52;
+        float lamp=p.y>4.69&&p.y<5.10?.192+.097*_R158Guest.x+.584*saturate(_R148Bays[station(p.xz)].w):.33+.19*_R158Guest.x;
         if(p.z>35.17||p.z< -8.11)lamp=.83;
         return half4(float3(1,.938,.841)*lamp,1);
     }
@@ -322,7 +348,7 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     float4 nearest=_R148Bays[station(p.xz)];
     float2 delta=p.xz-nearest.xz;
     float overhead=exp2(-dot(delta*delta,float2(.128,.37)))*smoothstep(3.96,4.86,p.y);
-    float bounce=overhead*(.19+.57*saturate(nearest.w));
+    float bounce=overhead*(.085+.117*_R158Guest.x+.76*saturate(nearest.w));
     float window=smoothstep(6,10.15,ax)*(1-smoothstep(4.4,6.24,p.y));
     float3 light=float3(.78,.86,1)*(.24+.19*up+.105*abs(n.z));
     light+=float3(1,.91,.80)*bounce+float3(.46,.66,1)*window*(.117+.19*abs(n.x));
@@ -338,7 +364,7 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
         float grain=noise(uv*float2(12.6,1.87)+t*17)-.5;
         float cove=exp2(-min(abs(ax-2.51),abs(ax-9.17))*2.02);
         base=float3(.212,.095,.041)*(.61+.58*t+.10*pore+.37*grain);
-        light+=float3(.60,.325,.14)*cove;
+        light+=float3(.60,.325,.14)*cove*(.48+.48*_R158Guest.x+.37*nearest.w);
         float sheen=exp2(-abs(ray.y+.41)*6.4);
         return half4(base*light+float3(.034,.022,.015)*sheen*edge,1);
     }

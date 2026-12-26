@@ -1,0 +1,69 @@
+R158 812 retired donor projectors
+XRTEST initial True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+R148 foley cue=step slot=0 name=R148Step1 t=4.607 real=4.608 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=4.611 real=4.611 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step3 t=4.614 real=4.614 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=unlock slot=0 name=R148Unlock t=4.621 real=4.623 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=step slot=0 name=R148Step1 t=4.624 real=4.624 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step2 t=4.628 real=4.628 seconds=0.340 gain=0.2210 paused=False
+XRTEST near 0 eye=(-2.73, 1.56, -2.83) unlock=0
+XRTEST physical approach True
+XRTEST open workshop True
+XRTEST no forced VR movement True
+XRTEST thumbstick hold one step True
+XRTEST reset preview True
+XRTEST cancel preview True
+R148 foley cue=handle slot=0 name=R148Handle t=4.786 real=4.786 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=0 name=R148Open t=4.787 real=4.787 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=0 name=R157 door check t=4.790 real=4.792 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=0 name=R157 door buffer t=4.797 real=4.797 seconds=0.134 gain=0.1929 paused=False
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+R148 foley cue=close slot=0 name=R148Close t=4.848 real=4.849 seconds=0.640 gain=0.5425 paused=False
+R148 foley cue=unlock slot=0 name=R148Unlock t=4.855 real=4.855 seconds=0.410 gain=0.3215 paused=False
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+R148 foley cue=step slot=0 name=R148Step3 t=4.867 real=4.867 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=step slot=0 name=R148Step1 t=4.872 real=4.872 seconds=0.340 gain=0.2210 paused=False
+EXPO AUDIO True 48000 Stereo
+R148 foley cue=step slot=0 name=R148Step2 t=5.262 real=5.263 seconds=0.340 gain=0.2210 paused=False
+R148 foley cue=unlock slot=0 name=R148Unlock t=5.583 real=5.583 seconds=0.410 gain=0.3215 paused=False
+R148 foley cue=step slot=0 name=R148Step3 t=5.817 real=5.817 seconds=0.340 gain=0.2210 paused=False
+XRTEST reapproach True
+XRTEST four selections True
+XRTEST confirm without boarding True
+R148 foley cue=handle slot=0 name=R148Handle t=13.670 real=13.670 seconds=0.290 gain=0.3717 paused=False
+R148 foley cue=open slot=0 name=R148Open t=13.815 real=13.816 seconds=0.700 gain=0.4019 paused=False
+R148 foley cue=check slot=0 name=R157 door check t=14.125 real=14.125 seconds=0.092 gain=0.1638 paused=False
+R148 foley cue=stop slot=0 name=R157 door buffer t=14.317 real=14.318 seconds=0.134 gain=0.1929 paused=False
+XRTEST second visit True
+XRTEST open courtesy lights in wait True
+XRTEST physical lean True
+XRTEST seat centre True
+R148 foley cue=close slot=0 name=R148Close t=18.204 real=18.204 seconds=0.640 gain=0.5425 paused=False
+XRTEST door shut True
+XRTEST door lamp cutoff True
+R157 motor slot=0 812 / V12 rpm=0 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=0 peak=0.000
+R158 812 retired donor projectors
+R148 foley cue=belt slot=0 name=R148Belt t=21.315 real=21.324 seconds=0.860 gain=0.3918 paused=True
+XRTEST configuration carried to grid 1/1/3/2 True
+XRTEST race 812 / V12
+XRTEST retained lean at grid err=2.384186E-07 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+R148 foley cue=ignition slot=0 name=R148Twelve t=22.146 real=22.148 seconds=1.620 gain=0.3918 paused=True
+R148 foley cue=sweep slot=0 name=R148Sweep t=22.699 real=22.700 seconds=0.840 gain=0.1095 paused=False
+XRTEST dash True
+R148 foley cue=radio slot=0 name=R148Radio t=24.343 real=24.344 seconds=0.360 gain=0.1989 paused=False
+XRTEST drive ready True
+XRTEST grid drift=0.0003814697
+XRTEST no late reset True
+XRTEST suspension True
+XRTEST single powertrain True
+XRTEST cabin channels True
+R157 motor slot=0 812 / V12 rpm=700 gear=0 load=0.00 tunnel=0.00 shifts=0 pops=0 blocks=228 peak=0.090
+XRTEST DONE errors=0 frames=605

@@ -90,12 +90,28 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     tint+=_R144Bounce.rgb*(.1+.24*fringe);
     // R10. One low-contrast sky reflection, kept away from the central sight line.
     // Adjust incident and reflected lobes independently for the two sides.
-    float glossMip=1.33+min(1.7,length(fwidth(ray))*17);
+    // Resolve the inner ceramic print through a 4.8 mm laminate.
+    // Snell tangential displacement is measured in pane coordinates.
+    float mu=saturate(abs(dot(n,v)));
+    float secT=rsqrt(.567+.433*mu*mu);
+    float2 displacement=.0048*.658*secT*float2(v.x,dot(v,normalize(float3(0,1,-2.13))));
+    float innerEdge=min(edge+displacement.y*sign(1.026-p.y),side-displacement.x*sign(x));
+    float reveal=1-smoothstep(.001,.0021+a,abs(innerEdge-.048));
+    float path=secT*(.35+.65*fringe);
+    float fres=.042+.958*Pow4(1-mu)*(1-mu);
+    float outerSide=smoothstep(.015,.25,dot(n,v));
+    float absorb=(1-exp2(-.22*path))*outerSide;
+    tint=lerp(tint,float3(.015,.095,.108)*(.14+_R144Sky.rgb),absorb);
+    tint+=float3(.027,.11,.106)*reveal*(.33+.67*outerSide)*aperture;
+    alpha=saturate(alpha+.56*absorb+.15*reveal);
+    float glossMip=.88+min(1.95,length(fwidth(ray))*19);
     if(_R10Capture.x+_R10Capture.y>.5){
      float cabinSide=smoothstep(0,.22,-dot(n,v));
      float3 reflected=R10Env(TransformObjectToWorldDir(ray),glossMip+cabinSide*.86);
      reflected=reflected*(.44+.59*light)+.44*_R144Bounce.rgb;
-     float outer=.081+.36*fr+.048*topTint;
+     // Two interface reflections, combined before alpha blending.
+     float outer=.058+.69*(2*fres/(1+fres))+.059*topTint;
+     reflected*=float3(.82,1.01,1.09)*1.13;
      float inner=.004+.022*fringe+.033*topTint+.009*abs(u);
      float amount=lerp(outer,inner,cabinSide)*saturate(1-seal);
      tint=(tint*alpha+reflected*amount)/max(.012,alpha+amount);

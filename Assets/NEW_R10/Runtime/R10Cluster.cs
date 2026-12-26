@@ -88,6 +88,7 @@ namespace VRRacing.Desktop
         MeshRenderer screen;
         XrViewDirector cameras;
         float rpm;
+        R13Cockpit linkage;
         readonly R148Backlights lights=new R148Backlights();
         public void Fit(PG.CarController driver,XrViewDirector view){
             car=driver;body=car.GetComponent<Rigidbody>();cameras=view;
@@ -144,7 +145,9 @@ namespace VRRacing.Desktop
             if(!screen||!car)return;
             screen.enabled=cameras&&(cameras.DesktopCockpit||cameras.XrActive);
             if(!screen.enabled)return;
-            rpm=Mathf.Lerp(rpm,Mathf.Clamp01(car.EngineRPM/8800f),1-Mathf.Exp(-Time.deltaTime*22f));
+            if(!linkage&&R10Fleet.Instance)linkage=R10Fleet.Instance.GetComponent<R13Cockpit>();
+            rpm=linkage&&linkage.BoundTo(car)?linkage.Tachometer:
+                Mathf.Lerp(rpm,Mathf.Clamp01(car.EngineRPM/Mathf.Max(1,car.MaxRPM)),1-Mathf.Exp(-Time.deltaTime*22f));
             lights.Apply(R148Instruments.Level);
             var value=R148Instruments.Readout(body.velocity.magnitude*3.6f,rpm,car.CurrentGear,0);
             dial.SetVector("_Data",value);

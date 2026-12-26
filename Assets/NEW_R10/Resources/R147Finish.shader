@@ -55,6 +55,7 @@ Shader "VRRacing/R147/Showroom enamel"{
     return float2(-.374607*d.x+.927184*side*d.y,-.927184*side*d.x-.374607*d.y);
    }
    #include "../Shaders/R151Contact.hlsl"
+   #include "R158Courtesy.cginc"
    float softbox(float2 projected,float lensBlur,out float selected){
     int index=station(projected);
     float4 lightAt=_R148Bays[index];selected=saturate(lightAt.w);
@@ -348,13 +349,24 @@ Shader "VRRacing/R147/Showroom enamel"{
      float pigment=max(paint.r,max(paint.g,paint.b));
      if(surface==8)coat+=max(0,.78-coat)*smoothstep(.044,.245,pigment);
      float clear=smoothstep(.16,.77,coat);
-     float3 filmRay=reflect(-view,SafeNormalize(n+peel*clear));
+     // Keep long softbox reflections coherent across the 812 shoulder.
+     // Use the flake for the buried colour layer, with lower slope on the film.
+     float coach=(index==0 && surface==8)?1:0;
+     float3 filmRay=reflect(-view,SafeNormalize(n+peel*clear*(1-.78*coach)));
      float facing=saturate(dot(filmRay,keyDir));
      float scatter=exp2((facing-1)*10)*(.38+.62*weight);
      lit=R156Base(paint,irradiance,float3(1,.941,.884),float3(.84,.92,1),
                   metal,clear,edge,key,scatter,flake,bodyHeight,n.y);
      float3 env=paintReflection(i.p,body,bodyHeight,side,filmRay,coat,weight,closeUp);
      float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
+     if(coach>.5){
+      // Keep a neutral clear reflection over the tinted metallic base.
+      float fres=.042+.82*Pow4(edge)*edge;
+      float3 clearLayer=env*(fres+.047*paint*metal);
+      spec=lerp(spec,clearLayer*1.22,.74);
+      float3 highlight=float3(1,.933,.839)*exp2((facing-1)*112)*weight;
+      spec+=highlight*.105;
+     }
      spec+=float3(1,.931,.849)*exp2((facing-1)*47)*clear*(.046+.088*weight);
      // Retain white cores, compress only the most grazing reflections. The
      // common output shoulder below handles the combined base and highlight.
@@ -462,6 +474,11 @@ Shader "VRRacing/R147/Showroom enamel"{
     // Compress the specular peak separately so the body pigment stays visible.
     lit+=spec/(1+1.83*max(spec.x,max(spec.y,spec.z)));
     }
+    // Only opaque interior and hardware near the selected bay participate.
+    [branch] if(abs(_R158Guest.y-index)<.35 && rangeSq<49 && _Tint.a>=.99 &&
+                !enamel&&!alloy&&!rubber&&glow==0&&surface!=9&&surface!=12&&surface!=1&&surface!=10){
+     lit+=R158Interior(i.p,geometric,paint,metal,side)*(1-smoothstep(25,49,rangeSq));
+    }
     lit*=.38+.62*smoothstep(.01,.57,bodyHeight);
     // The volume clips to the cabin internally. Skip paint, tyres, glazing,
     // headlamp lenses and indicators before sampling it.
@@ -479,6 +496,32 @@ Shader "VRRacing/R147/Showroom enamel"{
     }
     if(glow>.26&&glow<.30 && body.y>1.2 && abs(_R148Welcome.x-index)<.35)
      lit+=float3(.81,.21,.012)*_R148Welcome.y;
+    // The front and rear interfaces share one transparent pass. Compute
+    // the longer path through a slanted laminate in closed chassis space.
+    [branch] if(index==0 && (surface==9 || surface==12)){
+     float mu=saturate(abs(dot(geometric,view)));
+     float path=rsqrt(.567+.433*mu*mu);
+     float f=.042+.958*Pow4(1-mu)*(1-mu);
+     float twoFaces=2*f/(1+f);
+     float3 p=i.original.xyz;
+     float x=p.x-.011+.004*saturate((p.y-.824)/.394);
+     float w=.804-.212*saturate((p.y-.824)/.394);
+     float bevel=min(.69*(1-abs(x)/w),2.15*min(1.215-.063*x*x-p.y,p.y-.832));
+     float width=max(.0007,fwidth(bevel));
+     float trimEdge=1-smoothstep(.001,.0021+width,abs(bevel-.034));
+     // A lens returns the room but preserves the dark gap behind its rim.
+     if(surface==12){
+      float amount=min(.55,.041+twoFaces*.50);
+      float3 coating=lit*float3(.74,.94,1.06)+float3(.006,.018,.027);
+      return half4(coating+float3(.08,.12,.15)*twoFaces,amount);
+     }
+     float edgeLine=1-smoothstep(.017,.052,bevel);
+     float transmission=exp2(-.184*path);
+     float opacity=min(.78,1-transmission+twoFaces*.72+edgeLine*.22+trimEdge*.125);
+     float3 layers=lit*float3(.72,.99,1.08)*(.97+.21*path);
+     layers+=float3(.003,.033,.042)*path+float3(.052,.119,.114)*trimEdge;
+     return half4(lerp(layers,float3(.013,.044,.042),.61*edgeLine),opacity);
+    }
     if(surface==9){
      float angle=1-saturate(abs(dot(geometric,view)));
      float absorption=.146+.079*angle;

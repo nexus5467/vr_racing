@@ -19,11 +19,25 @@ Shader "VRRacing/NewR11/OpticalCover"{
     float3 v=normalize(GetCameraPositionWS()-i.ws);
     float3 r=reflect(-v,n);
     float nv=abs(dot(v,n));
-    float3 env=R10Env(r,.69);
+    float spread=length(fwidth(r));
+    float3 env=R10Env(r,.58+min(1.9,spread*17));
     float spec=pow(saturate(dot(GetMainLight().direction,r)),186);
     float fre=.044+.956*pow(1-nv,5);
     float alpha=saturate(.042+.64*fre+.19*spec);
     float3 clear=float3(.017,.033,.052)*R10Night();
+    // R153 assigns a synthetic z=2 transform to other cars. Restrict
+    // the thick optical cover to the authored 812 body-space transform.
+    if(abs(_BodyLocal._m33)>.5 && p.z>1){
+        float path=rsqrt(.598+.402*nv*nv);
+        float F=.051+.949*Pow4(1-nv)*(1-nv);
+        float coating=.66*(2*F/(1+F));
+        float extinction=1-exp2(-.089*path);
+        float shine=spec*.22;
+        float a=min(.60,coating+extinction+shine);
+        float3 c=env*float3(.78,.939,1.1)*(coating+.015)
+                +float3(.014,.052,.08)*extinction+shine;
+        return half4(c/max(a,.054),a);
+    }
     if(p.z<1)return half4(.7*env+clear,.065+.27*fre);
     return half4((clear*.045+env*(.67*fre+.013)+spec*.26)/max(.06,alpha),alpha);
    }
