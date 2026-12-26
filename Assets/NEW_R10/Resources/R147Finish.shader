@@ -8,7 +8,6 @@ Shader "VRRacing/R147/Showroom enamel"{
   [Normal] _BumpMap("Original tangent-space normal",2D)="bump"{}
   _BumpScale("Normal strength",Float)=1
   _WheelRadius("Rim or sidewall outer radius (m)",Float)=0
-  _LensBox("Lens centre and inverse half size",Vector)=(0,0,0,0)
   _Depth("Depth write",Float)=1
   _Blend("Source",Float)=1
   _Back("Destination",Float)=0
@@ -31,7 +30,7 @@ Shader "VRRacing/R147/Showroom enamel"{
     TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
    #endif
    CBUFFER_START(UnityPerMaterial)
-    float4 _BaseMap_ST,_Tint,_Pack,_LensBox,_Upholstery;
+    float4 _BaseMap_ST,_Tint,_Pack,_Upholstery;
     float _WheelRadius,_BumpScale;
    CBUFFER_END
    #include "../Shaders/R148Door.hlsl"
@@ -55,21 +54,60 @@ Shader "VRRacing/R147/Showroom enamel"{
     float sheet=1-smoothstep(.022,.214+lensBlur,abs(sd));
     return sheet*(.236/(.236+lensBlur))+.235*exp2(-abs(sd)*2.03);
    }
-   // Body-local lamp centres measured on the source meshes after their gallery offsets.
-   // X is half the spacing. Y and Z are height and longitudinal coordinate.
-   static const float3 forwardLamp[12]={
-    float3(.727,.711,1.919),float3(.626,.647,2.256),float3(.68,.69,1.825),
-    float3(.69,.62,1.72),float3(.51,.61,1.905),float3(.685,.65,1.85),
-    float3(.65,.673,1.96),float3(.69,.62,1.75),float3(.65,.673,1.96),
-    float3(.487,.755,1.917),float3(.535,.771,2.025),float3(.516,.956,2.145)};
-   static const float3 rearLamp[12]={
-    float3(.638,.904,-2.137),float3(.43,.843,-2.32),float3(.602,.889,-1.91),
-    float3(.601,.726,-2.2),float3(.616,.814,-1.95),float3(.69,.869,-2.015),
-    float3(.61,.763,-2.198),float3(.601,.726,-2.17),float3(.61,.763,-2.198),
-    float3(.552,.837,-2.012),float3(.677,.97,-2.151),float3(.767,.864,-2.082)};
-   float patchLight(float3 offset,float3 radii){
-    float3 q=offset/radii;
-    return 1-smoothstep(.41,1.0,dot(q,q));
+   // Integrate a luminous strip across a pixel. Take derivatives on the
+   // signed coordinate before folding it at the centreline. A long highlight
+   // can run along a curved panel without its tangential stretch dimming it.
+   float coatRibbon(float d,float radius,float blur){
+    float w=blur+.64*fwidth(d);
+    return saturate((radius+w-abs(d))*(.5/w))*min(1,2*radius/(radius+w));
+   }
+   float3 paintReflection(float3 p,float2 body,float side,float3 ray,float coat,
+                          float weight,float closeUp){
+    float haze=(1-coat)*(1-coat);
+    float2 slope=ray.xz/max(.115,ray.y);
+    float up=smoothstep(.15,.45,ray.y);
+    float3 env=lerp(float3(.023,.029,.038),float3(.071,.081,.105),
+                    smoothstep(-.29,.34,ray.y));
+    // The overhead loop follows the hit bay. Filter the signed distance to
+    // the rounded rectangle, leaving a much wider penumbra around the tube.
+    float2 ceiling=p.xz+slope*(4.825-p.y);
+    float4 source=_R148Bays[station(ceiling)];
+    float2 uv=localAxes(ceiling-source.xz,ceiling.x>=0?1:-1);
+    float2 q=abs(uv)-float2(.56,1.95);
+    float sd=length(max(q,0))+min(0,max(q.x,q.y))-.62;
+    float tube=coatRibbon(sd,.086,.054+.44*haze);
+    float glow=exp2(-4.5*abs(sd));
+    env+=float3(1,.931,.835)*(tube*7.2+glow*1.15)*up*(.46+.69*source.w);
+    // Two 140 mm x 3.6 m shoulder lights at world Y=3.55. The moving door
+    // and static body both reference the bay, independent of mesh transforms.
+    float2 lamp=body+localAxes(slope,side)*(3.55-p.y);
+    float d=abs(lamp.x)-1.50;
+    float width=.045+.35*haze;
+    float softEnd=width+.58*fwidth(lamp.y);
+    float ends=1-smoothstep(1.80-softEnd,1.80+softEnd,abs(lamp.y));
+    float shoulder=coatRibbon(d,.070,width)*8.95+1.42*exp2(-5.6*abs(d));
+    env+=lerp(float3(1,.876,.734),float3(.728,.882,1),step(0,lamp.x))*
+         shoulder*ends*up*(.48+.64*weight)*(.54+.46*closeUp);
+    // Side glazing and the plinth resolve as separate, continuous returns.
+    // Fade the mullions to their mean coverage before they are subpixel.
+    float travel=(10.17-sign(ray.x)*p.x)/max(.13,abs(ray.x));
+    float2 pane=p.yz+ray.yz*travel;
+    float2 spread=min(float2(1.8,1.5),fwidth(pane));
+    float feather=.14+.54*spread.x+.52*haze;
+    float wall=smoothstep(.25-feather,.25+feather,pane.x)*
+               (1-smoothstep(4.56-feather,4.56+feather,pane.x));
+    wall*=smoothstep(.18,.52,abs(ray.x))*(1-smoothstep(21,23,abs(pane.y-14)));
+    float mullion=abs(frac((pane.y+8.95)/1.5+.5)-.5);
+    float frame=(1-smoothstep(.012,.066+.45*spread.y,mullion))*
+                (.078/(.078+.45*spread.y));
+    float sky=wall*(.56+.44*saturate(pane.x*.26))*(1-.74*frame*closeUp);
+    env+=float3(.237,.389,.611)*sky;
+    env+=float3(.401,.439,.475)*exp2(-14*abs(ray.y+.36))*(.5+.5*weight);
+    // Warm clerestory along the window head. This broader reflected source
+    // defines the shoulder even on red paint viewed against blue glass.
+    env+=float3(1,.834,.601)*wall*exp2(-3.4*abs(pane.x-4.27))*1.87;
+    env+=float3(.18,.31,.432)*wall*exp2(-3.3*abs(pane.x-.55));
+    return env;
    }
    struct A{
     float4 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD0;
@@ -267,7 +305,30 @@ Shader "VRRacing/R147/Showroom enamel"{
     irradiance+=float3(1,.796,.604)*courtesy*(.64+.58*top);
     if(alloy||rubber)irradiance+=float3(.22,.243,.28)*(.54+.46*weight);
     float3 lit=paint*irradiance*(1-.3*metal);
-    [branch] if(rubber||hide){
+    [branch] if(enamel){
+     // PG86 and S34 share a scalar finish between the livery and dark trim.
+     // Lift the varnish over coloured panels only. Keep the mapped 4x4 mask.
+     float pigment=max(paint.r,max(paint.g,paint.b));
+     if(surface==8)coat+=max(0,.78-coat)*smoothstep(.044,.245,pigment);
+     float clear=smoothstep(.16,.77,coat);
+     float pearl=smoothstep(.25,.67,min(paint.r,min(paint.g,paint.b)));
+     float grazing=edge*edge*edge*edge*edge;
+     float fresnel=.047+.73*grazing;
+     // Broad pigment lobe under a dielectric top coat. Grain and metallic
+     // tint stay below the clear layer. Pale bases need headroom for the lamps.
+     float facing=saturate(dot(ray,keyDir));
+     float scatter=exp2((facing-1)*10)*(.38+.62*weight);
+     float transmission=1-clear*(.075+.238*pearl+.67*grazing);
+     lit*=transmission*lerp(1,.79+.21*key*key,clear*(1-pearl));
+     lit+=paint*clear*((.18+.27*metal)*scatter+.022*(1-pearl)*(1-key)+
+                      flake*(.058+.126*scatter));
+     float3 env=paintReflection(i.p,body,side,ray,coat,weight,closeUp);
+     float3 spec=env*(.34*coat+.74*clear)*(fresnel+.049*metal*paint);
+     spec+=float3(1,.931,.849)*exp2((facing-1)*47)*clear*(.046+.088*weight);
+     // Retain white cores, compress only the most grazing reflections. The
+     // common output shoulder below handles the combined base and highlight.
+     lit+=spec/(1+.42*max(spec.x,max(spec.y,spec.z)));
+    }else if(rubber||hide){
      // Diffuse rubber and fabric have a broad grazing response. They do not
      // resolve individual ceiling fixtures, even at point-blank range.
      float nap=rubber?.006:pile?.027:trim==7?.021:.013;
@@ -312,7 +373,7 @@ Shader "VRRacing/R147/Showroom enamel"{
      // Same wall plane, mullion spacing and pane height as R147Hall.glazing.
      // Use the reflected direction of each eye. Broad filtering on curved
      // panels keeps the verticals from aliasing across the panel seams.
-     [branch] if(enamel||glass){
+     [branch] if(glass){
       float travel=(10.17-sign(ray.x)*i.p.x)/max(.12,abs(ray.x));
       float2 pane=i.p.yz+ray.yz*travel;
       float span=smoothstep(.16,.68,pane.x)*(1-smoothstep(4.22,4.77,pane.x));
@@ -321,22 +382,8 @@ Shader "VRRacing/R147/Showroom enamel"{
       float frame=1-smoothstep(.012,width,abs(frac((pane.y+8.95)/1.5+.5)-.5));
       float sky=span*(1-frame*.035/width)*(.43+.57*saturate(pane.x*.29));
       float3 wall=float3(.23,.44,.71)*sky;
-      if(glass){
-       // Account for source-alpha blending so the lamps survive at normal incidence.
-       spec+=closeUp*(wall*(.31+.39*edge)+env*(.087+.13*edge));
-      }else{
-       // Give light paints room for a neutral clear coat. Keep the original
-       // pigment, stripe atlas and metallic mask below the reflected lights.
-       float pearl=smoothstep(.24,.69,min(paint.r,min(paint.g,paint.b)));
-       float clear=closeUp*smoothstep(.23,.84,coat);
-       lit*=1-clear*(.085+.195*pearl)*(.52+.48*key);
-       // A broad, tinted base below the continuous neutral clear layer.
-       // Fine pigment only modulates that base, never the sharp reflection.
-       float scatter=exp2((facing-1)*9)*(.36+.64*weight);
-       lit+=clear*paint*(scatter*.083+flake*(.083+.16*scatter));
-       spec+=clear*(wall*(.21+.31*edge)+env*(.058+.06*pearl)+
-                    float3(1,.954,.91)*strip*.082*(.3+.7*other));
-      }
+      // Account for source-alpha blending so the lamps survive at normal incidence.
+      spec+=closeUp*(wall*(.31+.39*edge)+env*(.087+.13*edge));
      }
      if(satin){
       // Wide grazing band across the brushed metal, independent of the thin
@@ -388,42 +435,19 @@ Shader "VRRacing/R147/Showroom enamel"{
                 !enamel&&!alloy&&!rubber&&surface!=9&&surface!=10&&surface!=1){
      lit*=lerp(1,R151Contact(i.p,index,body,geometric),1-smoothstep(12.25,25,rangeSq));
     }
-    if(front)lit+=float3(.064,.097,.135)*(.21+.39*weight);
-    if(back)lit+=float3(.116,.003,.001)*(.43+.39*weight);
-    [branch] if(abs(_R148Welcome.x-index)<.35 && abs(body.y)>1.26){
-     float blink=saturate(_R148Welcome.y),unlock=saturate(_R148Welcome.z);
-     float3 ctr=forwardLamp[index],tail=rearLamp[index];
-     float3 delta=fixture-ctr;
-     float lens=front?1:0;
-     float red=back?1:0;
-     float flash=front?smoothstep(-.045,.083,delta.x):0;
-     // The three imported cars have discrete indicator and reflector meshes.
-     // No paint, grille or closed pop-up cover should emit through a radial mask.
-     if(index>=9)flash=glow>.26&&glow<.30?1:0;
-     else if(body.y<0)flash=red*smoothstep(-.02,.076,fixture.x-tail.x);
-     else if(index==0&&surface==1)
-        flash=max(flash,patchLight(fixture-float3(.821,.759,1.776),float3(.049,.044,.10)));
-     float amber=blink*flash;
-     float focus=.76+.24*saturate(dot(n,view));
-     [branch] if(front&&closeUp>0){
-      float2 q=(i.original.xy-_LensBox.xy)*_LensBox.zw;
-      // A single R08 submesh spans both lamps. Use its measured height and
-      // the individual projector centre for the horizontal reflector profile.
-      if(index==0)q=delta.xy/float2(.061,.044);
-      else if(index<9)q.x=delta.x*(index==4?11:7);
-      float radius=length(q);
-      float core=exp2(-4.6*radius*radius);
-      float bevel=1-smoothstep(.034,.16,abs(radius-.67));
-      float edgeMask=1-smoothstep(.68,1,abs(q.y));
-      if(index>=9)edgeMask*=1-smoothstep(.72,1,abs(q.x));
-      float beam=exp2(-13*q.y*q.y);
-      float shapeLight=.08+edgeMask*(.12+.32*beam+.79*core+.32*bevel);
-      focus*=lerp(1,shapeLight,closeUp);
-      lit*=1-closeUp*(.56-.31*edgeMask);
-     }
-     lit+=float3(.685,.908,1.18)*(lens*unlock*(1-amber)*focus);
-     lit+=float3(.886,.008,.003)*(red*unlock*(1-amber)*focus);
-     lit+=float3(1.63,.384,.021)*amber;
+    // Closed lamp housings: emissive elements have their own meshes.
+    // Some donor slots share the plate panel or side reflectors.
+    if(back){
+     bool plate=index==0 && abs(body.x)<.27 && bodyHeight<.79;
+     float3 dark=plate?float3(.078,.081,.088):float3(.074,.002,.003);
+     float3 backing=dark*(.52+.55*key+.24*top)+.06*lit;
+     lit=lerp(backing,lit,smoothstep(125,196,rangeSq));
+    }
+    if(glow>.26&&glow<.30 && body.y>1.2 && abs(_R148Welcome.x-index)<.35)
+     lit+=float3(.81,.21,.012)*_R148Welcome.y;
+    if(surface==12){
+     float graze=edge*edge;
+     return half4(lit+float3(.019,.024,.028),_Tint.a+.32*graze);
     }
     // Luminance shoulder for white paint. Scale all channels together to keep saturation.
     float peak=max(lit.r,max(lit.g,lit.b));

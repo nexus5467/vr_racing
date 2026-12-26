@@ -10,7 +10,7 @@ namespace VRRacing.Desktop
         readonly List<Object> owned=new List<Object>();
         // The same source material can be shared by meshes with and without tangents.
         // The opacity atlas also covers indicators and the 4x4 lamp reflectors.
-        readonly Dictionary<(Material,bool,float,Vector4),Material> replacements=new Dictionary<(Material,bool,float,Vector4),Material>();
+        readonly Dictionary<(Material,bool,float),Material> replacements=new Dictionary<(Material,bool,float),Material>();
         readonly List<Renderer> details=new List<Renderer>();
         static readonly int GrainId=Shader.PropertyToID("_R151Grain");
         Texture2D grain;
@@ -19,7 +19,7 @@ namespace VRRacing.Desktop
         float next;
 
         // Matches _Pack.w in R147Finish. Zero is also used by the hinged door trim.
-        enum Surface { Standard, Kit, Alloy, Tyre, Upholstery, Mapped, Forged, Cabin, Enamel, Glazing, MappedWheel, MappedEnamel }
+        enum Surface { Standard, Kit, Alloy, Tyre, Upholstery, Mapped, Forged, Cabin, Enamel, Glazing, MappedWheel, MappedEnamel, LensCover }
         Material Make(Color paint,float coat,float metal,float glow=0,Surface surface=Surface.Standard,Texture tex=null){
             var m=new Material(finish){name="Gallery finish"};
             m.SetColor("_Tint",paint);m.SetVector("_Pack",new Vector4(coat,metal,glow,(float)surface));
@@ -46,22 +46,13 @@ namespace VRRacing.Desktop
                part.Contains("MainLight_F"))return .4f;
             return .34f;
         }
-        Material Adapt(Material from,bool tangents,string part,MeshRenderer renderer,int slot){
+        Material Adapt(Material from,bool tangents,string part){
             if(!from)return null;
             string id=from.name;
             bool optic=id.Contains("Opacity")&&(part.Contains("_Turn")||part.Contains("Light"));
             float lamp=optic||id=="M_LightsMtl"?Lamp(part):0;
-            Vector4 aperture=Vector4.zero;
-            if(lamp>.37f||id=="Projector"){
-                var mesh=renderer.GetComponent<MeshFilter>().sharedMesh;
-                if(slot<mesh.subMeshCount){
-                    var box=mesh.GetSubMesh(slot).bounds;
-                    if(box.extents.x>.001f&&box.extents.y>.001f)
-                        aperture=new Vector4(box.center.x,box.center.y,1/box.extents.x,1/box.extents.y);
-                }
-            }
             bool normal=tangents&&!optic&&from.IsKeywordEnabled("_NORMALMAP")&&from.HasProperty("_BumpMap");
-            var key=(from,normal,lamp,aperture);
+            var key=(from,normal,lamp);
             if(replacements.TryGetValue(key,out var m))return m;
             bool original=from.HasProperty("_BaseColor");
             Color dye=original?from.GetColor("_BaseColor"):from.HasProperty("_Tint")?from.GetColor("_Tint"):Color.gray;
@@ -103,7 +94,6 @@ namespace VRRacing.Desktop
                     m.EnableKeyword("_R147_NORMAL_MAP");
                 }
             }else m=Make(dye,.185f,.09f);
-            if(aperture.w>0)m.SetVector("_LensBox",aperture);
             replacements.Add(key,m);return m;
         }
         // One linear, mip-filtered grain atlas for all booths, including the
@@ -133,6 +123,11 @@ namespace VRRacing.Desktop
             var satin=Make(new Color(.245f,.263f,.29f),.575f,.72f);
             var tread=Make(new Color(.018f,.02f,.024f),.043f,0,surface:Surface.Tyre);
             var lettering=Make(new Color(.045f,.048f,.052f),.079f,0,surface:Surface.Tyre);
+            // The fitted light modules supply the emitters. Clear original
+            // lenses remain over them. Reflectors must not write over the bulb.
+            var cover=Make(new Color(.061f,.105f,.146f,.087f),.91f,.04f,surface:Surface.LensCover);
+            var liner=Make(new Color(.023f,.028f,.038f),.34f,.40f);
+            int[] firstProjector={-1,3,6,3,4,4,5,3,3};
             var tyres=new Dictionary<float,Material>();
             var rims=new Dictionary<(float,bool),Material>();
             for(int k=0;k<book.cars.Length;k++){
@@ -142,7 +137,15 @@ namespace VRRacing.Desktop
                     var mats=mr.sharedMaterials;
                     bool tangents=k>=9&&HasTangentFrame(mr);
                     string part=mr.name;
-                    for(int j=0;j<mats.Length;j++)mats[j]=Adapt(mats[j],tangents,part,mr,j);
+                    for(int j=0;j<mats.Length;j++){
+                        if(k==0&&part=="body_car"&&mats.Length==22&&j==15)mats[j]=cover;
+                        else if(k>=1&&k<=8&&part=="Body"&&mats[j]&&mats[j].name=="Projector")
+                            mats[j]=j==firstProjector[k]?cover:liner;
+                        else if(part.StartsWith("PG86_Bumper_F_Light_")||part.StartsWith("GMS_4x4_Body_MainLight_F")||
+                                part.Contains("Glass_Headlight"))mats[j]=cover;
+                        else if(part.StartsWith("G34_Body_Light_Main1_F"))mats[j]=liner;
+                        else mats[j]=Adapt(mats[j],tangents,part);
+                    }
                     if(k==0){
                         if(mr.name=="interior_car"&&mats.Length==10){
                             mats[0]=neutral;mats[1]=suede;mats[6]=suede;
@@ -197,6 +200,19 @@ namespace VRRacing.Desktop
             var shell=System.Array.Find(chassis.GetComponentsInChildren<MeshFilter>(),m=>m.name=="body_car");
             if(!shell||!shell.sharedMesh.isReadable)return;
             var trim=Instantiate(shell.sharedMesh);owned.Add(trim);
+            // The upper return of the stock splitter intersects the fitted
+            // 812 nose. Adjust its eight vertices on the display clone only.
+            if(trim.vertexCount==45471){
+                var lip=trim.vertices;int hits=0;
+                for(int v=0;v<lip.Length;v++){
+                    var p=lip[v];float x=Mathf.Abs(p.x-.027f);
+                    if(p.y>.195f&&p.y<.202f&&p.z>2.208f&&p.z<2.262f&&x>.21f&&x<.49f){
+                        lip[v].y-=.0045f;hits++;
+                    }
+                }
+                if(hits==8)trim.vertices=lip;
+                Debug.Log("R152 nose overlap vertices="+hits);
+            }
             trim.SetTriangles(System.Array.Empty<int>(),0,false);trim.UploadMeshData(true);
             shell.sharedMesh=trim;
             var src=Resources.Load<TextAsset>("R10Kit");

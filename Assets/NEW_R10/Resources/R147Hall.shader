@@ -65,24 +65,43 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
    float2 localAxes(float2 d,float side){
     return float2(-.374607*d.x+.927184*side*d.y,-.927184*side*d.x-.374607*d.y);
    }
-   float3 welcomeLight(float2 q){
-    // Just one vehicle can be unlocked. Its low beams cross the centreline without
-    // a hard edge when the nearest bay changes, and the turn signals reflect in the floor.
+   // Each row carries the longitudinal offset and half spacing of the
+   // two front and two rear lamps. Distances in stand coordinates.
+   static const float4 pairSpacing[12]={
+    float4(1.92,.727,2.14,.638),float4(2.26,.626,2.32,.43),float4(1.83,.68,1.91,.602),
+    float4(1.72,.69,2.20,.601),float4(1.91,.51,1.95,.616),float4(1.85,.685,2.02,.69),
+    float4(1.96,.65,2.20,.61),float4(1.75,.69,2.17,.601),float4(1.96,.65,2.20,.61),
+    float4(1.94,.487,2.01,.552),float4(2.03,.535,2.15,.677),float4(2.15,.516,2.08,.767)};
+   float3 welcomeLight(float2 q,float3 view){
     int index=clamp((int)round(_R148Welcome.x),0,11);
     float4 fixture=_R148Bays[index];
     float s=fixture.x>=0?1:-1;
     float2 local=localAxes(q-fixture.xz,s);
-    float lampGap=abs(local.x);
-    float reach=local.y-1.96;
-    float forward=smoothstep(-.14,.54,reach)*(1-smoothstep(1.35,4.45,reach));
-    float sx=(lampGap-.619)/max(.23,.33+.245*reach);
-    float beam=exp2(-1.21*sx*sx)*forward;
-    float2 side=float2((lampGap-1.184)*2.7,(local.y-.076)*1.3);
+    float4 fit=pairSpacing[index];
+    bool nose=local.y>0;
+    float2 lamp=nose?fit.xy:fit.zw;
+    float reach=abs(local.y)-lamp.x;
+    float gate=smoothstep(-.12,.35,reach);
+    float lateral=abs(local.x);
+    float dx=lateral-lamp.y;
+    float spread=max(.17,.244+.245*reach);
+    float beam=gate*exp2(-1.52*dx*dx/(spread*spread))*(1-smoothstep(.94,3.82,reach));
+    float2 side=float2((lateral-1.19)*3.18,(local.y-.03)*1.45);
     float puddle=exp2(-dot(side,side));
-    float2 delta=float2(lampGap-.691,abs(local.y)-2.387)*float2(2.53,1.63);
-    float flare=exp2(-dot(delta,delta));
-    float3 outLight=float3(.125,.185,.24)*(beam+.72*puddle)*_R148Welcome.z;
-    return outLight+float3(.372,.109,.009)*flare*_R148Welcome.y;
+    // Project the mirrored emitting surfaces into the rough stone, using
+    // the actual eye position. The grazing streak stays on the viewer's
+    // side of the car and disappears behind the cutoff of the rear apron.
+    float2 slope=localAxes(-view.xz,s)/max(.15,view.y);
+    float2 hit=local+slope*(nose?.665:.805);
+    float2 spec=(abs(hit)-lamp.yx)*float2(2.6,1.16);
+    float reflection=exp2(-dot(spec,spec))*gate;
+    float2 delta=float2(dx,(reach-.29)*.71);
+    float halo=exp2(-dot(delta,delta)*4.7)*gate;
+    float3 direct=nose?float3(.084,.139,.198)*beam:
+                         float3(.097,.003,.002)*(.53*halo+.22*beam);
+    float3 mirror=nose?float3(.24,.335,.476):float3(.38,.011,.007);
+    float3 turn=float3(.204,.067,.008)*(halo+.74*reflection);
+    return (direct+mirror*reflection+float3(.046,.062,.079)*puddle)*_R148Welcome.z+turn*_R148Welcome.y;
    }
    // Analytic coverage for trims narrower than a pixel, including grazing views.
    float trimAA(float d,float width,float footprint){
@@ -160,7 +179,12 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float sideGlass=exp2(-abs(abs(ceiling.x)-10.1)*.75)*(1-smoothstep(20,23,abs(ceiling.y-14)));
      float2 soffit=q+(ceiling-q)*1.49;
      float cove=exp2(-abs(abs(soffit.x)-2.5)*2.62)*(1-smoothstep(20,23,abs(soffit.y-14)));
-     float3 spec=float3(.159,.156,.15)*reflected+float3(.009,.022,.042)*sideGlass
+     float2 rail=q+ray.xz*(3.55/max(.04,ray.y));
+     float4 origin=_R148Bays[station(rail)];
+     float2 uv=localAxes(rail-origin.xz,rail.x>=0?1:-1);
+     float strip=exp2(-abs(abs(uv.x)-1.5)/(.14+blur))*(1-smoothstep(1.56,2.19,abs(uv.y)));
+     float3 glow=lerp(float3(1,.876,.734),float3(.728,.882,1),step(0,uv.x));
+     float3 spec=glow*strip*(.014+.068*origin.w)+float3(.159,.156,.15)*reflected+float3(.009,.022,.042)*sideGlass
                 +float3(.023,.013,.006)*cove;
      lit+=spec*(1-.55*inlay-.29*grout-.53*rough)*(1-smoothstep(.08,.42,pixel));
      lit=lerp(lit,float3(.321,.414,.426),.67*trimAA(ax-1.335,.015,feather));
@@ -194,7 +218,7 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      }
      floorTone=lerp(lit,floorTone,central);
     }
-    [branch] if(_R148Welcome.x>-.5)floorTone+=welcomeLight(q)*(1-.68*central);
+    [branch] if(_R148Welcome.x>-.5)floorTone+=welcomeLight(q,view)*(1-.68*central);
     return floorTone;
    }
    float3 harbour(float3 p,float3 n,float tone){
@@ -272,8 +296,13 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
         return half4(glazing(outside,eye,-v),1);
     }
     [branch] if(k==15)return half4(display(p)*.63,1);
+    if(k==24||k==25){
+        float w=saturate(_R148Bays[station(p.xz)].w);
+        float3 lens=k==24?float3(1,.876,.734):float3(.728,.882,1);
+        return half4(lens*(.255+.72*w)*(.72+.28*saturate(abs(dot(n,v)))),1);
+    }
     if(k==7){
-        float lamp=p.y>4.69&&p.y<5.10?.41+.56*saturate(_R148Bays[station(p.xz)].w):.52;
+        float lamp=p.y>4.69&&p.y<5.10?.34+.63*saturate(_R148Bays[station(p.xz)].w):.52;
         if(p.z>35.17||p.z< -8.11)lamp=.83;
         return half4(float3(1,.938,.841)*lamp,1);
     }

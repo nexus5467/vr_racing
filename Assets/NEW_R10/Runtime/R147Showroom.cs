@@ -42,6 +42,9 @@ namespace VRRacing.Desktop
             gameObject.AddComponent<R151Contact>().Setup(Book);
             gameObject.AddComponent<R151Sport>().Setup(Book,Eye.transform);
             gameObject.AddComponent<R151Mirrors>().Setup(Book,Eye.transform);
+            gameObject.AddComponent<R152Studio>().Setup(Book);
+            gameObject.AddComponent<R152Front>().Setup(Book,Eye.transform);
+            gameObject.AddComponent<R152Tail>().Setup(Book,Eye.transform);
             var sun=new GameObject("Softbox");
             sun.transform.SetParent(transform,false);sun.transform.rotation=Quaternion.Euler(53,-42,0);
             var light=sun.AddComponent<Light>();light.type=LightType.Directional;light.intensity=.88f;

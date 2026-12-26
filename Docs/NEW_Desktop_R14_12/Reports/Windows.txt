@@ -1,0 +1,10 @@
+[BuildTools] result=Succeeded, scenes=4, size=1900MB, errors=0, time=00:00:29.7257029
+[XR] [7092] [12:00:18.751][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE
+[XR] [7092] [12:00:19.240][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE
+[XR] [7092] [12:00:19.242][Info   ] [FAILURE] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE (1x)
+R147 gallery sections=7 faces=35374
+R152 nose overlap vertices=8
+R151 contact atlas 12 cabins R8 10321920
+R151 gallery mirrors=35 cameras=0
+R152 rails=24 triangles=2928
+R147 showroom ready exhibits=12

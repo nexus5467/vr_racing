@@ -1,0 +1,28 @@
+R152 nose overlap vertices=8
+R152 rails=24 triangles=2928
+XRTEST initial True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+XRTEST near 0 eye=(-2.73, 1.56, -2.83) unlock=0
+XRTEST physical approach True
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+EXPO AUDIO True 48000 Stereo
+XRTEST reapproach True
+XRTEST second visit True
+XRTEST physical lean True
+XRTEST seat centre True
+XRTEST door shut True
+XRTEST race Velvet12
+XRTEST retained lean at grid err=2.384186E-07 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+XRTEST dash True
+XRTEST drive ready True
+XRTEST grid drift=0.000733851
+XRTEST no late reset True
+XRTEST DONE errors=0 frames=457

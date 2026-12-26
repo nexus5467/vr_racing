@@ -118,6 +118,14 @@ Shader "VRRacing/R151/Gallery mirror"
      float d=box(q,float2(1.18,2.566),.618);
      col+=float3(1,.922,.805)*(.77+.57*level)*(stripe(d,.071,aa)+.26*exp2(-8*abs(d)));
     }
+    float lowDistance=(3.55-p.y)/max(.001,r.y);
+    if(lowDistance<range){
+     float level;
+     float2 q=bay(p.xz+r.xz*lowDistance,level);
+     float2 d=abs(float2(abs(q.x)-1.5,q.y));
+     float lamp=stripe(d.x,.07,aa)*(1-smoothstep(1.8-aa,1.8+aa,d.y));
+     col+=lerp(float3(1,.876,.734),float3(.728,.882,1),step(0,q.x))*(.255+.72*level)*lamp;
+    }
     return col;
    }
    half4 frag(V i):SV_Target{

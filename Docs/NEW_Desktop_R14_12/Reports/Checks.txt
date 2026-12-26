@@ -1,0 +1,30 @@
+Frames: 248 images, 1440x810, passed black-frame and pink-shader checks
+front changed 12
+off changed 12
+head changed 12
+tail changed 12
+amber changed 12
+flash changed 12
+dark changed 12
+door changed 12
+rear changed 12
+paint changed 12
+0 front/rear white-red and amber brightening pixels 56597 5374 59348 36938
+1 front/rear white-red and amber brightening pixels 94823 7837 96007 34095
+2 front/rear white-red and amber brightening pixels 108973 15193 116681 42564
+3 front/rear white-red and amber brightening pixels 55556 13540 55694 51038
+4 front/rear white-red and amber brightening pixels 105172 6429 110626 41397
+5 front/rear white-red and amber brightening pixels 105827 12809 112448 34633
+6 front/rear white-red and amber brightening pixels 65110 16857 67993 43113
+7 front/rear white-red and amber brightening pixels 25785 15668 26972 56410
+8 front/rear white-red and amber brightening pixels 64912 16478 67410 42388
+9 front/rear white-red and amber brightening pixels 178367 11280 208358 50973
+10 front/rear white-red and amber brightening pixels 93353 9855 104591 37215
+11 front/rear white-red and amber brightening pixels 33158 8027 43445 41540
+Lighting 690 frames 23.0 sec
+Entry 457 frames 15.233333333333333 sec
+stereo 48000 Hz, decoded peak 0.8805
+XR152_0 confirmed assertions 22
+XR152_9 confirmed assertions 23
+R152FrontOptics.bytes 355339 bytes 48506 triangles, rebuilt byte-for-byte
+R152TailFit.bytes 1726060 bytes 95494 triangles, rebuilt byte-for-byte
