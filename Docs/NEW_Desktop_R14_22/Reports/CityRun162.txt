@@ -1,0 +1,27 @@
+R161 aperture Barriers_0002 removed=912
+R161 aperture Markings_0003 removed=304
+R161 aperture FinishFins_0006 removed=288
+R161 aperture Ribs_Pylons_0005 removed=192
+R161 fork ready plate=922 rail=1844 support=168
+R161 harbour ready groups=3 triangles=51184
+R161 fork ready=True root=(-8674.50, -98.00, -787.00) frame=(-8674.50, -98.00, -787.00) entry=(-11564.48, 28.00, -514.02)
+R162 rivals ready 3 shared 812 proxies
+ROUND CITY start id=1 active=True driver=True tuner=True wheels=4 progress=0.0 length=1182.8 finished=False speed=8.8 peak=0.0 dt=0.0083333
+ROUND CITY start id=2 active=True driver=True tuner=True wheels=4 progress=1.5 length=1182.8 finished=False speed=9.0 peak=0.0 dt=0.0083333
+ROUND CITY start id=3 active=True driver=True tuner=True wheels=4 progress=3.0 length=1182.8 finished=False speed=8.8 peak=0.0 dt=0.0083333
+ROUND CITY run id=1 active=True driver=True tuner=True wheels=4 progress=114.0 length=1182.8 finished=False speed=42.3 peak=0.0 dt=0.0083333
+ROUND CITY run id=2 active=True driver=True tuner=True wheels=4 progress=109.5 length=1182.8 finished=False speed=37.8 peak=0.0 dt=0.0083333
+ROUND CITY run id=3 active=True driver=True tuner=True wheels=4 progress=102.0 length=1182.8 finished=False speed=32.3 peak=0.0 dt=0.0083333
+ROUND CITY sleep id=1 active=False driver=True tuner=True wheels=4 progress=148.5 length=1182.8 finished=False speed=30.1 peak=0.0 dt=0.0083333
+ROUND CITY sleep id=2 active=False driver=True tuner=True wheels=4 progress=146.0 length=1182.8 finished=False speed=29.1 peak=0.0 dt=0.0083333
+ROUND CITY sleep id=3 active=False driver=True tuner=True wheels=4 progress=136.5 length=1182.8 finished=False speed=36.7 peak=0.0 dt=0.0083333
+ROUND CITY wake id=1 active=True driver=True tuner=True wheels=4 progress=211.5 length=1182.8 finished=False speed=56.6 peak=0.0 dt=0.0083333
+ROUND CITY wake id=2 active=True driver=True tuner=True wheels=4 progress=210.0 length=1182.8 finished=False speed=55.6 peak=0.0 dt=0.0083333
+ROUND CITY wake id=3 active=True driver=True tuner=True wheels=4 progress=181.0 length=1182.8 finished=False speed=32.4 peak=0.0 dt=0.0083333
+ROUND CITY mid id=1 active=True driver=True tuner=True wheels=4 progress=559.5 length=1182.8 finished=False speed=28.8 peak=56.6 dt=0.0083333
+ROUND CITY mid id=2 active=True driver=True tuner=True wheels=4 progress=551.0 length=1182.8 finished=False speed=28.7 peak=55.6 dt=0.0083333
+ROUND CITY mid id=3 active=True driver=True tuner=True wheels=4 progress=530.0 length=1182.8 finished=False speed=30.2 peak=57.3 dt=0.0083333
+ROUND CITY end id=1 active=True driver=True tuner=True wheels=4 progress=1183.0 length=1182.8 finished=True speed=0.0 peak=71.2 dt=0.0083333
+ROUND CITY end id=2 active=True driver=True tuner=True wheels=4 progress=1183.0 length=1182.8 finished=True speed=0.0 peak=71.2 dt=0.0083333
+ROUND CITY end id=3 active=True driver=True tuner=True wheels=4 progress=1183.0 length=1182.8 finished=True speed=71.2 peak=71.2 dt=0.0083333
+ROUND CITY complete=3/3 errors=0 player=True input=True dt=0.0083333

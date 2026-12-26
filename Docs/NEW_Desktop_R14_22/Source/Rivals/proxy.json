@@ -1,0 +1,63 @@
+[
+  {
+    "lod": 0,
+    "vertices": 50268,
+    "triangles": 38681,
+    "parts": {
+      "paint": 19399,
+      "body_car": 2660,
+      "interior_car": 2317,
+      "windshield_car": 448,
+      "trim1": 790,
+      "trim4": 540,
+      "trim7": 630,
+      "trim8": 1050,
+      "trim9": 715,
+      "tail": 1560,
+      "tailglass": 1100,
+      "barrel": 191,
+      "ice": 920,
+      "beam": 48,
+      "wheel0_2": 1057,
+      "wheel0_5": 520,
+      "wheel1_2": 1057,
+      "wheel1_5": 520,
+      "wheel2_2": 1059,
+      "wheel2_5": 520,
+      "wheel3_2": 1060,
+      "wheel3_5": 520
+    }
+  },
+  {
+    "lod": 1,
+    "vertices": 17957,
+    "triangles": 11235,
+    "parts": {
+      "paint": 4950,
+      "body_car": 1100,
+      "interior_car": 668,
+      "windshield_car": 262,
+      "trim1": 228,
+      "trim4": 50,
+      "trim7": 144,
+      "trim8": 235,
+      "trim9": 130,
+      "tail": 480,
+      "tailglass": 290,
+      "barrel": 22,
+      "ice": 320,
+      "beam": 43,
+      "wheel0_2": 412,
+      "wheel0_5": 170,
+      "wheel1_2": 426,
+      "wheel1_5": 170,
+      "wheel2_2": 405,
+      "wheel2_5": 170,
+      "wheel3_2": 390,
+      "wheel3_5": 170
+    }
+  },
+  {
+    "sha256": "21798800a6aed6953e846604a383fd35dc79496cd8a466c784f3ccdde9cfc64a"
+  }
+]

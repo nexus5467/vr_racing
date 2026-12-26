@@ -1,0 +1,3 @@
+LOD 0 50268 vertices 38681 triangles, all tyre and rim tags present
+LOD 1 17957 vertices 11235 triangles, all tyre and rim tags present
+Both outer alignments, 1 cm steps, 0.33 m evasive allowance: min centre to nominal rail 1.838 m

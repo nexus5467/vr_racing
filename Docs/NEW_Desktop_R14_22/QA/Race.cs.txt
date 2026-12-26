@@ -1,0 +1,201 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using System.Linq;
+using VRRacing;
+using VRRacing.Desktop;
+using VRRacing.Finale;
+
+[DefaultExecutionOrder(2300)]
+public class R162Runner:MonoBehaviour,PG.ICarControl{
+    public float Acceleration{get;private set;}
+    public float BrakeReverse{get;private set;}
+    public float Horizontal{get;private set;}
+    public bool HandBrake=>false;
+    public float Pitch=>0;
+    public bool Boost=>false;
+    const string dir="../VRwork/R14/Race162/";
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Init(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");
+        new GameObject("R161 instrument").AddComponent<R162Runner>();
+    }
+    XrViewDirector view;
+    PlayerVehicleSwitcher sw;
+    R161Flight flight;
+    PG.CarController car;
+    Rigidbody rb;
+    Transform frame;
+    WheelCollider[] springs;
+    PG.Wheel[] wheels;
+    StreamWriter cases,raw;
+    float target;
+    int lane,id;
+    bool live;
+    string test;
+    int lift,down,reset;
+    float roll,pitch,offset,settle,impact,compression,relax,maxLift,maxDeflect,lastImpact,maxAir,air,entry,lowest,midSpeed,peak,exit,firstTouch,previousV;
+    int contact,airLoss,changes;
+    float start;
+    void Update(){if(Time.realtimeSinceStartup-start>510)EditorApplication.Exit(8);}
+    Vector3 P(float z)=>R161Isles.DrivePath(lane,z);
+    void Place(float z){
+        var p=P(z);
+        var f=P(z+1)-P(z);
+        var q=frame.rotation*Quaternion.LookRotation(f.normalized,Vector3.up);
+        rb.velocity=rb.angularVelocity=Vector3.zero;
+        rb.position=frame.TransformPoint(p+Vector3.up*.18f);
+        rb.rotation=q;car.transform.SetPositionAndRotation(rb.position,q);
+        Physics.SyncTransforms();
+    }
+    Camera cam;
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+
+    void Look(string name,Vector3 at,Vector3 focus,float field=49){
+        var tr=cam.transform;
+        tr.position=frame.TransformPoint(at);
+        tr.LookAt(frame.TransformPoint(focus),Vector3.up);
+        cam.fieldOfView=field;
+        Shot(name);
+    }
+    void FixedUpdate(){
+        if(!live||!car)return;
+        car.CarControl=this;
+        Vector3 p=frame.InverseTransformPoint(rb.position);
+        Vector3 v=frame.InverseTransformDirection(rb.velocity);
+        float z=p.z,dt=Time.fixedDeltaTime;
+        Vector3 route=P(z);
+        float speed=rb.velocity.magnitude;
+        var look=car.transform.InverseTransformPoint(frame.TransformPoint(P(z+Mathf.Clamp(speed*.34f+4,7,21))));
+        Horizontal=Mathf.Clamp(Mathf.Atan2(look.x,look.z)*1.9f,-1,1);
+        float desired=(test=="brake"&&z>3028?72:target)/3.6f;
+        Acceleration=Mathf.Clamp01((desired-speed)*.35f+.19f);BrakeReverse=Mathf.Clamp01((speed-desired-.2f)*.23f);
+        if(flight.InAir){Acceleration=k==3?0:.83f;BrakeReverse=0;Horizontal=0;}
+
+    }
+    int k,index,taken;
+    BinaryWriter mix;StreamWriter cue;
+    Camera inspect;
+    float begin;bool exterior;
+    int lamps;
+    float maxNoise;
+    int seedChimes;
+    R162Rivals rivals;R162Sprint board;R161Harbor port;R146Motor motor;
+    int simultaneous,sources;
+    R08Passage passage;
+    float pulse;
+    IEnumerator Start(){
+        Directory.CreateDirectory(dir+"frames");start=Time.realtimeSinceStartup;
+        QualitySettings.vSyncCount=0;Time.captureDeltaTime=1f/30;
+        yield return null;yield return null;
+        view=FindObjectOfType<XrViewDirector>();sw=FindObjectOfType<PlayerVehicleSwitcher>();
+        flight=R161Flight.Current;frame=flight.Frame;
+        passage=FindObjectOfType<R08Passage>();
+        rivals=R162Rivals.Current;board=FindObjectOfType<R162Sprint>();
+        port=FindObjectOfType<R161Harbor>();motor=FindObjectOfType<R146Motor>();
+        yield return null;
+        R10Fleet.Instance.GetComponent<R160Quality>().Set(2,false);
+        for(int i=0;i<205;i++)yield return null;
+        inspect=new GameObject("R161 proof camera").AddComponent<Camera>();
+        inspect.CopyFrom(view.ActiveCamera);inspect.enabled=false;inspect.nearClipPlane=.04f;inspect.cullingMask&=~(1<<5);
+        mix=new BinaryWriter(File.Create(dir+"native.f32"));
+        cue=new StreamWriter(dir+"clips.csv");
+        var active=AudioRenderer.Start();
+        Debug.Log($"ROAD AUDIO {active} {AudioSettings.outputSampleRate} {AudioSettings.speakerMode}");
+        car=sw.CurrentCar;rb=car.GetComponent<Rigidbody>();
+        flight.Choose(1,false);
+        for(k=0;k<4;k++){
+            lane=k==0?0:k==1?-1:1;
+            exterior=k==0||k==3;
+            test="film";target=147;
+            var so=new SerializedObject(view);
+            so.FindProperty("desktopCockpit").boolValue=!exterior;so.ApplyModifiedPropertiesWithoutUndo();view.SendMessage("Apply");
+            taken=0;maxNoise=0;simultaneous=0;sources=0;live=false;
+            Horizontal=Acceleration=BrakeReverse=0;Place(2804);
+            for(int i=0;i<34;i++){car.CarControl=this;yield return null;}
+            rb.velocity=car.transform.forward*(target/3.6f);
+            lift=flight.Flights;down=flight.Landings;seedChimes=passage.Chimes;
+            live=true;
+            while(taken<420)yield return null;
+            live=false;
+            int taps=passage.Chimes-seedChimes;
+            Debug.Log($"R161 FILM lane={lane} outside={exterior} taken={taken} launch={flight.Flights-lift} land={flight.Landings-down} audioPeak={maxNoise:F5} ring={taps} recovered={flight.Recoveries} opponents={rivals.Count} mask={rivals.DecisionMask} opponentAir={rivals.Lifts} simultaneous={simultaneous} audible={sources} P={board.Position}");
+            if(taps!=1 || (lane==1&&(flight.Flights-lift!=1||flight.Landings-down!=1||maxNoise<.001f)))lamps++;
+        }
+        mix.Close();cue.Close();AudioRenderer.Stop();
+        Debug.Log($"ROUND FILM {index} errors={lamps}");EditorApplication.Exit(lamps>0?8:0);
+    }
+    void LateUpdate(){
+        if(mix==null)return;
+        var p=frame.InverseTransformPoint(rb.position);
+        float z=p.z;
+        bool run=live&&taken<420 && z>=2826;
+        int samples=AudioRenderer.GetSampleCountForCaptureFrame();
+        if(samples>0)using(var data=new Unity.Collections.NativeArray<float>(samples*2,Unity.Collections.Allocator.Temp)){
+            AudioRenderer.Render(data);
+            if(run){
+                var buffer=data.ToArray();byte[] bin=new byte[buffer.Length*4];
+                System.Buffer.BlockCopy(buffer,0,bin,0,bin.Length);mix.Write(bin);
+            }
+        }
+        if(!run)return;
+        maxNoise=Mathf.Max(maxNoise,flight.Sound.Peak);
+        bool opponentAir=rivals.Airborne(0)||rivals.Airborne(1)||rivals.Airborne(2);
+        if(opponentAir&&flight.InAir)simultaneous++;
+        sources=Mathf.Max(sources,board.Audible);
+        cue.WriteLine(System.FormattableString.Invariant($"{index},{mix.BaseStream.Position/8},{k},{z:F3},{rb.velocity.magnitude*3.6f:F1},{flight.Wheels},{flight.InAir},{flight.Sound.Wind:F3},{flight.Sound.Peak:F4},{car.EngineRPM:F2},{car.CurrentGear},{car.ContactGrip:F3},{motor.Load:F4},{board.Audible},{rivals.Count},{opponentAir},{rivals.LocalPosition(0).z:F2},{rivals.LocalPosition(1).z:F2},{rivals.LocalPosition(2).z:F2},{port.RoutePhase:F4},{port.HoistHeight:F3}"));
+        string file="frames/T"+index.ToString("D4");
+        if(!exterior){
+            cam=view.ActiveCamera;
+            Shot(file);
+        }else{
+            cam=inspect;
+            if(k==0){
+                float wide=Mathf.SmoothStep(0,1,Mathf.InverseLerp(2894,3040,z));
+                float home=Mathf.SmoothStep(0,1,Mathf.InverseLerp(3180,3338,z));
+                float blend=wide*(1-home);
+                Vector3 look=Vector3.Lerp(p+Vector3.up*.8f,P(z+22),.47f+.38f*blend);
+                Vector3 eye=Vector3.Lerp(p+new Vector3(0,3.5f,-7.9f),P(z-32)+new Vector3(7,21,0),blend);
+                Look(file,eye,look,54+blend*7);
+            }else{
+                float w=Mathf.SmoothStep(0,1,Mathf.InverseLerp(2966,3078,z))*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(3116,3205,z)));
+                var back=p+new Vector3(-.4f,3.3f,-8);
+                // Track from above the outside shoulder. No artificial roll or shake.
+                var flank=p+new Vector3(-12,5.1f,-7f+.22f*Mathf.Clamp(z-3096,-10,13));
+                var look=Vector3.Lerp(p+new Vector3(0,.65f,4.5f),p+new Vector3(.8f,.42f,6.2f),w);
+                Look(file,Vector3.Lerp(back,flank,w),look,51+2*w);
+            }
+        }
+        if(taken%30==0)Debug.Log($"ROLL frame={index} k={k} z={z:F2} speed={rb.velocity.magnitude*3.6f:F1} wheels={flight.Wheels}");
+        if(exterior){
+            int flag=k==0?0:8;
+            int n=Mathf.RoundToInt(begin)-flag;
+            if(n>=0&&n<8 && z>=points[n]){
+                begin++;
+                string stem=k==0?"a":"b";
+                Look(stem+n+"Wide",new Vector3(541,152,Mathf.Min(z-32,3020)),new Vector3(530,130,z+19),60);
+                Look(stem+n+"Chase",p+new Vector3(-3,3.1f,-7.1f),p+new Vector3(.66f,.65f,5.4f),47);
+                Look(stem+n+"Track",p+new Vector3(-10,4.8f,-1),p+new Vector3(1,.51f,5),59);
+                if(n==4||n==5){
+                    Look(stem+n+"Jump",new Vector3(568,135,3096),new Vector3(552,128,3096),53);
+                    Look(stem+n+"Close",p+new Vector3(-5,1.9f,-4.4f),p+new Vector3(0,.7f,1.3f),46);
+                    Look(stem+n+"Pair",new Vector3(532,134,3084),new Vector3(551,128,3098),55);
+                }
+            }
+        }
+        index++;taken++;
+    }
+    readonly float[] points={2852,2928,2993,3064,3086,3094,3116,3322};
+}
+#endif

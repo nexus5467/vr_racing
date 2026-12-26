@@ -47,7 +47,7 @@ namespace PG
         public bool StopEmitFX { get; set; }
         public float Radius { get { return WheelCollider.radius; } }
         public Vector3 LocalPositionOnAwake { get; private set; }       //For CarState
-        
+
         public bool IsSteeringWheel { get { return !Mathf.Approximately (0, SteerPercent); } }
 
         Transform[] ViewChilds;
@@ -70,14 +70,15 @@ namespace PG
         const float TemperatureChangeSpeed = 0.1f;
         float GroundStiffness;
         float BrakeSpeed = 2;
+        internal float LandingContact=1f;
         float CurrentBrakeTorque;
 
         GroundConfig _CurrentGroundConfig;
         public GroundConfig CurrentGroundConfig         //When the ground changes, the grip of the wheels changes.
-        { 
-            get 
-            { 
-                return _CurrentGroundConfig; 
+        {
+            get
+            {
+                return _CurrentGroundConfig;
             }
             set
             {
@@ -190,7 +191,7 @@ namespace PG
         /// </summary>
         void ApplyStiffness ()
         {
-            float stiffness = GroundStiffness;
+            float stiffness = GroundStiffness * LandingContact;
             var friction = WheelCollider.forwardFriction;
             friction.stiffness = stiffness;
             WheelCollider.forwardFriction = friction;

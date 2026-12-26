@@ -178,7 +178,9 @@ namespace VRRacing.Desktop
             float pedal=driver.CarControl!=null?Mathf.Clamp01(driver.CarControl.Acceleration):0;
             float demand=Mathf.Clamp01(driver.CurrentAcceleration);
             float force=Mathf.Clamp01(.81f*demand+.19f*Mathf.Max(0,driver.EngineLoad));
-            Load=Mathf.Lerp(Load,force,1-Mathf.Exp(-dt*(force>Load?19:9)));
+            float coast=driver.FlightUnload;
+            force*=1-coast*(Electric?.91f:.75f);
+            Load=Mathf.Lerp(Load,force,1-Mathf.Exp(-dt*(coast>.01f?25:force>Load?19:9)));
             Gear=driver.CurrentGear;
             bool live=driver.EngineIsOn&&!R148Drive.Starting&&!jump;
             bool change=Gear>0&&previous>0&&Gear!=previous;
@@ -205,13 +207,13 @@ namespace VRRacing.Desktop
             float fx=mix?mix.FXLevel:.53f;
             synth.Gear=Gear;synth.Cabin=cabin?1:0;synth.Pan=pan;
             if(road){
-                synth.Track=road.RollNoise;synth.Impact=road.Thump;
+                synth.Track=road.RollNoise*(1-coast);synth.Impact=road.Thump;
                 synth.Width=road.Balance;synth.Material=road.Texture;
             }
             synth.Tunnel=Tunnel;synth.Load=Load;synth.Rpm=Rpm;synth.Rev=rev;
-            synth.Speed=Mathf.Clamp(speed,0,155);
+            synth.Speed=Mathf.Clamp(Electric?Mathf.Lerp(speed,driver.ShaftSpeed,coast):speed,0,155);
             synth.Brake=Mathf.Clamp01(driver.CurrentBrake);
-            synth.Boost=Mathf.Clamp01(Mathf.Max(driver.CurrentTurbo,rev*Load)+(driver.InBoost?.2f:0));
+            synth.Boost=(1-.86f*coast)*Mathf.Clamp01(Mathf.Max(driver.CurrentTurbo,rev*Load)+(driver.InBoost?.2f:0));
             // Reserve headroom on long pulls without losing the quieter idle,
             // coast and downshift tails. The motor smooths this target per sample.
             float pull=Mathf.SmoothStep(0,1,Load*.80f+rev*.46f);

@@ -99,6 +99,7 @@ namespace VRRacing.Desktop
             Instance=g.AddComponent<R10Fleet>();g.AddComponent<R10Route>();g.AddComponent<R11Companion>();g.AddComponent<R11Weather>();
             g.AddComponent<R146World>();g.AddComponent<R146Motor>();g.AddComponent<R147Panel>();g.AddComponent<R148Drive>();
             g.AddComponent<R161Flight>();
+            g.AddComponent<R162Rivals>();g.AddComponent<R162Sprint>();
         }
         void OnEnable(){
             PlayerVehicleSwitcher.PlayerVehicleChanged+=Select;

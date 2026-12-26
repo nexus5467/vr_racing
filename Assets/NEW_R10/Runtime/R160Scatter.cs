@@ -40,6 +40,20 @@ namespace VRRacing.Desktop
                     nearest=q.z;
                     winner=new Vector4(q.x,q.z,.91f+oblique*1.04f,1);
                 }
+                // The finale uses visual pace cars. Reuse the same angular mask
+                // without giving a second vehicle collision or shadow geometry.
+                var rivals=R162Rivals.Current;
+                var ride=R161Flight.Current;
+                if(rivals&&rivals.Running&&ride&&ride.Frame){
+                    var toLamp=inverse*ride.Frame.localToWorldMatrix;
+                    for(int i=0;i<rivals.Count;i++){
+                        if(rivals.Airborne(i))continue;
+                        Vector3 q=toLamp.MultiplyPoint3x4(rivals.LocalPosition(i));
+                        if(q.z<3.8f||q.z>=nearest||Mathf.Abs(q.y)>1.2f+.036f*q.z||Mathf.Abs(q.x)>1.5f+.36f*q.z)continue;
+                        nearest=q.z;
+                        winner=new Vector4(q.x,q.z,.95f,1);
+                    }
+                }
             }
             if(winner.w>0||blocked)Shader.SetGlobalVector(ScreenCar,winner);
             blocked=winner.w>0;

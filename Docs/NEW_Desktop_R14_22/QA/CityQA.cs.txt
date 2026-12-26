@@ -1,0 +1,113 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.Collections;
+using VRRacing;
+
+[DefaultExecutionOrder(2300)]
+public class R162Runner:MonoBehaviour
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Init()
+    {
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");
+        new GameObject("R162 city traffic QA").AddComponent<R162Runner>();
+    }
+    readonly PG.RaceAIControl[] bots=new PG.RaceAIControl[3];
+    readonly PG.CarController[] cars=new PG.CarController[3];
+    readonly float[] maxKmh=new float[3],before=new float[3];
+    readonly bool[] reached=new bool[3];
+    float start,dt;
+    int failures;
+    void Check(bool ok,string type,int id=0)
+    {
+        if(ok)return;
+        failures++;Debug.LogError($"ROUND CITY FAIL {type} id={id}");
+    }
+    void Update(){
+        if(Time.realtimeSinceStartup-start>300){Debug.LogError("ROUND CITY FAIL timeout");EditorApplication.Exit(8);}
+    }
+    void Report(string key,bool enabled)
+    {
+        for(int j=0;j<3;j++){
+            var b=bots[j];var c=cars[j];
+            var tune=c.GetComponent<VehicleSubstepTuner>();
+            bool live=c.gameObject.activeInHierarchy;
+            bool ok=tune&&tune.enabled&&!tune.Settings&&tune.SpeedThreshold==30f&&tune.SubstepsBelowThreshold==24&&tune.SubstepsAboveThreshold==6;
+            Check(live==enabled,"activity",j+1);
+            Check(ok&&c.Wheels.Length==4,"tuner",j+1);
+            if(enabled)Check(ReferenceEquals(c.CarControl,b)&&b.isActiveAndEnabled,"control",j+1);
+            Check(b.AIPath&&b.AIPath.gameObject.activeInHierarchy==enabled,"path",j+1);
+            Check(Mathf.Approximately(dt,Time.fixedDeltaTime),"clock",j+1);
+            Debug.Log(System.FormattableString.Invariant($"ROUND CITY {key} id={j+1} active={live} driver={ReferenceEquals(c.CarControl,b)} tuner={ok} wheels={c.Wheels.Length} progress={b.ProgressDistance:F1} length={b.AIPath.Length:F1} finished={b.Finished} speed={c.RB.velocity.magnitude*3.6f:F1} peak={maxKmh[j]:F1} dt={Time.fixedDeltaTime:F7}"));
+        }
+    }
+    IEnumerator Start()
+    {
+        start=Time.realtimeSinceStartup;
+        QualitySettings.vSyncCount=0;Time.captureDeltaTime=.05f;
+        for(int j=0;j<4;j++)yield return null;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();
+        if(!sw||!sw.CurrentCar){Debug.LogError("ROUND CITY FAIL no player");EditorApplication.Exit(7);yield break;}
+        var player=sw.CurrentCar;
+        dt=Time.fixedDeltaTime;
+        var rig=player.RB;
+        var original=rig.constraints;
+        var input=player.CarControl;
+        var tuner=player.GetComponent<VehicleSubstepTuner>();
+        var sky=new Vector3(1420,57,390);
+        rig.velocity=rig.angularVelocity=Vector3.zero;
+        rig.constraints=RigidbodyConstraints.FreezeAll;
+        for(int t=0;t<80;t++){
+            rig.position=sky;rig.transform.position=sky;
+            yield return null;
+            if(t>12&&GameObject.Find("AI Car 1")&&GameObject.Find("AI Car 2")&&GameObject.Find("AI Car 3"))break;
+        }
+        for(int j=0;j<3;j++){
+            var go=GameObject.Find("AI Car "+(j+1));
+            if(!go||!go.TryGetComponent(out bots[j])||!go.TryGetComponent(out cars[j])||!bots[j].AIPath){
+                Debug.LogError("ROUND CITY FAIL missing opponent "+(j+1));EditorApplication.Exit(7);yield break;
+            }
+        }
+        Report("start",true);
+        for(int t=0;t<260;t++)yield return null;
+        Report("run",true);
+        for(int j=0;j<3;j++){
+            before[j]=bots[j].ProgressDistance;
+            Check(before[j]>10f,"stalled",j+1);
+        }
+        // Only move the observer. The CityRaceManager performs the real sleep and wake.
+        rig.transform.position=rig.position=sky+Vector3.up*120f;
+        Physics.SyncTransforms();yield return new WaitForSecondsRealtime(.73f);
+        Report("sleep",false);
+        rig.transform.position=rig.position=sky;
+        Physics.SyncTransforms();yield return new WaitForSecondsRealtime(.73f);
+        Report("wake",true);
+        for(int t=0;t<3000;t++){
+            int finished=0;
+            for(int j=0;j<3;j++){
+                maxKmh[j]=Mathf.Max(maxKmh[j],cars[j].RB.velocity.magnitude*3.6f);
+                reached[j]|=bots[j].Finished;
+                if(reached[j])finished++;
+            }
+            if(t==700)Report("mid",true);
+            if(finished==3)break;
+            yield return null;
+        }
+        Report("end",true);
+        int complete=0;
+        for(int j=0;j<3;j++){
+            Check(bots[j].ProgressDistance>before[j]+20f,"resume",j+1);
+            if(reached[j])complete++;
+        }
+        bool sameCar=sw.CurrentCar==player&&tuner==player.GetComponent<VehicleSubstepTuner>();
+        bool sameControl=ReferenceEquals(input,player.CarControl);
+        Check(sameCar,"player");
+        Check(sameControl,"player control");
+        rig.constraints=original;
+        Debug.Log($"ROUND CITY complete={complete}/3 errors={failures} player={sameCar} input={sameControl} dt={Time.fixedDeltaTime:F7}");
+        EditorApplication.Exit(failures==0&&complete==3?0:9);
+    }
+}
+#endif

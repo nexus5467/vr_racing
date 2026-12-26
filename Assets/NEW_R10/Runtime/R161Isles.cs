@@ -51,10 +51,18 @@ namespace VRRacing.Desktop
             live=item;
             return item;
         }
+        // Visual-only override for a non-colliding rival on a separate lane.
+        // The support collider remains exclusively under R161Flight control.
+        bool rivalGap;
+        public static void SetRivalGap(bool request){
+            if(!Ready||live.rivalGap==request)return;
+            live.rivalGap=request;
+            live.gapDisplay.enabled=live.support.enabled&&!request;
+        }
         public static void SetSupport(bool enabled){
             if(!Ready||!live.support)return;
             if(live.support.enabled!=enabled)live.support.enabled=enabled;
-            live.gapDisplay.enabled=enabled;
+            live.gapDisplay.enabled=enabled&&!live.rivalGap;
         }
         static float Centre(float z){
             // Fit to the unchanged two-metre approach curve, exact on the straight.

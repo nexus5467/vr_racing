@@ -94,6 +94,7 @@ namespace VRRacing.Desktop
         void Clear(bool keepDeck=false){
             active=Armed=decided=InAir=false;
             Lane=0;Comfort=0;LandingValve=0;valveAge=2;rescue=overturned=flyTime=0;
+            if(driver)driver.ClearIslandDrive();
             if(Sound)Sound.ResetFlight();
             if(shade)shade.Cover(0);
             if(!keepDeck)deckLocked=false;
@@ -132,14 +133,16 @@ namespace VRRacing.Desktop
             Comfort=Mathf.MoveTowards(Comfort,smooth,dt*2.5f);
             // Choose the whole flat bridge before its first joint. Never swap
             // slopes under a car that brakes on the lip or backs up on the deck.
+            var rivals=R162Rivals.Current;
+            bool occupied=rivals&&rivals.OnBridge;
             if(z<Lip-142 || z>R161Isles.BypassEnd+45){
-                if(deckLocked||R161Isles.BypassEnabled){
+                if(!occupied&&(deckLocked||R161Isles.BypassEnabled)){
                     R161Isles.SetBypass(false);
                     deckLocked=false;
                 }
             }else if(!deckLocked && z<R161Isles.BypassStart-9 && z>R161Isles.BypassStart-23){
                 bool flat=Mode==2 || kph<MinSpeed+1 || kph>MaxSpeed-2;
-                if(flat!=R161Isles.BypassEnabled)R161Isles.SetBypass(flat);
+                if(!occupied&&flat!=R161Isles.BypassEnabled)R161Isles.SetBypass(flat);
                 deckLocked=true;
             }
             if(z<Lip-56 || z>Lip+68){
@@ -168,6 +171,7 @@ namespace VRRacing.Desktop
                 R161Isles.SetSupport(true);
             }
             if(decided && Armed && !InAir && z>Lip-1 && z<Lip+8 && v.z>0 && Wheels==0){
+                driver.LeaveIslandRamp(roster.CurrentIndex);
                 InAir=true;Flights++;LaunchZ=z;LastSpeed=kph;flyTime=0;Sound.Launch(v.z);
             }
             if(InAir){
@@ -199,6 +203,7 @@ namespace VRRacing.Desktop
                 (p.y<122.4f || Mathf.Abs(p.x-Centre)>43 || overturned>.55f || (InAir&&(flyTime>1.45f||z>Lip+60)));
             if(outside){
                 LandingValve=0;valveAge=2;
+                driver.ClearIslandDrive();
                 relocated=false;rescue=.001f;Sound.ResetFlight();InAir=false;
                 EnsureFade();
             }

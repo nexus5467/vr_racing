@@ -17,8 +17,8 @@ namespace PG
         public event System.Action<float> OnStartEngineAction;        //Start engine action with StartEngineDellay parametr
         public event System.Action OnStopEngineAction;
 
-        public float CurrentMotorTorque 
-        { 
+        public float CurrentMotorTorque
+        {
             get
             {
                 return
@@ -28,7 +28,7 @@ namespace PG
                     (Steer.TCS > 0 ? TCSMultiplayer : 1) *
                     (Engine.SpeedLimit > 0? Mathf.InverseLerp(Engine.SpeedLimit, Engine.SpeedLimit * 0.5f, CurrentSpeed) : 1)
                     ;
-            } 
+            }
         }
 
         public bool EngineIsOn { get; private set; }
@@ -76,6 +76,7 @@ namespace PG
 
         void FixedUpdateEngine ()
         {
+            if(FlightHold&&!EngineIsOn)ClearIslandDrive();
             //Engine on/off logic
             if (!EngineIsOn)
             {
@@ -90,12 +91,12 @@ namespace PG
                         StartEngine ();
                     }
                 }
-                
+
                 return;
             }
 
-            //Acceleration control logic. 
-            //If the automatic transmission is turned on, the gear is in reverse and the brake/reverse button is pressed, the car will drive in reverse and vice versa. 
+            //Acceleration control logic.
+            //If the automatic transmission is turned on, the gear is in reverse and the brake/reverse button is pressed, the car will drive in reverse and vice versa.
             //If the automatic transmission is turned off, then to drive back you need to select the reverse gear and press the acceleration button.
 
             if (CarControl == null || BlockControl)
@@ -168,10 +169,10 @@ namespace PG
             {
                 avgRPM = Engine.MinRPM;
             }
-            
+
             EngineLoad = 0;
 
-            if (!InCutOff)
+            if (!(FlightHold && IslandEngine(avgRPM)) && !InCutOff)
             {
                 //Calculation of the current engine rpm.
                 if (!Gearbox.HasRGear && CurrentGear == -1)
@@ -211,9 +212,9 @@ namespace PG
                 float rpmToCutOffNormolize = (EngineRPM / Engine.CutOffRPM).Clamp ();
                 float targetTurbo = InChangeGear || CurrentAcceleration < 0.2f? 0: rpmToCutOffNormolize;
                 CurrentTurbo = Mathf.Lerp (
-                    CurrentTurbo, 
-                    targetTurbo, 
-                    (targetTurbo > CurrentTurbo ? Engine.TurboIncreaseSpeed * rpmToCutOffNormolize : Engine.TurboDecreaseSpeed) * Time.fixedDeltaTime); 
+                    CurrentTurbo,
+                    targetTurbo,
+                    (targetTurbo > CurrentTurbo ? Engine.TurboIncreaseSpeed * rpmToCutOffNormolize : Engine.TurboDecreaseSpeed) * Time.fixedDeltaTime);
             }
 
             //Boost logic

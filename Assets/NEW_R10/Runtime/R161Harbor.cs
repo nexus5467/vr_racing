@@ -14,7 +14,43 @@ namespace VRRacing.Desktop
         public int Triangles{get;private set;}
         public int Visible{get;private set;}
         public int VisibleTriangles{get;private set;}
+        // One shared upload per visible frame. Cabin centres are in the
+        // R08Passage frame and use the same displacements as the vertices.
+        public Vector3 CabinA {get;private set;}
+        public Vector3 CabinB {get;private set;}
+        public Vector3 Cargo {get;private set;}
+        public float RoutePhase {get;private set;}
+        public float HoistHeight {get;private set;}
+        public int MovingParts=>Visible>0?3:0;
+        static readonly int Travel=Shader.PropertyToID("_R162Travel");
         Material material;
+        float clock;
+        static float Ease(float x){x=Mathf.Clamp01(x);return x*x*(3-2*x);}
+        internal static Vector4 Motion(float seconds)
+        {
+            // Counterbalanced cars meet at mid-span with 4.8 m between tracks.
+            // A level seat apron at either end precedes the free cable sag.
+            float leg=Mathf.PingPong((seconds+0.86f)/15f,1);
+            float u=Ease((leg-.07f)/.86f);
+            float t=Mathf.Clamp01((u-.09f)/.82f);
+            float sag=-11.2f*t*(1-t);
+            // Lift first, run the trolley only after the load is high,
+            // then lower onto the opposite pad before changing direction.
+            float q=Mathf.PingPong((seconds+1.9f)/13f,1);
+            float hoist=Ease((q-.065f)/.24f)*(1-Ease((q-.695f)/.24f));
+            float stroke=Ease((q-.31f)/.38f);
+            return new Vector4(85*u,sag,16*stroke-8,10.9f*hoist);
+        }
+        void Drive(float dt){
+            clock=Mathf.Repeat(clock+dt,390f);
+            Vector4 m=Motion(clock);
+            RoutePhase=m.x/85;
+            HoistHeight=m.w;
+            CabinA=new Vector3(487+m.x,154.4f+m.y,3068.3f);
+            CabinB=new Vector3(572-m.x,154.4f+m.y,3073.1f);
+            Cargo=new Vector3(574,129.55f+m.w,3112+m.z);
+            material.SetVector(Travel,m);
+        }
         readonly Mesh[] geo=new Mesh[3];
         readonly MeshRenderer[] parts=new MeshRenderer[3];
         readonly int[] counts=new int[3];
@@ -62,6 +98,7 @@ namespace VRRacing.Desktop
                     if(b.BaseStream.Position!=b.BaseStream.Length)throw new InvalidDataException("R161 harbour trailing data");
                 }
             }finally{Resources.UnloadAsset(asset);}
+            Drive(0);
             Debug.Log($"R161 harbour ready groups={MeshCount} triangles={Triangles}");
         }
         void LateUpdate()
@@ -71,6 +108,7 @@ namespace VRRacing.Desktop
             Transform eye=passage&&passage.listenerOverride?passage.listenerOverride:cam?cam.transform:null;
             bool live=eye&&(!passage||passage.Inside);
             float distance=live?Mathf.Abs(transform.InverseTransformPoint(eye.position).z-3115):3000;
+            if(live&&distance<2050)Drive(Time.deltaTime);
             Visible=0;VisibleTriangles=0;
             for(int k=0;k<parts.Length;k++){
                 var r=parts[k];if(!r)continue;

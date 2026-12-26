@@ -1,0 +1,133 @@
+R161 aperture Barriers_0002 removed=912
+R161 aperture Markings_0003 removed=304
+R161 aperture FinishFins_0006 removed=288
+R161 aperture Ribs_Pylons_0005 removed=192
+R161 fork ready plate=922 rail=1844 support=168
+R161 harbour ready groups=3 triangles=54530
+R161 fork ready=True root=(-8674.50, -98.00, -787.00) frame=(-8674.50, -98.00, -787.00) entry=(-11564.48, 28.00, -514.02)
+R162 rivals ready 3 shared 812 proxies
+R161 TEST frame=(-8674.50, -98.00, -787.00) car=0 up=(0.00, 1.00, 0.00) lip=(529.53, 126.00, 3082.00) world=(-11791.02, 28.00, -529.26)
+R162 CHECK 0 rivals; harbor groups=3 tri=54530 moving=0
+R162 RACE jump slot=0 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=13.53 overlap=0 lifts=1 land=1 simultaneous=0.450 pass=0 P=3 split=0.38 visible=2
+R162 RACE coast slot=0 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=7.02 pair=16.67 overlap=0 lifts=1 land=1 simultaneous=0.550 pass=0 P=3 split=0.38 visible=2
+R162 RACE main slot=0 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.72 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=1 P=2 split=0.01 visible=2
+R162 RACE left slot=0 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.37 pair=15.10 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=3 split=0.36 visible=2
+R162 RACE assist slot=0 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=6.22 pair=16.67 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=3 split=0.34 visible=2
+R162 RACE slow slot=0 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=3.65 pair=11.07 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=13.92 visible=2
+R162 RACE edge slot=0 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.71 pair=13.47 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=2.99 visible=2
+R162 RACE sprint slot=0 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=6.77 pair=15.49 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=0 lane0=1 lane1=-1 lane2=0 count=0 mask=7 merge=0 finish=0 closest=7.58 pair=16.05 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R162 RACE over slot=0 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.50 pair=17.39 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE brake slot=0 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=7.56 pair=10.30 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=7.19 visible=2
+R162 RACE jump slot=1 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=14.56 overlap=0 lifts=1 land=1 simultaneous=0.550 pass=0 P=3 split=0.31 visible=2
+R162 RACE coast slot=1 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.33 overlap=0 lifts=1 land=1 simultaneous=0.500 pass=0 P=3 split=0.33 visible=2
+R162 RACE main slot=1 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=7.05 pair=14.66 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=1 P=2 split=0.09 visible=2
+R162 RACE left slot=1 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=7.00 pair=16.05 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=3 split=0.35 visible=2
+R162 RACE assist slot=1 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.87 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=3 split=0.32 visible=2
+R162 RACE slow slot=1 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.64 pair=11.13 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.05 visible=2
+R162 RACE edge slot=1 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.18 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=2.92 visible=2
+R162 RACE sprint slot=1 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.43 pair=13.47 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=1 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=7.58 pair=16.67 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.43, 126.06, 2842.64) wheels=4 ok=True
+R162 RACE jump slot=2 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=14.50 overlap=0 lifts=1 land=1 simultaneous=0.550 pass=0 P=3 split=0.31 visible=2
+R162 RACE coast slot=2 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.33 overlap=0 lifts=1 land=1 simultaneous=0.500 pass=0 P=3 split=0.33 visible=2
+R162 RACE main slot=2 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=7.05 pair=14.66 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=1 P=2 split=0.09 visible=2
+R162 RACE left slot=2 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.97 pair=16.05 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=3 split=0.35 visible=2
+R162 RACE assist slot=2 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.89 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=3 split=0.32 visible=2
+R162 RACE slow slot=2 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.64 pair=11.13 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.05 visible=2
+R162 RACE edge slot=2 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.17 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=2.92 visible=2
+R162 RACE sprint slot=2 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.45 pair=13.47 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=2 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=7.58 pair=16.67 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R162 RACE jump slot=3 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=14.54 overlap=0 lifts=1 land=1 simultaneous=0.550 pass=0 P=3 split=0.31 visible=2
+R162 RACE coast slot=3 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.28 overlap=0 lifts=1 land=1 simultaneous=0.500 pass=0 P=3 split=0.32 visible=2
+R162 RACE main slot=3 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=7.05 pair=14.66 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=1 P=2 split=0.09 visible=2
+R162 RACE left slot=3 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.80 pair=16.05 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=3 split=0.34 visible=2
+R162 RACE assist slot=3 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.88 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=3 split=0.32 visible=2
+R162 RACE slow slot=3 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.64 pair=11.13 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.05 visible=2
+R162 RACE edge slot=3 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.16 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=2.92 visible=2
+R162 RACE sprint slot=3 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.46 pair=13.47 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=3 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=7.58 pair=16.67 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R162 RACE jump slot=4 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=14.56 overlap=0 lifts=1 land=1 simultaneous=0.550 pass=0 P=3 split=0.31 visible=2
+R162 RACE coast slot=4 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.33 overlap=0 lifts=1 land=1 simultaneous=0.500 pass=0 P=3 split=0.33 visible=2
+R162 RACE main slot=4 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=7.04 pair=14.66 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=1 P=2 split=0.09 visible=2
+R162 RACE left slot=4 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=7.00 pair=16.05 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=3 split=0.35 visible=2
+R162 RACE assist slot=4 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.88 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=3 split=0.32 visible=2
+R162 RACE slow slot=4 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.64 pair=11.13 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.05 visible=2
+R162 RACE edge slot=4 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.18 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=2.92 visible=2
+R162 RACE sprint slot=4 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.45 pair=13.47 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=4 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=7.58 pair=16.67 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R162 RACE jump slot=5 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=14.55 overlap=0 lifts=1 land=1 simultaneous=0.550 pass=0 P=3 split=0.31 visible=2
+R162 RACE coast slot=5 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.31 overlap=0 lifts=1 land=1 simultaneous=0.500 pass=0 P=3 split=0.33 visible=2
+R162 RACE main slot=5 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=7.03 pair=14.66 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=1 P=2 split=0.09 visible=2
+R162 RACE left slot=5 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=7.08 pair=16.05 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=3 split=0.35 visible=2
+R162 RACE assist slot=5 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.89 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=3 split=0.32 visible=2
+R162 RACE slow slot=5 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.64 pair=11.13 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.05 visible=2
+R162 RACE edge slot=5 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.19 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=2.93 visible=2
+R162 RACE sprint slot=5 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.45 pair=13.47 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=5 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=7.58 pair=16.67 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R162 RACE jump slot=6 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=14.56 overlap=0 lifts=1 land=1 simultaneous=0.550 pass=0 P=3 split=0.31 visible=2
+R162 RACE coast slot=6 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.28 overlap=0 lifts=1 land=1 simultaneous=0.500 pass=0 P=3 split=0.32 visible=2
+R162 RACE main slot=6 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=7.05 pair=14.66 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=1 P=2 split=0.09 visible=2
+R162 RACE left slot=6 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.95 pair=16.05 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=3 split=0.35 visible=2
+R162 RACE assist slot=6 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.87 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=3 split=0.32 visible=2
+R162 RACE slow slot=6 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.64 pair=11.13 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.05 visible=2
+R162 RACE edge slot=6 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.18 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=2.92 visible=2
+R162 RACE sprint slot=6 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.44 pair=13.47 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=6 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=7.58 pair=16.67 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.43, 126.06, 2842.64) wheels=4 ok=True
+R162 RACE jump slot=7 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=14.54 overlap=0 lifts=1 land=1 simultaneous=0.550 pass=0 P=3 split=0.31 visible=2
+R162 RACE coast slot=7 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.28 overlap=0 lifts=1 land=1 simultaneous=0.500 pass=0 P=3 split=0.32 visible=2
+R162 RACE main slot=7 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=7.05 pair=14.66 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=1 P=2 split=0.09 visible=2
+R162 RACE left slot=7 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.67 pair=16.05 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=3 split=0.34 visible=2
+R162 RACE assist slot=7 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.88 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=3 split=0.32 visible=2
+R162 RACE slow slot=7 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.64 pair=11.13 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.05 visible=2
+R162 RACE edge slot=7 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.16 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=2.92 visible=2
+R162 RACE sprint slot=7 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.46 pair=13.47 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=7 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=7.58 pair=16.67 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R162 RACE jump slot=8 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=14.56 overlap=0 lifts=1 land=1 simultaneous=0.550 pass=0 P=3 split=0.31 visible=2
+R162 RACE coast slot=8 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.28 overlap=0 lifts=1 land=1 simultaneous=0.500 pass=0 P=3 split=0.32 visible=2
+R162 RACE main slot=8 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=7.05 pair=14.66 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=1 P=2 split=0.09 visible=2
+R162 RACE left slot=8 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.97 pair=16.05 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=3 split=0.35 visible=2
+R162 RACE assist slot=8 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.60 pair=14.88 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=3 split=0.32 visible=2
+R162 RACE slow slot=8 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.64 pair=11.13 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.05 visible=2
+R162 RACE edge slot=8 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.17 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=2.92 visible=2
+R162 RACE sprint slot=8 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.44 pair=13.47 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=8 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=7.58 pair=16.67 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.43, 126.06, 2842.65) wheels=4 ok=True
+R162 RACE jump slot=9 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.35 pair=14.59 overlap=0 lifts=1 land=1 simultaneous=0.400 pass=0 P=4 split=1.45 visible=2
+R162 RACE coast slot=9 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.42 pair=13.32 overlap=0 lifts=1 land=1 simultaneous=0.350 pass=0 P=4 split=1.53 visible=2
+R162 RACE main slot=9 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=5.97 pair=13.20 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=1.21 visible=2
+R162 RACE left slot=9 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=5.58 pair=14.59 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=1.50 visible=2
+R162 RACE assist slot=9 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.42 pair=12.54 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=1.45 visible=2
+R162 RACE slow slot=9 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.62 pair=11.13 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.28 visible=2
+R162 RACE edge slot=9 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=5.78 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=3.48 visible=2
+R162 RACE sprint slot=9 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=3.67 pair=14.46 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=2 P=3 split=0.82 visible=2
+R162 RACE fall slot=9 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=6.43 pair=14.84 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.27, 126.01, 2841.91) wheels=4 ok=True
+R162 RACE jump slot=10 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=14.62 overlap=0 lifts=1 land=1 simultaneous=0.550 pass=0 P=3 split=0.29 visible=2
+R162 RACE coast slot=10 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.61 pair=15.09 overlap=0 lifts=1 land=1 simultaneous=0.600 pass=0 P=3 split=0.35 visible=2
+R162 RACE main slot=10 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=7.13 pair=14.66 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=1 P=2 split=0.08 visible=2
+R162 RACE left slot=10 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=5.52 pair=15.97 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=3 split=0.32 visible=2
+R162 RACE assist slot=10 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.61 pair=15.03 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=3 split=0.31 visible=2
+R162 RACE slow slot=10 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.66 pair=11.41 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.04 visible=2
+R162 RACE edge slot=10 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.09 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=2.90 visible=2
+R162 RACE sprint slot=10 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=6.62 pair=13.47 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=10 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=7.58 pair=16.67 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.41, 126.06, 2842.54) wheels=4 ok=True
+R162 RACE jump slot=11 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=8.05 pair=11.35 overlap=0 lifts=1 land=1 simultaneous=0.300 pass=0 P=4 split=1.24 visible=2
+R162 RACE coast slot=11 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.64 pair=14.97 overlap=0 lifts=1 land=1 simultaneous=0.300 pass=0 P=4 split=1.09 visible=2
+R162 RACE main slot=11 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.63 pair=15.67 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=0.76 visible=2
+R162 RACE left slot=11 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=6.99 pair=12.11 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=1.00 visible=2
+R162 RACE assist slot=11 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.64 pair=15.19 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=1.00 visible=2
+R162 RACE slow slot=11 lane0=-1 lane1=0 lane2=1 count=3 mask=7 merge=3 finish=3 closest=3.65 pair=11.13 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=4 split=14.24 visible=2
+R162 RACE edge slot=11 lane0=1 lane1=-1 lane2=0 count=3 mask=7 merge=3 finish=3 closest=4.25 pair=13.50 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=0 P=4 split=3.46 visible=2
+R162 RACE sprint slot=11 lane0=0 lane1=1 lane2=-1 count=3 mask=7 merge=3 finish=3 closest=7.61 pair=13.47 overlap=0 lifts=1 land=1 simultaneous=0.000 pass=2 P=1 split=0.00 visible=2
+R162 RACE fall slot=11 lane0=-1 lane1=0 lane2=1 count=0 mask=7 merge=0 finish=0 closest=7.61 pair=15.73 overlap=0 lifts=0 land=0 simultaneous=0.000 pass=0 P=0 split=0.00 visible=2
+R161 restored (522.54, 126.24, 2843.18) wheels=4 ok=True
+ROUND RUNS 110 errors=0

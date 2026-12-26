@@ -1,0 +1,18 @@
+sha256 496bc3e3d17745d3241663eff745c1e1a1a0706f43570472e47954913e03352b bytes 2525400
+tier 0 vertices 24610 faces 17360 cumulative_faces 17360
+jump gap_intrusions 0 clearance_m 1.21 outside 1.1451
+flat gap_intrusions 0 clearance_m 1.21 outside 1.21
+tier 1 vertices 26588 faces 24530 cumulative_faces 41890
+jump gap_intrusions 0 clearance_m 3.21 outside 3.0457
+flat gap_intrusions 0 clearance_m 3.21 outside 3.0457
+tier 2 vertices 15624 faces 12640 cumulative_faces 54530
+jump gap_intrusions 0 clearance_m outside outside outside
+flat gap_intrusions 0 clearance_m outside outside outside
+moving channel 1 vertices 1180 swept bounds [ 484.77   149.92  3066.775] [ 574.23   159.106 3069.825]
+cabin_side_gap_m 1.75 headroom_above_max_road_m 17.92
+moving channel 2 vertices 1180 swept bounds [ 484.77   149.92  3071.575] [ 574.23   159.106 3074.625]
+moving channel 3 vertices 224 swept bounds [ 570.833  146.28  3102.57 ] [ 577.167  147.88  3121.43 ]
+moving channel 4 vertices 40 swept bounds [ 572.635  130.74  3102.851] [ 575.365  146.62  3121.134]
+moving channel 5 vertices 744 swept bounds [ 572.12  128.01 3102.33] [ 575.88   142.015 3121.67 ]
+cycle_s 390.0 samples 39001 max cable speed 9.884 max lift speed 5.24
+Runtime integration predicates and active asset agree.

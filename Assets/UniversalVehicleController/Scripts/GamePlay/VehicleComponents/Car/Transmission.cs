@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace PG
 {
-    //This part of the component contains the gear shift logic (automatic and manual), 
+    //This part of the component contains the gear shift logic (automatic and manual),
     //and the logic for transferring torque from the engine to the drive wheels.
     public partial class CarController :VehicleController
     {
@@ -58,6 +58,11 @@ namespace PG
 
         void FixedUpdateTransmition ()
         {
+            if(FlightHold){
+                IslandTorque();
+                if(InChangeGear)ChangeGearTimer-=Time.fixedDeltaTime;
+                return;
+            }
             if (!Mathf.Approximately (CurrentAcceleration, 0) && (Gearbox.HasRGear || CurrentGear >= 0))
             {
                 var motorTorque = CurrentAcceleration * (CurrentMotorTorque * (MaxMotorTorque * AllGearsRatio[CurrentGearIndex]));
@@ -76,8 +81,8 @@ namespace PG
                     var wheel = DriveWheels[i];
                     var wheelTorque = motorTorque;
 
-                    //The torque transmitted to the wheels depends on the difference between the target RPM and the current RPM. 
-                    //If the current RPM is greater than the target RPM, the wheel will brake. 
+                    //The torque transmitted to the wheels depends on the difference between the target RPM and the current RPM.
+                    //If the current RPM is greater than the target RPM, the wheel will brake.
                     //If the current RPM is less than the target RPM, the wheel will accelerate.
 
                     if (targetWheelsRPM != 0 && Mathf.Sign (targetWheelsRPM * wheel.RPM) > 0)
@@ -106,7 +111,7 @@ namespace PG
                 ChangeGearTimer -= Time.fixedDeltaTime;
             }
 
-            //Automatic gearbox logic. 
+            //Automatic gearbox logic.
             if (!InChangeGear && Gearbox.AutomaticGearBox && IsLocalVehicle)
             {
 

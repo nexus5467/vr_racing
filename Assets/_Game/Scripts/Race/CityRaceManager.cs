@@ -128,6 +128,7 @@ namespace VRRacing
         float nextCullCheckTime;
         Transform playerTransform;
         readonly GameObject[] cachedAiCars = new GameObject[3];
+        GameObject cachedRacePath;
 
         void OnEnable()
         {
@@ -193,7 +194,7 @@ namespace VRRacing
                     cachedAiCars[i].SetActive(active);
             }
 
-            var pathGo = FindIncludingInactive(PathRootName);
+            var pathGo = cachedRacePath ? cachedRacePath : FindIncludingInactive(PathRootName);
             if (pathGo != null && pathGo.activeSelf != active)
                 pathGo.SetActive(active);
         }
@@ -249,6 +250,9 @@ namespace VRRacing
             if (active.IsValid() && active.isLoaded)
             {
                 var roots = active.GetRootGameObjects();
+                // The three cars and path are roots. Avoid walking unrelated scenery.
+                for (int j = 0; j < roots.Length; j++)
+                    if (roots[j].name == targetName) return roots[j];
                 for (int i = 0; i < roots.Length; i++)
                 {
                     if (roots[i].name == targetName)
@@ -458,6 +462,7 @@ namespace VRRacing
 
             // 先在失活状态组装好 Waypoints，再 SetActive(true) 让 PG.AIPath.Awake() 原生构建缓存（零反射）
             var root = new GameObject(PathRootName);
+            cachedRacePath = root;
             root.SetActive(false);
 
             var path = root.AddComponent<PG.AIPath>();
@@ -503,6 +508,12 @@ namespace VRRacing
                 }
 
                 PlaceCar(go, SlotPos(i + 1), yaw);
+                // These three AI overrides omit the stock 812 wheel tuner.
+                // Start applies its default 30 m/s, 24/6 substeps after Wheel.Awake.
+                // Leave Settings null, keeping the global physics timestep unchanged.
+                if (go.GetComponent<PG.RaceAIControl>() && go.GetComponent<PG.CarController>() &&
+                    !go.GetComponent<VehicleSubstepTuner>())
+                    go.AddComponent<VehicleSubstepTuner>();
                 go.SetActive(!holdOpponents);
 
                 var ctrl = go.GetComponent<PG.RaceAIControl>();

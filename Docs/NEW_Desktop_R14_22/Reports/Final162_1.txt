@@ -1,0 +1,36 @@
+R161 aperture Barriers_0002 removed=912
+R161 aperture Markings_0003 removed=304
+R161 aperture FinishFins_0006 removed=288
+R161 aperture Ribs_Pylons_0005 removed=192
+R161 fork ready plate=922 rail=1844 support=168
+R161 harbour ready groups=3 triangles=54530
+R161 fork ready=True root=(-8674.50, -98.00, -787.00) frame=(-8674.50, -98.00, -787.00) entry=(-11564.48, 28.00, -514.02)
+R162 rivals ready 3 shared 812 proxies
+STAGE City t=0 kmh=0.1 real=0.07
+R160 BENCH name=Final162_1 tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT city.enter f=1599 real=10.591488 ms=0.089 count=0
+R161 EVENT city.stop f=1627 real=10.703309 ms=0.019 count=5012
+STAGE Spiral t=1626 kmh=0.0 real=7.16
+STAGE Stone t=4979 kmh=123.4 real=14.32
+STAGE Exit t=6645 kmh=108.9 real=18.10
+R161 EVENT bridge.request f=7075 real=22.486810 ms=0.518 count=0
+R161 stream Bridge_Standalone frame=7087 seconds=22.52185 tick=7086
+R161 EVENT bridge.ready f=7087 real=22.522760 ms=36.468 count=0
+R161 EVENT bridge.prepared f=7097 real=22.553356 ms=30.451 count=10
+R161 EVENT bridge.swap f=7233 real=22.788834 ms=2.819 count=6751
+STAGE Bridge t=7260 kmh=154.7 real=19.28
+R161 EVENT ocean.request f=7270 real=22.846361 ms=0.023 count=1
+R161 EVENT ocean.companion f=7423 real=23.246800 ms=1.771 count=0
+R161 stream Ocean_Tunnel_Track frame=7423 seconds=23.24715 tick=7422
+R161 EVENT ocean.ready f=7423 real=23.249138 ms=402.800 count=0
+R161 EVENT ocean.restore f=7423 real=23.249246 ms=0.002 count=2
+R161 EVENT ocean.roots f=7423 real=23.249809 ms=0.250 count=5
+R161 EVENT ocean.voices f=7424 real=23.253245 ms=0.544 count=0
+R161 EVENT ocean.skins f=7425 real=23.258615 ms=2.537 count=0
+R161 EVENT ocean.detailFinished f=7443 real=23.290803 ms=43.935 count=10037
+STAGE Ocean t=8327 kmh=176.0 real=21.16
+STAGE Finale t=10780 kmh=140.3 real=25.67
+R161 CROSS lane=0 local=(529.93, 126.02, 3060.12) support=True flat=False kmh=147.44
+R162 TRIP Final162_1 frames=2175 lanes=7 merge=3 finish=3 minRival=9.22 minPlayer=3.00 both=0.000 takeoffs=1 touchdown=1 position=2 split=0.096 travel=85.0 district=54530
+R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=12955 wall=29.30
