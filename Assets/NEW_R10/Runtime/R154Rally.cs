@@ -4,8 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace VRRacing.Desktop
 {
-    // The preference lasts for this play session, including the change of scene
-    // between browsing and driving, and survives switching to another car and back.
+    // The stored accessory mode is independent of the current light signal.
     [DefaultExecutionOrder(1960)]
     public sealed class R154Rally : MonoBehaviour
     {
@@ -18,8 +17,7 @@ namespace VRRacing.Desktop
         R153Lamps lamps;
         bool night;
         float hintUntil;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetSession(){Mode=Choice.Auto;Current=null;}
+        internal static void Restore(Choice mode){Mode=mode;Current=null;}
         public static void Fit(Transform root,MeshRenderer optics,List<Renderer> exterior=null){
             if(root.TryGetComponent<R154Rally>(out var prior)){prior.Register(exterior);return;}
             R154Livery.Fit(root);
@@ -58,7 +56,9 @@ namespace VRRacing.Desktop
             return (k!=null&&k.kKey.wasPressedThisFrame)||(pad!=null&&pad.buttonNorth.wasPressedThisFrame);
         }
         public void Choose(Choice choice){
+            bool changed=choice!=Mode;
             Mode=choice;Sync();
+            if(changed||R156Profiles.WriteError)R155Garage.SaveChoices();
             if(lamps)hintUntil=Time.unscaledTime+2.4f;
         }
         public void Cycle(){

@@ -1,0 +1,110 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using VRRacing.Desktop;
+using VRRacing;
+public class R156Runner:MonoBehaviour{
+    string dir="../VRwork/R14/Garage156/";
+    Camera cam;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");new GameObject().AddComponent<R156Runner>();
+    }
+    float startTime;
+    void Update(){if(Time.realtimeSinceStartup-startTime>150)EditorApplication.Exit(5);}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    IEnumerator Start(){
+        startTime=Time.realtimeSinceStartup;Directory.CreateDirectory(dir);
+        Time.captureDeltaTime=1f/40; QualitySettings.vSyncCount=0;
+        yield return null; yield return null;
+        var hall=FindObjectOfType<R147Showroom>();hall.enabled=false;GameObject.Find("Dock signage").SetActive(false);cam=hall.Eye;cam.fieldOfView=49;
+        var tr=cam.transform;
+        var garage=hall.Garage;
+        void Check(bool ok,string test){if(!ok){Debug.LogError("FAIL "+test);EditorApplication.Exit(7);throw new System.Exception(test);}}
+        Directory.CreateDirectory(dir+"frames");
+        int tick=0;
+        bool film=true;
+        for(int i=0;i<12;i++){
+            var root=hall.Book.cars[i].root;string label=i.ToString("00");
+            void Frame(float x,float y,float z,float ax,float ay,float az){
+                tr.position=root.TransformPoint(x,y,z);tr.LookAt(root.TransformPoint(ax,ay,az));
+            }
+            Frame(-3.25f,1.12f,3.66f,0,.77f,.26f);
+            for(int n=0;n<60;n++)hall.Arrival.Observe(-1,.03f);
+            for(int n=0;n<38;n++)hall.Arrival.Observe(i,.03f);
+            yield return new WaitForSecondsRealtime(.26f);yield return null;
+            var axle=garage.Axles[i];var paint=garage.Coats[i];
+            Check(axle&&paint&&paint.Count>0&&axle.Style==i&&paint.Index==0,"stand "+i);
+            var original=R155Garage.Get(i);
+            Shot("default"+label);
+            Check(garage.Begin(i,false),"open "+i);
+            garage.Step(0,1);
+            garage.Step(1,1);
+            garage.End(false);
+            Check(axle.Style==i&&paint.Index==0&&R155Garage.Get(i).rim==i,"cancel "+i);
+            Check(garage.Begin(i,false),"reopen");
+            for(int n=0;n<8;n++){garage.Step(0,1);Check(paint.Index==(n+1)%8,"palette");}
+            garage.Step(1,0);
+            for(int n=0;n<12;n++){
+                garage.Step(0,1);
+                Check(axle.Style==(i+n+1)%12&&axle.Rim(0).sharedMesh==axle.Rim(2).sharedMesh,"style "+n);
+            }
+            garage.Step(1,1);garage.Step(1,2);garage.Step(1,2);
+            garage.Step(0,0,true);
+            Check(garage.Preview.ToString()==original.ToString()&&paint.Index==0,"factory "+i);
+            garage.Step(0,(i*3+2)%7+1);
+            yield return null;yield return null;
+            Shot("menu"+label);
+            garage.Step(1,2);
+            garage.Step(1,3);
+            garage.Step(1,2-garage.Preview.brake);
+            garage.ChangeView();yield return null;yield return null;
+            Shot("detail"+label);
+            if(i==0||i==11||i==6){garage.ChangeView();yield return null;yield return null;Shot("alt"+label);}
+            garage.End(true);
+            GameObject.Find("Dock signage")?.SetActive(false);
+            Check(R155Garage.Get(i).rim==(i+2)%12&&R155Garage.Get(i).paint==paint.Index,"saved "+i);
+            yield return null;
+            Frame(-3.25f,1.12f,3.66f,0,.77f,.26f);
+            Shot("custom"+label);
+            Check(garage.Begin(i,false),"reset open");
+            garage.Step(0,0,true);garage.End(true);
+            GameObject.Find("Dock signage")?.SetActive(false);
+            Check(R155Garage.Get(i).ToString()==original.ToString(),"factory state "+i);
+            if(film){
+                for(int k=0;k<72;k++){
+                    float u=k/71f;
+                    var pivot=axle.Rim(0).transform.position;
+                    if(k<35){
+                        Frame(-3.03f-u*.53f,1.02f+u*.12f,3.94f-u*1.1f,0,i==11?.9f:.72f,.26f);
+                    }else{
+                        if(i==0&&k>=53){
+                            Frame(.82f,.46f,-3.48f+(u-.75f)*.91f,.54f,.405f,-2.17f);
+                        }else if(k>=54){
+                            Frame(-1.56f,1.32f,1.93f-(u-.75f)*1.74f,-.51f,1.012f,.21f);
+                        }else{
+                            tr.position=pivot+root.TransformDirection(new Vector3(-1.32f,.15f,.98f-u*1.24f));
+                            tr.LookAt(pivot);
+                        }
+                    }
+                    yield return null;
+                    Shot("frames/T"+tick++.ToString("D4"));
+                }
+            }
+            Debug.Log($"ROUND {i} {root.name}");
+        }
+        Debug.Log("ROUND DONE frames="+tick);EditorApplication.Exit(0);
+    }
+}
+#endif

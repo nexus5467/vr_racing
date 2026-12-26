@@ -1,0 +1,13 @@
+ 0 static sag 10.21 mm, patch 119.4..148.8 mm, max bulge 3.75 mm
+ 1 static sag 12.23 mm, patch 119.4..148.8 mm, max bulge 3.76 mm
+ 2 static sag 10.68 mm, patch 119.4..148.8 mm, max bulge 3.73 mm
+ 3 static sag 9.75 mm, patch 119.3..148.8 mm, max bulge 3.70 mm
+ 4 static sag 13.00 mm, patch 148.7..177.9 mm, max bulge 4.00 mm
+ 5 static sag 11.61 mm, patch 119.4..148.8 mm, max bulge 3.72 mm
+ 6 static sag 10.37 mm, patch 119.4..148.8 mm, max bulge 3.74 mm
+ 7 static sag 10.76 mm, patch 119.4..148.8 mm, max bulge 3.73 mm
+ 8 static sag 11.30 mm, patch 101.7..135.1 mm, max bulge 3.72 mm
+ 9 static sag 13.77 mm, patch 135.1..168.2 mm, max bulge 4.23 mm
+10 static sag 10.99 mm, patch 119.4..148.8 mm, max bulge 3.72 mm
+11 static sag 14.62 mm, patch 156.0..184.4 mm, max bulge 5.56 mm
+all tests passed

@@ -1,0 +1,24 @@
+R156 garage restored 12
+R156 812 retired four donor pipes
+PROFILE isolated True
+PROFILE applied 0 1/3/2/2 True
+PROFILE applied 1 2/4/2/1 True
+PROFILE applied 2 3/5/2/3 True
+PROFILE applied 3 4/6/2/1 True
+PROFILE applied 4 5/7/2/2 True
+PROFILE applied 5 6/8/2/0 True
+PROFILE applied 6 7/9/2/1 True
+PROFILE applied 7 1/10/2/1 True
+PROFILE applied 8 2/11/2/1 True
+PROFILE applied 9 3/0/2/1 True
+PROFILE applied 10 4/1/2/3 True
+PROFILE applied 11 5/2/2/1 True
+PROFILE rack True
+PROFILE cancel intact True
+PROFILE no staged profile True
+R156 garage recovered from backup
+PROFILE fallback True
+PROFILE repair True
+R156 garage restored 12
+PROFILE factory True
+ROUND DONE reload

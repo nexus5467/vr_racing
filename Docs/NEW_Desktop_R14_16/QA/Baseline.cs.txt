@@ -1,0 +1,87 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using VRRacing.Desktop;
+using VRRacing;
+public class R156Runner:MonoBehaviour{
+    string dir="../VRwork/R14/Before156/";
+    Camera cam;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");new GameObject().AddComponent<R156Runner>();
+    }
+    float startTime;
+    void Update(){if(Time.realtimeSinceStartup-startTime>150)EditorApplication.Exit(5);}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    IEnumerator Start(){
+        startTime=Time.realtimeSinceStartup;Directory.CreateDirectory(dir);
+        Time.captureDeltaTime=1f/40; QualitySettings.vSyncCount=0;
+        yield return null; yield return null;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();var viewer=FindObjectOfType<XrViewDirector>();
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        for(int n=0;n<203;n++)yield return null;
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        var origin=sw.CurrentCar.transform;Vector3 p=origin.position;Quaternion rot=origin.rotation;
+        void Mode(bool inside){
+           var so=new SerializedObject(viewer);so.FindProperty("desktopCockpit").boolValue=inside;
+           so.ApplyModifiedPropertiesWithoutUndo();viewer.SendMessage("Apply");
+        }
+        var cameraObject=new GameObject("Inspection");
+        cam=cameraObject.AddComponent<Camera>();cam.enabled=false;cam.CopyFrom(viewer.ActiveCamera);cam.enabled=false;
+        cam.nearClipPlane=.04f;cam.fieldOfView=48;cam.cullingMask&=~(1<<5);
+        for(int i=0;i<12;i++){
+            if(i>0){sw.SwitchToNext();yield return null;}
+            var car=sw.CurrentCar;var t=car.transform;var rb=car.GetComponent<Rigidbody>();
+            rb.position=p+Vector3.up*.1f;rb.rotation=rot;rb.velocity=rb.angularVelocity=Vector3.zero;
+            t.SetPositionAndRotation(rb.position,rot);Physics.SyncTransforms();
+            Mode(false);
+            for(int k=0;k<22;k++)yield return null;
+            string label=i.ToString("00");
+            foreach(var r in t.GetComponentsInChildren<MeshRenderer>()){
+                if(!r.enabled)continue;
+                var mats=r.sharedMaterials;
+                for(int j=0;j<mats.Length;j++){
+                    var m=mats[j];if(!m||!m.shader)continue;
+                    var n=m.name+" "+m.shader.name;
+                    if(System.Text.RegularExpressions.Regex.IsMatch(n,"(mirror|glass|lens|pane|reflect|canopy|wind|opacity)",System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                        Debug.Log($"CLEAR {i} {r.name}[{j}] {n} queue={m.renderQueue} outside={!r.forceRenderingOff}");
+                }
+            }
+            void Frame(float x,float y,float z,float ax,float ay,float az){
+                cam.transform.position=t.TransformPoint(x,y,z);cam.transform.LookAt(t.TransformPoint(ax,ay,az));
+            }
+            float zf=1.35f;
+            foreach(var w in t.GetComponentsInChildren<WheelCollider>())if(t.InverseTransformPoint(w.transform.position).z>.1f)zf=t.InverseTransformPoint(w.transform.position).z;
+            var wheelCentre=t.InverseTransformPoint(car.GetComponent<R155Wheels>().Rim(0).transform.position);
+            float height=wheelCentre.y;
+            Frame(-2.20f,height+.11f,zf+.21f,-.8f,height,zf);Shot("wheel"+label);
+            Frame(-3.61f,1.03f,2.82f,0,.74f,.26f);Shot("front"+label);
+            Frame(3.94f,.95f,-1.86f,0,.72f,-.16f);Shot("rear"+label);
+            Frame(-1.7f,1.31f,1.65f,-.55f,1.05f,.11f);Shot("glass"+label);
+            Frame(-2.60f,.84f,-1.44f,-.64f,.67f,.8f);Shot("skin"+label);
+            if(i==0){
+                Frame(.90f,.41f,-2.96f,.71f,.3f,-2.17f);Shot("tip");
+                Frame(-1.74f,.745f,.88f,-.78f,.782f,.38f);Shot("door");
+                Frame(-1.12f,.59f,3.68f,-.18f,.47f,1.92f);Shot("grille");
+                Frame(.94f,.64f,-3.74f,.12f,.61f,-1.8f);Shot("tail");
+                Frame(-1.64f,.48f,1.87f,-.78f,.5f,1.29f);Shot("arch");
+            }
+            Mode(true);for(int q=0;q<15;q++)yield return null;
+            var scout=cam;cam=viewer.ActiveCamera;Shot("driver"+label);cam=scout;
+            Debug.Log($"ROUND {i} {sw.CurrentIndex}");
+        }
+        Debug.Log("ROUND DONE");EditorApplication.Exit(0);
+    }
+}
+#endif

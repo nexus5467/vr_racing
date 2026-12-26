@@ -42,6 +42,8 @@ Shader "VRRacing/R147/Showroom enamel"{
     float _R155Layer;
    CBUFFER_END
    #include "R155Paint.cginc"
+   #include "R156Paint.cginc"
+   #include "R156BodySeam.cginc"
    #include "../Shaders/R148Door.hlsl"
    // R14.8. The entry order matches the two banks of six hanging softboxes.
    float4 _R148Bays[12];
@@ -70,7 +72,7 @@ Shader "VRRacing/R147/Showroom enamel"{
     float w=blur+.64*fwidth(d);
     return saturate((radius+w-abs(d))*(.5/w))*min(1,2*radius/(radius+w));
    }
-   float3 paintReflection(float3 p,float2 body,float side,float3 ray,float coat,
+   float3 paintReflection(float3 p,float2 body,float height,float side,float3 ray,float coat,
                           float weight,float closeUp){
     float haze=(1-coat)*(1-coat);
     float2 slope=ray.xz/max(.115,ray.y);
@@ -110,8 +112,19 @@ Shader "VRRacing/R147/Showroom enamel"{
     float frame=(1-smoothstep(.012,.066+.45*spread.y,mullion))*
                 (.078/(.078+.45*spread.y));
     float sky=wall*(.56+.44*saturate(pane.x*.26))*(1-.74*frame*closeUp);
-    env+=float3(.237,.389,.611)*sky;
-    env+=float3(.401,.439,.475)*exp2(-14*abs(ray.y+.36))*(.5+.5*weight);
+    env+=float3(.281,.463,.704)*sky;
+    // Trace to the actual 2.996 x 5.68 m podium used by R147Hall.stone.
+    // Its cyan and brass inlays now travel across the lower door with the
+    // observer, including when the painted leaf rotates off the stand.
+    float2 floorHit=body+localAxes(ray.xz,side)*(height/max(.095,-ray.y));
+    float2 floorQ=abs(floorHit)-float2(.813,2.155);
+    float rim=length(max(floorQ,0))+min(0,max(floorQ.x,floorQ.y))-.685;
+    float down=smoothstep(.075,.36,-ray.y);
+    float podium=1-smoothstep(-.17,.15,rim);
+    float brass=coatRibbon(rim,.022,.051+.26*haze);
+    float cyan=coatRibbon(rim+.057,.012,.044+.26*haze);
+    env+=down*(.52+.48*weight)*(float3(.137,.152,.197)*podium+
+         float3(1,.621,.293)*brass*.71+float3(.269,.76,1)*cyan*.97);
     // Warm clerestory along the window head. This broader reflected source
     // defines the shoulder even on red paint viewed against blue glass.
     env+=float3(1,.834,.601)*wall*exp2(-3.4*abs(pane.x-4.27))*1.87;
@@ -261,10 +274,11 @@ Shader "VRRacing/R147/Showroom enamel"{
     bool satin=trim==3||trim==4||trim==14||trim==18||
                (surface==0&&metal>.6&&glow==0)||alloy;
     float brush=0,fibre=0,flake=0;
+    float3 peel=0;
     [branch] if(fine>0&&(hide||satin||trim==12||trim==8||enamel)){
      // R12Grain's measured linear channel means are not all 0.5.
      float2 scale=trim==12?float2(.73,1.95):satin?float2(1.3,3.2):
-                  enamel?float2(6.1,6.1):float2(3.16,3.16);
+                  enamel?float2(5.4,5.4):float2(3.16,3.16);
      float4 grain=(SAMPLE_TEXTURE2D_GRAD(_R151Grain,sampler_R151Grain,uv*scale,dx*scale,dy*scale)
                    -float4(.594,.496,.478,.510))*fine;
      if(hide){
@@ -294,7 +308,14 @@ Shader "VRRacing/R147/Showroom enamel"{
       paint*=1+.37*brush;
      }else if(trim==12)paint*=1+.68*grain.b;
      else if(trim==8)paint*=1+.44*grain.a;
-     else flake=grain.r*.66+grain.a*.34;
+     else{
+      flake=grain.r*.66+grain.a*.34;
+      float3 ripple=R156Peel(grain.ra,dx,dy);
+      // Inverse of localAxes. The sample itself remains in closed mesh
+      // coordinates, including the moving leaf and the original roof stripes.
+      peel=float3(-.374607*ripple.x-.927184*side*ripple.z,ripple.y,
+                   .927184*side*ripple.x-.374607*ripple.z);
+     }
     }
     float3 ray=reflect(-view,n);
     float edge=1-saturate(dot(n,view));
@@ -327,23 +348,17 @@ Shader "VRRacing/R147/Showroom enamel"{
      float pigment=max(paint.r,max(paint.g,paint.b));
      if(surface==8)coat+=max(0,.78-coat)*smoothstep(.044,.245,pigment);
      float clear=smoothstep(.16,.77,coat);
-     float pearl=smoothstep(.25,.67,min(paint.r,min(paint.g,paint.b)));
-     float grazing=edge*edge*edge*edge*edge;
-     float fresnel=.047+.73*grazing;
-     // Broad pigment lobe under a dielectric top coat. Grain and metallic
-     // tint stay below the clear layer. Pale bases need headroom for the lamps.
-     float facing=saturate(dot(ray,keyDir));
+     float3 filmRay=reflect(-view,SafeNormalize(n+peel*clear));
+     float facing=saturate(dot(filmRay,keyDir));
      float scatter=exp2((facing-1)*10)*(.38+.62*weight);
-     float transmission=1-clear*(.075+.238*pearl+.67*grazing);
-     lit*=transmission*lerp(1,.79+.21*key*key,clear*(1-pearl));
-     lit+=paint*clear*((.18+.27*metal)*scatter+.022*(1-pearl)*(1-key)+
-                      flake*(.058+.126*scatter));
-     float3 env=paintReflection(i.p,body,side,ray,coat,weight,closeUp);
-     float3 spec=env*(.34*coat+.74*clear)*(fresnel+.049*metal*paint);
+     lit=R156Base(paint,irradiance,float3(1,.941,.884),float3(.84,.92,1),
+                  metal,clear,edge,key,scatter,flake,bodyHeight,n.y);
+     float3 env=paintReflection(i.p,body,bodyHeight,side,filmRay,coat,weight,closeUp);
+     float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
      spec+=float3(1,.931,.849)*exp2((facing-1)*47)*clear*(.046+.088*weight);
      // Retain white cores, compress only the most grazing reflections. The
      // common output shoulder below handles the combined base and highlight.
-     lit+=spec/(1+.42*max(spec.x,max(spec.y,spec.z)));
+     lit+=R156Shoulder(spec);
     }else if(rubber||hide){
      // Diffuse rubber and fabric have a broad grazing response. They do not
      // resolve individual ceiling fixtures, even at point-blank range.
@@ -399,7 +414,10 @@ Shader "VRRacing/R147/Showroom enamel"{
       float sky=span*(1-frame*.035/width)*(.43+.57*saturate(pane.x*.29));
       float3 wall=float3(.23,.44,.71)*sky;
       // Account for source-alpha blending so the lamps survive at normal incidence.
-      spec+=closeUp*(wall*(.31+.39*edge)+env*(.087+.13*edge));
+      float slope=1-saturate(abs(dot(geometric,view)));
+      float glint=Pow4(slope);
+      spec+=closeUp*(wall*(.35+.31*slope)+env*(.122+.19*glint));
+      spec+=float3(.014,.041,.047)*glint*closeUp;
      }
      if(satin){
       // Wide grazing band across the brushed metal, independent of the thin
@@ -461,11 +479,18 @@ Shader "VRRacing/R147/Showroom enamel"{
     }
     if(glow>.26&&glow<.30 && body.y>1.2 && abs(_R148Welcome.x-index)<.35)
      lit+=float3(.81,.21,.012)*_R148Welcome.y;
+    if(surface==9){
+     float angle=1-saturate(abs(dot(geometric,view)));
+     float absorption=.146+.079*angle;
+     float alpha=min(.71,absorption+.47*Pow4(angle));
+     return half4(lit*float3(.93,1,.995)+float3(.008,.021,.024),alpha);
+    }
     if(surface==12){
      float graze=edge*edge;
      return half4(lit+float3(.019,.024,.028),_Tint.a+.32*graze);
     }
     // Luminance shoulder for white paint. Scale all channels together to keep saturation.
+    if(surface==8 && index==0)lit=R156DoorFold(lit,i.original.xyz);
     float peak=max(lit.r,max(lit.g,lit.b));
     float extra=max(0,peak-.454);
     lit*=(min(peak,.454)+.508*extra/(extra+.508))/max(.0001,peak);

@@ -14,11 +14,25 @@ namespace VRRacing.Desktop
         public static readonly string[] Brakes={"竞速红","明黄","钴蓝","烈橙"};
         static readonly Mesh[] cache=new Mesh[48];
         static int owners;
+        // Matching outer flange and friction track sizes in rim155.py, millimetres.
+        static readonly float[] Flanges={253,227,247,259,217,235,251,246,239,207,243,196};
+        static readonly float[] Discs={193,156,179,196,148,172,187,190,168,137,181,132};
+        static readonly int Patch=Shader.PropertyToID("_R156Patch");
+        static readonly int Rotor=Shader.PropertyToID("_R156Rotor");
+        const float Nominal=.325f;
+        MaterialPropertyBlock wheelState;
+        Rigidbody chassis;
+        float deflection,heatCapacity;
+        Vector4 rotor;
+
         sealed class Corner
         {
             public Transform swivel;
             public MeshFilter rim,pad;
-            public Renderer brake;
+            public Renderer brake,rubber;
+            public bool grounded;
+            public float load,compression,width,heat,power;
+            public Vector3 normal,contact;
             public WheelCollider hub;
             public float radius,rotation,lateral;
         }
@@ -33,6 +47,16 @@ namespace VRRacing.Desktop
         public WheelCollider Hub(int i)=>corners[i].hub;
         public float Radius(int i)=>corners[i].radius;
         public Material Surface=>surface;
+        public bool Grounded(int i)=>corners[i].grounded;
+        public float Compression(int i)=>corners[i].compression; // metres
+        public float LoadRatio(int i)=>corners[i].load;
+        public Vector3 GroundNormal(int i)=>corners[i].normal;
+        public float BrakeHeat(int i)=>corners[i].heat; // normalized visual heat, not degrees
+        public float BrakePower(int i)=>corners[i].power; // torque times angular speed, W
+        public float Bulge(int i){
+            var c=corners[i];
+            return Mathf.Min(.0085f,.38f*c.compression*Nominal/c.radius)*c.width/.125f;
+        }
         static Mesh Fetch(int style,bool left,bool pad){
             int index=style*4+(left?1:0)+(pad?2:0);
             if(!cache[index])cache[index]=R155Rim.Load(style,left,pad);
@@ -77,6 +101,10 @@ namespace VRRacing.Desktop
             }
             var kit=root.gameObject.AddComponent<R155Wheels>();owners++;
             kit.gallery=hall;
+            if(!hall){
+                kit.chassis=hubs[0].attachedRigidbody;
+                kit.wheelState=new MaterialPropertyBlock();
+            }
             kit.surface=new Material(shader){name="R155 wheel set "+slot};
             kit.surface.SetFloat("_Gallery",hall?1:0);kit.surface.SetFloat("_Bay",slot);
             root.TryGetComponent<PG.VehicleDamageController>(out var damage);
@@ -86,8 +114,8 @@ namespace VRRacing.Desktop
                 float radius=source?source.sharedMesh.bounds.extents.y*Mathf.Abs(source.transform.lossyScale.y):w.radius;
                 float half=source?source.sharedMesh.bounds.extents.x*Mathf.Abs(source.transform.lossyScale.x):(i>=2?.145f:.141f);
                 if(slot==0&&hall&&i>=2)radius=.3689f;
-                if(hall)p.y=radius-root.position.y-.003f;
-                var c=kit.corners[i]=new Corner{hub=w,radius=radius,lateral=p.x};
+
+                var c=kit.corners[i]=new Corner{hub=w,radius=radius,width=half,lateral=p.x};
                 c.swivel=new GameObject("R155 upright "+i).transform;
                 c.swivel.SetParent(root,false);c.swivel.localPosition=p;
                 c.swivel.localScale=new Vector3(half/.125f,radius/.325f,radius/.325f);
@@ -98,7 +126,7 @@ namespace VRRacing.Desktop
                     var r=g.AddComponent<MeshRenderer>();r.sharedMaterial=kit.surface;
                     r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;
                     r.lightProbeUsage=LightProbeUsage.Off;r.reflectionProbeUsage=ReflectionProbeUsage.Off;
-                    if(pad)c.brake=r;
+                    if(pad)c.brake=r;else c.rubber=r;
                     if(damage)damage.IgnoreDeformMeshes.Add(mesh);
                     exterior?.Add(r);return mesh;
                 }
@@ -114,7 +142,7 @@ namespace VRRacing.Desktop
             // Apply the saved configuration before the first draw.
             var cfg=R155Garage.Get(slot);
             kit.Apply(cfg.rim,cfg.finish,cfg.brake);
-            if(!hall)kit.Pose(false);
+            if(!hall){kit.SampleLoads(0);kit.Pose(false);}
             Debug.Log($"R155 fitted {slot} hall={hall} rim={kit.Style} hidden={existing.Count} front={kit.Radius(0):F3} rear={kit.Radius(2):F3}");
             return kit;
         }
@@ -125,6 +153,25 @@ namespace VRRacing.Desktop
                     corners[i].pad.sharedMesh=Fetch(style,(i&1)==0,true);
                 }
                 Style=style;
+                // Tall section tyres deflect more than low-profile fitments.
+                deflection=Mathf.Lerp(.030f,.045f,Mathf.InverseLerp(259f,196f,Flanges[style]));
+                float scale=Discs[style]/180f;
+                heatCapacity=310000f*scale*scale;
+                rotor=new Vector4(0,Discs[style]*.001f,Flanges[style]*.001f,0);
+                surface.SetVector(Rotor,rotor);
+                if(gallery){
+                    // One set of uniforms for all four static corners. No split
+                    // materials or per-frame work on the 12 showroom cars.
+                    surface.SetVector(Patch,new Vector4(0,1,0,Nominal*deflection));
+                    for(int i=0;i<4;i++){
+                        var c=corners[i];
+                        c.grounded=true;c.load=1;c.normal=Vector3.up;
+                        c.compression=deflection*c.radius;
+                        Vector3 pos=c.swivel.position;
+                        pos.y=c.radius-c.compression;
+                        c.swivel.position=pos;
+                    }
+                }
             }
             Finish=finish;Brake=brake;
             surface.SetFloat("_Finish",finish);surface.SetFloat("_Caliper",brake);
@@ -135,22 +182,74 @@ namespace VRRacing.Desktop
             near=show;
             for(int i=0;i<4;i++)corners[i].brake.enabled=show;
         }
+        void FixedUpdate(){
+            if(gallery)return;
+            // Use torque after the vehicle controller's brake ramp, ABS and
+            // handbrake logic. A motionless disc cannot generate friction heat.
+            // The energy scale is for art direction, not a thermal simulation.
+            float airflow=chassis?Mathf.Min(chassis.velocity.magnitude,95f):0f;
+            float dt=Time.fixedDeltaTime;
+            for(int i=0;i<4;i++){
+                var c=corners[i];
+                var wheel=c.hub;
+                float rpm=Mathf.Abs(wheel.rpm);
+                c.power=wheel.enabled&&rpm>1?Mathf.Max(0,wheel.brakeTorque)*rpm*(Mathf.PI/30f):0;
+                float loss=.031f+.0025f*airflow+.066f*c.heat*c.heat;
+                c.heat=Mathf.Clamp01((c.heat+dt*c.power/heatCapacity)/(1+dt*loss));
+            }
+        }
+        void SampleLoads(float dt){
+            float gravity=Mathf.Max(1,Physics.gravity.magnitude);
+            Vector3 up=transform.up;
+            float damp=1-Mathf.Exp(-dt*29);
+            for(int i=0;i<4;i++){
+                var c=corners[i];var w=c.hub;
+                if(!w.enabled||!w.GetGroundHit(out var hit)||Vector3.Dot(hit.normal,up)<.55f){
+                    c.grounded=false;
+                    c.load=c.compression=0;
+                    c.normal=up;
+                    continue;
+                }
+                float resting=Mathf.Max(1,w.sprungMass*gravity);
+                float load=Mathf.Clamp(hit.force/resting,0,2.5f);
+                c.load=c.grounded?Mathf.Lerp(c.load,load,damp):load;
+                c.normal=hit.normal;c.contact=hit.point;c.grounded=true;
+                c.compression=deflection*c.radius*Mathf.Min(1.56f,Mathf.Sqrt(c.load));
+            }
+        }
         void LateUpdate(){
-            if(!gallery&&!corners[0].brake.forceRenderingOff)Pose(true);
+            if(gallery)return;
+            SampleLoads(Time.deltaTime);
+            if(!corners[0].brake.forceRenderingOff)Pose(true);
         }
         void Pose(bool spin){
             var body=transform;
+            var up=body.up;
             for(int i=0;i<4;i++){
                 var c=corners[i];var w=c.hub;
                 w.GetWorldPose(out var pos,out _);
                 var p=body.InverseTransformPoint(pos);
-                // Retain track width and the stock physical contact point even
-                // when a compact body uses a smaller tyre on the same chassis.
                 p.x=c.lateral;p.y+=c.radius-w.radius;
+                if(c.grounded){
+                    // Translate the complete upright along its suspension axis.
+                    // Limit a bad ground hit (curb or teleport) to a small correction.
+                    float gap=Vector3.Dot(body.TransformPoint(p)-c.contact,c.normal)-c.radius;
+                    p.y-=(c.compression+Mathf.Clamp(gap,-.012f,.012f))/Mathf.Max(.55f,Vector3.Dot(up,c.normal));
+                }
                 c.swivel.localPosition=p;
                 c.swivel.localRotation=Quaternion.Euler(0,w.steerAngle,0);
-                if(spin)c.rotation=Mathf.Repeat(c.rotation+w.rpm*6*Time.deltaTime,360);
+                float rpm=w.rpm;
+                if(spin)c.rotation=Mathf.Repeat(c.rotation+rpm*6*Time.deltaTime,360);
                 c.rim.transform.localRotation=Quaternion.Euler(c.rotation,0,0);
+                // Carry the ground plane back through steer, wheel rotation and
+                // unequal lateral/radial scale. No per-eye offsets or camera input.
+                Vector3 n=c.rim.transform.InverseTransformDirection(c.normal);
+                n.x*=c.width*Nominal/(.125f*c.radius);
+                wheelState.SetVector(Patch,new Vector4(n.x,n.y,n.z,c.compression*Nominal/c.radius));
+                rotor.x=c.heat;
+                rotor.w=Mathf.SmoothStep(0,1,Mathf.InverseLerp(75,510,Mathf.Abs(rpm)));
+                wheelState.SetVector(Rotor,rotor);
+                c.rubber.SetPropertyBlock(wheelState);
             }
         }
         void OnDestroy(){

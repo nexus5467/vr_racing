@@ -6,14 +6,17 @@ Shader "VRRacing/R11/Rain"
    Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
    HLSLPROGRAM
    #pragma target 3.5
+   #pragma multi_compile_instancing
    #pragma vertex vert
    #pragma fragment frag
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    float4 _R11Wet;
    float4 _R144Sky,_R144Bounce;
-   struct V {float4 clip:SV_POSITION;float3 data:TEXCOORD0;};
-   V vert(float3 seed:POSITION,float2 uv:TEXCOORD0){
-    V o;
+   struct A {float3 pos:POSITION;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
+   struct V {float4 clip:SV_POSITION;float3 data:TEXCOORD0;UNITY_VERTEX_OUTPUT_STEREO};
+   V vert(A input){
+    V o;UNITY_SETUP_INSTANCE_ID(input);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+    float3 seed=input.pos;float2 uv=input.uv;
     float3 eye=GetCameraPositionWS();
     float3 box=float3(32,15,32);
     float3 wind=float3(2.8,-14-4*seed.x,1.4);
@@ -26,6 +29,7 @@ Shader "VRRacing/R11/Rain"
     return o;
    }
    half4 frag(V i):SV_Target{
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float2 t=i.data.xy*2-1;
     float daylight=saturate(_R144Bounce.w)*(1-saturate(_R144Sky.w));
     float3 silver=float3(.79,.89,1)*_R144Sky.rgb+_R144Bounce.rgb;

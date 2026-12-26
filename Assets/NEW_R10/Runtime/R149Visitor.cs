@@ -146,7 +146,7 @@ namespace VRRacing.Desktop
             if(toggle)R154Rally.Current.Cycle();
             if(shown!=id||recenter||toggle){
                 shown=id;helpAge=0;
-                cover.Prompt(rack?"灯架 "+R154Rally.Label+"    左 Y 切换\n左 X 改装    A / 右扳机开门":id<0?intro:"<color=#83F4D9>"+R147Showroom.Names[id]+"</color>\n左 X 改装    A / 右扳机开门");
+                cover.Prompt(R156Profiles.WriteError?"改装未写入存档，仅本次有效\n左 X 重试    A 开门":rack?"灯架 "+R154Rally.Label+"    左 Y 切换\n左 X 改装    A / 右扳机开门":id<0?intro:"<color=#83F4D9>"+R147Showroom.Names[id]+"</color>\n左 X 改装    A / 右扳机开门");
             }
             helpAge+=dt;
             if(helpAge>4.8f)cover.Prompt(null);

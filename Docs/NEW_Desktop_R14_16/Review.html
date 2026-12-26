@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>十二车试车册 · VR Racing R14.16</title>
+<style>
+:root{--paper:#f6f5f0;--ink:#171b20;--muted:#596167;--line:#d3d4ce;--red:#bd351d;--accent:#ed512f;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);margin:0;font:15px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif}
+button,select,a{color:inherit;font:inherit;touch-action:manipulation;cursor:pointer}
+button{background:none;padding:0;border:0}
+a{text-decoration:underline;text-underline-offset:4px}
+button,a,select{outline-offset:3px}
+:focus-visible{outline:3px solid #2668bb}
+header{background:var(--ink);color:#f7f7f3}
+.wrap{width:min(1500px,94%);margin:auto}
+header .wrap,.brand,nav,.title,.pager,.row,.controls,.tools,.tags,.trailer,footer,.stat{display:flex;align-items:center}
+header .wrap,.title,.row,.controls,footer{justify-content:space-between}
+.brand{gap:14px;white-space:nowrap}
+.brand b{font:italic 1000 24px/1 Arial,sans-serif;letter-spacing:-1px}
+.brand svg{width:42px;height:24px;fill:var(--accent)}
+.brand span{border-left:1px solid #63676a;padding-left:16px;font-weight:bold;letter-spacing:3px}
+.version{font:700 13px var(--mono);color:#c9cacc;letter-spacing:1px}
+nav{gap:clamp(14px,3vw,48px)}
+nav button{position:relative;color:#babec4;height:66px;font-weight:600}
+nav button[aria-pressed=true]{color:white}
+nav button[aria-pressed=true]::after{content:"";height:4px;background:var(--accent);position:absolute;inset:auto 0 0}
+main{padding:19px 0 13px}
+#album{display:grid;grid-template-columns:clamp(202px,17vw,262px) minmax(0,1fr);gap:clamp(22px,2.55vw,44px)}
+.row{border-top:2px solid var(--ink);padding:11px 0 12px;font-weight:bold;letter-spacing:2px}
+.row span,.num,.count,.tags,.version,footer{font-family:var(--mono)}
+.row span{font-size:12px;letter-spacing:1px;color:var(--muted)}
+#cars{border-top:1px solid var(--line)}
+#cars button{display:grid;grid-template-columns:23px clamp(50px,4.1vw,66px) 1fr;gap:8px;width:100%;align-items:center;text-align:left;min-height:clamp(45px,4.2vw,66px);border-bottom:1px solid var(--line);padding:5px 6px}
+#cars button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:inset 3px 0 var(--accent)}
+.num{font-size:12px;color:var(--muted);text-align:center}
+[aria-pressed=true] .num{color:#ff7955}
+.thumb{aspect-ratio:1.7;overflow:hidden;background:#bcbfbb}
+.thumb img{object-fit:cover;display:block;width:100%;height:100%;transform:scale(1.4)}
+.model{font:700 clamp(11px,.9vw,14px)/1.25 Arial,sans-serif;letter-spacing:-.15px}
+.model small{display:block;font:12px/1.4 "Microsoft YaHei UI",sans-serif;color:var(--muted);margin-top:2px}
+[aria-pressed=true] small{color:#d0d4db}
+article,aside{min-width:0}
+.title{gap:15px;margin:0 0 16px}
+.tags,.stat{color:var(--red);gap:10px;letter-spacing:1px;font-size:12px;font-weight:bold}
+.tags:before,.stat:before{content:"";width:24px;height:10px;background:repeating-linear-gradient(110deg,transparent 0 3px,var(--accent) 3px 7px)}
+h1,h2{margin:4px 0 0;font:italic 1000 clamp(33px,3.35vw,52px)/1.04 Arial,sans-serif;letter-spacing:-1.5px}
+.pager{gap:6px}
+.pager button{border:1px solid #b5bab8;height:42px;width:46px;display:grid;place-items:center}
+.pager svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.count{font-size:14px;margin-right:10px;letter-spacing:1px}
+.count span{color:var(--muted)}
+.tools,.trailer{gap:4px;flex-wrap:wrap}
+.tools{margin-bottom:12px}
+.tools button,.trailer button{padding:8px 17px;background:#e7e7e1;font-size:14px;font-weight:600}
+.tools button[aria-pressed=true],.trailer button[aria-pressed=true]{background:var(--ink);color:white}
+#views button{padding:9px clamp(10px,1vw,17px);line-height:1.4}
+#views button:nth-child(7){margin-left:9px}
+#views button[data-extra]{box-shadow:inset 0 -2px #ce5536}
+#views button[data-extra][aria-pressed=false]{color:#8f301b;background:#f5e4d9}
+#views button[aria-pressed=true]{background:var(--ink);color:white}
+#views[data-extended=true] #detail{display:none}
+#views[data-brake=true]{border-top:1px solid var(--line);padding-top:12px;justify-content:space-between}
+#views[data-brake=true] b{font-size:14px}
+#views[data-brake=true] #detail{display:block;font:600 12px var(--mono);letter-spacing:1px}
+#save{margin-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+#save summary{cursor:pointer;padding:13px 0;list-style:none;display:flex;align-items:center;gap:15px}
+#save summary::-webkit-details-marker{display:none}
+#save summary::after{content:"+";font:22px/1 var(--mono);margin-left:auto;color:var(--ink)}
+#save[open] summary::after{content:"−"}
+#save summary span{font-weight:700;color:var(--ink);flex:none}
+#save p{margin:8px 0 10px;line-height:1.85}
+kbd{font:600 12px var(--mono);border:1px solid var(--line);padding:1px 6px;background:white;color:var(--ink);border-radius:3px}
+#detail{margin-left:auto;font-size:13px;color:var(--muted)}
+figure{margin:0;position:relative;aspect-ratio:16/9;isolation:isolate;background:#151a21;user-select:none;--cut:42%;overflow:hidden}
+figure img,#sweep{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+figure img{pointer-events:none;color:#e9eaeb}
+#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#seam{pointer-events:none;position:absolute;top:0;bottom:0;left:var(--cut);background:white;width:2px;transform:translateX(-50%);box-shadow:0 0 6px #12192277}
+#seam svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;filter:drop-shadow(0 1px 5px #15171944)}
+.flag{position:absolute;top:14px;left:14px;background:#14191fed;color:white;padding:6px 12px;font-size:13px;font-weight:bold}
+#b{left:auto;right:14px;border-left:4px solid var(--accent)}
+#sweep{margin:0;touch-action:pan-y;cursor:ew-resize;opacity:0}
+figure:focus-within{outline:3px solid #2668bb;outline-offset:3px}
+#missing{position:absolute;inset:0;display:grid;place-items:center;padding:15px;background:var(--ink);color:white;text-align:center;font-size:14px}
+.controls{gap:12px;margin:12px 0;flex-wrap:wrap;font-size:13px}
+.controls .tools{margin:0;gap:2px}
+.controls button{font-size:13px;padding:8px 14px}
+.links{display:flex;gap:21px}
+.links a:after{content:" ↗";color:var(--red)}
+.copy{margin:13px 0 0;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:14px;align-items:baseline;font-size:14px}
+.copy strong{flex:none;color:var(--red)}
+.copy p{margin:0;color:var(--muted)}
+footer{border-top:1px solid #b6bab7;padding:16px 0 22px;color:var(--muted);font-size:12px;gap:9px;flex-wrap:wrap}
+footer b{font:italic bold 14px Arial,sans-serif;color:var(--ink)}
+#films{max-width:1160px;margin:auto}
+#films h2{font:800 clamp(24px,3vw,36px)/1.3 "Microsoft YaHei UI",sans-serif;letter-spacing:0;margin-top:6px}
+video{width:100%;display:block;max-height:72vh;aspect-ratio:16/9;background:#0d1115}
+#carPicker{display:none}
+@media(hover:hover){
+ button[aria-pressed=false]:hover,.pager button:hover{background:#d9dcd7}
+ nav button[aria-pressed=false]:hover{background:none;color:white}
+ a:hover{color:var(--red)}
+}
+@media(max-width:1120px){
+ #album{grid-template-columns:181px minmax(0,1fr);gap:20px}
+ #cars button{grid-template-columns:19px 41px 1fr;gap:6px}
+ .model{font-size:10.5px}.model small{font-size:11px}
+ #detail{display:none}
+}
+@media(max-width:920px){
+ #album{display:block}aside{display:none}
+ #carPicker{display:block;background:transparent;border:1px solid #aab1b1;padding:8px;font-size:14px;max-width:55%;min-height:42px}
+ #stock{display:none}
+ #album .title{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+ #carPicker{grid-row:1;max-width:100%;width:100%;min-width:0}
+ #nameBlock{grid-row:2;grid-column:1/-1;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+ .tags{order:2;font-size:12px;gap:0}.tags:before{display:none}
+ h1{font-size:29px}
+ .brand span{display:none}
+ .version{font-size:11px}
+ main{padding-top:16px}
+}
+@media(max-width:690px){
+ .wrap{width:94%}
+ header .wrap{display:grid;grid-template-columns:1fr auto}
+ .brand{height:46px;gap:9px}.brand b{font-size:19px}.brand svg{width:32px}
+ .brand span{display:block;padding-left:9px;letter-spacing:1px;font-size:13px}
+ nav{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:0}
+ nav button{height:43px;font-size:13px}
+ .pager button{width:40px;height:42px}
+ .tools button,.trailer button{font-size:13px;padding:9px 12px}
+ #views{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+ #views[data-extended=true]{grid-template-columns:repeat(15,1fr)}
+ #views[data-extended=true] button{grid-column:span 5;padding:9px 1px}
+ #views[data-extended=true] button[data-extra]{grid-column:span 3;margin-left:0}
+ #views[data-brake=true]{display:flex}
+ #save summary{font-size:12px;gap:8px}
+ #save summary span{font-size:13px}
+ .title{margin-bottom:11px}
+ #nameBlock{gap:8px}h1{font-size:24px}
+ .tags{font-size:11px}
+ #seam svg{width:30px;height:30px}
+ .flag{top:7px;left:7px;font-size:11px;padding:4px 7px}
+ #b{right:7px}
+ .copy{gap:6px;display:block;font-size:13px}.copy p{margin-top:4px}
+ .controls{gap:11px;font-size:12px}.controls .tools{flex:1 0 100%;display:flex}
+ .controls .tools button{flex:1;padding:10px 6px}.links{gap:16px}
+ #films .title{align-items:flex-start;flex-direction:column}
+ footer .key{display:none}
+}
+@media(max-width:374px){
+ .brand span{display:none}
+ #views button{padding:9px 2px}
+ h1{font-size:22px}.tags{font-size:10px}
+ #nameBlock{gap:4px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><svg viewBox="0 0 56 29" aria-hidden="true"><path d="M0 2h11l5 14L27 2h12L18 28H9ZM29 28 50 2h6l-9 13h-5L32 28Z"/></svg><b>VR RACING</b><span>试车册</span></div>
+ <nav aria-label="查看内容"><button data-page="race">新旧对比</button><button data-page="brake">制动盘面</button><button data-page="film">实机影片</button></nav>
+ <span class="version">NEW R14.16</span>
+</div></header>
+<main class="wrap">
+ <div id="album">
+  <aside aria-label="车型目录"><div class="row">车型目录<span>12 CARS</span></div><div id="cars"></div></aside>
+  <article>
+   <div class="title">
+    <select id="carPicker" aria-label="选择车型"></select>
+    <div id="nameBlock" aria-live="polite"><div id="category" class="tags"></div><h1 id="name"></h1></div>
+    <div class="pager"><div class="count" id="stock"></div>
+     <button id="prev" aria-label="上一辆" title="上一辆"><svg viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+     <button id="next" aria-label="下一辆" title="下一辆"><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+    </div>
+   </div>
+   <div id="views" class="tools" role="group" aria-label="选择机位"></div>
+   <figure id="stage" aria-label="实机画面">
+    <img id="right" alt=""><img id="left" alt="">
+    <span class="flag" id="a"></span><span class="flag" id="b"></span>
+    <div id="seam" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#fff"/><path d="m16 16-6 6 6 6m12-12 6 6-6 6" fill="none" stroke="#151b22" stroke-width="2.5"/></svg></div>
+    <input id="sweep" type="range" min="0" max="100" value="42" aria-label="拖动分界线对比左右画面">
+    <div id="missing" role="status" hidden></div>
+   </figure>
+   <div class="controls">
+    <div class="tools" id="display" role="group" aria-label="对比方式"><button data-layout="left"></button><button data-layout="split">拖动对比</button><button data-layout="right"></button></div>
+    <div class="links"><a target="_blank" rel="noopener" id="linkA"></a><a target="_blank" rel="noopener" id="linkB"></a></div>
+   </div>
+   <div class="copy"><strong id="topic"></strong><p id="note"></p></div>
+   <details id="save">
+    <summary><span>改装存档</span>游戏会在本机保存每辆车确认后的配置</summary>
+    <p>在展厅靠近车辆，按 <kbd>F</kbd> 进入改装。用上下键选项目，左右键换选项，按 <kbd>Tab</kbd> 切换视角。</p>
+    <p>按 <kbd>E</kbd> 或 <kbd>Enter</kbd> 确认，车漆、轮毂样式、轮毂颜色和卡钳颜色会按车型保存，下次启动时恢复。按 <kbd>Esc</kbd> 取消预览。要恢复原装，按 <kbd>R</kbd> 后再确认。</p>
+    <p>RALLY HATCH 的辅助灯安装模式会在切换时保存。若游戏提示写入失败，本次选择只在当前运行期间有效。</p>
+   </details>
+  </article>
+ </div>
+ <section id="films" hidden aria-label="实机影片">
+  <div class="title"><div><div class="stat">VR RACING / R14.16</div><h2 id="filmTitle"></h2></div>
+   <div class="trailer"><button data-film="0">展厅巡游</button><button data-film="1">上车体验</button><button data-film="2">赛道驾驶</button></div>
+  </div>
+  <video id="movie" controls playsinline preload="none"></video>
+  <div class="controls"><span id="sound"></span><a id="videoLink" target="_blank" rel="noopener">单独打开影片 ↗</a></div>
+ </section>
+</main>
+<footer class="wrap"><b>VR RACING</b><span class="key">← → 切换车型　·　聚焦分界线后用方向键微调</span><span>R14.16　/　离线试车册</span></footer>
+<script>
+'use strict';
+const cars=[
+ ['812 GTS','敞篷跑车','星芒五辐','橙色下划线标出了 812 的五个专属机位。'],
+ ['V8 FASTBACK','美式快背','深唇五辐','观察白色双条在长机盖上的走向，再看深唇轮圈与前翼子板的比例。'],
+ ['ELECTRIC GT','纯电轿跑','涡轮导风','沿低矮的车头向后看，轮辐的旋向与车侧曲面相互呼应。'],
+ ['HYPERCAR','超级跑车','分叉 Y','前轮紧贴低矮的车身，留意轮辐分叉处露出的制动盘。'],
+ ['POCKET ROCKET','紧凑掀背','花瓣六辐','短车头搭配圆形灯组。近看六组轮辐如何围绕轮心展开。'],
+ ['RALLY HATCH','拉力掀背','砂砾十二辐','前门的 06 号与蓝橙斜带保留在底漆之上，车轮后方还有挡泥板。'],
+ ['TARGA','半敞篷跑车','弯月双七','从前翼子到后轮拱，弧形轮辐延续了车侧的曲线。'],
+ ['TRACK DAY','赛道双门','中锁十辐','机盖双条与高尾翼勾出整车轮廓，轮心采用中锁造型。'],
+ ['WIDEBODY','宽体漂移','深唇网格','从后侧看外扩轮拱，再切到轮毂近景看网格与外圈的深度。'],
+ ['PG86','轻量漂移','黑银四叶','看翻灯盖与机盖的接缝，黑色车侧饰条横贯前后轮拱。'],
+ ['S34','街道竞速','锻造六爪','车头双条延伸至侧面斜纹。切到轮毂，看六根粗辐之间的制动盘。'],
+ ['GMS 4×4','四驱越野','越野八孔','厚胎壁和八孔轮圈撑起高车身，侧面能看到轮拱与轮胎间的空隙。']
+];
+const race=[
+ ['front','前侧'],['rear','后侧'],['wheel','轮组'],['glass','车窗'],['skin','车漆'],['driver','驾驶位'],
+ ['tip','排气口'],['door','车门'],['grille','格栅'],['tail','车尾'],['arch','轮拱']
+];
+const notes=[
+ '', '', '对照胎肩、轮辐和制动盘，切换车型时会保留这个机位。',
+ '观察玻璃边缘的反射，以及透过车窗能辨认出的座舱细节。',
+ '沿车侧从上往下看，比较窗沿、肩线和门槛处的颜色与环境倒影。',
+ '对照前风挡、侧窗和后视镜，留意驾驶位的视野。',
+ '近看排气口的内壁、外缘和下方护板的衔接。',
+ '近看门板曲面上的高光，留意门缝和饰件的轮廓。',
+ '观察进气口边缘、格栅叶片和开口内的深浅层次。',
+ '从尾灯看到下方扩散器，检查车尾各部分的轮廓。',
+ '对照胎面上方的弧线，以及轮拱内衬与翼子板的接合处。'
+];
+const films=[['NEW_R14_16_Show.mp4','展厅巡游','无声影片'],['NEW_R14_16_Entry.mp4','上车体验','实机原声'],['NEW_R14_16_Drive.mp4','赛道驾驶','无声影片']];
+const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q));
+const num=i=>String(i).padStart(2,'0');
+let car=0,page='race',angle=0,layout='split',film=-1;
+const movie=$('movie'),sweep=$('sweep');
+const mark=(items,current)=>items.forEach((el,i)=>el.setAttribute('aria-pressed',String(current===i)));
+function button(text,fn){
+ const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b;
+}
+cars.forEach(([name,type],i)=>{
+ const b=button('',()=>choose(i));b.dataset.car=num(i);
+ b.innerHTML='<span class="num">'+num(i+1)+'</span><span class="thumb"><img alt="" src="Frames/After_front'+num(i)+'.jpg"></span><span class="model">'+name+'<small>'+type+'</small></span>';
+ $('cars').append(b);$('carPicker').add(new Option(num(i+1)+'   '+name,String(i)));
+});
+function choose(i){car=(i+12)%12;if(car&&angle>=6)angle=0;render()}
+$('prev').onclick=()=>choose(car-1);$('next').onclick=()=>choose(car+1);
+$('carPicker').onchange=e=>choose(Number(e.target.value));
+function showFilm(i){
+ const [src,title,sound]=films[i];
+ if(i!==film){
+  movie.pause();movie.defaultMuted=movie.muted=i!==1;
+  movie.src=src;movie.setAttribute('aria-label',title);film=i;
+ }
+ $('videoLink').href=src;$('filmTitle').textContent=title;$('sound').textContent=sound;
+ mark(all('[data-film]'),i);
+}
+all('[data-film]').forEach((b,i)=>b.onclick=()=>showFilm(i));
+all('[data-page]').forEach(b=>b.onclick=()=>{
+ page=b.dataset.page;movie.pause();render();
+});
+function display(){
+ const single=page==='brake',split=!single&&layout==='split',p=Number(sweep.value);
+ $('stage').style.setProperty('--cut',split?p+'%':'100%');
+ $('left').hidden=single||layout==='right';$('right').hidden=!single&&layout==='left';
+ $('a').hidden=$('left').hidden||(split&&p<15);
+ $('b').hidden=single||$('right').hidden||(split&&p>85);
+ $('display').hidden=single;sweep.hidden=$('seam').hidden=!split;
+ sweep.setAttribute('aria-valuetext',$('a').textContent+' '+p+'%，'+$('b').textContent+' '+(100-p)+'%');
+ mark(all('[data-layout]'),['left','split','right'].indexOf(layout));
+ checkImages();
+}
+function checkImages(){
+ const bad=[$('left'),$('right')].find(el=>!el.hidden&&el.complete&&!el.naturalWidth);
+ $('missing').hidden=!bad;
+ if(bad)$('missing').textContent='无法打开 '+bad.getAttribute('src')+'，请检查同目录的 Frames 文件夹。';
+}
+for(const img of [$('left'),$('right')])img.onload=img.onerror=checkImages;
+all('[data-layout]').forEach(b=>b.onclick=()=>{layout=b.dataset.layout;display()});
+sweep.oninput=display;
+function drag(e){
+ const box=sweep.getBoundingClientRect();
+ sweep.value=Math.round((e.clientX-box.left)/box.width*100);display();
+}
+sweep.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ e.preventDefault();sweep.focus({preventScroll:true});sweep.setPointerCapture(e.pointerId);drag(e);
+};
+sweep.onpointermove=e=>{if(sweep.hasPointerCapture(e.pointerId))drag(e)};
+function render(){
+ mark(all('[data-page]'),['race','brake','film'].indexOf(page));
+ $('album').hidden=page==='film';$('films').hidden=page!=='film';
+ if(page==='film'){showFilm(film<0?0:film);return}
+ const [name,type,rim,copy]=cars[car],id=num(car);
+ mark(all('[data-car]'),car);$('carPicker').value=String(car);
+ $('stock').innerHTML=num(car+1)+' <span>/ 12</span>';
+ $('category').textContent=type+'  /  '+rim;$('name').textContent=name;
+ const views=$('views'),active=document.activeElement;
+ const focused=views.contains(active);
+ views.replaceChildren();
+ views.dataset.extended=String(!car&&page==='race');
+ views.dataset.brake=String(page==='brake');
+ let a,b,left,right,label,t,n;
+ if(page==='race'){
+  const [key,view]=race[angle],suffix=key+(angle>=6?'':id)+'.jpg';
+  race.slice(0,car?6:race.length).forEach(([k,v],i)=>{
+   const tab=button(v,()=>{angle=i;render()});tab.dataset.angle=k;if(i>=6)tab.dataset.extra="812";views.append(tab);
+  });
+  mark(all('#views button'),angle);label=view;
+  left='Before_'+suffix;right='After_'+suffix;a='R14.15';b='R14.16';
+  t=angle===2?rim:angle>=6?'812 特写':'本车看点';
+  n=notes[angle]||copy;
+ }else{
+  label='制动后盘面';
+  const caption=document.createElement('b');caption.textContent=label;views.append(caption);
+  a='';b='';right='After_brake'+id+'.jpg';
+  t='制动特写';
+  n='从轮辐间观察盘面与卡钳。盘面色泽随制动工况变化，部分车的变化很轻微。';
+ }
+ if(focused)views.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+ const meta=document.createElement('span');meta.id='detail';
+ meta.textContent=page==='brake'?'R14.16  /  '+num(car+1)+' OF 12':'实机画面 · 1440 × 810';
+ views.append(meta);
+ $('topic').textContent=t;$('note').textContent=n;
+ $('a').textContent=a;$('b').textContent=b;
+ const [la,,lb]=all('[data-layout]');
+ la.textContent='只看 '+a;lb.textContent='只看 '+b;
+ $('linkA').hidden=!left;
+ if(left){
+  $('left').src=$('linkA').href='Frames/'+left;
+  $('left').alt=name+' '+label+' '+a;$('linkA').textContent=a+' 原图';
+ }
+ $('right').src=$('linkB').href='Frames/'+right;
+ $('right').alt=name+' '+label+' '+b;$('linkB').textContent=b?b+' 原图':'查看制动原图';
+ display();
+}
+document.addEventListener('keydown',e=>{
+ if(page==='film'||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,video'))return;
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ e.preventDefault();choose(car+(e.key==='ArrowRight'?1:-1));
+});
+render();
+</script>
+</body>
+</html>

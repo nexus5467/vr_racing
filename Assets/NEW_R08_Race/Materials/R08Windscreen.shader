@@ -82,18 +82,22 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     reflectance*=aperture;
     float alpha=saturate(_Clarity*.71+.108*topTint+.070*fringe+.165*fr+reflectance);
     float3 tint=lerp(float3(.075,.195,.239),float3(.015,.067,.098),topTint);
-    float ribbon=exp2(-abs(u+.79-.24*t)*28);
-    tint+=float3(.112,.165,.185)*ribbon;
+    float bevel=1-smoothstep(.0006,.0017+a,abs(edge-.0425));
+    tint+=float3(.018,.079,.073)*bevel*aperture;
+    alpha+=bevel*.081;
     tint+=float3(.166,.19,.219)*reflectance/max(.04,alpha);
     tint*=.16+_R144Sky.rgb*(.23+.61*light);
     tint+=_R144Bounce.rgb*(.1+.24*fringe);
     // R10. One low-contrast sky reflection, kept away from the central sight line.
+    // Adjust incident and reflected lobes independently for the two sides.
+    float glossMip=1.33+min(1.7,length(fwidth(ray))*17);
     if(_R10Capture.x+_R10Capture.y>.5){
-     float3 reflected=R10Env(TransformObjectToWorldDir(ray),2.36);
-     reflected=reflected*aperture*_R144Sky.rgb+_R144Bounce.rgb;
-     float amount=(.006+.022*fringe+.026*topTint+.013*abs(u))*saturate(1-seal);
      float cabinSide=smoothstep(0,.22,-dot(n,v));
-     amount*=lerp(3.3,.82,cabinSide);
+     float3 reflected=R10Env(TransformObjectToWorldDir(ray),glossMip+cabinSide*.86);
+     reflected=reflected*(.44+.59*light)+.44*_R144Bounce.rgb;
+     float outer=.081+.36*fr+.048*topTint;
+     float inner=.004+.022*fringe+.033*topTint+.009*abs(u);
+     float amount=lerp(outer,inner,cabinSide)*saturate(1-seal);
      tint=(tint*alpha+reflected*amount)/max(.012,alpha+amount);
      alpha=saturate(alpha+amount);
     }

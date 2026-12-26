@@ -41,6 +41,8 @@ Shader "VRRacing/NewR10/Enamel" {
     float _R155Layer;
    CBUFFER_END
    #include "R155Paint.cginc"
+   #include "R156Paint.cginc"
+   #include "R156BodySeam.cginc"
    float4x4 _R13Local;
    float4 _R144Sky,_R144Bounce,_R144Source,_R144Edges,_R144Beam,_R144Water;
    struct App {
@@ -107,21 +109,22 @@ Shader "VRRacing/NewR10/Enamel" {
     #endif
     bool wheel=_Finish.z>2.5;
     float clear=smoothstep(.16,.77,coat);
-    float pearl=smoothstep(.25,.67,min(paint.r,min(paint.g,paint.b)));
-    float3 ray=reflect(-v,n);
-    float edge=1-saturate(dot(n,v));
-    float grazing=edge*edge*edge*edge*edge;
-    float fresnel=.047+.73*grazing;
     // Same grain in metres as R147Finish. Keep it below the clear coat and
     // locked to the source mesh, even several kilometres from the origin.
-    float2 uv=(i.local.xy+float2(.72,-.81)*i.local.z)*6.1;
+    float2 uv=i.local.xy+float2(.72,-.81)*i.local.z;
     float2 dx=ddx(uv),dy=ddy(uv);
     float fine=1-smoothstep(1.44,10.24,rangeSq);
     float flake=0;
+    float3 film=n;
     [branch] if(!wheel&&fine>0&&_R10Capture.w==0){
-     float2 grain=SAMPLE_TEXTURE2D_GRAD(_R12Grain,sampler_R12Grain,uv,dx,dy).ra;
-     flake=dot(grain-float2(.594,.510),float2(.66,.34))*fine;
+     float2 grain=SAMPLE_TEXTURE2D_GRAD(_R12Grain,sampler_R12Grain,uv*5.4,dx*5.4,dy*5.4).ra;
+     grain=(grain-float2(.594,.510))*fine;
+     flake=dot(grain,float2(.66,.34));
+     // Convert car-space relief to world axes, independent of eye and heading.
+     film=SafeNormalize(n+mul(R156Peel(grain,dx,dy),(float3x3)_R13Local)*clear);
     }
+    float3 ray=reflect(-v,film);
+    float edge=1-saturate(dot(n,v));
     // Cabin light is evaluated once per car. Its beam is in car axes,
     // whereas doors, bumpers and fenders each have their own mesh axes.
     float active=_R144Edges.w;
@@ -142,22 +145,24 @@ Shader "VRRacing/NewR10/Enamel" {
      float band=saturate(1-abs(w.x*.59+w.y*.52)*2.2);
      fill+=float3(.042,.293,.321)*band*band*top*_R144Water.z;
     }
-    float3 lit=paint*(fill+direct*(1.16*key))*(1-.3*metal);
-    float transmission=1-clear*(.075+.238*pearl+.67*grazing);
-    lit*=transmission*lerp(1,.79+.21*key*key,clear*(1-pearl));
     float scatter=exp2((facing-1)*10);
-    lit+=paint*clear*((.18+.27*metal)*scatter*direct+.022*(1-pearl)*(1-key)*sky+
-                     flake*(.058*sky+.126*scatter*direct));
-    // Filter the two nearest route captures by normal variance. They already
-    // contain the night and seabed colours. Restore headroom to bright texels.
+    float3 lit=R156Base(paint,fill+direct*(1.16*key),direct,sky,metal,clear,edge,
+                       key,scatter,flake,lerp(1,body.y,active),n.y);
+    // The 160 px faces subtend about 93 degrees. Match the mip to the
+    // reflected angular footprint including the view direction at close range.
     float3 nx=ddx(n),ny=ddy(n);
     float variance=dot(nx,nx)+dot(ny,ny);
-    float blur=saturate(variance*145);
-    float3 env=R10Env(ray,.68+1.73*blur+3.5*(1-coat)*(1-coat)+.34*edge+(wheel?1.35:0));
+    float3 rx=ddx(ray),ry=ddy(ray);
+    float footprint=max(dot(rx,rx),dot(ry,ry));
+    float mip=.42+.5*log2(1+7300*footprint)+3.4*(1-coat)*(1-coat)+.32*edge;
+    float wheelMip=2.03+1.73*saturate(variance*145)+3.5*(1-coat)*(1-coat)+.34*edge;
+    float3 env=R10Env(ray,wheel?wheelMip:min(4.6,mip));
     float lum=dot(env,float3(.22,.69,.09));
-    env*=1.05+1.66*lum*lum;
+    // Lift the actual skyline in the LDR captures, preserving the relative
+    // brightness of the dark road, warm city windows and tunnel lights.
+    env*=wheel?1.05+1.66*lum*lum:1.27+1.42*smoothstep(.075,.52,lum)+.94*lum*lum;
     env*=1-.79*_R144Sky.w*active;
-    env+=sky*(.055+.26*smoothstep(-.16,.52,ray.y))+bounce*(1.1+edge);
+    env+=sky*(wheel?.055+.26*smoothstep(-.16,.52,ray.y):.018+.32*smoothstep(-.045,.24,ray.y))+bounce*(1.1+edge);
     // In the deep tunnel the probe has almost no horizon. Reflect a broad
     // return from the water above the side panels. Keep the darker wake,
     // the wheel finish and the shallow section's existing highlights.
@@ -166,11 +171,11 @@ Shader "VRRacing/NewR10/Enamel" {
      float shoulder=(1-n.y*n.y)*smoothstep(-.55,.29,ray.y);
      env+=sky*float3(.22,1,.93)*deep*(.09+.64*shoulder);
     }
-    float3 spec=env*(.34*coat+.74*clear)*(fresnel+.049*metal*paint);
+    float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
     // Keep the integrated solar glint bounded at sharp creases in stereo.
-    float spread=1+min(30,variance*260);
-    float glint=exp2((facing-1)*390/spread)/spread;
-    spec+=direct*clear*key*(.147*exp2((facing-1)*47)+2.18*glint);
+    float spread=1+min(38,variance*290+footprint*76);
+    float glint=exp2((facing-1)*510/spread)/spread;
+    spec+=direct*clear*key*(.178*exp2((facing-1)*38)+2.54*glint);
     [branch] if(wheel){
      // Wheel_02 puts white spokes and sidewall lettering in the same
      // atlas. Only its metallic pixels get a polished return. Wheel_03
@@ -180,11 +185,12 @@ Shader "VRRacing/NewR10/Enamel" {
      float3 incident=fill*.88+direct*(.64*key);
      lit=paint*incident*lerp(.74,.53,polished);
      float3 rubber=sky*(.004+.019*edge*edge)*(.38+.62*top);
-     float3 rim=env*(.074+.16*grazing)+direct*(.093*key*scatter);
+     float3 rim=env*(.074+.16*edge*edge*edge*edge*edge)+direct*(.093*key*scatter);
      spec=lerp(rubber,rim,polished);
     }
-    lit+=spec/(1+.42*max(spec.x,max(spec.y,spec.z)));
+    lit+=wheel?spec/(1+.42*max(spec.x,max(spec.y,spec.z))):R156Shoulder(spec);
     lit*=ao*lerp(1,.55+.45*smoothstep(.06,.53,body.y),active);
+    if(_Finish.w>.5)lit=R156DoorFold(lit,i.local);
     float peak=max(lit.r,max(lit.g,lit.b));
     float extra=max(0,peak-.454);
     lit*=(min(peak,.454)+.508*extra/(extra+.508))/max(.0001,peak);

@@ -51,6 +51,44 @@ Shader "VRRacing/R155/812 aerodynamics"
         half tube=exp2(-5.2*abs(sd))*smoothstep(.05,.35,ray.y);
         env=half3(.14,.179,.236)*(.75+.44*ray.y)+half3(1,.92,.8)*tube*(.81+bay);
     }
+
+    // R156: separate rolled stainless shell, heat-affected joint, satin
+    // return, perforated diffuser sleeve and a recessed, unlit soot trap.
+    [branch] if(id>=7){
+        if(id==12)return half4(half3(.0017,.0016,.00165)*ambient,1);
+        float side=sign(p.x+.009);
+        float center=abs(p.x+.009)>.631?.687:.575;
+        float3 tube=p-float3(center*side-.009,.382,-2.277+(center-.575)*.448+.007*side);
+        float z=dot(tube,float3(-.18*side,0,.984));
+        half band=exp2(-24*abs(ray.y-.33))+.42*exp2(-37*abs(ray.y+.24));
+        half3 steel=half3(.182,.188,.19);
+        half3 wrap=half3(.085,.102,.13)*(.8+.6*ray.y)+.65*env;
+        half brush=1+.135*fade*cos(z*3370);
+        half3 tint=half3(1,.962,.914);
+        if(id==11){
+            half depth=saturate((i.uv.x-11)*2.5);
+            // Staggered sleeves, analytically filtered by the projected
+            // size of the steel. No cutout or second draw for perforations.
+            float bend=center<.6?.235*side*max(0,z-.018):0;
+            float around=atan2(tube.y,tube.x*.984+tube.z*.18*side-bend)*6.36619772;
+            float row=z*154;
+            float2 cell=frac(float2(around+.5*fmod(floor(row),2),row))-.5;
+            half holes=1-smoothstep(.205,.325,length(cell));
+            half cover=(1-smoothstep(.002,.005,max(width.x,width.y)))*
+                        smoothstep(.01,.016,z)*(1-smoothstep(.061,.070,z));
+            half soot=1-depth;
+            half3 sleeve=(steel*ambient*(.45+.26*nl)+wrap*.14)*soot*soot;
+            sleeve*=lerp(1,.115,cover*holes);
+            return half4(sleeve+.0016*ambient,1);
+        }
+        if(id==7)tint=lerp(half3(.78,.81,.91),half3(.58,.411,.282),smoothstep(.027,.08,z));
+        if(id==8)tint=half3(.43,.32,.225);
+        half gloss=id==9?.83:id==10?.18:id==7?.46:.27;
+        half3 metal=(steel*(ambient*(.35+.28*n.y)+.59*nl*light)+
+                      (wrap+band*ambient*.77)*gloss)*tint*brush;
+        metal*=id==10?.41:id==7?.76:1;
+        return half4(metal/(1+.58*metal),1);
+    }
     half3 base=half3(.014,.018,.023);
     half reflectivity=.037;
     if(id==0){

@@ -1,0 +1,40 @@
+R156 garage restored 12
+R156 812 retired four donor pipes
+STAGE City m=8 offset=0.00 kmh=0.1 contacts=4
+WHEEL 00 contact gap range=-0.0006..-0.0004
+CUE 00 City m=56 kmh=45.2 probe=0 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R156 ROAD 00 mirrorFrames=15 pressureMm=12.7 heat=0.035
+STAGE Spiral m=12 offset=0.00 kmh=0.0 contacts=4
+WHEEL 01 contact gap range=-0.0004..-0.0002
+CUE 01 Spiral m=628 kmh=123.4 probe=4 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R156 ROAD 01 mirrorFrames=47 pressureMm=11.8 heat=0.141
+STAGE Stone m=0 offset=-1.00 kmh=123.2 contacts=4
+WHEEL 02 contact gap range=-0.0004..-0.0002
+CUE 02 Stone m=328 kmh=108.9 probe=7 lights=(0.00, 1.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R156 ROAD 02 mirrorFrames=83 pressureMm=12.8 heat=0.145
+STAGE Exit m=0 offset=0.20 kmh=108.9 contacts=4
+WHEEL 03 contact gap range=-0.0006..-0.0002
+CUE 03 Exit m=446 kmh=154.7 probe=9 lights=(0.00, 0.00, 0.00, 0.00) journey=(0.00, 0.00, 0.00, 0.00)
+R156 ROAD 03 mirrorFrames=115 pressureMm=12.4 heat=0.009
+STAGE Bridge m=2 offset=0.00 kmh=154.7 contacts=4
+WHEEL 04 contact gap range=-0.0005..-0.0005
+CUE 04 Bridge m=910 kmh=175.8 probe=10 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 0.00, 0.00, 0.00)
+R156 ROAD 04 mirrorFrames=146 pressureMm=12.9 heat=0.000
+STAGE Ocean m=2 offset=0.00 kmh=176.0 contacts=4
+WHEEL 05 contact gap range=-0.0005..-0.0003
+CUE 05 Ocean m=1936 kmh=140.7 probe=11 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 0.00, 0.00)
+R156 ROAD 05 mirrorFrames=184 pressureMm=13.0 heat=0.012
+WHEEL 06 contact gap range=-0.0005..-0.0004
+CUE 06 Ocean m=3464 kmh=141.2 probe=12 lights=(1.00, 1.00, 0.00, 0.00) journey=(1.00, 1.00, 0.00, 0.00)
+R156 ROAD 06 mirrorFrames=216 pressureMm=12.7 heat=0.073
+STAGE Finale m=96 offset=0.00 kmh=140.3 contacts=4
+WHEEL 07 contact gap range=-0.0006..-0.0005
+CUE 07 Finale m=566 kmh=146.0 probe=13 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 1.00, 0.00)
+R156 ROAD 07 mirrorFrames=248 pressureMm=12.9 heat=0.000
+WHEEL 08 contact gap range=-0.0005..-0.0003
+CUE 08 Finale m=2556 kmh=146.6 probe=14 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 1.00, 0.00)
+R156 ROAD 08 mirrorFrames=281 pressureMm=13.0 heat=0.000
+WHEEL 09 contact gap range=-0.0004..-0.0004
+CUE 09 Finale m=3968 kmh=147.5 probe=16 lights=(1.00, 0.00, 0.00, 0.00) journey=(1.00, 1.00, 1.00, 1.00)
+R156 ROAD 09 mirrorFrames=312 pressureMm=12.6 heat=0.000
+ROUND FINISH m=4432 chimes=1 sampleTicks=600 ticks=12952

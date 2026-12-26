@@ -220,7 +220,8 @@ namespace VRRacing.Desktop
                 if(bladeFilter.sharedMesh!=use)bladeFilter.sharedMesh=use;
             }
             if(glassPart)glassPart.enabled=inside;
-            if(mirrorPart)mirrorPart.enabled=inside;
+            // The same lenses switch to the circuit probe in exterior views.
+            if(mirrorPart&&!mirrorPart.enabled)mirrorPart.enabled=true;
             if(oldControls!=null)for(int k=0;k<oldControls.Length;k++)
                 if(oldControls[k])oldControls[k].forceRenderingOff=inside||hidden[k];
             Shader.SetGlobalVector(Volume,new Vector4(origin.x,origin.y,origin.z,inside&&field?1:0));

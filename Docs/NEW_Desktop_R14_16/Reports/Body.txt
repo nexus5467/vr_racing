@@ -1,0 +1,14 @@
+Legacy seams: 102 pairs, median/max distance mm [0.0058 0.7518] max shift mm 1.3229
+front p90 normal derivative jump rad/m 10637 [5.396 1.682] max mm 0.76
+rear p90 normal derivative jump rad/m 3049 [5.495 1.316] max mm 0.76
+shading issues 0
+Four double-wall tips 6532 vertices 10560 triangles
+Net triangle change incl. donor 5680
+R10Kit.bytes 7069088 ba570fddcd68a02abb7a8cd3d23ece62522f7fce12fde880c15dd3ea6071a48d
+R155AeroData.bytes 1213592 4b37bf93b558eda322da3c11c4c145f64554bf8d59c32c3c271f15fd47e44c49
+Old join residual mm p50,p95,max [0.0059 0.1437 0.7518]
+10 kit sections, surface orientation and welds checked
+Pipe -575 nearest sampled donor clearance inside throat mm 3.376
+Pipe -687 nearest sampled donor clearance inside throat mm 20.5
+Pipe 575 nearest sampled donor clearance inside throat mm 3.855
+Pipe 687 nearest sampled donor clearance inside throat mm 16.561

@@ -7,14 +7,18 @@ namespace VRRacing.Desktop
     // Preview is deliberately separate from the per-car choices consumed at the grid.
     public sealed class R155Garage : MonoBehaviour
     {
-        public struct Spec {
+        [System.Serializable] public struct Spec {
             public int paint,rim,finish,brake;
             public static Spec Factory(int i)=>new Spec{rim=i,brake=i==0||i==4?1:i==2||i==10?2:i==5?3:0};
             public override string ToString()=>$"{paint}/{rim}/{finish}/{brake}";
         }
         static readonly Spec[] saved=new Spec[12];
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetSession(){for(int i=0;i<saved.Length;i++)saved[i]=Spec.Factory(i);}
+        static void ResetSession(){
+            for(int i=0;i<saved.Length;i++)saved[i]=Spec.Factory(i);
+            R154Rally.Restore(R156Profiles.Restore(saved));
+        }
+        internal static void SaveChoices()=>R156Profiles.Write(saved,R154Rally.Mode);
         public static Spec Get(int slot)=>saved[slot];
         public static bool Install(Transform car,int slot,System.Collections.Generic.List<Renderer> exterior){
             if(slot<0||slot>=12)return false;
@@ -74,7 +78,13 @@ namespace VRRacing.Desktop
         }
         public void End(bool confirm){
             if(Active<0)return;
-            if(confirm)saved[Active]=Preview;
+            if(confirm){
+                var current=saved[Active];
+                saved[Active]=Preview;
+                if(current.paint!=Preview.paint||current.rim!=Preview.rim||
+                   current.finish!=Preview.finish||current.brake!=Preview.brake||R156Profiles.WriteError)
+                    SaveChoices();
+            }
             else Apply(Active,saved[Active]);
             Debug.Log($"R155 {(confirm?"commit":"cancel")} {Active} {saved[Active]}");
             if(!InVR){

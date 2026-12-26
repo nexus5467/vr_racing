@@ -15,6 +15,25 @@ namespace VRRacing.Desktop
         Material finish;
         MeshRenderer part;
 
+
+        // Called on the private, still-readable trim clone in both scenes.
+        // Keep the other 1,568 triangles of this mixed hardware submesh.
+        public static void StripStockPipes(Mesh trim)
+        {
+            if (!trim || !trim.isReadable || trim.vertexCount != 45471 ||
+                trim.subMeshCount != 22 || trim.GetIndexCount(7) != 8160) return;
+            var sub = trim.GetTriangles(7);
+            if (sub[178*3] != 31277 || sub[497*3+2] != 31692 ||
+                sub[1152*3] != 32355 || sub[1471*3+2] != 32770 ||
+                sub[2208*3] != 33444 || sub[2719*3+2] != 33849) return;
+            var keep = new List<int>(sub);
+            keep.RemoveRange(2208*3, 512*3);
+            keep.RemoveRange(1152*3, 320*3);
+            keep.RemoveRange(178*3, 320*3);
+            trim.SetTriangles(keep, 7, false);
+            Debug.Log("R156 812 retired four donor pipes");
+        }
+
         public static void Fit(Transform root, List<Renderer> exterior)
         {
             if (!root) return;

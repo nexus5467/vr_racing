@@ -133,13 +133,18 @@ Shader "VRRacing/R151/Gallery mirror"
     // The native 812 slot carries both mirrors in one submesh. A hinged
     // copy draws only the left lens, the original keeps the passenger side.
     if(abs(_R148Piece)>.5)clip(-i.side*_R148Piece);
-    float3 eye=SafeNormalize(GetCameraPositionWS()-i.p);
+    float3 eye=GetWorldSpaceNormalizeViewDir(i.p);
     float3 n=SafeNormalize(i.n);
     float3 ray=reflect(-eye,n);
     float edge=-box(i.rim.xy,i.rim.zw,min(.016,i.rim.w*.36));
     float aa=max(.00015,.57*fwidth(edge));
     float3 reflection=hall(i.p,ray)*float3(.82,.934,1);
-    float glancing=1-saturate(dot(n,eye));
+    float glancing=1-saturate(abs(dot(n,eye)));
+    float sideLens=step(.044,i.rim.w);
+    float2 lens=i.rim.xy/max(.001,i.rim.zw);
+    float fade=saturate(dot(lens,lens)*.51);
+    reflection*=lerp(float3(.993,1,.974),float3(.925,.979,1),sideLens)*(1-.102*fade);
+    reflection+=float3(.031,.046,.059)*stripe(edge-.0051,.00095,aa);
     reflection+=float3(.021,.033,.051)+float3(.072,.104,.142)*glancing*glancing;
     reflection+=float3(.39,.51,.63)*stripe(edge-.0028,.00062,aa);
     return half4(lerp(float3(.012,.018,.024),reflection,smoothstep(.0016-aa,.0016+aa,edge)),1);

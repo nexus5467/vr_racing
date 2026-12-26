@@ -14,6 +14,7 @@ Shader "VRRacing/NewR10/RearGlass" {
    CBUFFER_START(UnityPerMaterial)
    float4x4 _BodyLocal;
    float _Live;
+   float4 _R156Eye;
    CBUFFER_END
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
@@ -26,7 +27,9 @@ Shader "VRRacing/NewR10/RearGlass" {
     float corner=side?.258:.27;
     float2 d=abs(frame)-1+corner;
     float border=corner-length(max(d,0))-min(max(d.x,d.y),0);
-    return R144Mirror(uv,border,side?1:0,_Live);
+    float3 camera=mul(_BodyLocal,float4(GetCameraPositionWS(),1)).xyz;
+    float2 parallax=R156Shift(q,camera,_R156Eye.xyz,side?1:0);
+    return R144Mirror(uv,border,side?1:0,_Live,parallax,i.ws,i.n);
    }
    ENDHLSL
   }

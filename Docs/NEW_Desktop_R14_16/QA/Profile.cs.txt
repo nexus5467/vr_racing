@@ -1,0 +1,75 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using VRRacing.Desktop;
+using VRRacing;
+public class R156Runner:MonoBehaviour{
+    string dir="../VRwork/R14/Save156/";
+    Camera cam;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");new GameObject().AddComponent<R156Runner>();
+    }
+    float startTime;
+    void Update(){if(Time.realtimeSinceStartup-startTime>150)EditorApplication.Exit(5);}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    IEnumerator Start(){
+        startTime=Time.realtimeSinceStartup;Directory.CreateDirectory(dir);
+        Time.captureDeltaTime=1f/40; QualitySettings.vSyncCount=0;
+        yield return null; yield return null;
+        var hall=FindObjectOfType<R147Showroom>();
+        var shop=hall.Garage;
+        void Assert(bool ok,string test){
+            Debug.Log("PROFILE "+test+" "+ok);
+            if(!ok){EditorApplication.Exit(5);throw new System.Exception(test);}
+        }
+        var path=R156Profiles.FilePath;
+        Assert(Application.isBatchMode&&path.Contains("R156ProfileQA"),"isolated");
+        bool read=File.Exists(path);
+        if(!read){
+            for(int slot=0;slot<12;slot++){
+                Assert(shop.Begin(slot,false),"begin "+slot);
+                shop.Step(0,slot%7+1);shop.Step(1,3);shop.Step(1,2);shop.Step(1,1);
+                shop.End(true);
+            }
+            R154Rally.Current.Choose(R154Rally.Choice.Mounted);
+            Assert(File.Exists(path)&&File.Exists(path+".bak")&&!R156Profiles.WriteError,"disk");
+        }
+        for(int i=0;i<12;i++){
+            var entry=R155Garage.Get(i);
+            var wheels=shop.Axles[i];
+            Assert(entry.paint==i%7+1&&entry.rim==(i+3)%12&&entry.finish==2&&entry.brake==(R155Garage.Spec.Factory(i).brake+1)%4&&
+                shop.Coats[i].Index==entry.paint&&wheels.Style==entry.rim&&wheels.Finish==entry.finish&&wheels.Brake==entry.brake,"applied "+i+" "+entry);
+        }
+        Assert(R154Rally.Mode==R154Rally.Choice.Mounted&&R154Rally.Current.Pod.Mounted,"rack");
+        var json=File.ReadAllText(path);
+        shop.Begin(5,false);shop.Step(0,0,true);shop.End(false);
+        Assert(json==File.ReadAllText(path),"cancel intact");
+        Assert(!File.Exists(path+".new"),"no staged profile");
+        if(read){
+            var table=new R155Garage.Spec[12];
+            var backup=File.ReadAllText(path+".bak");
+            File.WriteAllText(path,"{broken");
+            var result=R156Profiles.Restore(table);
+            Assert(result==R154Rally.Choice.Auto&&table[5].paint==6&&table[11].rim==2,"fallback");
+            R155Garage.SaveChoices();
+            Assert(File.ReadAllText(path)==json&&File.ReadAllText(path+".bak")==backup,"repair");
+            for(int i=0;i<12;i++){shop.Begin(i,false);shop.Step(0,0,true);shop.End(true);}
+            R154Rally.Current.Choose(R154Rally.Choice.Auto);
+            Assert(R156Profiles.Restore(table)==R154Rally.Choice.Auto&&table[5].paint==0&&table[5].rim==5,"factory");
+        }
+        Debug.Log("ROUND DONE "+(read?"reload":"write"));EditorApplication.Exit(0);
+    }
+}
+#endif

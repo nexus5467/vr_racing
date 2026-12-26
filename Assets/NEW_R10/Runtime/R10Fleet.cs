@@ -32,7 +32,36 @@ namespace VRRacing.Desktop
         float next,titleUntil;
         int lastRearFrame=-1;
         R12Coach rearCoach;
-        Material boundGlass;
+        Material boundGlass,outerGlass;
+        static readonly int ReferenceEye=Shader.PropertyToID("_R156Eye");
+        static readonly int InsideId=Shader.PropertyToID("_Inside");
+        bool calibrated;
+        public int Windows {get;private set;}
+        public bool MirrorReady=>live&&rear&&rear.IsCreated();
+        void Glaze(PG.CarController current,int slot){
+            Windows=0;
+            calibrated=false;
+            if(slot==0){Windows=1;return;} // 812 retains its authored double shell and blades.
+            if(slot<1||slot>=12||!outerGlass)return;
+            outerGlass.SetFloat(InsideId,0);
+            foreach(var r in current.GetComponentsInChildren<MeshRenderer>()){
+                if(!r.enabled)continue;
+                bool native=slot>=9;
+                string part=r.name;
+                if(native?(!part.Contains("Glass")||part.Contains("Light")||part.Contains("Headlight")):part!="Body")continue;
+                var mats=r.sharedMaterials;
+                bool replace=false;
+                for(int j=0;j<mats.Length;j++){
+                    var mat=mats[j];
+                    if(!mat)continue;
+                    if(native?mat.name.Contains("OpacityMtl"):mat.name.StartsWith("CanopyGlass",StringComparison.Ordinal)){
+                        mats[j]=outerGlass;replace=true;Windows++;
+                    }
+                }
+                if(replace)r.sharedMaterials=mats;
+            }
+            if(Windows==0)Debug.LogWarning("R156 glazing unavailable "+slot);
+        }
         readonly Plane[] rearPlanes=new Plane[6];
         readonly Vector4[] rearBounds=new Vector4[4];
         int rearCount;
@@ -79,6 +108,7 @@ namespace VRRacing.Desktop
             RenderPipelineManager.beginCameraRendering-=Reflect;
         }
         internal static void FitSplitter(Mesh trim){
+            R155Aero.StripStockPipes(trim);
             // The upper return of the stock splitter intersects the fitted
             // 812 nose. Adjust its eight vertices on the private render clone only.
             if(trim.isReadable&&trim.vertexCount==45471){
@@ -146,6 +176,7 @@ namespace VRRacing.Desktop
             environmentMap.Apply(true,true);Resources.UnloadAsset(maps);
             Shader.SetGlobalTexture(Atlas,environmentMap);
             colour=Make("R10Enamel");hardware=Make("R10Hardware");mirror=Make("R10Mirror");
+            outerGlass=Make("R156Glass");
             lens=Make("R11Lens");
             shade=Make("R10Trim");leather=Make("R10Trim");rubber=Make("R10Trim");
             seatLeather=Make("R10Trim");seatLeather.SetFloat("_MaterialKind",3);
@@ -181,6 +212,7 @@ namespace VRRacing.Desktop
             if(!car)return;
             int slot=roster&&roster.CurrentCar==car?roster.CurrentIndex:-1;
             R153Paint.Fit(car,colour);
+            Glaze(car,slot);
             R153Footprint.Attach(car,slot,exterior);
             if(car.GetComponent<R08WheelRig>()){
                 // R11Cabins snapshots the material array on installation.
@@ -306,6 +338,8 @@ namespace VRRacing.Desktop
             bool cabin=view.DesktopCockpit||view.XrActive;
             if(lastCabin!=cabin){
                 lastCabin=cabin;
+                outerGlass.SetFloat(InsideId,cabin?1:0);
+                calibrated=false;
                 foreach(var r in exterior)if(r)r.forceRenderingOff=cabin;
                 next=0;
             }
@@ -386,6 +420,12 @@ namespace VRRacing.Desktop
             if(!glass)return;
             var anchor=car.transform;
             if(!resize&&live&&rear.IsCreated()&&!RearVisible(camera,anchor))return;
+            if(!calibrated){
+                // This is the centre eye. Both eyes then track independently in the shader.
+                Vector3 home=anchor.InverseTransformPoint(camera.transform.position);
+                glass.SetVector(ReferenceEye,new Vector4(home.x,home.y,home.z,1));
+                calibrated=true;
+            }
             lastRearFrame=Time.frameCount;
             next=Time.unscaledTime+1f/(Mode==0?12:Mode==1?24:36);
             if(!rearCamera){
@@ -434,7 +474,7 @@ namespace VRRacing.Desktop
             if(rear){rear.Release();Destroy(rear);}
             Shader.SetGlobalTexture(Atlas,null);
             Shader.SetGlobalVector(Capture,Vector4.zero);
-            foreach(var item in new UnityEngine.Object[]{environmentMap,seatLeather,seatSuede,satin,polymer,units,grille,lens,pane,wells,tyreSkin,mirror,colour,hardware,shade,rubber,leather,piping,skin,trim,optics,alloy,caliper})if(item)Destroy(item);
+            foreach(var item in new UnityEngine.Object[]{outerGlass,environmentMap,seatLeather,seatSuede,satin,polymer,units,grille,lens,pane,wells,tyreSkin,mirror,colour,hardware,shade,rubber,leather,piping,skin,trim,optics,alloy,caliper})if(item)Destroy(item);
         }
     }
 }

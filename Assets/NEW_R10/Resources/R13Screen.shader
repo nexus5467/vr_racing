@@ -80,11 +80,21 @@ Shader "VRRacing/R13/Windscreen"
     float3 ray=reflect(-v,n);
     float3 sky=_R144Sky.rgb;
     float light=saturate(_R144Bounce.w)*(1-saturate(_R144Sky.w));
-    float3 reflected=R10Env(ray,door?2.56:3.04);
-    reflected=reflected*sky*(.38+.62*light)+_R144Bounce.rgb;
+    float spread=min(1.6,19*length(fwidth(ray)));
+    float3 reflected=R10Env(ray,(door?1.43:2.33)+spread);
+    // Captures already contain dusk and the submarine tunnel. Do not
+    // tint them twice. Limit contrast on the front viewing axis.
+    float mask=door?1:saturate(.12+.69*outer+.48*top+.34*border);
+    reflected=reflected*lerp(.31,.94,light)*(.41+.59*mask)+_R144Bounce.rgb*.54;
+    float lamina=1-smoothstep(.0005,.0016+aa,abs(dist-sealWidth-.0032));
+    reflected+=float3(.028,.155,.136)*lamina*light;
     // Faint aqua edge on the laminated sheet. Use the current environment only.
     float fres=(door?.014:.009)+grazing*(door?.127:.061)+.025*top+.02*outer+.016*border;
-    float tint=(bike?.23:door?.041:.022)+.079*top+.037*border;
+    fres=(door?.026:.006)+grazing*(door?.18:.067)+.046*top+.032*outer+.029*border;
+    float tint=(bike?.23:door?.032:.012)+.062*top+.043*border;
+    // A restrained interior return above the lower edge, fading before the road.
+    float low=door?0:1-smoothstep(.022,.15,fraction.y);
+    tint+=low*.031*light;
     float alpha=tint+fres;
     float3 glassTint=lerp(float3(.052,.119,.134),float3(.011,.042,.065),top);
     float3 col=(glassTint*(sky*(.24+.48*light)+.21)*tint+reflected*fres)/max(alpha,.001);
@@ -99,7 +109,8 @@ Shader "VRRacing/R13/Windscreen"
     }
     col=lerp(col,float3(.009,.019,.023)+float3(.037,.15,.124)*polish*.2,seal);
     alpha=lerp(alpha,.91,seal);
-    alpha+=polish*.069;
+    alpha+=polish*.059+lamina*.099;
+    col+=lamina*float3(.021,.078,.072)*(.44+.56*light);
     if(door)p=float2(i.body.z,i.body.y);
     if(_R11Wet.x>.001){
      float amount=_R11Wet.x,mask=0,glint=0;

@@ -69,6 +69,7 @@ namespace VRRacing.Desktop
             heading.text=near?((id+1).ToString("D2")+"  /  12     "+R147Showroom.Types[id]+(unlocked?"    ·    已解锁":"")):"VR RACING    /    12 辆展车";
             number.text=near?(xr?"按 A 进入驾驶位":"车载音响   /   上车后按 F5 打开"):"";
             if(id==R154Rally.Slot&&R154Rally.Current)number.text="辅助灯架   "+R154Rally.Label+"      K / 手柄 Y  切换";
+            if(R156Profiles.WriteError)number.text="存档写入失败，当前选择仅本次有效";
             help.text=xr?"左摇杆  行走       A  上车":near?
                 "F / 手柄 X  改装      E / A  上车      WASD  行走      鼠标  环顾      Esc  释放鼠标":
                 "WASD  行走      鼠标  环顾      靠近后按 E 上车      Enter  直达 812      Esc  释放鼠标";

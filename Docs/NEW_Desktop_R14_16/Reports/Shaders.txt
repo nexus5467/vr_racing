@@ -1,0 +1,16 @@
+R156Glass default 0
+R151Mirror default 0
+R13Mirror default 0
+R10Mirror default 0
+R13Screen default 0
+R11Rain default 0
+R10Enamel default 0
+R10Enamel _R154_LIVERY 0
+R10Enamel _R153_NORMAL_MAP 0
+R147Finish default 0
+R147Finish _R154_LIVERY 0
+R147Finish _R147_NORMAL_MAP 0
+R155Rim default 0
+R155Aero default 0
+../NEW_R08_Race/Materials/R08Windscreen default 0
+60 shader stages passed (D3D11, mono and stereo instanced)
