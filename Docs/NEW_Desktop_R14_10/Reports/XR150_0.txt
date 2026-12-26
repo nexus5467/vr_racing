@@ -1,0 +1,32 @@
+R150 PG86_Drift panels=15 curvedEdges=2912 triangles=4254->38286 seals=6
+R150 S34_Race panels=17 curvedEdges=3882 triangles=5476->49284 seals=0
+R150 GMS_4x4 panels=10 curvedEdges=3897 triangles=6747->60723 seals=0
+R150 display ready CAB3 1
+R150 display ready CAB3 0
+XRTEST initial True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+XRTEST near 0 eye=(-2.73, 1.56, -2.83) unlock=0
+XRTEST physical approach True
+R148 rig id=0 side=-1 split=7 native=0
+R150 display ready CAB3 3
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+R148 rig id=0 side=-1 split=7 native=0
+XRTEST second visit True
+XRTEST physical lean True
+XRTEST seat centre True
+XRTEST door shut True
+XRTEST race Velvet12
+XRTEST retained lean at grid err=2.384186E-07 True
+XRTEST retained yaw at grid True
+XRTEST startup lock True
+XRTEST dash True
+XRTEST drive ready True
+XRTEST grid drift=0.000733851
+XRTEST no late reset True
+XRTEST DONE errors=0 frames=0

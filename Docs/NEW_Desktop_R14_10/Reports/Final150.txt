@@ -1,0 +1,39 @@
+R150 PG86_Drift panels=15 curvedEdges=2912 triangles=4254->38286 seals=6
+R150 S34_Race panels=17 curvedEdges=3882 triangles=5476->49284 seals=0
+R150 GMS_4x4 panels=10 curvedEdges=3897 triangles=6747->60723 seals=0
+R150 display ready CAB3 1
+R150 display ready CAB3 0
+R150 display ready CAB3 3
+R148 rig id=0 side=-1 split=7 native=0
+ROUND 0 parts=3 batches=7 NEW_R08_Ferrari812_Race angle=63 visible=56 seat=(-0.38, 1.08, -0.60)
+R150 display ready CAB3 4
+R148 rig id=1 side=-1 split=2 native=0
+ROUND 1 parts=3 batches=7 NEW_R08_ClassicV8Fastback_Race angle=63 visible=21 seat=(-0.37, 1.13, -0.43)
+R150 display ready CAB3 6
+R148 rig id=2 side=-1 split=2 native=0
+ROUND 2 parts=3 batches=7 NEW_R08_ElectricSportsSaloon_Race angle=63 visible=20 seat=(-0.37, 1.12, -0.14)
+R150 display ready CAB3 7
+R148 rig id=3 side=-1 split=2 native=0
+ROUND 3 parts=3 batches=7 NEW_R08_Hypercar_Race angle=57 visible=21 seat=(-0.35, 0.93, -0.14)
+R150 display ready CAB3 9
+R148 rig id=4 side=-1 split=2 native=0
+ROUND 4 parts=3 batches=7 NEW_R08_PocketRocketHatch_Race angle=63 visible=21 seat=(-0.31, 1.15, -0.39)
+R150 display ready CAB3 10
+R148 rig id=5 side=-1 split=2 native=0
+ROUND 5 parts=3 batches=7 NEW_R08_RallyHatchback_Race angle=63 visible=21 seat=(-0.36, 1.16, -0.31)
+R150 display ready CAB3 12
+R148 rig id=6 side=-1 split=2 native=0
+ROUND 6 parts=3 batches=7 NEW_R08_TargaSportsCar_Race angle=63 visible=21 seat=(-0.34, 1.03, -0.48)
+R148 rig id=7 side=-1 split=2 native=0
+ROUND 7 parts=3 batches=7 NEW_R08_TrackDayCoupe_Race angle=56 visible=21 seat=(-0.35, 0.93, -0.14)
+R150 display ready CAB3 15
+R148 rig id=8 side=-1 split=2 native=0
+ROUND 8 parts=3 batches=7 NEW_R08_WidebodyDriftCoupe_Race angle=63 visible=21 seat=(-0.34, 1.03, -0.48)
+R150 display ready CAB3 17
+R148 rig id=9 side=1 split=0 native=3
+ROUND 9 parts=4 batches=7 PG86_Drift angle=63 visible=64 seat=(0.33, 1.08, 0.00)
+R148 rig id=10 side=1 split=0 native=2
+ROUND 10 parts=3 batches=7 S34_Race angle=63 visible=57 seat=(0.41, 1.08, -0.18)
+R148 rig id=11 side=-1 split=0 native=1
+ROUND 11 parts=3 batches=7 GMS_4x4 angle=59 visible=59 seat=(-0.41, 1.27, -0.03)
+ROUND DONE

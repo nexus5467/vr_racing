@@ -1,0 +1,203 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using System;
+using System.Collections;
+using System.Reflection;
+using System.IO;
+using VRRacing;
+using VRRacing.Desktop;
+using Stage=VRRacing.Desktop.R149Visitor.Stage;
+
+public class R147Runner:MonoBehaviour
+{
+    const int ID=__ID__;
+    const string folder="../VRwork/R14/__RUN__/";
+    const bool film=__FILM__;
+    Camera cam;R149Visitor vr;R147Showroom hall;
+    int failures,frame;float start;
+    bool recording;FileStream audio;
+    R149Visitor.Frame sample;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");
+        var g=new GameObject("VR pose checks");DontDestroyOnLoad(g);g.AddComponent<R147Runner>();
+    }
+    void Check(bool ok,string what){if(!ok)failures++;Debug.Log("XRTEST "+what+" "+ok);}
+    void Update(){if(Time.realtimeSinceStartup-start>180){Debug.LogError("XR timeout");EditorApplication.Exit(4);}}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;Canvas.ForceUpdateCanvases();cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(folder+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    void Capture(){
+        if(!film||!recording)return;
+        Shot("Take"+frame.ToString("D4"));
+        if(recording){
+            int samples=AudioRenderer.GetSampleCountForCaptureFrame();
+            if(samples>0)using(var a=new Unity.Collections.NativeArray<float>(samples*2,Unity.Collections.Allocator.Temp)){
+                AudioRenderer.Render(a);
+                byte[] raw=new byte[samples*8];Buffer.BlockCopy(a.ToArray(),0,raw,0,raw.Length);audio.Write(raw,0,raw.Length);
+            }
+        }
+        frame++;
+    }
+    IEnumerator Wait(int n){
+        for(int i=0;i<n;i++){if(vr)vr.Sample=sample;yield return null;Capture();}
+    }
+    void Eyes(string name){
+        var tr=cam.transform;var p=tr.position;var shift=tr.right*.032f;
+        tr.position=p-shift;Shot(name+"L");
+        tr.position=p+shift;Shot(name+"R");tr.position=p;
+    }
+    void CheckSeat(Vector3 raw,Quaternion q){
+        var go=new GameObject("Synthetic rig");
+        var seat=new GameObject("Synthetic seat");
+        var test=go.AddComponent<VrCockpitRig>();test.enabled=false;
+        var camera=new GameObject("Synthetic eyes").AddComponent<Camera>();camera.enabled=false;
+        camera.transform.SetParent(go.transform,false);
+        seat.transform.SetPositionAndRotation(new Vector3(35,3,90),Quaternion.Euler(0,-38,0));
+        test.RigRoot=go.transform;test.PlayerTarget=seat.transform;test.ViewCamera=camera;
+        Vector3 delta=new Vector3(.072f,-.028f,.048f);
+        camera.transform.localPosition=raw+delta+Vector3.up*1.36f;
+        camera.transform.localRotation=q*Quaternion.Euler(0,14,0);
+        var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        typeof(VrCockpitRig).GetMethod("TryCalibrateHeadOffset",flags).Invoke(test,new object[]{true,raw+delta});
+        typeof(VrCockpitRig).GetMethod("ApplyRigTransform",flags).Invoke(test,null);
+        var expected=seat.transform.position+seat.transform.rotation*Quaternion.Euler(0,-q.eulerAngles.y,0)*delta;
+        float err=Vector3.Distance(camera.transform.position,expected);
+        Check(test.EyeReady&&err<.0001f,"retained lean at grid err="+err);
+        var desired=seat.transform.rotation*Quaternion.Euler(0,-q.eulerAngles.y,0)*camera.transform.localRotation;
+        Check(Quaternion.Angle(camera.transform.rotation,desired)<.1f,"retained yaw at grid");
+        Destroy(go);Destroy(seat);
+    }
+    IEnumerator Start(){
+        start=Time.realtimeSinceStartup;
+        Time.captureDeltaTime=1f/30;QualitySettings.vSyncCount=0;
+        Directory.CreateDirectory(folder);
+        yield return null;yield return null;
+        hall=FindObjectOfType<R147Showroom>();cam=hall.Eye;vr=hall.Visitor;vr.Preview=true;
+        sample=new R149Visitor.Frame{tracked=true,position=new Vector3(.19f,1.62f,.13f),rotation=Quaternion.identity};
+        var zero=sample.position;
+        yield return Wait(18);
+        Check(vr.Opacity<.01f&&vr.Near<0,"initial");
+        Shot("Entrance");
+        sample.confirm=true;yield return Wait(3);sample.confirm=false;
+        Check(vr.Phase==Stage.Browse,"far confirmation ignored");
+        sample.turn=.96f;yield return Wait(14);sample.turn=0;yield return Wait(3);
+        Check(Mathf.Abs(Mathf.DeltaAngle(cam.transform.eulerAngles.y,30))<.1f,"single 30 degree snap");
+        sample.turn=-.96f;yield return Wait(4);sample.turn=0;yield return Wait(4);
+        if(ID>1){
+            var car=hall.Book.cars[ID];
+            int side=(ID%2==0?-1:1);
+            sample.position+=car.root.position-new Vector3(side*2.5f,0,3.35f)+Vector3.forward*5.55f;
+            sample.rotation=Quaternion.Euler(10,side*35,0);
+            yield return Wait(32);
+        }else{
+            sample.walk=new Vector2(ID==0?-1:1,1).normalized;
+            yield return Wait(92);
+            sample.walk=Vector2.zero;
+            for(int j=1;j<=20;j++){sample.rotation=Quaternion.Euler(10f*j/20,(ID==0?-1:1)*40f*j/20,0);yield return Wait(1);}
+            yield return Wait(30);
+        }
+        Debug.Log($"XRTEST near {vr.Near} eye={cam.transform.position} unlock={hall.Arrival.Unlocked}");
+        Check(vr.Near==ID&&hall.Arrival.Unlocked==ID,"physical approach");
+        if(ID==9){
+            var body=Array.Find(hall.Book.cars[9].root.GetComponentsInChildren<MeshRenderer>(),x=>x.name=="PG86_Body");
+            var mat=body.sharedMaterials[0];
+            Check(mat.IsKeywordEnabled("_R147_NORMAL_MAP")&&mat.GetTexture("_BumpMap")&&mat.GetTexture("_BaseMap"),"PG86 normal active "+mat.GetTexture("_BumpMap")?.name);
+            Check(GameObject.Find("PG86 cabin 3")!=null,"PG86 new seat present");
+        }
+        Shot("Near");Eyes("Pair");
+        var previous=cam.transform.position;
+        sample.confirm=true;yield return Wait(55);
+        Check(vr.Phase==Stage.Wait&&hall.Arrival.Door.Angle>53,"open and hold");
+        Shot("Door");
+        sample.confirm=false;yield return Wait(5);
+        sample.position+=new Vector3(.08f,-.11f,.09f);
+        yield return Wait(3);
+        var lean=cam.transform.position;
+        sample.tracked=false;yield return Wait(1);sample.tracked=true;yield return Wait(1);
+        Check(vr.Opacity<.01f,"one dropped sample has no blackout");
+        sample.tracked=false;yield return Wait(15);
+        Check(vr.Opacity>.99f&&vr.Phase==Stage.Wait,"tracking loss");
+        sample.position+=Vector3.right*.5f;
+        sample.tracked=true;yield return Wait(19);
+        Check(Vector3.Distance(cam.transform.position,lean)<.001f&&vr.Opacity<.01f,"tracking recovery without jump");
+        sample.cancel=true;yield return Wait(1);sample.cancel=false;yield return Wait(36);
+        Check(vr.Phase==Stage.Browse&&hall.Selected==-1&&Vector3.Distance(cam.transform.position,previous)<.002f,"cancel and return");
+        yield return Wait(26);
+        Check(hall.Book.cars[ID].root.GetComponent<R148Door>()==null,"released cancelled rig");
+        if(film){
+            sample.walk=Vector2.down;yield return Wait(44);
+            sample.walk=Vector2.zero;yield return Wait(56);
+            recording=AudioRenderer.Start();audio=File.Create(folder+"native.f32");
+            Debug.Log("EXPO AUDIO "+recording+" "+AudioSettings.outputSampleRate+" "+AudioSettings.speakerMode);
+        }
+        if(film){
+            sample.walk=Vector2.up;yield return Wait(44);
+            sample.walk=Vector2.zero;yield return Wait(35);
+            Check(hall.Arrival.Unlocked==ID,"reapproach");
+        }
+        yield return Wait(18);
+        sample.confirm=true;yield return Wait(3);sample.confirm=false;yield return Wait(51);
+        Check(vr.Phase==Stage.Wait,"second visit");Shot("Wait");
+        if(ID==9){
+            var liner=GameObject.Find("PG86_Door_F_R trim");
+            Check(liner&&liner.transform.IsChildOf(hall.Arrival.Door.Hinge),"door trim linked");
+        }
+        var from=sample.rotation;
+        var basePos=cam.transform.position;
+        for(int k=1;k<=44;k++){
+            float ease=Mathf.Sin(k*Mathf.PI/44);
+            sample.rotation=from*Quaternion.Euler(10*ease,13*ease,0);sample.position+=Vector3.up*(k<23?-.004f:.004f);
+            yield return Wait(1);
+            if(k==22){Shot("Inspect");Check(Mathf.Abs(cam.transform.position.y-basePos.y+.088f)<.002f,"physical lean");}
+        }
+        sample.confirm=true;yield return Wait(2);sample.confirm=false;yield return Wait(18);
+        var calibratedHead=sample.position;
+        var door=hall.Arrival.Door;
+        Check(vr.Phase==Stage.Seated&&Vector3.Distance(cam.transform.position,door.Seat)<.002f,"seat centre");
+        Shot("Seat");Eyes("SeatPair");
+        for(int j=1;j<=64;j++){
+            sample.rotation=from*Quaternion.Euler(0,door.Side*56*Mathf.SmoothStep(0,1,j/31f),0);
+            yield return Wait(1);
+            if(j==34)Shot("Open");
+            if(j==59)Shot("Close");
+        }
+        Check(door.Angle<1,"door shut");
+        for(int j=1;j<=16;j++){sample.rotation=from*Quaternion.Euler(0,door.Side*56*(1-Mathf.SmoothStep(0,1,j/16f)),0);yield return Wait(1);}
+        while(vr&&vr.Phase!=Stage.Depart)yield return null;
+        for(int j=0;j<9&&vr;j++){yield return null;if(vr)Capture();}
+        Debug.Log("EXPO cut frame="+frame);
+        while(!FindObjectOfType<R10Fleet>())yield return null;
+        yield return null;yield return null;
+        var director=FindObjectOfType<XrViewDirector>();cam=director.ActiveCamera;
+        var driver=FindObjectOfType<PlayerVehicleSwitcher>();
+        var radio=FindObjectOfType<R09Soundscape>();
+        Debug.Log("XRTEST race "+radio.Timbre);CheckSeat(calibratedHead,from);
+        Vector3 grid=Vector3.zero;
+        for(int j=0;j<153;j++){
+            if(j==14){grid=driver.CurrentCar.transform.position;Check(R148Drive.Starting&&AudioListener.pause,"startup lock");}
+            if(j==65){Shot("Sweep");Check(R148Drive.Sweep>.87f,"dash");}
+            if(j==146){
+                Vector3 change=driver.CurrentCar.transform.position-grid;change.y=0;
+                Check(!R148Drive.Starting&&!AudioListener.pause&&driver.CurrentCar.EngineIsOn,"drive ready");
+                Debug.Log("XRTEST grid drift="+change.magnitude);
+                Check(change.magnitude<.25f,"no late reset");
+                Shot("Ready");
+            }
+            Capture();yield return null;
+        }
+        if(recording){AudioRenderer.Stop();audio.Dispose();}
+        Debug.Log($"XRTEST DONE errors={failures} frames={frame}");
+        EditorApplication.Exit(failures==0?0:3);
+    }
+}
+#endif

@@ -28,6 +28,7 @@ namespace VRRacing.Desktop
         void Load(){
             var kit=Resources.Load<TextAsset>("R149PG");
             finish=new Material(Resources.Load<Shader>("R147Finish")){name="PG86 gallery trim"};
+            finish.SetColor("_Tint",Color.white);
             finish.SetVector("_Pack",new Vector4(.14f,.03f,0,7));
             using(var packed=new MemoryStream(kit.bytes,false))
             using(var stream=new DeflateStream(packed,CompressionMode.Decompress))

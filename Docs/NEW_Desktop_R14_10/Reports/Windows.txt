@@ -1,0 +1,11 @@
+[BuildTools] result=Succeeded, scenes=4, size=1895MB, errors=0, time=00:00:45.8813840
+[XR] [18244] [11:26:19.952][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE
+[XR] [18244] [11:26:26.998][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE
+[XR] [18244] [11:26:26.999][Info   ] [FAILURE] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE (1x)
+R147 gallery sections=7 faces=35374
+R150 PG86_Drift panels=15 curvedEdges=2912 triangles=4254->38286 seals=6
+R150 S34_Race panels=17 curvedEdges=3882 triangles=5476->49284 seals=0
+R150 GMS_4x4 panels=10 curvedEdges=3897 triangles=6747->60723 seals=0
+R147 showroom ready exhibits=12
+R150 display ready CAB3 1
+R150 display ready CAB3 0

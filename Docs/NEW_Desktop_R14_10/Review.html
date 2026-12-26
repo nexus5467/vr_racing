@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>港湾车展 · 近景对照 / NEW R14.10</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 3%;max-width:1540px;background:#0b1117;color:#eef3f4;font:15px system-ui,"Microsoft YaHei",sans-serif}
+header,.bar,.actions,footer{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header{border-bottom:1px solid #30404d;padding-bottom:15px}
+small,footer,.num{font-size:12px;letter-spacing:1px;color:#98adba}strong,.num,a{color:#9aeee4} h1{font-size:clamp(21px,2.3vw,34px);margin:0;font-weight:550}header strong{font-size:15px;letter-spacing:2px}
+.bar{padding:17px 0}button{font:inherit;color:inherit;background:transparent;cursor:pointer;border:1px solid #33424c;border-radius:6px;padding:8px 15px;line-height:21px}
+button:hover{background:#1a2831}button[aria-pressed=true]{color:#a3f3e5;border-color:#76d8c7;background:#172e32}
+main{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:20px}
+nav{display:grid;gap:4px;grid-template-rows:repeat(12,1fr)}
+nav button{display:flex;align-items:center;gap:10px;text-align:left;font-weight:500;font-size:13px;padding:5px 9px}
+figure{margin:0;aspect-ratio:16/9;position:relative;overflow:hidden;background:#131c27;border-radius:8px;--pos:34%}
+img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#old{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#divide{position:absolute;top:0;bottom:0;width:2px;background:#cef9ef;left:var(--pos);box-shadow:0 0 6px #15232c}
+#divide:after{content:'‹ ›';position:absolute;background:#c9fff6;color:#103135;width:37px;text-align:center;line-height:37px;border-radius:50%;left:-18px;top:47%;font-size:19px;font-weight:700}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}figure:focus-within{outline:1px solid #c8fcf3}
+.tag{position:absolute;top:12px;background:#071720d9;padding:7px 11px;border-radius:4px;font-size:12px}#l{left:12px}#r{right:12px;color:#b2f2e4}
+[hidden]{display:none!important}.actions{padding-top:14px}.actions span{color:#adbec6;font-size:13px}footer{border-top:1px solid #30404d;margin-top:20px;padding-top:14px}
+@media(max-width:1060px){main{grid-template-columns:1fr}nav{grid-template-columns:repeat(4,1fr);grid-template-rows:auto}}
+@media(max-width:650px){nav{grid-template-columns:repeat(2,1fr)}button{padding:6px 9px;font-size:13px}body{padding-top:14px}nav button{gap:6px;font-size:11px}.tag{top:5px;padding:4px 6px;font-size:10px}#tabs{display:flex;gap:5px;flex-wrap:wrap}.bar{padding:12px 0}}
+</style>
+<header><strong>VR RACING　 /　港湾车展</strong><small>NEW　R14.10　 ·　12 辆展车</small></header>
+<div class="bar"><h1 id="title"></h1><div id="tabs"></div></div>
+<main><section><figure id="stage"><img id="fresh" alt="本轮展车"><img id="old" alt="上版展车"><div id="divide"></div><b id="l" class="tag">R14.9</b><b class="tag" id="r">NEW R14.10</b><input id="slider" aria-label="拖动对比新旧版" type="range" min="0" max="100" value="32"></figure>
+<div class="actions"><div><button id="prev" aria-label="上一辆">←</button> <button id="next" aria-label="下一辆">→</button> <button id="mode">只看新版</button></div><span id="hint"></span><a id="link" target="_blank" rel="noopener">查看原图 ↗</a></div></section><nav id="cars" aria-label="切换车辆"></nav></main>
+<footer><span>团结引擎　 /　1440 × 810　 /　固定机位 · 已隐藏操作提示</span><span>左右方向键切换车辆　·　驾驶位为展厅通电前视角</span></footer>
+<script>
+const $=id=>document.getElementById(id), names=['812 GTS','V8 FASTBACK','ELECTRIC GT','HYPERCAR','POCKET ROCKET','RALLY HATCH','TARGA','TRACK DAY','WIDEBODY','PG86','S34','GMS 4×4'], files=['front','door','close','detail','seat'];
+let idx=1,tab=2,compare=true;
+const no=n=>String(n).padStart(2,'0');
+function buttons(where,list,set){list.forEach((title,i)=>{let b=document.createElement('button');b.innerHTML=title;b.onclick=()=>{set(i);render()};$(where).append(b)})}
+buttons('cars',names.map((x,i)=>'<span class="num">'+no(i+1)+'</span>'+x),n=>idx=n);
+buttons('tabs',['迎宾灯','开门','座舱对比','门边特写','驾驶位'],n=>tab=n);
+function place(){$('stage').style.setProperty('--pos',$('slider').value+'%')}
+function render(){
+ let both=tab<3&&compare,src=files[tab]+no(idx)+'.jpg';
+ $('title').textContent=names[idx];$('link').href=$('fresh').src='Frames/new_'+src;
+ if(tab<3)$('old').src='Frames/old_'+src;
+ ['old','divide','l','slider'].forEach(x=>$(x).hidden=!both);
+ $('mode').hidden=tab>=3;$('mode').textContent=compare?'只看新版':'新旧对比';
+ $('hint').textContent=both?'拖动画面中的竖线，对比同一机位':tab>=3?'本轮新增机位':'完整新版画面';
+ for(let [key,i] of [['cars',idx],['tabs',tab]])Array.from($(key).children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));place()
+}
+$('slider').oninput=place;$('prev').onclick=()=>{idx=(idx+11)%12;render()};$('next').onclick=()=>{idx=(idx+1)%12;render()};$('mode').onclick=()=>{compare=!compare;render()};
+onkeydown=e=>{if(e.target===$('slider'))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};render()
+</script></html>

@@ -36,6 +36,8 @@ namespace VRRacing.Desktop
             go.AddComponent<AudioListener>();
             R147Hall.Build(transform);
             gameObject.AddComponent<R147Exhibits>().Setup(Book,Eye.transform);
+            gameObject.AddComponent<R150Cabins>().Setup(Book,Eye.transform);
+            gameObject.AddComponent<R150Shell>().Setup(Book,Eye.transform);
             gameObject.AddComponent<R149PG>().Setup(Book,Eye.transform);
             var sun=new GameObject("Softbox");
             sun.transform.SetParent(transform,false);sun.transform.rotation=Quaternion.Euler(53,-42,0);

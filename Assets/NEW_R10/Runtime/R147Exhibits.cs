@@ -9,14 +9,15 @@ namespace VRRacing.Desktop
     {
         readonly List<Object> owned=new List<Object>();
         // The same source material can be shared by meshes with and without tangents.
-        readonly Dictionary<(Material,bool),Material> replacements=new Dictionary<(Material,bool),Material>();
+        // The opacity atlas also covers indicators and the 4x4 lamp reflectors.
+        readonly Dictionary<(Material,bool,float,Vector4),Material> replacements=new Dictionary<(Material,bool,float,Vector4),Material>();
         readonly List<Renderer> details=new List<Renderer>();
         Shader finish;
         Transform eye;
         float next;
 
         // Matches _Pack.w in R147Finish. Zero is also used by the hinged door trim.
-        enum Surface { Standard, Kit, Alloy, Tyre, Upholstery, Mapped, Forged }
+        enum Surface { Standard, Kit, Alloy, Tyre, Upholstery, Mapped, Forged, Cabin, Enamel, Glazing, MappedWheel, MappedEnamel }
         Material Make(Color paint,float coat,float metal,float glow=0,Surface surface=Surface.Standard,Texture tex=null){
             var m=new Material(finish){name="Gallery finish"};
             m.SetColor("_Tint",paint);m.SetVector("_Pack",new Vector4(coat,metal,glow,(float)surface));
@@ -35,17 +36,39 @@ namespace VRRacing.Desktop
                 mesh.HasVertexAttribute(VertexAttribute.Tangent)&&
                 mesh.GetVertexAttributeDimension(VertexAttribute.Tangent)==4;
         }
-        Material Adapt(Material from,bool tangents){
+        static float Lamp(string part){
+            // The PG86 pop-ups stay shut. Use only its bumper driving lights.
+            if(part.Contains("_Turn"))return .28f;
+            if(part.Contains("_Reverse")||part.StartsWith("PG86_Body_Light_F_"))return .2f;
+            if(part.Contains("Bumper_F_Light")||part.Contains("Light_Main1_F")||
+               part.Contains("MainLight_F"))return .4f;
+            return .34f;
+        }
+        Material Adapt(Material from,bool tangents,string part,MeshRenderer renderer,int slot){
             if(!from)return null;
-            bool normal=tangents&&from.IsKeywordEnabled("_NORMALMAP")&&from.HasProperty("_BumpMap");
-            var key=(from,normal);
-            if(replacements.TryGetValue(key,out var m))return m;
             string id=from.name;
+            bool optic=id.Contains("Opacity")&&(part.Contains("_Turn")||part.Contains("Light"));
+            float lamp=optic||id=="M_LightsMtl"?Lamp(part):0;
+            Vector4 aperture=Vector4.zero;
+            if(lamp>.37f||id=="Projector"){
+                var mesh=renderer.GetComponent<MeshFilter>().sharedMesh;
+                if(slot<mesh.subMeshCount){
+                    var box=mesh.GetSubMesh(slot).bounds;
+                    if(box.extents.x>.001f&&box.extents.y>.001f)
+                        aperture=new Vector4(box.center.x,box.center.y,1/box.extents.x,1/box.extents.y);
+                }
+            }
+            bool normal=tangents&&!optic&&from.IsKeywordEnabled("_NORMALMAP")&&from.HasProperty("_BumpMap");
+            var key=(from,normal,lamp,aperture);
+            if(replacements.TryGetValue(key,out var m))return m;
             bool original=from.HasProperty("_BaseColor");
             Color dye=original?from.GetColor("_BaseColor"):from.HasProperty("_Tint")?from.GetColor("_Tint"):Color.gray;
             Texture map=original&&from.HasProperty("_BaseMap")?from.GetTexture("_BaseMap"):null;
             dye.a=1;
-            if(id.Contains("Glass")||id.Contains("Opacity"))m=Make(new Color(.023f,.047f,.073f,.29f),.94f,.035f);
+            if(id.Contains("Glass")||(id.Contains("Opacity")&&!optic)){
+                bool cover=part.Contains("Glass_Headlight");
+                m=Make(new Color(.045f,.084f,.118f,cover?.105f:.255f),.96f,0,surface:Surface.Glazing);
+            }
             else if(id=="Tail")m=Make(new Color(.53f,.009f,.006f),.85f,.07f,.34f);
             else if(id=="Projector"||id=="M_Light")m=Make(new Color(.68f,.83f,.96f),.89f,.43f,.4f);
             else if(id=="Pearl"||id=="M_Chrome")m=Make(new Color(.38f,.41f,.45f),.75f,.77f);
@@ -53,15 +76,20 @@ namespace VRRacing.Desktop
             else if(id=="Grip")m=Make(new Color(.029f,.033f,.038f),.075f,.01f);
             else if(id=="Black")m=Make(new Color(.017f,.021f,.029f),.19f,.065f);
             else if(id=="Leather")m=Make(new Color(.062f,.054f,.049f),.16f,.01f,surface:Surface.Upholstery);
-            else if(id.StartsWith("Paint_"))m=Make(dye,.96f,.16f);
+            else if(id.StartsWith("Paint_"))m=Make(dye,.96f,.16f,surface:Surface.Enamel);
             else if(map){
                 // URP Lit shares the base transform between albedo, normal and metal.
                 // PG86 has a stale metal texture reference. Use its scalar settings.
-                var mask=from.HasProperty("_MetallicGlossMap")&&from.IsKeywordEnabled("_METALLICSPECGLOSSMAP")
+                var mask=!optic&&from.HasProperty("_MetallicGlossMap")&&from.IsKeywordEnabled("_METALLICSPECGLOSSMAP")
                     ?from.GetTexture("_MetallicGlossMap"):null;
                 float coat=from.HasProperty("_Smoothness")?Mathf.Clamp01(from.GetFloat("_Smoothness")):.52f;
                 float metal=from.HasProperty("_Metallic")?Mathf.Clamp01(from.GetFloat("_Metallic")):.09f;
-                m=Make(dye,coat,metal,0,mask?Surface.Mapped:Surface.Standard,map);
+                bool body=id=="M_PG86_2"||id=="M_S34_2"||id.StartsWith("M_GMS_4x4_MainMtl");
+                var surface=body?(mask?Surface.MappedEnamel:Surface.Enamel):
+                    mask&&id.StartsWith("Wheel_")?Surface.MappedWheel:
+                    mask?Surface.Mapped:Surface.Standard;
+                // Retain the atlas colour while giving each lamp its own response.
+                m=Make(dye,optic?.88f:coat,metal,lamp,surface,map);
                 m.SetTextureScale("_BaseMap",from.GetTextureScale("_BaseMap"));
                 m.SetTextureOffset("_BaseMap",from.GetTextureOffset("_BaseMap"));
                 if(mask)m.SetTexture("_MetallicGlossMap",mask);
@@ -73,6 +101,7 @@ namespace VRRacing.Desktop
                     m.EnableKeyword("_R147_NORMAL_MAP");
                 }
             }else m=Make(dye,.185f,.09f);
+            if(aperture.w>0)m.SetVector("_LensBox",aperture);
             replacements.Add(key,m);return m;
         }
         public void Setup(R147Catalogue book,Transform camera){
@@ -82,18 +111,18 @@ namespace VRRacing.Desktop
             var saddle=Make(new Color(.152f,.068f,.032f),.16f,.015f,surface:Surface.Upholstery);
             var suede=Make(new Color(.034f,.039f,.048f),.064f,.005f,surface:Surface.Upholstery);
             var satin=Make(new Color(.245f,.263f,.29f),.575f,.72f);
-            var graphite=Make(new Color(.143f,.166f,.194f),.69f,.78f,surface:Surface.Alloy);
-            var bright=Make(new Color(.316f,.34f,.374f),.715f,.82f,surface:Surface.Alloy);
             var tread=Make(new Color(.018f,.02f,.024f),.043f,0,surface:Surface.Tyre);
             var lettering=Make(new Color(.045f,.048f,.052f),.079f,0,surface:Surface.Tyre);
+            var tyres=new Dictionary<float,Material>();
+            var rims=new Dictionary<(float,bool),Material>();
             for(int k=0;k<book.cars.Length;k++){
                 var entry=book.cars[k];
                 var skin=k==1||k==6?saddle:neutral;
-                Material sidewall=null;
                 foreach(var mr in entry.root.GetComponentsInChildren<MeshRenderer>()){
                     var mats=mr.sharedMaterials;
                     bool tangents=k>=9&&HasTangentFrame(mr);
-                    for(int j=0;j<mats.Length;j++)mats[j]=Adapt(mats[j],tangents);
+                    string part=mr.name;
+                    for(int j=0;j<mats.Length;j++)mats[j]=Adapt(mats[j],tangents,part,mr,j);
                     if(k==0){
                         if(mr.name=="interior_car"&&mats.Length==10){
                             mats[0]=neutral;mats[1]=suede;mats[6]=suede;
@@ -101,13 +130,24 @@ namespace VRRacing.Desktop
                             mats[0]=satin;mats[1]=suede;mats[2]=neutral;
                         }else if(mr.name=="Wheel_Rim"&&mats.Length==2)mats[0]=neutral;
                     }else if(mr.name.StartsWith("Wheel_")&&mats.Length==4){
-                        // R08 wheels use metres in the local YZ plane. Their radii
-                        // vary by model. Share the measured profile across four tyres.
-                        if(!sidewall){
+                        // R08 sports cars have staggered wheels. Match the rim and
+                        // tyre independently, sharing each size across the fleet.
+                        var mesh=mr.GetComponent<MeshFilter>().sharedMesh;
+                        float outer=mesh.bounds.extents.y;
+                        float inner=mesh.GetSubMesh(0).bounds.extents.y;
+                        bool dark=k==3||k==5||k==7||k==8;
+                        if(!tyres.TryGetValue(outer,out var sidewall)){
                             sidewall=Make(new Color(.028f,.031f,.035f),.083f,0,surface:Surface.Tyre);
-                            sidewall.SetFloat("_WheelRadius",mr.GetComponent<MeshFilter>().sharedMesh.bounds.extents.y);
+                            sidewall.SetFloat("_WheelRadius",outer);
+                            tyres.Add(outer,sidewall);
                         }
-                        mats[0]=k==3||k==5||k==7||k==8?graphite:bright;
+                        if(!rims.TryGetValue((inner,dark),out var rim)){
+                            rim=Make(dark?new Color(.19f,.214f,.242f):new Color(.388f,.407f,.43f),
+                                dark?.69f:.76f,.8f,surface:Surface.Alloy);
+                            rim.SetFloat("_WheelRadius",inner);
+                            rims.Add((inner,dark),rim);
+                        }
+                        mats[0]=rim;
                         mats[1]=sidewall;mats[2]=tread;mats[3]=lettering;
                     }else if(dash[k]>=0){
                         if(mr.name=="Body"&&mats.Length>dash[k]){
@@ -150,6 +190,7 @@ namespace VRRacing.Desktop
             Resources.UnloadAsset(src);
             Material metal=Make(new Color(.019f,.025f,.035f),.64f,.235f,surface:Surface.Kit);
             Material forged=Make(new Color(.048f,.056f,.07f),.69f,.59f,surface:Surface.Forged);
+            forged.SetFloat("_WheelRadius",pieces[2].bounds.extents.y);
             Material rubber=Make(new Color(.025f,.028f,.032f),.079f,0,surface:Surface.Tyre);
             rubber.SetFloat("_WheelRadius",pieces[5].bounds.extents.y);
             void Add(int index,Material material,Vector3 local,Vector3 scale){
@@ -161,7 +202,7 @@ namespace VRRacing.Desktop
                 r.shadowCastingMode=ShadowCastingMode.Off;r.lightProbeUsage=LightProbeUsage.Off;
                 r.reflectionProbeUsage=ReflectionProbeUsage.Off;
             }
-            Add(0,Make(new Color(.73f,.014f,.025f),1,.14f),Vector3.zero,Vector3.one);
+            Add(0,Make(new Color(.73f,.014f,.025f),1,.14f,surface:Surface.Enamel),Vector3.zero,Vector3.one);
             foreach(int k in new[]{1,4,6,8,9})Add(k,metal,Vector3.zero,Vector3.one);
             Add(7,Make(new Color(.012f,.014f,.018f),.033f,0),Vector3.zero,Vector3.one);
             foreach(var hub in first.wheels){

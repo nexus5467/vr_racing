@@ -150,7 +150,10 @@ namespace VRRacing.Desktop
         void PreserveLegends(Transform steering){
             var mf=Array.Find(steering.GetComponentsInChildren<MeshFilter>(true),part=>part.name=="Wheel_Lacing");
             if(!mf||!mf.sharedMesh||!mf.sharedMesh.isReadable||mf.sharedMesh.subMeshCount!=6)return;
-            laceFilter=mf;oldLace=mf.sharedMesh;lightBar=Instantiate(oldLace);
+            laceFilter=mf;oldLace=mf.sharedMesh;lightBar=KeepLegends(oldLace);
+        }
+        internal static Mesh KeepLegends(Mesh oldLace){
+            var lightBar=Instantiate(oldLace);
             var v=oldLace.vertices;int trimmed=0;
             // The R06 detail mesh is in mm. Keep the hub, letters and tachometer strip.
             foreach(int slot in new[]{0,1,5}){
@@ -165,6 +168,7 @@ namespace VRRacing.Desktop
             }
             lightBar.UploadMeshData(true);
             Debug.Log("R14 retained labels and LEDs, retired stitching triangles="+trimmed);
+            return lightBar;
         }
         void BindWheel(Transform pivot,int id)
         {
