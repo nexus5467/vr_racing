@@ -1,0 +1,194 @@
+[
+  {
+    "slot": 1,
+    "lod": 0,
+    "vertices": 47826,
+    "triangles": 38715,
+    "parts": {
+      "orange": 11900,
+      "ivory": 1349,
+      "chrome": 8098,
+      "trim": 3160,
+      "glass": 810,
+      "inside": 619,
+      "red backing": 450,
+      "front backing": 521,
+      "tail": 1270,
+      "tailglass": 605,
+      "tailreflector": 166,
+      "ice": 1600,
+      "beam": 8,
+      "shell": 512,
+      "rim0": 1170,
+      "tyre0": 640,
+      "caliper0": 102,
+      "rim1": 1170,
+      "tyre1": 640,
+      "caliper1": 102,
+      "rim2": 1170,
+      "tyre2": 640,
+      "caliper2": 102,
+      "rim3": 1169,
+      "tyre3": 640,
+      "caliper3": 102
+    },
+    "bounds": [
+      [
+        -1.053842544555664,
+        0.0,
+        -2.4595000743865967
+      ],
+      [
+        1.0549373626708984,
+        1.3683253526687622,
+        2.410430431365967
+      ]
+    ]
+  },
+  {
+    "slot": 1,
+    "lod": 1,
+    "vertices": 18100,
+    "triangles": 12923,
+    "parts": {
+      "orange": 3249,
+      "ivory": 395,
+      "chrome": 4426,
+      "trim": 802,
+      "glass": 204,
+      "inside": 180,
+      "red backing": 156,
+      "front backing": 143,
+      "tail": 396,
+      "tailglass": 187,
+      "tailreflector": 72,
+      "ice": 555,
+      "beam": 8,
+      "shell": 122,
+      "rim0": 288,
+      "tyre0": 200,
+      "caliper0": 18,
+      "rim1": 288,
+      "tyre1": 200,
+      "caliper1": 18,
+      "rim2": 288,
+      "tyre2": 200,
+      "caliper2": 20,
+      "rim3": 288,
+      "tyre3": 200,
+      "caliper3": 20
+    },
+    "bounds": [
+      [
+        -1.0519334077835083,
+        0.0,
+        -2.4498000144958496
+      ],
+      [
+        1.0549373626708984,
+        1.3683253526687622,
+        2.4092299938201904
+      ]
+    ]
+  },
+  {
+    "pack": "R163Fastback",
+    "sha256": "a30868428b9344ef573afbec01042efa05761ccb02388d33fac000e40ff9101a"
+  },
+  {
+    "slot": 5,
+    "lod": 0,
+    "vertices": 46875,
+    "triangles": 37426,
+    "parts": {
+      "silver": 11598,
+      "cobalt": 355,
+      "chrome": 8134,
+      "trim": 3340,
+      "glass": 940,
+      "inside": 710,
+      "red backing": 324,
+      "front backing": 144,
+      "tail": 1269,
+      "tailglass": 605,
+      "tailreflector": 168,
+      "ice": 1600,
+      "beam": 80,
+      "shell": 512,
+      "rim0": 1170,
+      "tyre0": 640,
+      "caliper0": 102,
+      "rim1": 1170,
+      "tyre1": 640,
+      "caliper1": 102,
+      "rim2": 1169,
+      "tyre2": 640,
+      "caliper2": 102,
+      "rim3": 1170,
+      "tyre3": 640,
+      "caliper3": 102
+    },
+    "bounds": [
+      [
+        -1.0478061437606812,
+        0.0,
+        -2.1042332649230957
+      ],
+      [
+        1.04993736743927,
+        1.5230400562286377,
+        2.2465600967407227
+      ]
+    ]
+  },
+  {
+    "slot": 5,
+    "lod": 1,
+    "vertices": 18146,
+    "triangles": 13206,
+    "parts": {
+      "silver": 3350,
+      "cobalt": 153,
+      "chrome": 4592,
+      "trim": 917,
+      "glass": 246,
+      "inside": 159,
+      "red backing": 105,
+      "front backing": 75,
+      "tail": 396,
+      "tailglass": 186,
+      "tailreflector": 69,
+      "ice": 555,
+      "beam": 51,
+      "shell": 322,
+      "rim0": 288,
+      "tyre0": 200,
+      "caliper0": 20,
+      "rim1": 287,
+      "tyre1": 200,
+      "caliper1": 20,
+      "rim2": 288,
+      "tyre2": 200,
+      "caliper2": 20,
+      "rim3": 287,
+      "tyre3": 200,
+      "caliper3": 20
+    },
+    "bounds": [
+      [
+        -1.031924843788147,
+        0.0,
+        -2.1042332649230957
+      ],
+      [
+        0.9316549897193909,
+        1.513042688369751,
+        2.246561288833618
+      ]
+    ]
+  },
+  {
+    "pack": "R163Rally",
+    "sha256": "da5714883a4fb8f5576814a30eb09122584181001f2da9a1628fc9df7217b167"
+  }
+]

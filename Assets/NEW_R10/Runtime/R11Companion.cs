@@ -92,8 +92,10 @@ namespace VRRacing.Desktop
             Release();
         }
         void Leave(Scene s){if(s.name=="Ocean_Tunnel_Track")Release();}
-        int setupStep,setupFrame;
+        int setupStep,setupFrame,pendingFrame;
+        Scene pending;
         void Release(){
+            pending=default;
             setupStep=0;
             ResetSwim();
             if(attached){voices.Clear();abyss.Clear();lead.Clear();}
@@ -108,6 +110,15 @@ namespace VRRacing.Desktop
         }
         void Ocean(Scene s,LoadSceneMode m){
             if(s.name!="Ocean_Tunnel_Track"||attached)return;
+            // Do not traverse creature hierarchies in the additive activation frame.
+            // A direct underwater start still binds the encounter immediately.
+            if(driver&&driver.transform.position.x>=-3700){
+                pending=s;pendingFrame=Time.frameCount;return;
+            }
+            AttachPair(s);
+        }
+        void AttachPair(Scene s){
+            pending=default;
             foreach(var root in s.GetRootGameObjects()){
                 foreach(var obj in root.GetComponentsInChildren<OceanCreaturePatrol>(true)){
                     if(obj.name=="Hero_MoonHarvest_Leviathan_CrossMid")Companion=obj;
@@ -167,6 +178,9 @@ namespace VRRacing.Desktop
             return 1-Ease(42*42*size,223*223*size,d);
         }
         void LateUpdate(){
+            if(pending.IsValid()&&(Time.frameCount>pendingFrame||!driver||driver.transform.position.x< -3700)){
+                if(pending.isLoaded)AttachPair(pending);else pending=default;
+            }
             if(!attached&&driver&&driver.transform.position.x< -570)voices.Prepare();
             if(!attached||!Companion||!Primary||!driver)return;
             if(setupStep!=0)FinishSetup(driver.transform.position.x < -3700);

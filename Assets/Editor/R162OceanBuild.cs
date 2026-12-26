@@ -15,8 +15,26 @@ internal sealed class R162OceanBuild : IProcessSceneWithReport
     public void OnProcessScene(Scene scene,BuildReport report)
     {
         if(report==null||!BuildPipeline.isBuildingPlayer||
-           report.summary.platform!=BuildTarget.StandaloneWindows64||
-           scene.path!="Assets/Scenes/Ocean_Tunnel_Track.unity")return;
+           report.summary.platform!=BuildTarget.StandaloneWindows64)return;
+        if(scene.path=="Assets/Scenes/RaceTest_NewTrack_2500.unity"){
+            // Share streaming textures between the two scene dependency tables.
+            // Only the coarse texture pages need to exist during the approach.
+            var pages=new List<Texture2D>();
+            foreach(var path in AssetDatabase.GetDependencies("Assets/Scenes/Ocean_Tunnel_Track.unity",true)){
+                if(!path.StartsWith("Assets/Davis3D/OceanEnvironmentPack/Textures/",StringComparison.Ordinal)&&
+                   !path.StartsWith("Assets/LeartesStudios/UnderwaterShip/Art/Textures/",StringComparison.Ordinal))continue;
+                var t=AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if(t&&t.streamingMipmaps&&t.mipmapCount>1&&Mathf.Max(t.width,t.height)>=2048)pages.Add(t);
+            }
+            if(pages.Count>0){
+                var go=new GameObject("R163 shared ocean mip chains");
+                SceneManager.MoveGameObjectToScene(go,scene);
+                go.AddComponent<VRRacing.Desktop.R163ReefPages>().pages=pages.ToArray();
+            }
+            Debug.Log("R163 shared ocean textures "+pages.Count);
+            return;
+        }
+        if(scene.path!="Assets/Scenes/Ocean_Tunnel_Track.unity")return;
         var protectedMeshes=new HashSet<Mesh>();
         var roots=scene.GetRootGameObjects();
         foreach(var root in roots)

@@ -172,7 +172,14 @@ namespace VRRacing.Desktop
             if(!shader||!shader.isSupported)throw new InvalidDataException(label);
             return new Material(shader){name=label};
         }
+        int initialUploadBuffer;
         void Start(){
+            // NEW R14.23. Reserve enough space for a 21.33 MiB reef mip chain
+            // before the player drives. Keep the per-frame upload slice intact.
+            if(Application.platform==RuntimePlatform.WindowsPlayer && QualitySettings.asyncUploadBufferSize<32){
+                initialUploadBuffer=QualitySettings.asyncUploadBufferSize;
+                QualitySettings.asyncUploadBufferSize=32;
+            }
             view=FindObjectOfType<XrViewDirector>();
             gameObject.AddComponent<R160Quality>().Bind(view);
             var models=Resources.Load<TextAsset>("R10Kit");
@@ -483,6 +490,8 @@ namespace VRRacing.Desktop
             }finally{capturing=false;}
         }
         void OnDestroy(){
+            if(initialUploadBuffer>0&&QualitySettings.asyncUploadBufferSize==32)
+                QualitySettings.asyncUploadBufferSize=initialUploadBuffer;
             if(Instance==this)Instance=null;
             if(rearCamera)rearCamera.targetTexture=null;
             if(rear){rear.Release();Destroy(rear);}

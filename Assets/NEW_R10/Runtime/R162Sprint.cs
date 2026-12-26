@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace VRRacing.Desktop
 {
-    // Three mono engine beds share a short, seamless, generated exhaust loop.
+    // NEW R14.23: three distinct engine recordings from the player banks.
     // Source positions follow the individual cars, including vertical movement.
     [DefaultExecutionOrder(1978)]
     public sealed class R162Sprint : MonoBehaviour
@@ -13,7 +13,12 @@ namespace VRRacing.Desktop
         R09Soundscape mix;
         R160Quality display;
         PlayerVehicleSwitcher roster;
-        AudioClip tone;
+        readonly AudioClip[] tones=new AudioClip[3];
+        AudioClip brush;
+        AudioSource rub;
+        int contacts;
+        public int BrushSounds {get;private set;}
+        public int Banks {get;private set;}
         bool live;
         int heat=-1;
         float lastZ;
@@ -26,26 +31,33 @@ namespace VRRacing.Desktop
             display=GetComponent<R160Quality>();
             roster=FindObjectOfType<PlayerVehicleSwitcher>();
             mix=FindObjectOfType<R09Soundscape>();
+            // A short filtered tyre/body scuff. Not retriggered every physics step.
             const int hz=24000;
-            var pcm=new float[hz];
-            uint state=61438;
-            float diffuse=0;
+            float[] pcm=new float[5520];
+            uint state=16379;
+            float low=0,slow=0;
             for(int j=0;j<pcm.Length;j++){
                 state=unchecked(1664525u*state+1013904223u);
-                float a=j*(2*Mathf.PI/hz);
-                diffuse+=(state*(2f/uint.MaxValue)-1-diffuse)*.198f;
-                float phase=126*a+.08f*Mathf.Sin(a*3)+.04f*Mathf.Sin(a*5);
-                float exhaust=.34f*Mathf.Sin(phase)+.21f*Mathf.Sin(phase*2+.73f)+
-                    .114f*Mathf.Sin(phase*3)-.048f*Mathf.Sin(phase*5);
-                pcm[j]=exhaust*(.84f+.11f*Mathf.Sin(21*a))+diffuse*.26f*Mathf.Min(1,Mathf.Min(j,hz-j)*.006f);
+                low+=(state*(2f/uint.MaxValue)-1-low)*.22f;
+                slow+=(low-slow)*.045f;
+                float t=(float)j/hz;
+                float env=Mathf.Min(1,t*360)*(1-Mathf.SmoothStep(0,1,t/.23f));
+                pcm[j]=((low-slow)*.85f+.38f*Mathf.Sin(548*t)*Mathf.Exp(-38*t))*env;
             }
-            tone=AudioClip.Create("R162 rival exhaust",hz,1,hz,false);
-            tone.SetData(pcm,0);
+            brush=AudioClip.Create("R163 short fender scuff",pcm.Length,1,hz,false);
+            brush.SetData(pcm,0);
+            rub=new GameObject("R163 contact").AddComponent<AudioSource>();
+            rub.transform.SetParent(transform,false);
+            rub.playOnAwake=false;rub.clip=brush;rub.dopplerLevel=0;rub.spatialBlend=.88f;
+            rub.minDistance=2;rub.maxDistance=12;rub.rolloffMode=AudioRolloffMode.Linear;
             for(int i=0;i<voices.Length;i++){
                 var go=new GameObject("R162 pass "+i);
                 go.transform.SetParent(transform,false);
                 var s=voices[i]=go.AddComponent<AudioSource>();
-                s.clip=tone;s.playOnAwake=false;s.loop=true;s.volume=0;s.priority=142;
+                int slot=i==2?5:i;
+                var bank=R158Samples.Fetch(slot);
+                if(bank!=null){s.clip=tones[i]=bank.RivalClip(slot);Banks++;}
+                s.playOnAwake=false;s.loop=true;s.volume=0;s.priority=142;
                 s.spatialBlend=1;s.rolloffMode=AudioRolloffMode.Linear;
                 s.minDistance=3;s.maxDistance=72;s.dopplerLevel=0;
             }
@@ -53,6 +65,7 @@ namespace VRRacing.Desktop
         void Silence(){
             if(!live)return;
             foreach(var v in voices)if(v){v.Stop();v.volume=0;}
+            if(rub)rub.Stop();
             Audible=0;live=false;
         }
         void LateUpdate(){
@@ -68,13 +81,24 @@ namespace VRRacing.Desktop
             bool entered=!live||heat!=rivals.RaceNumber;
             if(entered){
                 Position=0;Gap=0;FinishTime=-1;
+                contacts=0;BrushSounds=0;
                 heat=rivals.RaceNumber;lastZ=p.z;live=true;
             }
             float fx=mix?mix.FXLevel:.53f;
+            if(rivals.ContactCount>contacts && !rivals.ComfortProtected && fx>0){
+                int index=0;float closest=float.MaxValue;
+                for(int k=0;k<3;k++){
+                    float sq=(rivals.LocalPosition(k)-p).sqrMagnitude;
+                    if(sq<closest){closest=sq;index=k;}
+                }
+                rub.transform.position=root.TransformPoint(Vector3.Lerp(p,rivals.LocalPosition(index),.54f)+Vector3.up*.52f);
+                rub.volume=fx*.47f;rub.Play();BrushSounds++;
+            }
+            contacts=rivals.ContactCount;
             float reach=R160Quality.Tier==0?36:65;
             Audible=0;
             for(int i=0;i<3;i++){
-                var s=voices[i];
+                var s=voices[i];if(!tones[i])continue;
                 Vector3 car=rivals.LocalPosition(i);
                 float d=Vector3.Distance(car,p);
                 float close=entered?0:Mathf.Clamp((distance[i]-d)/dt,-38,38);
@@ -85,13 +109,17 @@ namespace VRRacing.Desktop
                 }
                 float speed=rivals.Speed(i);
                 s.transform.position=root.TransformPoint(car+new Vector3(0,.47f,-1.4f));
-                float pitch=(.74f+speed*.0173f)*(1+i*.063f)*(1+close*.0022f);
+                int action=rivals.ActionCode(i);
+                float voice=i==0?1.02f:i==1?.91f:1.07f;
+                float pitch=(.62f+speed*.0103f)*voice*(1+close*.0023f);
+                if(action==1)pitch*=1.055f;
+                if(action==3||action==5)pitch*=.93f;
                 if(rivals.Airborne(i))pitch*=1.12f;
                 s.pitch=Mathf.Lerp(s.pitch,pitch,Mathf.Min(1,dt*12));
                 float gain=(1-Mathf.SmoothStep(0,1,Mathf.Clamp01((d-5)/(reach-5))))*
                     (mix&&mix.Cabin?.18f:.25f)*fx*Mathf.Clamp01(speed/12);
                 s.volume=Mathf.MoveTowards(s.volume,gain,dt*.82f);
-                if(!s.isPlaying&&gain>.0005f){s.timeSamples=(7919*i+913)%tone.samples;s.Play();}
+                if(!s.isPlaying&&gain>.0005f){s.timeSamples=(7919*i+913)%tones[i].samples;s.Play();}
                 if(s.isPlaying&&s.volume>.0005f)Audible++;
             }
             if(Position==0 && lastZ<Line && p.z>=Line && p.z-lastZ<8 && Mathf.Abs(p.x-529.534f)<15 && Mathf.Abs(p.y-126)<7){
@@ -108,6 +136,9 @@ namespace VRRacing.Desktop
             lastZ=p.z;
         }
         void OnDisable(){Silence();}
-        void OnDestroy(){if(tone)Destroy(tone);}
+        void OnDestroy(){
+            foreach(var t in tones)if(t)Destroy(t);
+            if(brush)Destroy(brush);
+        }
     }
 }

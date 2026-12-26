@@ -1,12 +1,11 @@
 using System;
-using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering;
 using VRRacing.Finale;
 
 namespace VRRacing.Desktop
 {
-    // Independent, visual-only pacing for the three city liveries. Local
+    // Independent path drivers with a restricted side contact response. Local
     // metres refer to the original R06 deck, never to the headset or its yaw.
     [DefaultExecutionOrder(1862)]
     public sealed class R162Rivals : MonoBehaviour
@@ -36,21 +35,50 @@ namespace VRRacing.Desktop
         public int RaceNumber {get;private set;}
         const float Lip=R161Isles.LipZ,Land=R161Isles.LandZ;
         const float Centre=R161Isles.CentreX;
-        static readonly int Gear=Shader.PropertyToID("_Gear");
+        // Style: calm / attacker / technical. Action: cruise / attack /
+        // defend / missed apex / recover / yield / brush.
+        public int ModelSlot(int i)=>i>=0&&i<3&&cars[i].model?cars[i].model.Slot:-1;
+        public int Style(int i)=>i>=0&&i<3?cars[i].style:-1;
+        public int ActionCode(int i)=>i>=0&&i<3?cars[i].action:-1;
+        public float LineOffset(int i)=>i>=0&&i<3?cars[i].bias+cars[i].avoid:0;
+        public int AttackCount {get;private set;}
+        public int DefenseCount {get;private set;}
+        public int OvertakeCount {get;private set;}
+        public int MistakeCount {get;private set;}
+        public int RecoveryCount {get;private set;}
+        public int YieldCount {get;private set;}
+        public int ContactCount {get;private set;}
+        public int PushCount {get;private set;}
+        public float PeakPush {get;private set;}
+        public float PeakMistake {get;private set;}
+        public float LastContactZ {get;private set;}
+        public bool ComfortProtected {get;private set;}
+        XrViewDirector view;
+        float touchCooldown,pulseTime,pulse,pulseApplied;
+        int sequence;
+#if UNITY_EDITOR
+        int scenario,testSeed;
+        // Select the next heat's starting order and opportunity, never
+        // change a live car's station or manufacture a contact event.
+        public void ConfigureTest(int scenario,int seed=163){
+            this.scenario=Mathf.Clamp(scenario,0,4);testSeed=seed&0x7fffffff;
+        }
+#endif
         sealed class Pace {
             public Transform root;
-            public Material finish;
-            public MeshFilter filter;
+            public R163Models model;
+            public int style,action;
+            public float bias,curveYaw,attack,defend,wait,errorTime,yieldTime,brush;
+            public bool challenged,passed,slipped,contest,duel;
             public MeshRenderer contact;
             public int lane,rank,startLane;
-            public bool air,flew,merged,finished,near;
+            public bool air,flew,merged,finished;
             public float speed,s,spin,brake,sink,launch,airTime;
             public float finishTime=-1,ability,avoid;
             public Vector3 p;
         }
         readonly Pace[] cars={new Pace(),new Pace(),new Pace()};
         readonly Pace[] order=new Pace[3];
-        readonly Mesh[] levels=new Mesh[2];
         Mesh shadow;
         GameObject group;
         Transform frame;
@@ -92,16 +120,9 @@ namespace VRRacing.Desktop
                 break;
             }
             if(line==null)return;
-            var pack=Resources.Load<TextAsset>("R162Pack");
-            var shader=Resources.Load<Shader>("R162Rival");
+            view=FindObjectOfType<XrViewDirector>();
             var bank=Resources.Load<R09AudioBank>("R09Mix");
-            if(!pack||!shader||!shader.isSupported||!bank||bank.liveries.Length<3){
-                if(pack)Resources.UnloadAsset(pack);Debug.LogWarning("R162 rival sources unavailable");return;
-            }
-            using(var read=new BinaryReader(new MemoryStream(pack.bytes,false))){
-                for(int j=0;j<2;j++)levels[j]=R10Fleet.Decode(read,"R162 812 "+j);
-            }
-            Resources.UnloadAsset(pack);
+            if(!bank||!bank.contact)return;
             group=new GameObject("R162 final sector rivals");group.transform.SetParent(frame,false);
             group.SetActive(false);
             shadow=new Mesh{name="R162 contact"};
@@ -110,19 +131,33 @@ namespace VRRacing.Desktop
             shadow.uv=new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right};
             shadow.triangles=new[]{0,1,2,2,3,0};shadow.UploadMeshData(true);
             for(int k=0;k<3;k++){
-                var a=cars[k];var g=new GameObject("R162 812 "+(k+1));
+                var a=cars[k];var g=new GameObject("R163 challenger "+(k+1));
                 a.root=g.transform;a.root.SetParent(group.transform,false);
-                a.finish=new Material(shader){name="R162 "+bank.liveries[k].name};
-                a.finish.SetVector("_Pigment",bank.liveries[k].GetColor("_Tint"));
-                a.filter=g.AddComponent<MeshFilter>();a.filter.sharedMesh=levels[1];
-                Draw(g,a.finish);
+                a.model=R163Models.Fit(a.root,k);
+                if(!a.model){Debug.LogWarning("R163 model unavailable");return;}
+                a.style=k==0?2:k==1?1:0;
                 var pad=new GameObject("Axle contact");pad.transform.SetParent(a.root,false);
-                pad.transform.localPosition=Vector3.down*.019f;
+                pad.transform.localPosition=Vector3.up*.017f;
                 pad.AddComponent<MeshFilter>().sharedMesh=shadow;
                 a.contact=Draw(pad,bank.contact);
             }
+            // Establish an invisible grid during loading. Initialize wheel poses,
+            // steering and route lookup without advancing time or starting a race.
+            const float start=96;
+            var anchor=Road(start);
+            PlayerProgress=Locate(anchor);
+            for(int k=0;k<cars.Length;k++){
+                var a=cars[k];
+                a.rank=k;a.startLane=a.lane=1-k;
+                a.s=start+(k==0?16.7f:k==1?7.4f:-15f);
+                a.p=Route(a,a.s);
+            }
+            released=true;
+            foreach(var a in cars)Step(a,anchor,0,0,flight);
+            released=false;
+            PlayerProgress=0;closest=0;
             built=true;
-            Debug.Log("R162 rivals ready 3 shared 812 proxies");
+            Debug.Log("R162 rivals ready 3 independent drivers");
         }
         static MeshRenderer Draw(GameObject g,Material m){
             var r=g.AddComponent<MeshRenderer>();r.sharedMaterial=m;r.shadowCastingMode=ShadowCastingMode.Off;
@@ -160,7 +195,7 @@ namespace VRRacing.Desktop
             float track=Mathf.Lerp(a.startLane,a.lane,assignment);
             float ready=Ramp(2510,2770,p.z);
             float spread=track*(6.45f+1.15f*ready);
-            if(p.z<2765)return p+across*(spread+(a.lane==0?-3.24f*ready:0)+a.avoid);
+            if(p.z<2765)return p+across*(spread+(a.lane==0?-3.24f*ready:0)+a.avoid+a.bias);
             float z=p.z;
             // Fold in the outside line before the old barrier ends. Widen
             // only when the island has its full six metre shoulder.
@@ -168,8 +203,8 @@ namespace VRRacing.Desktop
                        +.89f*(Ramp(2943,2998,z)-Ramp(3205,3242,z));
             var pos=R161Isles.DrivePath(a.lane,z);
             float centreTrack=Mathf.Lerp(-3.24f,mainLine,Ramp(3002,3188,z));
-            pos.x+=(a.lane==0?centreTrack:offset*track)+a.avoid;
-            pos=Vector3.Lerp(p+across*(spread+(a.lane==0?-3.24f:0)+a.avoid),pos,Ramp(2765,2835,z));
+            pos.x+=(a.lane==0?centreTrack:offset*track)+a.avoid+a.bias;
+            pos=Vector3.Lerp(p+across*(spread+(a.lane==0?-3.24f:0)+a.avoid+a.bias),pos,Ramp(2765,2835,z));
             if(z>3845)pos.x+=a.lane*10*Ramp(3845,3878,z);
             return pos;
         }
@@ -181,13 +216,21 @@ namespace VRRacing.Desktop
             RaceNumber++;Running=true;committed=false;stopped=0;
             DecisionMask=MergeCount=FinishCount=Lifts=Landings=0;
             LaunchZ=LandingZ=0;ClosestPair=ClosestPlayer=999;previous=at;
-            int head=(Mathf.FloorToInt(speed*.18f)+roster.CurrentIndex+RaceNumber)%3;
+            sequence=RaceNumber;
+#if UNITY_EDITOR
+            if(scenario!=0)sequence=testSeed%100000;
+#endif
+            AttackCount=DefenseCount=OvertakeCount=MistakeCount=RecoveryCount=YieldCount=ContactCount=PushCount=0;
+            PeakMistake=PeakPush=LastContactZ=pulseTime=touchCooldown=0;
+            int head=(Mathf.FloorToInt(speed*.18f)+roster.CurrentIndex+sequence)%3;
             for(int k=0;k<3;k++){
                 var a=order[k]=cars[(head+k)%3];a.rank=k;
                 a.startLane=a.lane=k==0?1:k==1?0:-1;
                 a.s=at+(k==0?16.7f:k==1?7.4f:-15.0f);a.speed=released?speed:0;a.avoid=0;
                 a.air=a.flew=a.finished=a.merged=false;
                 a.finishTime=-1;
+                a.action=0;a.bias=a.curveYaw=a.attack=a.defend=a.wait=a.errorTime=a.yieldTime=a.brush=0;
+                a.challenged=a.passed=a.slipped=a.contest=a.duel=false;
                 a.sink=a.brake=a.spin=a.airTime=0;
             }
             if(player.z>2500)Decide(speed,player);
@@ -232,6 +275,8 @@ namespace VRRacing.Desktop
             if(!committed&&p.z>2500)Decide(speed,p);
             float dt=Mathf.Clamp(Time.deltaTime,0,.08f);
             previous=at;
+            touchCooldown=Mathf.Max(0,touchCooldown-dt);
+            ComfortProtected=Protected(ride);
             if(speed<.3f)stopped+=dt;else stopped=0;
             if(p.z>2940&&p.z<3008)mainLine=Mathf.MoveTowards(mainLine,p.x<Centre-7?3.65f:-3.65f,dt*4.6f);
             if(!released&&speed>1&&(!approach||at-gridAt>=4)){
@@ -320,10 +365,11 @@ namespace VRRacing.Desktop
                 var posNow=Route(a,a.s);
                 float separation=Vector3.Dot(posNow-player,lateral);
                 float need=0;
+                bool duel=Tactics(a,player,playerSpeed,q.z,lead,separation,dt,ref desired);
                 // Yield before a player cuts across the middle line.
                 // Brake for closing speed, reserving room to decelerate
                 // rather than correcting an already integrated position.
-                if(lead<0&&lead>-23&&Mathf.Abs(separation)<5.25f){
+                if(!duel&&lead<0&&lead>-23&&Mathf.Abs(separation)<5.25f){
                     float closing=Mathf.Max(0,a.speed-playerSpeed);
                     float margin=8.6f+.32f*closing+closing*closing/27;
                     if(-lead<margin&&Mathf.Abs(separation)<(a.lane==0&&player.z>2860&&player.z<2940?5.2f:3.3f))
@@ -331,7 +377,7 @@ namespace VRRacing.Desktop
                 }
                 if(lead>=0&&lead<10&&Mathf.Abs(separation)<3.48f&&a.lane!=0)
                     desired=Mathf.Max(desired,playerSpeed+2.6f);
-                if(Mathf.Abs(lead)<18&&Mathf.Abs(separation)<4.5f){
+                if(!duel&&Mathf.Abs(lead)<18&&Mathf.Abs(separation)<4.5f){
                     float dir=separation<0?-1:1;
                     float available=free>.96f?.65f:.52f;
                     if(a.lane*dir>0)available=.33f;
@@ -341,6 +387,7 @@ namespace VRRacing.Desktop
                         else if(lead<7.3f)desired=Mathf.Max(desired,playerSpeed+2.1f);
                     }
                 }
+                if(Mathf.Abs(need)>.1f&&Mathf.Abs(lead)<9)GiveSpace(a);
                 a.avoid=Mathf.MoveTowards(a.avoid,need,dt*1.46f);
                 foreach(var rival in cars){
                     if(rival==a)continue;
@@ -375,22 +422,187 @@ namespace VRRacing.Desktop
                 }
             }
             a.sink=Mathf.Max(0,a.sink-dt*.22f);
-            a.spin=Mathf.Repeat(a.spin+ds/.36f,Mathf.PI*2);
+            a.spin=Mathf.Repeat(a.spin+ds/Mathf.Max(.2f,a.model.Radius),Mathf.PI*2);
             float steer=Vector3.SignedAngle(tangent,Route(a,next+5)-pos,Vector3.up)*Mathf.Deg2Rad;
             a.brake=Mathf.MoveTowards(a.brake,old>a.speed+.002f?1:0,dt*6);
-            a.p=pos+Vector3.up*.036f;
+            a.p=pos;
+            if(a.lane==0&&z>=2990&&z<=3182)CheckBrush(a,player,playerSpeed,ride);
+            if(!a.air)tangent.x+=a.curveYaw*tangent.z;
             a.root.SetLocalPositionAndRotation(a.p,Quaternion.LookRotation(tangent,Vector3.up));
             float d=(pos-player).sqrMagnitude;
-            float near=R160Quality.Tier==0?19:R160Quality.Tier==1?42:65;
-            if(a.near?d>(near+6)*(near+6):d<near*near){
-                a.near=!a.near;a.filter.sharedMesh=levels[a.near?0:1];
-            }
-            a.finish.SetVector(Gear,new Vector4(a.spin,a.air?0:steer,a.brake,-a.sink));
+            a.model.Pose(a.spin,a.air?0:steer+.47f*a.curveYaw,a.brake,-a.sink,d);
             a.contact.enabled=!a.air&&d<125*125;
+        }
+        bool Protected(R161Flight ride){
+#if UNITY_EDITOR
+            if(scenario==4)return true;
+#endif
+            return !view||view.XrActive||UnityEngine.XR.XRSettings.isDeviceActive||
+                !ride||ride.Mode!=0||ride.LockVehicle;
+        }
+        void GiveSpace(Pace a){
+            if(a.yieldTime<=0)YieldCount++;
+            a.yieldTime=.48f;
+            if(a.errorTime<=0&&a.brush<=0)a.action=5;
+        }
+        // Conservative side envelope, including the mirrors on the 812.
+        float SideGap(Pace a)=>a.model.HalfWidth+(roster.CurrentIndex==0?1.065f:1.12f);
+
+        // Decisions run in road space. No timers move the vehicle itself:
+        // throttle, brake and line changes are integrated in Step.
+        bool Tactics(Pace a,Vector3 p,float speed,float z,float lead,float side,float dt,ref float desired){
+            float abs=Mathf.Abs(side),next=lead+a.speed*dt;
+            float limit=a.style==1?7.1f:a.style==2?6.35f:5.7f;
+            float room=a.style==0?4.2f:a.style==2?3.65f:3.35f;
+            float lineGoal=0;
+            a.duel=false;
+            a.wait=Mathf.Max(0,a.wait-dt);
+            a.yieldTime=Mathf.Max(0,a.yieldTime-dt);
+            a.brush=Mathf.Max(0,a.brush-dt);
+            a.action=a.brush>0?6:a.yieldTime>0?5:0;
+            bool wide=z>185&&z<2300;
+            bool straight=a.lane==0&&z>2928&&z<3200&&Mathf.Abs(p.x-Centre)<3.5f;
+            bool commit=(sequence+a.rank)%3!=2||a.style==1;
+            bool mistake=(sequence+roster.CurrentIndex)%3==1;
+#if UNITY_EDITOR
+            if(scenario>0){
+                commit=scenario!=2;
+                mistake=scenario==2;
+            }
+#endif
+            // An open passing corridor is required throughout the approach.
+            // Predict the time to draw level, including the driver's throttle
+            // reserve. On the split, a car on another deck cannot contest it.
+            bool open=abs>2.62f;
+            float chasing=999;
+            foreach(var other in cars){
+                if(other==a)continue;
+                float dz=other.s-a.s;
+                if(dz<0&&-dz<chasing&&Mathf.Abs(other.p.x-a.p.x)<17)chasing=-dz;
+                if(dz>0&&dz<17&&Mathf.Abs(other.p.x-a.p.x)<3.5f)open=false;
+            }
+            float available=wide?3.8f:limit;
+            float closing=desired+available-speed;
+            bool window=wide&&a.rank==2||straight&&z<3015&&p.z>2940;
+            if(window&&commit&&!a.challenged&&a.wait<=0&&speed>17&&open&&
+                next<-.3f&&next> -26&&closing>.8f&&-next/closing<4.65f){
+                a.challenged=true;a.attack=wide?2.25f:4.75f;a.contest=!wide;
+                a.passed=false;AttackCount++;
+            }
+            if(a.attack>0){
+                a.attack=Mathf.Max(0,a.attack-dt);
+                if(a.contest&&!straight||!a.contest&&!wide)a.attack=0;
+                else{
+                    if(a.action==0)a.action=1;
+                    if(a.contest){
+                        desired+=limit;
+                        // Reserve the outside half of the main deck, never
+                        // squeeze at a fork or the edge of a landing ramp.
+                        if(z>2948&&next> -16&&next<9&&Mathf.Abs(p.x-Centre)<1.35f&&abs>1.92f){
+                            bool closeRun=next> -15&&next<3&&touchCooldown<=0&&side<0&&
+                                !ComfortProtected&&speed>26&&Mathf.Abs(a.speed-speed)<8.2f;
+                            float dist=closeRun?SideGap(a)+.056f:room+.28f;
+                            float dir=side>0?1:-1;
+                            lineGoal=Mathf.Clamp(dir*dist-side+a.bias+a.avoid,-2.65f,2.65f);
+                            a.duel=true;
+                            if(!closeRun&&next> -7&&next<5)GiveSpace(a);
+                        }
+                    }else desired=Mathf.Max(desired,speed+available);
+                    if(!a.passed&&next>5.2f&&abs>2.25f){
+                        a.passed=true;OvertakeCount++;
+                    }
+                }
+                if(a.attack<=0){a.wait=4;a.challenged=a.contest;}
+            }
+            // One protective move. Leave the full second line free and
+            // unwind before the trailing car comes alongside.
+            bool pressure=next>7&&next<20&&speed>a.speed-1.4f||chasing<12;
+            if(a.defend<=0&&a.wait<=0&&a.attack<=0&&pressure&&next>7&&abs>4.1f&&speed-a.speed<5.5f&&
+               ((wide&&a.rank==0)||(z>2830&&z<2870&&a.lane==1))){
+                a.defend=1.22f;a.wait=5.5f;DefenseCount++;
+            }
+            if(a.defend>0){
+                a.defend=Mathf.Max(0,a.defend-dt);
+                if(next>6.7f&&abs>4.1f){
+                    if(a.action==0)a.action=2;
+                    lineGoal=-(a.style==1?1.28f:a.style==2?.94f:.72f)*Ramp(0,.26f,a.defend);
+                    desired+=a.style==0?.22f:.55f;
+                }else a.defend=0;
+            }
+            // A small missed turn-in on the scenic route. Shed speed,
+            // correct the steering, then smoothly pick throttle back up.
+            if(mistake&&!a.slipped&&a.lane<0&&z>2880&&z<2915&&abs>5.4f&&speed>18){
+                a.slipped=true;a.errorTime=.001f;MistakeCount++;
+            }
+            if(a.errorTime>0){
+                float t=a.errorTime;
+                a.action=t<.59f?3:4;
+                float drift=Ramp(0,.54f,t)-Ramp(.54f,1.22f,t);
+                float unwind=Ramp(.97f,1.23f,t)-Ramp(1.23f,1.52f,t);
+                lineGoal=(a.style==1?1.28f:1.09f)*drift-.16f*unwind;
+                desired-=drift*(a.style==0?4.15f:3.4f);
+                PeakMistake=Mathf.Max(PeakMistake,Mathf.Abs(a.bias));
+                a.errorTime+=dt;
+                if(a.errorTime>1.53f){a.errorTime=0;RecoveryCount++;}
+            }
+            // Simultaneous launch is only allowed with separate corridors.
+            // Build separation on the approach, never steer or push in air.
+            if(a.lane==1&&z>2990&&z<Lip&&p.x>Centre+13&&abs<3.55f&&Mathf.Abs(next)<9){
+                if(next>0)desired=Mathf.Max(desired,speed+2.65f);
+                else desired=Mathf.Min(desired,Mathf.Max(31,speed-2.4f));
+                GiveSpace(a);
+            }
+            float prev=a.bias;
+            float rate=a.errorTime>0?3.45f:a.brush>0?1.65f:a.style==0?1.88f:2.38f;
+            // Settle parallel before the mirrors reach one another.
+            if(a.duel&&a.brush<=0&&lineGoal>prev&&side<0)rate=1.29f;
+            a.bias=Mathf.MoveTowards(prev,lineGoal,dt*rate);
+            float yaw=(a.bias-prev)/Mathf.Max(.05f,dt*a.speed);
+            a.curveYaw=Mathf.MoveTowards(a.curveYaw,Mathf.Clamp(yaw,-.095f,.095f),dt*.44f);
+            return a.duel;
+        }
+        // Gentle door-to-door response on the horizontal through lane.
+        // Use the centre of mass so the impulse adds no angular velocity.
+        bool SafeDeck(Vector3 player,R161Flight ride){
+            return Running&&ride&&!Protected(ride)&&ride.Wheels>=3&&ride.Lane==0&&
+                player.z>=2990&&player.z<=3182&&Mathf.Abs(player.y-126)<.55f&&
+                Mathf.Abs(player.x-Centre)<5.5f&&body&&!body.isKinematic&&
+                Vector3.Dot(driver.transform.forward,frame.forward)>.992f&&
+                Mathf.Abs(Vector3.Dot(body.velocity,frame.right))<1.85f;
+        }
+        void CheckBrush(Pace a,Vector3 p,float speed,R161Flight ride){
+            if(a.lane!=0||a.air||touchCooldown>0||Mathf.Abs(a.p.y-p.y)>.5f)return;
+            float gap=a.p.x-p.x;
+            if(Mathf.Abs(a.p.z-p.z)>1.05f||Mathf.Abs(gap)>SideGap(a)+.082f)return;
+            if(gap>=0||Mathf.Abs(a.p.x-Centre)<=Mathf.Abs(p.x-Centre)||
+               Mathf.Abs(a.curveYaw*a.speed-Vector3.Dot(body.velocity,frame.right))>.65f){
+                GiveSpace(a);return;
+            }
+            if(!SafeDeck(p,ride)||Mathf.Abs(speed-a.speed)>8.25f||speed<18){
+                GiveSpace(a);return;
+            }
+            pulse=Mathf.Clamp(.18f+.012f*Mathf.Abs(speed-a.speed),.18f,.28f);
+            pulseTime=.18f;pulseApplied=0;
+            touchCooldown=3.6f;ContactCount++;LastContactZ=p.z;a.brush=.43f;a.action=6;
+            a.speed=Mathf.Max(0,a.speed-.45f);
+        }
+        void FixedUpdate(){
+            if(pulseTime<=0)return;
+            var ride=R161Flight.Current;
+            if(!driver||!body||!roster||roster.CurrentCar!=driver||!frame||
+                !SafeDeck(frame.InverseTransformPoint(body.position),ride)){
+                pulseTime=0;return;
+            }
+            pulseTime=Mathf.Max(0,pulseTime-Time.fixedDeltaTime);
+            float step=pulse*(1-Ramp(0,.18f,pulseTime));
+            if(pulseApplied==0&&step!=0)PushCount++;
+            body.AddForce(frame.right*(step-pulseApplied),ForceMode.VelocityChange);
+            pulseApplied=step;
+            PeakPush=Mathf.Max(PeakPush,Mathf.Abs(step));
         }
         void StopRace(){
             if(!Running)return;
-            Running=false;JumpOpen=false;RequestBridge=false;R161Isles.SetRivalGap(false);
+            pulseTime=0;Running=false;JumpOpen=false;RequestBridge=false;R161Isles.SetRivalGap(false);
             if(group)group.SetActive(false);
         }
         void OnDisable(){
@@ -398,8 +610,6 @@ namespace VRRacing.Desktop
         }
         void OnDestroy(){
             if(group)Destroy(group);
-            foreach(var m in levels)if(m)Destroy(m);
-            foreach(var a in cars)if(a.finish)Destroy(a.finish);
             if(shadow)Destroy(shadow);
         }
     }

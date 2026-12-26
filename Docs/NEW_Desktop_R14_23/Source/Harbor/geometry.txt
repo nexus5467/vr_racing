@@ -1,0 +1,27 @@
+sha256 c3c993f3cfe12e195bc2641f5e41e12ad4b189453ed46733ab88d072d4a89a86 bytes 3527280
+tier 0 vertices 42684 faces 26360 cumulative_faces 26360
+jump gap_intrusions 0 clearance_m 1.21 outside 1.1451
+flat gap_intrusions 0 clearance_m 1.21 outside 1.21
+tier 1 vertices 36708 faces 29970 cumulative_faces 56330
+jump gap_intrusions 0 clearance_m 3.8483 outside 3.7136
+flat gap_intrusions 0 clearance_m 3.8483 outside 3.7136
+tier 2 vertices 16776 faces 13216 cumulative_faces 69546
+jump gap_intrusions 0 clearance_m outside outside outside
+flat gap_intrusions 0 clearance_m outside outside outside
+rock faces all tiers 11202
+spillway 1 outlet 489.2 127.54 3049.1 ribbon_drop_m 86.0
+spillway 2 outlet 490.7 127.25 3130.76 ribbon_drop_m 82.0
+spillway 3 outlet 568.1 121.55 3049.32 ribbon_drop_m 84.0
+spillway 4 outlet 573.38 122.84 3096.88 ribbon_drop_m 81.0
+spillway 5 outlet 448.62 125.49 3099.47 ribbon_drop_m 89.0
+spillway 6 outlet 609.37 125.92 3160.45 ribbon_drop_m 95.0
+veil 09ebf1d202b5f6192b488e054ba3680f03ff64fbb9386bd117fa69a9714869a7 bytes 107336 vertices 2304 triangles 3568
+max veil height 115.39 total faces high 73114
+moving channel 1 vertices 1180 swept bounds [ 484.77   149.92  3066.775] [ 574.23   159.106 3069.825]
+cabin_side_gap_m 1.75 headroom_above_max_road_m 17.92
+moving channel 2 vertices 1180 swept bounds [ 484.77   149.92  3071.575] [ 574.23   159.106 3074.625]
+moving channel 3 vertices 224 swept bounds [ 570.833  146.28  3102.57 ] [ 577.167  147.88  3121.43 ]
+moving channel 4 vertices 40 swept bounds [ 572.635  130.74  3102.851] [ 575.365  146.62  3121.134]
+moving channel 5 vertices 744 swept bounds [ 572.12  128.01 3102.33] [ 575.88   142.015 3121.67 ]
+cycle_s 390.0 samples 39001 max cable speed 9.884 max lift speed 5.24
+Runtime integration predicates and active asset agree.

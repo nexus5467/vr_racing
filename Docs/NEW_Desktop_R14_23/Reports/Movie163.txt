@@ -1,0 +1,70 @@
+R161 aperture Barriers_0002 removed=912
+R161 aperture Markings_0003 removed=304
+R161 aperture FinishFins_0006 removed=288
+R161 aperture Ribs_Pylons_0005 removed=192
+R161 fork ready plate=922 rail=1844 support=168
+R161 harbour ready groups=3 triangles=69546 mist=3568
+R161 fork ready=True root=(-8674.50, -98.00, -787.00) frame=(-8674.50, -98.00, -787.00) entry=(-11564.48, 28.00, -514.02)
+R162 rivals ready 3 independent drivers
+ROAD AUDIO True 48000 Stereo
+ROLL frame=0 k=0 z=2827.14 speed=138.6 wheels=4
+ROLL frame=30 k=0 z=2863.26 speed=128.9 wheels=4
+ROLL frame=60 k=0 z=2900.11 speed=138.7 wheels=4
+ROLL frame=90 k=0 z=2939.92 speed=145.8 wheels=4
+ROLL frame=120 k=0 z=2980.59 speed=146.8 wheels=4
+ROLL frame=150 k=0 z=3021.39 speed=146.8 wheels=4
+ROLL frame=180 k=0 z=3062.19 speed=146.9 wheels=4
+ROLL frame=210 k=0 z=3103.01 speed=146.9 wheels=4
+ROLL frame=240 k=0 z=3143.85 speed=146.9 wheels=4
+ROLL frame=270 k=0 z=3184.67 speed=146.9 wheels=4
+ROLL frame=300 k=0 z=3225.48 speed=146.8 wheels=4
+ROLL frame=330 k=0 z=3266.30 speed=146.9 wheels=4
+ROLL frame=360 k=0 z=3307.13 speed=146.9 wheels=4
+ROLL frame=390 k=0 z=3347.95 speed=146.9 wheels=4
+R163 FILM lane=0 outside=True taken=420 launch=0 land=0 audioPeak=0.00000 ring=1 recovered=0 opponents=3 mask=7 opponentAir=1 simultaneous=0 audible=3 P=4 passes=1 touches=1 attack=1 defence=1 guard=False recover=1
+ROLL frame=420 k=1 z=2826.01 speed=136.1 wheels=4
+ROLL frame=450 k=1 z=2863.38 speed=142.7 wheels=4
+ROLL frame=480 k=1 z=2903.30 speed=145.0 wheels=4
+ROLL frame=510 k=1 z=2943.00 speed=146.5 wheels=4
+ROLL frame=540 k=1 z=2982.73 speed=146.6 wheels=4
+ROLL frame=570 k=1 z=3022.62 speed=144.9 wheels=4
+ROLL frame=600 k=1 z=3062.79 speed=146.1 wheels=4
+ROLL frame=630 k=1 z=3103.46 speed=146.8 wheels=4
+ROLL frame=660 k=1 z=3144.21 speed=147.2 wheels=4
+ROLL frame=690 k=1 z=3184.95 speed=147.8 wheels=4
+ROLL frame=720 k=1 z=3225.09 speed=146.8 wheels=4
+ROLL frame=750 k=1 z=3264.97 speed=146.8 wheels=4
+ROLL frame=780 k=1 z=3305.38 speed=146.6 wheels=4
+ROLL frame=810 k=1 z=3346.07 speed=146.7 wheels=4
+R163 FILM lane=-1 outside=False taken=420 launch=0 land=0 audioPeak=0.00000 ring=1 recovered=0 opponents=3 mask=7 opponentAir=1 simultaneous=0 audible=3 P=3 passes=0 touches=0 attack=0 defence=1 guard=True recover=0
+ROLL frame=840 k=2 z=2826.01 speed=136.1 wheels=4
+ROLL frame=870 k=2 z=2863.37 speed=143.0 wheels=4
+ROLL frame=900 k=2 z=2903.39 speed=146.3 wheels=4
+ROLL frame=930 k=2 z=2943.74 speed=146.8 wheels=4
+ROLL frame=960 k=2 z=2983.79 speed=146.9 wheels=4
+ROLL frame=990 k=2 z=3023.99 speed=146.6 wheels=4
+ROLL frame=1020 k=2 z=3064.54 speed=145.9 wheels=4
+ROLL frame=1050 k=2 z=3104.76 speed=144.5 wheels=0
+ROLL frame=1080 k=2 z=3144.99 speed=146.2 wheels=4
+ROLL frame=1110 k=2 z=3185.63 speed=146.3 wheels=4
+ROLL frame=1140 k=2 z=3225.56 speed=146.6 wheels=4
+ROLL frame=1170 k=2 z=3265.30 speed=146.8 wheels=4
+ROLL frame=1200 k=2 z=3305.68 speed=146.5 wheels=4
+ROLL frame=1230 k=2 z=3346.36 speed=146.7 wheels=4
+R163 FILM lane=1 outside=False taken=420 launch=1 land=1 audioPeak=0.11255 ring=1 recovered=0 opponents=3 mask=7 opponentAir=1 simultaneous=18 audible=3 P=3 passes=0 touches=0 attack=0 defence=1 guard=True recover=0
+ROLL frame=1260 k=3 z=2826.01 speed=136.1 wheels=4
+ROLL frame=1290 k=3 z=2863.37 speed=143.0 wheels=4
+ROLL frame=1320 k=3 z=2903.39 speed=146.3 wheels=4
+ROLL frame=1350 k=3 z=2943.74 speed=146.8 wheels=4
+ROLL frame=1380 k=3 z=2983.79 speed=146.9 wheels=4
+ROLL frame=1410 k=3 z=3024.00 speed=146.6 wheels=4
+ROLL frame=1440 k=3 z=3064.54 speed=145.9 wheels=4
+ROLL frame=1470 k=3 z=3104.77 speed=144.5 wheels=0
+ROLL frame=1500 k=3 z=3144.71 speed=145.4 wheels=4
+ROLL frame=1530 k=3 z=3185.23 speed=146.2 wheels=4
+ROLL frame=1560 k=3 z=3225.14 speed=146.6 wheels=4
+ROLL frame=1590 k=3 z=3264.88 speed=146.8 wheels=4
+ROLL frame=1620 k=3 z=3305.25 speed=146.5 wheels=4
+ROLL frame=1650 k=3 z=3345.93 speed=146.7 wheels=4
+R163 FILM lane=1 outside=True taken=420 launch=1 land=1 audioPeak=0.12574 ring=1 recovered=0 opponents=3 mask=7 opponentAir=1 simultaneous=18 audible=3 P=3 passes=0 touches=0 attack=0 defence=1 guard=True recover=1
+ROUND FILM 1680 errors=0

@@ -46,20 +46,72 @@ namespace VRRacing.Finale
             tram=Make("Tram",cable,new Vector3(555,138,3808),true);
             bell=Make("Arrival signal",arrival,new Vector3(530,139,3430),true,false);
         }
-        void OnEnable(){SceneManager.sceneLoaded+=Loaded;}
-        void Loaded(Scene s,LoadSceneMode m){if(Inside&&hideEarlierScenery)Hide(s);}
+        // NEW R14.23. Cache additive scene membership during the long approach.
+        // Test rendering/mute flags only on crossing, so a culling decision or an
+        // already-muted voice never becomes ours to restore.
+        sealed class Sector {
+            public readonly List<Renderer> render=new List<Renderer>(2048);
+            public readonly List<AudioSource> sound=new List<AudioSource>(16);
+            public bool ready;
+        }
+        readonly Dictionary<int,Sector> sectors=new Dictionary<int,Sector>(2);
+        void OnEnable(){
+            SceneManager.sceneLoaded+=Loaded;
+            SceneManager.sceneUnloaded+=Forget;
+        }
+        void Forget(Scene s){sectors.Remove(s.handle);}
+        static bool Earlier(Scene s)=>s.name=="Ocean_Tunnel_Track"||s.name=="Bridge_Standalone";
+        void Loaded(Scene s,LoadSceneMode m){
+            if(!hideEarlierScenery||!Earlier(s))return;
+            var sector=new Sector();
+            sectors[s.handle]=sector;
+            if(Inside)Hide(s);
+            else StartCoroutine(Index(s,sector));
+        }
+        System.Collections.IEnumerator Index(Scene s,Sector sector){
+            // Allow the streamer and encounter to create their dynamic children.
+            for(int i=0;i<26;i++)yield return null;
+            if(!s.isLoaded||sector.ready)yield break;
+            var roots=s.GetRootGameObjects();
+            var draw=new List<Renderer>(1024);
+            var audioItems=new List<AudioSource>(16);
+            int limit=0;
+            foreach(var root in roots){
+                if(!root)continue;
+                root.GetComponentsInChildren(true,draw);
+                root.GetComponentsInChildren(true,audioItems);
+                sector.render.AddRange(draw);sector.sound.AddRange(audioItems);
+                if(++limit>=5||draw.Count>=64){
+                    limit=0;
+                    yield return null;
+                    if(!s.isLoaded||sector.ready)yield break;
+                }
+            }
+            sector.ready=true;
+            int needed=0;
+            foreach(var item in sectors.Values)needed+=item.render.Count;
+            if(hidden.Capacity<needed)hidden.Capacity=needed;
+        }
         void Hide(Scene s)
         {
-            if(s.name!="Ocean_Tunnel_Track"&&s.name!="Bridge_Standalone")return;
-            foreach(var root in s.GetRootGameObjects()){
-                foreach(var r in root.GetComponentsInChildren<Renderer>(true)){
-                    if(!r||r.forceRenderingOff)continue;
-                    r.forceRenderingOff=true;hidden.Add(r);
+            if(!Earlier(s))return;
+            if(!sectors.TryGetValue(s.handle,out var sector))
+                sectors[s.handle]=sector=new Sector();
+            if(!sector.ready){
+                sector.render.Clear();sector.sound.Clear();
+                foreach(var root in s.GetRootGameObjects()){
+                    sector.render.AddRange(root.GetComponentsInChildren<Renderer>(true));
+                    sector.sound.AddRange(root.GetComponentsInChildren<AudioSource>(true));
                 }
-                foreach(var a in root.GetComponentsInChildren<AudioSource>(true)){
-                    if(!a||a.mute)continue;
-                    a.mute=true;muted.Add(a);
-                }
+                sector.ready=true;
+            }
+            foreach(var r in sector.render){
+                if(!r||r.forceRenderingOff)continue;
+                r.forceRenderingOff=true;hidden.Add(r);
+            }
+            foreach(var a in sector.sound){
+                if(!a||a.mute)continue;
+                a.mute=true;muted.Add(a);
             }
         }
         void Restore()
@@ -75,6 +127,8 @@ namespace VRRacing.Finale
         void OnDisable()
         {
             SceneManager.sceneLoaded-=Loaded;
+            SceneManager.sceneUnloaded-=Forget;
+            StopAllCoroutines();sectors.Clear();
             Restore();
             if(local!=null)foreach(var r in local)if(r)r.forceRenderingOff=false;
             wasRunning=Inside=false;
@@ -97,11 +151,13 @@ namespace VRRacing.Finale
             Vector3 q=transform.InverseTransformPoint(t.position);
             bool inRange=q.z>28&&q.z<4490&&Mathf.Abs(q.x)<1780&&q.y>-130&&q.y<1750;
             if(!wasRunning||inRange!=Inside){
+                double t0=VRRacing.Desktop.R161Trace.Now;
                 wasRunning=true;Inside=inRange;
                 foreach(var r in local)if(r)r.forceRenderingOff=!Inside;
                 if(!Inside){Restore();return;}
                 last=q;
                 if(hideEarlierScenery)for(int i=0;i<SceneManager.sceneCount;i++)Hide(SceneManager.GetSceneAt(i));
+                VRRacing.Desktop.R161Trace.End("finale.switch",t0,hidden.Count);
             }
             if(!Inside)return;
             if(!cam||!cam.isActiveAndEnabled){

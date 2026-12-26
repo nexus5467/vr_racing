@@ -1,0 +1,39 @@
+R161 aperture Barriers_0002 removed=912
+R161 aperture Markings_0003 removed=304
+R161 aperture FinishFins_0006 removed=288
+R161 aperture Ribs_Pylons_0005 removed=192
+R161 fork ready plate=922 rail=1844 support=168
+R161 harbour ready groups=3 triangles=69546 mist=3568
+R161 fork ready=True root=(-8674.50, -98.00, -787.00) frame=(-8674.50, -98.00, -787.00) entry=(-11564.48, 28.00, -514.02)
+R162 rivals ready 3 independent drivers
+STAGE City t=0 kmh=0.1 real=0.08
+R160 BENCH name=Trip163Right tier=2 target=2 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT city.enter f=1599 real=12.999846 ms=0.168 count=0
+R161 EVENT city.stop f=1627 real=13.162688 ms=0.033 count=5012
+STAGE Spiral t=1626 kmh=0.0 real=9.42
+STAGE Stone t=4979 kmh=123.4 real=18.20
+STAGE Exit t=6645 kmh=108.9 real=23.18
+R161 EVENT bridge.request f=7075 real=28.003370 ms=0.383 count=0
+R161 stream Bridge_Standalone frame=7082 seconds=28.03664 tick=7081
+R161 EVENT bridge.ready f=7082 real=28.037961 ms=34.974 count=0
+R161 EVENT bridge.prepared f=7092 real=28.070844 ms=32.572 count=10
+R161 EVENT bridge.swap f=7233 real=28.396902 ms=3.878 count=6751
+STAGE Bridge t=7260 kmh=154.7 real=24.71
+R161 EVENT ocean.request f=7270 real=28.471988 ms=0.028 count=1
+R161 stream Ocean_Tunnel_Track frame=7419 seconds=28.98685 tick=7418
+R161 EVENT ocean.ready f=7419 real=28.988912 ms=516.953 count=0
+R161 EVENT ocean.restore f=7419 real=28.989034 ms=0.002 count=2
+R161 EVENT ocean.roots f=7419 real=28.989665 ms=0.304 count=5
+R161 EVENT ocean.companion f=7420 real=28.995683 ms=1.912 count=0
+R161 EVENT ocean.voices f=7421 real=28.999036 ms=0.568 count=0
+R161 EVENT ocean.skins f=7422 real=29.003824 ms=2.540 count=0
+R161 EVENT ocean.detailFinished f=7439 real=29.047811 ms=61.329 count=10037
+STAGE Ocean t=8327 kmh=176.0 real=27.22
+R161 EVENT finale.switch f=10781 real=37.013324 ms=2.504 count=635
+R161 EVENT finale.fork f=10781 real=37.014426 ms=0.082 count=0
+STAGE Finale t=10780 kmh=140.3 real=33.27
+R161 CROSS lane=1 local=(554.95, 126.89, 3060.19) support=False flat=False kmh=146.42
+R163 PILOTS Trip163Right models=0/1/5 banks=3 pass=0 attack=1 defence=12 error=1 corrected=1 yield=7 contacts=0 pushes=0 guard=True upload=32MB
+R162 TRIP Trip163Right frames=2178 lanes=7 merge=3 finish=3 minRival=8.30 minPlayer=3.00 both=0.550 takeoffs=1 touchdown=1 position=3 split=0.341 travel=85.0 district=69546
+R161 TRIP lane=1 selected=True armedKph=145.43 launch=1 land=1 inAir=0.808 impact=3.770 sound=1/1 rescue=0 chimes=1
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=12958 wall=38.18

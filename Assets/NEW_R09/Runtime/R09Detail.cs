@@ -26,6 +26,7 @@ namespace VRRacing.Desktop
         XrViewDirector view;
         R09Soundscape audioDirector;
         int startIndex,mode=-1;
+        bool inFinale;
         Vector3 last;
         public int VisualMeshes => visited.Count;
         public int Registrations => parts.Count;
@@ -147,7 +148,12 @@ namespace VRRacing.Desktop
             }
             bool night=audioDirector.Zone==R09Zone.Summit||audioDirector.Zone==R09Zone.Harbour;
             var p=view.ActiveCamera.transform.position;
-            bool jump=(p-last).sqrMagnitude>75*75;
+            // The finale owns its meshes. Distance pruning here concerns only
+            // earlier zones, already hidden or outside the viewing distance.
+            // Leave 'last' on the previous road and force a pass when returning.
+            if(night){inFinale=true;return;}
+            bool jump=inFinale||(p-last).sqrMagnitude>75*75;
+            inFinale=false;
             last=p;
             int n=parts.Count;
             if(n==0)return;
@@ -157,7 +163,7 @@ namespace VRRacing.Desktop
             for(int k=0;k<steps;k++){
                 if(startIndex>=n)startIndex=0;
                 var it=parts[startIndex++];
-                if(it.additive&&night)continue;
+
                 float d=(p-it.center).sqrMagnitude;
                 if(it.hidden?d>=it.back*rangeSq:d<=it.away*rangeSq)continue;
                 if(!it.renderer)continue;

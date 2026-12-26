@@ -51,7 +51,7 @@ Shader "VRRacing/NewR161/Harbour" {
     o.p=rest;o.n=i.n;o.m=i.uv.x;
     return o;
    }
-   static const float3 tones[26]={
+   static const float3 tones[32]={
     float3(.135,.139,.162),float3(.38,.38,.35),float3(.072,.092,.133),
     float3(.74,.68,.52),float3(.078,.139,.195),float3(.57,.52,.41),float3(.33,.154,.071),
     float3(.085,.141,.193),float3(2.3,1.05,.38),float3(.12,1.35,1.91),
@@ -59,7 +59,9 @@ Shader "VRRacing/NewR161/Harbour" {
     float3(.053,.124,.16),float3(.61,.092,.074),float3(.021,.41,.46),
     float3(.126,.184,.205),float3(.375,.163,.09),float3(.7,.86,.98),
     float3(.79,.115,.055),float3(.031,.337,.467),float3(.88,.42,.093),
-    float3(.73,.66,.46),float3(.03,.063,.116),float3(.085,.11,.155),float3(.88,.035,.012)
+    float3(.73,.66,.46),float3(.03,.063,.116),float3(.085,.11,.155),float3(.88,.035,.012),
+    float3(.189,.208,.235),float3(.104,.122,.149),float3(.08,.35,.46),
+    float3(.073,.225,.137),float3(.252,.126,.071),float3(.022,.051,.084)
    };
    half4 frag(V i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
@@ -67,7 +69,7 @@ Shader "VRRacing/NewR161/Harbour" {
     float3 v=TransformWorldToObjectDir(GetCameraPositionWS()-i.ws,false);
     float d=max(length(v),.01);v/=d;
     float3 n=normalize(i.n+float3(0,1e-6,0));if(dot(v,n)<0)n=-n;
-    int id=clamp((int)floor(i.m+.001),0,25);
+    int id=clamp((int)floor(i.m+.001),0,31);
     float seed=floor(frac(i.m)*128+.5)/128;
     float3 a=tones[id]*(.69+.6*seed);
     float2 q=float2(abs(n.x)>abs(n.z)?p.z:p.x,p.y);
@@ -76,19 +78,56 @@ Shader "VRRacing/NewR161/Harbour" {
     float view=saturate(dot(v,n));
     float rim=Pow4(1-view);
     float3 lamp=0;
-    if(id==0){
-      float2 rock=float2(p.x+.53*p.z,p.y+.18*p.x-.06*p.z);
-      float4 w=WEATHER(rock*.048);
-      float bed=rock.y*.32+w.a*.76;
-      float detail=1-smoothstep(90,330,d);
-      float fissure=(1-smoothstep(.018,.12+fwidth(bed),abs(frac(bed)-.5)))*detail;
-      a*=lerp(.46,1.61,w.a)*(.71+.45*w.r)*(1-.39*fissure);
-      if(_R160Quality>.5 && d<130){
-       float strata=WEATHER(rock*.357).g;
-       a*=1+(strata-.5)*.48*(1-smoothstep(68,130,d));
+    bool cliff=id==0||id==26||id==27;
+    [branch] if(id==28){
+      // Streaks are advected in fall time, not at a fixed scroll rate.
+      float along=p.x;
+      float t=sqrt(max(.14,130.0-p.y)*.204);
+      float2 u=float2(along*.46+seed*.13,(t-_R08Clock)*.76);
+      float4 water=WEATHER(u);
+      float curl=sin(13.1*u.x+4.7*u.y+water.g*3.6);
+      float froth=saturate(.74*water.r+.83*water.a-.21+.22*curl);
+      float band=sin(29.2*u.x+5.4*u.y+water.r*4.0);
+      froth*=.83+.16*band*(1-smoothstep(.025,.25,fwidth(u.x)));
+      float3 col=lerp(float3(.012,.144,.231),float3(.416,.737,.91),froth);
+      if(_R160Quality>.5 && d<195){
+        float filaments=WEATHER(u*float2(3.2,2.21)+water.gb*.115).a;
+        col+=float3(.154,.209,.24)*filaments*(1-smoothstep(95,195,d));
       }
-      float exposure=saturate((132-p.y)*.012);
-      lamp+=float3(.025,.072,.131)*(.32+rim)*exposure+float3(.026,.055,.093)*rim;
+      col*=.72+.29*seed+.14*rim;
+      col=lerp(float3(.15,.201,.341),col,smoothstep(41,92,p.y));
+      return display8(air8(col,p,v,d),1);
+    }
+    [branch] if(cliff){
+      float2 face=float2(p.x+.73*p.z,p.y+.157*p.x-.09*p.z);
+      float4 w=WEATHER(face*.046);
+      float cut=face.y*.39+.38*w.a+.19*w.r;
+      float coord=abs(frac(cut)-.5);
+      float width=max(.001,fwidth(cut));
+      float nearRock=1-smoothstep(72,212,d);
+      float edge=1-smoothstep(.018,.11+width,coord);
+      float crack=edge*nearRock*(1-smoothstep(.1,.45,width));
+      float lip=smoothstep(.29,.82,n.y);
+      float damp=smoothstep(.17,.77,w.a*.68+w.g*.31);
+      float2 fault=face*float2(.123,.177)+.21*w.gb;
+      float4 folded=WEATHER(fault);
+      float stoneNoise=sin(4.72*fault.x+2.35*fault.y+folded.g*6.43);
+      float mineral=.17+.64*w.r+.31*w.a+.38*(folded.r-.5)+.22*stoneNoise;
+      float seam=abs(frac(1.93*fault.x+.36*folded.g+.12*w.r)-.5);
+      mineral*=1-.32*(1-smoothstep(.001,.075+fwidth(fault.x),seam))*nearRock;
+      a*=clamp(mineral,.49,1.52)*(1-.44*crack);
+      a*=lerp(float3(.81,.86,.98),float3(1.36,1.23,1.07),seed);
+      a=lerp(a,float3(.086,.162,.141),damp*lip*.53);
+      [branch] if(_R160Quality>.5 && d<156){
+        float4 detail=WEATHER(face*.31+w.rg*.15);
+        float fine=1-smoothstep(70,156,d);
+        a*=1+(detail.a-.5)*.55*fine;
+        n=normalize(n+float3(detail.r-.5,.42*(detail.g-.5),detail.b-.5)*.68*fine);
+        diffuse=max(0,dot(n,MoonDir));
+      }
+      float bank=1-smoothstep(48,122,p.y);
+      lamp+=float3(.025,.049,.098)*(.3+rim)*bank;
+      lamp+=float3(.036,.082,.098)*rim*(.35+.46*damp);
     }
     if(id==7){
       float x=q.x*.59+seed;
@@ -102,10 +141,23 @@ Shader "VRRacing/NewR161/Harbour" {
       bright*=curtain;
       float3 warm=lerp(float3(.81,.36,.135),float3(1.22,.811,.413),panel);
       float3 tint=lerp(warm,float3(.16,.5,.8),smoothstep(.77,.96,panel));
-      lamp=tint*bright*frame*blinds*(.74+.19*seed);
+      float interior=1;
+      if(_R160Quality>.5 && d<164){
+        float localView=abs(n.x)>abs(n.z)?v.z:v.x;
+        float back=x-.26*localView/(.45+view);
+        float mullion=1-smoothstep(.026,.066+aa,abs(frac(back+.32)-.5));
+        float shade=smoothstep(.27,.61,frac(back+.18*seed));
+        float shelf=1-smoothstep(.023,.067+min(.16,fwidth(q.y)*.4),abs(frac(q.y*.531)-.5));
+        float nearRoom=1-smoothstep(65,164,d);
+        interior-=nearRoom*(.36*mullion+.19*shade+.28*shelf);
+      }
+      lamp=tint*bright*frame*blinds*(.72+.19*seed)*interior;
       lamp+=float3(.045,.123,.236)*rim;
     }
-    if(id==8||id==9||id==25)lamp=a*.94;
+    if(id==8||id==9||id==25)lamp=a*.83;
+    if(id==29){a*=.88+.26*seed;lamp+=float3(.019,.066,.041)*rim;}
+    if(id==31){lamp+=float3(.014,.029,.041);}
+    if(id==30){a*=.91+.27*WEATHER(q*float2(.032,.74)).r;}
     if(id==22){
       // Cobalt coated objective. Radial sky reflection is referenced to
       // the actual two scope axes, so the rim stays dark in both eyes.
@@ -160,11 +212,23 @@ Shader "VRRacing/NewR161/Harbour" {
     }
     float3 sky=lerp(float3(.051,.082,.168),float3(.215,.321,.592),brightness);
     float3 col=a*(sky+float3(.54,.59,.76)*diffuse);
-    if(id==0){
-      float mist=saturate((119-p.y)*.015);
-      col=lerp(col,float3(.147,.182,.341),.45*mist);
+    if(cliff){
+      float mist=saturate((123-p.y)*.014);
+      col=lerp(col,float3(.097,.135,.237),mist*mist*.68);
     }
-    if(id==3||id==17||id==6)col+=a*float3(.206,.108,.034);
+    if(id==3||id==17||id==6||id==30)col+=a*float3(.161,.099,.038);
+    if(id==3||id==17||id==4||id==12||id==6){
+     float grain=WEATHER(q*float2(.079,.163)).r;
+     col*=.71+.52*grain;
+     col*=.80+.20*smoothstep(125,138,p.y);
+    }
+    if(id==13){
+     float grazing=pow(saturate(1-view),3);
+     float3 sky=reflect(-v,n);
+     float layer=saturate(.34+sky.y*.93);
+     col+=lerp(float3(.003,.012,.039),float3(.069,.108,.16),layer)*(.58+grazing);
+     lamp*=.56;
+    }
     if(d<91)col=R160Receiver(col,i.ws,TransformObjectToWorldNormal(n),a);
     // Soft shoulder on cabin luminaires, no frame-dependent flashes.
     float peak=max(lamp.r,max(lamp.g,lamp.b));

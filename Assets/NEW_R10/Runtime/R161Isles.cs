@@ -177,7 +177,12 @@ namespace VRRacing.Desktop
             renderer.sharedMaterial=material;renderer.shadowCastingMode=ShadowCastingMode.Off;
             renderer.receiveShadows=false;renderer.lightProbeUsage=LightProbeUsage.Off;
             renderer.reflectionProbeUsage=ReflectionProbeUsage.Off;
-            if(solid)obj.AddComponent<MeshCollider>().sharedMesh=mesh;
+            if(solid){
+                // Bake our own non-convex meshes before the first portal crossing.
+                var surface=obj.AddComponent<MeshCollider>();
+                Physics.BakeMesh(mesh.GetInstanceID(),false,surface.cookingOptions);
+                surface.sharedMesh=mesh;
+            }
             return renderer;
         }
         Material Glow(Material original,Color c,string label){
@@ -453,7 +458,11 @@ namespace VRRacing.Desktop
         }
         void LateUpdate(){
             if(!built||!root||!entry)return;
-            if(root.activeSelf!=entry.Inside)root.SetActive(entry.Inside);
+            if(root.activeSelf!=entry.Inside){
+                double begin=R161Trace.Now;
+                root.SetActive(entry.Inside);
+                R161Trace.End("finale.fork",begin);
+            }
             if(entry.Inside&&sign){
                 var ride=R161Flight.Current;
                 bool deck=flat||(ride&&ride.Mode==2);

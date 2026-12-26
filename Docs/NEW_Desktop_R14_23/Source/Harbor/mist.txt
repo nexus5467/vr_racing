@@ -1,0 +1,13 @@
+R14.23 harbor mist v3 | staged shader, installed veil and URP includes
+mist v3 SHA-256 (UTF-8 LF, no BOM or trailing whitespace) 2b01a67c8b6d7328714168e6429278d49f263d423fdc97e93e719eeb8cde3738
+veil SHA-256 (binary) 09ebf1d202b5f6192b488e054ba3680f03ff64fbb9386bd117fa69a9714869a7
+family 0 vertices 612 height 59.194122 73.001205
+family 1 vertices 612 height 79.16641 84.2471
+family 2 vertices 408 height 98.842514 109.790955
+exposed edges 464 maximum rim weight 0.012000084 threshold 0.024
+Projected 2304 vertices 3568 faces 672 fall vertices. Bounds, seams and classification passed.
+D3DCompiler_47 | stereo / normal map / entry / bytes / diagnostics
+0 0 b'vert' 8000
+0 0 b'frag' 9612
+1 0 b'vert' 5056
+1 0 b'frag' 10112

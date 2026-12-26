@@ -32,6 +32,16 @@ namespace VRRacing.Desktop
             try{return cache[id]=new R158Samples(t.bytes);}
             catch(ArgumentException ex){Debug.LogWarning("R158 sample fallback "+id+" "+ex.Message);return null;}
         }
+        // NEW R14.23: a pre-cut mono loop for a nearby opponent. PCM includes
+        // a guard sample for the player mixer that must not be played twice.
+        public AudioClip RivalClip(int slot){
+            float[] data=loops[1];
+            var clip=AudioClip.Create("R163 passing engine "+slot,data.Length-1,1,24000,false);
+            var samples=new float[data.Length-1];
+            Array.Copy(data,samples,samples.Length);
+            clip.SetData(samples,0);
+            return clip;
+        }
         float Scan(int i,ref float head,float delta){
             float[] a=loops[i];float size=a.Length-1;
             // A switch publishes the immutable bank and epoch separately.

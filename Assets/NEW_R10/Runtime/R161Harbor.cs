@@ -23,7 +23,39 @@ namespace VRRacing.Desktop
         public float HoistHeight {get;private set;}
         public int MovingParts=>Visible>0?3:0;
         static readonly int Travel=Shader.PropertyToID("_R162Travel");
+        public int MistTriangles{get;private set;}
+        public bool MistVisible=>veilPart&&veilPart.enabled;
+        public int TotalVisibleTriangles=>VisibleTriangles+(MistVisible?MistTriangles:0);
+        public int VisibleBatches=>Visible+(MistVisible?1:0);
+        Mesh veil;
+        MeshRenderer veilPart;
+        Material mist;
         Material material;
+        void PrepareVeil()
+        {
+            var shader=Resources.Load<Shader>("R163HarborMist");
+            if(!shader||!shader.isSupported)return;
+            var source=Resources.Load<TextAsset>("R163HarborVeil");
+            if(!source)return;
+            try{
+                using(var b=new BinaryReader(new MemoryStream(source.bytes,false))){
+                    veil=R10Fleet.Decode(b,"R163 mist shelves");
+                    if(b.BaseStream.Position!=b.BaseStream.Length)throw new InvalidDataException("R163 veil trailing data");
+                }
+            }finally{Resources.UnloadAsset(source);}
+            MistTriangles=(int)veil.GetIndexCount(0)/3;
+            mist=new Material(shader){name="R163 drifting spray"};
+            var go=new GameObject(veil.name){layer=gameObject.layer};
+            go.transform.SetParent(transform,false);
+            go.AddComponent<MeshFilter>().sharedMesh=veil;
+            veilPart=go.AddComponent<MeshRenderer>();
+            veilPart.enabled=false;
+            veilPart.sharedMaterial=mist;
+            veilPart.shadowCastingMode=ShadowCastingMode.Off;
+            veilPart.receiveShadows=false;
+            veilPart.lightProbeUsage=LightProbeUsage.Off;
+            veilPart.reflectionProbeUsage=ReflectionProbeUsage.Off;
+        }
         float clock;
         static float Ease(float x){x=Mathf.Clamp01(x);return x*x*(3-2*x);}
         internal static Vector4 Motion(float seconds)
@@ -98,8 +130,29 @@ namespace VRRacing.Desktop
                     if(b.BaseStream.Position!=b.BaseStream.Length)throw new InvalidDataException("R161 harbour trailing data");
                 }
             }finally{Resources.UnloadAsset(asset);}
+            PrepareVeil();
             Drive(0);
-            Debug.Log($"R161 harbour ready groups={MeshCount} triangles={Triangles}");
+            WarmDraws();
+            Debug.Log($"R161 harbour ready groups={MeshCount} triangles={Triangles} mist={MistTriangles}");
+        }
+        // Compile the actual port passes with their actual vertex streams once
+        // during loading. No second camera, scene copy, or live-eye render target.
+        void WarmDraws(){
+            if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null||!material||!geo[0])return;
+            var target=RenderTexture.GetTemporary(8,8,16,RenderTextureFormat.ARGB32);
+            var previous=RenderTexture.active;
+            var commands=new CommandBuffer {name="R163 first port draw"};
+            try{
+                commands.SetRenderTarget(target);
+                commands.ClearRenderTarget(true,true,Color.clear);
+                commands.DrawMesh(geo[0],transform.localToWorldMatrix,material,0,0);
+                if(mist&&veil)commands.DrawMesh(veil,transform.localToWorldMatrix,mist,0,0);
+                Graphics.ExecuteCommandBuffer(commands);
+            }finally{
+                RenderTexture.active=previous;
+                commands.Release();
+                RenderTexture.ReleaseTemporary(target);
+            }
         }
         void LateUpdate()
         {
@@ -109,6 +162,12 @@ namespace VRRacing.Desktop
             bool live=eye&&(!passage||passage.Inside);
             float distance=live?Mathf.Abs(transform.InverseTransformPoint(eye.position).z-3115):3000;
             if(live&&distance<2050)Drive(Time.deltaTime);
+            if(veilPart){
+                // Bounds cover 3015..3227. The material fades the last metre
+                // of opacity before reaching either end of this interval.
+                bool show=live&&tier>0&&distance<(tier==2?590:460)+(veilPart.enabled?24:0);
+                if(veilPart.enabled!=show)veilPart.enabled=show;
+            }
             Visible=0;VisibleTriangles=0;
             for(int k=0;k<parts.Length;k++){
                 var r=parts[k];if(!r)continue;
@@ -120,12 +179,16 @@ namespace VRRacing.Desktop
         }
         void OnDisable(){
             foreach(var part in parts)if(part)part.enabled=false;
+            if(veilPart)veilPart.enabled=false;
             Visible=VisibleTriangles=0;
         }
         void OnDestroy(){
             foreach(var part in parts)if(part)Destroy(part.gameObject);
             foreach(var m in geo)if(m)Destroy(m);
             if(material)Destroy(material);
+            if(veilPart)Destroy(veilPart.gameObject);
+            if(mist)Destroy(mist);
+            if(veil)Destroy(veil);
         }
     }
 }
