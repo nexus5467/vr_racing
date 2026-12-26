@@ -1,0 +1,115 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using VRRacing.Desktop;
+using VRRacing;
+public class R154Runner:MonoBehaviour{
+    string dir="../VRwork/R14/After154/";
+    Camera cam;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");new GameObject().AddComponent<R154Runner>();
+    }
+    float startTime;
+    void Update(){if(Time.realtimeSinceStartup-startTime>150)EditorApplication.Exit(5);}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(dir+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    IEnumerator Start(){
+        startTime=Time.realtimeSinceStartup;Directory.CreateDirectory(dir);
+        Time.captureDeltaTime=1f/40; QualitySettings.vSyncCount=0;
+        yield return null; yield return null;
+        var sw=FindObjectOfType<PlayerVehicleSwitcher>();var viewer=FindObjectOfType<XrViewDirector>();
+        foreach(var agent in FindObjectsOfType<PG.CarController>())if(agent!=sw.CurrentCar)agent.gameObject.SetActive(false);
+        for(int n=0;n<203;n++)yield return null;
+        var origin=sw.CurrentCar.transform;Vector3 p=origin.position;Quaternion rot=origin.rotation;
+        void Mode(bool inside){
+           var so=new SerializedObject(viewer);so.FindProperty("desktopCockpit").boolValue=inside;
+           so.ApplyModifiedPropertiesWithoutUndo();viewer.SendMessage("Apply");
+        }
+        var cameraObject=new GameObject("Inspection");
+        cam=cameraObject.AddComponent<Camera>();cam.enabled=false;cam.CopyFrom(viewer.ActiveCamera);cam.enabled=false;
+        cam.nearClipPlane=.04f;cam.fieldOfView=48;cam.cullingMask&=~(1<<5);
+        for(int i=0;i<=5;i++){
+            if(i>0){sw.SwitchToNext();yield return null;}
+            var car=sw.CurrentCar;var t=car.transform;var rb=car.GetComponent<Rigidbody>();
+            rb.position=p+Vector3.up*.1f;rb.rotation=rot;rb.velocity=rb.angularVelocity=Vector3.zero;
+            t.SetPositionAndRotation(rb.position,rot);Physics.SyncTransforms();
+            Mode(false);
+            for(int k=0;k<22;k++)yield return null;
+            if(i!=0&&i!=5)continue;
+            string label=i.ToString("00");
+            void Frame(float x,float y,float z,float ax,float ay,float az){
+                cam.transform.position=t.TransformPoint(x,y,z);cam.transform.LookAt(t.TransformPoint(ax,ay,az));
+            }
+            Frame(-4.07f,1.05f,.04f,0,.77f,.0f);Shot("side"+label);
+            Frame(3.9f,.88f,1.98f,0,.76f,.1f);Shot("right"+label);
+            Frame(-1.85f,.49f,1.38f,-.8f,.38f,1.19f);Shot("wheel"+label);
+            Frame(-2.17f,.79f,-1.12f,-.75f,.76f,.65f);Shot("join"+label);
+            Frame(-2.03f,1.00f,2.06f,-.73f,.81f,.52f);Shot("panel"+label);
+            Frame(-1.95f,1.02f,4.24f,0,.64f,.56f);Shot("front"+label);
+            if(i==5){
+             var kit=car.GetComponent<R154Rally>();var lamps=car.GetComponent<R153Lamps>();var gear=car.GetComponent<R154Gear>();
+             if(!kit||!gear){Debug.LogError("Missing rally kit");EditorApplication.Exit(7);yield break;}
+             void Assert(bool ok,string what){if(!ok){Debug.LogError("FAIL "+what);EditorApplication.Exit(9);throw new System.Exception(what);}}
+             var pod=kit.Pod;
+             var shell=car.GetComponentInChildren<R154Livery>();
+             Assert(shell&&pod&&!pod.Mounted&&!pod.Hardware.enabled&&!pod.Emitters.enabled&&gear.Wheels.Count==4,"initial");
+             Assert(pod.BodyTriangles==1764&&pod.MudTriangles==176&&pod.OpticTriangles==2960,"split");
+             Assert(lamps.Front.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0)==4570*3,"permanent");
+             kit.Cycle();Shot("on"+label);
+             Assert(pod.Mounted&&pod.Emitters.enabled&&pod.Hardware.enabled&&lamps.Front.enabled,"on");
+             kit.Cycle();Assert(!pod.Mounted&&R154Rally.Mode==R154Rally.Choice.Removed,"off");
+             kit.Cycle();Assert(!pod.Mounted&&R154Rally.Mode==R154Rally.Choice.Auto,"auto");
+             var beam=t.GetComponentInChildren<PG.CarLighting>();
+             beam.SetLights(PG.CarLightType.Main,true);
+             for(int f=0;f<5;f++)yield return null;
+             Assert(pod.Mounted,"automatic beam");Shot("beam05");
+             kit.Cycle();Assert(!pod.Mounted,"override dark");
+             kit.Cycle();Assert(pod.Mounted,"force mounted");
+             kit.Cycle();Assert(R154Rally.Mode==R154Rally.Choice.Auto,"back to auto");
+             beam.SetLights(PG.CarLightType.Main,false);
+             for(int f=0;f<7;f++)yield return null;
+             Assert(!pod.Mounted,"lights off");
+             for(int n=0;n<20;n++)kit.Cycle();
+             kit.Choose(R154Rally.Choice.Auto);
+             long before=System.GC.GetAllocatedBytesForCurrentThread();
+             var timer=System.Diagnostics.Stopwatch.GetTimestamp();
+             for(int n=0;n<300;n++)kit.Cycle();
+             var elapsed=1000000.0*(System.Diagnostics.Stopwatch.GetTimestamp()-timer)/System.Diagnostics.Stopwatch.Frequency;
+             var alloc=System.GC.GetAllocatedBytesForCurrentThread()-before;
+             Debug.Log($"R154 BENCH 300 toggles alloc={alloc} bytes us={elapsed:F2}");
+             var hub=gear.Wheels[0].GetComponent<MeshFilter>().sharedMesh;
+             foreach(var r in gear.Wheels)Debug.Log($"R154 gear {r.name} {r.GetComponent<MeshFilter>().sharedMesh.GetInstanceID()} {r.GetComponent<MeshFilter>().sharedMesh.name}");
+             Assert(!pod.Mounted&&gear.Wheels.Find(q=>q.name=="Wheel_FL").GetComponent<MeshFilter>().sharedMesh==gear.Wheels.Find(q=>q.name=="Wheel_RL").GetComponent<MeshFilter>().sharedMesh,"shared wheels");
+             Debug.Log($"R154 TEST manual and automatic PASS ch={gear.Guards.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0)/3} wheel={hub.GetIndexCount(0)/3}");
+            }
+            Frame(-1.69f,1.04f,-4.25f,0,.68f,-.57f);Shot("rear"+label);
+            Frame(-1.06f,.94f,2.98f,-.585f,.64f,1.87f);Shot("head"+label);
+            Frame(-1.09f,.93f,-3.12f,-.51f,.78f,-2.04f);Shot("tail"+label);
+            Frame(-2.45f,.926f,1.90f,-.76f,.74f,.68f);Shot("flank"+label);
+            Debug.Log($"ROUND {i} {car.name} wheels={t.GetComponentsInChildren<WheelCollider>().Length} mode={viewer.DesktopCockpit} car={t.position} probe={R10Fleet.Instance.ActiveProbe}");
+            Mode(true);for(int k=0;k<8;k++)yield return null;
+            var studio=cam;cam=viewer.ActiveCamera;Shot("driver"+label);cam=studio;
+            if(i==5){
+                var pod=car.GetComponent<R154Pod>();var gear=car.GetComponent<R154Gear>();
+                if(!pod.Hardware.forceRenderingOff||!pod.Emitters.forceRenderingOff||!gear.Guards.forceRenderingOff||!gear.Wheels[1].forceRenderingOff){Debug.LogError("FAIL cockpit");EditorApplication.Exit(4);yield break;}
+                Mode(false);for(int u=0;u<6;u++)yield return null;
+                Frame(-1.95f,1.02f,4.24f,0,.64f,.56f);Shot("return05");
+                if(pod.Hardware.forceRenderingOff||gear.Guards.forceRenderingOff){Debug.LogError("FAIL return");EditorApplication.Exit(4);yield break;}
+                Debug.Log("R154 TEST cockpit PASS");
+            }
+        }
+        Debug.Log("ROUND DONE");EditorApplication.Exit(0);
+    }
+}
+#endif

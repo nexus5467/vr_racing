@@ -36,6 +36,7 @@ namespace VRRacing.Desktop
             go.AddComponent<AudioListener>();
             R147Hall.Build(transform);
             gameObject.AddComponent<R147Exhibits>().Setup(Book,Eye.transform);
+            gameObject.AddComponent<R152Front>().Setup(Book,Eye.transform);
             gameObject.AddComponent<R150Cabins>().Setup(Book,Eye.transform);
             gameObject.AddComponent<R150Shell>().Setup(Book,Eye.transform);
             gameObject.AddComponent<R149PG>().Setup(Book,Eye.transform);
@@ -43,7 +44,6 @@ namespace VRRacing.Desktop
             gameObject.AddComponent<R151Sport>().Setup(Book,Eye.transform);
             gameObject.AddComponent<R151Mirrors>().Setup(Book,Eye.transform);
             gameObject.AddComponent<R152Studio>().Setup(Book);
-            gameObject.AddComponent<R152Front>().Setup(Book,Eye.transform);
             gameObject.AddComponent<R152Tail>().Setup(Book,Eye.transform);
             var sun=new GameObject("Softbox");
             sun.transform.SetParent(transform,false);sun.transform.rotation=Quaternion.Euler(53,-42,0);
@@ -134,6 +134,7 @@ namespace VRRacing.Desktop
             cam.position=feet+offset;
             Nearby=Focus(feet,heading*Vector3.forward);
             Arrival.Observe(Nearby,dt);
+            if(Nearby==R154Rally.Slot&&R154Rally.Current&&R154Rally.KeyPressed())R154Rally.Current.Cycle();
             signs.Look(Nearby,false,Nearby>=0&&Arrival.Unlocked==Nearby);
             if(enter&&Nearby>=0)Board(Nearby);
             else if(key!=null&&(key.enterKey.wasPressedThisFrame||key.numpadEnterKey.wasPressedThisFrame))Board(Nearby>=0?Nearby:0,Nearby<0);

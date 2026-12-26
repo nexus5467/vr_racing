@@ -1,0 +1,20 @@
+[BuildTools] result=Succeeded, scenes=4, size=1900MB, errors=0, time=00:00:31.6129044
+R154Pod present in player assembly and build log
+R154Livery present in player assembly and build log
+R154Rally present in player assembly and build log
+R154Gear present in player assembly and build log
+QA runner names absent from player assembly
+R154Gear.shader included
+R154GearData.bytes included
+R147Finish.shader included
+R10Enamel.shader included
+R152Front.shader included
+R152Tail.shader included
+Assembly-CSharp.dll SHA256 85cc64ddae356d1637caab914bc3e53b1a8268356813727dfc555d2795f5fc34
+R152 nose overlap vertices=8
+R154 Rally 06 fitted VRRacing/R147/Showroom enamel
+R154 gear fitted wheels=4 meshes=3 slots=5
+R154 split 1764/2960 retired=176 mode=Auto mounted=False
+R152 rails=24 triangles=2928
+R147 showroom ready exhibits=12
+xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE

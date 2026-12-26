@@ -9,6 +9,7 @@ Shader "VRRacing/NewR10/Enamel" {
   _OcclusionStrength("Occlusion strength",Float)=0
   _Finish("Coat / Metal / Maps / 812 return",Vector)=(1,.14,0,1)
   _Cull("Cull",Float)=2
+  [HideInInspector] _R154Band("Rally stripe",Float)=0
  }
  SubShader{
   Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
@@ -19,8 +20,11 @@ Shader "VRRacing/NewR10/Enamel" {
    #pragma vertex vert
    #pragma fragment frag
    #pragma multi_compile_instancing
-   #pragma multi_compile_local _ _R153_NORMAL_MAP
+   #pragma multi_compile_local _ _R153_NORMAL_MAP _R154_LIVERY
    #include "../Shaders/Light.hlsl"
+   #if defined(_R154_LIVERY)
+    #include "R154Livery.cginc"
+   #endif
    TEXTURE2D(_BaseMap);SAMPLER(sampler_BaseMap);
    TEXTURE2D(_MetallicGlossMap);SAMPLER(sampler_MetallicGlossMap);
    TEXTURE2D(_OcclusionMap);SAMPLER(sampler_OcclusionMap);
@@ -30,7 +34,7 @@ Shader "VRRacing/NewR10/Enamel" {
    #endif
    CBUFFER_START(UnityPerMaterial)
     float4 _BaseColor,_BaseMap_ST,_Finish;
-    float _BumpScale,_OcclusionStrength;
+    float _BumpScale,_OcclusionStrength,_R154Band;
    CBUFFER_END
    float4x4 _R13Local;
    float4 _R144Sky,_R144Bounce,_R144Source,_R144Edges,_R144Beam,_R144Water;
@@ -77,6 +81,9 @@ Shader "VRRacing/NewR10/Enamel" {
     // Preserve the two-sided R08 shell and the separate 812 inner-return AO.
     if(_Finish.z==0&&_Finish.w==0&&dot(n,v)<0)n=-n;
     float3 paint=_BaseColor.rgb;
+    #if defined(_R154_LIVERY)
+     paint=R154Livery(i.local,_R154Band);
+    #endif
     float coat=_Finish.x,metal=_Finish.y;
     float ao=1-.82*_Finish.w*smoothstep(.07,1,i.uv.x);
     [branch] if(_Finish.z>.5){

@@ -11,6 +11,7 @@ Shader "VRRacing/R147/Showroom enamel"{
   _Depth("Depth write",Float)=1
   _Blend("Source",Float)=1
   _Back("Destination",Float)=0
+  [HideInInspector] _R154Band("Rally stripe",Float)=0
  }
  SubShader{
   Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Geometry" "RenderType"="Opaque"}
@@ -21,8 +22,11 @@ Shader "VRRacing/R147/Showroom enamel"{
    #pragma fragment frag
    #pragma target 3.5
    #pragma multi_compile_instancing
-   #pragma multi_compile_local _ _R147_NORMAL_MAP
+   #pragma multi_compile_local _ _R147_NORMAL_MAP _R154_LIVERY
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #if defined(_R154_LIVERY)
+    #include "R154Livery.cginc"
+   #endif
    TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
    TEXTURE2D(_MetallicGlossMap); SAMPLER(sampler_MetallicGlossMap);
    TEXTURE2D(_R151Grain); SAMPLER(sampler_R151Grain);
@@ -31,7 +35,7 @@ Shader "VRRacing/R147/Showroom enamel"{
    #endif
    CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST,_Tint,_Pack,_Upholstery;
-    float _WheelRadius,_BumpScale;
+    float _WheelRadius,_BumpScale,_R154Band;
    CBUFFER_END
    #include "../Shaders/R148Door.hlsl"
    // R14.8. The entry order matches the two banks of six hanging softboxes.
@@ -153,6 +157,9 @@ Shader "VRRacing/R147/Showroom enamel"{
      }
     #endif
     float3 paint=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv).rgb*_Tint.rgb;
+    #if defined(_R154_LIVERY)
+     paint=R154Livery(i.original.xyz,_R154Band);
+    #endif
     float coat=_Pack.x,metal=_Pack.y,glow=_Pack.z;
     float side=i.p.x>=0?1:-1;
     int index=station(i.p.xz);

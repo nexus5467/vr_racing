@@ -15,7 +15,7 @@ namespace VRRacing.Desktop
         public int Near {get;private set;}=-1;
         public float Opacity=>cover?cover.Opacity:0;
         public struct Frame {
-            public bool tracked,confirm,cancel,centre;
+            public bool tracked,confirm,cancel,centre,rack;
             public Vector3 position;
             public Quaternion rotation;
             public Vector2 walk;
@@ -62,6 +62,7 @@ namespace VRRacing.Desktop
             var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
             var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
             left.TryGetFeatureValue(XRKeys.primary2DAxis,out f.walk);
+            left.TryGetFeatureValue(XRKeys.secondaryButton,out f.rack);
             if(right.TryGetFeatureValue(XRKeys.primary2DAxis,out var turn))f.turn=turn.x;
             right.TryGetFeatureValue(XRKeys.primaryButton,out f.confirm);
             right.TryGetFeatureValue(XRKeys.secondaryButton,out f.cancel);
@@ -106,6 +107,7 @@ namespace VRRacing.Desktop
         }
         static float Fade(float s)=>Mathf.SmoothStep(0,1,s);
         Vector3 Floor=>new Vector3(eye.position.x,0,eye.position.z);
+        bool heldRack;
         void Browse(Frame f,float dt,bool select,bool recenter){
             if(recenter)Rebase(f,Floor+Vector3.up*1.56f,eye.forward);
             turnLock=Mathf.Max(0,turnLock-dt);
@@ -132,9 +134,13 @@ namespace VRRacing.Desktop
             int pick=hall.Arrival.Focused;
             bool valid=Near>=0&&pick==Near;
             int id=valid?pick:-1;
-            if(shown!=id||recenter){
+            bool rack=id==R154Rally.Slot&&R154Rally.Current;
+            bool toggle=rack&&((f.rack&&!heldRack)||R154Rally.KeyPressed());
+            heldRack=f.rack;
+            if(toggle)R154Rally.Current.Cycle();
+            if(shown!=id||recenter||toggle){
                 shown=id;helpAge=0;
-                cover.Prompt(id<0?intro:"<color=#83F4D9>"+R147Showroom.Names[id]+"</color>\nA 或右扳机开门");
+                cover.Prompt(rack?"辅助灯架  "+R154Rally.Label+"    左手 Y 切换\nA 或右扳机开门":id<0?intro:"<color=#83F4D9>"+R147Showroom.Names[id]+"</color>\nA 或右扳机开门");
             }
             helpAge+=dt;
             if(helpAge>4.8f)cover.Prompt(null);

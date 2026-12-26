@@ -1,0 +1,15 @@
+Verified open boundary pairs 70 original 3D spacing mm 1.0294339445218497 1.5389901866490237
+Changed normals 963 max turn degrees 12.914717633770204 max support mm 114.97610428292147
+Normal angle across matched exterior samples, degrees, p50 / p90 / max
+Knots [ 0.80730238 12.80990165 21.25974089] -> [0.00000000e+00 8.53773646e-07 1.47877933e-06]
+0 mm 904 [ 2.157 11.832 21.075] -> [0. 0. 0.]
+1 mm 904 [ 1.447 11.541 21.64 ] -> [0.096 0.655 2.285]
+3 mm 904 [ 0.85  10.834 22.577] -> [0.103 0.51  4.371]
+6 mm 902 [ 1.     9.879 22.824] -> [0.274 0.886 5.14 ]
+12 mm 904 [ 1.617 10.318 52.875] -> [ 0.775  1.999 48.243]
+20 mm 904 [ 2.43  10.766 51.833] -> [ 1.619  3.125 49.977]
+32 mm 902 [ 3.498 11.427 52.592] -> [ 2.742  5.492 52.3  ]
+Reflected ray difference at 2 mm 904 pairs p50/p90/max [ 1.618 19.431 36.948] -> [0.215 1.032 6.776]
+Reflected ray difference at 5 mm 902 pairs p50/p90/max [ 1.576 17.909 37.443] -> [0.533 1.437 7.95 ]
+Verified identical XYZ, scalar attributes, triangles and subsequent meshes. Inverted faces: 0.
+SHA256 52d7df2fe7f636f3c58cc09d49dc8a6651b01ca1541cd63c2dae45aa7a574f06

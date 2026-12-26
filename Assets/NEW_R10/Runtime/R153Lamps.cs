@@ -140,7 +140,7 @@ namespace VRRacing.Desktop
                 mesh.SetUVs(0,uv);
                 mesh.triangles=triangles;
                 mesh.RecalculateNormals();
-                mesh.UploadMeshData(true);
+                mesh.UploadMeshData(rear||index!=R154Rally.Slot);
                 return mesh;
             }
         }

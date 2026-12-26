@@ -185,6 +185,8 @@ namespace VRRacing.Desktop
             if(car.GetComponent<R08WheelRig>()){
                 // R11Cabins snapshots the material array on installation.
                 R153Lamps.Install(car,slot,exterior,hardware);
+                if(slot==R154Rally.Slot&&car.TryGetComponent<R153Lamps>(out var lamp))
+                    R154Rally.Fit(car.transform,lamp.Front,exterior);
                 R11Cabins.Install(car,view);
                 return;
             }
@@ -279,6 +281,7 @@ namespace VRRacing.Desktop
             }
         }
         void OnGUI(){
+            if(view&&!view.XrActive&&R154Rally.Current)R154Rally.Current.Hint();
             if(titleUntil<=Time.unscaledTime)return;
             GUI.Box(new Rect(18,16,320,35),"F7   /   Detail + mirrors     "+(Mode==0?"ECO   12 Hz":Mode==1?"NORMAL   24 Hz":"HIGH   36 Hz"));
         }

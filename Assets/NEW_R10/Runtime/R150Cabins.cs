@@ -218,7 +218,12 @@ namespace VRRacing.Desktop
             switch(car.fit.id){
                 case 1: Retire(car,car.shell,85362,new[]{0,46141,30049,30069,40421,40441},new[]{10,1682,706,1122});break;
                 case 6: Retire(car,car.shell,69309,new[]{1,39757,24169,24189,35621,35641},new[]{11,1682,706,1122});break;
-                case 7: Retire(car,car.shell,90848,new[]{1,46296,32028,32048,42280,42300},new[]{12,2538,1538,1954});break;
+                case 7:
+                    // Shell 06 has 448 lamp triangles before the lever and 896 before its second run.
+                    var ranges=car.shell&&car.shell.sharedMesh&&car.shell.sharedMesh.subMeshCount>1&&
+                        car.shell.sharedMesh.GetIndexCount(1)==45400*3?
+                        new[]{1,45400,31580,31600,41384,41404}:new[]{1,46296,32028,32048,42280,42300};
+                    Retire(car,car.shell,90848,ranges,new[]{12,2538,1538,1954});break;
                 case 9: Retire(car,car.shell,76588,new[]{2,42963,27115,27135,39095,39115},new[]{12,1858,882,1298});break;
                 case 12:Retire(car,car.shell,77377,new[]{0,43042,27198,27218,39174,39194},new[]{11,1858,882,1298});break;
             }

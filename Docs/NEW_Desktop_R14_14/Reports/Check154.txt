@@ -1,0 +1,13 @@
+ROUND 0 Player Car wheels=4 mode=False car=(1549.30, 2.91, 250.42) probe=0
+R154 Rally 06 fitted VRRacing/NewR10/Enamel
+R154 gear fitted wheels=4 meshes=3 slots=5
+R154 split 1764/2960 retired=176 mode=Auto mounted=False
+R154 BENCH 300 toggles alloc=0 bytes us=159.10
+R154 gear Wheel_FL -100132 R154 left
+R154 gear Wheel_FR -100134 R154 right
+R154 gear Wheel_RL -100132 R154 left
+R154 gear Wheel_RR -100134 R154 right
+R154 TEST manual and automatic PASS ch=2808 wheel=6210
+ROUND 5 Player Car wheels=4 mode=False car=(1549.30, 2.90, 250.41) probe=0
+R154 TEST cockpit PASS
+ROUND DONE

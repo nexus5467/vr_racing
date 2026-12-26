@@ -36,7 +36,7 @@ namespace VRRacing.Desktop
                     mesh.SetUVs(0, uv);
                     mesh.triangles = indices;
                     mesh.RecalculateNormals();
-                    mesh.UploadMeshData(true);
+                    mesh.UploadMeshData(i!=R154Rally.Slot);
                     owned.Add(mesh);
                     var go = new GameObject(mesh.name);
                     go.transform.SetParent(book.cars[i].root, false);
@@ -46,6 +46,7 @@ namespace VRRacing.Desktop
                     r.shadowCastingMode = ShadowCastingMode.Off;
                     r.lightProbeUsage = LightProbeUsage.Off;
                     r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                    if(i==R154Rally.Slot)R154Rally.Fit(book.cars[i].root,r);
                 }
             }
             Resources.UnloadAsset(source);

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拉力试车册 · VR Racing / NEW R14.14</title>
+<style>
+:root{color-scheme:dark;--ink:#101a24;--slate:#192a39;--white:#faf1d9;--red:#ff623e;--sky:#93c5d2;--line:#344655;--note:#b6c4cd}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1550px;padding:0 clamp(14px,3vw,44px) 24px;color:var(--white);background:var(--ink);font:15px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+button,a,summary,input{touch-action:manipulation}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+button{border:0;padding:0;background:none}
+a{color:var(--sky);text-underline-offset:4px;text-decoration-thickness:1px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+[hidden]{display:none!important}
+header,.row,nav,footer,.tools,.links,.filmTitle{display:flex;align-items:center}
+header,.row,.tools,footer,.filmTitle{justify-content:space-between}
+header{border-bottom:1px solid var(--line);height:62px}
+.brand{display:flex;align-items:center;gap:12px;font:italic 900 22px Arial,sans-serif;letter-spacing:-1px}
+.brand:before{content:"";height:19px;width:35px;background:linear-gradient(90deg,var(--red) 30%,transparent 30% 35%,var(--white) 35% 65%,transparent 65% 70%,var(--sky) 70%);transform:skew(-23deg);margin-left:5px}
+.code,.id,.index,footer{font:700 12px/1.5 Consolas,monospace;letter-spacing:1px}
+.code{display:flex;align-items:center;gap:14px;color:var(--sky)}
+.code:before{content:"";width:84px;height:14px;background:repeating-conic-gradient(#91a8b7 0 25%,transparent 0 50%) 0 0/14px 14px;opacity:.65}
+.row{margin:19px 0 18px;gap:12px}
+h1{margin:0;font-size:clamp(24px,2.3vw,34px);letter-spacing:1px;font-weight:800}
+nav{gap:5px;transform:skew(-12deg);margin-right:6px}
+nav button{min-height:44px;padding:0 23px;background:var(--slate);font-weight:700}
+nav span{display:block;transform:skew(12deg)}
+nav button[aria-pressed=true]{background:var(--white);color:var(--ink);box-shadow:inset 5px 0 var(--red)}
+.gallery{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,18vw,240px);gap:clamp(16px,2vw,28px)}
+section,aside{min-width:0}
+figure{margin:0;position:relative;aspect-ratio:16/9;background:#0b131b;overflow:hidden;isolation:isolate;--pos:40%;user-select:none}
+figure img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#old{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#divide{position:absolute;inset:0 auto 0 var(--pos);width:2px;background:var(--white);box-shadow:0 0 6px #0b151999;transform:translateX(-50%)}
+#divide:after{content:"◂  ▸";position:absolute;transform:translate(-50%,-50%);top:50%;left:50%;font:700 19px/40px Arial,sans-serif;white-space:pre;background:var(--white);text-align:center;color:var(--ink);width:40px;border-radius:50%;box-shadow:0 2px 10px #06101445}
+.tag{position:absolute;top:14px;font:700 13px/1.5 Consolas,monospace;padding:4px 10px;background:#101a24e8;border-left:4px solid var(--sky)}
+#l{left:14px}#r{right:14px;border-color:var(--red)}
+#slider{position:absolute;inset:0;margin:0;cursor:ew-resize;width:100%;height:100%;opacity:0;touch-action:pan-y}
+figure:focus-within{outline:2px solid var(--sky);outline-offset:3px}
+#missing{position:absolute;top:66%;width:100%;text-align:center;background:#101a24dc;padding:5px}
+.tools,.links{gap:14px;flex-wrap:wrap}
+.tools{margin-top:13px;font-size:13px}
+#hint{color:var(--note)}
+#lamp{font-weight:700;color:var(--white);padding:8px 14px;min-height:40px;border:1px solid #637381;display:flex;align-items:center;gap:9px}
+#lamp:before{content:"";width:10px;height:10px;border:2px solid var(--white);border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink)}
+#lamp[aria-pressed=true]:before{background:#ffca59}
+#mode{min-height:40px;background:var(--white);color:var(--ink);font-weight:700;padding:7px 16px}
+aside{display:flex;flex-direction:column;gap:14px}
+.id{margin:0;color:var(--red)}
+h2{font:italic 900 clamp(20px,1.75vw,26px)/1.12 Arial,sans-serif;margin:5px 0 0;letter-spacing:-.7px}
+#tabs{display:grid;border-top:1px solid var(--line)}
+#tabs button{display:flex;gap:16px;align-items:center;min-height:clamp(40px,3.55vw,55px);padding:0 13px;text-align:left;border-bottom:1px solid var(--line)}
+.index{color:var(--sky);font-weight:400}
+#tabs button[aria-pressed=true]{background:var(--red);color:var(--ink);font-weight:700;border-color:var(--red)}
+#tabs button[aria-pressed=true]:after{content:"◀";margin-left:auto;font-size:11px}
+#tabs button[aria-pressed=true] .index{color:inherit;font-weight:700}
+@media(hover:hover){button[aria-pressed=false]:hover,#lamp:hover{background:#304452}#mode:hover{background:#ffd8b9}summary:hover,a:hover{color:#ffc396}}
+#note{font-size:13px;color:var(--note);margin:0;line-height:1.8}
+details{border-top:1px solid var(--line)}
+summary{padding:16px 0;font-weight:600}
+summary::marker{color:var(--red)}
+summary span{margin-left:12px;color:var(--note);font-size:13px;font-weight:400}
+#proof{margin-top:20px}
+#proof img,video{display:block;width:100%;max-height:80vh;object-fit:contain;background:#080e15}
+#proof p,.filmTitle{font-size:13px;color:var(--note);margin:10px 0 16px}
+.films{margin-top:22px}
+footer{border-top:1px solid var(--line);color:var(--note);padding-top:15px;gap:12px;flex-wrap:wrap;font-weight:400}
+@media(max-width:1040px){
+ .gallery{grid-template-columns:minmax(0,1fr);gap:18px}
+ aside{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px}
+ #tabs{order:3;grid-column:1/-1;grid-template-columns:repeat(4,1fr);gap:5px;border:none}
+ #tabs button{background:var(--slate);border:none;min-height:43px}
+ #tabs button[aria-pressed=true]:after{display:none}
+ h2{font-size:18px;margin:0}.id{display:none}
+ #note{max-width:100%;text-align:right}
+}
+@media(max-width:650px){
+ header{height:47px}.brand{font-size:17px;gap:8px}.brand:before{width:27px;height:15px}
+ .code{font-size:11px;gap:8px}.code:before{width:40px;height:10px;background-size:10px 10px}
+ .row{margin:12px 0 14px;gap:7px}h1{font-size:20px}
+ nav button{font-size:13px;padding:0 13px;min-height:40px}nav{gap:3px}
+ .tag{top:6px;font-size:11px;padding:2px 6px;border-width:3px}#l{left:6px}#r{right:6px}
+ #divide:after{width:30px;font-size:15px;line-height:30px}
+ .tools{margin-top:9px;gap:6px}.links{gap:10px}#mode,#lamp{padding:7px 9px}
+ #hint{order:3;width:100%;font-size:12px}
+ #tabs button{justify-content:center;gap:0;font-size:14px;padding:0 1px}
+ .index{display:none}.gallery{gap:14px}#note{font-size:12px}
+ summary{font-size:14px;padding:13px 0}summary span{margin-left:7px;font-size:12px}
+ footer{font-size:11px;letter-spacing:0}.keys{display:none}
+}
+@media(max-width:445px){aside{grid-template-columns:1fr}#note{text-align:left;order:4}#tabs button{font-size:13px}h2{font-size:17px}}
+@media(max-width:365px){nav button{padding:0 8px}.links{gap:6px}.tools{font-size:12px}#mode,#lamp{padding:6px}.code:before{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand">VR RACING</div><div class="code">NEW R14.14</div></header>
+<main>
+<div class="row">
+<h1>拉力试车册</h1>
+<nav aria-label="选择车辆">
+<button data-car="05"><span>拉力车</span></button>
+<button data-car="00"><span>812 GTS</span></button>
+</nav>
+</div>
+<div class="gallery">
+<section aria-label="新旧对照">
+<figure id="stage">
+<img id="fresh" alt=""><img id="old" alt="">
+<div id="divide"></div>
+<b class="tag" id="l">R14.13</b><b class="tag" id="r">R14.14</b>
+<div hidden id="missing" role="alert">画面未载入，请检查 Frames 文件夹</div>
+<input type="range" min="0" max="100" value="40" id="slider" aria-label="调整左侧旧版画面的占比">
+</figure>
+<div class="tools">
+<div class="links"><button id="mode"></button><button id="lamp" aria-pressed="false">装上灯架</button></div>
+<span id="hint" aria-live="polite"></span>
+<div class="links"><a target="_blank" rel="noopener" id="prior">旧版原图 ↗</a><a target="_blank" rel="noopener" id="link">新版原图 ↗</a></div>
+</div>
+</section>
+<aside>
+<div><p class="id" id="counter"></p><h2 id="title"></h2></div>
+<div id="tabs" role="group" aria-label="选择机位"></div>
+<p id="note"></p>
+</aside>
+</div>
+<details id="proof" hidden>
+<summary>812 条纹反射检查<span>离线诊断 · 上旧下新</span></summary>
+<img alt="左右车门与前翼子板的条纹反射对比，上排 R14.13，下排 R14.14" src="Source/shell154.jpg" loading="lazy">
+<p>观察条纹经过门缝时的走向。这里用模拟条纹照明检查曲面。<a href="Source/shell154.jpg" target="_blank" rel="noopener">查看原图 ↗</a></p>
+</details>
+<div class="films">
+<details>
+<summary>赛道试跑<span>静音</span></summary>
+<video controls playsinline muted preload="none" src="NEW_R14_14_Rally.mp4"></video>
+<div class="filmTitle">赛道试跑<a href="NEW_R14_14_Rally.mp4" target="_blank" rel="noopener">单独播放 ↗</a></div>
+</details>
+<details>
+<summary>从展厅上车<span>现场原声</span></summary>
+<video controls playsinline preload="none" src="NEW_R14_14_Entry.mp4"></video>
+<div class="filmTitle">从展厅上车<a href="NEW_R14_14_Entry.mp4" target="_blank" rel="noopener">单独播放 ↗</a></div>
+</details>
+</div>
+</main>
+<footer><span>团结引擎　/　1440 × 810</span><span class="keys">← → 切换机位　·　选中分隔线后按方向键微调</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+const cars={
+ '05':{title:'RALLY HATCH',views:['front','side','right','rear','wheel','flank','head','driver']},
+ '00':{title:'812 GTS',views:['join','panel','side','flank']}
+};
+const labels={front:'车头',side:'左侧',right:'右前方',rear:'车尾',wheel:'前轮',flank:'侧前方',head:'前灯',driver:'驾驶位',join:'车门接缝',panel:'前翼子板'};
+let car='05',index=0,single=false,lamp=false;
+function place(){
+ const x=Number($('slider').value);
+ $('stage').style.setProperty('--pos',x+'%');
+ $('slider').setAttribute('aria-valuetext','旧版 '+x+'%，新版 '+(100-x)+'%');
+ $('l').hidden=single||x===0;
+ $('r').hidden=!single&&x===100;
+}
+function render(){
+ const {title,views}=cars[car],view=views[index],front=car==='05'&&view==='front';
+ const name=title+' · '+labels[view],suffix=view+car+'.jpg';
+ $('title').textContent=title;
+ $('counter').textContent='VIEW   '+String(index+1).padStart(2,'0')+' / 0'+views.length;
+ $('missing').hidden=true;
+ $('fresh').src=$('link').href=lamp?'Frames/After_on05.jpg':'Frames/After_'+suffix;
+ $('fresh').alt='R14.14 · '+name+(lamp?' · 已装灯架':'');
+ $('old').src=$('prior').href='Frames/Before_'+suffix;
+ $('old').alt='R14.13 · '+name;
+ $('r').textContent=lamp?'R14.14 · 已装灯架':'R14.14';
+ for(const id of ['old','slider','divide','prior'])$(id).hidden=single;
+ $('mode').textContent=single?'新旧对比':'只看新版';
+ $('lamp').hidden=!front;
+ $('lamp').textContent=lamp?'卸下灯架':'装上灯架';
+ $('lamp').setAttribute('aria-pressed',lamp);
+ $('hint').textContent=single?'新版全图 · '+labels[view]:'左右拖动，左旧右新';
+ $('note').textContent=car==='00'?'观察高光穿过门缝时的走向。':front?'切换灯架，机位保持不变。':'切到车头可查看辅助灯架。';
+ $('proof').hidden=car!=='00';
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.car===car));
+ [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',index===i));
+ place();
+}
+function setView(i){index=i;lamp=false;render()}
+function selectCar(id){
+ car=id;single=lamp=false;
+ $('tabs').replaceChildren();
+ cars[id].views.forEach((v,i)=>{
+  const b=document.createElement('button'),num=document.createElement('span');
+  num.className='index';num.textContent=String(i+1).padStart(2,'0');num.setAttribute('aria-hidden','true');
+  b.append(num,labels[v]);b.onclick=()=>setView(i);$('tabs').append(b);
+ });
+ setView(0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>selectCar(b.dataset.car));
+$('slider').oninput=place;
+$('mode').onclick=()=>{single=!single;lamp=false;render()};
+$('lamp').onclick=()=>{lamp=!lamp;single=true;render()};
+for(const id of ['old','fresh'])$(id).onerror=()=>{if(!$(id).hidden)$('missing').hidden=false};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,video,summary')||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();
+ const n=cars[car].views.length;
+ setView((index+(e.key==='ArrowLeft'?-1:1)+n)%n);
+ if(e.target.closest('#tabs'))$('tabs').children[index].focus();
+});
+for(const panel of document.querySelectorAll('.films details')){
+ const v=panel.querySelector('video');
+ panel.ontoggle=()=>{if(!panel.open)v.pause()};
+ v.onplay=()=>{for(const other of document.querySelectorAll('video'))if(other!==v)other.pause()};
+}
+selectCar('05');
+</script>
+</body></html>
