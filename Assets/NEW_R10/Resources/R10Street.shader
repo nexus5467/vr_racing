@@ -12,6 +12,14 @@ Shader "VRRacing/NewR10/Street" {
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
    #include "../Shaders/R146Air.hlsl"
+   // R181. A single shared sRGB atlas. Authoring coordinates start top left.
+   TEXTURE2D(_R181ShopAtlas);
+   SAMPLER(sampler_R181ShopAtlas);
+   #define R181_STOCK 1
+   half4 ShopSheet(float2 pixel,float lod) {
+      float2 uv=float2(pixel.x,1024-pixel.y)*(1.0/1024.0);
+      return SAMPLE_TEXTURE2D_LOD(_R181ShopAtlas,sampler_R181ShopAtlas,uv,lod);
+   }
    #include "R160City.cginc"
    CBUFFER_START(UnityPerMaterial)
     float _R11Harbour;
@@ -81,19 +89,23 @@ Shader "VRRacing/NewR10/Street" {
     if(k==16)col=float3(.075,.058,.037);
     if(k==17)col=float3(.64,.183,.055);
     if(k==22)col=float3(.035,.162,.179);
-    [branch] if(k==43){
-      float2 uv=i.local.yz;
-      float aa=max(.003,min(.19,length(fwidth(uv))*.45));
-      float2 pt=uv-.5;
-      float fold=pt.y-.29*abs(pt.x);
-      float chevrons=min(abs(fold-.11),min(abs(fold+.08),abs(fold+.27)));
-      float outline=abs(max(abs(pt.x)*.95,abs(pt.y))-.426);
-      float emblem=(1-smoothstep(.035-aa,.047+aa,chevrons))*(1-smoothstep(.24,.29+aa,abs(pt.x)));
-      float rim=1-smoothstep(.006,.014+aa,outline);
-      float3 pigment=tone<.31?float3(.027,.218,.233):tone<.62?float3(.48,.064,.022):float3(.041,.079,.177);
-      float3 lamp=lerp(float3(.96,.57,.25),float3(.46,.91,1),step(.55,tone));
-      float3 signColour=pigment*(.67+.35*uv.y)*(.74+.26*R10Night());
-      signColour+=lamp*(emblem+.56*rim)*(.75+1.08*_R171Night.x);
+    [branch] if(k==43 || (k>=45&&k<=47)){
+      // Horizontal enamel, reversible bracket, or an opening-hours placard.
+      // Bound the last mip to its own cell, fading type before it aliases.
+      float2 uv=float2(i.local.y,1-i.local.z);
+      float2 page=k==43?float2(582,2):k==47?float2(5,104):float2(5,3);
+      float2 size=k==43?float2(92,124):k==47?float2(209,22):
+                  k==46?float2(234,98):float2(554,98);
+      float2 pixel=page+uv*size;
+      float span=max(1,length(fwidth(pixel))*.69);
+      float lod=min(k==47?2.0:3.6,log2(span));
+      float row=floor(tone*8)*128;
+      float fade=smoothstep(6,18,span);
+      float3 enamel=ShopSheet(pixel+float2(0,row),lod).rgb;
+      // Distant lettering resolves to a broad lit fascia, not strips from adjacent shops.
+      float lum=dot(enamel,float3(.21,.71,.08));
+      float3 signColour=lerp(enamel,float3(.098,.108,.106),fade*.67);
+      signColour*=lerp(.72+.26*GetMainLight().color,.29+1.15*smoothstep(.07,.53,lum),_R171Night.x);
       return half4(MixFog(signColour,i.local.x),1);
     }
     [branch] if(k>=40&&k<=42){

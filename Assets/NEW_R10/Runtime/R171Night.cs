@@ -21,6 +21,13 @@ namespace VRRacing.Desktop
         const int Limit=10, Count=Limit+14+6;
         R159RoadLight player;
         readonly Vector4[] points=new Vector4[Count],colors=new Vector4[Count];
+        // Rear lighting is temporary. Restore the exact primary-camera light
+        // list without sorting the same fixtures and transforming 7 cars twice.
+        readonly Vector4[] cockpitP=new Vector4[Count],cockpitC=new Vector4[Count];
+        Vector4 cockpitGrade;
+        Vector3 cockpitPos,cockpitAxis,cockpitBounce;
+        int cockpitCars,cockpitFrame=-1;
+        Camera owner;
         readonly float[] ranks=new float[Limit];
         readonly R163Models[] bodies=new R163Models[7];
         MeshRenderer draw;
@@ -175,7 +182,7 @@ namespace VRRacing.Desktop
                 RenderSettings.ambientIntensity=ambient;
                 RenderSettings.reflectionIntensity=probes;
             }
-            held=false;Cabin=Vector3.zero;
+            held=false;Cabin=Vector3.zero;cockpitFrame=-1;owner=null;
             Strength=0;Cars=Lamps=0;
             Shader.SetGlobalVector(Grade,Vector4.zero);
         }
@@ -204,7 +211,15 @@ namespace VRRacing.Desktop
             FromCamera(director.ActiveCamera);
         }
         public void ReturnEye(){
-            if(director&&director.ActiveCamera)FromCamera(director.ActiveCamera);
+            if(!held||!director||!director.ActiveCamera)return;
+            Camera c=director.ActiveCamera;
+            if(cockpitFrame!=Time.frameCount||owner!=c||director.XrActive||
+               c.transform.position!=cockpitPos||c.transform.forward!=cockpitAxis){FromCamera(c);return;}
+            Lamps=(int)cockpitGrade.y;Cars=cockpitCars;Cabin=cockpitBounce;
+            if(draw)draw.transform.position=cockpitPos;
+            Shader.SetGlobalVectorArray(Points,cockpitP);
+            Shader.SetGlobalVectorArray(Colors,cockpitC);
+            Shader.SetGlobalVector(Grade,cockpitGrade);
         }
         public void FromCamera(Camera camera){
             if(!held||!camera||!director||Strength<=0)return;
@@ -293,7 +308,14 @@ namespace VRRacing.Desktop
             }
             Shader.SetGlobalVectorArray(Points,points);
             Shader.SetGlobalVectorArray(Colors,colors);
-            Shader.SetGlobalVector(Grade,new Vector4(strength,Lamps,at,eco?1:0));
+            var grade=new Vector4(strength,Lamps,at,eco?1:0);
+            Shader.SetGlobalVector(Grade,grade);
+            if(!director.XrActive&&camera==director.ActiveCamera){
+                System.Array.Copy(points,cockpitP,Count);
+                System.Array.Copy(colors,cockpitC,Count);
+                owner=camera;cockpitGrade=grade;cockpitBounce=Cabin;
+                cockpitCars=Cars;cockpitPos=pos;cockpitAxis=forward;cockpitFrame=Time.frameCount;
+            }
         }
         void OnDisable(){if(Current==this){R172Reflections.Dispose();Restore();Current=null;}}
         void OnDestroy(){if(mat)Destroy(mat);if(mesh)Destroy(mesh);}

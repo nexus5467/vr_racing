@@ -1,0 +1,36 @@
+--- R172Reflections.cs
++++ Timed_R172Reflections.cs
+@@ -99,7 +99,15 @@
+             }
+             bool eco=view.XrActive||R160Quality.Tier==0;
+             bool high=R172Quality.Ultra&&!eco;
+-            R173Wake.Draw(context,eco,high);
++
++#if !UNITY_EDITOR
++            R181Tape.Mark(context,4);
++#endif
++R173Wake.Draw(context,eco,high);
++#if !UNITY_EDITOR
++            R181Tape.Mark(context,5);
++#endif
++
+             if(!race||R170Weather.Wet<.025f){visible=near=0;return;}
+             float radius=high?58:eco?24:40;
+             int cap=high?7:eco?2:4;
+@@ -161,7 +169,15 @@
+             if(Bodies==0)return;
+             buffer.SetGlobalTexture(Image,road);
+             buffer.SetGlobalVector(Info,new Vector4(1f/w,1f/h,radius,high?3:eco?1:2));
+-            context.ExecuteCommandBuffer(buffer);
++
++#if !UNITY_EDITOR
++            R181Tape.Mark(context,6);
++#endif
++context.ExecuteCommandBuffer(buffer);
++#if !UNITY_EDITOR
++            R181Tape.Mark(context,7);
++#endif
++
+             ++Frames;
+         }
+     }

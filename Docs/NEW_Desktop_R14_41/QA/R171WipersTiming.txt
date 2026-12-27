@@ -1,0 +1,15 @@
+--- R171Wipers.cs
++++ Timed_R171Wipers.cs
+@@ -135,7 +135,11 @@
+         internal void Step(bool inside){
+             if(!arms)return;
+             bool copy=inside&&!view.XrActive&&R160Quality.Tier>0&&R170Glass.Water>.006f&&view.ActiveCamera;
+-            if(capture&&(!copy||capture.gameObject!=view.ActiveCamera.gameObject))ReleaseCopy();
++
++#if !UNITY_EDITOR
++            if(R181Tape.cut==9)copy=false;
++#endif
++if(capture&&(!copy||capture.gameObject!=view.ActiveCamera.gameObject))ReleaseCopy();
+             if(copy&&!capture){
+                 capture=view.ActiveCamera.GetUniversalAdditionalCameraData();
+                 saved=capture.requiresColorOption;

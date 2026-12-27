@@ -1,0 +1,19 @@
+--- R172Optics.cs
++++ Timed_R172Optics.cs
+@@ -163,7 +163,15 @@
+                 tr.SetPositionAndRotation(pos,Quaternion.LookRotation(dir,t.up));
+                 // Never sample the texture while it is bound for writing.
+                 Shader.SetGlobalTexture(Atlas,null);valid=false;Publish();
+-                UniversalRenderPipeline.RenderSingleCamera(context,survey);
++
++#if !UNITY_EDITOR
++            R181Tape.Mark(context,2);
++#endif
++UniversalRenderPipeline.RenderSingleCamera(context,survey);
++#if !UNITY_EDITOR
++            R181Tape.Mark(context,3);
++#endif
++
+                 float span=.5f/Mathf.Tan(survey.fieldOfView*Mathf.Deg2Rad*.5f);
+                 basisR=tr.right*(span/survey.aspect);basisU=tr.up*span;
+                 Shader.SetGlobalVector(Right,basisR);

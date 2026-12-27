@@ -1,0 +1,10 @@
+NEW_R10/Resources/R10Street.shader
+0 0 b'StreetVertex' 8660
+0 0 b'frag' 95884
+1 0 b'StreetVertex' 5156
+1 0 b'frag' 96488
+NEW_R10/Resources/R146Facade.shader
+0 0 b'LitPassVertex' 9588
+0 0 b'Facade' 86624
+1 0 b'LitPassVertex' 7652
+1 0 b'Facade' 90504

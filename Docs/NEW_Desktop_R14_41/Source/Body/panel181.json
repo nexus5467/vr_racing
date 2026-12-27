@@ -1,0 +1,82 @@
+{
+  "R174Studio": {
+    "vertices": 107433,
+    "faces": 202316,
+    "joint_anchors": 12156,
+    "max_face_turn_deg": 4.955114202950316,
+    "bumper": {
+      "edge_swaps": 299,
+      "vertices_moved": 9089,
+      "median_mm": 0.0176801885098248,
+      "max_mm": 0.5599984307880813,
+      "normal_count_001": 8038,
+      "quality_p10_swapped": [
+        0.43902651153334116,
+        0.5309522742109806
+      ]
+    },
+    "fender": {
+      "edge_swaps": 811,
+      "vertices_moved": 16949,
+      "median_mm": 0.011276625413008376,
+      "max_mm": 0.4811945591149624,
+      "normal_count_001": 14583,
+      "quality_p10_swapped": [
+        0.4950418231546584,
+        0.5805435754608844
+      ]
+    },
+    "rear_arch": {
+      "edge_swaps": 78,
+      "vertices_moved": 1850,
+      "median_mm": 0.05159447767602875,
+      "max_mm": 0.790027798449604,
+      "normal_count_001": 1321,
+      "quality_p10_swapped": [
+        0.2542013497233557,
+        0.3814945133094929
+      ]
+    },
+    "sha256": "531e729beb2eddc31c5b176dceb6955c341276987a4998c3b86112fc1663cc86"
+  },
+  "R174Driver": {
+    "vertices": 82852,
+    "faces": 153178,
+    "joint_anchors": 12116,
+    "max_face_turn_deg": 4.502111663809238,
+    "bumper": {
+      "edge_swaps": 137,
+      "vertices_moved": 4012,
+      "median_mm": 0.031477628648058156,
+      "max_mm": 0.5600214756346713,
+      "normal_count_001": 3412,
+      "quality_p10_swapped": [
+        0.48938620773688807,
+        0.5895253195498855
+      ]
+    },
+    "fender": {
+      "edge_swaps": 562,
+      "vertices_moved": 9410,
+      "median_mm": 0.020127580399253355,
+      "max_mm": 0.6352806597483666,
+      "normal_count_001": 7958,
+      "quality_p10_swapped": [
+        0.43063035857370047,
+        0.5459024805465382
+      ]
+    },
+    "rear_arch": {
+      "edge_swaps": 46,
+      "vertices_moved": 943,
+      "median_mm": 0.06779679221292671,
+      "max_mm": 0.7900276028323555,
+      "normal_count_001": 631,
+      "quality_p10_swapped": [
+        0.2737307742607681,
+        0.36344501490020054
+      ]
+    },
+    "sha256": "91d439b92cd3f500437c197a0361faddd7ab47647f28c97893a643200f1bfdef"
+  }
+}

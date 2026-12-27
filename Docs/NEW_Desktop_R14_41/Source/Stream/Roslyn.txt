@@ -1,0 +1,3 @@
+R09Detail.cs syntax diagnostics 0
+R10Route.cs syntax diagnostics 0
+Roslyn editor response file, no disk emission, 280 source files, 290 references, 0 errors.

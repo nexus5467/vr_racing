@@ -1,0 +1,122 @@
+{
+  "R174Studio": {
+    "tested_faces": 63077,
+    "checks": {
+      "paint": {
+        "AABB_pairs": 136564,
+        "contacts_now": 5523,
+        "new": 0
+      },
+      "R10-1": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-4": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-6": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-7": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-8": {
+        "AABB_pairs": 3254,
+        "contacts_now": 51,
+        "new": 0
+      },
+      "R10-9": {
+        "AABB_pairs": 37,
+        "contacts_now": 4,
+        "new": 0
+      },
+      "R155": {
+        "AABB_pairs": 40,
+        "contacts_now": 8,
+        "new": 0
+      },
+      "R152front": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R152TailFit": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R177Ruby": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      }
+    }
+  },
+  "R174Driver": {
+    "tested_faces": 33609,
+    "checks": {
+      "paint": {
+        "AABB_pairs": 97140,
+        "contacts_now": 3849,
+        "new": 0
+      },
+      "R10-1": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-4": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-6": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-7": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-8": {
+        "AABB_pairs": 3136,
+        "contacts_now": 70,
+        "new": 0
+      },
+      "R10-9": {
+        "AABB_pairs": 22,
+        "contacts_now": 4,
+        "new": 0
+      },
+      "R155": {
+        "AABB_pairs": 34,
+        "contacts_now": 6,
+        "new": 0
+      },
+      "R152front": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R152TailFit": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R177Ruby": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      }
+    }
+  }
+}

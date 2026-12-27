@@ -3,7 +3,7 @@ Shader "VRRacing/NewR10/Cluster"{
  _Data("Speed / rev fraction / gear",Vector)=(0,0,0,0)
  _Shift("Wheel strip",Vector)=(0,0,0,0)}
  SubShader{
-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Geometry+40"}
+  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Geometry-12"}
   Pass{
    Cull Off ZWrite On
    HLSLPROGRAM

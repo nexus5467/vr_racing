@@ -170,8 +170,11 @@ Shader "VRRacing/TrackSurface"
                 float3 result=0;
                 float3 origin=eye+ws;
                 float distanceXZ=dot(-eye.xz,axis);
+                float invPoolScale=rcp(max(.78,1-.22*pool));
                 float baseWidth=.269+.011*distanceXZ;
-                float poolScale=1-.22*pool;
+                // Four widths are shared across all light sources. Keep
+                // divisions outside the dynamic loop and reject zero lobes.
+                float4 invWidths=invPoolScale/(baseWidth+float4(0,.109,.32,-.103));
                 int count=(int)_R171Night.z;
                 [loop] for(int j=0;j<count;j++){
                     float4 q=_R171P[j];
@@ -201,11 +204,9 @@ Shader "VRRacing/TrackSurface"
                     float y=max(.08,q.y-ws.y);
                     float scale=eye.y/(eye.y+y);
                     float x=transverse*scale+wobble;
-                    float width=(baseWidth+.32*shop+.109*lamp-.103*car)*poolScale;
-                    // Exact horizontal support of the existing wet ellipse.
-                    [branch] if(groundD2>=groundR2 && abs(x)>1.668*width)continue;
+                    float invWidth=car>.5?invWidths.w:shop>.5?invWidths.z:lamp>.5?invWidths.y:invWidths.x;
                     float lengthM=.98+along*lerp(.203,.229,car);
-                    float2 delta=float2(x/width,(distanceXZ-along*scale)/max(.2,lengthM));
+                    float2 delta=float2(x*invWidth,(distanceXZ-along*scale)/max(.2,lengthM));
                     float ellipse=dot(delta,delta);
                     [branch] if(ellipse>=2.778 && groundD2>=groundR2)continue;
                     float v=saturate(1-ellipse*.36);

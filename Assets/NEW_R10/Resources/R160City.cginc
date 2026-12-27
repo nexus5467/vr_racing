@@ -63,6 +63,23 @@ float3 R180Showcase(float2 q,float2 eye,float facing,float seed,float3 lamp,floa
         c=lerp(c,pigment,box*visible);
         c=lerp(c,dark,rail*visible);
     }
+    #ifdef R181_STOCK
+    // Merchandise is co-planar with the foreground counter. The door remains
+    // transparent to this layer. Restrict the footprint in both low and XR modes.
+    float bay=frac(seed*8);
+    float stockEnd=level<.5?31:level<1.5?51:67;
+    [branch] if(bay>.25 && d<stockEnd){
+        float2 coord=float2((front.x-.5)*1.13+.5,(.611-front.y)*2.89);
+        float2 atlas=float2(701+159*step(.65,bay),7+128*floor(seed*8));
+        float2 pixel=atlas+saturate(coord)*float2(148,108);
+        float4 display=ShopSheet(pixel,clamp(log2(max(1,456*aa)),0,3.4));
+        float fade=(1-smoothstep(.66*stockEnd,stockEnd,d))*(1-smoothstep(.024,.067,aa));
+        float gate=R160Box(coord-.5,.494,aa*2);
+        float anchor=1-smoothstep(.016,.105+aa,front.y-.26);
+        c*=1-.43*anchor*gate*fade;
+        c=lerp(c,display.rgb*(.83+lamp*.32),display.a*gate*fade);
+    }
+    #else
     // A small illuminated placard, or a wheel on an axle, behind the plinth.
     float2 badge=front-float2(.34+.42*seed,.428);
     badge.y*=1.65;
@@ -73,6 +90,7 @@ float3 R180Showcase(float2 q,float2 eye,float facing,float seed,float3 lamp,floa
     float bar=R160Band(badge.y,.025,aa);
     float mark=lerp(roundel,card,menu);
     c=lerp(c,lerp(dark,lamp*.76,bar),mark);
+    #endif
     c=lerp(c,dark+.037*seed,1-smoothstep(.26-aa,.26+aa,front.y));
     c+=lamp*R160Band(front.y-.26,.014,aa)*(.36+.52*night);
     return c*(.74+.26*night);

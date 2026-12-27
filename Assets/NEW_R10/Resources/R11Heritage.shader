@@ -9,7 +9,7 @@ Shader "VRRacing/R11/Heritage"
 
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry+4" }
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry-17" }
         Pass
         {
             Cull Off

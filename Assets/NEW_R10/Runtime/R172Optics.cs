@@ -135,9 +135,13 @@ namespace VRRacing.Desktop
                 // At the start the foremost light sources move independently of the
                 // scenery and still shade every frame. Keep the two auxiliary
                 // cameras off the same frame during gentle steering.
-                if(cos>.995f && (pos-last).sqrMagnitude<6.25f && age<.090f)return;
+                // The local sample is an environment layer at 17 m. Place
+                // highlights move with the weather lights every rendered frame.
+                var moved=(pos-last).sqrMagnitude;
+                if(cos>.9988f && moved<.08f && age<.19f)return;
+                if(cos>.995f && moved<8.41f && age<.112f)return;
                 var fleet=R10Fleet.Instance;
-                if(cos>.988f && fleet && fleet.RearUpdated && age<.118f && (pos-last).sqrMagnitude<14)return;
+                if(cos>.986f && fleet && fleet.RearUpdated && age<.135f && moved<15)return;
             }
             if(!jump&&view.DesktopCockpit && R171Event.City>.5f && (pos-last).sqrMagnitude<.04f&&Vector3.Dot(dir,axis)>.9998f&&Time.unscaledTime-clock<.165f)return;
             if(!jump&&(pos-last).sqrMagnitude<.0036f&&Vector3.Dot(dir,axis)>.9997f&&Time.unscaledTime-clock<.12f)return;

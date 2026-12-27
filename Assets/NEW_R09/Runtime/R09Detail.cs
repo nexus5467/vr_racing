@@ -24,13 +24,28 @@ namespace VRRacing.Desktop
         // R14.38. Shorter contiguous blocks keep far groups asleep even if
         // one adjacent street or coral cluster is visible. No reordering.
         const int Block = 8;
-        struct Cluster { public Bounds extent; public int sleeping,count; }
+        // NEW R14.41. Fold the padded bounds once on registration, keeping
+        // timed scans in managed code even when checking both sides of a gate.
+        struct Cluster {
+            public Vector3 lower,upper;
+            public int sleeping,count;
+            public bool Contains(Vector3 p){
+                return p.x>=lower.x&&p.x<=upper.x&&p.z>=lower.z&&p.z<=upper.z&&
+                       p.y>=lower.y&&p.y<=upper.y;
+            }
+        }
         readonly List<Cluster> clusters=new List<Cluster>(1320);
         void Include(Vector3 p, float radius) {
             int at=parts.Count/Block;
-            var bounds=new Bounds(p, Vector3.one*(2.21f*radius));
-            if(at==clusters.Count)clusters.Add(new Cluster{extent=bounds,count=1});
-            else {var c=clusters[at];c.count++;c.extent.Encapsulate(bounds);clusters[at]=c;}
+            var pad=Vector3.one*(1.105f*radius);
+            if(at==clusters.Count)clusters.Add(new Cluster{lower=p-pad,upper=p+pad,count=1});
+            else {
+                var c=clusters[at];
+                c.lower=Vector3.Min(c.lower,p-pad);
+                c.upper=Vector3.Max(c.upper,p+pad);
+                c.count++;
+                clusters[at]=c;
+            }
         }
         readonly List<Renderer> cockpitOnly=new List<Renderer>(), exteriorOnly=new List<Renderer>();
         readonly HashSet<Mesh> visited=new HashSet<Mesh>();
@@ -232,7 +247,7 @@ namespace VRRacing.Desktop
                 int end=Mathf.Min(startIndex+steps,cell*Block+cluster.count);
                 steps-=end-startIndex;
                 int asleep=cluster.sleeping;
-                if(asleep==cluster.count && !cluster.extent.Contains(p) && (!approach||!cluster.extent.Contains(destination))){
+                if(asleep==cluster.count && !cluster.Contains(p) && (!approach||!cluster.Contains(destination))){
                     startIndex=end;continue;
                 }
                 while(startIndex<end){

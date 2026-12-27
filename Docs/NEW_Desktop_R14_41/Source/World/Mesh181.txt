@@ -1,0 +1,2 @@
+{'trade6': 9, 'wide': 40, 'signs': 68, 'blades': 136, 'open': 68, 'products': 148, 'bags': 18, 'trade5': 10, 'stacks': 8, 'trade2': 10, 'newTriangles': 1312, 'storeDetails': 24580, 'trade4': 6, 'compact': 28, 'trade1': 8, 'trade0': 14, 'trade3': 7, 'trade7': 4}
+Largest tile vertices 29800 verify sign handedness, bounded UV, 8 atlas rows and mesh counts passed

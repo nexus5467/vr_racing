@@ -14,7 +14,7 @@ Shader "VRRacing/R11/Cabins"
  }
  SubShader
  {
-  Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry+8" }
+  Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry-16" }
   Pass
   {
    Cull Back ZWrite On

@@ -305,7 +305,9 @@ namespace VRRacing.Desktop
             // and every actual following opponent, including over a rise.
             if(!ocean && !view.XrActive && R164Course.Ready && R164Course.PlayerStage==0 &&
                 pos.y<80 && pos.x>1070 && !R164Course.Relocated){
-                float cap=Mode==0?82:Mode==1?108:Mode==2?148:190;
+                // The view is at most 1152 x 384, not a second full-width eye.
+                // Preserve remote cars below, including cars approaching on a bend.
+                float cap=Mode==0?80:Mode==1?96:Mode==2?124:154;
                 var race=R162Rivals.Current;
                 if(race)for(int i=0;i<race.Count;i++){
                     var rival=race.DriverRoot(i);
@@ -372,6 +374,11 @@ namespace VRRacing.Desktop
             satin=Make("R10Trim");satin.SetFloat("_MaterialKind",5);
             polymer=Make("R10Trim");polymer.SetFloat("_MaterialKind",6);
             leather.SetFloat("_MaterialKind",1);rubber.SetFloat("_MaterialKind",2);
+            // Opaque dashboard, pillars and mirror lenses write the real depth
+            // before paint, AI and wet pavement. No depth-only mesh or extra pass.
+            satin.renderQueue=1962;polymer.renderQueue=1962;
+            seatLeather.renderQueue=1963;seatSuede.renderQueue=1963;
+            leather.renderQueue=1964;shade.renderQueue=1966;mirror.renderQueue=1968;
             mix=FindObjectOfType<R09Soundscape>();exhaust=gameObject.AddComponent<R10Exhaust>();
             ready=true;
             roster=FindObjectOfType<PlayerVehicleSwitcher>();
@@ -605,10 +612,17 @@ namespace VRRacing.Desktop
             bool near=!view.XrActive&&Mode>0&&R172Reflections.Following(anchor);
             bool grid=!view.XrActive&&R164Course.Ready&&R164Course.PlayerStage==0&&R164Course.PlayerMetres<193;
             float hz=ultra?(near?60:40):near?(Mode==1?30:44):(Mode==0?12:Mode==1?24:36);
-            if(ultra && R171Event.City>.5f && R170Weather.Wet>.1f)
-                hz=Overtaking178(anchor)?60:near?40:30;
+            if(ultra && R171Event.City>.5f && R170Weather.Wet>.1f){
+                // NEW R14.41. Prioritise close passes and rapid rotation. On a
+                // straight, follow projected motion rather than a fixed rate.
+                bool pass=Overtaking178(anchor);
+                float turn=rearCamera?Vector3.Dot(-rearCamera.transform.forward,anchor.forward):0f;
+                hz=pass||turn<.973f?60:near?36:26;
+                if(!pass&&!near&&turn>.991f&&rearCamera&&
+                   (anchor.position-rearCamera.transform.position).sqrMagnitude<10)hz=22;
+            }
             if(grid&&!ultra&&Mode>0&&!Overtaking178(anchor))
-                hz=Mathf.Min(hz,near?26:20);
+                hz=Mathf.Min(hz,near?25:19);
             next=Time.unscaledTime+1f/hz;
             if(!rearCamera){
                 var g=new GameObject("R10 rear camera");g.transform.SetParent(transform,false);

@@ -1,0 +1,29 @@
+--- R10Fleet.cs
++++ Timed_R10Fleet.cs
+@@ -13,6 +13,7 @@
+     [DefaultExecutionOrder(1880)]
+     public sealed class R10Fleet:MonoBehaviour
+     {
++        public static double ProbeRearMs; public static int ProbeRearFrame;
+         public static R10Fleet Instance {get;private set;}
+         public int MirrorFrames {get;private set;}
+         public bool Equipped => body!=null;
+@@ -658,8 +659,16 @@
+                 RearRange();
+                 PrimeRear();
+                 // Re-evaluate light direction from the lens origin before the nested URP draw.
+-                R172Reflections.RearBegin(rearCamera);
+-                UniversalRenderPipeline.RenderSingleCamera(context,rearCamera);
++                var probeRearStart=System.Diagnostics.Stopwatch.GetTimestamp();R172Reflections.RearBegin(rearCamera);
++
++#if !UNITY_EDITOR
++            R181Tape.Mark(context,0);
++#endif
++UniversalRenderPipeline.RenderSingleCamera(context,rearCamera);ProbeRearMs=1000.0*(System.Diagnostics.Stopwatch.GetTimestamp()-probeRearStart)/System.Diagnostics.Stopwatch.Frequency;ProbeRearFrame=Time.frameCount;
++#if !UNITY_EDITOR
++            R181Tape.Mark(context,1);
++#endif
++
+                 if(boundGlass!=glass){
+                     boundGlass=glass;
+                     glass.SetTexture(RearView,rear);

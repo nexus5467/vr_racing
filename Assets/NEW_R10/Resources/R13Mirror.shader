@@ -2,7 +2,7 @@ Shader "VRRacing/R13/Rear glass"
 {
  Properties{_View("Rear view",2D)="black"{} _Live("Ready",Float)=0}
  SubShader{
-  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry+20" "DisableBatching"="True"}
+  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry-14" "DisableBatching"="True"}
   Pass{
    Cull Off ZWrite On Offset -2,-2
    HLSLPROGRAM

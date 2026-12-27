@@ -16,8 +16,18 @@ namespace VRRacing.Desktop
             public Vector3 center;
             public float reach;
             public Bounds box;
+            public bool shown;
+            public float range;
         }
         readonly List<Block> blocks=new List<Block>();
+        // NEW R14.41. The tile renderers are private to this component.
+        // The shortlist omits only disabled tiles that cannot enter range
+        // until the next search. It never culls by one eye's frustum.
+        const float SearchStep=36;
+        Block[] nearby;
+        Vector3 searchPoint;
+        int searchTier=-1,nearbyCount;
+        bool searchHarbour;
         readonly List<Mesh> meshes=new List<Mesh>();
         Transform cabin,rail;
         Material shader,harbourMaterial;
@@ -63,6 +73,7 @@ namespace VRRacing.Desktop
             LoadTiles("R10Places",strata);
             city.Build(transform);
             LoadTiles("R160Highlands",strata);
+            nearby=new Block[blocks.Count];
             BindWaterline();
             Debug.Log("R10 street groups "+blocks.Count);
         }
@@ -101,6 +112,26 @@ namespace VRRacing.Desktop
             if(kind==11)return tier==0?674:tier==1?890:1120;
             return tier==0?93:tier==1?147:214;
         }
+        void RefreshTiles(Vector3 pos,int tier,bool inside){
+            searchPoint=pos;searchTier=tier;searchHarbour=inside;nearbyCount=0;
+            foreach(var b in blocks){
+                bool boat=b.kind==2||b.kind==3;
+                // Keep visible entries even after a teleport. They must be
+                // retired by the ordinary test this frame, in the same order.
+                if(boat||inside){
+                    if(b.shown||boat)nearby[nearbyCount++]=b;
+                    continue;
+                }
+                bool box=b.kind>=9&&b.kind<=12;
+                float far=b.kind==8?930:b.kind==5?181:b.kind==6?298:b.kind==7?234:b.kind==0?212:520;
+                b.range=box?Cutoff(b.kind,tier):b.reach+far*(tier==0?.72f:1);
+                // Enclose the box in its existing bounding sphere. The extra
+                // metre covers floating-point roundoff at world-scale offsets.
+                float span=b.range+(box?b.reach:0)+SearchStep+1;
+                if(b.shown||(pos-b.center).sqrMagnitude<=span*span)
+                    nearby[nearbyCount++]=b;
+            }
+        }
         void LateUpdate(){
             if(!cameras||!cameras.ActiveCamera)return;
             city?.Update(cameras.XrActive);
@@ -120,19 +151,22 @@ namespace VRRacing.Desktop
 
             Visible=0;
             int tier=R160Quality.Tier;
-            foreach(var b in blocks){
-                if(b.kind>=9&&b.kind<=12){
-                    float radius=Cutoff(b.kind,tier)+(b.render.enabled?16:0);
-                    bool near=!inside&&b.box.SqrDistance(pos)<radius*radius;
-                    if(b.render.enabled!=near)b.render.enabled=near;
-                    if(near)Visible++;
-                    continue;
+            if(tier!=searchTier||inside!=searchHarbour||(pos-searchPoint).sqrMagnitude>=SearchStep*SearchStep)
+                RefreshTiles(pos,tier,inside);
+            for(int i=0;i<nearbyCount;i++){
+                var b=nearby[i];
+                bool show;
+                if(b.kind==2||b.kind==3)show=inside;
+                else if(inside)show=false;
+                else{
+                    float radius=b.range+(b.kind>=5&&b.shown?16:0);
+                    float distance=b.kind>=9&&b.kind<=12?b.box.SqrDistance(pos):(pos-b.center).sqrMagnitude;
+                    show=distance<radius*radius;
                 }
-                float far=b.kind==8?930:b.kind==5?181:b.kind==6?298:b.kind==7?234:b.kind==0?212:520;
-                float range=b.reach+far*(low?.72f:1)+(b.kind>=5&&b.render.enabled?16:0);
-                bool harbour=b.kind==2||b.kind==3;
-                bool show=harbour?inside:(!inside&&(pos-b.center).sqrMagnitude<range*range);
-                if(b.render.enabled!=show)b.render.enabled=show;
+                if(show!=b.shown){
+                    b.render.enabled=show;
+                    b.shown=show;
+                }
                 if(show)Visible++;
             }
         }

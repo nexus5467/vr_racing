@@ -1,0 +1,17 @@
+Assets/_Game/Environment/NewTrack/Shaders/TrackSurface.shader
+Assets/NEW_R09/Runtime/R09Detail.cs
+Assets/NEW_R10/Resources/R10Dial.shader
+Assets/NEW_R10/Resources/R10Street.shader
+Assets/NEW_R10/Resources/R11Cabins.shader
+Assets/NEW_R10/Resources/R11Heritage.shader
+Assets/NEW_R10/Resources/R13Mirror.shader
+Assets/NEW_R10/Resources/R160City.cginc
+Assets/NEW_R10/Resources/R174Driver.bytes
+Assets/NEW_R10/Resources/R174Studio.bytes
+Assets/NEW_R10/Resources/R181Shops.png
+Assets/NEW_R10/Resources/R181Shops.png.meta
+Assets/NEW_R10/Runtime/R10Fleet.cs
+Assets/NEW_R10/Runtime/R10Route.cs
+Assets/NEW_R10/Runtime/R171Night.cs
+Assets/NEW_R10/Runtime/R172City.cs
+Assets/NEW_R10/Runtime/R172Optics.cs

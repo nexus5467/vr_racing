@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 namespace VRRacing.Desktop
 {
@@ -17,8 +18,16 @@ namespace VRRacing.Desktop
         MeshRenderer draw;
         Material material;
         int kerbs,drains;
+        static readonly int[] counters=new int[8];
+        static readonly int AtlasID=Shader.PropertyToID("_R181ShopAtlas");
+        // Quantized door key, shared by the awning, wall board, blade and case.
+        // Store selection is independent of tile order and camera position.
+        static int Category(Vector3 c){
+            uint key=(uint)(Mathf.RoundToInt(c.x*10)*10000+Mathf.RoundToInt(c.z*10));
+            return (int)(((key*13)^(key>>4)^(key>>10))&7);
+        }
         static int boxes,seats;
-        public R172City(){boxes=seats=Blades=Upper=Shops=DetailTriangles=RidgeTriangles=0;RidgeVisible=false;}
+        public R172City(){System.Array.Clear(counters,0,8);boxes=seats=Blades=Upper=Shops=DetailTriangles=RidgeTriangles=0;RidgeVisible=false;}
         public void UpperWindows(Mesh m,Vector3[] v,Vector3[] n,Vector2[] u){
             // R179. Source quads run around the curved kerb in pairs. Fit a
             // whole number of coping stones between the two ends. Encode
@@ -118,12 +127,13 @@ namespace VRRacing.Desktop
                     slot++;j+=3;
                 }
             }
-            profiles+=countBlades*9+seatsHere*3+boxesHere*2;
-            int nv=v.Length,limit=nv+profiles*8+boxesHere*leaves*4;
+            profiles+=countBlades*9+seatsHere*7+boxesHere*2;
+            int panels=countBlades*2;
+            int nv=v.Length,limit=nv+profiles*8+boxesHere*leaves*4+panels*4;
             if(limit>65535)return;
             int[] index=m.triangles;
             int nt=index.Length;
-            System.Array.Resize(ref index,nt+profiles*faces.Length+boxesHere*leaves*6);
+            System.Array.Resize(ref index,nt+profiles*faces.Length+boxesHere*leaves*6+panels*6);
             System.Array.Resize(ref v,limit);
             System.Array.Resize(ref n,limit);
             System.Array.Resize(ref u,limit);
@@ -138,6 +148,18 @@ namespace VRRacing.Desktop
                 }
                 foreach(int q in faces)index[nt++]=start+q;
             }
+            void Panel(Vector3 mid,Vector3 across,Vector3 nrm,float halfHeight,float id){
+                int start=at;
+                var up=Vector3.up*halfHeight;
+                v[at]=mid-across-up;v[at+1]=mid+across-up;
+                v[at+2]=mid+across+up;v[at+3]=mid-across+up;
+                for(int k=0;k<4;k++){
+                    n[at]=nrm;u[at++]=new Vector2(id,k<2?k+1:6-k);
+                }
+                for(int k=0;k<6;k++)index[nt++]=start+faces[k];
+            }
+            int kind=0,display=0;
+            float trade=.0625f;
             for(int j=0;j<nv;j++){
                 if((int)u[j].x!=26)continue;
                 if(j+step>nv||(int)u[j+step-1].x!=26)return;
@@ -158,6 +180,16 @@ namespace VRRacing.Desktop
                     // Standing jamb breaks up broad ribbons of identical glass.
                     Rail(middle-side*(width*.5f-.016f),side*.021f,Vector3.up*(height*.5f),face,.062f,38+style);
                 }else{
+                    // R181. All opening types have a single doorway first.
+                    // Store tint in three high fractional bits, bay in the remainder.
+                    if(height<1.86f){
+                        kind=Category(middle);counters[kind]++;display=0;
+                        trade=(kind+.5f)*.125f;
+                    }
+                    style=trade;
+                    float merch=(kind+(display==0?.125f:display==2?.875f:.375f))*.125f;
+                    display++;
+                    for(int k=0;k<4;k++)u[j+k].x=26+merch;
                     // One mounting bracket, folded fabric or anodised metal return,
                     // diffuser, sill board and recessed door upright per shop pane.
                     // Keep the sill and projections on the existing facade tile.
@@ -171,6 +203,20 @@ namespace VRRacing.Desktop
                         Rail(grip-Vector3.up*.212f,side*.032f,Vector3.up*.024f,face,.085f,38+style);
                         Rail(grip+face*.072f,side*.019f,Vector3.up*.243f,face,.039f,44+style);
                         Rail(middle-Vector3.up*(height*.5f+.197f),side*(width*.49f),Vector3.up*.174f,face,.039f,44+style);
+                        // Single or triple display on either side. Position the new
+                        // enamel faces just outside the original lettering and trim.
+                        bool compact=true;
+                        float handed=1;
+                        int next=j+4;
+                        while(next+3<nv&&(int)u[next].x!=26)next++;
+                        if(next+3<nv&&Mathf.Abs(v[next].y-v[next+2].y)>1.86f){
+                            Vector3 first=(v[next]+v[next+2])*.5f-middle;
+                            compact=first.sqrMagnitude<2;handed=Mathf.Sign(Vector3.Dot(first,side));
+                        }
+                        var board=middle+face*.17f+side*((compact?.446f:1.433f)*handed);
+                        board.y=5.662f;
+                        Panel(board,side*(compact?1.026f:2.011f),face,.224f,(compact?46:45)+trade);
+                        Panel(middle+face*.027f+Vector3.up*.29f,side*.246f,face,.048f,47+trade);
                         // Door panes are shorter than the adjacent shop glass.
                         // Fix a double-sided race pennant above the canopy.
                         Vector3 mount=top+side*(.36f*width)+Vector3.up*1.37f;
@@ -181,7 +227,7 @@ namespace VRRacing.Desktop
                         Rail(flag-side*.035f,face*.404f,up*.663f,side,.072f,38+style);
                         for(int sign=-1;sign<=1;sign+=2){
                             int start=at;
-                            Rail(flag+side*(sign*.042f),face*.385f,up*.645f,side*sign,.015f,43+style);
+                            Rail(flag+side*(sign*.042f),face*(-sign*.385f),up*.645f,side*sign,.015f,43+trade);
                             u[start].y=1;u[start+1].y=2;u[start+2].y=4;u[start+3].y=3;
                             for(int k=0;k<4;k++)u[start+4+k].y=u[start+k].y;
                         }
@@ -195,6 +241,20 @@ namespace VRRacing.Desktop
                             Rail(ground+up*.426f,side*.399f,up*.042f,face,.36f,20.68f);
                             for(int sign=-1;sign<=1;sign+=2)
                                 Rail(ground+up*.194f+side*(sign*.286f)+face*.048f,side*.033f,up*.194f,face,.27f,38+style);
+                            // A parcel or stack of field guides on one end only.
+                            var parcel=ground+face*.099f+side*(style>.48f?.218f:-.218f);
+                            if(kind==3||kind==5||kind==7){
+                                for(int p=0;p<4;p++){
+                                    var offset=side*((p%2)*.014f)+face*(p*.005f);
+                                    Rail(parcel+up*(.486f+.036f*p)+offset,side*.123f,up*.018f,face,.167f,(p%2==0?23:38)+style);
+                                }
+                            }else{
+                                Rail(parcel+up*.585f,side*.107f,up*.117f,face,.12f,23+style);
+                                var handle=parcel+face*.054f+up*.732f;
+                                Rail(handle+side*.054f,side*.007f,up*.032f,face,.013f,38+style);
+                                Rail(handle-side*.054f,side*.007f,up*.032f,face,.013f,38+style);
+                                Rail(handle+up*.034f,side*.061f,up*.006f,face,.013f,38+style);
+                            }
                         }else{
                             Rail(ground+up*.183f,side*.318f,up*.183f,face,.328f,20.26f);
                             Rail(ground+up*.363f,side*.336f,up*.028f,face,.344f,38+style);
@@ -241,11 +301,74 @@ namespace VRRacing.Desktop
             m.vertices=v;m.normals=n;m.uv=u;m.triangles=index;
             if(high)Upper+=windows;else {Shops+=windows;Blades+=countBlades;}
             boxes+=boxesHere;seats+=seatsHere;
-            DetailTriangles+=profiles*faces.Length/3+boxesHere*leaves*2;
+            DetailTriangles+=profiles*faces.Length/3+boxesHere*leaves*2+panels*2;
         }
         // World-space folds. Two non-repeating ridge lines above the
         // city. The near skirt stays outside the driveable course.
+        // R181. Match only the independent legacy shop overlays whose mesh
+        // intersects the new bays. Building shells and the road use other roots.
+        static readonly string[] obsoleteFascias={
+            "Shop0_0247",
+            "Shop10_0293",
+            "Shop11_0258",
+            "Shop11_0270",
+            "Shop11_0306",
+            "Shop1_0260",
+            "Shop1_0284",
+            "Shop1_0296",
+            "Shop1_0308",
+            "Shop2_0273",
+            "Shop2_0321",
+            "Shop3_0250",
+            "Shop3_0262",
+            "Shop4_0251",
+            "Shop5_0288",
+            "Shop5_0300",
+            "Shop5_0324",
+            "Shop6_0265",
+            "Shop6_0301",
+            "Shop6_0325",
+            "Shop7_0254",
+            "Shop7_0266",
+            "Shop7_0290",
+            "Shop7_0302",
+            "Shop7_0326",
+            "Shop8_0279",
+            "Shop8_0315",
+            "Shop9_0256",
+            "Shop9_0292",
+            "Shop9_0304",
+            "Shop9_0328",
+        };
+        readonly System.Collections.Generic.List<MeshRenderer> oldShops=new System.Collections.Generic.List<MeshRenderer>(31);
+        void Reconcile(Scene scene,LoadSceneMode mode){
+            if(!scene.isLoaded||scene.name!="RaceTest_NewTrack_2500")return;
+            foreach(var root in scene.GetRootGameObjects()){
+                if(root.name!="NEW_R05_City")continue;
+                int matched=0;
+                foreach(string key in obsoleteFascias){
+                    var shop=root.transform.Find(key);
+                    if(!shop)continue;
+                    var front=shop.Find("Near");
+                    if(!front||!front.TryGetComponent<MeshFilter>(out var filter)||!filter.sharedMesh||
+                       !key.StartsWith(filter.sharedMesh.name+"_",System.StringComparison.Ordinal)||
+                       !front.TryGetComponent<MeshRenderer>(out var renderer))continue;
+                    matched++;
+                    if(!renderer.enabled)continue;
+                    oldShops.Add(renderer);
+                    renderer.enabled=false;
+                }
+                Debug.Log($"R181 overlap matched={matched} inactive={oldShops.Count} checked={Shops}");
+            }
+        }
         public void Build(Transform root){
+            if(Shops==216 && Blades==68){
+                for(int i=0;i<SceneManager.sceneCount;i++)Reconcile(SceneManager.GetSceneAt(i),LoadSceneMode.Single);
+                SceneManager.sceneLoaded+=Reconcile;
+            }
+            var atlas=Resources.Load<Texture2D>("R181Shops");
+            Shader.SetGlobalTexture(AtlasID,atlas?atlas:Texture2D.grayTexture);
+            Debug.Log($"R181 shops atlas={(atlas?atlas.width:0)} rows={string.Join(",",counters)} signs={Blades} parcels={seats} addedTriangles={40*seats+4*Blades}");
             var shader=Shader.Find("VRRacing/R172Ridge");
             if(!shader)shader=Resources.Load<Shader>("R172Ridge");
             if(!shader||!shader.isSupported)return;
@@ -305,9 +428,12 @@ namespace VRRacing.Desktop
         static readonly int CityLevel=Shader.PropertyToID("_R172CityLevel");
         int last=-1;
         public void Release(){
+            SceneManager.sceneLoaded-=Reconcile;
+            foreach(var renderer in oldShops)if(renderer)renderer.enabled=true;
+            oldShops.Clear();
             if(ridge)Object.Destroy(ridge);
             if(material)Object.Destroy(material);
-            RidgeVisible=false;Shader.SetGlobalFloat(CityLevel,0);
+            RidgeVisible=false;Shader.SetGlobalFloat(CityLevel,0);Shader.SetGlobalTexture(AtlasID,null);
         }
     }
 }

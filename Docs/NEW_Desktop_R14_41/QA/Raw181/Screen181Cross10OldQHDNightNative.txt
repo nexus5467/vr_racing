@@ -1,0 +1,33 @@
+STAGE City t=0 kmh=0.1 real=0.13
+R160 BENCH name=Screen181Cross10OldQHDNightNative tier=3 target=3 dimensions=2560x1440 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R174 TIER drive tick=115 slot=0 k=1 body=153178 wheels=25856 draw=0 cabin=True near=6 mid=1 far=0 limit=6 swaps=6 ai=192162
+R179 surveys tick=140 mirror=43 local=6 cars=3 width=768
+R173 CLOCK 140 actual=2560x1440 display=2560x1600 camera=2560x1440 mode=0 ngx=False samples=0 in=2560x1440 out=2560x1440 speed=0.00 active=True cam=True tier=3 vsync=0
+R174 TIER drive tick=330 slot=0 k=1 body=153178 wheels=25856 draw=0 cabin=True near=6 mid=1 far=0 limit=6 swaps=6 ai=192162
+R179 surveys tick=660 mirror=172 local=43 cars=2 width=768
+R173 CLOCK 660 actual=2560x1440 display=2560x1600 camera=2560x1440 mode=0 ngx=False samples=0 in=2560x1440 out=2560x1440 speed=69.22 active=True cam=True tier=3 vsync=0
+R174 TIER drive tick=1008 slot=0 k=1 body=153178 wheels=25856 draw=0 cabin=True near=6 mid=1 far=0 limit=6 swaps=10 ai=209264
+R179 surveys tick=1290 mirror=296 local=100 cars=2 width=768
+R173 CLOCK 1290 actual=2560x1440 display=2560x1600 camera=2560x1440 mode=0 ngx=False samples=0 in=2560x1440 out=2560x1440 speed=46.21 active=False cam=True tier=3 vsync=0
+ROUND BENCH done=True D3D11
+R178 ROAD first=211 last=1353 baseline=512 target=400 runs=1 city=1142 mountain=0 forest=0 peakPopulation=9292 peakPending=0 stops=0 external=0 restored=512
+R161 EVENT exit.skyReady f=0 real=2.540340 ms=0.108 count=0
+R161 EVENT bridge.request f=1 real=4.154918 ms=0.149 count=0
+R161 EVENT bridge.ready f=3 real=6.199913 ms=2045.145 count=0
+R161 EVENT ocean.request f=3 real=6.201780 ms=0.025 count=1
+R161 EVENT ocean.ready f=5 real=6.679576 ms=477.821 count=0
+R161 EVENT ocean.restore f=5 real=6.679662 ms=0.002 count=2
+R161 EVENT ocean.roots f=5 real=6.681324 ms=1.326 count=5
+R161 EVENT ocean.companion f=6 real=6.729034 ms=1.799 count=0
+R161 EVENT ocean.mirrorGrid f=6 real=6.729693 ms=0.001 count=25
+R161 EVENT ocean.voices f=7 real=6.762005 ms=19.237 count=0
+R161 EVENT ocean.skins f=8 real=6.769051 ms=2.629 count=0
+R161 EVENT ocean.detailFinished f=26 real=6.878346 ms=201.165 count=9101
+R161 EVENT bridge.lods f=37 real=6.944797 ms=773.883 count=612
+R161 EVENT bridge.core f=37 real=6.946681 ms=0.001 count=8
+R161 EVENT ocean.exitIndex f=38 real=6.951121 ms=0.001 count=946
+R161 EVENT ocean.primed f=47 real=7.000977 ms=0.001 count=25
+R161 EVENT ocean.rearSubmitted f=47 real=7.000979 ms=0.001 count=25
+R161 EVENT bridge.primed f=53 real=7.034800 ms=0.001 count=7
+R161 EVENT bridge.detailFinished f=53 real=7.034837 ms=864.956 count=10037
+R161 EVENT bridge.prepared f=58 real=7.062885 ms=56.476 count=10
