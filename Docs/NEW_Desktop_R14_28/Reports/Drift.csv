@@ -1,0 +1,73 @@
+slot,model,version,mode,absSlipAtRelease,peakSlip,maxOffset,entries,catches,transfers
+0,812 GTS,Old,Power,22.996,32.887,7.167,0,0,0
+0,812 GTS,Old,Coast,24.125,33.412,5.908,0,0,0
+0,812 GTS,Run,Power,18.225,23.346,4.362,3,3,0
+0,812 GTS,Run,Coast,9.205,10.832,3.205,3,3,0
+0,812 GTS,Run,Keys,15.825,28.318,5.451,3,3,0
+0,812 GTS,Run,Flick,14.124,15.526,8.441,3,2,3
+1,V8 Fastback,Old,Power,22.967,32.81,7.575,0,0,0
+1,V8 Fastback,Old,Coast,24.04,33.292,6.232,0,0,0
+1,V8 Fastback,Run,Power,19.696,24.729,4.048,3,3,0
+1,V8 Fastback,Run,Coast,9.761,11.548,3.019,3,3,0
+1,V8 Fastback,Run,Keys,17.589,29.791,5.218,3,3,0
+1,V8 Fastback,Run,Flick,15.303,16.381,8.098,3,2,3
+2,Electric GT,Old,Power,22.841,33.011,7.447,0,0,0
+2,Electric GT,Old,Coast,23.925,33.221,6.178,0,0,0
+2,Electric GT,Run,Power,16.992,19.254,4.209,3,3,0
+2,Electric GT,Run,Coast,7.602,9.266,3.174,3,3,0
+2,Electric GT,Run,Keys,15.698,24.541,5.301,3,3,0
+2,Electric GT,Run,Flick,12.177,13.07,9.098,3,2,3
+3,Hypercar,Old,Power,22.928,32.896,7.506,0,0,0
+3,Hypercar,Old,Coast,24.075,33.39,6.021,0,0,0
+3,Hypercar,Run,Power,16.627,21.182,4.553,3,3,0
+3,Hypercar,Run,Coast,8.298,9.871,3.436,3,3,0
+3,Hypercar,Run,Keys,14.223,26.245,5.661,3,3,0
+3,Hypercar,Run,Flick,12.679,14.192,8.342,3,2,3
+4,Pocket Rocket,Old,Power,22.999,32.788,7.45,0,0,0
+4,Pocket Rocket,Old,Coast,24.056,33.34,6.268,0,0,0
+4,Pocket Rocket,Run,Power,17.47,19.221,4.072,3,3,0
+4,Pocket Rocket,Run,Coast,7.798,9.296,3.047,3,3,0
+4,Pocket Rocket,Run,Keys,15.834,24.519,5.095,3,3,0
+4,Pocket Rocket,Run,Flick,12.181,13.284,9.118,3,3,3
+5,Rally Hatch,Old,Power,22.847,32.766,7.417,0,0,0
+5,Rally Hatch,Old,Coast,23.854,33.353,6.245,0,0,0
+5,Rally Hatch,Run,Power,17.724,22.607,4.491,3,3,0
+5,Rally Hatch,Run,Coast,8.845,10.415,3.325,3,3,0
+5,Rally Hatch,Run,Keys,15.408,27.196,5.566,3,3,0
+5,Rally Hatch,Run,Flick,13.594,15.09,8.816,3,2,3
+6,Targa,Old,Power,22.987,32.938,7.635,0,0,0
+6,Targa,Old,Coast,24.084,33.386,6.217,0,0,0
+6,Targa,Run,Power,18.007,21.997,4.258,3,3,0
+6,Targa,Run,Coast,8.661,10.345,3.146,3,3,0
+6,Targa,Run,Keys,15.906,27.171,5.308,3,3,0
+6,Targa,Run,Flick,13.546,14.638,8.309,3,2,3
+7,Track Day,Old,Power,22.98,32.97,7.096,0,0,0
+7,Track Day,Old,Coast,24.135,33.349,6.091,0,0,0
+7,Track Day,Run,Power,16.045,20.571,4.635,3,3,0
+7,Track Day,Run,Coast,8.081,9.598,3.525,3,3,0
+7,Track Day,Run,Keys,13.657,25.661,5.721,3,3,0
+7,Track Day,Run,Flick,12.218,13.907,8.441,3,2,3
+8,Widebody,Old,Power,22.895,32.952,7.354,0,0,0
+8,Widebody,Old,Coast,23.965,33.411,6.216,0,0,0
+8,Widebody,Run,Power,19.889,26.146,4.185,3,3,0
+8,Widebody,Run,Coast,10.46,12.078,3.052,3,3,0
+8,Widebody,Run,Keys,17.762,31.016,5.218,3,3,0
+8,Widebody,Run,Flick,15.898,17.29,8.068,3,2,3
+9,PG86,Old,Power,28.74,81.192,9.867,0,0,0
+9,PG86,Old,Coast,30.022,47.479,7.18,0,0,0
+9,PG86,Run,Power,21.406,31.206,4.806,3,1,0
+9,PG86,Run,Coast,14.262,16.209,3.064,3,3,0
+9,PG86,Run,Keys,20.64,36.803,6.517,3,1,0
+9,PG86,Run,Flick,18.053,20.47,10.731,3,2,3
+10,S34,Old,Power,24.764,34.721,7.68,0,0,0
+10,S34,Old,Coast,25.881,35.232,6.69,0,0,0
+10,S34,Run,Power,18.784,25.105,5.917,3,3,0
+10,S34,Run,Coast,9.955,12.045,4.961,3,3,0
+10,S34,Run,Keys,17.194,29.793,8.463,3,3,0
+10,S34,Run,Flick,14.02,16.527,9.156,3,2,3
+11,GMS 4×4,Old,Power,23.957,32.25,7.867,0,0,0
+11,GMS 4×4,Old,Coast,26.371,31.372,8.193,0,0,0
+11,GMS 4×4,Run,Power,11.538,12.936,4.652,3,3,0
+11,GMS 4×4,Run,Coast,6.07,7.804,3.363,3,3,0
+11,GMS 4×4,Run,Keys,14.012,16.319,7.297,3,3,0
+11,GMS 4×4,Run,Flick,8.119,9.717,10.313,3,2,3

@@ -36,6 +36,12 @@ namespace VRRacing.Desktop
                 occupied=true;return;
             }
             if(!queue&&!bend&&Mathf.Abs(a.lateral-b.lateral)>2.58f)return;
+            // Drivers already alongside on separate strips hold their
+            // lanes. A passing car that is half a metre ahead is not yet
+            // the leader of a longitudinal queue.
+            if(!queue&&!bend&&s>1400&&s<Cloud+1850&&gap<6.7f&&
+               Mathf.Abs(a.lateral-b.lateral)>a.model.HalfWidth+b.model.HalfWidth+.15f&&
+               Mathf.Abs(Strip(a.number)-Strip(b.number))>2.8f)return;
             if(gap<=0&&!queue&&!bend)return;
             float closing=Mathf.Max(0,a.speed-b.speed);
             float reserve=bend?19f:queue?11.8f+a.speed*(Level==0?.31f:Level==1?.23f:.19f):6.9f+a.speed*.20f;
@@ -127,7 +133,7 @@ namespace VRRacing.Desktop
                 var d=a.root.position-inside.root.position;
                 float gap=Vector3.Dot(d,right);
                 if(Mathf.Abs(Vector3.Dot(d,forward))<1.48f&&gap>=2.05f&&gap<2.25f&&
-                   Mathf.Abs(a.speed-inside.speed)<6.8f&&d.sqrMagnitude<7.5f){
+                   Mathf.Abs(a.speed-inside.speed)<6.8f&&d.sqrMagnitude<7.5f&&PairReady(a.number,inside.number)){
                     a.scuff=.5f;inside.scuff=.24f;a.speed*=.983f;inside.speed*=.994f;
                     rubCooldown=8.5f;RivalRubCount++;
                     RivalStrike(a,inside,0,-right,.21f);

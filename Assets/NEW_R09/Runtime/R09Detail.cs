@@ -17,7 +17,19 @@ namespace VRRacing.Desktop
             public bool hidden;
             public bool additive;
         }
-        readonly List<Piece> parts=new List<Piece>(7600);
+        readonly List<Piece> parts=new List<Piece>(10560);
+        // R14.28. A block may skip distance tests only when the entire
+        // static group is already culled and even the largest quality
+        // radius cannot reach the camera. Restore/popup rules stay local.
+        const int Block = 32;
+        struct Cluster { public Bounds extent; public int sleeping; }
+        readonly List<Cluster> clusters=new List<Cluster>(336);
+        void Include(Vector3 p, float radius) {
+            int at=parts.Count/Block;
+            var bounds=new Bounds(p, Vector3.one*(2.21f*radius));
+            if(at==clusters.Count)clusters.Add(new Cluster{extent=bounds});
+            else {var c=clusters[at];c.extent.Encapsulate(bounds);clusters[at]=c;}
+        }
         readonly List<Renderer> cockpitOnly=new List<Renderer>(), exteriorOnly=new List<Renderer>();
         readonly HashSet<Mesh> visited=new HashSet<Mesh>();
         readonly List<R09Footprint> footprints=new List<R09Footprint>();
@@ -111,6 +123,11 @@ namespace VRRacing.Desktop
                     if(!g)continue;
                 }
                 foreach(var l in g.GetComponentsInChildren<LODGroup>(true)){
+                    if(stagger&&++chunk>=96){
+                        chunk=0;yield return null;
+                        if(!s.isLoaded)yield break;
+                        stagger=view&&view.ActiveCamera&&view.ActiveCamera.transform.position.x>edge;
+                    }
                     if(!l.enabled||l.lodCount<1)continue;
                     l.size*=port?.91f:mountain?.83f:bridge?.79f:forest?.81f:.87f;
                     LodGroups++;
@@ -139,7 +156,8 @@ namespace VRRacing.Desktop
                         mountain?Mathf.Clamp(size*34,122,690):
                         city?Mathf.Clamp(size*32,150,790):Mathf.Clamp(size*39,182,1050);
                     distance+=size+25f;
-                    parts.Add(new Piece{renderer=r,center=b.center,away=distance*distance,back=(distance-18)*(distance-18),additive=additive});
+                    Include(b.center,distance);
+                parts.Add(new Piece{renderer=r,center=b.center,away=distance*distance,back=(distance-18)*(distance-18),additive=additive});
                 }
             }
             if(span)R161Trace.End("bridge.detailFinished",started,parts.Count);
@@ -181,6 +199,12 @@ namespace VRRacing.Desktop
             }
             for(int k=0;k<steps;k++){
                 if(startIndex>=n)startIndex=0;
+                int cell=startIndex/Block;
+                var cluster=clusters[cell];
+                if(cluster.sleeping==Block && !cluster.extent.Contains(p)){
+                    int skip=Mathf.Min(steps-k,Block-startIndex%Block);
+                    k+=skip-1;startIndex+=skip;continue;
+                }
                 var it=parts[startIndex++];
 
                 float d=(p-it.center).sqrMagnitude;
@@ -188,6 +212,7 @@ namespace VRRacing.Desktop
                 if(!it.renderer)continue;
                 if(!it.hidden&&it.renderer.forceRenderingOff)continue;
                 it.hidden=!it.hidden;it.renderer.forceRenderingOff=it.hidden;
+                cluster.sleeping+=it.hidden?1:-1;clusters[cell]=cluster;
                 Hidden+=it.hidden?1:-1;parts[startIndex-1]=it;
             }
         }

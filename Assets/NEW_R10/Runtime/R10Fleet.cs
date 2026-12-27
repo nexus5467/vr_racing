@@ -243,6 +243,7 @@ namespace VRRacing.Desktop
             boundGlass=null;rearCount=0;next=0;
             if(!car)return;
             int slot=roster&&roster.CurrentCar==car?roster.CurrentIndex:-1;
+            R168Polish.Fit(car.transform,slot);
             R153Paint.Fit(car,colour);
             Glaze(car,slot);
             R153Footprint.Attach(car,slot,exterior);

@@ -67,7 +67,9 @@ Shader "VRRacing/R13/Windscreen"
     float2 fraction=p/_Layout.xy;
     float3 n=normalize(i.n),v=normalize(GetCameraPositionWS()-i.ws);
     float facing=saturate(abs(dot(n,v)));
-    float grazing=1-facing;grazing*=grazing;grazing*=grazing;
+    float path=rsqrt(.567+.433*facing*facing);
+    float f=.042+.958*Pow4(1-facing)*(1-facing);
+    float pair=2*f/(1+f);
     // Distance is measured from the source aperture, even on the tapered door panes.
     float dist=(_Layout.z==18||_Layout.z==19||_Layout.z==2||_Layout.z==5||_Layout.z==8||_Layout.z==11||_Layout.z==14||_Layout.z==16)?.25:i.pane.z;
     float aa=clamp(fwidth(dist)*.67,.00035,.0035);
@@ -81,7 +83,7 @@ Shader "VRRacing/R13/Windscreen"
     float3 sky=_R144Sky.rgb;
     float light=saturate(_R144Bounce.w)*(1-saturate(_R144Sky.w));
     float spread=min(1.6,19*length(fwidth(ray)));
-    float3 reflected=R10Env(ray,(door?1.43:2.33)+spread);
+    float3 reflected=R10Env(ray,(door?1.19:2.36)+spread);
     // Captures already contain dusk and the submarine tunnel. Do not
     // tint them twice. Limit contrast on the front viewing axis.
     float mask=door?1:saturate(.12+.69*outer+.48*top+.34*border);
@@ -89,12 +91,16 @@ Shader "VRRacing/R13/Windscreen"
     float lamina=1-smoothstep(.0005,.0016+aa,abs(dist-sealWidth-.0032));
     reflected+=float3(.028,.155,.136)*lamina*light;
     // Faint aqua edge on the laminated sheet. Use the current environment only.
-    float fres=(door?.014:.009)+grazing*(door?.127:.061)+.025*top+.02*outer+.016*border;
-    fres=(door?.026:.006)+grazing*(door?.18:.067)+.046*top+.032*outer+.029*border;
-    float tint=(bike?.23:door?.032:.012)+.062*top+.043*border;
+    // Bright reflections remain on the side and blue sun strip. In a
+    // driver's sight line attenuate the outside probe (it contains no cabin).
+    float fres=door?.31*pair:.005+mask*.123*pair;
+    fres+=.041*top+.026*outer+.02*border;
+    float tint=(bike?.23:door?.032:.01)*path+.052*top+.039*border;
     // A restrained interior return above the lower edge, fading before the road.
     float low=door?0:1-smoothstep(.022,.15,fraction.y);
     tint+=low*.031*light;
+    // The glass tint multiplies only the transmitted component.
+    tint*=1-fres;
     float alpha=tint+fres;
     float3 glassTint=lerp(float3(.052,.119,.134),float3(.011,.042,.065),top);
     float3 col=(glassTint*(sky*(.24+.48*light)+.21)*tint+reflected*fres)/max(alpha,.001);
@@ -120,7 +126,7 @@ Shader "VRRacing/R13/Windscreen"
       float2 q=p*float2(side,1);float edgeR;
       if(_Layout.z==19){
        len=.462;
-       for(int k=0;k<2;k++){
+       [unroll] for(int k=0;k<2;k++){
         float2 at=float2(q.x*(1-2*k)+.103,q.y+.046);
         mask=max(mask,wiper(at,len,1.20,.118,_R11Wet.z,1,amount,edgeR));
         glint=max(glint,edgeR);

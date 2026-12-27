@@ -1,0 +1,145 @@
+// NEW R14.28 — exercise Runtime/R168Pack.cs through plain vector and clock stubs.
+// Standalone policy checks. These do not simulate wheel physics or render frames.
+using System;
+using UnityEngine;
+namespace UnityEngine {
+    public static class Time { public static float time; }
+    public static class Mathf {
+        public static float Min(float a,float b)=>MathF.Min(a,b);
+        public static float Max(float a,float b)=>MathF.Max(a,b);
+        public static float Clamp(float x,float lo,float hi)=>Math.Clamp(x,lo,hi);
+        public static float Abs(float x)=>MathF.Abs(x);
+        public static float Sign(float x)=>x<0?-1:1;
+        public static float Lerp(float a,float b,float t)=>a+(b-a)*Math.Clamp(t,0,1);
+    }
+    public struct Vector3 {
+        public float x,y,z;
+        public Vector3(float a,float b,float c){x=a;y=b;z=c;}
+        public static Vector3 operator +(Vector3 a,Vector3 b)=>new Vector3(a.x+b.x,a.y+b.y,a.z+b.z);
+        public static Vector3 operator -(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.y-b.y,a.z-b.z);
+        public static Vector3 operator -(Vector3 a)=>new Vector3(-a.x,-a.y,-a.z);
+        public static Vector3 operator *(Vector3 a,float scale)=>new Vector3(a.x*scale,a.y*scale,a.z*scale);
+        public static float Dot(Vector3 a,Vector3 b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+        public static Vector3 Cross(Vector3 a,Vector3 b)=>new Vector3(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+        public float sqrMagnitude=>Dot(this,this);
+    }
+    public class Transform {
+        public Vector3 position,forward=new Vector3(0,0,1),right=new Vector3(1,0,0);
+        public Vector3 InverseTransformPoint(Vector3 x)=>x-position;
+    }
+}
+namespace VRRacing.Desktop {
+    public static class R164Course { public static bool Relocated; }
+    public sealed partial class R162Rivals {
+        public class Model {public float HalfWidth=1.065f,HalfLength=2.382f;}
+        public class Pace {
+            public Transform root=new Transform();
+            public float lateral,s=11500-Cloud,speed=38,curveYaw,slip,skidTime;
+            public bool portal,joining,air,alternate;
+            public Vector3 p;
+            public int number;
+            public Model model=new Model();
+        }
+        public Vector3 velocity=new Vector3(0,0,37);
+        public int CurrentIndex=0;
+        public Transform transform=new Transform(),frame=new Transform();
+        R162Rivals driver,body,roster;
+        bool ThroughRace=true,ComfortProtected=false;
+        float PlayerHalfLength=>2.382f;
+        const float Cloud=18090;
+        int Level=2,field=1;
+        Pace[] cars={new Pace(),new Pace()};
+        int Stage(int i)=>4;
+        static float Strip(int i)=>i==0?3.85f:-6.82f;
+        static bool ApproachPair(Pace a,Pace b)=>false;
+        static Vector3 Across(Pace a,float m,Vector3 f)=>new Vector3(1,0,0);
+        static Vector3 Direction(Pace a,float m)=>new Vector3(0,0,1);
+        static float Ramp(float a,float b,float t){
+            t=Math.Clamp((t-a)/(b-a),0,1);return t*t*(3-2*t);
+        }
+        int tests;
+        void Require(bool x,string message){tests++;if(!x)throw new Exception(message);}
+        void Replay(){
+            var rng=new Random(168);
+            driver=body=roster=this;cars[1].number=1;
+            StartPack();
+            for(int trial=0;trial<4096;trial++){
+                float yaw=(float)(rng.NextDouble()*Math.PI*2);
+                var f=new Vector3(MathF.Sin(yaw),0,MathF.Cos(yaw));
+                var r=new Vector3(f.z,0,-f.x);
+                var a=new Box{f=f,r=r,length=2.42f,width=1.01f};
+                var b=new Box{f=f,r=r,length=2.25f,width=1.06f};
+                float s=(float)rng.NextDouble()*12-6,t=(float)rng.NextDouble()*7-3.5f;
+                Vector3 d=f*s+r*t;
+                float gap=Clearance(ref a,ref b,d);
+                Require(MathF.Abs(gap-MathF.Max(MathF.Abs(s)-4.67f,MathF.Abs(t)-2.07f))<.000005f,"projection");
+                Require(MathF.Abs(Clearance(ref b,ref a,-d)-gap)<.000005f,"symmetry");
+            }
+            var car=cars[0];
+            foreach(float dt in new float[]{1f/120,1f/90,1f/72,1f/60,1f/30,1f/20,.08f}){
+                foreach(float dir in new float[]{-1,1}){
+                    StartPack();Time.time=0;
+                    car.lateral=dir*2.04f;car.root.position=new Vector3(car.lateral,0,0);
+                    Require(PairReady(0,7)&&RegisterBlow(0,7)==1,"first hit");
+                    for(int i=0;i*dt<1.8f;i++){
+                        ReviewPack(dt);Time.time+=dt;
+                        Require(!PairReady(0,7),"resting contact");
+                        Require(transform.position.sqrMagnitude==0,"player correction");
+                    }
+                    Require(ParallelRuns==1&&ParallelSeconds>=1.75f,"parallel");
+                    Require(SuppressedRepeats==1&&SweepCorrections>0,"single repeat suppression");
+                    Require(MathF.Abs(car.lateral-2.168f*dir)<.0003f,"safe shoulder");
+                    Require(PairReady(1,7)&&RegisterBlow(1,7)<1&&RepeatContacts==1,"independent pair");
+                    car.lateral=4*dir;car.root.position=new Vector3(car.lateral,0,0);
+                    for(int i=0;i*dt<.27f;i++){ReviewPack(dt);Time.time+=dt;}
+                    Require(PairReady(0,7),"released pair");
+                    Require(RegisterBlow(0,7)<.60f&&RepeatContacts==2,"damped chain");
+                    Time.time+=4;
+                    Require(RegisterBlow(2,7)==1&&RepeatContacts==2,"window expiration");
+                    foreach(int flag in new int[]{0,1,2,3}){
+                        StartPack();
+                        car.air=flag==0;car.portal=flag==1;car.joining=flag==2;
+                        car.root.position=new Vector3(2.02f,flag==3?4:0,0);
+                        car.lateral=2.02f;ReviewPack(dt);
+                        Require(SweepCorrections==0&&car.lateral==2.02f,"separate deck or unsuitable surface");
+                        car.air=car.portal=car.joining=false;
+                    }
+                    StartPack();car.speed=38;
+                    Require(Reapply(car,10880,32,dt,6)==6,"brake priority");
+                    Require(Reapply(car,10880,43,dt,6)<4,"smooth throttle");
+                    for(int i=0;i*dt<.68f;i++)Reapply(car,10880,43,dt,6);
+                    Require(Reapply(car,10880,43,dt,6)==6,"release throttle");
+                }
+            }
+            // Banked roads need extra reserve for angled corners. The
+            // normalised lane correction should be symmetric and must
+            // never invite a second inward pass through a nearby car.
+            field=2;var other=cars[1];
+            foreach(float dir in new float[]{-1,1}){
+                StartPack();
+                car.s=other.s=18600-Cloud;car.lateral=dir*2.25f;other.lateral=0;
+                car.speed=other.speed=39;car.curveYaw=.04f;other.curveYaw=-.036f;
+                float line=car.lateral,rate=1;
+                ReserveCorners(car,18600,.05f,ref line,ref rate);
+                Require(line*dir>2.75f&&rate>=1.8f&&PredictiveYields==1,"projected corner reserve");
+                other.s=car.s+24;line=car.lateral;rate=1;
+                ReserveCorners(car,18600,.05f,ref line,ref rate);
+                Require(line==car.lateral&&rate==1,"unoccupied corridor");
+                other.s=car.s;other.portal=true;line=car.lateral;
+                ReserveCorners(car,18600,.05f,ref line,ref rate);
+                Require(line==car.lateral,"portal exclusion");
+                other.portal=false;
+            }
+            StartPack();
+            transform.position=new Vector3(19,0,0);
+            car.root.position=new Vector3(1.04f,0,0);
+            other.root.position=new Vector3(-1.04f,0,0);
+            car.lateral=1.04f;other.lateral=-1.04f;
+            ReviewPack(.05f);
+            Require(SweepCorrections==2&&car.lateral>1.04f&&other.lateral<-1.04f,"two-car equal clearance");
+            Require(MathF.Abs(car.lateral+other.lateral)<.0001f,"balanced correction");
+            Console.WriteLine("PASS "+tests+" checks, 4096 rotated pairs and 14 contact, release and recovery sequences.");
+        }
+        public static void Main(){new R162Rivals().Replay();}
+    }
+}

@@ -100,6 +100,9 @@ namespace VRRacing
         Vector3 _prevHVelDir;
         bool    _hasPrevVel;
 
+        // NEW R14.28. Bound only after the four player wheel hubs have
+        // been verified. Unbound vehicles retain the original controller.
+        internal Desktop.R168Drift SlideModel;
         void Awake()
         {
             _keys = GetComponent<KeyboardDriverInput>();
@@ -217,6 +220,26 @@ namespace VRRacing
             else
                 _tapWindow = Mathf.Max(0f, _tapWindow - dt);
             bool keyboardStart = canKick && (space || _tapWindow > 0f) && Mathf.Abs(request) > .5f;
+            bool responsive = SlideModel && SlideModel.isActiveAndEnabled;
+            if (responsive)
+            {
+                if (SlideModel.Simulate(dt, hSpeed, slipDeg, _measuredVelYawRate, steerIn,
+                    throttle, brakeIn, hbRaw, keyboardStart, request, _wallContactTimer > 0f, movingForward))
+                {
+                    if (!isDrifting) EnterDrift(SlideModel.Direction);
+                    driftDir = SlideModel.Direction;
+                    if (SlideModel.Active) driftDuration += dt;
+                    peakDriftAngle = Mathf.Max(peakDriftAngle, Mathf.Abs(slipDeg));
+                    return;
+                }
+                if (isDrifting)
+                {
+                    ExitDrift(allowMiniTurbo: SlideModel.RestoreSeconds > 0f &&
+                        brakeIn < .1f && _wallContactTimer <= 0f);
+                    _releaseHelpTimer = 0f;
+                    _car.Steer.HelpDriftIntensity = _origHelpDrift;
+                }
+            }
             bool finishKick = _keySlide && canKick && driftDuration < keyboardKickTime &&
                               request * driftDir > .5f && _wallContactTimer <= 0f;
             if (isDrifting && ((!hbRaw && !finishKick) || (_keySlide && brakeIn >= .1f)))
@@ -258,6 +281,7 @@ namespace VRRacing
                 }
 
                 // 车辆着地并向前行驶时才允许入漂
+                if (responsive) return;
                 if (keyboardStart || (hbRaw && grounded && movingForward && speedKmh >= minDriftSpeedKmh && (!space || brakeIn < .1f)))
                 {
                     int initDir = 0;

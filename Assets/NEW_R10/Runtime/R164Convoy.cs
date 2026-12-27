@@ -131,6 +131,7 @@ namespace VRRacing.Desktop
                 for(int j=0;j<i;j++)if(!a.portal&&!cars[j].portal)
                     ClosestPair=Mathf.Min(ClosestPair,Vector3.Distance(a.p,cars[j].p));
             }
+            ReviewPack(dt);
             if(place!=Position){
                 if(place<Position)Passes+=Position-place;
                 if(place==1||Position==1)LeadChanges++;
@@ -226,7 +227,9 @@ namespace VRRacing.Desktop
                 if(Mathf.Abs(across)<3.05f&&Mathf.Abs(d)<9&&!RunningPair(a,other,s)){
                     aim=across>0?Mathf.Max(aim,other.lateral+3.12f):Mathf.Min(aim,other.lateral-3.12f);
                 }
-                if(d>0&&Mathf.Abs(across)<2.95f&&!RunningPair(a,other,s)){
+                if(d>0&&Mathf.Abs(across)<2.95f&&!RunningPair(a,other,s)&&
+                   !(s>1400&&d<6.7f&&Mathf.Abs(across)>a.model.HalfWidth+other.model.HalfWidth+.15f&&
+                     Mathf.Abs(Strip(i)-Strip(j))>2.8f)){
                     occupied=true;
                     rate=Mathf.Min(rate,Mathf.Max(0,other.speed+(d-7)*1.2f));
                 }
@@ -279,6 +282,7 @@ namespace VRRacing.Desktop
                 Tactics(a,s,lead,contactSide,playerSpeed,occupied,dt,ref rate,ref aim,ref shiftRate);
                 RecoverTraction(a,dt);
                 AdjustTraffic(a,s,lead,contactSide,playerSpeed,dt,ref aim,ref rate,ref shiftRate);
+                ReserveCorners(a,s,dt,ref aim,ref shiftRate);
                 ReserveLines(a,s,ref aim,ref rate);
             }
             float room=stage==2?7.28f:7.94f;
@@ -307,6 +311,7 @@ namespace VRRacing.Desktop
             a.lateral=Mathf.MoveTowards(a.lateral,aim,dt*Mathf.Min(shiftRate,.165f*a.speed));
             float old=a.speed;
             float acceleration=i==0?6.05f:i==1?6.55f:i==2?6.3f:i==3?5.95f:i==5?5.86f:i==6?6.62f:6.12f;
+            acceleration=Reapply(a,s,rate,dt,acceleration);
             a.speed=Mathf.MoveTowards(old,rate,dt*(rate<old?11:acceleration));
             float ds=a.speed*dt;
             if(dt>0)AdvanceSafely(a,s,facing,right,centre,dt,oldX,ref ds);

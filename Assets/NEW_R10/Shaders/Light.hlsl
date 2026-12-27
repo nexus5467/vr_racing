@@ -24,8 +24,14 @@ float3 R10Env(float3 d, float mip){
     float2 uv=c*.466258+.5;
     float level=mip+_R10Capture.w;
     half3 x=SAMPLE_TEXTURE2D_ARRAY_LOD(_R10Panorama,sampler_R10Panorama,uv,face+_R10Capture.x,level).rgb;
-    half3 y=SAMPLE_TEXTURE2D_ARRAY_LOD(_R10Panorama,sampler_R10Panorama,uv,face+_R10Capture.y,level).rgb;
-    return lerp(x,y,_R10Capture.z);
+    // R14.28. All fragments in this draw share the pair of route probes.
+    // At a station or with only one contributing probe, skip the other fetch.
+    half3 result=x;
+    [branch] if(_R10Capture.z>0 && _R10Capture.x!=_R10Capture.y){
+        half3 y=SAMPLE_TEXTURE2D_ARRAY_LOD(_R10Panorama,sampler_R10Panorama,uv,face+_R10Capture.y,level).rgb;
+        result=lerp(x,y,_R10Capture.z);
+    }
+    return result;
 }
 float3 R10Night(){
     float3 c=lerp(float3(1.012,1,.974),float3(.598,.535,.688),_R146Journey.x);

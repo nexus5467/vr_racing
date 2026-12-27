@@ -70,6 +70,7 @@ namespace VRRacing.Desktop
             g.driver=car;g.body=car.GetComponent<Rigidbody>();
             g.drift=car.GetComponent<ArcadeDriftController>();
             g.Slot=index;g.tune=tunes[index];
+            R168Drift.Install(car,g.drift,index,hubs);
             // R157Ride checks a complete, rigidbody-matched set before binding.
             foreach(var c in hubs){
                 var local=car.transform.InverseTransformPoint(c.transform.position);

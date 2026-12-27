@@ -1,0 +1,6 @@
+vertices 64918 faces 117062 pins 38309 changed >0.01 deg 13874 max degrees 2.52182
+SHA256 035a4e2d5d3e50bcf2d68a443c6d4e577beb13c1003457feb5d58daa757ad96a
+shell samples 46840 p95 gradient jump 0.97779 -> 0.79349 per metre; change -18.85%
+wing samples 25197 p95 gradient jump 0.47396 -> 0.44151 per metre; change -6.85%
+hood samples 10398 p95 gradient jump 0.66788 -> 0.59468 per metre; change -10.96%
+door samples 6079 p95 gradient jump 2.50748 -> 1.65153 per metre; change -34.14%

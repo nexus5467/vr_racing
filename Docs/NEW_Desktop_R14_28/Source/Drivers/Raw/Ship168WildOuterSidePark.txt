@@ -1,0 +1,11 @@
+R167 CAR 0 expected=0 name=Player Car
+R166 CUT n=7711 metres=11689.48 driver=1 kind=1 speed=181.33 pushes=0 sparks=27 smoke=4 scuffs=2 audio=1
+R167 STRIKE tick=7712 at=11691.99 speed=181.228 kick=-0.01252 dir=1.000 kind=1
+R166 CUT n=8693 metres=13931.63 driver=0 kind=0 speed=141.42 pushes=1 sparks=44 smoke=76 scuffs=4 audio=2
+R167 ROAD slot=0 mass=1400 contacts=2 rear=0.2087 slip=0.5264 yaw=2.8430 counter=0.000 recovery=0.3000 saves=0 first=7712 trial=0.000 steer=0.0000 width=6.575 wide=35 settled=0.4167
+R167 TOW drafts=9 pulls=7 passes=1 brake=11 abort=8 block=6 clear=7 peak=2.440
+R168 CLOSE parallel=12 seconds=124.253 repeats=0 blocked=1 yields=1 swept=14
+R164 RESULT Ship168WildOuterSidePark stageMask=127 gates=14 launches=1 finished=True elapsed=633.399 slot=0 level=1 P=4 gap=1.210 pass=23 loss=21 chimes=45 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R166 HIT mode=2 attack=22 blocks=29 sides=1 rears=0 rubs=1 carhits=0 slides=2 recoveries=2 slip=2.845 pushes=2 peak=0.7095 sparks=44 smoke=76 sounds=2 scuffs=4 live=76 player=2 events=2 draws=35 banks=5 yaw=1.345 yields=19
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=29 rubs=0 lift=205 sides=2 contact=2 pushes=2 peak=0.710 activeCar=0 loc=13929.2 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13362 wall=32.29

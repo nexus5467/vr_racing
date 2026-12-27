@@ -376,7 +376,8 @@ Shader "VRRacing/R147/Showroom enamel"{
      // Keep long softbox reflections coherent across the 812 shoulder.
      // Use the flake for the buried colour layer, with lower slope on the film.
      float coach=(index==0 && surface==8)?1:0;
-     float3 filmRay=reflect(-view,SafeNormalize(n+peel*clear*(1-.78*coach)));
+     float3 panel=lerp(n,geometric,.42*clear);
+     float3 filmRay=reflect(-view,SafeNormalize(panel+peel*clear*(1-.78*coach)));
      float facing=saturate(dot(filmRay,keyDir));
      float scatter=exp2((facing-1)*10)*(.38+.62*weight);
      // Diffuse light from the paired shoulder banks at actual car heading.
@@ -390,17 +391,14 @@ Shader "VRRacing/R147/Showroom enamel"{
                   metal,clear,edge,key,scatter,flake,bodyHeight,n.y);
      float3 env=paintReflection(i.p,body,bodyHeight,side,filmRay,coat,weight,closeUp);
      float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
-     if(coach>.5){
-      // Keep a neutral clear reflection over the tinted metallic base.
-      float fres=.042+.82*Pow4(edge)*edge;
-      float3 clearLayer=env*(fres+.047*paint*metal);
-      spec=lerp(spec,clearLayer*1.22,.74);
-      float3 highlight=float3(1,.933,.839)*exp2((facing-1)*112)*weight;
-      spec+=highlight*.105;
-     }
-     spec+=float3(1,.931,.849)*exp2((facing-1)*47)*clear*(.046+.088*weight);
+     float3 sx=ddx(filmRay),sy=ddy(filmRay);
+     float footprint=max(dot(sx,sx),dot(sy,sy));
+     // Same varnish as the circuit. Gallery emitters subtend a wider angle.
+     spec+=R168Varnish(float3(1,.934,.862)*(.21+.41*weight),paint,
+                       facing,key,coat,metal,clear,.026+footprint*.64,coach);
      // Retain white cores, compress only the most grazing reflections. The
      // common output shoulder below handles the combined base and highlight.
+     if(coach>.5)spec*=1-.82*R168Return(i.original.xyz,n.y);
      lit+=R156Shoulder(spec);
     }else if(rubber||hide){
      // Diffuse rubber and fabric have a broad grazing response. They do not
@@ -584,9 +582,13 @@ Shader "VRRacing/R147/Showroom enamel"{
     }
     if(surface==9){
      float angle=1-saturate(abs(dot(geometric,view)));
-     float absorption=.146+.079*angle;
-     float alpha=min(.71,absorption+.47*Pow4(angle));
-     return half4(lit*float3(.93,1,.995)+float3(.008,.021,.024),alpha);
+     float path=rsqrt(.567+.433*(1-angle)*(1-angle));
+     float f=.042+.958*Pow4(angle)*angle;
+     float interfaces=2*f/(1+f);
+     float absorption=1-exp2(-.165*path);
+     float alpha=min(.74,interfaces+(1-interfaces)*absorption);
+     float3 tint=float3(.008,.027,.032)*(.35+.65*top);
+     return half4(lit*float3(.87,.975,1.01)+tint*path,alpha);
     }
     if(surface==12){
      float graze=edge*edge;

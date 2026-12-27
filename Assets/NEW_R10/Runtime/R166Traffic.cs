@@ -38,7 +38,7 @@ namespace VRRacing.Desktop
             return true;
         }
         void ClearImpacts(){
-            ClearTactics();
+            ClearTactics();StartPack();
             RearCount=SideHitCount=RubCount=RivalHitCount=SlideCount=StabilizedCount=0;
             DoorChallenges=SafetyYields=0;contestUntil=0;
             PeakYawRate=PeakSlip=LastClosingSpeed=yawKick=lastYaw=0;
@@ -253,6 +253,7 @@ namespace VRRacing.Desktop
         void RivalStrike(Pace source,Pace other,int kind,Vector3 normal,float force){
             if(source.air||other.air||source.portal||other.portal)return;
             RivalHitCount++;
+            RegisterBlow(source.number,other.number);
             float intensity=Mathf.Clamp01(force*(Level==0?.55f:Level==1?1:1.35f));
             float dir=Vector3.Dot(source.root.right,normal)>0?1:-1;
             Unsettle(source,-dir,intensity);Unsettle(other,dir,intensity*.65f);
@@ -269,13 +270,14 @@ namespace VRRacing.Desktop
                 float gap=Vector3.Dot(d,forward),x=Vector3.Dot(d,right);
                 if(gap>3.25f&&gap<=a.model.HalfLength+b.model.HalfLength+.62f&&
                    Mathf.Abs(x)<1.55f&&a.speed>b.speed+.85f){
+                    if(!PairReady(a.number,b.number))continue;
                     float delta=Mathf.Min(4,a.speed-b.speed);
                     a.speed-=delta*.73f;b.speed+=delta*.19f;
                     RivalStrike(a,b,2,forward,.26f+delta*.1f);return;
                 }
                 if(Mathf.Abs(gap)<1.8f&&Mathf.Abs(x)<a.model.HalfWidth+b.model.HalfWidth+.06f){
                     float approach=(a.curveYaw*a.speed-b.curveYaw*b.speed)*Mathf.Sign(x);
-                    if(approach>.82f){
+                    if(approach>.82f&&PairReady(a.number,b.number)){
                         a.speed*=.982f;b.speed*=.993f;
                         RivalStrike(a,b,1,right*Mathf.Sign(x),.23f+.18f*approach);return;
                     }
@@ -284,7 +286,7 @@ namespace VRRacing.Desktop
         }
         void CheckContact(Pace a,Vector3 world,Vector3 right,Vector3 ahead,float speed,
                           bool course,R161Flight ride){
-            if(a.air||a.portal||a.impactLock>0||touchCooldown>0||speed<12||ComfortProtected||
+            if(a.air||a.portal||speed<12||ComfortProtected||
                !driver||!body||body.isKinematic||!ride||ride.LockVehicle||Protected(ride))return;
             if(course){
                 if(!SafeRub(ride))return;
@@ -324,6 +326,8 @@ namespace VRRacing.Desktop
                     if(Mathf.Abs(Vector3.Dot(q,ahead))<5.8f&&Vector3.Dot(q,horizontal)>0&&q.sqrMagnitude<43)return;
                 }
             }
+            if(!PairReady(a.number,7)||a.impactLock>0||touchCooldown>0||pulseTime>0)return;
+            float fatigue=RegisterBlow(a.number,7);
             float sign=Mathf.Sign(side);
             float maxDV=Level==0?.16f:Level==1?.72f:1.48f;
             float kick=rear?.31f+.14f*closure:flank?.27f+.23f*closure:.155f+.012f*Mathf.Abs(a.speed-speed);
@@ -335,8 +339,9 @@ namespace VRRacing.Desktop
             if(rear)point+=normal*a.model.HalfLength-right*Mathf.Clamp(side*.5f,-.8f,.8f);
             else point+=normal*a.model.HalfWidth-ahead*Mathf.Clamp(dz*.5f,-1.7f,1.7f);
             R167Grip.Resolve(driver,ModelSlot(a.number),point,horizontal,kind,Level,closure,ref pulse,ref yawKick);
+            pulse*=fatigue;yawKick*=fatigue;
             PeakYawRate=Mathf.Max(PeakYawRate,Mathf.Abs(yawKick)*Mathf.Rad2Deg);
-            touchCooldown=Level==0?9:Level==1?6.7f:4.8f;
+            touchCooldown=Level==0?2.25f:Level==1?.84f:.42f;
             if(course)contestUntil=CourseMetres(a.number)+840;
             LastTouchDriver=a.number;LastTouchStation=CourseMetres(a.number);
             LastTouchSide=side>0?1:-1;LastContactZ=frame.InverseTransformPoint(world).z;

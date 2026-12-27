@@ -132,6 +132,7 @@ namespace VRRacing.Desktop
             var rims=new Dictionary<(float,bool),Material>();
             for(int k=0;k<book.cars.Length;k++){
                 var entry=book.cars[k];
+                R168Polish.Fit(entry.root,k);
                 var skin=k==1||k==6?saddle:neutral;
                 foreach(var mr in entry.root.GetComponentsInChildren<MeshRenderer>()){
                     var mats=mr.sharedMaterials;

@@ -1,0 +1,106 @@
+// Minimal Unity math shim for the pure motion law in R168Drift.cs.
+using System;
+static class Mathf {
+ public const float Deg2Rad=(float)Math.PI/180;
+ public static float Abs(float x)=>Math.Abs(x);
+ public static float Min(float x,float y)=>Math.Min(x,y);
+ public static float Max(float x,float y)=>Math.Max(x,y);
+ public static float Clamp(float x,float low,float high)=>Math.Max(low,Math.Min(high,x));
+ public static float Clamp01(float x)=>Clamp(x,0,1);
+ public static float MoveTowards(float from,float to,float step)=>Abs(to-from)<=step?to:from+Math.Sign(to-from)*step;
+ public static float Lerp(float from,float to,float t)=>from+(to-from)*Clamp01(t);
+ public static float InverseLerp(float from,float to,float x)=>Clamp01((x-from)/(to-from));
+}
+static class Drift {
+    /*MotionLaw*/
+    static int count,cycles;
+    static void Check(bool ok,string label){
+        if(!ok)throw new Exception(label);count++;
+    }
+    static Motion Slide(Tune p,float dt,float speed,float gas,int turn,bool comfort,out float beta){
+        Motion m=new Motion();m.Reset();float yaw=0;beta=0;
+        int steps=(int)MathF.Round(.48f/dt);
+        for(int i=0;i<steps;i++){
+            bool active=m.Step(p,dt,speed,beta,yaw,0,turn*.8f,gas,0,true,false,0,true,false,comfort,.82f);
+            Check(active&&m.dir==turn&&!m.settling,"hold");
+            Check(m.entries==1&&m.transfers==0&&m.catches==0,"no repeated entry");
+            Check(m.grip>=.25f&&m.grip<=1&&m.target<=p.angle+.001f,"bounded grip and target");
+            Check(m.drag>=0&&Mathf.Abs(m.lateral)<=p.arc+.001f,"bounded dissipative force");
+            Check(Mathf.Abs(m.yawAccel)<=(comfort?7.51f:14.01f),"bounded yaw");
+            // Synthetic single-axis integration. No road, tyre solver, engine
+            // or contacts here. Do not treat these values as lap telemetry.
+            yaw+=m.yawAccel*dt;beta-=yaw*dt/Mathf.Deg2Rad;
+        }
+        cycles++;
+        return m;
+    }
+    static void Main(){
+        Check(profiles.Length==12,"twelve cars");
+        for(int car=0;car<12;car++){
+            var p=profiles[car];
+            foreach(float dt in new[]{1f/120,1f/90,1f/60,1f/50})
+            foreach(float speed in new[]{5.5f,12,17,24,33,56}){
+                Motion coast=Slide(p,dt,speed,0,1,false,out float coastSlip);
+                Motion power=Slide(p,dt,speed,1,1,false,out float fullSlip);
+                Motion left=Slide(p,dt,speed,1,-1,false,out float leftSlip);
+                Motion soft=Slide(p,dt,speed,1,1,true,out float softSlip);
+                Check(coast.target<power.target&&coast.grip>power.grip,"pedal and rear grip");
+                var gas=power;var lift=coast;
+                gas.Step(p,dt,speed,-11,0,0,.8f,1,0,true,false,0,true,false,false,.82f);
+                lift.Step(p,dt,speed,-11,0,0,.8f,0,0,true,false,0,true,false,false,.82f);
+                Check(lift.drag>gas.drag,"compare drag at matched tyre and body slip");
+                Check(Mathf.Abs(fullSlip)>Mathf.Abs(coastSlip),"integrated power response");
+                Check(Mathf.Abs(fullSlip+leftSlip)<.0001f&&Mathf.Abs(power.lateral+left.lateral)<.0001f,"mirror symmetry");
+                Check(soft.target<power.target&&soft.grip>power.grip&&Mathf.Abs(softSlip)<Mathf.Abs(fullSlip),"comfort");
+                var even=power;
+                var oppose=power;
+                even.Step(p,dt,speed,-9,1.1f,.8f,0,.25f,0,false,false,0,true,false,false,.6f);
+                oppose.Step(p,dt,speed,-9,1.1f,.8f,-.7f,.25f,0,false,false,0,true,false,false,.6f);
+                Check(oppose.lateral<0&&Mathf.Abs(oppose.lateral)<=6.01f&&even.lateral==0,"countersteer unwinds previous heading");
+                Check(oppose.grip>even.grip,"catch re-engages the rear axle");
+                var stable=power;
+                stable.Step(p,dt,speed,-9,-1.1f,-.8f,-.7f,.25f,0,false,false,0,true,false,false,.6f);
+                Check(stable.lateral==0,"no extra lateral force once heading has changed");
+                var reversal=power;
+                for(int i=0;i<MathF.Ceiling(.16f/dt);i++)
+                    reversal.Step(p,dt,speed,-5f,.26f,.12f,-.74f,.55f,0,true,false,0,true,false,false,.42f);
+                Check(reversal.transfers==(car==11?0:1),"heavy reversal waits for load transfer");
+                for(int i=0;i<MathF.Ceiling(.16f/dt);i++)
+                    reversal.Step(p,dt,speed,-4.6f,.2f,.1f,-.74f,.55f,0,true,false,0,true,false,false,.42f);
+                Check(reversal.transfers==1&&reversal.dir<0,"sustained change of direction");
+                var change=power;
+                for(int i=0;i<MathF.Ceiling(.086f/dt);i++)
+                    change.Step(p,dt,speed,-12,.5f,.3f,-.73f,.4f,0,true,false,0,true,false,false,.6f);
+                Check(change.dir==1&&change.transfers==0,"short correction does not flip");
+                for(int i=0;i<MathF.Ceiling(.21f/dt);i++)
+                    change.Step(p,dt,speed,-4,.4f,.3f,-.73f,.4f,0,true,false,0,true,false,false,.6f);
+                Check(change.dir==-1&&change.transfers==1&&change.entries==1,"sustained opposite lock");
+                var caught=power;
+                for(int i=0;i<MathF.Ceiling(.14f/dt);i++)
+                    caught.Step(p,dt,speed,-15,.45f,.1f,-.5f,.25f,0,false,false,0,true,false,false,.75f);
+                Check(caught.settling&&caught.transfers==0&&caught.counter>.12f,"counter while releasing");
+                for(int i=0;i<MathF.Ceiling(.21f/dt);i++)
+                    caught.Step(p,dt,speed,0,0,0,0,.19f,0,false,false,0,true,false,false,0);
+                Check(caught.dir==0&&caught.grip==1&&caught.catches==1&&caught.lastSettle>0,"successful settle");
+                var quiet=power;
+                for(int i=0;i<MathF.Ceiling(.26f/dt);i++)quiet.Step(p,dt,speed,0,0,0,0,0,0,false,false,0,true,false,false,0);
+                Check(quiet.dir==0&&quiet.catches==0,"no counter without input");
+                var blocked=power;
+                Check(!blocked.Step(p,dt,speed,-7,0,0,1,1,0,true,false,0,false,false,false,1)&&blocked.grip==1,"cancel on flight or reset");
+                Check(!blocked.Step(p,dt,speed,0,0,0,1,1,0,false,false,0,true,false,false,1),"no automatic slide");
+                Check(!blocked.Step(p,dt,speed,0,0,0,0,1,0,true,false,0,true,false,false,1),"no slide on straight");
+                Check(!blocked.Step(p,dt,speed,0,0,0,1,1,.5f,true,false,0,true,false,false,1),"brake veto");
+                Check(!blocked.Step(p,dt,2,0,0,0,1,1,0,true,false,0,true,false,false,1),"parking speed veto");
+                Check(!blocked.Step(p,dt,speed,0,0,0,1,1,0,true,false,0,true,true,false,1),"wall veto");
+                Check(blocked.Step(p,dt,speed,0,0,0,.045f,1,0,false,true,-1,true,false,false,1)&&blocked.dir<0,"keyboard buffer");
+                var b=power;
+                b.Step(p,dt,speed,-8,0,0,1,.9f,.3f,true,false,0,true,false,false,1);
+                Check(b.settling&&b.lateral==0,"brake releases steering assist");
+                var wall=power;
+                wall.Step(p,dt,speed,-8,0,0,1,.9f,0,true,false,0,true,true,false,1);
+                Check(wall.settling&&wall.lateral==0,"wall releases steering assist");
+            }
+        }
+        Console.WriteLine("PASS {0} assertions, {1} isolated slide histories, 12 slots, 4 timesteps, 6 speeds.",count,cycles);
+    }
+}

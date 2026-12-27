@@ -1,0 +1,18 @@
+R160 BENCH name=Perf168BaseEight tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT bridge.request f=7136 real=22.671765 ms=0.334 count=0
+R161 EVENT bridge.ready f=7141 real=22.690862 ms=19.431 count=0
+R161 EVENT bridge.prepared f=7151 real=22.725494 ms=34.507 count=10
+R161 EVENT bridge.lods f=7168 real=22.763598 ms=74.196 count=612
+R161 EVENT bridge.detailFinished f=7177 real=22.788772 ms=100.387 count=8141
+R161 EVENT bridge.swap f=7294 real=23.042964 ms=2.840 count=6751
+R161 EVENT ocean.request f=7331 real=23.126828 ms=0.023 count=1
+R161 EVENT ocean.ready f=7435 real=23.557038 ms=430.233 count=0
+R161 EVENT ocean.restore f=7435 real=23.557157 ms=0.002 count=2
+R161 EVENT ocean.roots f=7435 real=23.557899 ms=0.418 count=5
+R161 EVENT ocean.companion f=7436 real=23.564206 ms=1.678 count=0
+R161 EVENT ocean.voices f=7437 real=23.568862 ms=0.449 count=0
+R161 EVENT ocean.skins f=7438 real=23.574102 ms=2.488 count=0
+R161 EVENT ocean.detailFinished f=7455 real=23.614783 ms=60.077 count=10037
+R166 HIT mode=1 attack=17 blocks=15 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=13008 mirrors=813 field=8 active=7 parked=False end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=15 rubs=0 lift=204 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=0.00 safe=False
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13011 wall=35.22

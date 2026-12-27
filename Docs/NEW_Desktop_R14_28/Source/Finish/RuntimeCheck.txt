@@ -1,0 +1,11 @@
+R168 SURFACE slot=1 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=2 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=3 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=4 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=5 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=6 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=7 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=8 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=9 panels=8 verifiedOrAdjusted=112 clones=8
+R168 SURFACE slot=10 panels=8 verifiedOrAdjusted=132 clones=8
+R168 SURFACE slot=11 panels=3 verifiedOrAdjusted=76 clones=3

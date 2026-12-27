@@ -28,12 +28,37 @@ float3 R156Base(float3 dye,float3 light,float3 beam,float3 ambient,
 }
 float3 R156Reflection(float3 env,float3 dye,float metal,float coat,float clear,float edge){
     float e2=edge*edge;
-    float f=.044+.87*e2*e2*edge;
+    float f=.041+.914*e2*e2*edge;
     // Slightly broader coloured return beneath a neutral dielectric film.
-    float3 tinted=(.026+.088*metal)*dye*(1-f);
-    return env*(.28*coat+.81*clear)*(f+tinted);
+    // R14.28. Tinted particles sit below a neutral varnish. Reduce the
+    // second return as the top interface becomes reflective.
+    float travel=1-f;
+    float3 tinted=(.021+.118*metal)*dye*travel*travel;
+    return env*(.26*coat+.85*clear)*(f+tinted);
 }
 float3 R156Shoulder(float3 spec){
-    return spec/(1+.49*max(spec.x,max(spec.y,spec.z)));
+    return spec/(1+.43*max(spec.x,max(spec.y,spec.z)));
+}
+// A finite light source lobe. Roughness changes width continuously,
+// and subpixel normal variation broadens the lobe without adding energy.
+float3 R168Varnish(float3 light,float3 dye,float facing,float key,float coat,
+                   float metal,float clear,float variance,float coach){
+    float off=max(0,1-facing);
+    float blur=1-coat;
+    float alpha2=.0044+.0022*(1-coach)+blur*blur*.085+min(.135,variance);
+    float q=alpha2+2*off;
+    float gloss=.0118*alpha2/(q*q);
+    float broad=.075/(.075+2*off);
+    float3 flake=lerp(float3(.084,.084,.084),dye*.38,saturate(metal));
+    return light*(clear*key)*(gloss+(.085+flake)*broad*broad);
+}
+// The underside of the 812 side outlet sees the lower door and the
+// wheel shroud. Its open-road probe cannot see these local occluders.
+float R168Return(float3 q,float ny){
+    float z=smoothstep(.27,.36,q.z)*(1-smoothstep(.75,.91,q.z));
+    float y=smoothstep(.31,.42,q.y)*(1-smoothstep(.65,.731,q.y));
+    // Six rays through the outlet lip on the 41 degree arch camera
+    // hit adjacent return faces with Y normals from -0.425 to -0.488.
+    return z*y*smoothstep(.835,.922,abs(q.x))*smoothstep(.173,.458,-ny);
 }
 #endif

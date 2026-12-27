@@ -131,6 +131,7 @@ Shader "VRRacing/NewR10/Enamel" {
     float rangeSq=dot(sight,sight);
     float3 v=sight*rsqrt(max(.000001,rangeSq));
     float3 n=SafeNormalize(i.n);
+    float3 panel=n;
     #if defined(_R153_NORMAL_MAP)
      float3 detail=UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap,sampler_BumpMap,i.uv),_BumpScale);
      float3 axis=i.tangent.xyz-n*dot(n,i.tangent.xyz);
@@ -169,13 +170,14 @@ Shader "VRRacing/NewR10/Enamel" {
     float2 dx=ddx(uv),dy=ddy(uv);
     float fine=1-smoothstep(1.44,10.24,rangeSq);
     float flake=0;
-    float3 film=n;
+    // Filter base-layer tangent relief beneath the sprayed varnish.
+    float3 film=wheel?n:SafeNormalize(lerp(n,panel,.42*clear*step(.5,_Finish.z)));
     [branch] if(!wheel&&fine>0&&_R10Capture.w==0){
      float2 grain=SAMPLE_TEXTURE2D_GRAD(_R12Grain,sampler_R12Grain,uv*5.4,dx*5.4,dy*5.4).ra;
      grain=(grain-float2(.594,.510))*fine;
      flake=dot(grain,float2(.66,.34));
      // Convert car-space relief to world axes, independent of eye and heading.
-     film=SafeNormalize(n+mul(R156Peel(grain,dx,dy),(float3x3)_R13Local)*clear*(1-.78*_Finish.w));
+     film=SafeNormalize(film+mul(R156Peel(grain,dx,dy),(float3x3)_R13Local)*clear*(1-.78*_Finish.w));
     }
     float3 ray=reflect(-v,film);
     float edge=1-saturate(dot(n,v));
@@ -204,7 +206,7 @@ Shader "VRRacing/NewR10/Enamel" {
                        key,scatter,flake,lerp(1,body.y,active),n.y);
     // The 160 px faces subtend about 93 degrees. Match the mip to the
     // reflected angular footprint including the view direction at close range.
-    float3 nx=ddx(n),ny=ddy(n);
+    float3 nx=ddx(film),ny=ddy(film);
     float variance=dot(nx,nx)+dot(ny,ny);
     float3 rx=ddx(ray),ry=ddy(ray);
     float footprint=max(dot(rx,rx),dot(ry,ry));
@@ -212,12 +214,22 @@ Shader "VRRacing/NewR10/Enamel" {
     float wheelMip=2.03+1.73*saturate(variance*145)+3.5*(1-coat)*(1-coat)+.34*edge;
     // Reuse the filtered route sample. A smoother film has a tighter
     // angular response on the 812, without sharpening high-variance edges.
-    mip-=.19*_Finish.w/(1+4200*footprint);
+    // Give every painted body a readable skyline on wide panels. High
+    // gradients use the original footprint to keep the silhouette stable.
+    mip-= (.16+.075*_Finish.w)*clear/(1+4200*footprint);
+    float lip=0;
+    [branch] if(_Finish.w>.5){
+        lip=R168Return(i.local,n.y);
+        mip+=1.48*lip;
+        // The long side panels are polished, but their very narrow skyline
+        // bands should not resolve as hard stripes from the 160-pixel atlas.
+        mip+=.39*(1-smoothstep(.23,.71,abs(n.y)));
+    }
     float3 env=R10Env(ray,wheel?wheelMip:min(4.6,mip));
     float lum=dot(env,float3(.22,.69,.09));
     // Lift the actual skyline in the LDR captures, preserving the relative
     // brightness of the dark road, warm city windows and tunnel lights.
-    env*=wheel?1.05+1.66*lum*lum:1.27+1.42*smoothstep(.075,.52,lum)+.94*lum*lum;
+    env*=wheel?1.05+1.66*lum*lum:1.33+1.54*smoothstep(.092,.49,lum)+.79*lum*lum;
     env*=1-.79*_R144Sky.w*active;
     env+=sky*(wheel?.055+.26*smoothstep(-.16,.52,ray.y):.018+.32*smoothstep(-.045,.24,ray.y))+bounce*(1.1+edge);
     // In the deep tunnel the probe has almost no horizon. Reflect a broad
@@ -231,10 +243,6 @@ Shader "VRRacing/NewR10/Enamel" {
     [branch] if(_R165Arrival.w>0&&!wheel)
         pierLight(i.ws,n,ray,coat,paint,env,lit);
     float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
-    // Keep the integrated solar glint bounded at sharp creases in stereo.
-    float spread=1+min(38,variance*290+footprint*76);
-    float glint=exp2((facing-1)*510/spread)/spread;
-    spec+=direct*clear*key*(.178*exp2((facing-1)*38)+2.54*glint);
     [branch] if(wheel){
      // Wheel_02 puts white spokes and sidewall lettering in the same
      // atlas. Only its metallic pixels get a polished return. Wheel_03
@@ -246,12 +254,13 @@ Shader "VRRacing/NewR10/Enamel" {
      float3 rubber=sky*(.004+.019*edge*edge)*(.38+.62*top);
      float3 rim=env*(.074+.16*edge*edge*edge*edge*edge)+direct*(.093*key*scatter);
      spec=lerp(rubber,rim,polished);
+    }else{
+     // The factory clear coat already includes the air interface. Do
+     // not apply a second white rim to the 812 at grazing incidence.
+     spec+=R168Varnish(direct,paint,facing,key,coat,metal,clear,
+                        variance*1.3+footprint*.34,_Finish.w);
     }
-    if(_Finish.w>.5){
-     float fres=.042+.82*Pow4(edge)*edge;
-     float3 filmSpec=env*(fres+.047*paint*metal);
-     spec+=.28*filmSpec+direct*(.13*key*exp2((facing-1)*124));
-    }
+    spec*=1-.82*lip;
     lit+=wheel?spec/(1+.42*max(spec.x,max(spec.y,spec.z))):R156Shoulder(spec);
     lit*=ao*lerp(1,.55+.45*smoothstep(.06,.53,body.y),active);
     if(_Finish.w>.5)lit=R156DoorFold(lit,i.local);

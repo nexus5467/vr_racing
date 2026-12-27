@@ -25,7 +25,11 @@ namespace VRRacing.Desktop
         void Update(){
             bool near=!roster || !roster.CurrentCar || roster.CurrentCar.transform.position.x < -1350;
             int n=pieces==null?0:pieces.Length;
-            int end=near?n:Mathf.Min(n,cursor+22);
+            // R14.28. Budget cloning while the ramp is still far away.
+            // Always complete immediately at the final visibility threshold.
+            int start=cursor;
+            int end=near?n:Mathf.Min(n,cursor+18);
+            double until=Time.realtimeSinceStartupAsDouble+.00062;
             while(cursor<end){
                 var p=pieces[cursor++];
                 GameObject go=p.source;
@@ -37,6 +41,7 @@ namespace VRRacing.Desktop
                     t.localScale=p.scale;
                 }
                 go.SetActive(true);
+                if(!near && (cursor-start)%4==0 && Time.realtimeSinceStartupAsDouble>=until)break;
             }
             if(cursor>=n){
                 enabled=false;pieces=null;

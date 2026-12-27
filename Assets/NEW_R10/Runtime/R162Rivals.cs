@@ -368,6 +368,7 @@ namespace VRRacing.Desktop
                 ClosestPlayer=Mathf.Min(ClosestPlayer,Vector3.Distance(a.p,p));
                 for(int j=0;j<i;j++)ClosestPair=Mathf.Min(ClosestPair,Vector3.Distance(a.p,order[j].p));
             }
+            ReviewPack(dt);
             if(place!=Position){
                 if(place<Position)Passes+=Position-place;
                 if(place==1||Position==1)LeadChanges++;
@@ -422,6 +423,13 @@ namespace VRRacing.Desktop
                     float margin=8.6f+.32f*closing+closing*closing/27;
                     if(-lead<margin&&Mathf.Abs(separation)<(a.lane==0&&player.z>2860&&player.z<2940?5.2f:3.3f))
                         desired=Mathf.Min(desired,Mathf.Max(0,playerSpeed+(-lead-8.6f)*.78f));
+                }
+                // At the spline handoff an inside driver can be caught
+                // by the player in the shared bend. Maintain the lead
+                // until the lateral line has actually opened up.
+                if(ThroughRace&&a.lane==0&&q.z<2930&&lead>0&&lead<9&&Mathf.Abs(separation)<4.65f){
+                    float floor=playerSpeed+Mathf.Clamp((8-lead)*.84f,0,2.7f);
+                    desired=Mathf.Max(desired,floor);
                 }
                 if(lead>=0&&lead<10&&Mathf.Abs(separation)<3.48f&&a.lane!=0)
                     desired=Mathf.Max(desired,playerSpeed+2.6f);

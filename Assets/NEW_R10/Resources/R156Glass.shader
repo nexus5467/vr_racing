@@ -22,22 +22,26 @@ Shader "VRRacing/R156/Laminated shell"
     [branch] if(_Inside>.5)return half4(.013,.038,.048,.008);
     float3 v=GetWorldSpaceNormalizeViewDir(i.ws),n=SafeNormalize(i.n);
     float nv=saturate(abs(dot(v,n)));
-    float rim=Pow4(1-nv);
+    // R14.28. Coated two-interface window, matched to the showroom.
+    float rim=Pow4(1-nv)*(1-nv);
+    float f=.042+.958*rim;
+    float pair=2*f/(1+f);
+    float path=rsqrt(.567+.433*nv*nv);
     float3 r=reflect(-v,n);
     float spread=dot(fwidth(r),float3(1,1,1));
-    float3 site=R10Env(r,1.36+min(1.75,spread*18));
+    float3 site=R10Env(r,1.04+min(2.07,spread*17));
     float3 sky=max(_R144Sky.rgb,.035);
     float day=saturate(_R144Bounce.w)*(1-saturate(_R144Sky.w));
     float3 horizon=sky*(.11+.26*smoothstep(-.19,.64,r.y));
     float3 reflected=site*lerp(.60,1.08,day)+horizon+_R144Bounce.rgb*.32;
-    float opticalDepth=.236+.082*(1-nv);
-    float ratio=.091+.51*rim;
-    // A thicker, cool laminate reads at the edge opposite the sky.
-    reflected*=float3(.72,.88,1.02);
-    float3 green=float3(.009,.035,.061)*(.32+.72*sky);
-    float alpha=opticalDepth+ratio;
-    float3 c=green*opticalDepth+reflected*ratio;
-    return half4(c/max(alpha,.001),min(alpha,.63));
+    // Absorption acts on transmitted light only. A neutral reflected
+    // sky is visible at grazing angles, with a cooler transmitted cabin.
+    float absorption=1-exp2(-.253*path);
+    float ratio=min(.78,pair);
+    float alpha=ratio+(1-ratio)*absorption;
+    float3 green=float3(.006,.031,.04)*(.3+.68*sky);
+    float3 c=green*((1-ratio)*absorption)+reflected*ratio*float3(.89,.98,1.015);
+    return half4(c/max(alpha,.001),alpha);
    }
    ENDHLSL
   }

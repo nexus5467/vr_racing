@@ -1,0 +1,9 @@
+pixel 1020 453 triangle  80888 Ny -0.4252 mask 0.9634 direct spec multiplier 0.2100
+pixel 1041 442 triangle 101250 Ny -0.4587 mask 1.0000 direct spec multiplier 0.1800
+pixel 1060 431 triangle 101947 Ny -0.4879 mask 1.0000 direct spec multiplier 0.1800
+pixel 1077 423 triangle 101126 Ny -0.4882 mask 1.0000 direct spec multiplier 0.1800
+pixel 1090 418 triangle 101819 Ny -0.4756 mask 1.0000 direct spec multiplier 0.1800
+pixel 1102 410 triangle 113911 Ny -0.4387 mask 0.9869 direct spec multiplier 0.1907
+pixel 1059 427 triangle  84621 Ny +0.1254 mask 0.0000 direct spec multiplier 1.0000
+pixel 1090 490 triangle  95559 Ny +0.0303 mask 0.0000 direct spec multiplier 1.0000
+pixel 1085 532 triangle 101883 Ny +0.5661 mask 0.0000 direct spec multiplier 1.0000

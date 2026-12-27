@@ -1,0 +1,8 @@
+R167 CAR 0 expected=0 name=Player Car
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=11 pulls=10 passes=2 brake=10 abort=9 block=5 clear=7 peak=2.440
+R168 CLOSE parallel=23 seconds=354.937 repeats=0 blocked=0 yields=9 swept=0
+R164 RESULT Ship168SixPark stageMask=127 gates=10 launches=1 finished=True elapsed=634.149 slot=0 level=1 P=5 gap=1.629 pass=14 loss=16 chimes=32 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R166 HIT mode=1 attack=27 blocks=14 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=6 active=5 parked=True end=6 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=21 blocks=14 rubs=0 lift=150 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=5 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=31.72

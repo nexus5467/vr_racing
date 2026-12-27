@@ -94,7 +94,7 @@ namespace VRRacing.BridgeExt
 
         Scene _bridgeScene;
         bool _loadStarted, _loadDone, _swapped;
-        readonly List<Renderer> _hidden = new List<Renderer>();
+        readonly List<Renderer> _hidden = new List<Renderer>(7552);
         Material _runtimeBridgeSky;
         bool _sharedDaySky;
         float _nextPlayerFindTime;
@@ -211,7 +211,12 @@ namespace VRRacing.BridgeExt
             distanceToSeam = Vector3.Dot(player.position - seamPoint, seamForward);
 
             if (!_loadStarted && distanceToSeam > -preloadDistance) StartCoroutine(LoadBridgeAsync());
-            if (_loadDone && !_swapped && distanceToSeam > -swapDistance) Swap();
+            if (_loadDone && !_swapped) {
+                if (distanceToSeam > -swapDistance) Swap();
+                else if (distanceToSeam < -preloadDistance - 30f && _hidden.Count != 0)
+                    UndoRetire();
+                else if (distanceToSeam > -preloadDistance) RetireDistant();
+            }
 
             if (!PausedByExternalStreamer)
                 ApplyAtmosphere(distanceToSeam);
@@ -340,18 +345,55 @@ namespace VRRacing.BridgeExt
             VRRacing.Desktop.R161Trace.End("bridge.prepared",start,_prepared.Count);
         }
 
-        sealed class Set { public GameObject root; public Renderer[] renderers; public bool atSeam; }
+        sealed class Set { public GameObject root; public Renderer[] renderers; public bool atSeam; public int live,scan; }
         readonly Dictionary<string,Set> _prepared=new Dictionary<string,Set>();
         Set Prepare(string key,GameObject go)
         {
             var group = new Set { root=go,renderers=go.GetComponentsInChildren<Renderer>(true) };
+            group.live=group.renderers.Length;
             group.atSeam=EndsAtSeam(group.renderers);
             _prepared[key]=group;
             return group;
         }
+        // NEW R14.28. Compact only the private snapshot. A renderer is eligible
+        // only if the distance culler already hid it, well behind the player.
+        // No colliders, components near the seam or active sight lines change.
+        void RetireDistant()
+        {
+            int left = 126;
+            foreach (var pair in _prepared)
+            {
+                var g = pair.Value;
+                if (g.atSeam || !g.root || !g.root.activeInHierarchy) continue;
+                while (g.scan < g.live && left-- > 0)
+                {
+                    var r = g.renderers[g.scan];
+                    if (!r || !r.enabled || !r.forceRenderingOff ||
+                        (r.bounds.center - player.position).sqrMagnitude < 900f * 900f)
+                    {
+                        g.scan++;
+                        continue;
+                    }
+                    r.enabled = false;
+                    _hidden.Add(r);
+                    g.renderers[g.scan] = g.renderers[--g.live];
+                    g.renderers[g.live] = r;
+                }
+                if (left <= 0) break;
+            }
+        }
+
+        void UndoRetire()
+        {
+            foreach (var r in _hidden) if (r) r.enabled = true;
+            _hidden.Clear();
+            foreach (var g in _prepared.Values) { g.scan = 0; g.live = g.renderers.Length; }
+        }
+
         void Swap()
         {
             var trace = VRRacing.Desktop.R161Trace.Now;
+            VRRacing.Desktop.R161Trace.End("bridge.prefilter",trace,_hidden.Count);
             _swapped = true;
             state = "swapped";
 
@@ -373,8 +415,9 @@ namespace VRRacing.BridgeExt
                     continue;
                 }
 
-                foreach (var r in group.renderers)
+                for (int k = 0; k < group.live; k++)
                 {
+                    var r = group.renderers[k];
                     if (!r || !r.enabled) continue;
                     r.enabled = false;
                     _hidden.Add(r);
@@ -410,8 +453,7 @@ namespace VRRacing.BridgeExt
         [ContextMenu("Restore Stone Forest")]
         public void Restore()
         {
-            foreach (var r in _hidden) if (r != null) r.enabled = true;
-            _hidden.Clear();
+            UndoRetire();
             _swapped = false;
             RestoreAtmosphere();
             state = "restored";
@@ -419,6 +461,7 @@ namespace VRRacing.BridgeExt
 
         void OnDisable()
         {
+            if (!_swapped && _hidden.Count > 0) UndoRetire();
             VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
             if (!PausedByExternalStreamer)
                 RestoreAtmosphere();

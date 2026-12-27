@@ -86,7 +86,15 @@ namespace VRRacing.EditorTools
         [MenuItem("VR Racing/Build Windows Player")]
         public static void BuildWindowsPlayer()
         {
-            BuildPcvr(ReleasePlayerPath, BuildOptions.None);
+            // NEW R14.28. Keep the existing menu destination. CI may target
+            // an isolated versioned output without overwriting the last build.
+            string output = Application.isBatchMode
+                ? System.Environment.GetEnvironmentVariable("VR_RACING_BUILD_DIR")
+                : null;
+            if (!string.IsNullOrWhiteSpace(output) && !Path.IsPathRooted(output))
+                throw new System.ArgumentException("VR_RACING_BUILD_DIR requires an absolute path");
+            BuildPcvr(string.IsNullOrWhiteSpace(output) ? ReleasePlayerPath :
+                Path.Combine(output, "VRRacing.exe"), BuildOptions.None);
         }
 
         [MenuItem("VR Racing/Build Windows Player (Development)")]

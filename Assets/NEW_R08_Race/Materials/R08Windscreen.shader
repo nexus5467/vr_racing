@@ -68,7 +68,7 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     dots=lerp(dots,3.14*radius*radius,smoothstep(.55,1.35,aa));
     float seal=max(enamel,dots*(1-smoothstep(.04,.085,edge)));
     float3 n=normalize(float3(x*(.61-.14*t),2.06+.21*(1-t),1));
-    float fr=pow(1-saturate(abs(dot(n,v))),4);
+    float fr=Pow4(1-saturate(abs(dot(n,v))));
     float3 ray=reflect(-v,n);
     float3 q=p+ray*clamp((p.y-.862)/max(-ray.y,.005),0,1.5);
     float sheen=exp2(-abs(q.z-.272+.42*q.x*q.x)*65)+.53*exp2(-abs(q.z-.195+.27*q.x*q.x)*147);
@@ -76,7 +76,13 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     float dial=exp2(-abs(dome-1)*22)*(1-smoothstep(.12,.6,abs(q.x+.38)));
     float topTint=1-smoothstep(.024,.202,top*2.12);
     float fringe=1-smoothstep(.028,.23,edge);
-    float reflectance=(_Glare*(.46*sheen+.24*dial)+.11*fr)*smoothstep(0,.31,-ray.y);
+    // R14.28. The instrument cowl reflects on the cabin side only.
+    // Filter the narrow features in the reflected surface rather than
+    // increasing windshield opacity over the centre of the road.
+    float2 cone=fwidth(q.xz);
+    float instrument=(.46*sheen+.24*dial)/(1+13*max(cone.x,cone.y));
+    float cabinSide=smoothstep(0,.22,-dot(n,v));
+    float reflectance=(_Glare*instrument+.11*fr)*smoothstep(0,.31,-ray.y)*cabinSide;
     float light=saturate(_R144Bounce.w)*(1-saturate(_R144Sky.w));
     float aperture=saturate(.35+.65*light);
     reflectance*=aperture;
@@ -106,14 +112,14 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     alpha=saturate(alpha+.56*absorb+.15*reveal);
     float glossMip=.88+min(1.95,length(fwidth(ray))*19);
     if(_R10Capture.x+_R10Capture.y>.5){
-     float cabinSide=smoothstep(0,.22,-dot(n,v));
      float3 reflected=R10Env(TransformObjectToWorldDir(ray),glossMip+cabinSide*.86);
      reflected=reflected*(.44+.59*light)+.44*_R144Bounce.rgb;
      // Two interface reflections, combined before alpha blending.
-     float outer=.058+.69*(2*fres/(1+fres))+.059*topTint;
-     reflected*=float3(.82,1.01,1.09)*1.13;
-     float inner=.004+.022*fringe+.033*topTint+.009*abs(u);
+     float outer=min(.78,2*fres/(1+fres))+.054*topTint;
+     reflected*=float3(.92,.99,1.035)*1.08;
+     float inner=.004+(.014+.11*fres)*fringe+.03*topTint+.013*abs(u);
      float amount=lerp(outer,inner,cabinSide)*saturate(1-seal);
+     alpha*=1-amount;
      tint=(tint*alpha+reflected*amount)/max(.012,alpha+amount);
      alpha=saturate(alpha+amount);
     }

@@ -1,0 +1,19 @@
+test,slot,cars,level,intensity,protected,gates,finishers,parked,samples_5hz,parallel,seconds,repeats,suppressed,yields,swept,sides,rears,rubs,ai_hits,slides,recoveries,pushes,peak,drafts,pulls,passes,abort,quick_reversals,where
+Ship168AltParkLeft,0,8,1,1,False,14,8,True,3339,16,234.710,0,0,1,0,0,0,0,0,0,0,0,0.0000,9,7,1,8,0,
+Ship168CalmPark,0,8,1,0,False,14,8,True,3344,10,249.611,0,0,5,0,0,0,0,0,0,0,0,0.0000,8,3,0,8,0,
+Ship168EasyPark,0,8,0,1,False,14,8,True,3437,12,120.203,0,0,1,0,0,0,0,0,0,0,0,0.0000,8,7,1,7,0,
+Ship168FourPark,0,4,1,1,False,6,4,True,3344,18,417.222,0,0,7,1,0,0,1,0,1,1,1,0.1587,4,3,1,3,0,
+Ship168Park,0,8,1,1,False,14,8,True,3344,11,190.607,0,0,1,0,0,0,0,0,0,0,0,0.0000,9,7,1,8,0,
+Ship168ProPark,0,8,2,1,False,14,8,True,3344,12,98.501,0,0,1,0,0,0,0,0,0,0,0,0.0000,10,8,3,7,0,
+Ship168SixPark,0,6,1,1,False,10,6,True,3344,23,354.937,0,0,9,0,0,0,0,0,0,0,0,0.0000,11,10,2,9,0,
+Ship168SoftPark,0,8,1,1,True,14,8,True,3344,12,235.060,0,0,6,0,0,0,0,0,0,0,0,0.0000,10,5,0,10,0,
+Ship168WakePark,0,8,1,1,False,14,8,True,3344,11,190.607,0,0,1,0,0,0,0,0,0,0,0,0.0000,9,7,1,8,0,
+Ship168WildChainOuterSidePark,0,8,1,2,False,14,8,True,3341,11,127.753,0,1,1,14,1,0,1,0,2,2,2,0.7095,11,8,1,10,0,
+Ship168WildChainRearPark,0,8,1,2,False,14,8,True,3340,16,135.854,1,1,3,3,1,1,1,0,3,3,3,1.2392,9,7,1,8,2,0@11485.52 0@11521.13
+Ship168WildCounterOuterSidePark,0,8,1,2,False,14,8,True,3340,12,125.603,0,1,1,12,1,0,1,0,2,2,2,0.7095,9,7,1,8,0,
+Ship168WildOuterSidePark,0,8,1,2,False,14,8,True,3340,12,124.253,0,1,1,14,1,0,1,0,2,2,2,0.7095,9,7,1,8,0,
+Ship168WildPark,0,8,1,2,False,14,8,True,3344,7,107.052,0,0,5,4,0,0,0,1,2,2,0,0.0000,8,6,1,7,0,
+Ship168WildParkRight,0,8,1,2,False,14,8,True,3344,8,107.352,0,0,5,4,0,0,0,1,2,2,0,0.0000,8,6,1,7,0,
+Ship168WildRearPark,0,8,1,2,False,14,8,True,3340,13,120.903,0,1,1,4,0,1,1,1,4,4,2,1.2392,10,7,1,9,0,
+Ship168WildRejoinRearPark,0,8,1,2,False,14,8,True,3340,12,142.354,0,1,2,4,0,1,1,1,4,4,2,1.2392,10,6,1,9,0,
+Ship168WildSidePark,0,8,1,2,False,14,8,True,3344,9,97.951,0,0,1,0,0,0,0,0,0,0,0,0.0000,10,6,1,9,3,0@11843.15 0@11880.01 0@11907.78

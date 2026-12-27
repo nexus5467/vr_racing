@@ -1,0 +1,14 @@
+R168 SURFACE slot=9 panels=8 verifiedOrAdjusted=112 clones=8
+R164 grid owned by full-course rivals
+STAGE City t=0 kmh=0.1 real=0.24
+R160 BENCH name=Reel168SkidFlick tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=False vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R166 ROLL 48000 Stereo
+R166 ENDTAKE 360
+R168 SKID slot=9 m=326 turns=3 peak=20.470 edge=10.731 measures=3,2,1.0000,0.000,3
+ROUND BENCH done=True turns=3 m=326

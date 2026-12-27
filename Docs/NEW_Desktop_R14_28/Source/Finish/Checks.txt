@@ -1,0 +1,16 @@
+812 verified 64918 vertices, 117062 outward triangles
+ClassicV8Fastback_Body.asset 6028 paint normals changed. All other bytes identical after EOL normalization.
+ElectricSportsSaloon_Body.asset 4357 paint normals changed. All other bytes identical after EOL normalization.
+Hypercar_Body.asset 4036 paint normals changed. All other bytes identical after EOL normalization.
+PocketRocketHatch_Body.asset 2537 paint normals changed. All other bytes identical after EOL normalization.
+RallyHatchback_Body.asset 4592 paint normals changed. All other bytes identical after EOL normalization.
+TargaSportsCar_Body.asset 3862 paint normals changed. All other bytes identical after EOL normalization.
+TrackDayCoupe_Body.asset 4029 paint normals changed. All other bytes identical after EOL normalization.
+WidebodyDriftCoupe_Body.asset 4084 paint normals changed. All other bytes identical after EOL normalization.
+8 baked primary surfaces, 22 import parts. Eligible native split corners: 136 148 88
+R10Enamel 16 stages passed
+R147Finish 12 stages passed
+R156Glass 4 stages passed
+R13Screen 4 stages passed
+R08Windscreen 4 stages passed
+40 D3D11 stages including stereo instancing, normal maps, rally livery, depth.

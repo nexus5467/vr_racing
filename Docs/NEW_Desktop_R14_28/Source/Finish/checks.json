@@ -1,0 +1,35 @@
+{
+  "ClassicV8Fastback_Body.asset": {
+    "normals": "2c3f26429cce686586fccf8030e380c178f96ffd2e92aa57f05ad8e7d47ddf23",
+    "nonpaint": "9c95eb76ec5aacf98b9f95063dcd98691f99541d68a2445c80c81b9ac10df87e"
+  },
+  "ElectricSportsSaloon_Body.asset": {
+    "normals": "6a27112a6f0f2eaf4d627180a6f75a99662a9b255efe5c5d647c965ee7098f26",
+    "nonpaint": "cf3546f7bf61d136e38a2941aa93f4f13c336ef88e5147eeed9fd7a8178ea7d9"
+  },
+  "Hypercar_Body.asset": {
+    "normals": "b22a81429fd894a1863543258718f62aed56d8d6835beb46a7f907e4bf57629c",
+    "nonpaint": "6e6edc7c08efb38c37eb4ef8ae35fcf0e6e662e67275a08b86af024cccb8fef4"
+  },
+  "PocketRocketHatch_Body.asset": {
+    "normals": "7fc47312736d1eceb3fb3981541f1efa46bda33f9171ff0497a4f69fd9528b12",
+    "nonpaint": "c79f80d0b1b0a65517ae0ab1099a2b58144c4e693151d823c8471c7f6b1de0f7"
+  },
+  "RallyHatchback_Body.asset": {
+    "normals": "d2e8f8401e7f075bac81805c974eb2629025562e2da483ede13ce0c2212b5456",
+    "nonpaint": "625e399affe1373f002d04c4d9931b53d8137e412765ec01a63ac44b143e857a"
+  },
+  "TargaSportsCar_Body.asset": {
+    "normals": "23876f424701b12b1e5475ab6cc4325040abe74ae4f117a39132186a9d08acd8",
+    "nonpaint": "cc83daa63abcac0c0c6ce621c1a9eeafee3e8d002b742e0e8e479a91586a4780"
+  },
+  "TrackDayCoupe_Body.asset": {
+    "normals": "9e9d76dcf7fd593bcd3a97a662eccb9ec904a362cd1df279e28737c146f49410",
+    "nonpaint": "5a89c49867832834409656d264e6ad881f3576add53e8cf319563a6a6b1c648f"
+  },
+  "WidebodyDriftCoupe_Body.asset": {
+    "normals": "ca3036f1cbff5fbf4aeac6be51ab601336f3b02361c47878bd9f58a44fff0be9",
+    "nonpaint": "25df64587833e201ed6fe7ae3253890970192bdb6724767231c2bdfa7143e56c"
+  },
+  "R168Polish.bytes": "b6932bc312a343f3692e634e5cb7c7ea0016ac584f08f4c52a65192815d00577"
+}
