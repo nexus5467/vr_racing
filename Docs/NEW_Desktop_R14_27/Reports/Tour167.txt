@@ -1,0 +1,30 @@
+R166 rivals ready 7 drivers, 5 model sets
+R164 grid owned by full-course rivals
+STAGE City t=0 kmh=0.1 real=0.15
+R160 BENCH name=tour tier=2 target=2 dimensions=640x480 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+ROAD AUDIO True 48000 Stereo
+R164 ROLL part=0 frame=0 t=2.83 track=8
+STAGE Spiral t=2602 kmh=0.0 real=25.39
+R164 ROLL part=1 frame=180 t=224.17 track=4632
+STAGE Stone t=7630 kmh=123.3 real=63.58
+R164 ROLL part=2 frame=360 t=275.43 track=640
+STAGE Exit t=10128 kmh=108.9 real=91.01
+R164 ROLL part=3 frame=540 t=349.33 track=486
+STAGE Bridge t=11050 kmh=154.6 real=106.33
+R164 ROLL part=4 frame=720 t=372.53 track=202
+STAGE Ocean t=12649 kmh=176.1 real=128.20
+R164 ROLL part=5 frame=900 t=429.30 track=306
+R166 EFFECT n=12968 m=422 stage=5 cut=5 frame=989 kind=0 hits=0
+STAGE Finale t=16329 kmh=140.3 real=160.75
+R164 ROLL part=6 frame=1080 t=591.10 track=1998
+R164 ROLL part=7 frame=1260 t=624.90 track=3368
+R164 ROLL part=8 frame=1440 t=631.27 track=3626
+R161 CROSS lane=1 local=(555.04, 126.92, 3060.79) support=False flat=False kmh=146.51
+R164 ROLL part=9 frame=1620 t=638.50 track=3918
+R164 TOUR LINE elapsed=634.293 P=4 valid=True pass=13 loss=11 both=0.00 portals=14
+R164 ROLL part=10 frame=1800 t=660.63 track=4504
+R164 ROLL part=11 frame=1980 t=666.63 track=4504
+R166 EFFECTS contacts=0 yaw=0.000 rears=0 sides=0 slides=2/2 sparks=20 smoke=40 paint=2 audio=1 entries=8 parked=True/True
+R165 TOUR rubs=1 sides=0 pushes=0 peak=0.000 signals=3/1/1 active=7 finishers=8 bays=7 shine=1 parked=True/True
+R167 FILM drafts=9 pulls=5 passes=1 dents=0 lenses=0
+ROUND FILM 2160 errors=0 part=12 parked=True show=True stable=True AI=True/True/True near=0.78 stages=7 chimes=1 jump=1/1 p=(-12604.10, 28.06, -600.70) m=4504

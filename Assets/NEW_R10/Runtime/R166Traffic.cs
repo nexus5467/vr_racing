@@ -38,6 +38,7 @@ namespace VRRacing.Desktop
             return true;
         }
         void ClearImpacts(){
+            ClearTactics();
             RearCount=SideHitCount=RubCount=RivalHitCount=SlideCount=StabilizedCount=0;
             DoorChallenges=SafetyYields=0;contestUntil=0;
             PeakYawRate=PeakSlip=LastClosingSpeed=yawKick=lastYaw=0;
@@ -58,6 +59,16 @@ namespace VRRacing.Desktop
             if(ahead< -4.5f&&a.speed>velocity+1.5f&&Level==2)return true;
             return Mathf.Abs(ahead)<3.25f&&side>1.94f&&Mathf.Abs(velocity-a.speed)<6;
         }
+        // Reserve side space for a car that could actually come alongside.
+        // A runner twenty metres up the bridge must not displace an AI
+        // into the human already beside it. Include two seconds of closing
+        // speed and a braking reserve before borrowing that runner's strip.
+        bool CanBorrowStrip(Pace a,Pace b,float s){
+            if(s<10920||s>13090||Mathf.Abs(a.s-PlayerProgress)>10||!ApproachPair(a,b))return false;
+            float gap=b.s-a.s;
+            float closing=Mathf.Max(0,(a.speed-b.speed)*Mathf.Sign(gap));
+            return Mathf.Abs(gap)>10+closing*2+closing*closing/18;
+        }
         void AdjustTraffic(Pace a,float s,float lead,float side,float speed,float dt,
                            ref float aim,ref float rate,ref float shift){
             a.blockRest=Mathf.Max(0,a.blockRest-dt);
@@ -69,9 +80,21 @@ namespace VRRacing.Desktop
                 a.shield=Level==2?1.32f:.94f;
                 a.blockRest=8;DoorChallenges++;BlockCount++;DefenseCount++;
             }
+            // Peel off behind a car on the opposite side of the fork.
+            // Acquire a full length of longitudinal clearance before our
+            // branch starts moving sideways across the main road.
+            if(a.alternate&&s>14535&&s<14745&&a.lateral<1.1f&&lead<0&&lead>-14&&Mathf.Abs(side)<6)
+                rate=Mathf.Min(rate,Mathf.Max(0,speed+(-lead-8.7f)*1.65f));
+            // On the bridge, begin yielding before running out of shoulder
+            // when a rear quarter would otherwise be trapped at the wall.
+            if(s>10920&&s<13090&&Mathf.Abs(a.lateral)>7.43f&&gap<-2.65f&&gap>-5.6f&&
+               Mathf.Abs(side)<2.64f&&a.lateral*side>0&&a.skidTime<=0)
+                rate=Mathf.Min(rate,Mathf.Max(0,speed-5.25f));
             if(a.skidTime>0){
                 float u=Skid(a);
                 rate=Mathf.Max(0,rate-(2.0f+1.9f*Level)*u);
+                if(s>10920&&s<13090&&Mathf.Abs(a.lateral)>8.12f&&gap<0&&gap>-5)
+                    rate=Mathf.Min(rate,Mathf.Max(0,speed-8.8f));
                 aim+=a.skidAway*u;
                 a.action=a.skidTime>.64f?6:4;
             }
@@ -97,8 +120,8 @@ namespace VRRacing.Desktop
             // An inside driver has no available line when the adjacent
             // outer lane is occupied. Never evade into that car.
             if(field>=5&&s>1800&&s<14400&&Mathf.Abs(cars[0].s-cars[3].s)<18){
-                if(a.number==0)aim=Mathf.Min(aim,Mathf.Min(5.43f,cars[3].lateral-2.205f));
-                if(a.number==3)aim=Mathf.Max(aim,cars[0].lateral+2.205f);
+                if(a.number==0&&!CanBorrowStrip(a,cars[3],s))aim=Mathf.Min(aim,Mathf.Min(5.43f,cars[3].lateral-2.205f));
+                if(a.number==3&&!CanBorrowStrip(a,cars[0],s))aim=Mathf.Max(aim,cars[0].lateral+2.205f);
             }
             // Reserve both longitudinal and lateral escape room. Alternate
             // routes can share a station while being hundreds of metres apart.
@@ -122,11 +145,12 @@ namespace VRRacing.Desktop
                 var b=cars[i];
                 if(b==a||b.portal)continue;
                 float gap=b.s-a.s;
-                if(Mathf.Abs(gap)>21)continue;
+                if(Mathf.Abs(gap)>21||CanBorrowStrip(a,b,s))continue;
                 float order=Strip(a.number)-Strip(i);
                 if(Mathf.Abs(order)<.5f)continue;
                 float half=a.model.HalfWidth+b.model.HalfWidth;
-                float room=half+(ApproachPair(a,b)?.089f:.31f);
+                float yaw=Mathf.Abs(a.curveYaw+a.slip)*a.model.HalfLength+Mathf.Abs(b.curveYaw+b.slip)*b.model.HalfLength;
+                float room=half+(ApproachPair(a,b)?.09f+Mathf.Min(.14f,yaw*.58f):.31f);
                 float low=b.lateral+Mathf.Sign(order)*room;
                 if(order>0)aim=Mathf.Max(aim,low);
                 else aim=Mathf.Min(aim,low);
@@ -165,7 +189,7 @@ namespace VRRacing.Desktop
             float nose=a.model.HalfLength+PlayerHalfLength;
             float carYaw=Vector3.Dot(body.transform.forward,right);
             float corner=Mathf.Abs(carYaw)+Mathf.Abs(a.curveYaw+a.slip);
-            float projected=SideGap(a)+Mathf.Min(.31f,.028f+corner*2.38f);
+            float projected=SideGap(a)+Mathf.Min(.35f,.041f+corner*2.4f);
             if(Mathf.Abs(predicted)<nose-.74f&&lateral>.64f){
                 // End-of-step separation. After a collision the player may
                 // steer back across the other lane faster than a normal lane
@@ -175,7 +199,9 @@ namespace VRRacing.Desktop
                 float motion=closing>2?Mathf.Min(.32f,closing*.051f):0;
                 float needed=Mathf.Max(projected,SideGap(a)+motion)-lateral;
                 if(needed>0){
-                    float width=s>10920&&s<13090?8.66f:7.94f;
+                    // Bridge wall begins 10.58 m from centre. Preserve a
+                    // 4 cm reserve even at maximum yaw and emergency slip.
+                    float width=s>10920&&s<13090?8.865f:7.94f;
                     float avoid=Mathf.Clamp(a.lateral+dir*needed,-width,width);
                     float rate=a.speed;
                     ReserveLines(a,s,ref avoid,ref rate);
@@ -305,6 +331,10 @@ namespace VRRacing.Desktop
             pushAxis=horizontal;courseRub=course;
             pulseTime=.18f;pulseApplied=lastYaw=0;
             yawKick=Level==0?0:(Level==1?.047f:.091f)*intensity*(rear?Mathf.Clamp(side,-1,1):-sign);
+            Vector3 point=world+up*.54f;
+            if(rear)point+=normal*a.model.HalfLength-right*Mathf.Clamp(side*.5f,-.8f,.8f);
+            else point+=normal*a.model.HalfWidth-ahead*Mathf.Clamp(dz*.5f,-1.7f,1.7f);
+            R167Grip.Resolve(driver,ModelSlot(a.number),point,horizontal,kind,Level,closure,ref pulse,ref yawKick);
             PeakYawRate=Mathf.Max(PeakYawRate,Mathf.Abs(yawKick)*Mathf.Rad2Deg);
             touchCooldown=Level==0?9:Level==1?6.7f:4.8f;
             if(course)contestUntil=CourseMetres(a.number)+840;
@@ -322,9 +352,6 @@ namespace VRRacing.Desktop
             }
             a.scuff=.54f;a.brush=.43f;
             Unsettle(a,sign,intensity);
-            Vector3 point=world+up*.54f;
-            if(rear)point+=normal*a.model.HalfLength-right*Mathf.Clamp(side*.5f,-.8f,.8f);
-            else point+=normal*a.model.HalfWidth-ahead*Mathf.Clamp(dz*.5f,-1.7f,1.7f);
             R166Impact.Emit(a.number,point,normal,intensity,kind,true);
         }
     }

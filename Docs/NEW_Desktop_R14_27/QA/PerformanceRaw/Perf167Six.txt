@@ -1,0 +1,21 @@
+R160 BENCH name=Perf167Six tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT bridge.request f=7136 real=25.344247 ms=0.663 count=0
+R161 EVENT bridge.ready f=7141 real=25.372589 ms=29.004 count=0
+R161 EVENT bridge.prepared f=7151 real=25.423206 ms=50.474 count=10
+R161 EVENT bridge.lods f=7168 real=25.487172 ms=116.699 count=612
+R161 EVENT bridge.detailFinished f=7177 real=25.530483 ms=161.769 count=8141
+R161 EVENT bridge.swap f=7294 real=26.006771 ms=3.469 count=6751
+R161 EVENT ocean.request f=7331 real=26.149036 ms=0.052 count=1
+R161 EVENT ocean.ready f=7462 real=27.027310 ms=878.325 count=0
+R161 EVENT ocean.restore f=7462 real=27.027477 ms=0.003 count=2
+R161 EVENT ocean.roots f=7462 real=27.028368 ms=0.441 count=5
+R161 EVENT ocean.companion f=7463 real=27.040095 ms=3.452 count=0
+R161 EVENT ocean.voices f=7464 real=27.048011 ms=0.637 count=0
+R161 EVENT ocean.skins f=7465 real=27.056922 ms=3.702 count=0
+R161 EVENT ocean.detailFinished f=7482 real=27.129805 ms=105.564 count=10037
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=11 pulls=10 passes=2 brake=10 abort=9 block=5 clear=7 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R166 HIT mode=1 attack=30 blocks=12 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=13008 mirrors=993 field=6 active=5 parked=False end=6 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=25 blocks=12 rubs=0 lift=151 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=5 light=0.00 safe=False
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13011 wall=43.57

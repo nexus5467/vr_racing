@@ -16,6 +16,7 @@ Shader "VRRacing/R152/Rear optics"
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #include "../Shaders/R167Panel.hlsl"
    float4 _R148Bays[12];
    float4 _R148Welcome;
    CBUFFER_START(UnityPerMaterial)
@@ -36,8 +37,9 @@ Shader "VRRacing/R152/Rear optics"
     UNITY_SETUP_INSTANCE_ID(v);
     UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
     o.p=TransformObjectToWorld(v.p);
-    o.pos=TransformWorldToHClip(o.p);
     o.n=TransformObjectToWorldNormal(v.n);
+    if(_RoadSet>.5)R167Bend(o.p,o.n,7);
+    o.pos=TransformWorldToHClip(o.p);
     if(_RoadSet>.5){
      half turn=v.p.x<0?_RoadSignals.z:_RoadSignals.w;
      half stop=_RoadSignals.y;
@@ -101,7 +103,7 @@ Shader "VRRacing/R152/Rear optics"
         lit+=half3(.23,.33,.47)*(film+.23*inner)*(.24+.76*level)*closeUp;
         lit+=half3(.26,.016,.008)*edge*level*step(type,6.5);
         lit+=metal*(spec*(.39+.15*light));
-        return half4(lit,1);
+        return half4(_RoadSet>.5?R167Cracked(lit,i.p,7):lit,1);
     }
     if(type>.5 && type<1.5){
      pigment=half3(.058,.0018,.0025);
@@ -121,7 +123,7 @@ Shader "VRRacing/R152/Rear optics"
     half spec=(.025+.086*edge+glint)*(.28+.72*level);
     if(_RoadSet>.5)spec*=.22+.46*light;
     colour+=spec*half3(.78,.9,1)*(type<.5?1.16:.56);
-    return half4(colour,1);
+    return half4(_RoadSet>.5?R167Cracked(colour,i.p,7):colour,1);
    }
    ENDHLSL
   }

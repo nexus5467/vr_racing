@@ -9,13 +9,20 @@ Shader "VRRacing/R155/812 aerodynamics"
    Cull Off ZWrite On
    HLSLPROGRAM
    #pragma target 3.5
-   #pragma vertex R10Vert
+   #pragma vertex R167Cover
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "../Shaders/R167Panel.hlsl"
    CBUFFER_START(UnityPerMaterial)
     float _RoadSet;
    CBUFFER_END
+   R10Data R167Cover(R10Vertex i){
+    R10Data o=R10Vert(i);
+    R167Bend(o.ws,o.n,7);
+    o.clip=TransformWorldToHClip(o.ws);
+    return o;
+   }
    float4 _R148Bays[12];
 
    half4 frag(R10Data i) : SV_Target

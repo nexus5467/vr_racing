@@ -1,0 +1,268 @@
+// NEW R14.27  — independent deterministic input replay through the live grip code.
+// Only APIs actually used by the component are exposed. No camera or impulse setters.
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using UnityEngine;
+using VRRacing.Desktop;
+
+namespace UnityEngine {
+    public class DefaultExecutionOrder:Attribute { public DefaultExecutionOrder(int _) {} }
+    public class DisallowMultipleComponent:Attribute {}
+    public static class Time { public static float fixedDeltaTime=.02f; }
+    namespace XR { public static class XRSettings { public static bool isDeviceActive; } }
+    public class SceneObject {
+        Dictionary<Type,object> data=new Dictionary<Type,object>();
+        public Transform transform=new Transform();
+        public SceneObject gameObject=>this;
+        public static implicit operator bool(SceneObject s) => s!=null;
+        public T GetComponent<T>() where T:class => data.TryGetValue(typeof(T),out var obj)?obj as T:null;
+        public T AddComponent<T>() where T:SceneObject,new() {
+            var obj=new T { transform=transform };
+            data[typeof(T)]=obj;
+            typeof(T).GetMethod("OnEnable",BindingFlags.NonPublic|BindingFlags.Instance)?.Invoke(obj,null);
+            return obj;
+        }
+    }
+    public class MonoBehaviour:SceneObject {}
+    public struct Vector3 {
+        public float x,y,z;
+        public Vector3(float x,float y,float z) {this.x=x;this.y=y;this.z=z;}
+        public static Vector3 operator -(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.y-b.y,a.z-b.z);
+        public static float Dot(Vector3 a,Vector3 b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+        public static Vector3 Cross(Vector3 a,Vector3 b)=>new Vector3(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+    }
+    public class Transform {
+        public Vector3 position,up=new Vector3(0,1,0),right=new Vector3(1,0,0),forward=new Vector3(0,0,1);
+        public Vector3 InverseTransformPoint(Vector3 p)=>p-position;
+    }
+    // Test vehicles use upright axes and identity tensor orientation.
+    public struct Quaternion {
+        public static Quaternion Inverse(Quaternion a)=>a;
+        public static Quaternion operator *(Quaternion a,Quaternion b)=>a;
+        public static Vector3 operator *(Quaternion a,Vector3 b)=>b;
+    }
+    public class Rigidbody:SceneObject {
+        public float mass=1400;
+        public bool isKinematic;
+        public Vector3 inertiaTensor=new Vector3(1100,2100,760),worldCenterOfMass,velocity=new Vector3(0,0,32),angularVelocity;
+        public Quaternion rotation,inertiaTensorRotation;
+    }
+    public struct WheelFrictionCurve { public float stiffness; }
+    public class WheelCollider:SceneObject {
+        public bool enabled=true;
+        public float sprungMass=350;
+        public WheelFrictionCurve forwardFriction,sidewaysFriction;
+    }
+    public struct WheelHit { public float force; }
+    public static class Mathf {
+        public const float Rad2Deg=180f/MathF.PI;
+        public static float Sign(float f)=>f<0?-1:1;
+        public static float Max(float a,float b)=>MathF.Max(a,b);
+        public static float Min(float a,float b)=>MathF.Min(a,b);
+        public static float Abs(float a)=>MathF.Abs(a);
+        public static float Clamp(float a,float lo,float hi)=>Min(hi,Max(lo,a));
+        public static float Clamp01(float a)=>Clamp(a,0,1);
+        public static float Lerp(float a,float b,float t)=>a+(b-a)*Clamp01(t);
+        public static float InverseLerp(float a,float b,float x)=>Clamp01((x-a)/(b-a));
+        public static float SmoothStep(float a,float b,float t){ t=Clamp01(t);return Lerp(a,b,t*t*(3-2*t)); }
+        public static float MoveTowards(float a,float b,float speed)=>a+Clamp(b-a,-speed,speed);
+        public static float Atan2(float x,float y)=>MathF.Atan2(x,y);
+    }
+}
+namespace PG {
+    public class Wheel:SceneObject {
+        public bool isActiveAndEnabled=true,IsGrounded=true;
+        public float SidewaysSlipNormalized,ForwardSlipNormalized;
+        public WheelHit GetHit=new WheelHit{force=350*9.81f};
+    }
+    public class Control { public float Horizontal; }
+    public class CarController:SceneObject {
+        public bool FlightHold,InHandBrake;
+        public float CurrentAcceleration=1;
+        public Control CarControl=new Control();
+    }
+}
+namespace VRRacing.Desktop {
+    public class ArcadeDriftController:SceneObject {public bool IsDrifting;}
+    public class R164Race:SceneObject {
+        public static R164Race Current=new R164Race();
+        public static int ContactLevel=2;
+        public bool ContactProtected,Finished;
+    }
+    public static class R164Course {public static bool Relocated;}
+    public class R161Flight:SceneObject {
+        public static R161Flight Current=new R161Flight();
+        public bool LockVehicle;
+        public int Mode;
+    }
+}
+sealed class Replay {
+    static int assertions;
+    static void Check(bool ok,string reason){ assertions++; if(!ok)throw new Exception(reason); }
+    readonly PG.CarController car=new PG.CarController();
+    readonly Rigidbody rb;
+    readonly WheelCollider[] wheels=new WheelCollider[4];
+    readonly PG.Wheel[] tyres=new PG.Wheel[4];
+    readonly Action step;
+    readonly R167Grip grip;
+    Replay(int index=0) {
+        rb=car.AddComponent<Rigidbody>();
+        rb.mass=index==9?1200:index==11?2000:1400;
+        rb.inertiaTensor.y=rb.mass*1.5f;
+        car.AddComponent<ArcadeDriftController>();
+        for(int i=0;i<4;i++) {
+            wheels[i]=new WheelCollider();
+            wheels[i].transform.position=new Vector3(i%2==0?-1:1,0,i<2?1.25f:-1.25f);
+            tyres[i]=wheels[i].AddComponent<PG.Wheel>();
+        }
+        R167Grip.Install(car,index,wheels);
+        grip=R167Grip.Current;
+        Check(grip==car.GetComponent<R167Grip>()&&grip.Slot==index,"binding");
+        step=(Action)typeof(R167Grip).GetMethod("FixedUpdate",BindingFlags.NonPublic|BindingFlags.Instance)
+            .CreateDelegate(typeof(Action),grip);
+        Tick(32);
+    }
+    void Tick(int count=1) {
+        while(count-->0){
+            foreach(var w in wheels){ // values freshly supplied by Wheel and ArcadeDrift
+                w.sidewaysFriction.stiffness=.93f;
+                w.forwardFriction.stiffness=.84f;
+            }
+            step();
+        }
+    }
+    void CheckBaseline() {
+        foreach(var w in wheels)Check(w.sidewaysFriction.stiffness==.93f&&w.forwardFriction.stiffness==.84f,"base changed");
+    }
+    void Response() {
+        CheckBaseline();
+        foreach(var tyre in tyres)tyre.SidewaysSlipNormalized=1.2f;
+        Tick(26);
+        float front=grip.GripFront,rear=grip.GripRear;
+        Check(front>.96f&&front<1.05f&&rear>.95f&&rear<1.05f,"lateral envelope");
+        foreach(var tyre in tyres)tyre.ForwardSlipNormalized=1.2f;
+        tyres[0].GetHit.force*=2;tyres[3].GetHit.force*=.6f;
+        Tick(100);
+        Check(wheels[0].sidewaysFriction.stiffness<wheels[1].sidewaysFriction.stiffness,"outside load");
+        Check(wheels[3].sidewaysFriction.stiffness>wheels[2].sidewaysFriction.stiffness,"inside load");
+        Check(grip.GripRear<rear&&grip.GripFront<front,"friction sharing");
+        foreach(var w in wheels)Check(w.forwardFriction.stiffness<.84f&&w.forwardFriction.stiffness>.68f&&
+                                     w.sidewaysFriction.stiffness>.70f,"bounded after 100 steps");
+        car.InHandBrake=true; Tick();CheckBaseline(); car.InHandBrake=false;
+        car.GetComponent<ArcadeDriftController>().IsDrifting=true;Tick();CheckBaseline();
+        car.GetComponent<ArcadeDriftController>().IsDrifting=false;
+        car.FlightHold=true;Tick();CheckBaseline();car.FlightHold=false;
+        tyres[0].IsGrounded=tyres[1].IsGrounded=false;Tick();CheckBaseline();
+        tyres[0].IsGrounded=tyres[1].IsGrounded=true;
+        rb.velocity.z=5;Tick();CheckBaseline();rb.velocity.z=32;
+        R164Course.Relocated=true;Tick();CheckBaseline();R164Course.Relocated=false;
+        foreach(var tyre in tyres)tyre.SidewaysSlipNormalized=tyre.ForwardSlipNormalized=0;
+        Tick(32);CheckBaseline();
+    }
+    (float dv,float yaw) Hit(float z=-1,int rival=0,int level=2,int kind=1,float speed=3,float kick=1.10f) {
+        float yaw=.07f;
+        R167Grip.Resolve(car,rival,new Vector3(1,0,z),new Vector3(1,0,0),kind,level,speed,ref kick,ref yaw);
+        return (kick,yaw);
+    }
+    void Guards() {
+        void Block() {
+            var hit=Hit();
+            Check(hit.dv==0&&hit.yaw==0,"protected Resolve");
+            R167Grip.Contact(car,1,.09f,1);
+            Check(!grip.InRecovery&&grip.Contacts==0,"protected Contact");
+        }
+        R164Race.Current.ContactProtected=true;Block();R164Race.Current.ContactProtected=false;
+        UnityEngine.XR.XRSettings.isDeviceActive=true;Block();UnityEngine.XR.XRSettings.isDeviceActive=false;
+        R164Race.Current.Finished=true;Block();R164Race.Current.Finished=false;
+        R161Flight.Current.Mode=2;Block();
+        R161Flight.Current.Mode=1;R164Race.ContactLevel=1;Block();
+        R164Race.ContactLevel=2;R161Flight.Current.Mode=0;
+        R161Flight.Current.LockVehicle=true;Block();R161Flight.Current.LockVehicle=false;
+        rb.isKinematic=true;Block();rb.isKinematic=false;
+        R164Course.Relocated=true;Block();R164Course.Relocated=false;
+        car.FlightHold=true;Block();car.FlightHold=false;
+        R167Grip.Contact(car,1,.09f,1);Tick(3);
+        Check(grip.InRecovery&&grip.GripRear<grip.GripFront,"new contact");
+        R164Race.Current.ContactProtected=true;Tick();CheckBaseline();R164Race.Current.ContactProtected=false;
+        Check(grip.Aborted==1&&!grip.InRecovery&&grip.RecoveryLoss==0,"cancel mid-contact");
+        R167Grip.Contact(car,1,.09f,1);Tick(3);car.InHandBrake=true;Tick();CheckBaseline();car.InHandBrake=false;
+        Check(grip.Aborted==2&&!grip.InRecovery,"drift override");
+        R167Grip.Contact(car,.9f,.04f,1);rb.velocity.x=2;Tick(200);CheckBaseline();
+        Check(grip.Aborted==3&&grip.Completed==0&&grip.Saves==0,"timeout not a save");
+    }
+    void Intent(float held,float after,bool deliberate) {
+        car.CarControl.Horizontal=held;
+        Tick(3);
+        R167Grip.Contact(car,1.1f,-.09f,1);
+        rb.velocity.x=.8f; rb.angularVelocity.y=-.10f;
+        for(int i=0;i<12;i++) {
+            car.CarControl.Horizontal=i<3?held:after;
+            Tick();
+        }
+        rb.velocity.x=rb.angularVelocity.y=0;
+        car.CarControl.Horizontal=held;
+        Tick(80);
+        Check(grip.Completed==1&&grip.Saves==(deliberate?1:0),"steering intent");
+        Check(deliberate?grip.CounterSeconds>.04f:grip.CounterSeconds==0,"uncorrected trajectory credit");
+    }
+    void Impulses() {
+        var mid=Hit(0);var nose=Hit(1);var tail=Hit(-1);
+        Check(mid.dv>nose.dv&&nose.dv==tail.dv&&nose.yaw==-tail.yaw&&mid.yaw==0&&nose.yaw>0,"lever symmetry");
+        Check(Hit(0,11).dv>Hit(0,9).dv,"mass pair");
+        Check(Hit(speed:4.5f).dv>Hit(speed:.4f).dv,"closure");
+        rb.worldCenterOfMass.z=.20f;
+        Check(Hit(.20f).yaw==0,"centre of mass");
+        for(int level=0;level<3;level++)for(int kind=0;kind<3;kind++)for(int rival=0;rival<12;rival++)
+        for(int ix=-8;ix<=8;ix++) {
+            var impact=Hit(ix*.4f,rival,level,kind,8,1.48f);
+            Check(impact.dv>=0&&impact.dv<=(level==0?.16f:level==1?.72f:1.48f)&&
+                  Math.Abs(impact.yaw)<=(level==0?0:level==1?.065f:.139f),"contact bounds");
+        }
+    }
+    (float elapsed,float peak) Restore(int dir,float input,float throttle) {
+        var hit=Hit(dir);
+        R167Grip.Contact(car,hit.dv,hit.yaw,1);
+        for(int i=0;i<250&&grip.InRecovery;i++) {
+            float t=i*Time.fixedDeltaTime;
+            // Identical imposed lateral/yaw history in all trials. This tests
+            // grip and recovery gates, not a closed-loop vehicle simulation.
+            float response=MathF.Sin(MathF.PI*Mathf.Clamp01(t/.32f));
+            rb.velocity.x=-dir*.85f*response;
+            rb.angularVelocity.y=dir*.118f*response;
+            car.CarControl.Horizontal=t>=.08f&&t<.32f?-dir*input:0;
+            car.CurrentAcceleration=throttle;
+            Tick();
+            Check(grip.GripRear>=.61f&&grip.GripRear<=1,"rear loss bounds");
+        }
+        Check(grip.Completed==1&&grip.Aborted==0&&!grip.InRecovery&&grip.RecoverySeconds>0,"restoration");
+        Check(grip.Saves==(input>0?1:0),"save direction");
+        CheckBaseline();
+        return (grip.RecoverySeconds,grip.PeakRearLoss);
+    }
+    public static void Main() {
+        new Replay().Guards();
+        new Replay().Intent(.07f,.07f,false);   // already cornering
+        new Replay().Intent(.07f,.079f,false);  // normal input jitter
+        new Replay().Intent(.07f,.026f,false);  // release on same side
+        new Replay().Intent(-.07f,0,false);     // lift steering to centre
+        new Replay().Intent(-.07f,.04f,true);   // cross through centre
+        new Replay().Intent(.035f,.11f,true);   // stronger correction
+        Console.WriteLine("slot neutral_s opposed_s wrong_s lift_s peak_rear_loss");
+        for(int slot=0;slot<12;slot++) {
+            var r=new Replay(slot);
+            r.Response();r.Impulses();
+            foreach(float dt in new[]{.01f,.02f,1/60f})foreach(int dir in new[]{-1,1}) {
+                Time.fixedDeltaTime=dt;
+                var neutral=new Replay(slot).Restore(dir,0,1);
+                var opposed=new Replay(slot).Restore(dir,.12f,1);
+                var wrong=new Replay(slot).Restore(dir,-.12f,1);
+                var lift=new Replay(slot).Restore(dir,0,0);
+                Check(opposed.elapsed<neutral.elapsed&&wrong.elapsed==neutral.elapsed&&lift.elapsed<neutral.elapsed,"control order");
+                if(dt==.02f&&dir==1)Console.WriteLine($"{slot,4} {neutral.elapsed,9:F3} {opposed.elapsed,9:F3} {wrong.elapsed,7:F3} {lift.elapsed,6:F3} {neutral.peak,14:P1}");
+            }
+            Time.fixedDeltaTime=.02f;
+        }
+        Console.WriteLine($"PASS {assertions} checks including 22032 impulse cases, 288 scripted recoveries.");
+    }
+}

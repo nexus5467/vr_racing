@@ -62,9 +62,19 @@ namespace VRRacing.Desktop
                 float look=Mathf.Clamp(a.speed*(a.style==0?1.32f:a.style==1?.96f:1.14f),11,54);
                 float cap=R164Course.SpeedLimit(s+look)*(1+.034f*challenge);
                 float v=Mathf.Sqrt(cap*cap+(a.style==0?12.3f:a.style==1?15.4f:14.2f)*look);
-                if(a.speed>cap+1.1f&&rate>cap+.52f){
+                // A wake can carry the car above cruise speed on a
+                // constant-radius curve. Lift for a lower limit or if the
+                // preview braking budget is running out, not for the very
+                // speed the slipstream just added on a level speed profile.
+                bool braking=a.tow.state==0||cap+.28f<R164Course.SpeedLimit(s)*(1+.034f*challenge)||
+                             a.speed>v-.24f;
+                if(braking&&a.speed>cap+1.1f&&rate>cap+.52f){
                     if(a.lift<=0)LiftOffCount++;
-                    a.lift=.52f;rate=Mathf.Min(rate-.09f,v-.24f);
+                    a.lift=.52f;
+                    // A committed attacker can brake a little later, still
+                    // reserving ~3 m/s² of braking for a closing gap.
+                    float early=Mathf.Min(rate-.09f,v-.24f);
+                    rate=LateBrake(a,s,lead,side,early,rate,cap,look);
                 }
             }
             if(s<1700||s>19350||s>14430&&s<16460)return;

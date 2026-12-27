@@ -1,0 +1,25 @@
+5 negative projected samples
+ShipRun167FourPark tick 11044 player station 18603.78 pair 1 2 box -0.0455 m
+R163Fastback a30868428b9344ef573afbec01042efa05761ccb02388d33fac000e40ff9101a
+ mesh 0 47826 referenced, bounds [-1.0538  0.     -2.4595] [1.0549 1.3683 2.4104]
+R163Rally da5714883a4fb8f5576814a30eb09122584181001f2da9a1628fc9df7217b167
+ mesh 0 46875 referenced, bounds [-1.0478  0.     -2.1042] [1.0499 1.523  2.2466]
+  hull 0.0633 m, minimum with independent heading variations +/- 1 deg 0.0294 m, +/- 3 deg -0.0383 m
+  20 mm triangle bins 0.0763 m, min +/- 1 deg 0.0407 m, min +/- 3 deg -0.0328 m
+ShipRun167FourPark tick 11048 player station 18611.89 pair 1 2 box -0.0887 m
+  hull 0.0289 m, minimum with independent heading variations +/- 1 deg 0.0188 m, +/- 3 deg -0.0265 m
+  20 mm triangle bins 0.0991 m, min +/- 1 deg 0.0663 m, min +/- 3 deg 0.0004 m
+ShipRun167SixPark tick 11044 player station 18603.77 pair 1 2 box -0.0436 m
+  hull 0.0648 m, minimum with independent heading variations +/- 1 deg 0.0311 m, +/- 3 deg -0.0362 m
+  20 mm triangle bins 0.0786 m, min +/- 1 deg 0.0430 m, min +/- 3 deg -0.0305 m
+ShipRun167SixPark tick 11048 player station 18611.89 pair 1 2 box -0.0884 m
+  hull 0.0290 m, minimum with independent heading variations +/- 1 deg 0.0189 m, +/- 3 deg -0.0266 m
+  20 mm triangle bins 0.0990 m, min +/- 1 deg 0.0663 m, min +/- 3 deg 0.0003 m
+ShipRun167WildCounterOuterSidePark tick 7728 player station 11730.48 pair 1 7 box -0.0186 m
+R162Pack 21798800a6aed6953e846604a383fd35dc79496cd8a466c784f3ccdde9cfc64a
+ mesh 0 50268 referenced, bounds [-1.0587 -0.0405 -2.3811] [1.0648 1.2622 2.3193]
+R10Kit 65b2e63ab681bb9a790a81061549912edf674379eb5a045bda666e8bad229f8a
+ mesh 0 64918 referenced, bounds [-1.0526  0.1556 -2.3318] [1.066  1.2625 2.3212]
+ mesh 1 4576 referenced, bounds [-0.8011  0.7694 -2.2235] [ 0.7809  0.9356 -2.0429]
+  hull 0.2393 m, minimum with independent heading variations +/- 1 deg 0.1791 m, +/- 3 deg 0.0683 m
+  20 mm triangle bins 0.2118 m, min +/- 1 deg 0.1527 m, min +/- 3 deg 0.0309 m

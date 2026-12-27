@@ -7,13 +7,20 @@ Shader "VRRacing/R153/Reflector backing"
    Cull Off ZWrite On
    HLSLPROGRAM
    #pragma target 3.5
-   #pragma vertex R10Vert
+   #pragma vertex R167Cover
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "../Shaders/R167Panel.hlsl"
    CBUFFER_START(UnityPerMaterial)
     float _Ruby;
    CBUFFER_END
+   R10Data R167Cover(R10Vertex i){
+    R10Data o=R10Vert(i);
+    R167Bend(o.ws,o.n,7);
+    o.clip=TransformWorldToHClip(o.ws);
+    return o;
+   }
    half4 frag(R10Data i):SV_Target {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float3 v=GetWorldSpaceNormalizeViewDir(i.ws);

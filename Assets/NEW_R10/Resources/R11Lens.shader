@@ -5,13 +5,20 @@ Shader "VRRacing/NewR11/OpticalCover"{
    Cull Back ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
    HLSLPROGRAM
    #pragma target 3.5
-   #pragma vertex R10Vert
+   #pragma vertex R167Cover
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "../Shaders/R167Panel.hlsl"
    CBUFFER_START(UnityPerMaterial)
    float4x4 _BodyLocal;
    CBUFFER_END
+   R10Data R167Cover(R10Vertex i){
+    R10Data o=R10Vert(i);
+    R167Bend(o.ws,o.n,7);
+    o.clip=TransformWorldToHClip(o.ws);
+    return o;
+   }
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float3 p=mul(_BodyLocal,float4(i.ws,1)).xyz;
@@ -36,10 +43,10 @@ Shader "VRRacing/NewR11/OpticalCover"{
         float a=min(.60,coating+extinction+shine);
         float3 c=env*float3(.78,.939,1.1)*(coating+.015)
                 +float3(.014,.052,.08)*extinction+shine;
-        return half4(c/max(a,.054),a);
+        return R167CoverDamage(half4(c/max(a,.054),a),i.ws);
     }
-    if(p.z<1)return half4(.7*env+clear,.065+.27*fre);
-    return half4((clear*.045+env*(.67*fre+.013)+spec*.26)/max(.06,alpha),alpha);
+    if(p.z<1)return R167CoverDamage(half4(.7*env+clear,.065+.27*fre),i.ws);
+    return R167CoverDamage(half4((clear*.045+env*(.67*fre+.013)+spec*.26)/max(.06,alpha),alpha),i.ws);
    }
    ENDHLSL
   }

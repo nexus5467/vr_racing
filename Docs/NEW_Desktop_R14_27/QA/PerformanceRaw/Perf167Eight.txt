@@ -1,0 +1,21 @@
+R160 BENCH name=Perf167Eight tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT bridge.request f=7136 real=29.359884 ms=0.333 count=0
+R161 EVENT bridge.ready f=7140 real=29.378934 ms=19.383 count=0
+R161 EVENT bridge.prepared f=7150 real=29.421158 ms=42.104 count=10
+R161 EVENT bridge.lods f=7167 real=29.468286 ms=90.919 count=612
+R161 EVENT bridge.detailFinished f=7176 real=29.500399 ms=124.106 count=8141
+R161 EVENT bridge.swap f=7294 real=29.903554 ms=4.033 count=6751
+R161 EVENT ocean.request f=7331 real=30.299028 ms=0.024 count=1
+R161 EVENT ocean.ready f=7438 real=30.802480 ms=503.476 count=0
+R161 EVENT ocean.restore f=7438 real=30.802606 ms=0.002 count=2
+R161 EVENT ocean.roots f=7438 real=30.803294 ms=0.354 count=5
+R161 EVENT ocean.companion f=7439 real=30.810284 ms=1.911 count=0
+R161 EVENT ocean.voices f=7440 real=30.814515 ms=0.472 count=0
+R161 EVENT ocean.skins f=7441 real=30.820292 ms=2.647 count=0
+R161 EVENT ocean.detailFinished f=7458 real=30.873858 ms=73.878 count=10037
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=9 pulls=7 passes=1 brake=12 abort=8 block=6 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R166 HIT mode=1 attack=17 blocks=15 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=13008 mirrors=1058 field=8 active=7 parked=False end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=15 rubs=0 lift=204 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=0.00 safe=False
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13011 wall=46.49

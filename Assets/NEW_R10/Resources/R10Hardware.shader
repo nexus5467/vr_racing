@@ -6,13 +6,24 @@ Shader "VRRacing/NewR10/Fittings" {
    Cull Off ZWrite On
    HLSLPROGRAM
    #pragma target 3.5
-   #pragma vertex R10Vert
+   #pragma vertex R167Fitting
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "../Shaders/R167Panel.hlsl"
    CBUFFER_START(UnityPerMaterial)
    float _Brake,_RoadSet;
    CBUFFER_END
+   R10Data R167Fitting(R10Vertex i){
+    R10Data o=R10Vert(i);
+    // The 812 sockets and grille use full chassis positions. Legacy alloy
+    // and caliper meshes share this shader but use wheel-centred vertices.
+    if(_RoadSet>.5&&abs(i.p.z)>1){
+     R167Bend(o.ws,o.n,7);
+     o.clip=TransformWorldToHClip(o.ws);
+    }
+    return o;
+   }
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     int id=(int)round(i.uv.x);

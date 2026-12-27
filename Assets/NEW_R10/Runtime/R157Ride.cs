@@ -75,6 +75,7 @@ namespace VRRacing.Desktop
                 c.suspensionSpring=spring;
                 corner.wheel.AntiRollBar=i<2?ride.setup.frontBar:ride.setup.rearBar;
             }
+            R167Grip.Install(car,index,contacts);
         }
         PG.CarController driver;
         void FixedUpdate(){

@@ -12,6 +12,17 @@ namespace VRRacing.Desktop
         public static void Emit(int driver,Vector3 point,Vector3 normal,float intensity,int kind,bool player,int other=-1){
             if(Current)Current.Hit(driver,point,normal,Mathf.Clamp01(intensity),Mathf.Clamp(kind,0,2),player,other);
         }
+        readonly R167BodyDamage damage=new R167BodyDamage();
+        public int DentCount=>damage.Dents;
+        public int BumperCount=>damage.Bumpers;
+        public int LensCount=>damage.Lenses;
+        public int PlayerDents=>damage.PlayerDents;
+        public int PlayerLampMask=>damage.PlayerMask;
+        public int ActiveDents=>damage.Active;
+        public float PeakDentMm=>damage.PeakMm;
+        public bool TryDent(Transform vehicle,out Vector3 at,out Vector3 outer,out float mm)
+            =>damage.TryDent(vehicle,out at,out outer,out mm);
+
         public int Sparks {get;private set;}
         public int Smoke {get;private set;}
         public int Heard {get;private set;}
@@ -33,8 +44,8 @@ namespace VRRacing.Desktop
         struct Spot {
             public Transform owner;
             public Vector3 at,normal,tangent;
-            public float width,depth;
-            public bool driver;
+            public float width,depth,crease;
+            public int tag;
         }
         readonly Spot[] patches=new Spot[Marks];
         readonly Vector4[] pos=new Vector4[Marks],dir=new Vector4[Marks],tangent=new Vector4[Marks];
@@ -63,7 +74,7 @@ namespace VRRacing.Desktop
         }
         float Noise()=>2*Random01()-1;
         void Start(){
-            Current=this;Shader.SetGlobalFloat(Painted,0);
+            Current=this;Shader.SetGlobalFloat(Painted,0);R167BodyDamage.Silence();
             sw=FindObjectOfType<PlayerVehicleSwitcher>();
             mix=FindObjectOfType<R09Soundscape>();
             Bind();
@@ -99,6 +110,7 @@ namespace VRRacing.Desktop
         void Bind(){
             var next=sw?sw.CurrentCar:null;
             if(car==next)return;
+            damage.ResetPlayer();
             car=next;body=car?car.RB:null;
             wheels=car?car.GetComponentsInChildren<WheelCollider>():null;
             for(int i=0;i<2;i++)patches[i]=default;
@@ -129,8 +141,9 @@ namespace VRRacing.Desktop
             var clip=AudioClip.Create("R166 contact texture "+kind,pcm.Length,1,hz,false);
             clip.SetData(pcm,0);return clip;
         }
-        void Mark(Transform tr,Vector3 at,Vector3 normal,float energy,bool player,int kind){
+        void Mark(Transform tr,Vector3 at,Vector3 normal,float energy,int tag,int kind){
             if(!tr)return;
+            bool player=tag<0;
             Vector3 local=tr.InverseTransformPoint(at);
             Vector3 n=tr.InverseTransformDirection(normal);
             bool rear=kind==2||Mathf.Abs(n.z)>Mathf.Abs(n.x)*1.1f;
@@ -151,10 +164,16 @@ namespace VRRacing.Desktop
                 float floor=tr.InverseTransformPoint(w.transform.TransformPoint(w.center)).y-w.radius-.06f;
                 local.y=Mathf.Clamp(local.y,floor+.48f,floor+.75f);
             }
+            float crease=0;
+            if(kind!=0&&energy>=.14f&&damage.TryDent(tr,out var struck,out var outward,out var mm)){
+                crease=mm*.001f;
+                local=tr.InverseTransformPoint(struck);
+                n=tr.InverseTransformDirection(outward);
+            }
             int pick=player?(playerMark++%2):2+otherMark++%(Marks-2);
             patches[pick]=new Spot{owner=tr,at=local,normal=n,
                 tangent=(Vector3.Cross(n,Vector3.up)+Vector3.up*Noise()*.074f).normalized,
-                width=(rear?.29f:.37f)+.37f*energy,depth=.65f+.35f*energy,driver=player};
+                width=(rear?.29f:.37f)+.37f*energy,depth=.65f+.35f*energy,tag=tag,crease=crease};
             Scuffs++;if(player)PlayerScuffs++;
         }
         void Spray(Vector3 at,Vector3 speed,float life,float size,float opacity){
@@ -192,11 +211,13 @@ namespace VRRacing.Desktop
             Transform a=rivals.DriverRoot(i),b=player?car.transform:rivals.DriverRoot(other);
             if(!a||!a.gameObject.activeInHierarchy||n.sqrMagnitude<.01f)return;
             n.Normalize();Events++;
+            damage.Hit(i,a,point,n,e,kind,null);
+            damage.Hit(player?R167BodyDamage.Player:other,b,point,-n,e,kind,wheels);
             if((point-car.transform.position).sqrMagnitude>72*72)return;
             LastPoint=point;LastDriver=i;LastCar=a;LastStrike=Time.time;LastKind=kind;
             float distance=(point-car.transform.position).magnitude;
             if(distance<42){
-                Mark(a,point,n,e,false,kind);Mark(b,point,-n,e,player,kind);
+                Mark(a,point,n,e,i,kind);Mark(b,point,-n,e,player?-1:other,kind);
                 var s=voices[voice++%voices.Length];
                 s.Stop();s.transform.position=point;
                 s.clip=sounds[kind+(Random01()>.5f?3:0)];
@@ -245,6 +266,7 @@ namespace VRRacing.Desktop
         }
         void LateUpdate(){
             Bind();
+            damage.Draw(car?car.transform:null);
             Skid();TyreTrail();
             if(rendererFX){
                 if(dirty){
@@ -271,9 +293,9 @@ namespace VRRacing.Desktop
                     (owner.position-car.transform.position).sqrMagnitude>36*36)continue;
                 Vector3 at=owner.TransformPoint(mark.at);
                 Vector3 t=owner.TransformDirection(mark.tangent),n=owner.TransformDirection(mark.normal);
-                pos[count]=new Vector4(at.x,at.y,at.z,0);
+                pos[count]=new Vector4(at.x,at.y,at.z,mark.tag);
                 dir[count]=new Vector4(n.x,n.y,n.z,mark.depth);
-                tangent[count]=new Vector4(t.x,t.y,t.z,(mark.driver?-1:1)*mark.width);
+                tangent[count]=new Vector4(t.x,t.y,t.z,mark.crease>0?-mark.width:mark.width);
                 count++;
             }
             if(count>0){
@@ -283,8 +305,15 @@ namespace VRRacing.Desktop
             }
             if(ScarsVisible!=count){ScarsVisible=count;Shader.SetGlobalFloat(Painted,count);}
         }
+        void OnDisable(){
+            if(Current==this){
+                R167BodyDamage.Silence();
+                Shader.SetGlobalFloat(Painted,0);
+                ScarsVisible=0;
+            }
+        }
         void OnDestroy(){
-            if(Current==this){Shader.SetGlobalFloat(Painted,0);Current=null;}
+            if(Current==this){R167BodyDamage.Silence();Shader.SetGlobalFloat(Painted,0);Current=null;}
             if(debris)Destroy(debris);
             if(finish)Destroy(finish);
             foreach(var c in sounds)if(c)Destroy(c);

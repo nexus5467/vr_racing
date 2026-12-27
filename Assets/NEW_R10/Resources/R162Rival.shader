@@ -20,6 +20,7 @@ Shader "VRRacing/R162/Rival" {
    #include "../Shaders/Light.hlsl"
    #include "../Shaders/R160Light.hlsl"
    #include "../Shaders/R166Marks.hlsl"
+   #include "../Shaders/R167Panel.hlsl"
    CBUFFER_START(UnityPerMaterial)
     float4 _Pigment,_Gear,_FrontHub,_RearHub,_Entry;
     float _Model;
@@ -57,6 +58,10 @@ Shader "VRRacing/R162/Rival" {
      p=hub+q;local=q;
     }else p.y+=_Gear.w;
     o.p=TransformObjectToWorld(p);o.n=TransformObjectToWorldNormal(n);
+    if(tag<10&&tag!=3){
+     float3 ride=TransformObjectToWorldDir(float3(0,_Gear.w,0),false);
+     o.p-=ride;R167Bend(o.p,o.n,(int)_Entry.z);o.p+=ride;
+    }
     o.local=float4(local,tag);
     o.clip=TransformWorldToHClip(o.p);return o;
    }
@@ -192,7 +197,14 @@ Shader "VRRacing/R162/Rival" {
     lit+=reflectivity*metal*pow(saturate(dot(r,lunar)),40)*.23;
     lit=lerp(lit,R160Receiver(lit,i.p,n,base),k==0?.53:.32);
     lit=lit/(1+.38*lit)+glow;
-    [branch] if(k==0)lit=R166Scuff(lit,i.p,i.n);
+    [branch] if(k==0){
+     float3 ride=TransformObjectToWorldDir(float3(0,_Gear.w,0),false);
+     lit=R166Scuff(lit,i.p-ride,i.n,_Entry.z);
+    }
+    [branch] if(k>=4&&k<=9){
+     float3 ride=TransformObjectToWorldDir(float3(0,_Gear.w,0),false);
+     lit=R167Cracked(lit,i.p-ride,(int)_Entry.z);
+    }
     lit=lerp(lit,float3(.065,.106,.19),.32*smoothstep(55,225,dist));
     return half4(lit,1);
    }

@@ -1,0 +1,21 @@
+R160 BENCH name=Perf167WildClean tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT bridge.request f=7136 real=21.064706 ms=0.343 count=0
+R161 EVENT bridge.ready f=7141 real=21.084110 ms=19.747 count=0
+R161 EVENT bridge.prepared f=7151 real=21.118811 ms=34.592 count=10
+R161 EVENT bridge.lods f=7168 real=21.159830 ms=77.059 count=612
+R161 EVENT bridge.detailFinished f=7177 real=21.183875 ms=102.120 count=8141
+R161 EVENT bridge.swap f=7294 real=21.437710 ms=2.746 count=6751
+R161 EVENT ocean.request f=7331 real=21.517785 ms=0.024 count=1
+R161 EVENT ocean.ready f=7436 real=21.955982 ms=438.221 count=0
+R161 EVENT ocean.restore f=7436 real=21.956103 ms=0.002 count=2
+R161 EVENT ocean.roots f=7436 real=21.956824 ms=0.392 count=5
+R161 EVENT ocean.companion f=7437 real=21.964031 ms=2.115 count=0
+R161 EVENT ocean.voices f=7438 real=21.968024 ms=0.417 count=0
+R161 EVENT ocean.skins f=7439 real=21.973760 ms=2.427 count=0
+R161 EVENT ocean.detailFinished f=7456 real=22.014331 ms=60.586 count=10037
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=8 pulls=6 passes=1 brake=11 abort=7 block=9 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R166 HIT mode=2 attack=16 blocks=20 sides=0 rears=0 rubs=0 carhits=1 slides=2 recoveries=2 slip=1.313 pushes=0 peak=0.0000 sparks=20 smoke=40 sounds=1 scuffs=2 live=47 player=0 events=1 draws=24 banks=5 yaw=0.000 yields=0
+R165 DATA draws=13008 mirrors=755 field=8 active=7 parked=False end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=20 rubs=1 lift=202 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=0.00 safe=False
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13011 wall=32.62

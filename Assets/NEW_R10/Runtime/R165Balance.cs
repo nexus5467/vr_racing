@@ -1,4 +1,4 @@
-// NEW R14.25. Only installed player cars receive these trims. Preserve
+// NEW R14.27. Rebalanced PG86 and GMS by speed range after twelve-car trials. Only installed player cars receive these trims. Preserve
 // original gear ratios, RPM curve, TCS, turbo, engine health and flight logic.
 using UnityEngine;
 namespace PG
@@ -17,9 +17,9 @@ namespace PG
             new Vector3(.956f,.96f,.991f),    // Targa
             new Vector3(.991f,1.023f,1.011f), // Track
             new Vector3(.945f,.982f,.955f),   // Widebody
-            new Vector3(1.032f,1.103f,1.175f),// PG86
+            new Vector3(1.046f,1.23f,1.406f),// PG86
             new Vector3(.967f,1.003f,.992f),  // S34
-            new Vector3(1.039f,1.168f,1.295f) // GMS
+            new Vector3(1.048f,1.246f,1.432f) // GMS
         };
         internal void SetGridTorque(int slot){
             if((uint)slot>=gridTune.Length||DriveWheels==null||DriveWheels.Length==0||Engine==null)return;

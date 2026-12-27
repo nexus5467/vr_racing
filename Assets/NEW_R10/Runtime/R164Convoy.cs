@@ -276,6 +276,7 @@ namespace VRRacing.Desktop
                 else aim=Mathf.Max(aim,Mathf.Lerp(5.50f,7.82f,fan));
             }
             if(dt>0){
+                Tactics(a,s,lead,contactSide,playerSpeed,occupied,dt,ref rate,ref aim,ref shiftRate);
                 RecoverTraction(a,dt);
                 AdjustTraffic(a,s,lead,contactSide,playerSpeed,dt,ref aim,ref rate,ref shiftRate);
                 ReserveLines(a,s,ref aim,ref rate);

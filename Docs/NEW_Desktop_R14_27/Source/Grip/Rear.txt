@@ -1,0 +1,6 @@
+Neutral R167 STRIKE tick=7597 at=11394.21 speed=189.804 kick=0.10705 dir=-1.000 kind=2
+Neutral R167 ROAD slot=0 mass=1400 contacts=2 rear=0.2866 slip=0.4233 yaw=5.0523 counter=0.000 recovery=0.2917 saves=0 first=7597 trial=0.000 steer=0.0000 width=3.232 wide=0 settled=0.6667
+Counter R167 STRIKE tick=7597 at=11394.21 speed=189.804 kick=0.10705 dir=-1.000 kind=2
+Counter R167 ROAD slot=0 mass=1400 contacts=2 rear=0.2866 slip=0.4233 yaw=5.0523 counter=0.025 recovery=0.2917 saves=0 first=7597 trial=0.200 steer=0.0393 width=3.232 wide=0 settled=0.6583
+EarlyCounter R167 STRIKE tick=7597 at=11394.21 speed=189.804 kick=0.10705 dir=-1.000 kind=2
+EarlyCounter R167 ROAD slot=0 mass=1400 contacts=2 rear=0.2866 slip=0.4301 yaw=5.0523 counter=0.067 recovery=0.2917 saves=1 first=7597 trial=0.250 steer=0.0631 width=3.232 wide=0 settled=0.6167

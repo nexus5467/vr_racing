@@ -16,6 +16,7 @@ Shader "VRRacing/R152/Front optics"
    #pragma target 3.5
    #pragma multi_compile_instancing
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #include "../Shaders/R167Panel.hlsl"
    float4 _R148Welcome;
    CBUFFER_START(UnityPerMaterial)
     float4 _RoadSignals;
@@ -29,8 +30,9 @@ Shader "VRRacing/R152/Front optics"
     UNITY_SETUP_INSTANCE_ID(i);
     UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
     o.p=TransformObjectToWorld(i.p.xyz);
-    o.pos=TransformWorldToHClip(o.p);
     o.n=TransformObjectToWorldNormal(i.n);
+    if(_RoadSet>.5)R167Bend(o.p,o.n,7);
+    o.pos=TransformWorldToHClip(o.p);
     o.uv=i.uv;
     o.turn=i.p.x<0?_RoadSignals.z:_RoadSignals.w;
     return o;
@@ -94,7 +96,7 @@ Shader "VRRacing/R152/Front optics"
         if(k==13)c=.024+.33*env;
         if(k==14)c=ice*(.17+.31*_RoadSet+on.y*.56)+.24*env;
         if(k==15)c=gold*(.13+1.24*on.x)+.16*env;
-        return half4(c,1);
+        return half4(_RoadSet>.5?R167Cracked(c,i.p,7):c,1);
     }
     if(k==1) c=.052+.72*env;
     if(k==2) c=(.06+.72*env)*(.56+.44*d)+ice*.09*on.y;
@@ -110,7 +112,7 @@ Shader "VRRacing/R152/Front optics"
     if(k==6) c=.019+.21*env;
     if(k==7) c=float3(1,.83,.54)*(.075+.68*on.y)+.23*env;
     if(_RoadSet>.5 && k==4)c+=ice*.31*(1-on.y);
-    return half4(c,1);
+    return half4(_RoadSet>.5?R167Cracked(c,i.p,7):c,1);
    }
    ENDHLSL
   }

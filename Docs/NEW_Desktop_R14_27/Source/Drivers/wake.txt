@@ -1,0 +1,30 @@
+
+ShipRun167WakePark
+R167 TOW drafts=9 pulls=7 passes=1 brake=12 abort=8 block=6 clear=6 peak=2.440
+confirmed 3 over 0, charge 0.989, opening speed request +2.268 m/s, side-by-side centre distance 2.88 m
+  phase      time_s  station_m  gap_m  lane_m
+  capture    178.85    4481.79 -41.21  +6.95
+  release    195.65    5077.34 -18.90  +5.68
+  abreast    204.25    5387.57  +0.02  +7.52
+  clear      213.25    5703.74  +7.02  +7.45
+withdraw driver 0 from 3 near 6937.71 m
+withdraw driver 0 from 3 near 8144.32 m
+withdraw driver 0 from 3 near 9680.92 m
+withdraw driver 0 from 3 near 11552.60 m
+withdraw driver 0 from 3 near 13339.37 m
+withdraw driver 0 from 3 near 14405.17 m
+withdraw driver 4 from 2 near 18813.65 m
+
+ShipRun167WakeWildParkRight
+R167 TOW drafts=8 pulls=6 passes=1 brake=11 abort=7 block=9 clear=6 peak=2.440
+confirmed 3 over 0, charge 0.995, opening speed request +2.280 m/s, side-by-side centre distance 2.98 m
+  phase      time_s  station_m  gap_m  lane_m
+  capture    170.05    4173.02 -41.25  +6.96
+  release    190.65    4905.74 -18.71  +5.51
+  abreast    199.25    5218.29  +0.07  +7.25
+  clear      207.65    5511.31  +7.05  +7.14
+withdraw driver 0 from 3 near 6945.02 m
+withdraw driver 0 from 3 near 8167.97 m
+withdraw driver 0 from 3 near 10376.45 m
+withdraw driver 0 from 3 near 12148.70 m
+withdraw driver 0 from 3 near 13623.13 m

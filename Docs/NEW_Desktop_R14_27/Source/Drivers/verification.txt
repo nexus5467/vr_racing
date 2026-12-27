@@ -1,0 +1,2130 @@
+route: 11298 alternate: 851 steepest bank: 30.00 degrees
+cant sha256: fdf5325b87ea15b6e0748d287e4ad7fedc6da1b893c8bb140b1e8273a0ea3acb
+course sha256: f6817fd39589e05482d892c66b4b6b4aec3f737716b69c14b6c1530eb74c530e
+guard mesh Bridge_Deck 10400 vertices, inner offset 11.000 m
+guard mesh Bridge_Fence 93648 vertices, inner offset 10.740 m
+guard mesh Bridge_Wall 41600 vertices, inner offset 10.580 m
+
+---- ShipRun167AltParkLeft ----
+R167 CAR 0 expected=0 name=Player Car
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=9 pulls=7 passes=1 brake=13 abort=8 block=6 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167AltParkLeft stageMask=127 gates=14 launches=1 finished=True elapsed=633.256 slot=0 level=1 P=3 gap=1.096 pass=28 loss=24 chimes=52 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167AltParkLeft frames=13358 lanes=7 merge=7 finish=7 minRival=2.88 minPlayer=2.44 both=0.000 takeoffs=1 touchdown=1 position=3 split=1.096 travel=85.0 district=69546
+R166 HIT mode=1 attack=24 blocks=18 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=18 rubs=0 lift=211 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13359 wall=31.70
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167AltParkLeft_track.csv 3339 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [8.4, -1.8, -63.7, 26.6, -142.8, -138.9, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [5.0, 15.1, -43.8, 20.4, -116.0, -91.9, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [31.3, 34.9, -61.6, 40.9, -157.0, -127.3, -246.4]
+stage 4 samples 266 visible [266, 266, 266, 266, 266, 266, 266] within_50m 100.0% relative_at_exit [26.8, 50.8, -80.6, 47.2, -161.5, -157.2, -253.3]
+stage 5 samples 608 visible [607, 606, 608, 606, 608, 608, 608] within_50m 99.8% relative_at_exit [122.0, 135.0, -118.6, 129.7, -146.3, -112.5, -232.2]
+stage 6 samples 635 visible [635, 635, 621, 635, 618, 622, 607] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 1 over -1 at s=16960.92, t=508.45, centre 5.84, -5.2 to +5.2 took 17.40 s
+observed pass 3 over -1 at s=5457.81, t=206.25, centre 6.22, -5.2 to +5.2 took 9.20 s
+observed pass 3 over 0 at s=5380.54, t=204.05, centre 2.89, -5.2 to +5.2 took 10.40 s
+sample closest to the lip [   0.59   38.58  -79.88   42.82 -104.73  -65.56 -185.93]
+car 0 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 0 bridge max centre offset 3.852, visual wall reserve 5.056 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.85/6.05 m/s^2, strong sign changes 65
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 9.890 m
+pair 0/1 centre 7.475 m, projected box margin 4.023 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.684 m at player 18.0 m
+bridge 12/81: min centre 11.857 m, box margin 6.703 m at player 10922.91
+reef 12/81: min centre 3.299 m, box margin 0.632 m at s0 14830.43, s3 14834.26
+pair 0/3 centre 2.877 m, projected box margin 0.618 m at player 5601.0 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.450 m at player 22594.0 m
+pair 0/6 centre 22.241 m, projected box margin 16.560 m at player 7.0 m
+pair 0/7 centre 2.467 m, projected box margin 0.267 m at player 17505.2 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.45/6.55 m/s^2, strong sign changes 63
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 9.281 m, projected box margin 7.089 m at player 21609.7 m
+pair 1/4 centre 9.998 m, projected box margin 5.230 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.139 m at player 22594.0 m
+pair 1/7 centre 5.840 m, projected box margin 2.204 m at player 16373.4 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.267 m, projected box margin 5.281 m at player 17940.2 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.362 m, projected box margin 0.631 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.125, visual wall reserve 1.782 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.35/5.95 m/s^2, strong sign changes 58
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 11.085 m, projected box margin 8.230 m at player 42.2 m
+pair 3/7 centre 5.090 m, projected box margin 2.786 m at player 16287.4 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.51/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.382 m, projected box margin 1.288 m at player 27.1 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.007 m; lateral max 5.066 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.810 m
+pair 5/6 centre 7.268 m, projected box margin 5.254 m at player 51.9 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.454 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.25/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.442 m, projected box margin 1.334 m at player 7.0 m
+SUMMARY ShipRun167AltParkLeft opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.267 m
+
+---- ShipRun167CalmPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 CUT n=4311 metres=5640.19 driver=3 kind=0 speed=123.38 pushes=0 sparks=16 smoke=0 scuffs=2 audio=1
+R166 CUT n=4481 metres=5929.59 driver=3 kind=0 speed=123.43 pushes=0 sparks=32 smoke=0 scuffs=4 audio=2
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=4 pulls=1 passes=0 brake=9 abort=4 block=0 clear=3 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167CalmPark stageMask=127 gates=14 launches=1 finished=True elapsed=634.149 slot=0 level=1 P=4 gap=1.451 pass=24 loss=22 chimes=44 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167CalmPark frames=13376 lanes=7 merge=7 finish=7 minRival=2.20 minPlayer=3.57 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.451 travel=85.0 district=69546
+R166 HIT mode=0 attack=16 blocks=20 sides=0 rears=0 rubs=0 carhits=2 slides=4 recoveries=4 slip=0.076 pushes=0 peak=0.0000 sparks=32 smoke=0 sounds=2 scuffs=4 live=16 player=0 events=2 draws=18 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=38 blocks=20 rubs=2 lift=209 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=31.86
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167CalmPark_track.csv 3344 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [-0.9, -1.8, -63.7, 16.4, -142.8, -138.9, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [0.9, 15.1, -43.8, 9.5, -116.0, -91.9, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [16.6, 34.9, -61.6, 25.0, -157.0, -127.3, -246.4]
+stage 4 samples 266 visible [266, 266, 266, 266, 266, 266, 266] within_50m 100.0% relative_at_exit [21.3, 50.8, -80.6, 34.2, -161.5, -157.2, -253.3]
+stage 5 samples 613 visible [609, 608, 613, 610, 613, 613, 613] within_50m 99.5% relative_at_exit [149.7, 158.2, -77.7, 145.7, -104.6, -71.2, -191.0]
+stage 6 samples 635 visible [635, 635, 626, 635, 623, 627, 612] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 3 over -1 at s=5818.88, t=216.85, centre 5.95, -5.2 to +5.2 took 19.60 s
+sample closest to the lip [  16.3    57.44  -41.31   59.76  -66.54  -27.   -147.29]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 4.844, visual wall reserve 4.064 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.68/6.05 m/s^2, strong sign changes 69
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.110 m
+pair 0/1 centre 6.818 m, projected box margin 3.313 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.419 m at player 20.7 m
+bridge 12/81: min centre 10.966 m, box margin 5.737 m at player 10922.91
+reef 12/81: min centre 3.211 m, box margin 0.962 m at s0 14689.76, s3 14689.01
+pair 0/3 centre 2.202 m, projected box margin 0.057 m at player 5798.5 m
+pair 0/4 centre 21.630 m, projected box margin 14.148 m at player 7.0 m
+pair 0/5 centre 10.009 m, projected box margin 5.462 m at player 22594.0 m
+pair 0/6 centre 22.504 m, projected box margin 16.490 m at player 7.0 m
+pair 0/7 centre 3.556 m, projected box margin 1.252 m at player 1100.3 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.941 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 6.988 m, projected box margin 1.744 m at player 7.1 m
+pair 1/3 centre 10.624 m, projected box margin 8.155 m at player 21575.3 m
+pair 1/4 centre 9.998 m, projected box margin 5.235 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.503 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 5.983 m, projected box margin 3.623 m at player 835.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.520 m, projected box margin 5.285 m at player 7.0 m
+pair 2/5 centre 7.267 m, projected box margin 5.293 m at player 17557.0 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.829 m, projected box margin 1.158 m at player 270.3 m
+car 3 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.158, visual wall reserve 1.749 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.35/5.95 m/s^2, strong sign changes 60
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.960 m, projected box margin 11.122 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.066 m at player 7.0 m
+pair 3/6 centre 11.116 m, projected box margin 8.484 m at player 7.0 m
+pair 3/7 centre 5.931 m, projected box margin 3.616 m at player 5635.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.082 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.45/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.109 m, projected box margin 0.663 m at player 7.0 m
+pair 4/7 centre 6.825 m, projected box margin 4.570 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.007 m; lateral max 5.876 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.810 m
+pair 5/6 centre 7.276 m, projected box margin 4.911 m at player 7.0 m
+pair 5/7 centre 5.000 m, projected box margin 1.878 m at player 20.7 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.971 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.30/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.910 m, projected box margin 1.559 m at player 7.0 m
+SUMMARY ShipRun167CalmPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.057 m
+
+---- ShipRun167EasyPark ----
+R167 CAR 0 expected=0 name=Player Car
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=8 pulls=7 passes=1 brake=10 abort=7 block=15 clear=6 peak=2.280
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167EasyPark stageMask=127 gates=14 launches=1 finished=True elapsed=634.149 slot=0 level=0 P=1 gap=0.000 pass=6 loss=2 chimes=11 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167EasyPark frames=13751 lanes=7 merge=7 finish=7 minRival=3.10 minPlayer=3.27 both=0.000 takeoffs=1 touchdown=1 position=1 split=0.000 travel=85.0 district=69546
+R166 HIT mode=1 attack=8 blocks=15 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=36 blocks=15 rubs=0 lift=199 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13752 wall=32.43
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167EasyPark_track.csv 3437 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [422, 422, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [-24.3, -31.9, -70.4, -72.0, -98.2, -96.5, -129.0]
+stage 1 samples 838 visible [827, 826, 678, 813, 289, 223, 13] within_50m 2.4% relative_at_exit [-276.0, -303.4, -312.9, -244.7, -414.2, -405.1, -481.2]
+stage 2 samples 416 visible [366, 170, 118, 416, 0, 0, 0] within_50m 0.0% relative_at_exit [-321.0, -346.6, -349.7, -301.3, -438.5, -414.0, -508.7]
+stage 3 samples 154 visible [0, 0, 0, 3, 0, 0, 0] within_50m 0.0% relative_at_exit [-479.0, -529.7, -536.3, -465.3, -661.4, -622.5, -756.8]
+stage 4 samples 266 visible [0, 0, 0, 0, 0, 0, 0] within_50m 0.0% relative_at_exit [-619.4, -670.2, -691.1, -604.2, -827.1, -809.2, -922.5]
+stage 5 samples 613 visible [0, 0, 0, 0, 0, 0, 0] within_50m 0.0% relative_at_exit [-644.6, -710.0, -719.1, -653.6, -803.3, -759.5, -881.9]
+stage 6 samples 728 visible [120, 118, 117, 126, 106, 114, 99] within_50m 12.4% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 3 over 0 at s=4680.25, t=189.85, centre 3.28, -5.2 to +5.2 took 11.20 s
+observed pass 3 over 0 at s=18329.34, t=558.85, centre 3.28, -5.2 to +5.2 took 19.20 s
+sample closest to the lip [-785.39 -819.75 -825.59 -759.81 -910.71 -853.47 -989.64]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.947 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.00/6.05 m/s^2, strong sign changes 55
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 9.870 m
+pair 0/1 centre 8.960 m, projected box margin 5.819 m at player 108.4 m
+pair 0/2 centre 10.085 m, projected box margin 4.678 m at player 18.0 m
+pair 0/3 centre 3.284 m, projected box margin 1.143 m at player 5000.9 m
+pair 0/4 centre 21.440 m, projected box margin 14.362 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.476 m at player 22594.0 m
+pair 0/6 centre 22.299 m, projected box margin 16.560 m at player 7.0 m
+pair 0/7 centre 3.268 m, projected box margin 1.032 m at player 537.9 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 4.95/6.55 m/s^2, strong sign changes 55
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.620 m
+pair 1/2 centre 4.026 m, projected box margin 1.055 m at player 7446.7 m
+pair 1/3 centre 13.962 m, projected box margin 11.750 m at player 7.1 m
+pair 1/4 centre 9.998 m, projected box margin 5.246 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.121 m at player 22594.0 m
+pair 1/6 centre 13.604 m, projected box margin 7.074 m at player 22594.0 m
+pair 1/7 centre 6.314 m, projected box margin 3.515 m at player 619.6 m
+car 2 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.11/6.30 m/s^2, strong sign changes 57
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.610 m
+pair 2/3 centre 10.019 m, projected box margin 7.476 m at player 771.5 m
+pair 2/4 centre 10.562 m, projected box margin 5.085 m at player 911.1 m
+pair 2/5 centre 13.905 m, projected box margin 7.510 m at player 7.0 m
+pair 2/6 centre 10.019 m, projected box margin 5.444 m at player 22594.0 m
+pair 2/7 centre 3.371 m, projected box margin 1.092 m at player 99.4 m
+car 3 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.282 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 4.95/5.95 m/s^2, strong sign changes 54
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.580 m
+pair 3/4 centre 13.910 m, projected box margin 11.033 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 11.085 m, projected box margin 8.310 m at player 42.2 m
+pair 3/7 centre 6.338 m, projected box margin 4.010 m at player 113.2 m
+car 4 sampled road normal residual p99/max 0.005/0.005 m; lateral max 6.827 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.10/6.15 m/s^2, strong sign changes 56
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.590 m
+pair 4/5 centre 10.296 m, projected box margin 7.867 m at player 920.6 m
+pair 4/6 centre 3.437 m, projected box margin 1.307 m at player 23.7 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.005 m; lateral max 4.975 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 4.95/5.90 m/s^2, strong sign changes 57
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.480 m
+pair 5/6 centre 7.268 m, projected box margin 5.268 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.000/0.004 m; lateral max 3.448 m
+car 6 last local [515.73, 126.0, 3888.98] last m/s 0.29
+car 6 sampled |acceleration| p95/p99 5.48/6.65 m/s^2, strong sign changes 62
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.640 m
+pair 6/7 centre 3.439 m, projected box margin 1.334 m at player 7.0 m
+SUMMARY ShipRun167EasyPark opponents 7 gates 14 stationary_in_final_5Hz_sample 6 oscillations 0 negative pair samples 0 worst margin 1.032 m
+
+---- ShipRun167FourPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 CUT n=8571 metres=13662.45 driver=0 kind=0 speed=141.43 pushes=0 sparks=16 smoke=0 scuffs=2 audio=1
+R167 STRIKE tick=8572 at=13664.41 speed=141.434 kick=-0.00338 dir=0.000 kind=0
+R167 ROAD slot=0 mass=1400 contacts=1 rear=0.0463 slip=0.1563 yaw=0.3807 counter=0.000 recovery=0.2833 saves=0 first=8572 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=0.2833
+R167 TOW drafts=4 pulls=3 passes=1 brake=4 abort=3 block=2 clear=2 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167FourPark stageMask=127 gates=6 launches=1 finished=True elapsed=634.149 slot=0 level=1 P=3 gap=0.471 pass=23 loss=21 chimes=45 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167FourPark frames=13376 lanes=7 merge=3 finish=3 minRival=2.09 minPlayer=2.39 both=0.000 takeoffs=1 touchdown=1 position=3 split=0.471 travel=85.0 district=69546
+R166 HIT mode=1 attack=28 blocks=19 sides=0 rears=0 rubs=1 carhits=0 slides=1 recoveries=1 slip=0.368 pushes=1 peak=0.1587 sparks=16 smoke=0 sounds=1 scuffs=2 live=16 player=1 events=1 draws=9 banks=5 yaw=0.194 yields=0
+R165 DATA draws=0 mirrors=0 field=4 active=3 parked=True end=4 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=9 blocks=19 rubs=0 lift=93 sides=1 contact=1 pushes=1 peak=0.159 activeCar=0 loc=13663.4 bays=3 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=32.45
+Cars: 4 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167FourPark_track.csv 3344 records, player station 7.0 .. 22594.0, ranks [1 2 3 4]
+stage 0 samples 422 visible [415, 418, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -34.3]
+stage 1 samples 838 visible [838, 837, 825] within_50m 100.0% relative_at_exit [2.7, -44.4, -56.2]
+stage 2 samples 416 visible [416, 416, 416] within_50m 100.0% relative_at_exit [-0.7, -33.3, -27.4]
+stage 3 samples 154 visible [154, 154, 154] within_50m 100.0% relative_at_exit [11.7, -36.0, -17.0]
+stage 4 samples 266 visible [266, 266, 266] within_50m 100.0% relative_at_exit [7.6, 6.0, -5.8]
+stage 5 samples 613 visible [611, 612, 612] within_50m 99.8% relative_at_exit [138.0, 126.2, 126.5]
+stage 6 samples 635 visible [635, 635, 635] within_50m 93.2% relative_at_exit [54.0, 54.0, 54.0]
+observed pass 1 over -1 at s=12436.38, t=397.85, centre 6.82, -5.2 to +5.2 took 26.40 s
+observed pass 2 over 1 at s=9198.59, t=326.05, centre 5.04, -5.2 to +5.2 took 24.40 s
+sample closest to the lip [ 6.04 20.45 14.6 ]
+car 0 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 0 bridge max centre offset 3.876, visual wall reserve 5.032 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.95/6.05 m/s^2, strong sign changes 71
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 9.850 m
+pair 0/1 centre 9.893 m, projected box margin 4.687 m at player 517.5 m
+pair 0/2 centre 7.004 m, projected box margin 3.548 m at player 13664.4 m
+pair 0/3 centre 2.463 m, projected box margin 0.114 m at player 13664.4 m
+car 1 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.946 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 6.14/6.55 m/s^2, strong sign changes 63
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 10.400 m
+WARNING 1 2 2 negative projected margins, first and last player stations 18603.78 18611.89
+pair 1/2 centre 2.183 m, projected box margin -0.089 m at player 18611.9 m
+pair 1/3 centre 6.035 m, projected box margin 2.479 m at player 15588.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.946 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 6.30/6.77 m/s^2, strong sign changes 76
+car 2 quick reversals followed by another within 1.2s 1 at stations [17288.13]
+car 2 portal count 2 min step 0.000 m, max ordinary step 10.170 m
+pair 2/3 centre 3.275 m, projected box margin 0.913 m at player 70.9 m
+SUMMARY ShipRun167FourPark opponents 3 gates 6 stationary_in_final_5Hz_sample 3 oscillations 1 negative pair samples 2 worst margin -0.089 m
+
+---- ShipRun167Park ----
+R167 CAR 0 expected=0 name=Player Car
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=9 pulls=7 passes=1 brake=12 abort=8 block=6 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167Park stageMask=127 gates=14 launches=1 finished=True elapsed=634.149 slot=0 level=1 P=4 gap=1.629 pass=20 loss=18 chimes=39 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167Park frames=13376 lanes=7 merge=7 finish=7 minRival=2.88 minPlayer=3.24 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.629 travel=85.0 district=69546
+R166 HIT mode=1 attack=17 blocks=15 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=15 rubs=0 lift=204 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=33.44
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167Park_track.csv 3344 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [8.4, -1.8, -63.7, 26.6, -142.8, -138.9, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [5.0, 15.1, -43.8, 20.4, -116.0, -91.9, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [31.3, 34.9, -61.6, 40.9, -157.0, -127.3, -246.4]
+stage 4 samples 266 visible [266, 266, 266, 266, 266, 266, 266] within_50m 100.0% relative_at_exit [26.8, 50.8, -80.6, 47.2, -161.5, -157.2, -253.3]
+stage 5 samples 613 visible [608, 608, 613, 608, 613, 613, 613] within_50m 99.2% relative_at_exit [156.8, 158.2, -77.7, 159.3, -104.5, -71.2, -191.0]
+stage 6 samples 635 visible [635, 635, 626, 635, 623, 627, 612] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 3 over -1 at s=5457.81, t=206.25, centre 6.22, -5.2 to +5.2 took 9.20 s
+observed pass 3 over 0 at s=5380.54, t=204.05, centre 2.89, -5.2 to +5.2 took 10.40 s
+observed pass 3 over 0 at s=17882.52, t=532.45, centre 3.97, -5.2 to +5.2 took 23.20 s
+sample closest to the lip [  23.31   57.44  -41.31   67.05  -67.38  -27.   -147.29]
+car 0 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 0 bridge max centre offset 3.852, visual wall reserve 5.056 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.40/6.05 m/s^2, strong sign changes 63
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 9.890 m
+pair 0/1 centre 7.475 m, projected box margin 4.023 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.684 m at player 18.0 m
+bridge 12/81: min centre 11.857 m, box margin 6.703 m at player 10922.91
+reef 12/81: min centre 3.961 m, box margin 1.075 m at s0 14696.78, s3 14702.01
+pair 0/3 centre 2.877 m, projected box margin 0.618 m at player 5601.0 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.461 m at player 22594.0 m
+pair 0/6 centre 22.241 m, projected box margin 16.560 m at player 7.0 m
+pair 0/7 centre 3.268 m, projected box margin 0.363 m at player 6932.9 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 10.873 m, projected box margin 8.176 m at player 21575.3 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 5.983 m, projected box margin 3.623 m at player 835.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.267 m, projected box margin 5.281 m at player 17898.9 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.362 m, projected box margin 0.631 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.125, visual wall reserve 1.782 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.30/5.95 m/s^2, strong sign changes 54
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 11.085 m, projected box margin 8.230 m at player 42.2 m
+pair 3/7 centre 6.213 m, projected box margin 3.407 m at player 5716.8 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.50/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.382 m, projected box margin 1.288 m at player 27.1 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.007 m; lateral max 5.066 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.810 m
+pair 5/6 centre 7.268 m, projected box margin 5.254 m at player 51.9 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.454 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.25/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.442 m, projected box margin 1.334 m at player 7.0 m
+SUMMARY ShipRun167Park opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.363 m
+
+---- ShipRun167ProPark ----
+R167 CAR 0 expected=0 name=Player Car
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=10 pulls=8 passes=3 brake=11 abort=7 block=13 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167ProPark stageMask=127 gates=14 launches=1 finished=True elapsed=634.149 slot=0 level=2 P=8 gap=21.306 pass=10 loss=12 chimes=24 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167ProPark frames=13376 lanes=7 merge=7 finish=7 minRival=3.28 minPlayer=3.06 both=0.000 takeoffs=1 touchdown=1 position=8 split=21.306 travel=85.0 district=69546
+R166 HIT mode=1 attack=14 blocks=13 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=36 blocks=13 rubs=0 lift=196 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=33.22
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167ProPark_track.csv 3344 records, player station 7.0 .. 22594.0, ranks [3 4 5 6 7 8]
+stage 0 samples 422 visible [403, 405, 415, 416, 422, 422, 422] within_50m 100.0% relative_at_exit [37.1, 34.8, 17.2, -0.9, -15.1, -20.2, -62.1]
+stage 1 samples 838 visible [838, 838, 838, 838, 830, 827, 819] within_50m 85.3% relative_at_exit [232.4, 210.7, 206.5, 256.4, 111.2, 134.3, 71.4]
+stage 2 samples 416 visible [341, 377, 377, 281, 416, 405, 416] within_50m 0.0% relative_at_exit [453.5, 416.2, 410.8, 467.1, 280.2, 333.4, 207.5]
+stage 3 samples 154 visible [0, 0, 0, 0, 18, 0, 143] within_50m 0.0% relative_at_exit [588.4, 551.4, 531.7, 607.4, 392.6, 443.8, 322.6]
+stage 4 samples 266 visible [0, 0, 0, 0, 0, 0, 0] within_50m 0.0% relative_at_exit [554.2, 529.0, 513.7, 564.1, 400.9, 425.0, 351.2]
+stage 5 samples 613 visible [0, 0, 0, 0, 0, 0, 0] within_50m 0.0% relative_at_exit [864.9, 832.7, 823.3, 874.6, 734.9, 798.1, 677.0]
+stage 6 samples 635 visible [123, 123, 123, 123, 124, 124, 124] within_50m 12.3% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 3 over -1 at s=1730.40, t=97.25, centre 6.47, -5.2 to +5.2 took 6.60 s
+observed pass 3 over 0 at s=4863.67, t=183.65, centre 3.29, -5.2 to +5.2 took 11.40 s
+observed pass 3 over 0 at s=18287.40, t=522.45, centre 3.28, -5.2 to +5.2 took 19.60 s
+observed pass 4 over -1 at s=3490.12, t=148.65, centre 7.64, -5.2 to +5.2 took 7.20 s
+observed pass 5 over -1 at s=3353.09, t=144.65, centre 3.09, -5.2 to +5.2 took 4.20 s
+observed pass 6 over -1 at s=4884.79, t=189.45, centre 4.57, -5.2 to +5.2 took 3.40 s
+sample closest to the lip [748.84 749.27 747.77 766.24 696.79 733.76 673.27]
+car 0 sampled road normal residual p99/max 0.005/0.007 m; lateral max 5.496 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.75/6.05 m/s^2, strong sign changes 55
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.500 m
+pair 0/1 centre 9.911 m, projected box margin 7.028 m at player 810.4 m
+pair 0/2 centre 9.978 m, projected box margin 4.661 m at player 18.0 m
+pair 0/3 centre 3.287 m, projected box margin 1.138 m at player 4775.6 m
+pair 0/4 centre 21.600 m, projected box margin 14.465 m at player 13.6 m
+pair 0/5 centre 10.009 m, projected box margin 5.460 m at player 22343.6 m
+pair 0/6 centre 22.168 m, projected box margin 16.560 m at player 7.0 m
+pair 0/7 centre 17.430 m, projected box margin 11.796 m at player 45.8 m
+car 1 sampled road normal residual p99/max 0.005/0.007 m; lateral max 6.861 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.65/6.55 m/s^2, strong sign changes 55
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 10.280 m
+pair 1/2 centre 3.393 m, projected box margin 0.849 m at player 7773.0 m
+pair 1/3 centre 13.958 m, projected box margin 11.750 m at player 7.1 m
+pair 1/4 centre 9.998 m, projected box margin 5.249 m at player 22359.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.079 m at player 22359.0 m
+pair 1/7 centre 15.302 m, projected box margin 8.968 m at player 818.0 m
+car 2 sampled road normal residual p99/max 0.005/0.006 m; lateral max 5.065 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.85/6.30 m/s^2, strong sign changes 57
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 10.270 m
+pair 2/3 centre 10.002 m, projected box margin 7.531 m at player 920.6 m
+pair 2/4 centre 10.562 m, projected box margin 5.076 m at player 850.8 m
+pair 2/5 centre 13.905 m, projected box margin 7.510 m at player 7.0 m
+pair 2/6 centre 9.999 m, projected box margin 5.426 m at player 22388.3 m
+pair 2/7 centre 3.287 m, projected box margin 0.923 m at player 63.5 m
+car 3 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.285 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.65/5.95 m/s^2, strong sign changes 54
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 10.250 m
+pair 3/4 centre 13.915 m, projected box margin 11.009 m at player 45.8 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 11.101 m, projected box margin 8.178 m at player 42.2 m
+pair 3/7 centre 6.208 m, projected box margin 3.689 m at player 487.0 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.142 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.90/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 10.250 m
+pair 4/5 centre 9.612 m, projected box margin 5.626 m at player 318.7 m
+pair 4/6 centre 3.382 m, projected box margin 1.275 m at player 27.1 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.007 m; lateral max 5.603 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.70/5.90 m/s^2, strong sign changes 59
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 10.150 m
+pair 5/6 centre 7.268 m, projected box margin 5.245 m at player 51.9 m
+pair 5/7 centre 3.054 m, projected box margin 1.044 m at player 3421.9 m
+car 6 sampled road normal residual p99/max 0.005/0.006 m; lateral max 5.066 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.55/7.15 m/s^2, strong sign changes 66
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 10.300 m
+pair 6/7 centre 3.442 m, projected box margin 1.334 m at player 7.0 m
+SUMMARY ShipRun167ProPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.849 m
+
+---- ShipRun167SixPark ----
+R167 CAR 0 expected=0 name=Player Car
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=11 pulls=10 passes=2 brake=10 abort=9 block=5 clear=7 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167SixPark stageMask=127 gates=10 launches=1 finished=True elapsed=634.149 slot=0 level=1 P=5 gap=1.629 pass=19 loss=19 chimes=38 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167SixPark frames=13376 lanes=7 merge=5 finish=5 minRival=2.09 minPlayer=3.24 both=0.000 takeoffs=1 touchdown=1 position=5 split=1.629 travel=85.0 district=69546
+R166 HIT mode=1 attack=30 blocks=12 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=6 active=5 parked=True end=6 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=25 blocks=12 rubs=0 lift=151 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=5 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=32.06
+Cars: 6 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167SixPark_track.csv 3344 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6]
+stage 0 samples 422 visible [415, 418, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -34.3, -31.0, -68.8]
+stage 1 samples 838 visible [838, 837, 825, 826, 816] within_50m 100.0% relative_at_exit [8.4, -44.4, -56.2, 26.6, -154.7]
+stage 2 samples 416 visible [416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [5.0, -33.3, -27.4, 20.4, -126.5]
+stage 3 samples 154 visible [154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [31.3, -36.0, -17.0, 40.9, -172.0]
+stage 4 samples 266 visible [266, 266, 266, 266, 266] within_50m 100.0% relative_at_exit [26.8, 6.0, -5.8, 47.2, -178.9]
+stage 5 samples 613 visible [608, 612, 612, 608, 613] within_50m 99.8% relative_at_exit [156.8, 126.2, 126.6, 159.3, -125.1]
+stage 6 samples 635 visible [635, 635, 635, 635, 620] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0]
+observed pass 1 over -1 at s=12436.38, t=397.85, centre 6.82, -5.2 to +5.2 took 26.40 s
+observed pass 2 over 1 at s=9198.59, t=326.05, centre 5.04, -5.2 to +5.2 took 24.40 s
+observed pass 3 over -1 at s=5457.81, t=206.25, centre 6.22, -5.2 to +5.2 took 9.20 s
+observed pass 3 over 0 at s=5380.54, t=204.05, centre 2.89, -5.2 to +5.2 took 10.40 s
+observed pass 3 over 0 at s=17882.52, t=532.45, centre 3.97, -5.2 to +5.2 took 23.20 s
+sample closest to the lip [ 24.04  20.77  14.95  67.05 -97.51]
+car 0 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 0 bridge max centre offset 3.852, visual wall reserve 5.056 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.40/6.05 m/s^2, strong sign changes 63
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 9.890 m
+pair 0/1 centre 9.893 m, projected box margin 4.687 m at player 517.5 m
+pair 0/2 centre 11.288 m, projected box margin 8.253 m at player 22016.7 m
+bridge 12/81: min centre 11.857 m, box margin 6.703 m at player 10922.91
+reef 12/81: min centre 3.961 m, box margin 1.075 m at s0 14696.78, s3 14702.01
+pair 0/3 centre 2.877 m, projected box margin 0.618 m at player 5601.0 m
+pair 0/4 centre 22.754 m, projected box margin 16.141 m at player 18.0 m
+pair 0/5 centre 3.268 m, projected box margin 0.363 m at player 6932.9 m
+car 1 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.946 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 6.14/6.55 m/s^2, strong sign changes 63
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 10.400 m
+WARNING 1 2 2 negative projected margins, first and last player stations 18603.77 18611.89
+pair 1/2 centre 2.183 m, projected box margin -0.088 m at player 18611.9 m
+pair 1/3 centre 12.331 m, projected box margin 9.368 m at player 22563.9 m
+pair 1/4 centre 9.998 m, projected box margin 5.226 m at player 22594.0 m
+pair 1/5 centre 6.025 m, projected box margin 2.478 m at player 15588.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.945 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 6.30/7.16 m/s^2, strong sign changes 77
+car 2 quick reversals followed by another within 1.2s 1 at stations [17288.13]
+car 2 portal count 2 min step 0.000 m, max ordinary step 10.170 m
+pair 2/3 centre 10.081 m, projected box margin 7.358 m at player 499.6 m
+pair 2/4 centre 4.375 m, projected box margin 1.204 m at player 23.7 m
+pair 2/5 centre 3.281 m, projected box margin 0.922 m at player 11322.0 m
+car 3 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.943 m
+car 3 bridge max centre offset 7.125, visual wall reserve 1.782 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.30/5.95 m/s^2, strong sign changes 54
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.869 m, projected box margin 11.114 m at player 49.0 m
+pair 3/5 centre 6.213 m, projected box margin 3.407 m at player 5716.8 m
+car 4 sampled road normal residual p99/max 0.005/0.007 m; lateral max 6.896 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.60/6.15 m/s^2, strong sign changes 64
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 6.833 m, projected box margin 4.690 m at player 7.0 m
+SUMMARY ShipRun167SixPark opponents 5 gates 10 stationary_in_final_5Hz_sample 5 oscillations 1 negative pair samples 2 worst margin -0.088 m
+
+---- ShipRun167SoftPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 CUT n=4319 metres=5653.82 driver=3 kind=0 speed=123.38 pushes=0 sparks=18 smoke=0 scuffs=2 audio=1
+R166 CUT n=4489 metres=5943.25 driver=3 kind=0 speed=123.45 pushes=0 sparks=36 smoke=0 scuffs=4 audio=2
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=11 pulls=3 passes=0 brake=10 abort=11 block=0 clear=7 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167SoftPark stageMask=127 gates=14 launches=1 finished=True elapsed=634.149 slot=0 level=1 P=4 gap=1.634 pass=25 loss=23 chimes=47 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167SoftPark frames=13376 lanes=7 merge=7 finish=7 minRival=2.28 minPlayer=3.55 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.634 travel=85.0 district=69546
+R166 HIT mode=1 attack=19 blocks=10 sides=0 rears=0 rubs=0 carhits=2 slides=4 recoveries=4 slip=0.529 pushes=0 peak=0.0000 sparks=36 smoke=0 sounds=2 scuffs=4 live=18 player=0 events=2 draws=18 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=10 rubs=2 lift=208 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=True
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=30.48
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167SoftPark_track.csv 3344 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [7.1, -1.8, -63.7, 17.8, -142.8, -138.9, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [-2.5, 15.1, -43.8, 11.0, -116.0, -91.9, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [14.4, 34.9, -61.6, 27.2, -157.0, -127.3, -246.4]
+stage 4 samples 266 visible [266, 266, 266, 266, 266, 266, 266] within_50m 100.0% relative_at_exit [21.3, 50.8, -80.6, 36.0, -161.5, -157.2, -253.3]
+stage 5 samples 613 visible [608, 608, 613, 610, 613, 613, 613] within_50m 99.5% relative_at_exit [157.0, 158.2, -77.7, 147.6, -104.6, -71.2, -191.0]
+stage 6 samples 635 visible [635, 635, 626, 635, 623, 627, 612] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over 3 at s=14070.22, t=434.45, centre 3.02, -5.2 to +5.2 took 27.20 s
+observed pass 3 over 0 at s=5973.07, t=221.45, centre 2.71, -5.2 to +5.2 took 17.20 s
+sample closest to the lip [  23.52   57.44  -41.31   67.25  -66.54  -27.   -147.29]
+car 0 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.495, visual wall reserve 3.412 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 6.05/6.05 m/s^2, strong sign changes 73
+car 0 quick reversals followed by another within 1.2s 1 at stations [6919.08]
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.160 m
+pair 0/1 centre 6.929 m, projected box margin 3.449 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.453 m at player 20.7 m
+bridge 12/81: min centre 15.679 m, box margin 10.533 m at player 10922.91
+reef 12/81: min centre 5.726 m, box margin 1.307 m at s0 14689.08, s3 14683.04
+pair 0/3 centre 2.293 m, projected box margin 0.046 m at player 5941.6 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.461 m at player 22594.0 m
+pair 0/6 centre 22.370 m, projected box margin 16.438 m at player 7.0 m
+pair 0/7 centre 3.548 m, projected box margin 0.514 m at player 6920.8 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.941 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 6.988 m, projected box margin 1.687 m at player 7.0 m
+pair 1/3 centre 10.938 m, projected box margin 8.176 m at player 21575.3 m
+pair 1/4 centre 9.998 m, projected box margin 5.235 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 5.983 m, projected box margin 3.623 m at player 835.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.520 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.267 m, projected box margin 5.293 m at player 17557.0 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.687 m, projected box margin 1.018 m at player 270.3 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.761, visual wall reserve 1.146 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.80/5.95 m/s^2, strong sign changes 60
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 11.116 m, projected box margin 8.382 m at player 42.2 m
+pair 3/7 centre 5.888 m, projected box margin 3.596 m at player 5641.9 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.911 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.45/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.060 m, projected box margin 0.802 m at player 7.0 m
+pair 4/7 centre 6.825 m, projected box margin 4.664 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.007 m; lateral max 5.528 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.810 m
+pair 5/6 centre 7.276 m, projected box margin 5.062 m at player 7.0 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.853 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.25/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.824 m, projected box margin 1.552 m at player 38.5 m
+SUMMARY ShipRun167SoftPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 1 negative pair samples 0 worst margin 0.046 m
+
+---- ShipRun167WakePark ----
+R167 CAR 0 expected=0 name=Player Car
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=9 pulls=7 passes=1 brake=12 abort=8 block=6 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167WakePark stageMask=127 gates=14 launches=1 finished=True elapsed=634.149 slot=0 level=1 P=4 gap=1.629 pass=20 loss=18 chimes=39 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WakePark frames=13376 lanes=7 merge=7 finish=7 minRival=2.88 minPlayer=3.24 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.629 travel=85.0 district=69546
+R166 HIT mode=1 attack=17 blocks=15 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=15 rubs=0 lift=204 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=47.17
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WakePark_track.csv 3344 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [8.4, -1.8, -63.7, 26.6, -142.8, -138.9, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [5.0, 15.1, -43.8, 20.4, -116.0, -91.9, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [31.3, 34.9, -61.6, 40.9, -157.0, -127.3, -246.4]
+stage 4 samples 266 visible [266, 266, 266, 266, 266, 266, 266] within_50m 100.0% relative_at_exit [26.8, 50.8, -80.6, 47.2, -161.5, -157.2, -253.3]
+stage 5 samples 613 visible [608, 608, 613, 608, 613, 613, 613] within_50m 99.2% relative_at_exit [156.8, 158.2, -77.7, 159.3, -104.5, -71.2, -191.0]
+stage 6 samples 635 visible [635, 635, 626, 635, 623, 627, 612] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 3 over -1 at s=5457.81, t=206.25, centre 6.22, -5.2 to +5.2 took 9.20 s
+observed pass 3 over 0 at s=5380.54, t=204.05, centre 2.89, -5.2 to +5.2 took 10.40 s
+observed pass 3 over 0 at s=17882.52, t=532.45, centre 3.97, -5.2 to +5.2 took 23.20 s
+sample closest to the lip [  23.31   57.44  -41.31   67.05  -67.38  -27.   -147.29]
+car 0 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 0 bridge max centre offset 3.852, visual wall reserve 5.056 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.40/6.05 m/s^2, strong sign changes 63
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 9.890 m
+pair 0/1 centre 7.475 m, projected box margin 4.023 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.684 m at player 18.0 m
+bridge 12/81: min centre 11.857 m, box margin 6.703 m at player 10922.91
+reef 12/81: min centre 3.961 m, box margin 1.075 m at s0 14696.78, s3 14702.01
+pair 0/3 centre 2.877 m, projected box margin 0.618 m at player 5601.0 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.461 m at player 22594.0 m
+pair 0/6 centre 22.241 m, projected box margin 16.560 m at player 7.0 m
+pair 0/7 centre 3.268 m, projected box margin 0.363 m at player 6932.9 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 10.873 m, projected box margin 8.176 m at player 21575.3 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 5.983 m, projected box margin 3.623 m at player 835.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.944 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.267 m, projected box margin 5.281 m at player 17898.9 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.362 m, projected box margin 0.631 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.125, visual wall reserve 1.782 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.30/5.95 m/s^2, strong sign changes 54
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 11.085 m, projected box margin 8.230 m at player 42.2 m
+pair 3/7 centre 6.213 m, projected box margin 3.407 m at player 5716.8 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.50/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.382 m, projected box margin 1.288 m at player 27.1 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.007 m; lateral max 5.066 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.810 m
+pair 5/6 centre 7.268 m, projected box margin 5.254 m at player 51.9 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.454 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.25/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.442 m, projected box margin 1.334 m at player 7.0 m
+SUMMARY ShipRun167WakePark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.363 m
+
+---- ShipRun167WakeWildParkRight ----
+R167 CAR 0 expected=0 name=Player Car
+R166 CUT n=8678 metres=13872.62 driver=3 kind=0 speed=141.42 pushes=0 sparks=20 smoke=4 scuffs=2 audio=1
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=8 pulls=6 passes=1 brake=11 abort=7 block=9 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167WakeWildParkRight stageMask=127 gates=14 launches=1 finished=True elapsed=634.301 slot=0 level=1 P=4 gap=2.062 pass=15 loss=13 chimes=29 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WakeWildParkRight frames=13379 lanes=7 merge=7 finish=7 minRival=2.66 minPlayer=3.03 both=0.000 takeoffs=1 touchdown=1 position=4 split=2.062 travel=85.0 district=69546
+R166 HIT mode=2 attack=16 blocks=20 sides=0 rears=0 rubs=0 carhits=1 slides=2 recoveries=2 slip=1.313 pushes=0 peak=0.0000 sparks=20 smoke=40 sounds=1 scuffs=2 live=47 player=0 events=1 draws=24 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=20 rubs=1 lift=202 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13380 wall=28.47
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WakeWildParkRight_track.csv 3344 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 266 visible [266, 266, 266, 266, 266, 266, 266] within_50m 100.0% relative_at_exit [42.5, 50.8, -80.6, 51.9, -161.5, -154.8, -253.3]
+stage 5 samples 613 visible [607, 608, 613, 608, 613, 613, 613] within_50m 99.2% relative_at_exit [168.1, 158.2, -77.7, 158.3, -104.5, -69.3, -191.0]
+stage 6 samples 635 visible [635, 635, 626, 635, 623, 627, 612] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 0 over 3 at s=14018.13, t=432.85, centre 3.20, -5.2 to +5.2 took 27.40 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [  35.86   59.7   -39.17   80.74  -66.07  -22.83 -145.11]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.495, visual wall reserve 3.412 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.60/6.05 m/s^2, strong sign changes 63
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.150 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 16.710 m, box margin 11.613 m at player 10922.91
+reef 12/81: min centre 6.160 m, box margin 1.723 m at s0 14691.98, s3 14685.33
+pair 0/3 centre 2.676 m, projected box margin 0.048 m at player 13868.7 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.456 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 3.031 m, projected box margin 0.840 m at player 3935.0 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 12.574 m, projected box margin 8.847 m at player 21072.4 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 5.983 m, projected box margin 3.623 m at player 835.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17906.7 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.733, visual wall reserve 1.174 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.45/5.95 m/s^2, strong sign changes 56
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 6.010 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.45/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.30/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WakeWildParkRight opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.048 m
+
+---- ShipRun167WildChaseRearPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 target car=0 gap=35.98
+R166 CUT n=8605 metres=13785.72 driver=3 kind=0 speed=141.43 pushes=0 sparks=20 smoke=4 scuffs=2 audio=1
+R166 CUT n=8791 metres=14151.05 driver=3 kind=0 speed=141.43 pushes=0 sparks=40 smoke=44 scuffs=4 audio=2
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=6.206 wide=9 settled=-1.0000
+R167 TOW drafts=9 pulls=6 passes=1 brake=13 abort=8 block=9 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167WildChaseRearPark stageMask=127 gates=14 launches=1 finished=True elapsed=632.749 slot=0 level=1 P=3 gap=1.017 pass=31 loss=28 chimes=59 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildChaseRearPark frames=13348 lanes=7 merge=7 finish=7 minRival=2.49 minPlayer=2.42 both=0.000 takeoffs=1 touchdown=1 position=3 split=1.017 travel=85.0 district=69546
+R166 HIT mode=2 attack=30 blocks=28 sides=0 rears=0 rubs=0 carhits=2 slides=4 recoveries=4 slip=1.313 pushes=0 peak=0.0000 sparks=40 smoke=80 sounds=2 scuffs=4 live=51 player=0 events=2 draws=49 banks=5 yaw=0.000 yields=7
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=28 rubs=2 lift=212 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13349 wall=30.66
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildChaseRearPark_track.csv 3337 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 259 visible [259, 259, 259, 259, 259, 259, 72] within_50m 100.0% relative_at_exit [-9.8, 9.0, -150.2, 1.5, -232.9, -224.6, -324.0]
+stage 5 samples 613 visible [611, 611, 613, 611, 613, 613, 601] within_50m 99.7% relative_at_exit [130.3, 135.3, -133.5, 132.2, -161.5, -125.6, -247.1]
+stage 6 samples 635 visible [635, 635, 619, 635, 616, 620, 605] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+observed pass 3 over 0 at s=17981.02, t=534.25, centre 3.31, -5.2 to +5.2 took 9.60 s
+sample closest to the lip [   0.36   36.49  -97.94   42.01 -122.76  -81.59 -203.88]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.495, visual wall reserve 3.412 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 6.05/6.05 m/s^2, strong sign changes 69
+car 0 quick reversals followed by another within 1.2s 2 at stations [14165.38, 14195.38]
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.210 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 16.710 m, box margin 11.613 m at player 10922.91
+reef 12/81: min centre 7.330 m, box margin 1.844 m at s0 14516.55, s3 14510.31
+pair 0/3 centre 2.649 m, projected box margin 0.015 m at player 13783.8 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.462 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 3.031 m, projected box margin 0.840 m at player 3935.0 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.55/6.55 m/s^2, strong sign changes 67
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 10.520 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 9.270 m, projected box margin 7.096 m at player 21607.7 m
+pair 1/4 centre 9.998 m, projected box margin 5.230 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.139 m at player 22594.0 m
+pair 1/7 centre 4.874 m, projected box margin 1.978 m at player 11819.5 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17963.0 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 8.535 m
+car 3 bridge max centre offset 8.535, visual wall reserve 0.372 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.95/5.95 m/s^2, strong sign changes 64
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 10.360 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 2.414 m, projected box margin 0.242 m at player 12144.2 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.47/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.34/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildChaseRearPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 2 negative pair samples 0 worst margin 0.015 m
+
+---- ShipRun167WildCounterOuterSidePark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 target car=1 gap=40.83
+R166 CUT n=7711 metres=11689.48 driver=1 kind=1 speed=181.33 pushes=0 sparks=27 smoke=4 scuffs=2 audio=1
+R167 STRIKE tick=7712 at=11691.99 speed=181.228 kick=-0.01252 dir=1.000 kind=1
+R167 ROAD slot=0 mass=1400 contacts=1 rear=0.2087 slip=0.5386 yaw=1.9050 counter=0.000 recovery=0.4167 saves=0 first=7712 trial=0.200 steer=0.0261 width=6.787 wide=38 settled=0.4167
+R167 TOW drafts=9 pulls=7 passes=1 brake=11 abort=8 block=6 clear=7 peak=2.440
+R167 DAMAGE dents=2 bumpers=0 lenses=0 player=1 peak=34.80 live=2 lights=0
+R164 RESULT ShipRun167WildCounterOuterSidePark stageMask=127 gates=14 launches=1 finished=True elapsed=633.498 slot=0 level=1 P=4 gap=1.418 pass=20 loss=18 chimes=39 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildCounterOuterSidePark frames=13363 lanes=7 merge=7 finish=7 minRival=2.85 minPlayer=2.27 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.418 travel=85.0 district=69546
+R166 HIT mode=2 attack=21 blocks=27 sides=1 rears=0 rubs=0 carhits=0 slides=1 recoveries=1 slip=2.845 pushes=1 peak=0.7095 sparks=27 smoke=76 sounds=1 scuffs=2 live=76 player=1 events=1 draws=26 banks=5 yaw=0.717 yields=20
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=27 rubs=0 lift=204 sides=1 contact=1 pushes=1 peak=0.710 activeCar=1 loc=11689.9 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13364 wall=31.77
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildCounterOuterSidePark_track.csv 3340 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 262 visible [262, 262, 262, 262, 262, 262, 215] within_50m 100.0% relative_at_exit [3.9, 14.4, -117.4, 22.3, -199.4, -191.7, -290.7]
+stage 5 samples 614 visible [610, 612, 614, 611, 614, 614, 614] within_50m 99.7% relative_at_exit [147.0, 133.5, -104.2, 136.4, -131.5, -96.0, -217.7]
+stage 6 samples 634 visible [634, 634, 622, 634, 619, 623, 608] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 0 over 3 at s=14170.75, t=436.65, centre 4.85, -5.2 to +5.2 took 18.40 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [  14.99   34.26  -67.67   58.39  -93.27  -51.33 -173.73]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.552, visual wall reserve 3.356 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.50/6.05 m/s^2, strong sign changes 65
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.300 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 14.013 m, box margin 9.134 m at player 11886.83
+reef 12/81: min centre 6.519 m, box margin 1.803 m at s0 14690.40, s3 14683.30
+pair 0/3 centre 2.858 m, projected box margin 0.427 m at player 13780.9 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.461 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 3.031 m, projected box margin 0.071 m at player 13851.6 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 8.865 m
+car 1 bridge max centre offset 8.865, visual wall reserve 0.042 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 6.15/6.55 m/s^2, strong sign changes 65
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 10.530 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 12.552 m, projected box margin 9.050 m at player 20776.7 m
+pair 1/4 centre 9.998 m, projected box margin 5.229 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.150 m at player 22594.0 m
+WARNING 1 7 1 negative projected margins, first and last player stations 11730.48 11730.48
+pair 1/7 centre 2.339 m, projected box margin -0.019 m at player 11730.5 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17933.4 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.756, visual wall reserve 1.151 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.35/5.95 m/s^2, strong sign changes 54
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 6.010 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.46/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.33/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildCounterOuterSidePark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 1 worst margin -0.019 m
+
+---- ShipRun167WildCounterRearPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 target car=0 gap=35.98
+R166 CUT n=7596 metres=11391.57 driver=0 kind=2 speed=190.40 pushes=0 sparks=28 smoke=4 scuffs=2 audio=1
+R167 STRIKE tick=7597 at=11394.21 speed=189.804 kick=0.10705 dir=-1.000 kind=2
+R166 CUT n=8555 metres=13661.82 driver=0 kind=0 speed=141.43 pushes=1 sparks=45 smoke=76 scuffs=4 audio=2
+R166 CUT n=8900 metres=14339.45 driver=3 kind=0 speed=141.40 pushes=2 sparks=65 smoke=80 scuffs=6 audio=3
+R167 ROAD slot=0 mass=1400 contacts=2 rear=0.2866 slip=0.4233 yaw=5.0523 counter=0.025 recovery=0.2917 saves=0 first=7597 trial=0.200 steer=0.0393 width=3.232 wide=0 settled=0.6583
+R167 TOW drafts=10 pulls=7 passes=1 brake=11 abort=9 block=7 clear=8 peak=2.440
+R167 DAMAGE dents=2 bumpers=2 lenses=2 player=1 peak=53.62 live=2 lights=2
+R164 RESULT ShipRun167WildCounterRearPark stageMask=127 gates=14 launches=1 finished=True elapsed=633.449 slot=0 level=1 P=4 gap=1.260 pass=24 loss=22 chimes=46 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildCounterRearPark frames=13362 lanes=7 merge=7 finish=7 minRival=2.65 minPlayer=2.31 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.260 travel=85.0 district=69546
+R166 HIT mode=2 attack=21 blocks=32 sides=0 rears=1 rubs=1 carhits=1 slides=4 recoveries=4 slip=3.005 pushes=2 peak=1.2460 sparks=65 smoke=116 sounds=3 scuffs=6 live=76 player=2 events=3 draws=59 banks=5 yaw=6.134 yields=10
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=32 rubs=1 lift=205 sides=2 contact=2 pushes=2 peak=1.246 activeCar=0 loc=13662.5 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13363 wall=28.51
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildCounterRearPark_track.csv 3340 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 262 visible [262, 262, 262, 262, 262, 262, 220] within_50m 100.0% relative_at_exit [-0.4, 20.3, -118.6, 21.1, -200.6, -192.9, -291.9]
+stage 5 samples 613 visible [611, 612, 613, 612, 613, 613, 613] within_50m 99.8% relative_at_exit [141.8, 129.7, -104.6, 134.2, -132.1, -96.5, -218.1]
+stage 6 samples 635 visible [635, 635, 622, 635, 619, 623, 608] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 0 over 3 at s=14374.67, t=442.05, centre 3.37, -5.2 to +5.2 took 21.20 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [   8.77   29.15  -69.68   51.93  -95.28  -53.34 -175.74]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.494, visual wall reserve 3.413 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 6.05/6.05 m/s^2, strong sign changes 69
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.490 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 15.049 m, box margin 10.078 m at player 11740.98
+reef 12/81: min centre 4.505 m, box margin 1.587 m at s0 14693.99, s3 14689.85
+pair 0/3 centre 2.658 m, projected box margin 0.025 m at player 14339.5 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.466 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 2.405 m, projected box margin 0.064 m at player 11423.1 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 12.374 m, projected box margin 8.849 m at player 21100.8 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 4.522 m, projected box margin 2.010 m at player 16267.0 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17933.9 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.719, visual wall reserve 1.188 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.56/5.95 m/s^2, strong sign changes 56
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 5.618 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.46/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.33/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildCounterRearPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.025 m
+
+---- ShipRun167WildCrossOuterRearPhotoPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 target car=1 gap=40.83
+R166 CUT n=8053 metres=12533.07 driver=3 kind=2 speed=189.46 pushes=0 sparks=27 smoke=4 scuffs=2 audio=1
+R167 STRIKE tick=8054 at=12535.69 speed=188.497 kick=0.13900 dir=-1.000 kind=2
+R167 ROAD slot=0 mass=1400 contacts=1 rear=0.2850 slip=0.3194 yaw=5.9794 counter=0.000 recovery=0.7167 saves=0 first=8054 trial=0.000 steer=0.0000 width=7.012 wide=609 settled=0.7167
+R167 TOW drafts=10 pulls=6 passes=1 brake=11 abort=9 block=8 clear=5 peak=2.440
+R167 DAMAGE dents=2 bumpers=2 lenses=2 player=1 peak=51.54 live=2 lights=2
+R164 RESULT ShipRun167WildCrossOuterRearPhotoPark stageMask=127 gates=14 launches=1 finished=True elapsed=632.999 slot=0 level=1 P=3 gap=1.161 pass=28 loss=25 chimes=52 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildCrossOuterRearPhotoPark frames=13353 lanes=7 merge=7 finish=7 minRival=2.85 minPlayer=3.03 both=0.000 takeoffs=1 touchdown=1 position=3 split=1.161 travel=85.0 district=69546
+R166 HIT mode=2 attack=22 blocks=32 sides=0 rears=1 rubs=0 carhits=0 slides=1 recoveries=1 slip=2.838 pushes=1 peak=1.0780 sparks=27 smoke=76 sounds=1 scuffs=2 live=76 player=1 events=1 draws=26 banks=5 yaw=7.964 yields=24
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=32 rubs=0 lift=206 sides=1 contact=1 pushes=1 peak=1.078 activeCar=3 loc=12538.1 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13354 wall=34.35
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildCrossOuterRearPhotoPark_track.csv 3338 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 260 visible [260, 260, 260, 260, 260, 260, 163] within_50m 100.0% relative_at_exit [-24.0, 8.5, -141.2, 7.1, -223.6, -215.5, -314.8]
+stage 5 samples 613 visible [611, 612, 613, 611, 613, 613, 605] within_50m 99.8% relative_at_exit [136.7, 128.3, -123.1, 135.6, -151.0, -115.2, -236.8]
+stage 6 samples 635 visible [635, 635, 620, 635, 617, 621, 606] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+observed pass 3 over 0 at s=18270.73, t=538.45, centre 3.29, -5.2 to +5.2 took 20.00 s
+sample closest to the lip [   5.55   28.75  -87.9    47.89 -113.    -71.56 -193.94]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.495, visual wall reserve 3.413 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.40/6.05 m/s^2, strong sign changes 65
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 16.710 m, box margin 11.613 m at player 10922.91
+reef 12/81: min centre 3.965 m, box margin 1.543 m at s0 17580.58, s3 17574.32
+pair 0/3 centre 2.858 m, projected box margin 0.535 m at player 14365.8 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.454 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 3.031 m, projected box margin 0.840 m at player 3935.0 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.50/6.55 m/s^2, strong sign changes 63
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 10.430 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 12.381 m, projected box margin 8.611 m at player 21589.5 m
+pair 1/4 centre 9.998 m, projected box margin 5.241 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.036 m at player 22594.0 m
+pair 1/7 centre 3.749 m, projected box margin 1.573 m at player 12743.3 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17952.5 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.945, visual wall reserve 0.963 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.60/5.95 m/s^2, strong sign changes 60
+car 3 quick reversals followed by another within 1.2s 1 at stations [12566.65]
+car 3 portal count 2 min step 0.000 m, max ordinary step 10.690 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 5.011 m, projected box margin 0.069 m at player 12603.5 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.47/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.33/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildCrossOuterRearPhotoPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 1 negative pair samples 0 worst margin 0.069 m
+
+---- ShipRun167WildEarlyCounterRearPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 target car=0 gap=35.98
+R166 CUT n=7596 metres=11391.57 driver=0 kind=2 speed=190.40 pushes=0 sparks=28 smoke=4 scuffs=2 audio=1
+R167 STRIKE tick=7597 at=11394.21 speed=189.804 kick=0.10705 dir=-1.000 kind=2
+R166 CUT n=8557 metres=13665.65 driver=0 kind=0 speed=141.43 pushes=1 sparks=46 smoke=76 scuffs=4 audio=2
+R166 CUT n=8845 metres=14231.35 driver=3 kind=0 speed=141.42 pushes=2 sparks=66 smoke=80 scuffs=6 audio=3
+R167 ROAD slot=0 mass=1400 contacts=2 rear=0.2866 slip=0.4301 yaw=5.0523 counter=0.067 recovery=0.2917 saves=1 first=7597 trial=0.250 steer=0.0631 width=3.232 wide=0 settled=0.6167
+R167 TOW drafts=8 pulls=6 passes=1 brake=11 abort=7 block=7 clear=6 peak=2.440
+R167 DAMAGE dents=2 bumpers=2 lenses=2 player=1 peak=53.62 live=2 lights=2
+R164 RESULT ShipRun167WildEarlyCounterRearPark stageMask=127 gates=14 launches=1 finished=True elapsed=633.449 slot=0 level=1 P=4 gap=1.188 pass=24 loss=22 chimes=44 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildEarlyCounterRearPark frames=13362 lanes=7 merge=7 finish=7 minRival=2.62 minPlayer=2.28 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.188 travel=85.0 district=69546
+R166 HIT mode=2 attack=19 blocks=33 sides=0 rears=1 rubs=1 carhits=1 slides=4 recoveries=4 slip=3.005 pushes=2 peak=1.2460 sparks=66 smoke=116 sounds=3 scuffs=6 live=76 player=2 events=3 draws=59 banks=5 yaw=6.134 yields=10
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=33 rubs=1 lift=205 sides=2 contact=2 pushes=2 peak=1.246 activeCar=0 loc=13666.2 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13363 wall=27.31
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildEarlyCounterRearPark_track.csv 3340 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 262 visible [262, 262, 262, 262, 262, 262, 220] within_50m 100.0% relative_at_exit [3.4, 20.4, -118.5, 21.2, -200.5, -192.8, -291.8]
+stage 5 samples 613 visible [611, 612, 613, 612, 613, 613, 613] within_50m 99.8% relative_at_exit [138.9, 129.7, -104.6, 134.3, -132.1, -96.5, -218.1]
+stage 6 samples 635 visible [635, 635, 622, 635, 619, 623, 608] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [   6.68   29.15  -69.68   49.    -95.28  -53.34 -175.74]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.495, visual wall reserve 3.412 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 6.04/6.05 m/s^2, strong sign changes 69
+car 0 quick reversals followed by another within 1.2s 1 at stations [11446.95]
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.490 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 11.865 m, box margin 6.770 m at player 11975.72
+reef 12/81: min centre 3.963 m, box margin 1.791 m at s0 14691.20, s3 14689.93
+pair 0/3 centre 2.658 m, projected box margin 0.037 m at player 14229.4 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.457 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 2.285 m, projected box margin 0.079 m at player 13663.7 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 11.634 m, projected box margin 8.846 m at player 21100.8 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 4.528 m, projected box margin 2.080 m at player 16267.0 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17933.9 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.709, visual wall reserve 1.198 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.56/5.95 m/s^2, strong sign changes 56
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 6.010 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.46/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.33/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildEarlyCounterRearPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 1 negative pair samples 0 worst margin 0.037 m
+
+---- ShipRun167WildFilmOuterSidePhotoPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 target car=1 gap=40.83
+R166 CUT n=7711 metres=11689.48 driver=1 kind=1 speed=181.33 pushes=0 sparks=27 smoke=4 scuffs=2 audio=1
+R167 STRIKE tick=7712 at=11691.99 speed=181.228 kick=-0.01252 dir=1.000 kind=1
+R167 ROAD slot=0 mass=1400 contacts=1 rear=0.2087 slip=0.5264 yaw=2.8430 counter=0.000 recovery=0.4167 saves=0 first=7712 trial=0.000 steer=0.0000 width=6.575 wide=35 settled=0.4167
+R167 TOW drafts=9 pulls=7 passes=1 brake=11 abort=8 block=6 clear=7 peak=2.440
+R167 DAMAGE dents=2 bumpers=0 lenses=0 player=1 peak=34.80 live=2 lights=0
+R164 RESULT ShipRun167WildFilmOuterSidePhotoPark stageMask=127 gates=14 launches=1 finished=True elapsed=633.498 slot=0 level=1 P=4 gap=1.422 pass=20 loss=18 chimes=39 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildFilmOuterSidePhotoPark frames=13363 lanes=7 merge=7 finish=7 minRival=2.85 minPlayer=2.27 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.422 travel=85.0 district=69546
+R166 HIT mode=2 attack=21 blocks=27 sides=1 rears=0 rubs=0 carhits=0 slides=1 recoveries=1 slip=2.845 pushes=1 peak=0.7095 sparks=27 smoke=76 sounds=1 scuffs=2 live=76 player=1 events=1 draws=26 banks=5 yaw=0.717 yields=20
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=27 rubs=0 lift=204 sides=1 contact=1 pushes=1 peak=0.710 activeCar=1 loc=11689.9 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13364 wall=60.73
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildFilmOuterSidePhotoPark_track.csv 3340 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 262 visible [262, 262, 262, 262, 262, 262, 215] within_50m 100.0% relative_at_exit [3.7, 14.2, -117.6, 22.1, -199.5, -191.9, -290.9]
+stage 5 samples 614 visible [610, 612, 614, 611, 614, 614, 614] within_50m 99.7% relative_at_exit [147.0, 133.5, -104.3, 136.3, -131.6, -96.1, -217.8]
+stage 6 samples 634 visible [634, 634, 622, 634, 619, 623, 608] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 0 over 3 at s=14163.07, t=436.45, centre 4.84, -5.2 to +5.2 took 18.00 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [  15.15   34.35  -67.67   58.56  -93.27  -51.33 -173.73]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.551, visual wall reserve 3.356 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.50/6.05 m/s^2, strong sign changes 65
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.300 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 14.023 m, box margin 9.151 m at player 11886.96
+reef 12/81: min centre 6.660 m, box margin 1.842 m at s0 14556.90, s3 14551.09
+pair 0/3 centre 2.858 m, projected box margin 0.370 m at player 13781.1 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.461 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 3.031 m, projected box margin 0.069 m at player 13946.1 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 8.815 m
+car 1 bridge max centre offset 8.815, visual wall reserve 0.092 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 6.20/6.55 m/s^2, strong sign changes 65
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 10.530 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 12.560 m, projected box margin 9.059 m at player 20784.8 m
+pair 1/4 centre 9.998 m, projected box margin 5.229 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.150 m at player 22594.0 m
+pair 1/7 centre 2.339 m, projected box margin 0.069 m at player 11730.5 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17933.5 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.736, visual wall reserve 1.171 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.35/5.95 m/s^2, strong sign changes 54
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 6.010 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.46/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.33/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildFilmOuterSidePhotoPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.069 m
+
+---- ShipRun167WildFilmRearPhotoPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 target car=0 gap=35.98
+R166 CUT n=7596 metres=11391.57 driver=0 kind=2 speed=190.40 pushes=0 sparks=28 smoke=4 scuffs=2 audio=1
+R167 STRIKE tick=7597 at=11394.21 speed=189.804 kick=0.10705 dir=-1.000 kind=2
+R166 CUT n=8555 metres=13661.82 driver=0 kind=0 speed=141.43 pushes=1 sparks=45 smoke=76 scuffs=4 audio=2
+R166 CUT n=8898 metres=14335.52 driver=3 kind=0 speed=141.40 pushes=2 sparks=65 smoke=80 scuffs=6 audio=3
+R167 ROAD slot=0 mass=1400 contacts=2 rear=0.2866 slip=0.4299 yaw=5.2207 counter=0.000 recovery=0.2917 saves=0 first=7597 trial=0.000 steer=0.0000 width=3.232 wide=0 settled=0.6667
+R167 TOW drafts=10 pulls=7 passes=1 brake=11 abort=9 block=7 clear=8 peak=2.440
+R167 DAMAGE dents=2 bumpers=2 lenses=2 player=1 peak=53.62 live=2 lights=2
+R164 RESULT ShipRun167WildFilmRearPhotoPark stageMask=127 gates=14 launches=1 finished=True elapsed=633.498 slot=0 level=1 P=4 gap=1.282 pass=23 loss=21 chimes=44 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildFilmRearPhotoPark frames=13363 lanes=7 merge=7 finish=7 minRival=2.65 minPlayer=2.32 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.282 travel=85.0 district=69546
+R166 HIT mode=2 attack=21 blocks=32 sides=0 rears=1 rubs=1 carhits=1 slides=4 recoveries=4 slip=3.005 pushes=2 peak=1.2460 sparks=65 smoke=116 sounds=3 scuffs=6 live=76 player=2 events=3 draws=59 banks=5 yaw=6.134 yields=10
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=32 rubs=1 lift=205 sides=2 contact=2 pushes=2 peak=1.246 activeCar=0 loc=13662.5 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13364 wall=65.03
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildFilmRearPhotoPark_track.csv 3340 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 262 visible [262, 262, 262, 262, 262, 262, 220] within_50m 100.0% relative_at_exit [-0.4, 20.3, -118.6, 21.1, -200.6, -192.9, -291.9]
+stage 5 samples 614 visible [611, 612, 614, 612, 614, 614, 614] within_50m 99.7% relative_at_exit [141.4, 130.3, -104.3, 134.9, -131.6, -96.1, -217.8]
+stage 6 samples 634 visible [634, 634, 622, 634, 619, 623, 608] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 0 over 3 at s=14381.54, t=442.25, centre 3.21, -5.2 to +5.2 took 24.00 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [   9.81   31.16  -67.67   52.85  -93.27  -51.33 -173.73]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.519, visual wall reserve 3.388 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 6.05/6.05 m/s^2, strong sign changes 69
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.490 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 14.990 m, box margin 10.018 m at player 11740.97
+reef 12/81: min centre 4.141 m, box margin 1.671 m at s0 14693.00, s3 14689.85
+pair 0/3 centre 2.670 m, projected box margin 0.048 m at player 14331.6 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.454 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 2.412 m, projected box margin 0.041 m at player 11423.1 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 12.374 m, projected box margin 8.847 m at player 21090.6 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 4.506 m, projected box margin 2.002 m at player 16266.7 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17933.5 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.737, visual wall reserve 1.170 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.60/5.95 m/s^2, strong sign changes 56
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 5.633 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.46/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.33/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildFilmRearPhotoPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.041 m
+
+---- ShipRun167WildNeutralRearPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 target car=0 gap=35.98
+R166 CUT n=7596 metres=11391.57 driver=0 kind=2 speed=190.40 pushes=0 sparks=28 smoke=4 scuffs=2 audio=1
+R167 STRIKE tick=7597 at=11394.21 speed=189.804 kick=0.10705 dir=-1.000 kind=2
+R166 CUT n=8555 metres=13661.82 driver=0 kind=0 speed=141.43 pushes=1 sparks=45 smoke=76 scuffs=4 audio=2
+R166 CUT n=8897 metres=14333.56 driver=3 kind=0 speed=141.40 pushes=2 sparks=65 smoke=80 scuffs=6 audio=3
+R167 ROAD slot=0 mass=1400 contacts=2 rear=0.2866 slip=0.4233 yaw=5.0523 counter=0.000 recovery=0.2917 saves=0 first=7597 trial=0.000 steer=0.0000 width=3.232 wide=0 settled=0.6667
+R167 TOW drafts=10 pulls=7 passes=1 brake=11 abort=9 block=7 clear=8 peak=2.440
+R167 DAMAGE dents=2 bumpers=2 lenses=2 player=1 peak=53.62 live=2 lights=2
+R164 RESULT ShipRun167WildNeutralRearPark stageMask=127 gates=14 launches=1 finished=True elapsed=633.498 slot=0 level=1 P=4 gap=1.283 pass=23 loss=21 chimes=44 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildNeutralRearPark frames=13363 lanes=7 merge=7 finish=7 minRival=2.66 minPlayer=2.32 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.283 travel=85.0 district=69546
+R166 HIT mode=2 attack=21 blocks=32 sides=0 rears=1 rubs=1 carhits=1 slides=4 recoveries=4 slip=3.005 pushes=2 peak=1.2460 sparks=65 smoke=116 sounds=3 scuffs=6 live=76 player=2 events=3 draws=59 banks=5 yaw=6.134 yields=10
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=32 rubs=1 lift=205 sides=2 contact=2 pushes=2 peak=1.246 activeCar=0 loc=13662.5 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13364 wall=27.43
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildNeutralRearPark_track.csv 3340 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 262 visible [262, 262, 262, 262, 262, 262, 220] within_50m 100.0% relative_at_exit [-0.4, 20.3, -118.6, 21.1, -200.6, -192.9, -291.9]
+stage 5 samples 614 visible [611, 612, 614, 612, 614, 614, 614] within_50m 99.7% relative_at_exit [141.4, 130.3, -104.3, 134.9, -131.6, -96.1, -217.8]
+stage 6 samples 634 visible [634, 634, 622, 634, 619, 623, 608] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 0 over 3 at s=14381.50, t=442.25, centre 3.20, -5.2 to +5.2 took 24.00 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [   9.81   31.16  -67.67   52.85  -93.27  -51.33 -173.73]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.494, visual wall reserve 3.413 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 6.05/6.05 m/s^2, strong sign changes 69
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.490 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 14.990 m, box margin 10.018 m at player 11740.98
+reef 12/81: min centre 4.141 m, box margin 1.671 m at s0 14693.01, s3 14689.85
+pair 0/3 centre 2.663 m, projected box margin 0.032 m at player 14331.6 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.454 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 2.409 m, projected box margin 0.064 m at player 11423.1 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 12.374 m, projected box margin 8.847 m at player 21090.6 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 4.508 m, projected box margin 2.003 m at player 16266.7 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17933.5 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.719, visual wall reserve 1.188 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.60/5.95 m/s^2, strong sign changes 56
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 5.633 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.46/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.33/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildNeutralRearPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.032 m
+
+---- ShipRun167WildOuterRearPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 target car=1 gap=40.83
+R166 CUT n=8678 metres=13881.19 driver=3 kind=0 speed=141.42 pushes=0 sparks=20 smoke=4 scuffs=2 audio=1
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=7.070 wide=713 settled=-1.0000
+R167 TOW drafts=8 pulls=6 passes=1 brake=11 abort=7 block=9 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167WildOuterRearPark stageMask=127 gates=14 launches=1 finished=True elapsed=634.052 slot=0 level=1 P=4 gap=1.813 pass=15 loss=13 chimes=29 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildOuterRearPark frames=13374 lanes=7 merge=7 finish=7 minRival=2.66 minPlayer=3.03 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.813 travel=85.0 district=69546
+R166 HIT mode=2 attack=16 blocks=27 sides=0 rears=0 rubs=0 carhits=1 slides=2 recoveries=2 slip=1.313 pushes=0 peak=0.0000 sparks=20 smoke=40 sounds=1 scuffs=2 live=47 player=0 events=1 draws=24 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=27 rubs=1 lift=202 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13375 wall=30.62
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildOuterRearPark_track.csv 3343 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 265 visible [265, 265, 265, 265, 265, 265, 265] within_50m 100.0% relative_at_exit [33.2, 41.9, -91.5, 42.9, -172.7, -165.7, -264.3]
+stage 5 samples 613 visible [608, 609, 613, 609, 613, 613, 613] within_50m 99.3% relative_at_exit [162.9, 152.9, -82.5, 152.9, -109.5, -74.2, -196.0]
+stage 6 samples 635 visible [635, 635, 625, 635, 622, 626, 611] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 0 over 3 at s=14018.13, t=432.85, centre 3.20, -5.2 to +5.2 took 27.40 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [  30.06   53.49  -45.26   74.55  -71.79  -28.92 -151.24]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.495, visual wall reserve 3.412 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.61/6.05 m/s^2, strong sign changes 63
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.150 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 16.710 m, box margin 11.613 m at player 10922.91
+reef 12/81: min centre 6.160 m, box margin 1.205 m at s0 14691.98, s3 14685.33
+pair 0/3 centre 2.676 m, projected box margin 0.040 m at player 13877.3 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.456 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 3.031 m, projected box margin 0.840 m at player 3935.0 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 12.574 m, projected box margin 8.847 m at player 21076.3 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 5.983 m, projected box margin 3.623 m at player 835.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17911.6 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.733, visual wall reserve 1.174 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.45/5.95 m/s^2, strong sign changes 56
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 6.010 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.46/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.31/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildOuterRearPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.040 m
+
+---- ShipRun167WildPark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 CUT n=8678 metres=13872.62 driver=3 kind=0 speed=141.42 pushes=0 sparks=20 smoke=4 scuffs=2 audio=1
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=8 pulls=6 passes=1 brake=11 abort=7 block=9 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167WildPark stageMask=127 gates=14 launches=1 finished=True elapsed=634.149 slot=0 level=1 P=4 gap=1.910 pass=15 loss=13 chimes=29 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildPark frames=13376 lanes=7 merge=7 finish=7 minRival=2.66 minPlayer=3.03 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.910 travel=85.0 district=69546
+R166 HIT mode=2 attack=16 blocks=20 sides=0 rears=0 rubs=0 carhits=1 slides=2 recoveries=2 slip=1.313 pushes=0 peak=0.0000 sparks=20 smoke=40 sounds=1 scuffs=2 live=47 player=0 events=1 draws=24 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=20 rubs=1 lift=202 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=31.78
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildPark_track.csv 3344 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 266 visible [266, 266, 266, 266, 266, 266, 266] within_50m 100.0% relative_at_exit [42.5, 50.8, -80.6, 51.9, -161.5, -154.8, -253.3]
+stage 5 samples 613 visible [607, 608, 613, 608, 613, 613, 613] within_50m 99.2% relative_at_exit [168.1, 158.2, -77.7, 158.3, -104.5, -69.3, -191.0]
+stage 6 samples 635 visible [635, 635, 626, 635, 623, 627, 612] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 0 over 3 at s=14018.13, t=432.85, centre 3.20, -5.2 to +5.2 took 27.40 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [  34.01   57.44  -41.31   78.5   -67.84  -24.97 -147.29]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.495, visual wall reserve 3.412 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.60/6.05 m/s^2, strong sign changes 63
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.150 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 16.710 m, box margin 11.613 m at player 10922.91
+reef 12/81: min centre 6.160 m, box margin 1.723 m at s0 14691.98, s3 14685.33
+pair 0/3 centre 2.676 m, projected box margin 0.048 m at player 13868.7 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.456 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 3.031 m, projected box margin 0.840 m at player 3935.0 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 12.574 m, projected box margin 8.847 m at player 21072.4 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 5.983 m, projected box margin 3.623 m at player 835.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17906.7 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.733, visual wall reserve 1.174 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.45/5.95 m/s^2, strong sign changes 56
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 6.010 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.45/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.30/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildPark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.048 m
+
+---- ShipRun167WildParkRight ----
+R167 CAR 0 expected=0 name=Player Car
+R166 CUT n=8678 metres=13872.62 driver=3 kind=0 speed=141.42 pushes=0 sparks=20 smoke=4 scuffs=2 audio=1
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.788 wide=0 settled=-1.0000
+R167 TOW drafts=8 pulls=6 passes=1 brake=11 abort=7 block=9 clear=6 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167WildParkRight stageMask=127 gates=14 launches=1 finished=True elapsed=634.301 slot=0 level=1 P=4 gap=2.062 pass=15 loss=13 chimes=29 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildParkRight frames=13379 lanes=7 merge=7 finish=7 minRival=2.66 minPlayer=3.03 both=0.000 takeoffs=1 touchdown=1 position=4 split=2.062 travel=85.0 district=69546
+R166 HIT mode=2 attack=16 blocks=20 sides=0 rears=0 rubs=0 carhits=1 slides=2 recoveries=2 slip=1.313 pushes=0 peak=0.0000 sparks=20 smoke=40 sounds=1 scuffs=2 live=47 player=0 events=1 draws=24 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=20 rubs=1 lift=202 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13380 wall=32.62
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildParkRight_track.csv 3344 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 266 visible [266, 266, 266, 266, 266, 266, 266] within_50m 100.0% relative_at_exit [42.5, 50.8, -80.6, 51.9, -161.5, -154.8, -253.3]
+stage 5 samples 613 visible [607, 608, 613, 608, 613, 613, 613] within_50m 99.2% relative_at_exit [168.1, 158.2, -77.7, 158.3, -104.5, -69.3, -191.0]
+stage 6 samples 635 visible [635, 635, 626, 635, 623, 627, 612] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 0 over 3 at s=14018.13, t=432.85, centre 3.20, -5.2 to +5.2 took 27.40 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [  35.86   59.7   -39.17   80.74  -66.07  -22.83 -145.11]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.944 m
+car 0 bridge max centre offset 5.495, visual wall reserve 3.412 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 5.60/6.05 m/s^2, strong sign changes 63
+car 0 quick reversals followed by another within 1.2s 0 at stations []
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.150 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 16.710 m, box margin 11.613 m at player 10922.91
+reef 12/81: min centre 6.160 m, box margin 1.723 m at s0 14691.98, s3 14685.33
+pair 0/3 centre 2.676 m, projected box margin 0.048 m at player 13868.7 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.456 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 3.031 m, projected box margin 0.840 m at player 3935.0 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 12.574 m, projected box margin 8.847 m at player 21072.4 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 5.983 m, projected box margin 3.623 m at player 835.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17906.7 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.733, visual wall reserve 1.174 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.45/5.95 m/s^2, strong sign changes 56
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 6.010 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.45/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.30/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildParkRight opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 0 negative pair samples 0 worst margin 0.048 m
+
+---- ShipRun167WildSidePark ----
+R167 CAR 0 expected=0 name=Player Car
+R166 target car=0 gap=35.98
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=7.001 wide=425 settled=-1.0000
+R167 TOW drafts=10 pulls=6 passes=1 brake=11 abort=9 block=9 clear=5 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R164 RESULT ShipRun167WildSidePark stageMask=127 gates=14 launches=1 finished=True elapsed=634.048 slot=0 level=1 P=4 gap=1.587 pass=16 loss=14 chimes=31 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R162 TRIP ShipRun167WildSidePark frames=13374 lanes=7 merge=7 finish=7 minRival=2.85 minPlayer=2.28 both=0.000 takeoffs=1 touchdown=1 position=4 split=1.587 travel=85.0 district=69546
+R166 HIT mode=2 attack=18 blocks=30 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=55
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=30 rubs=0 lift=203 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13375 wall=27.41
+Cars: 8 player slot 0 stationary rows at countdown 19
+grid movement: max station range 0.000 m, speed 0.000 m/s, all enabled: True
+ShipRun167WildSidePark_track.csv 3343 records, player station 7.0 .. 22594.0, ranks [1 2 3 4 5 6 7]
+stage 0 samples 422 visible [415, 416, 422, 422, 422, 422, 422] within_50m 100.0% relative_at_exit [17.3, -0.9, -26.7, -30.5, -64.1, -65.5, -94.2]
+stage 1 samples 838 visible [838, 838, 827, 826, 818, 815, 806] within_50m 100.0% relative_at_exit [9.8, -1.8, -63.7, 30.1, -142.8, -137.2, -210.0]
+stage 2 samples 416 visible [416, 416, 416, 416, 416, 416, 416] within_50m 100.0% relative_at_exit [13.5, 15.1, -43.8, 24.2, -116.0, -90.4, -183.6]
+stage 3 samples 154 visible [154, 154, 154, 154, 154, 154, 154] within_50m 100.0% relative_at_exit [32.1, 34.9, -61.6, 46.6, -157.0, -125.1, -246.4]
+stage 4 samples 265 visible [265, 265, 265, 265, 265, 265, 236] within_50m 100.0% relative_at_exit [-5.8, 41.9, -91.4, 42.9, -172.6, -165.7, -264.3]
+stage 5 samples 613 visible [609, 609, 613, 608, 613, 613, 613] within_50m 99.3% relative_at_exit [153.7, 152.8, -82.6, 159.0, -109.6, -74.2, -196.0]
+stage 6 samples 635 visible [635, 635, 625, 635, 622, 626, 611] within_50m 100.0% relative_at_exit [54.0, 54.0, 54.0, 54.0, 44.0, 44.0, 44.0]
+observed pass 0 over -1 at s=5621.43, t=211.05, centre 3.14, -5.2 to +5.2 took 39.00 s
+observed pass 0 over -1 at s=13924.17, t=431.05, centre 5.50, -5.2 to +5.2 took 17.00 s
+observed pass 3 over -1 at s=5287.44, t=201.25, centre 6.01, -5.2 to +5.2 took 12.00 s
+observed pass 3 over 0 at s=5211.34, t=199.05, centre 2.86, -5.2 to +5.2 took 10.00 s
+sample closest to the lip [  21.47   53.33  -45.42   65.33  -71.95  -29.08 -151.4 ]
+car 0 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 0 bridge max centre offset 7.945, visual wall reserve 0.962 m
+car 0 last local [552.53, 126.0, 3899.0] last m/s 0.0
+car 0 sampled |acceleration| p95/p99 6.05/6.05 m/s^2, strong sign changes 73
+car 0 quick reversals followed by another within 1.2s 4 at stations [11844.04, 11862.77, 11881.58, 13001.98]
+car 0 portal count 2 min step 0.000 m, max ordinary step 10.230 m
+pair 0/1 centre 7.852 m, projected box margin 4.383 m at player 514.4 m
+pair 0/2 centre 10.024 m, projected box margin 4.713 m at player 18.0 m
+bridge 12/81: min centre 16.710 m, box margin 11.613 m at player 10922.91
+reef 12/81: min centre 3.967 m, box margin 1.799 m at s0 16214.93, s3 16209.25
+pair 0/3 centre 2.858 m, projected box margin 0.668 m at player 5369.3 m
+pair 0/4 centre 21.560 m, projected box margin 14.430 m at player 15.7 m
+pair 0/5 centre 10.009 m, projected box margin 5.459 m at player 22594.0 m
+pair 0/6 centre 21.785 m, projected box margin 16.417 m at player 18.0 m
+pair 0/7 centre 2.290 m, projected box margin 0.103 m at player 11651.2 m
+car 1 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.937 m
+car 1 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 1 last local [506.54, 126.0, 3899.0] last m/s 0.0
+car 1 sampled |acceleration| p95/p99 5.35/6.55 m/s^2, strong sign changes 61
+car 1 quick reversals followed by another within 1.2s 0 at stations []
+car 1 portal count 2 min step 0.000 m, max ordinary step 9.950 m
+pair 1/2 centre 7.064 m, projected box margin 1.507 m at player 7.0 m
+pair 1/3 centre 10.961 m, projected box margin 8.188 m at player 21579.4 m
+pair 1/4 centre 9.998 m, projected box margin 5.237 m at player 22594.0 m
+pair 1/5 centre 20.977 m, projected box margin 13.568 m at player 7.0 m
+pair 1/6 centre 13.591 m, projected box margin 7.076 m at player 22594.0 m
+pair 1/7 centre 5.983 m, projected box margin 3.623 m at player 835.6 m
+car 2 sampled road normal residual p99/max 0.005/0.007 m; lateral max 7.830 m
+car 2 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 2 last local [515.73, 126.0, 3899.0] last m/s 0.0
+car 2 sampled |acceleration| p95/p99 5.35/6.30 m/s^2, strong sign changes 53
+car 2 quick reversals followed by another within 1.2s 0 at stations []
+car 2 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 2/3 centre 10.026 m, projected box margin 7.474 m at player 945.9 m
+pair 2/4 centre 10.562 m, projected box margin 5.379 m at player 877.4 m
+pair 2/5 centre 7.268 m, projected box margin 5.290 m at player 17911.6 m
+pair 2/6 centre 9.999 m, projected box margin 5.409 m at player 22594.0 m
+pair 2/7 centre 3.163 m, projected box margin 0.427 m at player 256.6 m
+car 3 sampled road normal residual p99/max 0.005/0.006 m; lateral max 7.945 m
+car 3 bridge max centre offset 7.944, visual wall reserve 0.963 m
+car 3 last local [543.34, 126.0, 3899.0] last m/s 0.0
+car 3 sampled |acceleration| p95/p99 5.30/5.95 m/s^2, strong sign changes 54
+car 3 quick reversals followed by another within 1.2s 0 at stations []
+car 3 portal count 2 min step 0.000 m, max ordinary step 9.910 m
+pair 3/4 centre 13.915 m, projected box margin 11.083 m at player 49.0 m
+pair 3/5 centre 4.740 m, projected box margin 1.228 m at player 7.0 m
+pair 3/6 centre 10.953 m, projected box margin 7.851 m at player 45.8 m
+pair 3/7 centre 6.010 m, projected box margin 3.262 m at player 5526.1 m
+car 4 sampled road normal residual p99/max 0.005/0.006 m; lateral max 6.826 m
+car 4 bridge max centre offset 6.825, visual wall reserve 2.082 m
+car 4 last local [506.53, 126.0, 3889.0] last m/s 0.0
+car 4 sampled |acceleration| p95/p99 5.46/6.15 m/s^2, strong sign changes 58
+car 4 quick reversals followed by another within 1.2s 0 at stations []
+car 4 portal count 2 min step 0.000 m, max ordinary step 9.920 m
+pair 4/5 centre 10.291 m, projected box margin 7.952 m at player 893.7 m
+pair 4/6 centre 3.384 m, projected box margin 1.295 m at player 54.5 m
+pair 4/7 centre 6.825 m, projected box margin 4.694 m at player 7.0 m
+car 5 sampled road normal residual p99/max 0.005/0.006 m; lateral max 4.951 m
+car 5 bridge max centre offset 3.855, visual wall reserve 5.052 m
+car 5 last local [552.54, 126.0, 3889.0] last m/s 0.0
+car 5 sampled |acceleration| p95/p99 5.30/5.90 m/s^2, strong sign changes 63
+car 5 quick reversals followed by another within 1.2s 0 at stations []
+car 5 portal count 2 min step 0.000 m, max ordinary step 9.820 m
+pair 5/6 centre 7.268 m, projected box margin 5.235 m at player 54.5 m
+pair 5/7 centre 4.950 m, projected box margin 1.855 m at player 7.5 m
+car 6 sampled road normal residual p99/max 0.005/0.007 m; lateral max 3.427 m
+car 6 bridge max centre offset 3.425, visual wall reserve 5.482 m
+car 6 last local [515.74, 126.0, 3889.0] last m/s 0.0
+car 6 sampled |acceleration| p95/p99 6.31/6.65 m/s^2, strong sign changes 60
+car 6 quick reversals followed by another within 1.2s 0 at stations []
+car 6 portal count 2 min step 0.000 m, max ordinary step 9.970 m
+pair 6/7 centre 3.457 m, projected box margin 1.319 m at player 7.0 m
+SUMMARY ShipRun167WildSidePark opponents 7 gates 14 stationary_in_final_5Hz_sample 7 oscillations 4 negative pair samples 0 worst margin 0.103 m

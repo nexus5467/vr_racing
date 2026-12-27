@@ -1,0 +1,45 @@
+R166 rivals ready 7 drivers, 5 model sets
+R164 grid owned by full-course rivals
+R167 CAR 4 expected=4 name=Player Car
+STAGE City t=0 kmh=0.0 real=0.17
+R160 BENCH name=Base167Car04Park tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R164 PORTAL tick=1668 prev=1218.914 now=1235.999 valid=True
+STAGE Spiral t=1668 kmh=0.0 real=3.10
+R166 CUT n=4299 metres=5654.77 driver=3 kind=0 speed=123.35 pushes=0 sparks=0 smoke=0 scuffs=0 audio=0
+STAGE Stone t=5021 kmh=123.2 real=8.41
+STAGE Exit t=6687 kmh=108.9 real=11.02
+STAGE Bridge t=7304 kmh=154.5 real=11.99
+STAGE Ocean t=8373 kmh=175.8 real=13.75
+R164 PORTAL tick=10827 prev=18065.8 now=18186 valid=True
+STAGE Finale t=10827 kmh=140.2 real=17.72
+R161 CROSS lane=0 local=(529.97, 126.00, 3060.93) support=True flat=False kmh=147.31
+R164 DOCK initial speed=147.33 active=True position=3
+R164 RESULT Base167Car04Park stageMask=127 gates=14 launches=1 finished=True elapsed=633.850 slot=4 level=1 P=3 gap=0.979 pass=9 loss=8 chimes=19 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=79.4149 drawn=1661/1666/1667
+R164 SPLIT 1 time=167.6626 drawn=3337/3332/3286
+R164 SPLIT 2 time=83.3212 drawn=1666/1666/1666
+R164 SPLIT 3 time=30.8384 drawn=617/617/617
+R164 SPLIT 4 time=53.4347 drawn=1069/1069/1069
+R164 SPLIT 5 time=122.6885 drawn=2454/2454/2454
+R164 SPLIT 6 time=96.4899 drawn=2512/2527/2496
+R164 DOCK time=30.75 stable=0.000000 P=3/3 parked=True gap=0.78 side=0.00 AI=True/True/True
+R163 PILOTS Base167Car04Park models=0/1/5 banks=5 pass=1 attack=8 defence=0 error=0 corrected=0 yield=12 contacts=0 pushes=0 guard=False upload=32MB stream=True pool=2048 full=961420164 actual=665092996 nonstreamed=317742844 pending=0
+R162 TRIP Base167Car04Park frames=13370 lanes=7 merge=7 finish=7 minRival=2.65 minPlayer=3.32 both=0.000 takeoffs=1 touchdown=1 position=3 split=0.979 travel=85.0 district=69546
+R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+R166 HIT mode=1 attack=8 blocks=0 sides=0 rears=0 rubs=0 carhits=1 slides=2 recoveries=2 slip=0.529 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=1 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=0 rubs=1 lift=200 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+R165 TABLE place=1 id=3 slot=1 time=632.8711 delta=0.0000
+R165 TABLE place=2 id=1 slot=1 time=633.4659 delta=0.5948
+R165 TABLE place=3 id=-1 slot=4 time=633.8500 delta=0.9789
+R165 TABLE place=4 id=2 slot=5 time=635.2031 delta=2.3320
+R165 TABLE place=5 id=0 slot=0 time=635.6827 delta=2.8116
+R165 TABLE place=6 id=5 slot=9 time=635.9038 delta=3.0327
+R165 TABLE place=7 id=4 slot=5 time=636.3372 delta=3.4661
+R165 TABLE place=8 id=6 slot=10 time=637.7980 delta=4.9269
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13371 wall=21.36

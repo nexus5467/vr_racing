@@ -43,6 +43,7 @@ Shader "VRRacing/NewR10/Enamel" {
    #include "R155Paint.cginc"
    #include "R156Paint.cginc"
    #include "../Shaders/R166Marks.hlsl"
+   #include "../Shaders/R167Panel.hlsl"
    #include "R156BodySeam.cginc"
    float4x4 _R13Local;
    float4 _R144Sky,_R144Bounce,_R144Source,_R144Edges,_R144Beam,_R144Water;
@@ -113,8 +114,10 @@ Shader "VRRacing/NewR10/Enamel" {
    };
    V vert(App i){
     V o;UNITY_SETUP_INSTANCE_ID(i);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-    o.ws=TransformObjectToWorld(i.p.xyz);o.clip=TransformWorldToHClip(o.ws);
+    o.ws=TransformObjectToWorld(i.p.xyz);
     o.n=TransformObjectToWorldNormal(i.n);
+    if(_Finish.z<2.5)R167Bend(o.ws,o.n,7);
+    o.clip=TransformWorldToHClip(o.ws);
     o.local=i.p.xyz*length(GetObjectToWorldMatrix()._m00_m10_m20);
     o.uv=TRANSFORM_TEX(i.uv,_BaseMap);
     #if defined(_R153_NORMAL_MAP)
@@ -260,7 +263,35 @@ Shader "VRRacing/NewR10/Enamel" {
    }
    ENDHLSL
   }
-  UsePass "Universal Render Pipeline/Lit/DepthOnly"
+  // Keep a primed camera depth buffer aligned with the bent painted shell.
+  Pass {
+   Name "DepthOnly"
+   Tags { "LightMode"="DepthOnly" }
+   Cull [_Cull] ZWrite On ColorMask R
+   HLSLPROGRAM
+   #pragma target 3.5
+   #pragma vertex depth167
+   #pragma fragment depth167Frag
+   #pragma multi_compile_instancing
+   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #include "../Shaders/R167Panel.hlsl"
+   CBUFFER_START(UnityPerMaterial)
+    float4 _BaseColor,_BaseMap_ST,_Finish;
+    float _BumpScale,_OcclusionStrength,_R154Band;
+    float4 _R155Pigment;
+    float _R155Layer;
+   CBUFFER_END
+   struct AD {float4 p:POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+   struct BD {float4 clip:SV_POSITION; UNITY_VERTEX_OUTPUT_STEREO };
+   BD depth167(AD i){
+    BD o; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+    float3 p=TransformObjectToWorld(i.p.xyz),n=0;
+    if(_Finish.z<2.5)R167Bend(p,n,7);
+    o.clip=TransformWorldToHClip(p);return o;
+   }
+   half depth167Frag(BD i):SV_Target{return i.clip.z;}
+   ENDHLSL
+  }
   UsePass "Universal Render Pipeline/Lit/ShadowCaster"
  }
 }

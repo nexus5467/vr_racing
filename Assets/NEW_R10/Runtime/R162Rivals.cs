@@ -94,6 +94,7 @@ namespace VRRacing.Desktop
             public float draft,shield,scuff,lift;
             public float slip,skidTime,skidAngle,skidAway,impactLock,blockRest;
             public bool overtaking;
+            public readonly Slipstream tow=new Slipstream();
             public MeshRenderer contact;
             public int lane,rank,startLane;
             public bool air,flew,merged,finished;
@@ -223,6 +224,10 @@ namespace VRRacing.Desktop
             float ready=ThroughRace?1:Ramp(2510,2770,p.z);
             float spread=track*(6.45f+1.15f*ready);
             float inner=RightInside(a)?3.36f:-3.24f;
+            // Keep the split approaches wide through the survey-to-mesh
+            // handoff. Return gradually before the three ramps separate.
+            if(ThroughRace&&a.lane==0)
+                inner+=Mathf.Sign(inner)*.64f*(Ramp(2010,2200,s)-Ramp(2320,2470,s));
             if(p.z<2765)return p+across*(spread+(a.lane==0?inner*ready:0)+a.avoid+a.bias);
             float z=p.z;
             // Fold in the outside line before the old barrier ends. Widen
@@ -641,14 +646,17 @@ namespace VRRacing.Desktop
             }
             pulseTime=Mathf.Max(0,pulseTime-Time.fixedDeltaTime);
             float step=pulse*(1-Ramp(0,.18f,pulseTime));
-            if(pulseApplied==0&&step!=0)PushCount++;
+            if(pulseApplied==0&&step!=0){
+                PushCount++;
+                R167Grip.Contact(driver,pulse,yawKick,LastImpactKind);
+            }
             body.AddForce(pushAxis*(step-pulseApplied),ForceMode.VelocityChange);
             // The reaction is bounded and applied to the chassis only.
             // Apply equal, opposite yaw increments during the same pulse.
             if(yawKick!=0){
                 float wave=Mathf.Sin(Mathf.PI*Mathf.Clamp01(1-pulseTime/.18f));
                 float target=wave*yawKick;
-                body.AddTorque(Vector3.up*(target-lastYaw),ForceMode.VelocityChange);
+                body.AddTorque(body.transform.up*(target-lastYaw),ForceMode.VelocityChange);
                 lastYaw=target;
             }
             pulseApplied=step;
