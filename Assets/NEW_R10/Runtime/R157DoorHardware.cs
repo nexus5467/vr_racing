@@ -83,7 +83,55 @@ namespace VRRacing.Desktop
                 tri.Add(last);tri.Add(last+j);tri.Add(last+j+1);
             }
         }
+        // Form a matched lip and backing flange along each return. Shared with
+        // existing trim batches, so opening the door introduces no new draw calls.
+        void FoldJamb(Material rubber){
+            foreach(bool leaf in new[]{false,true}){
+                var parent=leaf?Hinge:chassis;
+                float clearance=leaf?.0067f:.0083f;
+                foreach(bool front in new[]{true,false}){
+                    float top=model==0?(front?.857f:.891f):model<9?windows[model].z-.068f:shape.rail-.049f;
+                    var path=new Vector3[44];var bead=new Vector3[44];
+                    float dir=front!=leaf?1:-1;
+                    for(int i=0;i<path.Length;i++){
+                        float u=(float)i/(path.Length-1);
+                        float y=Mathf.Lerp(shape.sill+.039f,top,u);
+                        float x=Margin(front,y)-(leaf?.0155f:.019f);
+                        float z=JambZ(front,y);
+                        float radius=.012f*(1-Mathf.SmoothStep(0,1,Mathf.Min(u,1-u)*13));
+                        path[i]=Point(x-radius,y,z+dir*(clearance+radius*.45f));
+                        bead[i]=Point(x-.005f-radius,y,z+dir*(.0046f+radius*.45f));
+                    }
+                    Cord(parent,trim,.0054f,path);
+                    Cord(parent,rubber,.0033f,bead);
+                }
+                // Sill seal tucked inboard of the moving skin. A curved end
+                // turns up into the heel of each jamb without crossing the pivot.
+                float x0=leaf?shape.inner+.085f:shape.inner+.018f;
+                var sill=new Vector3[37];
+                for(int i=0;i<sill.Length;i++){
+                    float u=i/36f;
+                    float lift=.035f*Mathf.Pow(Mathf.Abs(2*u-1),10);
+                    float y=shape.sill+(leaf?.008f:-.005f)+lift;
+                    float z=Mathf.Lerp(JambZ(false,y)+.036f,JambZ(true,y)-.037f,u);
+                    sill[i]=Point(x0+.006f*Mathf.Sin(u*Mathf.PI),y,z);
+                }
+                Cord(parent,rubber,.0052f,sill);
+            }
+            if(model==0){
+                // Exposed frameless window channel and flocked wiper lip, only
+                // on the 812 leaf. Stop before the mirror mounting foot.
+                var belt=new Vector3[32];
+                for(int i=0;i<belt.Length;i++){
+                    float u=i/31f;
+                    belt[i]=Point(.856f+.010f*(1-u),.845f+.024f*(1-u)*(1-u),Mathf.Lerp(-.912f,.085f,u));
+                }
+                Cord(Hinge,trim,.0051f,belt);
+                Seal812Rail(rubber);
+            }
+        }
         void DressJamb(Material rubber,Material nickel){
+            FoldJamb(rubber);
             float h=shape.rail-shape.sill;
             float lockY=shape.sill+h*.60f;
             // Clear the electric saloon's factory support behind the strike.

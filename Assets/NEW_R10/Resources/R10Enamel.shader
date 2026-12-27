@@ -180,6 +180,7 @@ Shader "VRRacing/NewR10/Enamel" {
      // Convert car-space relief to world axes, independent of eye and heading.
      film=SafeNormalize(film+mul(R156Peel(grain,dx,dy),(float3x3)_R13Local)*clear*(1-.78*_Finish.w));
     }
+    if(_Finish.w>.5)film=R174FoldNormal(film,i.local);
     float3 ray=reflect(-v,film);
     float edge=1-saturate(dot(n,v));
     // Cabin light is evaluated once per car. Its beam is in car axes,
@@ -268,6 +269,7 @@ Shader "VRRacing/NewR10/Enamel" {
                         variance*1.3+footprint*.34,_Finish.w);
     }
     spec*=1-.82*lip;
+    if(_Finish.w>.5)spec=R174Coat(spec,paint,flake,edge,fine,footprint);
     lit+=wheel?spec/(1+.42*max(spec.x,max(spec.y,spec.z))):R156Shoulder(spec);
     lit*=ao*lerp(1,.55+.45*smoothstep(.06,.53,body.y),active);
     if(_Finish.w>.5)lit=R156DoorFold(lit,i.local);

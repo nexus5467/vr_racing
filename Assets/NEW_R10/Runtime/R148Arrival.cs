@@ -131,12 +131,16 @@ namespace VRRacing.Desktop
             // A single restrained sweep from the first to the last pair.
             // Head direction and proximity act independently. Do not unlock
             // while just walking past or looking at another car.
-            float rise=1-Mathf.Exp(-dt*6.3f),fall=1-Mathf.Exp(-dt*3.25f);
+            float rise=1-Mathf.Exp(-dt*4.8f),fall=1-Mathf.Exp(-dt*2.75f);
             for(int k=0;k<12;k++){
                 float phase=entryTime-.148f*(k/2);
                 float wave=Fade(phase/.52f);
-                float rest=.025f+.115f*wave+.23f*wave*(1-Fade((phase-.50f)/.68f));
-                float focus=next==k?Fade((dwell-.058f)/.34f)*Mathf.Clamp01(score*1.55f):0;
+                float rest=.038f+.106f*wave+.171f*wave*(1-Fade((phase-.56f)/.75f));
+                // A dim stone bounce follows position, independent of a quick head turn.
+                Vector3 offset=(Vector3)lights[k]-pos;
+                float walk=1-Fade((Mathf.Sqrt(offset.x*offset.x+offset.z*offset.z)-2.2f)/3.2f);
+                rest+=.125f*walk;
+                float focus=next==k?Fade((dwell-.062f)/.42f)*Mathf.Clamp01(score*1.55f):0;
                 float target=Mathf.Lerp(rest,.965f,focus);
                 if(near==k)target=Mathf.Max(target,.46f);
                 if(k==Unlocked)target=Mathf.Max(target,.71f*(1-Fade((away-.35f)/.93f)));

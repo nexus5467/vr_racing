@@ -45,6 +45,17 @@ float3 R172Clear(float3 env,float3 dye,float metal,float clear,float edge,float 
     float3 varnish=env*((1-transmission)*(.82+.32*aa)+under);
     return lerp(env*.026,varnish,clear);
 }
+// Colourless top film and a sparse pigment layer. Reuse the filtered,
+ // body-locked grain, with no screen-space jitter or extra texture read.
+float3 R174Coat(float3 reflection,float3 paint,float grain,float grazing,float nearWeight,float footprint){
+    float weight=nearWeight*(1-smoothstep(.00009,.005,footprint));
+    float mica=max(0,grain-.035);
+    float sparkle=saturate(mica*7.5)*weight;
+    float3 substrate=lerp(paint,float3(.88,.86,.79),.31);
+    float edge2=grazing*grazing;
+    float3 tinted=reflection*(1-.048*weight+.066*edge2);
+    return tinted+substrate*(sparkle*mica)*(.042+.042*edge2);
+}
 float3 R156Shoulder(float3 spec){
     return spec/(1+.43*max(spec.x,max(spec.y,spec.z)));
 }

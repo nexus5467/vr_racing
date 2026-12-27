@@ -244,6 +244,43 @@ Shader "VRRacing/BridgeSea"
                 float3 p   = i.positionWS;
                 float3 cam = _WorldSpaceCameraPos;
 
+                // R14.34. ZWrite is off and the pass uses SrcAlpha. A fully
+                // transparent surface contributes nothing. Compute derivatives
+                // before the eye-dependent tunnel aperture rejects fragments.
+                UNITY_BRANCH if(_Alpha<=0.0)return half4(0,0,0,0);
+                // 计算每个屏幕像素在世界海面上的覆盖足迹（米），按波长精确滤除高频摩尔纹
+                float footX = length(float2(ddx(p.x), ddy(p.x)));
+                float footZ = length(float2(ddx(p.z), ddy(p.z)));
+                float foot  = max(footX, footZ);
+
+                // ★ 海底玻璃隧道穿水口像素级精确挖空（OCEAN-v4 22m 宽全景玻璃管在 y=+2m 处严格无水渗入！）
+                {
+                    float2 crossXZ = float2(-4780.556, -432.364);
+                    float2 fwdXZ   = float2(-0.996219, -0.086878);
+                    float2 rightXZ = float2(-0.086878,  0.996219);
+                    float2 relXZ   = p.xz - crossXZ;
+                    float uLon     = dot(relXZ, fwdXZ);
+                    float vLat     = abs(dot(relXZ, rightXZ));
+                    if (uLon > -26.0 && uLon < 118.0 && vLat < 13.5)
+                    {
+                        float hAboveRoad = 0.0940 * uLon; // 隧道坡度 -9.40%，u=0 时路面刚好在 y=+2.0m
+                        float halfCut = 0.0;
+                        if (hAboveRoad <= 0.0)
+                        {
+                            // 路面与路板刚接触海面段：完整挖空 22m 路宽 + 玻璃外沿
+                            halfCut = 11.75;
+                        }
+                        else if (hAboveRoad < 10.75)
+                        {
+                            // 精确解析玻璃拱顶椭圆截面宽度，海面严丝合缝贴合玻璃外壁、内部 100% 干燥无水！
+                            float nh = hAboveRoad / 10.75;
+                            halfCut = 11.75 * sqrt(saturate(1.0 - nh * nh));
+                        }
+                        if (vLat < halfCut)
+                            discard;
+                    }
+                }
+
                 float2 d2   = p.xz - cam.xz;
                 float  dist = max(length(d2), 1.0);
                 float  far  = saturate((dist - _FadeStart) / max(_FadeEnd - _FadeStart, 1.0));
@@ -286,25 +323,23 @@ Shader "VRRacing/BridgeSea"
                 {
                     float3 viewDir = normalize(p - cam);
 
-                    // 计算每个屏幕像素在世界海面上的覆盖足迹（米），按波长精确滤除高频摩尔纹
-                    float footX = length(float2(ddx(p.x), ddy(p.x)));
-                    float footZ = length(float2(ddx(p.z), ddy(p.z)));
-                    float foot  = max(footX, footZ);
-
                     // 3 层连续平滑横向涌浪（沿 X 拉伸、沿 Z 起伏，完全连续无 100m 断缝）
                     float tAnim = _Time.y * 0.28;
 
                     // 大涌浪（波长 ~65 m）：远近皆平滑，负责柔和摆动星河倒影
                     float attenLarge = smoothstep(32.0, 8.0, foot);
-                    float swellLarge = (vnoise2(float2(p.x * 0.0055, p.z * 0.018 + tAnim * 0.40)) - 0.5) * 2.0;
+                    float swellLarge = 0.0;
+                    UNITY_BRANCH if(attenLarge>0.0)swellLarge = (vnoise2(float2(p.x * 0.0055, p.z * 0.018 + tAnim * 0.40)) - 0.5) * 2.0;
 
                     // 中涌浪（波长 ~24 m）：近中景丝绒波光，远景自动淡出绝不起摩尔纹
                     float attenMid = smoothstep(11.0, 2.5, foot);
-                    float swellMid = (vnoise2(float2(p.x * 0.015 - tAnim * 0.15, p.z * 0.048 - tAnim * 0.65)) - 0.5) * 2.0;
+                    float swellMid = 0.0;
+                    UNITY_BRANCH if(attenMid>0.0)swellMid = (vnoise2(float2(p.x * 0.015 - tAnim * 0.15, p.z * 0.048 - tAnim * 0.65)) - 0.5) * 2.0;
 
                     // 细波纹（波长 ~9 m）：仅近景细腻水纹，中远景彻底过滤
                     float attenFine = smoothstep(4.2, 0.9, foot);
-                    float swellFine = (vnoise2(float2(p.x * 0.038 + tAnim * 0.25, p.z * 0.115 + tAnim * 1.05)) - 0.5) * 2.0;
+                    float swellFine = 0.0;
+                    UNITY_BRANCH if(attenFine>0.0)swellFine = (vnoise2(float2(p.x * 0.038 + tAnim * 0.25, p.z * 0.115 + tAnim * 1.05)) - 0.5) * 2.0;
 
                     float waveSlope = swellLarge * 0.022 * attenLarge
                                     + swellMid   * 0.018 * attenMid
@@ -328,7 +363,7 @@ Shader "VRRacing/BridgeSea"
                     nightCol = seaBase + skyRefl * fresnel * _GalaxyReflStrength * reflWaveMod;
 
                     // 细腻的近中景星光碎波（按 fwidth 衰减，远景自然融成平滑银河倒影）
-                    if (_WaterSparkle > 0.001)
+                    UNITY_BRANCH if (_WaterSparkle > 0.001 && attenMid > 0.0)
                     {
                         float reflLum = dot(skyRefl, float3(0.30, 0.50, 0.20));
                         float nSp1 = vnoise2(float2(p.x * 0.026 + tAnim * 0.20, p.z * 0.145 - tAnim * 0.80));
@@ -341,41 +376,18 @@ Shader "VRRacing/BridgeSea"
                     }
 
                     // 远处无缝融进夜空地平线（随方位柔和融入星河地平线色调，彻底藏住远裁面）
-                    float3 horizDir = normalize(float3(viewDir.x, 0.012, viewDir.z));
-                    float3 horizSkyHint = sampleCosmicRingReflection(horizDir, 0.0);
-                    float3 nightHoriz = lerp(_NightHorizonColor.rgb, _NightHorizonColor.rgb + horizSkyHint * 0.28, 0.65);
-                    nightCol = lerp(nightCol, nightHoriz, far);
+                    // Skip the second ring evaluation inside the horizon
+                    // fade radius, where its contribution is exactly zero.
+                    UNITY_BRANCH if(far>0.0)
+                    {
+                        float3 horizDir = normalize(float3(viewDir.x, 0.012, viewDir.z));
+                        float3 horizSkyHint = sampleCosmicRingReflection(horizDir, 0.0);
+                        float3 nightHoriz = lerp(_NightHorizonColor.rgb, _NightHorizonColor.rgb + horizSkyHint * 0.28, 0.65);
+                        nightCol = lerp(nightCol, nightHoriz, far);
+                    }
 
                     // 温和肩部压缩
                     nightCol = nightCol / (1.0 + nightCol * 0.26) * 1.12;
-                }
-
-                // ★ 海底玻璃隧道穿水口像素级精确挖空（OCEAN-v4 22m 宽全景玻璃管在 y=+2m 处严格无水渗入！）
-                {
-                    float2 crossXZ = float2(-4780.556, -432.364);
-                    float2 fwdXZ   = float2(-0.996219, -0.086878);
-                    float2 rightXZ = float2(-0.086878,  0.996219);
-                    float2 relXZ   = p.xz - crossXZ;
-                    float uLon     = dot(relXZ, fwdXZ);
-                    float vLat     = abs(dot(relXZ, rightXZ));
-                    if (uLon > -26.0 && uLon < 118.0 && vLat < 13.5)
-                    {
-                        float hAboveRoad = 0.0940 * uLon; // 隧道坡度 -9.40%，u=0 时路面刚好在 y=+2.0m
-                        float halfCut = 0.0;
-                        if (hAboveRoad <= 0.0)
-                        {
-                            // 路面与路板刚接触海面段：完整挖空 22m 路宽 + 玻璃外沿
-                            halfCut = 11.75;
-                        }
-                        else if (hAboveRoad < 10.75)
-                        {
-                            // 精确解析玻璃拱顶椭圆截面宽度，海面严丝合缝贴合玻璃外壁、内部 100% 干燥无水！
-                            float nh = hAboveRoad / 10.75;
-                            halfCut = 11.75 * sqrt(saturate(1.0 - nh * nh));
-                        }
-                        if (vLat < halfCut)
-                            discard;
-                    }
                 }
 
                 float3 col = lerp(dayCol, nightCol, saturate(_NightAmount));

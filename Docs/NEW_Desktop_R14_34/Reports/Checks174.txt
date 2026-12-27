@@ -1,0 +1,13 @@
+514 scalar light-mixing cases passed, including both endpoints
+256 visibility-gate sequences passed
+60 stable queue checks passed, including equal keys and interrupted passes
+18 simulated approach schedules passed, including immediate entry and reversal
+rear submissions 25
+handover (8774, 1) full depth (8832, 1) early 5 parent peak (us) 283
+Perf174Night.txt escort 1 queued 392 slices 28 plan peak (us) 589 activation peak (us) 655
+rear submissions 25
+handover (8752, 1) full depth (8810, 1) early 5 parent peak (us) 278
+Perf174Dry.txt escort 1 queued 392 slices 28 plan peak (us) 556 activation peak (us) 684
+rear submissions 25
+handover (8752, 1) full depth (8810, 1) early 4 parent peak (us) 380
+Perf174Wild.txt escort 1 queued 392 slices 28 plan peak (us) 665 activation peak (us) 713

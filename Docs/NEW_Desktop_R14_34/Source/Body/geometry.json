@@ -1,0 +1,244 @@
+{
+  "R10Kit": {
+    "sha256": "7414298f383d9cbf2a7eadbccb01487eb33f6f47ca7d2be480557bae6bc93e83",
+    "vertices": 65479,
+    "triangles": 118184,
+    "components": 250,
+    "open_edges": 12368,
+    "euler": 203,
+    "panels": {
+      "arch": {
+        "facets": 24704,
+        "area_m2": 0.26902,
+        "triangle_quality": [
+          0.76238,
+          0.98121
+        ],
+        "under_0_20_area_pct": 7.7212,
+        "shading_error_deg": [
+          8.18088,
+          22.11197
+        ],
+        "edge_bend_deg": [
+          0.52337,
+          4.11071
+        ]
+      },
+      "hood": {
+        "facets": 6952,
+        "area_m2": 2.01677,
+        "triangle_quality": [
+          0.80843,
+          0.98451
+        ],
+        "under_0_20_area_pct": 2.3742,
+        "shading_error_deg": [
+          4.1497,
+          13.82252
+        ],
+        "edge_bend_deg": [
+          0.62966,
+          3.56163
+        ]
+      },
+      "bumper": {
+        "facets": 7168,
+        "area_m2": 0.63262,
+        "triangle_quality": [
+          0.76614,
+          0.97089
+        ],
+        "under_0_20_area_pct": 5.7671,
+        "shading_error_deg": [
+          7.50016,
+          25.26882
+        ],
+        "edge_bend_deg": [
+          1.25963,
+          7.54309
+        ]
+      },
+      "wing": {
+        "facets": 5716,
+        "area_m2": 0.79307,
+        "triangle_quality": [
+          0.61829,
+          0.97169
+        ],
+        "under_0_20_area_pct": 7.8302,
+        "shading_error_deg": [
+          4.57906,
+          18.41339
+        ],
+        "edge_bend_deg": [
+          0.9245,
+          4.69905
+        ]
+      }
+    }
+  },
+  "R174Driver": {
+    "vertices": 73179,
+    "triangles": 133584,
+    "components": 250,
+    "open_edges": 12368,
+    "euler": 203,
+    "panels": {
+      "arch": {
+        "facets": 26902,
+        "area_m2": 0.26929,
+        "triangle_quality": [
+          0.82746,
+          0.98462
+        ],
+        "under_0_20_area_pct": 7.6428,
+        "shading_error_deg": [
+          8.04416,
+          21.90231
+        ],
+        "edge_bend_deg": [
+          0.44728,
+          3.33614
+        ]
+      },
+      "hood": {
+        "facets": 13152,
+        "area_m2": 2.01645,
+        "triangle_quality": [
+          0.89872,
+          0.99366
+        ],
+        "under_0_20_area_pct": 2.3021,
+        "shading_error_deg": [
+          3.60645,
+          13.22605
+        ],
+        "edge_bend_deg": [
+          0.42641,
+          2.31626
+        ]
+      },
+      "bumper": {
+        "facets": 9664,
+        "area_m2": 0.6325,
+        "triangle_quality": [
+          0.79654,
+          0.97519
+        ],
+        "under_0_20_area_pct": 5.9437,
+        "shading_error_deg": [
+          7.17921,
+          25.29818
+        ],
+        "edge_bend_deg": [
+          1.02659,
+          6.51991
+        ]
+      },
+      "wing": {
+        "facets": 10062,
+        "area_m2": 0.79263,
+        "triangle_quality": [
+          0.83506,
+          0.98524
+        ],
+        "under_0_20_area_pct": 6.5544,
+        "shading_error_deg": [
+          4.15661,
+          18.07805
+        ],
+        "edge_bend_deg": [
+          0.65102,
+          3.41575
+        ]
+      }
+    },
+    "sha256": "188d8d7262c6358944a3cca026cc706585b2ce536b5d47522f262b23bd3e10f4",
+    "added_vertices": 7700,
+    "old_vertices_moved": 11180,
+    "max_old_vertex_shift_mm": 1.090017,
+    "old_triangles_replaced": 13367
+  },
+  "R174Studio": {
+    "vertices": 90132,
+    "triangles": 167490,
+    "components": 250,
+    "open_edges": 12368,
+    "euler": 203,
+    "panels": {
+      "arch": {
+        "facets": 36002,
+        "area_m2": 0.26907,
+        "triangle_quality": [
+          0.85096,
+          0.9889
+        ],
+        "under_0_20_area_pct": 7.5513,
+        "shading_error_deg": [
+          8.01648,
+          21.96085
+        ],
+        "edge_bend_deg": [
+          0.3546,
+          2.69956
+        ]
+      },
+      "hood": {
+        "facets": 20752,
+        "area_m2": 2.01657,
+        "triangle_quality": [
+          0.90203,
+          0.99338
+        ],
+        "under_0_20_area_pct": 2.3982,
+        "shading_error_deg": [
+          3.45888,
+          13.07284
+        ],
+        "edge_bend_deg": [
+          0.3214,
+          2.05594
+        ]
+      },
+      "bumper": {
+        "facets": 18221,
+        "area_m2": 0.63224,
+        "triangle_quality": [
+          0.84635,
+          0.98148
+        ],
+        "under_0_20_area_pct": 5.4955,
+        "shading_error_deg": [
+          6.6281,
+          24.36284
+        ],
+        "edge_bend_deg": [
+          0.66541,
+          4.5079
+        ]
+      },
+      "wing": {
+        "facets": 18049,
+        "area_m2": 0.79284,
+        "triangle_quality": [
+          0.85085,
+          0.98706
+        ],
+        "under_0_20_area_pct": 6.4111,
+        "shading_error_deg": [
+          3.96956,
+          17.05922
+        ],
+        "edge_bend_deg": [
+          0.52116,
+          2.89265
+        ]
+      }
+    },
+    "sha256": "87eb861ac63e02496513af9283e285600dfba3b1ca541334b5e7aa689126f14b",
+    "added_vertices": 24653,
+    "old_vertices_moved": 14627,
+    "max_old_vertex_shift_mm": 1.090017,
+    "old_triangles_replaced": 24489
+  }
+}

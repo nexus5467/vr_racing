@@ -10,7 +10,7 @@ namespace VRRacing.Desktop
     public static class R155Rim
     {
         const int Styles=12;
-        static byte[] source;
+        static byte[] source,reduced;
         [StructLayout(LayoutKind.Sequential)]
         struct Vertex
         {
@@ -26,23 +26,28 @@ namespace VRRacing.Desktop
         };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void ReleaseSource(){source=null;}
+        public static void ReleaseSource(){source=reduced=null;}
 
-        public static Mesh Load(int style,bool left,bool caliper)
+        public static Mesh Load(int style,bool left,bool caliper,int level=0)
         {
             if((uint)style>=Styles)throw new System.ArgumentOutOfRangeException(nameof(style));
-            if(source==null){
-                var data=Resources.Load<TextAsset>("R155RimData");
-                if(!data)throw new FileNotFoundException("R155RimData");
-                source=data.bytes;
+            if(caliper)level=0;
+            var bytes=level==0?source:reduced;
+            if(bytes==null){
+                string key=level==0?"R155RimData":"R174Rims";
+                var data=Resources.Load<TextAsset>(key);
+                if(!data)throw new FileNotFoundException(key);
+                bytes=data.bytes;
                 Resources.UnloadAsset(data);
+                if(level==0)source=bytes;else reduced=bytes;
             }
-            using(var reader=new BinaryReader(new MemoryStream(source,false))){
-                if(reader.ReadUInt32()!=0x35353152)throw new InvalidDataException("R155 wheel header");
-                int id=2*style+(caliper?1:0);
+            using(var reader=new BinaryReader(new MemoryStream(bytes,false))){
+                uint header=level==0?0x35353152u:0x34373152u;
+                if(reader.ReadUInt32()!=header)throw new InvalidDataException("R155 wheel header");
+                int id=level==0?2*style+(caliper?1:0):Styles*(level-1)+style;
                 reader.BaseStream.Position=4+4*id;
                 int start=reader.ReadInt32(),end=reader.ReadInt32();
-                if(start<104||end>source.Length||end-start<8)throw new InvalidDataException("R155 wheel offset");
+                if(start<104||end>bytes.Length||end-start<8)throw new InvalidDataException("R155 wheel offset");
                 reader.BaseStream.Position=start;
                 int n=reader.ReadInt32(),m=reader.ReadInt32();
                 if(n<3||n>20000||m<3||m>30000||m%3!=0||end-start!=8+15*n+2*m)
@@ -71,7 +76,7 @@ namespace VRRacing.Desktop
                     }
                     data.subMeshCount=1;
                     data.SetSubMesh(0,new SubMeshDescriptor(0,m,MeshTopology.Triangles));
-                    var result=new Mesh{name="R155 "+style+(caliper?" fixed caliper":" rim and rotor")+(left?" L":" R")};
+                    var result=new Mesh{name="R155 "+style+(caliper?" fixed caliper":" rim and rotor")+(left?" L":" R")+(level==0?"":" LOD "+level)};
                     Mesh.ApplyAndDisposeWritableMeshData(buffers,result);
                     applied=true;
                     result.RecalculateBounds();

@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>NEW R14.34 · 车身工坊 / VR Racing</title>
+<style>
+:root{--bg:#0c1015;--panel:#131921;--line:#2b343f;--text:#f3f3f1;--dim:#a9b5c2;--accent:#ff7651;--sky:#93d8e9;--mono:Consolas,"SFMono-Regular",monospace;--sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 var(--sans);font-variant-numeric:tabular-nums}
+main,nav,footer{margin:auto;width:min(93%,1450px)}
+a{color:var(--sky);text-decoration:none}
+a:hover{color:#fff;text-decoration:underline;text-underline-offset:.3em}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.22;font-weight:650;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(36px,4.4vw,68px);letter-spacing:-.035em}
+h2{font-size:clamp(27px,3vw,43px)}
+h3{font-size:20px}
+p,small{color:var(--dim)}
+p{max-width:72ch}
+small{display:block;font-size:13px;line-height:1.7}
+button,input{font:inherit}
+button{border:1px solid var(--line);border-radius:5px;padding:8px 15px;color:#ced6df;background:#161d26;cursor:pointer;font-size:14px;line-height:1.45;transition:background .18s,color .18s}
+button:hover{color:white;background:#27313d}
+button[aria-pressed=true]{background:#f6eee5;border-color:#f6eee5;color:#141820;font-weight:650}
+:focus-visible{outline:2px solid var(--sky);outline-offset:4px}
+nav,.inline,.tabs,.between,.legend,.toolset,.numberline,.footlinks,.origin{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.between,nav,footer{justify-content:space-between}
+nav{padding:21px 0;border-bottom:1px solid var(--line);font-size:14px}
+nav a{color:#c9d2db}
+nav .inline{gap:clamp(14px,2.1vw,32px)}
+.mark{display:flex;align-items:center;gap:10px;color:#fff;font-weight:900;font-style:italic;font-size:20px;line-height:1;letter-spacing:-.03em}
+.mark svg{color:var(--accent);width:38px}
+.version,.over,.code,.stamp{font:600 12px/1.3 var(--mono);letter-spacing:.115em}
+.version{color:var(--accent);margin-left:8px;letter-spacing:.06em}
+.over{color:var(--accent);display:flex;align-items:center;gap:12px;margin-bottom:11px}
+.over:before{content:"";display:inline-block;width:32px;height:2px;background:currentColor}
+.code{letter-spacing:.055em;color:var(--dim)}
+section{border-bottom:1px solid var(--line);padding:56px 0 48px}
+section:first-of-type{padding-top:32px}
+.hero{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:18px;margin-bottom:26px}
+.hero p{margin-top:12px}
+.lede{max-width:42ch;font-size:16px;text-wrap:pretty}
+.block-head{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-bottom:22px}
+.tabs{gap:6px}
+.zoom button,.solo button{padding:5px 9px;font-family:var(--mono);font-size:12px;border:0}
+.frame{--edge:50%;--scale:1;--cx:50%;--cy:50%;isolation:isolate;position:relative;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(118deg,#1b2530,#111b26);border-radius:8px;user-select:none}
+.frame .layer,.frame .mask,.frame .handle,.frame input,.frame .flag,.frame .fault{position:absolute}
+.frame .layer,.frame .mask,.frame input{inset:0;width:100%;height:100%;display:block}
+.frame .layer{transform:scale(var(--scale));transform-origin:var(--cx) var(--cy);object-fit:contain;pointer-events:none}
+.frame .mask{clip-path:inset(0 calc(100% - var(--edge)) 0 0);background:#111920}
+.frame .handle{left:var(--edge);top:0;height:100%;width:2px;transform:translateX(-50%);background:#f5f4ef;box-shadow:0 0 5px #0007}
+.frame .handle svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;filter:drop-shadow(0 2px 3px #0004)}
+.frame input{margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:1}
+.frame:focus-within{outline:2px solid var(--sky);outline-offset:3px}
+.frame .flag{display:flex;gap:8px;align-items:center;top:16px;background:#09101ad9;padding:6px 11px;border:1px solid #ffffff30;border-radius:4px;font-size:13px;font-weight:600;pointer-events:none}
+.flag:first-of-type{left:16px}
+.flag:last-of-type{right:16px}
+.flag i{font:700 12px var(--mono);color:var(--sky)}
+.flag:last-of-type i{color:#ff9c85}
+.frame .fault{left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;background:#471a17;border-radius:8px;padding:18px;z-index:2}
+.tools{margin-top:12px;color:var(--dim);font-size:13px;gap:9px 20px}
+.toolset{gap:7px}
+.origin{gap:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:23px 0 15px;background:var(--panel);border:1px solid var(--line);border-radius:7px}
+.metric{padding:19px 22px;display:grid;gap:5px}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric b{font:600 clamp(19px,2.0vw,30px)/1.15 var(--mono);letter-spacing:-.035em}
+.metric span,.metric em{color:var(--dim);font-size:13px;font-style:normal}
+.metric em{color:var(--sky)}
+.metric .choice{color:#ffa893}
+.board{display:grid;grid-template-columns:minmax(0,2.08fr) minmax(275px,1fr);gap:24px;align-items:start}
+.hall .board{grid-template-columns:minmax(0,2fr) minmax(260px,.9fr)}
+.guide{display:grid;align-content:start;gap:16px;min-width:0}
+.inspector{aspect-ratio:5/4}
+.diagnostic .handle svg{width:32px}
+.diagnostic .flag{font-size:12px;padding:4px 8px}
+.poster{display:block;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.poster img{width:100%;display:block}
+.shelf{margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.shelf a{white-space:nowrap}
+.tablebox{overflow:auto;border:1px solid var(--line);border-radius:7px;margin:19px 0 15px}
+table{border-collapse:collapse;white-space:nowrap;width:100%;text-align:right;font:15px/1.5 var(--mono)}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line)}
+th{font:500 13px/1.5 var(--sans);background:#171f29;color:#c5d1dd}
+td:first-child,th:first-child{text-align:left;font-family:var(--sans)}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#141c26}
+tbody tr.pick{background:#252020}
+td.source{color:var(--sky)}
+td.next{color:#ffad99}
+.labels{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.legend{gap:18px;font-size:13px;color:var(--dim)}
+.legend i{display:inline-block;width:13px;height:7px;background:var(--sky);margin-right:7px}
+.legend i.alt{background:var(--accent)}
+.timing{margin:20px 0}
+.horizontal{display:grid;grid-template-columns:minmax(150px,200px) 1fr auto;gap:16px;padding:14px 0;align-items:center;border-bottom:1px solid #252e38}
+.horizontal:last-child{border:0}
+.horizontal h3{font:500 15px/1.5 var(--sans);letter-spacing:0}
+.horizontal small{font-family:var(--mono)}
+.lanes,.val{display:grid;gap:5px}
+.lanes{background:repeating-linear-gradient(90deg,#24303a 0 1px,transparent 1px 25%)}
+.lanes div{display:flex;align-items:center;height:19px}
+.lanes i{display:block;height:10px;background:var(--sky);border-radius:0 3px 3px 0}
+.lanes div+div i{background:var(--accent)}
+.val{font:14px/19px var(--mono);color:var(--sky);min-width:82px;text-align:right}
+.val b{color:#ffa893;font-weight:500}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin:28px auto 42px}
+.footlinks{font-size:14px;gap:22px}
+kbd{font:13px var(--mono);background:#212b36;color:#e7eef4;padding:3px 6px;border:1px solid #384451;border-radius:4px}
+.warn{color:#ffc48b}
+@media(min-width:1150px){.hero .lede{margin-bottom:3px}.hero h1{display:flex;align-items:baseline;gap:24px}}
+@media(max-width:1080px){.board,.hall .board{grid-template-columns:1fr}.guide{grid-template-columns:1fr 1fr;align-items:center}.guide.compact{display:flex;flex-direction:column;align-items:stretch}.hall .guide{align-items:start}.hall .guide>div:not(.diagnostic){padding:0 0 0 10px}.metric{padding:16px 13px}.hero{align-items:start}.lede{max-width:68ch}.hero p{margin-top:0}}
+@media(max-width:720px){main,nav,footer{width:91%}section{padding:36px 0 31px}section:first-of-type{padding-top:25px}.hero,.block-head{gap:15px;margin-bottom:16px}.hero .lede{font-size:14px}nav{gap:16px;padding:17px 0}nav .inline{font-size:13px;gap:15px}.version{font-size:11px}.mark{font-size:18px}.over{font-size:11px}.metrics,.guide{grid-template-columns:1fr 1fr}.metric:nth-child(3){border-left:0}.metric:nth-child(n+3){border-top:1px solid var(--line)}.frame .flag{font-size:11px;top:7px;padding:3px 6px;gap:5px}.flag:first-of-type{left:7px}.flag:last-of-type{right:7px}.frame .handle svg{width:31px}.tabs button{font-size:13px;padding:8px 10px}.zoom button,.solo button{font-size:12px;padding:6px 9px}.tools{font-size:12px}.toolset{gap:5px}.origin{gap:12px}.guide,.hall .guide{grid-template-columns:1fr}.hall .guide>div:not(.diagnostic){padding:0}.diagnostic{max-width:430px;margin-inline:auto;width:100%}.horizontal{grid-template-columns:1fr auto;gap:5px 12px}.horizontal>div:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}table{font-size:14px}th,td{padding:10px 12px}.numberline{gap:6px}.metric span,.metric em{font-size:12px}.metric b{overflow-wrap:anywhere}.tabs{gap:4px}.metric{padding:12px 11px}.metric b{font-size:18px}.footlinks{gap:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;width:100%}
+.toolbar .tools{gap:8px}
+.pose-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start}
+.pose-grid button{display:flex;gap:13px;align-items:center;text-align:left;padding:9px 13px}
+.pose-grid button:before{content:attr(data-step);font:12px var(--mono);opacity:.65}
+.pose-grid button[aria-pressed=true]:before{opacity:1;color:#9c311b}
+.hero .lede{max-width:43ch}
+.guide header{margin-bottom:12px}
+.guide .countbar{margin:6px 0 16px;height:2px;background:var(--line)}
+.guide .countbar span{display:block;height:2px;background:var(--accent);width:10%;transition:width .2s}
+.frame .handle.off{visibility:hidden}
+.frame .flag.off{opacity:0}
+.emphasis{color:#ff987e}
+.tier-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:32px}
+.levelbox{display:grid;gap:14px;margin:18px 0}
+.stage{display:flex;align-items:center;gap:15px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.stage b{font:600 19px/1.1 var(--mono)}
+.stage small{margin-top:4px}
+.stage svg{flex:none;display:block;width:118px;height:62px}
+.picked{color:var(--text)}
+.stage .view{font-size:12px;color:var(--dim)}
+.guide p{font-size:14px}
+.stage header{display:flex;flex:1;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#mounts tr td:nth-child(2){color:var(--sky)}
+#mounts tr td:last-child{color:#ffa893}
+#mounts td{padding:9px 14px}
+#road .frame{aspect-ratio:16/9}
+#tiers .tablebox{margin-top:0}
+#viewCount{font-size:14px}
+#photoHint{min-height:3.3em}
+#stream .horizontal{grid-template-columns:200px 1fr 90px 82px}
+.diff{color:#ffb890;font-size:14px;text-align:right;font-family:var(--mono)}
+.diff.saved{color:#90d9ba}
+@media(max-width:1100px){.tier-row{grid-template-columns:1fr}.pose-grid{gap:5px}.pose-grid button{padding:7px 10px}.board .guide{align-items:start}.tier-row{gap:16px}.levelbox{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stage{display:block}.stage svg{margin-bottom:8px}.stage header{min-width:0}}
+@media(max-width:720px){.pose-grid{gap:4px}.pose-grid button{gap:8px}.stage{display:flex}.levelbox{grid-template-columns:1fr}.stage svg{margin:0;width:93px}.stage header{flex:1}.tier-row{gap:14px}#stream .horizontal{grid-template-columns:1fr 78px 58px}.stage b{font-size:15px}.diff{font-size:12px}.val{font-size:12px}.guide header{margin-bottom:8px}.tools .origin{gap:12px}}
+</style>
+</head>
+<body id="top">
+<nav aria-label="页面分区">
+<a class="mark" href="#top"><svg aria-hidden="true" viewBox="0 0 42 23" fill="currentColor"><path d="M0 1h8l5 11L18 1h7L15 22h-5zM27 1h15l-5 10-6 1 5 10h-8l-5-11 3-5h7l.5-1H25z"/></svg> VR RACING <span class="version">NEW R14.34</span></a>
+<div class="inline"><a href="#studio">展厅</a><a href="#panels">车身</a><a href="#rt">反射</a><a href="#drive">赛道</a><a href="#tiers">轮组</a><a href="#stream">耗时</a></div>
+</nav>
+<main>
+<noscript>请在浏览器中启用 JavaScript 查看实拍对照和测试数据。也可阅读 <a href="README.md">版本说明</a>。</noscript>
+<section id="studio">
+<div class="hero"><div><div class="over">01　/　812 GTS　·　STUDIO</div><h1>车身工坊</h1></div>
+<p class="lede">在展厅沿车身走一圈。拖动白线对照相同机位的两版画面，放大后点击想看的位置。</p></div>
+<div class="board">
+<div id="car"></div>
+<aside class="guide">
+<div><header class="between"><h3>展厅机位</h3><span id="viewCount" class="code"></span></header>
+<div id="bodyPoses" class="tabs pose-grid" role="group" aria-label="展厅拍摄角度"></div></div>
+<div><div class="countbar"><span id="position"></span></div>
+<h3 id="detail" aria-live="polite"></h3>
+<p id="photoHint" style="margin:10px 0"></p>
+<div class="between"><small>键盘可用方向键微调分割线</small><a href="#panels">查看几何复核 ↓</a></div>
+</div>
+</aside>
+</div>
+<small class="labels">团结引擎实拍 · 左侧为同轮重建的 R14.33，右侧为 R14.34。两版保留各自的灯光和反射，画面变化同时受到几何、材质与照明影响。</small>
+</section>
+<section id="panels">
+<div class="block-head"><div><div class="over">02　/　RETOPOLOGY</div><h2>沿着高光重新布线</h2></div>
+<a href="Source/Body/README.md">几何复核与间隙检测 ↗</a></div>
+<div class="tier-row">
+<div>
+<p>先在狭长三角面之间重选对角线，再为弯曲较大的共用边增加采样点。最后调整表面位置与法线，保留灯座、轮眉卷边和门缝。车头近景和赛道驾驶使用不同的网格密度。</p>
+<div class="levelbox" id="bodyLevels"></div>
+<small>图形示意采样密度，数字为每份 812 漆面外壳的真实网格数量。原版保留作远景及兼容回退。</small>
+</div>
+<div><div class="between"><h3>相邻面的转折</h3><span class="code">P95　/　DEG</span></div>
+<div class="tablebox" tabindex="0" role="region" aria-label="不同车身网格的二面角">
+<table><thead><tr><th>面板</th><th>原版</th><th>驾驶</th><th>展厅</th></tr></thead>
+<tbody id="angles"></tbody></table></div>
+<small>仅统计同区域内大于 1 毫米且二面角小于 18° 的共用边，按相邻三角面面积加权。每档在各自的网格上量取，数值较小表示该区域较陡的转折减弱。</small>
+<div class="metrics" style="grid-template-columns:1fr 1fr">
+<div class="metric"><span>展厅替换原三角面</span><b>24,489</b><em>驾驶版 13,367</em></div>
+<div class="metric"><span>保留原始开口边</span><b class="choice">12,368</b><em>边界顶点不变</em></div>
+</div></div></div>
+</section>
+<section id="rt" class="hall">
+<div class="block-head"><div><div class="over">03　/　LOCAL REFLECTION</div><h2>展台石面上的 812</h2></div><div id="reflectMode" class="tabs" role="group" aria-label="光追对照版本"></div></div>
+<div class="board">
+<div><div id="stone"></div>
+<p style="margin-top:16px">拖过轮胎与石面的交界，比较车身下方的颜色和轮廓。只在这一组开关对照中，白线两侧使用同一版本。</p>
+<small style="margin-top:9px">在展厅按 <kbd>R</kbd> 切换局部光追。驾驶赛道与展台的反射开销分开评估。</small></div>
+<aside class="guide">
+<div class="diagnostic" id="mask"></div>
+<div><h3>新版权重掩膜</h3><p style="margin-top:10px">左侧是硬件射线产生的原始采样，右侧是过滤结果。放大轮廓边缘，观察零散噪点与细节的变化。</p>
+<small style="margin-top:9px">掩膜是用于合成石面反射的中间数据。切换左侧版本时，掩膜保持 R14.34。</small></div>
+</aside>
+</div>
+</section>
+<section id="drive">
+<div class="block-head"><div><div class="over">04　/　ON TRACK</div><h2>把车开上赛道</h2></div>
+<div class="tabs" id="roadPoses" role="group" aria-label="赛道实拍角度"></div></div>
+<div id="road"></div>
+<div class="shelf"><p id="roadHint"></p><span class="code" id="roadLabel"></span></div>
+<div class="tablebox" tabindex="0" role="region" aria-label="1440p 雨夜驾驶测试">
+<table><thead><tr><th>1440p 雨夜驾驶</th><th>窗口 FPS</th><th>GPU 均值 / ms</th><th>循环 P99 / ms</th></tr></thead>
+<tbody id="gpuRows"></tbody></table>
+</div>
+<small>两行数据均为驾驶位窗口测试。切到车外实拍不会改变计时数据。GPU 区间和 CPU 工作可能重叠，窗口帧率与显示器最终呈现帧率、头显体验分开衡量。</small>
+</section>
+<section id="tiers">
+<div class="block-head"><div><div class="over">05　/　WHEEL GEOMETRY</div><h2>不同距离下的轮组</h2></div>
+<div id="tierMode" class="tabs" role="group" aria-label="轮系数值单位"></div></div>
+<div class="tablebox" tabindex="0" role="region" aria-label="各车型各档轮组实装面数">
+<table><thead><tr><th>车型</th><th>展厅近景</th><th>展厅中景</th><th>展厅远景</th><th>玩家驾驶</th></tr></thead>
+<tbody id="mounts"></tbody></table>
+</div>
+<small id="tierHint"></small>
+</section>
+
+<section id="stream">
+<div class="block-head"><div><div class="over">06　/　STREAMING</div><h2>大桥与海底入水</h2></div><div class="tabs" id="conditions" role="group" aria-label="重放条件"></div></div>
+<div class="between"><div class="legend"><span><i></i>R14.33</span><span><i class="alt"></i>R14.34</span><span>帧间隔 · 毫秒，越短越好</span></div>
+<div id="percentiles" class="tabs" role="group" aria-label="耗时统计指标"></div></div>
+<div id="timing" class="timing" aria-live="polite"></div>
+<div class="shelf"><small>均衡档 · 1600 × 900 · 八车离屏重放。条形图使用相同刻度，每行帧数按旧版和新版顺序列出，末列为新版相对旧版的耗时变化。部分里程区间重叠，不能相加。</small>
+<a href="Reports/Bridge174.md">分段采样与长帧 ↗</a></div>
+<small style="margin-top:8px">城市雨夜指发车天气，后续赛段保留天气过渡。离屏帧间隔包含驱动等待和系统调度，与上方窗口帧率分开测量。</small>
+</section>
+<footer><div class="mark">VR RACING <span class="version">NEW R14.34</span></div><div class="footlinks"><a href="README.md">完整更新说明 ↗</a><a href="#top">返回顶部 ↑</a></div></footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), put=(id,text)=>$(id).textContent=text;
+const data=window.lab174||{}, gpuRuns=data.gpu||[], stageRuns=data.bridge||[];
+const imgPath=file=>'Frames/'+file, kit=(key,ext='png')=>['Old'+key+'.'+ext,'New'+key+'.'+ext,'R14.33','R14.34'];
+function buttons(holder,items,action,initial=0){
+  const root=typeof holder==='string'?$(holder):holder;
+  const list=items.map((s,i)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=s;b.dataset.step=String(i+1).padStart(2,'0');
+    b.addEventListener('click',()=>pick(i));root.append(b);return b;
+  });
+  function pick(i){list.forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)));action(i)}
+  pick(initial);return pick;
+}
+function compare(id,name,square=false){
+ const node=$(id);
+ node.innerHTML='<div class="frame'+(square?' inspector':'')+'">'+
+ '<img class="layer rightImage" draggable="false"><div class="mask"><img class="layer leftImage" draggable="false"></div>'+
+ '<div class="handle" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#f9f5ed"/><path fill="none" stroke="#14191f" stroke-width="2" d="M16 14l-6 6 6 6m8-12l6 6-6 6"/></svg></div>'+
+ '<b class="flag"><i>A</i><span></span></b><b class="flag"><i>B</i><span></span></b>'+
+ '<input type="range" min="0" max="100" value="50" step="1" id="'+id+'Wipe"><div hidden class="fault">未能打开图片，请完整解压评审包。</div></div>'+
+ '<div class="between tools"><div class="toolset"><div class="tabs zoom" role="group"></div><span class="hint"></span></div>'+
+ '<div class="origin"><a target="_blank" rel="noopener">A 原图 ↗</a><a target="_blank" rel="noopener">B 原图 ↗</a></div></div>';
+ const frame=node.querySelector('.frame'),control=node.querySelector('input'),hint=node.querySelector('.hint');
+ const panel=node.querySelector('.mask'),handle=node.querySelector('.handle');
+ const images=[node.querySelector('.leftImage'),node.querySelector('.rightImage')];
+ const labels=[...node.querySelectorAll('.flag')],links=node.querySelectorAll('a'),fault=node.querySelector('.fault');
+ const zoomBar=node.querySelector('.zoom');
+ const scales=[1,2,4];let scale=1,solo=false;
+ const center=(x,y)=>{frame.style.setProperty('--cx',x+'%');frame.style.setProperty('--cy',y+'%')};
+ function textHint(){hint.textContent=scale>1?'点击画面定位':solo?'单张实拍':square?'拖动对照':'拖动或用方向键对照'}
+ const selector=document.createElement('div');selector.className='tabs solo';selector.setAttribute('role','group');selector.setAttribute('aria-label',name+'切换整幅');
+ node.querySelector('.tools').insertBefore(selector,node.querySelector('.origin'));
+ const selectScale=buttons(zoomBar,scales.map(z=>z+'×'),i=>{
+    scale=scales[i];frame.style.setProperty('--scale',scale);if(scale===1)center(50,50);textHint();
+ });
+ zoomBar.setAttribute('aria-label',name+'放大倍数');
+ control.setAttribute('aria-label',name+'左右对照位置');
+ function move(){
+   labelPosition();const v=Number(control.value);frame.style.setProperty('--edge',v+'%');
+   control.setAttribute('aria-valuetext','左侧 '+v+'%，右侧 '+(100-v)+'%');
+ }
+ const aframe=[100,50,0];
+ selector.replaceChildren();
+ const reset=buttons(selector,['A','对照','B'],i=>{control.value=aframe[i];move()},1);
+ function labelPosition(){
+   const p=+control.value;
+   labels[0].classList.toggle('off',p<8);
+   labels[1].classList.toggle('off',p>92);
+   handle.classList.toggle('off',!p||p===100);
+   const chosen=p===100?0:p===0?2:1;
+   [...selector.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===chosen)));
+ }
+ control.addEventListener('input',move);move();
+ function locate(e){
+   const r=frame.getBoundingClientRect();
+   center(Math.min(100,Math.max(0,100*(e.clientX-r.left)/r.width)),Math.min(100,Math.max(0,100*(e.clientY-r.top)/r.height)));
+ }
+ let start=null;
+ frame.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY]});
+ frame.addEventListener('pointerup',e=>{
+   if(scale>1&&start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<6)locate(e);
+   start=null;
+ });
+ frame.addEventListener('dblclick',e=>{selectScale(scale===1?1:0);if(scale>1)locate(e)});
+ for(const img of images)img.addEventListener('error',()=>fault.hidden=false);
+ return (left,right,descA,descB)=>{
+   fault.hidden=true;solo=!left;
+   for(const el of [panel,handle,control,labels[0],links[0]])el.hidden=solo;
+   links[1].textContent=solo?'查看原图 ↗':'B 原图 ↗';
+   labels[1].querySelector('i').hidden=solo;
+   [left||right,right].forEach((file,i)=>{
+      const title=i?descB:descA,src=imgPath(file);
+      images[i].alt=name+' · '+title;labels[i].querySelector('span').textContent=title;
+      links[i].href=src;links[i].setAttribute('aria-label',name+' '+title+' 原图');
+      if(images[i].getAttribute('src')!==src)images[i].src=src;
+   });
+   textHint();
+ };
+}
+
+const bodyView=compare('car','展厅 812'),hallView=compare('stone','石面光追'),maskView=compare('mask','权重掩膜',true),trackView=compare('road','赛道实拍');
+const poses=[
+ ['Front','前侧','看车头的灯带高光','沿着前灯上方明暗交界看向轮拱，观察引擎盖与翼子板的曲面过渡。'],
+ ['Side','侧面','沿侧面观察车身','先看轮眉的轮廓，再沿腰线检查车门、后翼子板和侧面反射。'],
+ ['Hood','引擎盖','从机盖中央看到两侧','关注长条灯光反射的走向。高光通过隆起时，留意亮带宽度和边缘的变化。'],
+ ['Grille','格栅','靠近前保险杠','检查前保险杠上沿、格栅边框和两侧导流口的衔接。'],
+ ['Arch','轮拱','轮眉和内衬','从轮胎上方的窄缝检查漆面卷边和轮拱内衬。切换整幅可以辨认外轮廓的细微变化。'],
+ ['Lens','灯组','贴近灯面观察','对比灯沿和引擎盖接缝，再看透镜内的亮点是否沿着灯体弧面分布。'],
+ ['Seam','门缝','关门后的缝隙','以门把手和门板折线为参照，查看门板两端与固定车身的交界。'],
+ ['Door','车门','车门开启时','检查车门内外表面的交界与转轴附近的配合。'],
+ ['Entry','入座','驾驶位附近','查看车门、座舱和门槛在驾驶位附近的衔接。'],
+ ['Off','光追关闭','关闭展台局部光追','两版均关闭局部光追。只比较开关效果请移至下方的展台反射。']
+];
+buttons('bodyPoses',poses.map(r=>r[1]),i=>{
+ const [key,,title,note]=poses[i];bodyView(...kit(key));
+ put('viewCount',String(i+1).padStart(2,'0')+' / 10');$('position').style.width=(i+1)*10+'%';
+ put('detail',title);put('photoHint',note);
+});
+function wire(cuts,tint){
+ const pts=(i,j)=>{
+   const a=i/cuts,b=j/3;
+   return [4+a*101+b*9,37-16*Math.sin(a*Math.PI*.88)-11*b+18*b*b+14*b].map(v=>v.toFixed(2)).join(',');
+ };
+ let d='';
+ for(let j=0;j<4;j++)for(let i=0;i<=cuts;i++){
+   if(i<cuts)d+='M'+pts(i,j)+'L'+pts(i+1,j);
+   if(j<3)d+='M'+pts(i,j)+'L'+pts(i,j+1);
+   if(j<3&&i<cuts)d+='M'+pts(i+1,j)+'L'+pts(i,j+1);
+ }
+ return '<svg viewBox="0 0 120 62" aria-hidden="true"><path fill="none" stroke="'+tint+'" stroke-width="1" d="'+d+'"/></svg>';
+}
+for(const [name,v,f,chords,tint] of [
+ ['远景与回退','65,479','118,184',5,'#94a3b5'],
+ ['玩家驾驶','73,179','133,584',8,'#93d8e9'],
+ ['展厅近景','90,132','167,490',13,'#ff946e']]){
+ const item=add($('bodyLevels'),'div',null,'stage');
+ item.innerHTML=wire(chords,tint)+'<header><div><b>'+f+'</b> 面<small>'+v+' 顶点</small></div><span class="view">'+name+'</span></header>';
+}
+function row(id,cells){
+ const line=$(id).insertRow();
+ cells.forEach((s,k)=>{const c=line.insertCell();c.textContent=s;if(id==='angles'&&k>1)c.className=k===2?'source':'next'});
+ return line;
+}
+for(const r of [['前翼子板',4.699,3.416,2.893],['前轮拱',4.111,3.336,2.700],['引擎盖',3.562,2.316,2.056],['前保险杠',7.543,6.520,4.508]])
+ row('angles',r.map((n,i)=>i?n.toFixed(3)+'°':n));
+buttons('reflectMode',['R14.33','R14.34'],i=>{
+ const key=i?'New':'Old';
+ hallView(key+'Off.png',key+'Front.png','局部光追关闭','局部光追开启');
+},1);
+maskView('Raw.png','Filtered.png','原始采样','降噪结果');
+const roads=[
+ ['RoadLamp','前灯','放大灯具和引擎盖的交界。跟展厅近景对比时，注意赛道上环境光的方向和照明强度。'],
+ ['RoadArch','轮拱','注意前轮上方的轮廓和附近的反射。这里使用赛道玩家的几何预算。'],
+ ['Grid','雨夜驾驶','从驾驶位看车头、路面和前方车辆。允许动态画面中的灯光、雨滴和仪表刷新有细微时差。']
+];
+buttons('roadPoses',roads.map(r=>r[1]),i=>{
+ const [key,,note]=roads[i];trackView(...kit(key,i===2?'png':'jpg'));
+ put('roadHint',note);put('roadLabel',i===2?'DRIVER   /   1440p':'EXTERIOR   /   812');
+});
+const fmt=(str,k=2)=>str!=null&&str!==''&&Number.isFinite(+str)?Number(str).toFixed(k):'—';
+for(const r of gpuRuns)row('gpuRows',[r.version,fmt(r.fps),fmt(r.gpu_ms,3),fmt(r.p99,3)]);
+if(!gpuRuns.length)row('gpuRows',['尚无测量数据','—','—','—']);
+buttons('tierMode',['三角面数','相对近景'],i=>{
+ $('mounts').replaceChildren();
+ const records=data.tiers||[];
+ for(const r of records){
+   const values=['near','mid','far','driver'].map(key=>{
+     const n=r[key];if(n==null||n===''||!Number.isFinite(+n))return '—';
+     return i?(+r.near>0?fmt(+n/+r.near*100,1)+'%':'—'):Number(n).toLocaleString('en-US');
+   });
+   row('mounts',[r.name||String(r.id),...values]);
+ }
+ put('tierHint',!records.length?'未读取到轮系数据，请查看同级 data.js。':i?'每款车型以自己的展厅近景轮系为 100%。百分比只比较轮组三角面数，不能用于推算整车性能。':'各车型的实装轮组三角面数。面数不含车身、座舱与场景，实际绘制量还会受到可见性影响。');
+});
+
+let run='Night',kind='p99';
+function add(root,tag,s,cls){
+ const el=document.createElement(tag);if(s!=null)el.textContent=s;if(cls)el.className=cls;root.append(el);return el;
+}
+function chart(){
+ const target=$('timing');target.replaceChildren();
+ const test=stageRuns.filter(r=>r.scenario===run);
+ const pairs=['BridgeEntry','Bridge','Plan','Dive','Core','Ocean','Course'].map(key=>
+    ['R14.33','R14.34'].map(ver=>test.find(r=>r.window===key&&r.version===ver))
+ ).filter(pair=>pair.every(v=>v&&Number.isFinite(+v[kind])));
+ if(!pairs.length){add(target,'p','未读取到该路段的对照数据，请检查同级 data.js。','warn');return}
+ const peak=Math.max(.001,...pairs.flat().map(x=>+x[kind]));
+ for(const pair of pairs){
+    const line=add(target,'div',null,'horizontal'),desc=add(line,'div');
+    add(desc,'h3',pair[0].section);add(desc,'small',pair.map(r=>r.frames).join(' / ')+' 帧');
+    const bars=add(line,'div',null,'lanes'),val=add(line,'div',null,'val');
+    pair.forEach((r,i)=>{
+      const bar=add(add(bars,'div'),'i');bar.style.width=(100*Number(r[kind])/peak)+'%';
+      bar.title=r.version+'　'+fmt(r[kind],3)+' ms';
+      add(val,i?'b':'span',fmt(r[kind],3)+' ms').setAttribute('aria-label',bar.title);
+    });
+    const ratio=100*(Number(pair[1][kind])/Number(pair[0][kind])-1);
+    add(line,'div',Number.isFinite(ratio)?(ratio>0?'+':'')+fmt(ratio,1)+'%':'—',ratio<0?'diff saved':'diff');
+ }
+}
+buttons('conditions',['城市雨夜','干地','激烈对抗'],i=>{run=['Night','Dry','Wild'][i];chart()});
+buttons('percentiles',['中位数','P95','P99','最慢帧'],i=>{kind=['median','p95','p99','peak'][i];chart()},2);
+</script>
+</body>
+</html>

@@ -20,6 +20,7 @@ namespace VRRacing.Desktop
         public int ActiveProbe {get;private set;}
 
         public Texture RearTexture => rear;
+        Mesh fitted;
         Mesh skin,optics,alloy,caliper,trim,piping,tyreSkin,pane,wells,units,grille;
         Material colour,hardware,mirror,shade,leather,rubber,lens,seatLeather,seatSuede,satin,polymer;
         XrViewDirector view;
@@ -163,6 +164,7 @@ namespace VRRacing.Desktop
                 if(hits==8)trim.vertices=lip;
                 Debug.Log("R152 nose overlap vertices="+hits);
             }
+            R174Seam.Align(trim);
         }
         internal static Mesh Decode(BinaryReader b,string label,bool alignWinding=false,System.Action<Mesh,Vector3[],Vector3[],Vector2[]> finish=null){
             int size=b.ReadInt32(),count=b.ReadInt32();
@@ -259,8 +261,11 @@ namespace VRRacing.Desktop
             corners.Clear();exterior.Clear();body=null;lastCabin=false;live=false;
             if(boundGlass)boundGlass.SetFloat(RearLive,0);
             boundGlass=null;rearCount=0;next=0;
-            if(!car)return;
-            int slot=roster&&roster.CurrentCar==car?roster.CurrentIndex:-1;
+            int slot=car&&roster&&roster.CurrentCar==car?roster.CurrentIndex:-1;
+            if(car)InstallVehicle(slot);
+            R174Detail.Driver(car,slot);
+        }
+        void InstallVehicle(int slot){
             R168Polish.Fit(car.transform,slot);
             R153Paint.Fit(car,colour);
             Glaze(car,slot);
@@ -322,7 +327,8 @@ namespace VRRacing.Desktop
                 }
                 if((r.name=="View"&&r.GetComponent<MeshFilter>()?.sharedMesh?.name.StartsWith("Wheel_")==true)||r.name.StartsWith("front_discs")||r.name.StartsWith("rear_brakes"))r.enabled=false;
             }
-            Part(body,"R10_Enamel",skin,colour,false);
+            if(!fitted)fitted=R174Body.Load(false,"812 body");
+            Part(body,"R10_Enamel",fitted?fitted:skin,colour,false);
             Part(body,"R10_CoachTrim",piping,hardware,false);
             Part(body,"R10_Glass",pane,mirror,false);
             Part(body,"R10_Headlamps",optics,hardware,true);
@@ -331,7 +337,9 @@ namespace VRRacing.Desktop
             Part(body,"R10_Lining",wells,rubber,true);
             R153Lamps.Install(car,slot,exterior,hardware);
             R155Aero.Fit(car.transform,exterior);
-            if(R155Garage.Install(car.transform,slot,exterior))return;
+            bool garageFitted=R155Garage.Install(car.transform,slot,exterior);
+            R174Seam.Attach(body.Find("R10_Enamel"));
+            if(garageFitted)return;
             foreach(var wheel in car.GetComponentsInChildren<WheelCollider>()){
                 var hub=body.InverseTransformPoint(wheel.transform.position);
                 var pivot=new GameObject("R10 hub").transform;pivot.SetParent(body,false);pivot.localPosition=hub;
@@ -363,6 +371,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalVector(Capture,new Vector4(6*index,6*secondary,w,Mode==0?.32f:0));
             if(!view)return;
             bool cabin=(view.DesktopCockpit||view.XrActive)&&!(R164Finish.Current&&R164Finish.Current.Showing);
+            R174Detail.Drive(view,cabin,skin,fitted);
             if(lastCabin!=cabin){
                 lastCabin=cabin;
                 outerGlass.SetFloat(InsideId,cabin?1:0);
@@ -503,7 +512,8 @@ namespace VRRacing.Desktop
         void OnDestroy(){
             if(initialUploadBuffer>0&&QualitySettings.asyncUploadBufferSize==32)
                 QualitySettings.asyncUploadBufferSize=initialUploadBuffer;
-            if(Instance==this)Instance=null;
+            if(Instance==this){Instance=null;R174Detail.EndRace();}
+            if(fitted)Destroy(fitted);
             if(rearCamera)rearCamera.targetTexture=null;
             if(rear){rear.Release();Destroy(rear);}
             Shader.SetGlobalTexture(Atlas,null);

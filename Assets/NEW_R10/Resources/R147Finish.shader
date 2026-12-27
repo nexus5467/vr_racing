@@ -122,9 +122,9 @@ Shader "VRRacing/R147/Showroom enamel"{
                (1-smoothstep(4.56-feather,4.56+feather,pane.x));
     wall*=smoothstep(.18,.52,abs(ray.x))*(1-smoothstep(21,23,abs(pane.y-14)));
     float mullion=abs(frac((pane.y+8.95)/1.5+.5)-.5);
-    float frame=(1-smoothstep(.012,.066+.45*spread.y,mullion))*
+    float frame=(1-smoothstep(.012,.066+.45*spread.y+.061*coach,mullion))*
                 (.078/(.078+.45*spread.y));
-    float sky=wall*(.56+.44*saturate(pane.x*.26))*(1-.74*frame*closeUp);
+    float sky=wall*(.56+.44*saturate(pane.x*.26))*(1-(.74-.53*coach)*frame*closeUp);
     // The curtain wall looks onto a blue harbour. Separate the lit
     // city from the sky using the same 1.5 m mullion spacing as the hall.
     // An angular footprint fades the smaller lights before they shimmer.
@@ -134,8 +134,11 @@ Shader "VRRacing/R147/Showroom enamel"{
     float piers=skyline*paneFade*(.23+.77*rhythm);
     float sill=exp2(-3.65*abs(pane.x-1.12));
     float3 colour=lerp(float3(.276,.498,.795),float3(.145,.273,.445),skyline);
-    env+=colour*sky;
-    env+=float3(.965,.504,.193)*sky*piers*(.28+1.23*sill);
+    // Diffuse the reflected window bank instead of printing its mullions
+    // at full intensity across a convex fender.
+    float bank=1-smoothstep(1.16,2.21,abs(pane.x-2.28));
+    env+=colour*sky*lerp(1,.56+.33*bank,coach);
+    env+=float3(.965,.504,.193)*sky*piers*(.28+1.23*sill)*(1-.45*coach);
     env+=float3(.117,.33,.47)*wall*exp2(-6.3*abs(pane.x-.41));
     // A broad sweep from the opposite wall gives a continuous waist
     // highlight alongside the smaller rectangular returns.
@@ -155,7 +158,7 @@ Shader "VRRacing/R147/Showroom enamel"{
          float3(1,.621,.293)*brass*.71+float3(.269,.76,1)*cyan*.97);
     // Warm clerestory along the window head. This broader reflected source
     // defines the shoulder even on red paint viewed against blue glass.
-    env+=float3(1,.834,.601)*wall*exp2(-3.4*abs(pane.x-4.27))*1.87;
+    env+=float3(1,.834,.601)*wall*exp2(-(3.4-1.4*coach)*abs(pane.x-4.27))*(1.87-.81*coach);
     env+=float3(.18,.31,.432)*wall*exp2(-3.3*abs(pane.x-.55));
     return env;
    }
@@ -380,6 +383,7 @@ Shader "VRRacing/R147/Showroom enamel"{
      // Use the flake for the buried colour layer, with lower slope on the film.
      float coach=(index==0 && surface==8)?1:0;
      float3 panel=lerp(n,geometric,.42*clear);
+     if(coach>.5)panel=R174FoldNormal(panel,i.original.xyz);
      float3 filmRay=reflect(-view,SafeNormalize(panel+peel*clear*(1-.92*coach)));
      float facing=saturate(dot(filmRay,keyDir));
      float scatter=exp2((facing-1)*10)*(.38+.62*weight);
@@ -390,6 +394,9 @@ Shader "VRRacing/R147/Showroom enamel"{
      float ledLevel=ledFacing*ledFacing*(.39+.61*weight)*smoothstep(.08,.66,bodyHeight);
      float3 ledDye=lerp(float3(.173,.109,.061),float3(.067,.122,.183),smoothstep(-.44,.44,across.x));
      irradiance+=ledDye*ledLevel;
+     // Broad neutral bounce over the door, cool wall light along the roof.
+     float fill=smoothstep(.20,.87,bodyHeight)*(.045+.087*weight);
+     irradiance+=float3(.87,.93,1)*fill*(.23+.77*saturate(abs(across.x)+.31*n.y));
      lit=R156Base(paint,irradiance,float3(1,.941,.884),float3(.84,.92,1),
                   metal,clear,edge,key,scatter,flake,bodyHeight,n.y);
      float3 env=paintReflection(i.p,body,bodyHeight,side,filmRay,coat,weight,closeUp,coach);
@@ -403,6 +410,12 @@ Shader "VRRacing/R147/Showroom enamel"{
      // Retain white cores, compress only the most grazing reflections. The
      // common output shoulder below handles the combined base and highlight.
      if(coach>.5)spec*=1-.82*R168Return(i.original.xyz,n.y);
+     if(coach>.5){
+         float bodyShade=.88+.12*smoothstep(.21,.82,bodyHeight);
+         float softKey=exp2(-7.3*abs(ledFacing-.74))*ledLevel;
+         lit=lit*bodyShade+paint*(.058*softKey);
+         spec=R174Coat(spec,paint,flake,edge,fine,footprint);
+     }
      lit+=R156Shoulder(spec);
     }else if(rubber||hide){
      // Diffuse rubber and fabric have a broad grazing response. They do not

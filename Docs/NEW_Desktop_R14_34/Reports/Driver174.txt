@@ -1,0 +1,12 @@
+R174 TIER drive tick=115 slot=0 k=1 body=133584 wheels=25856 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=4 ai=142150
+R174 TIER drive tick=115 slot=1 k=1 body=100636 wheels=25416 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R174 TIER drive tick=115 slot=2 k=1 body=88352 wheels=27688 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R174 TIER drive tick=115 slot=3 k=1 body=86786 wheels=26208 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R174 TIER drive tick=115 slot=4 k=1 body=77090 wheels=25360 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R174 TIER drive tick=115 slot=5 k=1 body=101336 wheels=26464 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R174 TIER drive tick=115 slot=6 k=1 body=87733 wheels=27048 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R174 TIER drive tick=115 slot=7 k=1 body=87105 wheels=26304 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R174 TIER drive tick=115 slot=8 k=1 body=88430 wheels=31704 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R174 TIER drive tick=115 slot=9 k=1 body=2707 wheels=30624 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R174 TIER drive tick=115 slot=10 k=1 body=3691 wheels=24856 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R174 TIER drive tick=115 slot=11 k=1 body=5552 wheels=33536 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008

@@ -1,0 +1,11 @@
+Cap vertices 302 faces 600 volume cm3 3235.32
+Minimum return to rear clip at sampled vertices, mm 3.6
+Door upper lip pixels [[102.7, 423.5], [150.0, 417.7], [200.6, 410.6], [242.5, 405.4], [281.0, 401.0], [316.0, 402.4], [348.5, 402.6]]
+(104, 440) covered True
+(141, 437) covered True
+(179, 426) covered True
+(246, 412) covered True
+Entry upper lip pixels [[486.9, 513.5], [505.5, 507.9], [527.2, 501.1], [545.7, 495.8], [563.2, 491.1], [578.9, 491.0], [594.2, 490.0]]
+(481, 521) covered True
+(508, 522) covered True
+(539, 510) covered True

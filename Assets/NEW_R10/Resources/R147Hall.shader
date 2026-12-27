@@ -258,13 +258,18 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
        if(abs(_R151Swing.x)<.5)mask*=1-saturate(_R151Swing.y);
        float4 rt=SAMPLE_TEXTURE2D_LOD(_R173Stone,sampler_R173Stone,saturate(uv),0);
        float3 pigment=lerp(dye,float3(.64,.011,.018),_R173Area.w);
-       float3 radiance=pigment*rt.r*(.82+.36*level)
+       float3 radiance=pigment*rt.r*(.74+.44*level)
                     +float3(.92,.95,1)*rt.g*(.44+.56*level)+float3(.18,.22,.27)*rt.b;
-       float rs=.50+.30*grazing*grazing;
+       // Broad sheen on sealed concrete, stronger at glancing angles.
+       // Keep the inlaid brass lines visible over the reflected image.
+       float rs=(.39+.39*grazing*grazing)*(1-.38*grout-.43*inlay);
+       rs*=saturate(.95+.19*cloud+.055*fleck);
        float3 bounce=analytic*(1-rs*rt.a)+rs*radiance;
        lit=lerp(lit,bounce,mask*_R173Area.z*fade);
      }
-     lit*=(1-occlusion)*(1-contact)*(1-.67*smoothstep(9.42,10.18,ax));
+     float lowRake=saturate(1.0-abs(coord.y)*.61);
+     float bounceShade=exp2(-3*max(0,shadow))*(.09+.11*level)*lowRake;
+     lit*=(1-bounceShade)*(1-occlusion)*(1-contact)*(1-.67*smoothstep(9.42,10.18,ax));
      [branch] if(_R151Swing.y>0 && abs(index-_R151Swing.x)<.5){
       // The shadow follows the yaw of the driver door. Its closest end has a
       // tight penumbra, while the trailing edge receives more reflected light.

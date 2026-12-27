@@ -1,0 +1,41 @@
+R168 SURFACE slot=1 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=2 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=3 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=4 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=5 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=6 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=7 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=8 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=9 panels=8 verifiedOrAdjusted=112 clones=8
+R168 SURFACE slot=10 panels=8 verifiedOrAdjusted=132 clones=8
+R168 SURFACE slot=11 panels=3 verifiedOrAdjusted=76 clones=3
+R174 812 lock seated 231 vertices
+R174 812 R174Studio vertices=90132 triangles=167490
+R170 BOARD quick=False warm=True
+R170 ENTER seconds=8.587 resources=6 read=401305428
+R174 812 lock seated 231 vertices
+R174 812 R174Driver vertices=73179 triangles=133584
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=543 real=10.804637 ms=0.081 count=0
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.000 sinceBoard=9.813
+R161 EVENT bridge.ready f=546 real=10.902700 ms=98.144 count=0
+R161 EVENT ocean.request f=546 real=10.904412 ms=0.006 count=1
+R161 EVENT bridge.lods f=580 real=11.463535 ms=563.924 count=612
+R161 EVENT bridge.core f=580 real=11.465634 ms=0.001 count=8
+R161 EVENT bridge.primed f=596 real=11.729194 ms=0.001 count=7
+R161 EVENT bridge.detailFinished f=596 real=11.729265 ms=830.474 count=8141
+R161 EVENT bridge.prepared f=601 real=11.812930 ms=165.989 count=10
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.000 sinceBoard=10.831
+R161 EVENT ocean.ready f=607 real=11.918191 ms=1013.786 count=0
+R161 EVENT ocean.restore f=607 real=11.918348 ms=0.002 count=2
+R161 EVENT ocean.roots f=607 real=11.918890 ms=0.235 count=5
+R161 EVENT ocean.companion f=608 real=11.930544 ms=1.444 count=0
+R161 EVENT ocean.voices f=609 real=11.961578 ms=16.443 count=0
+R161 EVENT ocean.skins f=610 real=11.965426 ms=2.119 count=0
+R161 EVENT ocean.exitIndex f=615 real=12.046007 ms=0.001 count=946
+R161 EVENT ocean.detailFinished f=628 real=12.262996 ms=346.929 count=10037
+R161 EVENT ocean.primed f=649 real=12.613729 ms=0.001 count=25
+R161 EVENT ocean.rearSubmitted f=649 real=12.613784 ms=0.001 count=0
+R148 ignition t=0.919
+R148 ready slot=0 engine=True rpm=700 t=3.945
+ROUND BENCH done=True quick=False drive=True scenes=3 seconds=15.753

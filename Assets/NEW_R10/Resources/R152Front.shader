@@ -78,6 +78,21 @@ Shader "VRRacing/R152/Front optics"
         float3 steel=float3(.72,.81,.93);
         float3 cold=float3(.36,.67,1);
         float3 shell=env*(.23+.43*f)+float3(.018,.024,.036);
+        if(k>=16){
+            // R14.34. Black mask, nickel lip and the two alternating groups of
+            // reflector facets. Angular filtering keeps the radial grooves stable.
+            float teeth=abs(frac(atan2(q.y,q.x)*4.456338)-.5);
+            float detail=1-smoothstep(.044,.24,length(fwidth(q)));
+            float shoulder=pow(1-facing,3);
+            float3 metal=lerp(float3(.072,.088,.112),float3(.28,.32,.36),facing);
+            float3 iris=lerp(float3(.085,.129,.19),float3(.20,.146,.112),.42+.41*r.x);
+            float3 blade=lerp(iris,metal,.54+.36*detail*smoothstep(.08,.32,teeth));
+            c=blade*(.26+.63*env)+float3(.059,.106,.154)*shoulder;
+            if(k==16)c=steel*(.16+.60*env+.18*shoulder);
+            if(k==17)c=float3(.008,.012,.019)+env*.083;
+            if(k==19)c*=.64;
+            if(k>=18)c+=on.y*ice*(.13+facing*.5);
+        }
         if(k==8)c=.29*shell;
         if(k==9)c=.063+steel*(.72*env+.11*facing);
         if(k==10)c=float3(.019,.025,.039)+.37*env+ice*(.042+.24*on.y);
@@ -116,7 +131,13 @@ Shader "VRRacing/R152/Front optics"
             c=float3(.004,.012,.029)+env*(.17+.31*shoulder);
             c+=cold*(.074*shoulder+.24*halo+.045*pupil)+catchLight*ice*.71;
             c+=lerp(float3(.102,.049,.27),float3(.036,.34,.46),coat)*(arc+.15*inner);
-            c+=ice*cut*(.11+.16*on.y)*pupil;
+            // Reflect the cutoff shield underneath the asphere, independently of its coating.
+            float bloom=exp2(-12*abs(rho-.54));
+            float arcStop=smoothstep(-.12,.23,uv.y+.15*uv.x);
+            float3 coating=lerp(float3(.027,.16,.22),float3(.27,.087,.042),saturate(r.x*.5+.5));
+            c=lerp(c,c*float3(.55,.65,.76),pupil*.64);
+            c+=coating*bloom*(.26+.58*arcStop)+ice*cut*(.16+.24*on.y)*pupil;
+            c+=ice*exp2(-86*dot(glintUV+float2(.20,-.12),glintUV+float2(.20,-.12)))*.36;
             c+=ice*on.y*(.173+1.25*inner+.29*halo);
             float3 ar=lerp(float3(.71,.33,.97),float3(.24,.94,1),saturate(.14+.83*facing));
             float ring=1-smoothstep(.018,.039+fwidth(d),abs(d-.866));

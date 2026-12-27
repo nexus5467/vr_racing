@@ -12,7 +12,7 @@ namespace VRRacing.Desktop
         public static readonly string[] Names={"星芒五辐","深唇五辐","涡轮导风","分叉 Y","花瓣六辐","砂砾十二辐","弯月双七","中锁十辐","深唇网格","黑银四叶","锻造六爪","越野八孔"};
         public static readonly string[] Finishes={"原装","亮银","炭黑","古铜"};
         public static readonly string[] Brakes={"竞速红","明黄","钴蓝","烈橙"};
-        static readonly Mesh[] cache=new Mesh[48];
+        static readonly Mesh[] cache=new Mesh[96];
         static int owners;
         // Matching outer flange and friction track sizes in rim155.py, millimetres.
         static readonly float[] Flanges={253,227,247,259,217,235,251,246,239,207,243,196};
@@ -40,6 +40,28 @@ namespace VRRacing.Desktop
         Material surface;
         bool gallery,near=true;
         public int Style {get;private set;}=-1;
+        public int Fidelity {get;private set;}
+        // One shared pair of handed meshes per style and distance band.
+        // The fixed caliper and every contact transform remain in place.
+        internal void SetFidelity(int level){
+            if(level==Fidelity||Style<0)return;
+            var left=Fetch(Style,true,false,level);
+            var right=Fetch(Style,false,false,level);
+            for(int i=0;i<4;i++)corners[i].rim.sharedMesh=(i&1)==0?left:right;
+            Fidelity=level;
+        }
+        public int FaceCount(bool enabledOnly){
+            int sum=0;
+            for(int i=0;i<4;i++){
+                var c=corners[i];
+                if(c==null)continue;
+                if(!enabledOnly||(c.rubber.enabled&&!c.rubber.forceRenderingOff))
+                    sum+=R174Detail.Faces(c.rim);
+                if(!enabledOnly||(c.brake.enabled&&!c.brake.forceRenderingOff))
+                    sum+=R174Detail.Faces(c.pad);
+            }
+            return sum;
+        }
         public int Finish {get;private set;}
         public int Brake {get;private set;}
         public MeshFilter Rim(int i)=>corners[i].rim;
@@ -57,9 +79,9 @@ namespace VRRacing.Desktop
             var c=corners[i];
             return Mathf.Min(.0085f,.38f*c.compression*Nominal/c.radius)*c.width/.125f;
         }
-        static Mesh Fetch(int style,bool left,bool pad){
-            int index=style*4+(left?1:0)+(pad?2:0);
-            if(!cache[index])cache[index]=R155Rim.Load(style,left,pad);
+        static Mesh Fetch(int style,bool left,bool pad,int level=0){
+            int index=level==0?style*4+(left?1:0)+(pad?2:0):48+(level-1)*24+2*style+(left?1:0);
+            if(!cache[index])cache[index]=R155Rim.Load(style,left,pad,level);
             return cache[index];
         }
         // Match by quadrant, not hierarchy order. Some PG prefabs are right-hand drive.
@@ -100,7 +122,7 @@ namespace VRRacing.Desktop
                 }
             }
             var kit=root.gameObject.AddComponent<R155Wheels>();owners++;
-            kit.gallery=hall;
+            kit.gallery=hall;kit.Fidelity=hall?2:1;
             if(!hall){
                 kit.chassis=hubs[0].attachedRigidbody;
                 kit.wheelState=new MaterialPropertyBlock();
@@ -149,7 +171,7 @@ namespace VRRacing.Desktop
         public void Apply(int style,int finish,int brake){
             if(style!=Style){
                 for(int i=0;i<4;i++){
-                    corners[i].rim.sharedMesh=Fetch(style,(i&1)==0,false);
+                    corners[i].rim.sharedMesh=Fetch(style,(i&1)==0,false,Fidelity);
                     corners[i].pad.sharedMesh=Fetch(style,(i&1)==0,true);
                 }
                 Style=style;

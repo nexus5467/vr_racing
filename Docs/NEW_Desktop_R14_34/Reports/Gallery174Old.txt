@@ -1,0 +1,15 @@
+R147 showroom ready exhibits=12
+R173 RT preparing hardware query
+R173 RT ready Vulkan KHR_ray_query faces=251848 resolution=320x256 centre=(-5.20, -0.02, 0.00) traceMs=3.952
+R174 TEST front=(-5.20, 0.00, 1.00, 1.00) frames=13 history=6 ms=4.6529 activeTris=529738 hall=2263495
+R173 RT preparing hardware query
+R173 RT ready Vulkan KHR_ray_query faces=251848 resolution=320x256 centre=(-5.20, -0.02, 0.00) traceMs=4.192
+R174 TEST pose=Side t=19 history=6 ms=3.4699 visible=529738
+R174 TEST pose=Lens t=25 history=6 ms=3.4808 visible=529738
+R174 TEST pose=Grille t=31 history=6 ms=4.0752 visible=529738
+R174 TEST pose=Arch t=37 history=6 ms=3.5887 visible=529738
+R174 TEST pose=Hood t=43 history=6 ms=3.6374 visible=529738
+R174 TEST pose=Seam t=49 history=6 ms=3.8620 visible=529738
+R174 TEST pose=Door t=55 history=6 ms=3.8635 visible=710312
+R174 TEST pose=Entry t=61 history=6 ms=3.4926 visible=710312
+ROUND BENCH done=True gallery (-5.20, 0.00, 1.00, 1.00) 61 ms=3.4926 gone=True

@@ -31,7 +31,7 @@ namespace VRRacing.Desktop
             new Vector2(.91f,2.12f),new Vector2(1.01f,2.32f)};
         int id;
         bool shared;
-        readonly Mesh[] levels=new Mesh[2];
+        readonly Mesh[] levels=new Mesh[3];
         MeshFilter filter;
         public int Slot=>Slots[id];
         public string ModelName=>Names[id];
@@ -42,8 +42,10 @@ namespace VRRacing.Desktop
         public float HalfLength=>Envelopes[id].y;
         public float FrontZ=>Front[id].y;
         public float RearZ=>Rear[id].y;
-        public bool Near {get; private set;}
-        public int Triangles(int lod)=>lod>=0&&lod<2&&levels[lod]?(int)levels[lod].GetIndexCount(0)/3:0;
+        public bool Near=>Detail==0;
+        public int Detail{get;private set;}=1;
+        internal int MountedFaces=>R174Detail.Faces(filter);
+        public int Triangles(int lod)=>lod>=0&&lod<3&&levels[lod]?(int)levels[lod].GetIndexCount(0)/3:0;
         internal Mesh RoadMesh=>levels[1];
         internal Mesh CloseRoadMesh=>levels[0];
         internal int RoadPass{get;private set;}=-1;
@@ -68,12 +70,19 @@ namespace VRRacing.Desktop
             m.id=index;
             if(template){
                 m.shared=true;
-                m.levels[0]=template.levels[0];m.levels[1]=template.levels[1];
+                for(int j=0;j<3;j++)m.levels[j]=template.levels[j];
             }else try{
                 using(var b=new BinaryReader(new MemoryStream(source.bytes,false))){
                     for(int j=0;j<2;j++)m.levels[j]=R10Fleet.Decode(b,"R163 "+Names[index]+" LOD "+j);
                 }
             }finally{Resources.UnloadAsset(source);}
+            if(!template){
+                var horizon=Resources.Load<TextAsset>("R174Horizon"+index);
+                if(horizon)try{
+                    using(var b=new BinaryReader(new MemoryStream(horizon.bytes,false)))
+                        m.levels[2]=R10Fleet.Decode(b,"R174 "+Names[index]+" distant");
+                }finally{Resources.UnloadAsset(horizon);}
+            }
             m.Finish=new Material(shader){name="R163 "+Names[index]};
             m.RoadPass=m.Finish.FindPass("R172Road");
             var colour=driver==5?new Color(.856f,.871f,.85f):driver==6?new Color(.335f,.067f,.745f):
@@ -95,16 +104,19 @@ namespace VRRacing.Desktop
             var bounds=m.levels[0].bounds;
             bounds.Expand(new Vector3(.19f,.22f,.08f));
             m.Body.localBounds=bounds;
+            R174Detail.Competitor(driver,m);
             return m;
         }
+        internal bool SelectDetail(int level){
+            if(!levels[level])level=1;
+            if(Detail==level)return false;
+            filter.sharedMesh=levels[level];Detail=level;
+            return true;
+        }
         public void Pose(float spin,float steer,float brake,float suspension,float distanceSq){
-            float limit=R160Quality.Tier==0?19:R160Quality.Tier==1?42:65;
-            if(Near)limit+=6;
-            bool near=distanceSq<limit*limit;
-            if(near!=Near){
-                Near=near;
-                filter.sharedMesh=levels[near?0:1];
-            }
+            // The whole active grid is distance-sorted once, after the movers.
+            // Preserve a cheap fallback for standalone previews without R10Fleet.
+            if(!R10Fleet.Instance)SelectDetail(distanceSq<625?0:distanceSq<10000?1:2);
             Brake=Mathf.Clamp01(brake);Spring=suspension;
             Finish.SetVector(Gear,new Vector4(spin,steer,Mathf.Clamp01(brake),suspension));
         }

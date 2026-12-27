@@ -96,6 +96,7 @@ namespace VRRacing.Desktop
         }
         public void Rig(R147Catalogue.Entry exhibit,int id){
             if(Hinge)return;
+            R174Detail.Pin(id,this);
             model=id;shape=sizes[id];chassis=exhibit.root.GetChild(0);
             Seat=exhibit.root.TransformPoint(exhibit.seat);
             Hinge=new GameObject("Driver hinge").transform;Hinge.SetParent(chassis,false);
@@ -104,6 +105,7 @@ namespace VRRacing.Desktop
             var all=chassis.GetComponentsInChildren<MeshRenderer>();
             foreach(var r in all){
                 var n=r.name;
+                if(id==0&&n==R174Seam.Label){Hang(r.transform);continue;}
                 if(n=="R150 door trim"||n=="R151 driver mirror"){
                     Hang(r.transform);
                     if(n=="R151 driver mirror")continue;

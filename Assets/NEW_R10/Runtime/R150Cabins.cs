@@ -39,6 +39,7 @@ namespace VRRacing.Desktop
 
         sealed class Display
         {
+            public int slot;
             public Fit fit;
             public Transform body,pivot;
             public readonly List<Renderer> retire=new List<Renderer>();
@@ -114,7 +115,7 @@ namespace VRRacing.Desktop
             for(int i=0;i<book.cars.Length&&i<fits.Length;i++){
                 var fit=fits[i];if(fit==null)continue;
                 var body=book.cars[i].root.GetChild(0);
-                var car=new Display{body=body,fit=fit};
+                var car=new Display{body=body,fit=fit,slot=i};
                 string wheel=i==0?"Fer_SteerWheel":i==10?"G34_SteerWheel":i==11?"GMS_4x4_Steering_Wheel":"Steering_Wheel";
                 foreach(var r in body.GetComponentsInChildren<MeshRenderer>()){
                     string name=r.name;
@@ -271,8 +272,8 @@ namespace VRRacing.Desktop
             Display next=null;
             foreach(var car in items){
                 float d=(eye.position-car.body.position).sqrMagnitude;
-                float range=car.close?6.5f:5.5f;
-                if(car.finish)car.Show(d<range*range);
+                float range=R174Detail.GalleryXR?(car.close?4.9f:4.1f):(car.close?6.5f:5.5f);
+                if(car.finish)car.Show(R174Detail.ExhibitLevel(car.slot)==0||d<range*range);
                 else if(!car.started&&d<best){next=car;best=d;}
             }
             if(pending==null&&next!=null){

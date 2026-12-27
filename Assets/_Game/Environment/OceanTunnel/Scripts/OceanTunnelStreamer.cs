@@ -117,7 +117,10 @@ namespace VRRacing.OceanTunnel
             public float OrigRange;
             public Color OrigColor;
         }
-        readonly List<HeadlightSnapshot> _playerHeadlights = new List<HeadlightSnapshot>();
+        readonly List<HeadlightSnapshot> _playerHeadlights = new List<HeadlightSnapshot>(16);
+        readonly List<Light> _candidateSpots = new List<Light>(16);
+        Transform _indexedCar;
+        PG.CarLighting _indexedLighting;
         Transform _headlightOwner;
         PG.CarLighting _playerCarLighting;
         bool _turnedOnMainLights;
@@ -172,6 +175,7 @@ namespace VRRacing.OceanTunnel
 
         void OnDisable()
         {
+            if(_hasSnapshot)ExitBiosphereRestore();
             RestoreUploadBudget();
             if(_warming)Destroy(_warming);
             VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
@@ -300,6 +304,11 @@ namespace VRRacing.OceanTunnel
             // 在车真正俯冲贴近海面（y < 4.5m）时才分帧唤醒深海批次，确保海面上方两侧纯星河海水、零沙滩穿帮
             if (_loadDone && !_planned && VRRacing.Desktop.R164Course.PlayerStage==5 && alongFromD>280f)
                 PlanWave(false);
+            // Gather references on the straight, without changing the state
+            // of a single lamp. Capture original settings only at handover.
+            if (_loadDone && autoHeadlightsUnderwater && _indexedCar!=player &&
+                VRRacing.Desktop.R164Course.PlayerStage==5 && alongFromD>415f)
+                IndexPlayerLamps();
             if (_loadDone && !_staggerStarted && VRRacing.Desktop.R164Course.PlayerStage != 6 && alongFromD > 640f && player.position.y < 4.5f)
             {
                 StartCoroutine(ActivateUnderwaterBatchesStaggered());
@@ -428,7 +437,9 @@ namespace VRRacing.OceanTunnel
             var seen=new HashSet<Material>();
             var unique=new HashSet<string>();
             var slots=new List<Material>(6);
-            int step=0,n=0;
+            int step=0,n=0,rearSubmitted=0;
+            Camera mirror=null;
+            var fleet=VRRacing.Desktop.R10Fleet.Instance;
             var mesh=new Mesh{name="R171 reef pipeline primer"};
             _warming=mesh;
             mesh.vertices=new[]{Vector3.zero,Vector3.zero,Vector3.zero};
@@ -453,6 +464,21 @@ namespace VRRacing.OceanTunnel
                             var tr=cam.transform;
                             Graphics.DrawMesh(mesh,Matrix4x4.TRS(tr.position+tr.forward*2,tr.rotation,Vector3.one),m,0,cam,0,null,
                                 UnityEngine.Rendering.ShadowCastingMode.Off,true,null,UnityEngine.Rendering.LightProbeUsage.Off);
+                            // The existing desktop mirror uses a different
+                            // shadow path. Cover that pass on the grid only.
+                            // Never create, schedule or force an extra camera.
+                            if(!view.XrActive && fleet && view.DesktopCockpit){
+                                if(!mirror){
+                                    var anchor=fleet.transform.Find("R10 rear camera");
+                                    if(anchor)mirror=anchor.GetComponent<Camera>();
+                                }
+                                if(mirror && mirror.targetTexture){
+                                    var rear=mirror.transform;
+                                    Graphics.DrawMesh(mesh,Matrix4x4.TRS(rear.position+rear.forward*2,rear.rotation,Vector3.one),m,0,mirror,0,null,
+                                        UnityEngine.Rendering.ShadowCastingMode.Off,true,null,UnityEngine.Rendering.LightProbeUsage.Off);
+                                    ++rearSubmitted;
+                                }
+                            }
                             ++n;
                             yield return null;
                             if(n>=32||!race||race.Started||!view||!view.ActiveCamera||!mesh)yield break;
@@ -462,6 +488,7 @@ namespace VRRacing.OceanTunnel
                 }
             }finally{
                 VRRacing.Desktop.R161Trace.End("ocean.primed",VRRacing.Desktop.R161Trace.Now,n);
+                VRRacing.Desktop.R161Trace.End("ocean.rearSubmitted",VRRacing.Desktop.R161Trace.Now,rearSubmitted);
                 if(mesh)Destroy(mesh);
                 _warming=null;
             }
@@ -563,14 +590,32 @@ namespace VRRacing.OceanTunnel
             _staggerStarted=true;
             PlanWave(true);
             VRRacing.Desktop.R161Trace.End("ocean.waveStart",VRRacing.Desktop.R161Trace.Now,_queued);
+            int at=0,frames=0,early=0;
+            double rootPeak=0;
             for(int i=0;i<_underwaterBatches.Count;i++){
                 var root=_underwaterBatches[i];
                 if(!root||root.activeSelf)continue;
+                var begin=System.Diagnostics.Stopwatch.GetTimestamp();
                 root.SetActive(true);
+                // A sleeping front entry can belong to the last (living)
+                // root. Look only among the first 48 entries of the static
+                // groups. Do not advance the original cursor or anybody's
+                // normal activation deadline. Cleared slots cost no extra work.
+                if(i>0 && i<4){
+                    int limit=Mathf.Min(48,_pending.Count),taken=0;
+                    var parent=root.transform;
+                    for(int k=0;k<limit && taken<3;k++){
+                        if(System.Diagnostics.Stopwatch.GetTimestamp()-begin>=System.Diagnostics.Stopwatch.Frequency/4000)break;
+                        var g=_pending[k].go;
+                        if(!g || g.transform.parent!=parent || !parent.gameObject.activeInHierarchy)continue;
+                        _pending[k]=default;
+                        g.SetActive(true);taken++;early++;
+                    }
+                }
+                rootPeak=System.Math.Max(rootPeak,1000000.0*(System.Diagnostics.Stopwatch.GetTimestamp()-begin)/System.Diagnostics.Stopwatch.Frequency);
                 yield return null;
                 if(token!=_dive)yield break;
             }
-            int at=0,frames=0;
             var body=player?player.GetComponentInParent<Rigidbody>():null;
             double peak=0;
             while(at<_pending.Count){
@@ -594,6 +639,8 @@ namespace VRRacing.OceanTunnel
             }
             _pending.Clear();_staggerDone=true;
             VRRacing.Desktop.R161Trace.End("ocean.children",VRRacing.Desktop.R161Trace.Now,at);
+            VRRacing.Desktop.R161Trace.End("ocean.early",VRRacing.Desktop.R161Trace.Now,early);
+            VRRacing.Desktop.R161Trace.End("ocean.rootPeakUs",VRRacing.Desktop.R161Trace.Now,(int)rootPeak);
             VRRacing.Desktop.R161Trace.End("ocean.waveFrames",VRRacing.Desktop.R161Trace.Now,frames);
             VRRacing.Desktop.R161Trace.End("ocean.peakMicroseconds",VRRacing.Desktop.R161Trace.Now,(int)(peak*1000));
         }
@@ -635,8 +682,64 @@ namespace VRRacing.OceanTunnel
             _linkedSky=deck;
         }
 
+        // R14.34. Keep one stable URP sun through the glass canopy. On this
+        // route the surface key previously reached zero at the same frame
+        // that the unshadowed ocean directional became the new main light.
+        // Preserve the authored endpoints and use an intensity-weighted
+        // interpolation of light colour and direction between them.
+        Light _key;
+        Quaternion _dayRotation,_reefRotation;
+        Color _dayColor,_reefColor;
+        float _dayIntensity,_dayShadow,_lastT=-1f,_lastDepth=-1f;
+        bool _linear,_atDepth;
+
+        void BindKey(){
+            var sun=RenderSettings.sun;
+            if(!_hasBridgeIndex || !sun || !sun.isActiveAndEnabled || sun.intensity<=0 ||
+               !_oceanDirLight || _oceanDirLight==sun || _oceanDirLight.enabled ||
+               sun.type!=LightType.Directional || _oceanDirLight.type!=LightType.Directional ||
+               sun.transform.childCount!=0 || sun.cullingMask!=_oceanDirLight.cullingMask ||
+               !_surface.Contains(sun) || sun.cookie || _oceanDirLight.cookie)return;
+            _key=sun;
+            _dayRotation=sun.transform.rotation;
+            _reefRotation=Quaternion.FromToRotation(sun.transform.forward,_oceanDirLight.transform.forward)*_dayRotation;
+            _dayColor=sun.color;
+            _reefColor=_oceanDirLight.color;
+            _linear=QualitySettings.activeColorSpace==ColorSpace.Linear;
+            _dayIntensity=sun.intensity;
+            _dayShadow=sun.shadowStrength;
+        }
+
+        void RestoreKey(){
+            if(_key){
+                _key.transform.rotation=_dayRotation;
+                _key.color=_dayColor;
+                _key.intensity=_dayIntensity;
+                _key.shadowStrength=_dayShadow;
+            }
+            _key=null;_lastT=_lastDepth=-1f;_atDepth=false;
+        }
+
+        void TransferKey(float t,float depth){
+            float sea=Mathf.Lerp(oceanLightMidIntensity,oceanLightAbyssIntensity,depth)*t;
+            float level=_dayIntensity*(1f-t)+sea;
+            float mix=level>1e-6f?sea/level:t;
+            if(_lastT!=t){
+                _key.transform.rotation=Quaternion.Slerp(_dayRotation,_reefRotation,mix);
+                _key.color=t>=1?_reefColor:t<=0?_dayColor:(_linear?
+                    Color.Lerp(_dayColor.linear,_reefColor.linear,mix).gamma:
+                    Color.Lerp(_dayColor,_reefColor,mix));
+                // The original underwater directional has no cast shadows.
+                // Preserve that look without switching light or shadow type.
+                _key.shadowStrength=_dayShadow*(1f-mix);
+            }
+            _key.intensity=level;
+        }
+
         void SnapshotAtmosphere()
         {
+            BindKey();
+            VRRacing.Desktop.R161Trace.End("ocean.sharedKey",VRRacing.Desktop.R161Trace.Now,_key?1:0);
             _snapFogEnabled = RenderSettings.fog;
             _snapFogMode = RenderSettings.fogMode;
             _snapFogCol = RenderSettings.fogColor;
@@ -653,6 +756,18 @@ namespace VRRacing.OceanTunnel
 
         void ApplyUnderwaterBiosphere(float t, float dT)
         {
+            if(_key && (!_key.isActiveAndEnabled || RenderSettings.sun!=_key))RestoreKey();
+            if(!_atDepth && t>=1f){
+                _atDepth=true;
+                VRRacing.Desktop.R161Trace.End("ocean.fullDepth",VRRacing.Desktop.R161Trace.Now,_key?1:0);
+            }
+            // No repeated ambient-probe invalidation on the long flat portions.
+            // Lamp circuits and the moving car still update on every frame.
+            if(_key && t==_lastT && dT==_lastDepth && _singleSky &&
+               _linkedSky && RenderSettings.skybox==_linkedSky){
+                if(autoHeadlightsUnderwater && t>.12f)ApplyPlayerHeadlights(t,dT);
+                return;
+            }
             Material activeSky = _runtimeUnderwaterSkybox != null ? _runtimeUnderwaterSkybox : underwaterSkybox;
             if (activeSky != null)
             {
@@ -687,7 +802,7 @@ namespace VRRacing.OceanTunnel
                 if(_surface.Count==0 && !_hasBridgeIndex)_surface.AddRange(FindObjectsOfType<Light>());
                 foreach (var l in _surface)
                 {
-                    if (l != null && l.type == LightType.Directional && l.gameObject.name != "Ocean_DirectionalLight" && l.enabled)
+                    if (l != null && l!=_key && l.type == LightType.Directional && l!=_oceanDirLight && l.enabled)
                     {
                         _dimmedSurfaceLights.Add((l, l.intensity));
                     }
@@ -700,17 +815,27 @@ namespace VRRacing.OceanTunnel
                     item.light.intensity = Mathf.Lerp(item.origIntensity, 0f, t);
             }
 
-            if (_oceanDirLight != null)
+            if (_key)TransferKey(t,dT);
+            else if (_oceanDirLight != null)
             {
                 if (t > 0.02f && !_oceanDirLight.enabled) _oceanDirLight.enabled = true;
                 float targetOceanInt = Mathf.Lerp(oceanLightMidIntensity, oceanLightAbyssIntensity, dT);
                 _oceanDirLight.intensity = targetOceanInt * t;
             }
 
+            _lastT=t;_lastDepth=dT;
             if (autoHeadlightsUnderwater && t > 0.12f)
             {
                 ApplyPlayerHeadlights(t, dT);
             }
+        }
+
+        void IndexPlayerLamps(){
+            double begin=VRRacing.Desktop.R161Trace.Now;
+            _indexedCar=player;
+            _indexedLighting=player.GetComponentInChildren<PG.CarLighting>(true);
+            player.GetComponentsInChildren(true,_candidateSpots);
+            VRRacing.Desktop.R161Trace.End("ocean.lampIndex",begin,_candidateSpots.Count);
         }
 
         void ApplyPlayerHeadlights(float t, float dT)
@@ -721,12 +846,11 @@ namespace VRRacing.OceanTunnel
             {
                 RestorePlayerHeadlights();
                 _headlightOwner = player;
-                _playerCarLighting = player.GetComponentInChildren<PG.CarLighting>(true);
-
-                var spots = player.GetComponentsInChildren<Light>(true);
-                for (int i = 0; i < spots.Length; i++)
+                if(_indexedCar!=player)IndexPlayerLamps();
+                _playerCarLighting=_indexedLighting;
+                for (int i = 0; i < _candidateSpots.Count; i++)
                 {
-                    var l = spots[i];
+                    var l = _candidateSpots[i];
                     if (l == null || l.type != LightType.Spot) continue;
                     _playerHeadlights.Add(new HeadlightSnapshot
                     {
@@ -841,6 +965,7 @@ namespace VRRacing.OceanTunnel
 
         void ExitBiosphereRestore()
         {
+            RestoreKey();
             RestorePlayerHeadlights();
             SetBridgeVisible(true);
             SetOceanUnderwaterOnlyObjects(false);

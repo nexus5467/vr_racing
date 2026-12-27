@@ -61,6 +61,13 @@ Shader "VRRacing/R155/812 aerodynamics"
 
     // R156: separate rolled stainless shell, heat-affected joint, satin
     // return, perforated diffuser sleeve and a recessed, unlit soot trap.
+    // Finned exchanger and the valleys in the folded aluminium core.
+    [branch] if(id==13||id==14){
+        half fan=1-smoothstep(.112,.181,length((p.xy-float2(.026,.36))*float2(1,.81)));
+        half slots=.89+.11*fade*cos(1410*p.x+52*p.y);
+        half direct=max(.12,.29+nl*.38-.13*fan);
+        return half4((id==13?half3(.072,.088,.095):half3(.014,.019,.027))*ambient*slots*direct,1);
+    }
     [branch] if(id>=7){
         if(id==12)return half4(half3(.0017,.0016,.00165)*ambient,1);
         float side=sign(p.x+.009);
@@ -103,7 +110,13 @@ Shader "VRRacing/R155/812 aerodynamics"
         return half4(half3(.005,.007,.010)*ambient*(1+fade*pleat),1);
     }
     if(id==1){base=half3(.029,.036,.044);reflectivity=.085;}
-    if(id==2){base=half3(.117,.137,.152);reflectivity=.215;}
+    if(id==2){
+        // Satin nickel, long brushed highlights stopped by the rounded shoulders.
+        half edgeRoll=saturate(.18+abs(n.y)*.84);
+        half brush=.97+.03*fade*cos(1580*p.y+26*p.x);
+        base=half3(.121,.133,.147)*brush*(.79+.35*edgeRoll);
+        reflectivity=.151+.23*edgeRoll;
+    }
     if(id==3){
         float2 t=float2(p.x+p.y+p.z,p.x-p.y-p.z)*795;
         half weave=cos(t.x)*cos(t.y);

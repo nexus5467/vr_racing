@@ -114,6 +114,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalTexture(GrainId,grain);
         }
         public void Setup(R147Catalogue book,Transform camera){
+            R174Detail.Open(GetComponent<R147Showroom>());
             finish=Resources.Load<Shader>("R147Finish");eye=camera;
             BindGrain();
             int[] dash={-1,10,14,10,11,12,12,10,11,-1,-1,-1};
@@ -192,7 +193,12 @@ namespace VRRacing.Desktop
                         }
                     }
                     mr.sharedMaterials=mats;
-                    if(mr.bounds.size.magnitude<1.12f&&!mr.name.Contains("Wheel")&&!mr.name.Contains("Disk"))
+                    // Do not resurrect retired donor brakes, lamps, mirrors, or a
+                    // native opening panel when the visitor approaches the bay.
+                    if(mr.enabled&&!mr.forceRenderingOff&&mr.bounds.size.magnitude<1.12f&&
+                       !part.Contains("Wheel")&&!part.Contains("Brake")&&!part.Contains("Disk")&&
+                       !part.Contains("Light")&&!part.Contains("Lamp")&&!part.Contains("Mirror")&&
+                       !part.Contains("Door")&&!part.Contains("Glass")&&!part.Contains("Turn"))
                         details.Add(mr);
                 }
             }
@@ -222,7 +228,12 @@ namespace VRRacing.Desktop
                 var g=new GameObject(pieces[index].name);
                 g.transform.SetParent(chassis,false);
                 g.transform.localPosition=local;g.transform.localScale=scale;
-                g.AddComponent<MeshFilter>().sharedMesh=pieces[index];
+                var mesh=g.AddComponent<MeshFilter>();mesh.sharedMesh=pieces[index];
+                if(index==0){
+                    var fine=R174Body.Load(true,"Exhibit 0");
+                    if(fine)owned.Add(fine);
+                    R174Detail.Body(mesh,pieces[0],fine);
+                }
                 var r=g.AddComponent<MeshRenderer>();r.sharedMaterial=material;
                 r.shadowCastingMode=ShadowCastingMode.Off;r.lightProbeUsage=LightProbeUsage.Off;
                 r.reflectionProbeUsage=ReflectionProbeUsage.Off;
@@ -246,6 +257,7 @@ namespace VRRacing.Desktop
             }
         }
         void OnDestroy(){
+            R174Detail.Close();
             if(grain&&Shader.GetGlobalTexture(GrainId)==grain)Shader.SetGlobalTexture(GrainId,null);
             foreach(var item in owned)if(item)Destroy(item);
         }

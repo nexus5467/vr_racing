@@ -1,0 +1,12 @@
+body_car submesh 7, lock vertices 31111..31276 and 33379..33443
+Lock triangles 50..177 + 2128..2207, 208 faces, no shared vertices with other parts
+Original donor bounds on Seam reference [1181.55909035  543.19271752] [1202.48119005  563.72457437]
+Projected centre on original paint [-0.95315676  0.70240461 -0.73382027]
+R174Studio 87eb861ac63e02496513af9283e285600dfba3b1ca541334b5e7aa689126f14b
+R174Driver 188d8d7262c6358944a3cca026cc706585b2ce536b5d47522f262b23bd3e10f4
+Original seam widths mm [0.6288 0.0119 0.4888 0.0122 0.0122 0.0122 0.0122]
+Original seam projected stations px [[1352.14, 523.56], [1315.9, 622.82], [1280.89, 718.46], [1274.54, 726.13], [1268.47, 733.74], [1266.68, 736.2], [1264.9, 738.66]]
+Return strip 14 vertices, 12 triangles. All face the driver side.
+Lock vs. paint along X in mm, positive outside, min/median/max
+Before [-4.5246 -0.6166  0.356 ]
+After [-1.9259  1.9828  2.9554]

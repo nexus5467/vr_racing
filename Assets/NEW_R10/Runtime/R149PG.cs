@@ -63,8 +63,8 @@ namespace VRRacing.Desktop
         }
         void LateUpdate(){
             if(!eye)return;
-            float range=close?11.5f:9.5f;
-            bool show=(eye.position-body.position).sqrMagnitude<range*range;
+            float range=R174Detail.GalleryXR?(close?5.8f:4.7f):(close?8f:6.7f);
+            bool show=R174Detail.ExhibitLevel(9)==0||(eye.position-body.position).sqrMagnitude<range*range;
             if(show==close)return;
             close=show;
             if(show&&!finish)Load();

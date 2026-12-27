@@ -51,6 +51,8 @@ namespace VRRacing.Desktop
                 Apply(i,saved[i]);
                 Debug.Log($"R155 stand {i} paint={Coats[i].Count} wheels={Axles[i]!=null} spec={saved[i]}");
             }
+            R174Seam.Attach(room.Book.cars[0].root.GetChild(0).Find("Exhibit 0"));
+            R174Detail.Display();
         }
         void Apply(int id,Spec s){
             if(Coats[id])Coats[id].Apply(s.paint);
@@ -62,12 +64,13 @@ namespace VRRacing.Desktop
                 if(d<1.15f*1.15f||d>2.8f*2.8f)PlaceInRoom();
             }
             if(!eye||Time.unscaledTime<next)return;
-            next=Time.unscaledTime+.24f;
-            for(int i=0;i<12;i++)if(Axles[i])Axles[i].Detail((eye.position-Axles[i].transform.position).sqrMagnitude);
+            next=Time.unscaledTime+.1f;
+            R174Detail.Display();
         }
         public bool Begin(int id,bool xr){
             if(Active>=0||id<0||id>=12||!Axles[id]||!Coats[id]||hall.Loading)return false;
-            InVR=xr;Active=id;Row=0;angle=0;Preview=saved[id];stickReady=false;
+            InVR=xr;Active=id;Row=0;angle=0;Preview=saved[id];
+            R174Detail.Pin(id);stickReady=false;
             from=eye.position;heading=eye.rotation;lens=hall.Eye.fieldOfView;
             signs.DesktopVisible(false);
             if(!panel||spatial!=xr)Build(xr);
