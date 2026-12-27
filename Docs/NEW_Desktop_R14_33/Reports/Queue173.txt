@@ -1,0 +1,6 @@
+60 stable queue checks passed, including equal keys and interrupted passes
+18 simulated approach schedules passed, including immediate entry and reversal
+Perf173Night.log escort 1 queued 392 slices 28 plan peak (us) 581 activation peak (us) 741
+Perf173Dry.log escort 1 queued 392 slices 28 plan peak (us) 754 activation peak (us) 756
+Perf173Wild.log escort 1 queued 392 slices 28 plan peak (us) 679 activation peak (us) 707
+Perf173RepeatDry.log escort 1 queued 392 slices 28 plan peak (us) 598 activation peak (us) 733

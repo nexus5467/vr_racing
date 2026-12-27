@@ -60,7 +60,19 @@ namespace VRRacing.Desktop
             var seen=new System.Collections.Generic.HashSet<Material>();
             var unique=new System.Collections.Generic.HashSet<string>();
             var slots=new System.Collections.Generic.List<Material>(4);
-            GetComponentsInChildren(true,rs);
+            // R14.33. Cable stays, the roadway and the water plane are siblings
+            // of the packed decorations. Include their actual material variants.
+            var scene=gameObject.scene;
+            if(!scene.isLoaded)yield break;
+            var extra=new System.Collections.Generic.List<MeshRenderer>(192);
+            foreach(var root in scene.GetRootGameObjects()){
+                if(!root||(root.name!="Bridge_CableStayed"&&root.name!="Sea_Surface_Bridge"))continue;
+                root.GetComponentsInChildren(true,extra);
+                rs.AddRange(extra);
+            }
+            R161Trace.End("bridge.core",R161Trace.Now,rs.Count);
+            GetComponentsInChildren(true,extra);
+            rs.AddRange(extra);
             var mesh=new Mesh{name="R172 bridge pipeline primer"};
             mesh.vertices=new[]{Vector3.zero,Vector3.zero,Vector3.zero};
             mesh.normals=new[]{Vector3.up,Vector3.up,Vector3.up};
@@ -82,7 +94,7 @@ namespace VRRacing.Desktop
                         Graphics.DrawMesh(mesh,Matrix4x4.TRS(basis.position+basis.forward*2,basis.rotation,Vector3.one),
                             m,0,cam,0,null,UnityEngine.Rendering.ShadowCastingMode.Off,true,null,UnityEngine.Rendering.LightProbeUsage.Off);
                         ++n;yield return null;
-                        if(n>=16||!race||race.Started||!view||!view.ActiveCamera)yield break;
+                        if(n>=24||!race||race.Started||!view||!view.ActiveCamera)yield break;
                     }
                 }
             }finally{

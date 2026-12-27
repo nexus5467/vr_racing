@@ -56,6 +56,8 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     return c;
    }
    float4 _R148Bays[12];
+   TEXTURE2D(_R173Stone);SAMPLER(sampler_R173Stone);
+   float4 _R173Area;
    float4 _R165Dyes[12];
    float4 _R151Wheels[12];
    float4 _R151DoorSegment, _R151Swing;
@@ -245,9 +247,23 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float3 reflection=dye*(.29+.41*level)+float3(.029,.046,.079);
      float grazing=1-saturate(view.y);
      float gloss=.19+.25*grazing*grazing;
+     float3 analytic=lit;
      lit=lerp(lit,reflection,gloss*reflectedBody*(1-.79*tyres));
      lit+=skirtLine*(float3(.018,.028,.039)+dye*.053)*(.59+.41*level);
      lit*=1-.42*tyres*energy;
+     // Replace only the painted silhouette, keeping direct lamps, contact shadows and stone grain.
+     [branch] if(index==0 && _R173Area.z>.001){
+       float2 uv=(q-_R173Area.xy)/float2(7.6,6.4)+.5;
+       float mask=saturate(min(.5-abs(uv.x-.5),.5-abs(uv.y-.5))*19);
+       if(abs(_R151Swing.x)<.5)mask*=1-saturate(_R151Swing.y);
+       float4 rt=SAMPLE_TEXTURE2D_LOD(_R173Stone,sampler_R173Stone,saturate(uv),0);
+       float3 pigment=lerp(dye,float3(.64,.011,.018),_R173Area.w);
+       float3 radiance=pigment*rt.r*(.82+.36*level)
+                    +float3(.92,.95,1)*rt.g*(.44+.56*level)+float3(.18,.22,.27)*rt.b;
+       float rs=.50+.30*grazing*grazing;
+       float3 bounce=analytic*(1-rs*rt.a)+rs*radiance;
+       lit=lerp(lit,bounce,mask*_R173Area.z*fade);
+     }
      lit*=(1-occlusion)*(1-contact)*(1-.67*smoothstep(9.42,10.18,ax));
      [branch] if(_R151Swing.y>0 && abs(index-_R151Swing.x)<.5){
       // The shadow follows the yaw of the driver door. Its closest end has a

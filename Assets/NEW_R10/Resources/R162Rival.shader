@@ -236,9 +236,9 @@ Shader "VRRacing/R162/Rival" {
     float _Model;
    CBUFFER_END
    float4x4 _R172RoadVP;
-   float4 _R172RoadEye;
+   float4 _R172RoadEye,_R172RoadAxis;
    struct InputR{float4 pos:POSITION;float3 normal:NORMAL;float2 uv:TEXCOORD0;};
-   struct ImageR{float4 clip:SV_POSITION;half3 rgb:TEXCOORD0;float height:TEXCOORD1;};
+   struct ImageR{float4 clip:SV_POSITION;half4 rgb:TEXCOORD0;float height:TEXCOORD1;};
    float2 spinR(float2 v,float phi){
     float s,c;sincos(phi,s,c);
     return float2(c*v.x-s*v.y,s*v.x+c*v.y);
@@ -280,12 +280,17 @@ Shader "VRRacing/R162/Rival" {
     o.height=p.y;
     p.y=-p.y;
     o.clip=mul(_R172RoadVP,float4(TransformObjectToWorld(p),1));
-    o.rgb=shade;
+    // R14.33. Fade before leaving the car selection volume, at mesh level.
+    float3 delta=TransformObjectToWorld(float3(0,0,0))-_R172RoadEye.xyz;
+    float limit=_R172RoadAxis.w;
+    float fade=1-smoothstep(limit*.76,limit,length(delta));
+    fade*=smoothstep(-2,1.4,dot(delta,_R172RoadAxis.xyz));
+    o.rgb=half4(shade,1)*fade;
     return o;
    }
    half4 roadFrag(ImageR i):SV_Target{
     clip(i.height+.008);
-    return half4(i.rgb,1);
+    return i.rgb;
    }
    ENDHLSL
   }

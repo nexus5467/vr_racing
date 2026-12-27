@@ -1,0 +1,8 @@
+R172 city upper=486 shops=216 trim=14040 ridges=10752
+R160 BENCH name=StreetCam173NewArcPhoto tier=3 target=3 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=False vsync=0 timings=True
+R173 WAKE tick=151 width=0 segments=0 mask=0 frames=0 bodies=0
+R172 ACTIVE tick=175 tier=3 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=17 mirrors=0 wet=0 cars=0
+R173 WAKE tick=222 width=0 segments=0 mask=0 frames=0 bodies=0
+R173 WAKE tick=300 width=0 segments=0 mask=0 frames=0 bodies=0
+R170 DATA slot=0 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True

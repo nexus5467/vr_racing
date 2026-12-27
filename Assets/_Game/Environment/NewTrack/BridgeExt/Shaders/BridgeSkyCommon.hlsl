@@ -60,6 +60,17 @@ CBUFFER_START(UnityPerMaterial)
     half4 _MeteorColorC;
     float _MeteorTimeOffset;
     float _UseBakedSky;
+    float _Dive173;
+    half4 _ShallowTop;
+    half4 _ShallowMid;
+    half4 _ShallowBottom;
+    half4 _DeepTop;
+    half4 _DeepMid;
+    half4 _DeepBottom;
+    half4 _SunGlowColor;
+    half4 _CosmicRimTint;
+    float _SunGlowStrength;
+    float _RayStrength;
 CBUFFER_END
 
 // ---------- 基础哈希与噪声 ----------

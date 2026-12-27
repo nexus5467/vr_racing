@@ -92,6 +92,33 @@ Shader "VRRacing/TrackSurface"
             TEXTURE2D(_R172Bodies); SAMPLER(sampler_R172Bodies);
             float4x4 _R172RoadVP;
             float4 _R172Road,_R172RoadEye,_R172RoadAxis;
+            // NEW R14.33. Film removed by the contact patch and rolled into
+            // two travelling ridges, sampled in metres, never from screen UV.
+            TEXTURE2D(_R173WakeAtlas); SAMPLER(sampler_R173WakeAtlas);
+            float4 _R173Wake;
+            float4 R173Contact(float2 p){
+                float2 v=(p-_R173Wake.xy)*_R173Wake.z;
+                float edge=max(abs(v.x),abs(v.y));
+                float4 value=0;
+                [branch] if(_R173Wake.z>0&&edge<.5){
+                    float4 q=SAMPLE_TEXTURE2D_LOD(_R173WakeAtlas,sampler_R173WakeAtlas,v+.5,0);
+                    value=float4(q.rg,2*q.ba-q.g)*(1-smoothstep(.418,.496,edge));
+                }
+                return value;
+            }
+            // One staggered expanding ring per cell with a compact support.
+            // No per-eye random numbers or previous-frame colour feedback.
+            float2 R173Crown(float2 p){
+                float2 cell=p*2.36;
+                float seed=R146Hash(floor(cell));
+                float2 offset=frac(cell)-.5-(frac(seed*float2(13.71,29.81))-.5)*.226;
+                float age=frac(seed+_Time.y*1.84);
+                float r=length(offset);
+                float x=(r-(.023+.277*age))*14.2;
+                float band=saturate(1-x*x);
+                float weight=band*band*x*smoothstep(.0,.11,age)*(1-smoothstep(.24,.98,age));
+                return offset*(weight/max(.013,r));
+            }
             float4 R172WetFleet(float3 ws,float2 slope,float film,float pool,float range,float coverage){
                 if(_R172Road.w<.5||range>_R172Road.z||coverage<=0)return 0;
                 // A nested mirror or paint camera cannot reuse the driver's projection.
@@ -106,8 +133,13 @@ Shader "VRRacing/TrackSurface"
                 #endif
                 if(any(uv<=0)||any(uv>=1))return 0;
                 float rough=1-pool;
+                float resolve=1-smoothstep(7.0,28.0,range);
                 float wave=R146Noise(ws.xz*float2(4.44,11.43))-.5;
-                float2 p=uv+_R172Road.xy*(clamp(slope,-.34,.34)*float2(4,6)+float2(wave*1.7,wave*.85))*(.58+rough);
+                // Keep distant silhouettes steady. Match angular distortion across
+                // quality tiers rather than magnifying jitter on a smaller atlas.
+                wave*=.18+.82*resolve;
+                float2 displacement=clamp(slope,-.34,.34)*float2(5,7)+wave*float2(1.27,.68);
+                float2 p=uv+_R172Road.xy*displacement*(.56+rough)*(_R172Road.w<1.5?.46:_R172Road.w<2.5?.76:1);
                 float4 sampleR=SAMPLE_TEXTURE2D_LOD(_R172Bodies,sampler_R172Bodies,p,0);
                 [branch]if(_R172Road.w>1.5){
                     float2 delta=_R172Road.xy*float2(.37,1.08+.76*rough);
@@ -118,7 +150,9 @@ Shader "VRRacing/TrackSurface"
                     }
                 }
                 float tail=1-smoothstep(.54*_R172Road.z,_R172Road.z,range);
-                float alpha=coverage*tail*(.225*film+.46*pool)*(.94+.12*wave);
+                float2 border=min(uv,1-uv)/_R172Road.xy;
+                float alpha=coverage*tail*(.17*film+.55*pool)*(.96+.09*wave)
+                           *smoothstep(.65,3.8,min(border.x,border.y));
                 // Premultiplied filtering keeps the tyre and roof edges clean.
                 return sampleR*alpha;
             }
@@ -129,9 +163,10 @@ Shader "VRRacing/TrackSurface"
                 if(range>70||eye.y<.035)return 0;
                 float2 axis=-eye.xz*rsqrt(max(.0001,dot(eye.xz,eye.xz)));
                 float2 across=float2(axis.y,-axis.x);
-                float noise=R146Noise(ws.xz*9.4)-.5;
-                float warp=R146Noise(ws.xz*float2(4.9,5.37))-.5;
-                float wobble=(noise*.11+warp*.17+clamp(dot(normal,across),-.24,.24))*(1+.06*range);
+                float resolve=1-smoothstep(8,31,range);
+                float noise=(R146Noise(ws.xz*9.4)-.5)*resolve;
+                float warp=(R146Noise(ws.xz*float2(4.9,5.37))-.5)*(.35+.65*resolve);
+                float wobble=((noise*.11+warp*.17)*(1-.49*pool)+clamp(dot(normal,across),-.24,.24))*(1+.048*range);
                 float3 result=0;
                 float3 origin=eye+ws;
                 float distanceXZ=dot(-eye.xz,axis);
@@ -357,14 +392,28 @@ Shader "VRRacing/TrackSurface"
                     float range=distance(GetCameraPositionWS(),i.positionWS);
                     float nearWeight=1-smoothstep(23,74,range);
                     puddle*=nearWeight;
+                    // Match the physics basin exactly. Only the thin meniscus and
+                    // its breakup are cosmetic. Deep water damps fine asphalt noise.
+                    float bed=R146Noise(p*float2(1.62,1.27));
+                    float rim=4*puddle*(1-puddle);
+                    puddle=saturate(puddle+rim*(bed-.5)*.205);
+                    float4 wake=R173Contact(p);
+                    float carrying=film*(.29+.71*puddle);
+                    float displaced=wake.x*(.43+.35*puddle);
+                    float ridge=wake.y*carrying;
+                    film*=1-.52*displaced;
+                    puddle=saturate(puddle*(1-.84*displaced)+.22*ridge);
                     float3 underlying=normalize(i.normalWS);
-                    float3 smoothN=lerp(normalWS,underlying,.27*film+.68*puddle);
+                    float3 smoothN=lerp(normalWS,underlying,saturate(.20*film+.78*puddle));
+                    smoothN.xz+=wake.zw*(.114*carrying);
                     // Small crown ripples settle as soon as the rain stops.
                     // Two broad waves on the common world grid, no per-eye noise.
                     UNITY_BRANCH if(_R170Water.y<.5 && rain>0 && range<24){
                         float2 wave=sin(float2(p.x*9.3+p.y*6.4,p.y*11.4-p.x*8.7)
                             +_Time.y*float2(-4.1,5.7));
-                        smoothN.xz+=.013*rain*puddle*wave*(1-smoothstep(11,24,range));
+                        smoothN.xz+=.009*rain*puddle*wave*(1-smoothstep(8,24,range));
+                        [branch] if(range<12&&puddle>.015)
+                            smoothN.xz+=.084*rain*puddle*R173Crown(p)*(1-smoothstep(5,12,range));
                     }
                     smoothN=normalize(smoothN);
                     float fres=1-saturate(dot(smoothN,inputData.viewDirectionWS));
@@ -378,13 +427,15 @@ Shader "VRRacing/TrackSurface"
                     // Concentrate highlights in pools. Do not wash out markings.
                     float returnLight=(film*.35+puddle*.65)*(.052+.39*fres)
                         *lerp(.37,1,nearWeight);
-                    float shade=.39*film+.14*puddle;
-                    color.rgb=lerp(color.rgb,color.rgb*(1-shade)+sky*returnLight,coverage);
+                    float shade=.38*film+.18*puddle+.078*rim*film;
+                    float3 crest=ridge*(.011+.038*fres)*float3(.62,.79,1);
+                    returnLight*=1+.39*ridge;
+                    color.rgb=lerp(color.rgb,color.rgb*(1-shade)+sky*returnLight+crest,coverage);
                     UNITY_BRANCH if(_R172Road.w>.5)
                         body172=R172WetFleet(i.positionWS,smoothN.xz,film,puddle,range,coverage);
                     UNITY_BRANCH if(_R171Night.x>.001){
                         glow171=R171Reflections(i.positionWS,GetCameraPositionWS()-i.positionWS,smoothN.xz,range,film,puddle)
-                            *(_R171Night.x*coverage);
+                            *(_R171Night.x*coverage)*(1+.32*ridge);
                     }
                 }
                 float rangeWS=distance(GetCameraPositionWS(),i.positionWS);

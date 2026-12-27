@@ -76,7 +76,7 @@ Shader "VRRacing/R147/Showroom enamel"{
     return saturate((radius+w-abs(d))*(.5/w))*min(1,2*radius/(radius+w));
    }
    float3 paintReflection(float3 p,float2 body,float height,float side,float3 ray,float coat,
-                          float weight,float closeUp){
+                          float weight,float closeUp,float coach){
     float haze=(1-coat)*(1-coat);
     float2 slope=ray.xz/max(.115,ray.y);
     float up=smoothstep(.15,.45,ray.y);
@@ -89,9 +89,12 @@ Shader "VRRacing/R147/Showroom enamel"{
     float2 uv=localAxes(ceiling-source.xz,ceiling.x>=0?1:-1);
     float2 q=abs(uv)-float2(.56,1.95);
     float sd=length(max(q,0))+min(0,max(q.x,q.y))-.62;
-    float tube=coatRibbon(sd,.086,.054+.44*haze);
+    // R14.33. The 812 is between two repeated emitter banks. Attenuate the
+    // neighbouring bays and diffuse the two shoulder tubes into one soft return.
+    float slotWeight=lerp(1,.15+.85*(1-smoothstep(1.25,5.8,length(source.xz-p.xz))),coach);
+    float tube=coatRibbon(sd,.086,.054+.44*haze+.129*coach);
     float glow=exp2(-4.5*abs(sd));
-    env+=float3(1,.931,.835)*(tube*6.46+glow*1.06)*up*(.46+.69*source.w);
+    env+=float3(1,.931,.835)*(tube*(6.46-2.6*coach)+glow*(1.06+.34*coach))*slotWeight*up*(.46+.69*source.w);
     // Twin timber soffits over the brass aisle, in hall coordinates.
     float2 vault=p.xz+slope*(6.87-p.y);
     float profile=abs(vault.x)-2.54;
@@ -103,10 +106,10 @@ Shader "VRRacing/R147/Showroom enamel"{
     // and static body both reference the bay, independent of mesh transforms.
     float2 lamp=body+localAxes(slope,side)*(3.55-p.y);
     float d=abs(lamp.x)-1.50;
-    float width=.045+.35*haze;
+    float width=.045+.35*haze+.278*coach;
     float softEnd=width+.58*fwidth(lamp.y);
     float ends=1-smoothstep(1.80-softEnd,1.80+softEnd,abs(lamp.y));
-    float shoulder=coatRibbon(d,.070,width)*8.95+1.42*exp2(-5.6*abs(d));
+    float shoulder=coatRibbon(d,.070,width)*(8.95-6.3*coach)+(1.42-.51*coach)*exp2(-(5.6-3.4*coach)*abs(d));
     env+=lerp(float3(1,.876,.734),float3(.728,.882,1),step(0,lamp.x))*
          shoulder*ends*up*(.48+.64*weight)*(.54+.46*closeUp);
     // Side glazing and the plinth resolve as separate, continuous returns.
@@ -377,7 +380,7 @@ Shader "VRRacing/R147/Showroom enamel"{
      // Use the flake for the buried colour layer, with lower slope on the film.
      float coach=(index==0 && surface==8)?1:0;
      float3 panel=lerp(n,geometric,.42*clear);
-     float3 filmRay=reflect(-view,SafeNormalize(panel+peel*clear*(1-.78*coach)));
+     float3 filmRay=reflect(-view,SafeNormalize(panel+peel*clear*(1-.92*coach)));
      float facing=saturate(dot(filmRay,keyDir));
      float scatter=exp2((facing-1)*10)*(.38+.62*weight);
      // Diffuse light from the paired shoulder banks at actual car heading.
@@ -389,7 +392,7 @@ Shader "VRRacing/R147/Showroom enamel"{
      irradiance+=ledDye*ledLevel;
      lit=R156Base(paint,irradiance,float3(1,.941,.884),float3(.84,.92,1),
                   metal,clear,edge,key,scatter,flake,bodyHeight,n.y);
-     float3 env=paintReflection(i.p,body,bodyHeight,side,filmRay,coat,weight,closeUp);
+     float3 env=paintReflection(i.p,body,bodyHeight,side,filmRay,coat,weight,closeUp,coach);
      float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
      float3 sx=ddx(filmRay),sy=ddy(filmRay);
      float footprint=max(dot(sx,sx),dot(sy,sy));

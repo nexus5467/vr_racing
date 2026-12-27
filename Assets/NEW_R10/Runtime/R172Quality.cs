@@ -139,7 +139,12 @@ namespace VRRacing.Desktop
             Debug.LogWarning("R172 DLSS fallback "+reason);
         }
         void Rendered(ScriptableRenderContext ctx,Camera cam){
-            if(cam!=eye||!captured||!cam||!view||view.XrActive)return;
+            if(cam!=eye||!cam||!view||view.XrActive)return;
+            // Windows can change the swap-chain size after the camera is initialised.
+            if(!captured){
+                if(Selection==0){SourceW=OutputW=cam.pixelWidth;SourceH=OutputH=cam.pixelHeight;}
+                return;
+            }
 #if UNITY_STANDALONE_WIN && ENABLE_NVIDIA
             if(++frames%8!=0||Confirmed&&frames%120!=0)return;
             try{

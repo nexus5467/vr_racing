@@ -11,6 +11,8 @@ namespace VRRacing.Desktop
         Image bar,curtain;
         GameObject hud;
         int last=-2;
+        R173Gallery reflections;
+        string lastStatus;
         bool vr,welcomed;
         R154Rally.Choice shownPod;
         static readonly Color Mint=new Color32(128,242,214,255);
@@ -60,7 +62,15 @@ namespace VRRacing.Desktop
             if(visible){last=-2;hud.SetActive(true);curtain.gameObject.SetActive(false);}
         }
         public void Look(int id,bool xr,bool unlocked){
-            if(id==last&&vr==xr&&unlocked==welcomed&&shownPod==R154Rally.Mode)return;
+            string status=null;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(id==0&&!xr){
+                if(!reflections)reflections=GetComponent<R173Gallery>();
+                if(reflections)status=reflections.Status;
+            }
+#endif
+            if(id==last&&vr==xr&&unlocked==welcomed&&shownPod==R154Rally.Mode&&status==lastStatus)return;
+            lastStatus=status;
             shownPod=R154Rally.Mode;
             welcomed=unlocked;
             last=id;vr=xr;
@@ -68,6 +78,7 @@ namespace VRRacing.Desktop
             title.text=near?R147Showroom.Names[id]:"港湾车展";
             heading.text=near?((id+1).ToString("D2")+"  /  12     "+R147Showroom.Types[id]+(unlocked?"    ·    已解锁":"")):"VR RACING    /    12 辆展车";
             number.text=near?(xr?"按 A 进入驾驶位":"车载音响   /   上车后按 F5 打开"):"";
+            if(status!=null)number.text=status;
             if(id==R154Rally.Slot&&R154Rally.Current)number.text="辅助灯架   "+R154Rally.Label+"      K / 手柄 Y  切换";
             if(R156Profiles.WriteError)number.text="存档写入失败，当前选择仅本次有效";
             help.text=xr?"左摇杆  行走       A  上车":near?

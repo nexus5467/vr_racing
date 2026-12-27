@@ -1,0 +1,58 @@
+Shared sky properties: 10 ; both stereo paths and queue restoration present
+Exported static coral/rock cells with a zero pivot: 74 of 74
+Perf173Night.log
+   bridge.core 8 frame 37
+   bridge.primed 7 frame 53
+   ocean.primed 25 frame 47
+   ocean.planSlices 28 frame 8577
+   ocean.planPeakUs 581 frame 8577
+   ocean.waveFrames 53 frame 8819
+   ocean.peakMicroseconds 741 frame 8819
+   ocean.children 392 frame 8819
+   ocean.keepSky 1 frame 8786
+   Bridge n 1070 P95 3.059 P99 3.391 max 5.330 at 136m
+   Entry ramp n 148 P95 2.438 P99 2.938 max 4.502 at 300m
+   Dive n 194 P95 4.301 P99 5.158 max 9.147 at 834m
+   Ocean n 2453 P95 3.775 P99 4.601 max 9.147 at 834m
+Perf173Dry.log
+   bridge.core 8 frame 37
+   bridge.primed 7 frame 53
+   ocean.primed 25 frame 48
+   ocean.planSlices 28 frame 8555
+   ocean.planPeakUs 754 frame 8555
+   ocean.waveFrames 53 frame 8798
+   ocean.peakMicroseconds 756 frame 8798
+   ocean.children 392 frame 8798
+   ocean.keepSky 1 frame 8765
+   Bridge n 1066 P95 2.819 P99 3.227 max 4.909 at 12m
+   Entry ramp n 147 P95 2.899 P99 4.061 max 4.582 at 298m
+   Dive n 195 P95 4.387 P99 5.746 max 17.259 at 746m
+   Ocean n 2453 P95 3.342 P99 4.143 max 17.259 at 746m
+Perf173Wild.log
+   bridge.core 8 frame 37
+   bridge.primed 7 frame 53
+   ocean.primed 25 frame 48
+   ocean.planSlices 28 frame 8555
+   ocean.planPeakUs 679 frame 8555
+   ocean.waveFrames 53 frame 8798
+   ocean.peakMicroseconds 707 frame 8798
+   ocean.children 392 frame 8798
+   ocean.keepSky 1 frame 8765
+   Bridge n 1066 P95 2.858 P99 3.208 max 5.284 at 6m
+   Entry ramp n 147 P95 2.358 P99 3.245 max 4.315 at 298m
+   Dive n 195 P95 4.328 P99 6.444 max 9.352 at 834m
+   Ocean n 2453 P95 3.893 P99 4.824 max 9.352 at 834m
+Perf173RepeatDry.log
+   bridge.core 8 frame 36
+   bridge.primed 7 frame 52
+   ocean.primed 25 frame 80
+   ocean.planSlices 28 frame 8555
+   ocean.planPeakUs 598 frame 8555
+   ocean.waveFrames 53 frame 8798
+   ocean.peakMicroseconds 733 frame 8798
+   ocean.children 392 frame 8798
+   ocean.keepSky 1 frame 8765
+   Bridge n 1066 P95 2.877 P99 3.305 max 5.090 at 32m
+   Entry ramp n 147 P95 2.357 P99 2.969 max 4.504 at 298m
+   Dive n 195 P95 4.284 P99 5.451 max 8.779 at 834m
+   Ocean n 2453 P95 3.344 P99 4.209 max 8.779 at 834m

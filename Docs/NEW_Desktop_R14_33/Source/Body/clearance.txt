@@ -1,0 +1,9 @@
+Moving shell vertices 14681
+R10 part 7 4944 facets 215449 candidate pairs 0 crossing samples
+R10 part 8 15956 facets 22803 candidate pairs 0 crossing samples
+R10 part 9 4730 facets 1056 candidate pairs 0 crossing samples
+R155 aero 32364 facets 755777 candidate pairs 0 crossing samples
+R152 optics 7084 facets 0 candidate pairs 0 crossing samples
+other original shell faces 118184 facets 410295 candidate pairs 0 crossing samples
+other new shell faces 118184 facets 410172 candidate pairs 0 crossing samples
+Door cut classification unchanged.

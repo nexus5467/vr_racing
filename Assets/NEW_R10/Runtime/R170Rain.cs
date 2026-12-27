@@ -27,6 +27,9 @@ namespace VRRacing.Desktop
         bool reduced;
         readonly float[] budget=new float[32];
         readonly R163Models[] bodies=new R163Models[7];
+        // Half-track is independent of body width, especially on the rally car.
+        static readonly int Front=Shader.PropertyToID("_FrontHub"),Rear=Shader.PropertyToID("_RearHub");
+        readonly Vector2[] axles=new Vector2[7];
 
         void OnEnable(){Current=this;epoch=-1;}
         void Start(){
@@ -50,7 +53,7 @@ namespace VRRacing.Desktop
             System.Array.Clear(budget,0,budget.Length);
         }
         void OnDisable(){
-            if(Current==this){Current=null;Shader.SetGlobalVector(Water,Vector4.zero);}
+            if(Current==this){R173Wake.Clear();Current=null;Shader.SetGlobalVector(Water,Vector4.zero);}
             Silence();
         }
         void OnDestroy(){spray?.Dispose();}
@@ -101,7 +104,8 @@ namespace VRRacing.Desktop
                 R163Models body=bodies[i];
                 if(!body||body.transform!=root){
                     body=bodies[i]=root.GetComponent<R163Models>();
-                    if(!body)continue;
+                    if(!body||!body.Finish)continue;
+                    axles[i]=new Vector2(body.Finish.GetVector(Front).x,body.Finish.GetVector(Rear).x);
                 }
                 Vector3 n=root.up,right=root.right,v=root.forward*speed;
                 float fall=1-Mathf.InverseLerp(576,reduced?1225:2916,sq);
@@ -109,9 +113,11 @@ namespace VRRacing.Desktop
                 // Rear jets survive at medium range; the body hides the front pair.
                 for(int k=sq>(reduced?100:400)?2:0;k<4;k++){
                     Vector3 p=root.position+root.forward*(k<2?body.FrontZ:body.RearZ)
-                        +right*((k%2==0?-1:1)*(body.HalfWidth-.225f));
+                        +right*((k%2==0?-1:1)*(k<2?axles[i].x:axles[i].y));
                     float q=Mathf.Clamp01(wet*.71f+.51f*R170Weather.WaterAt(p))*rate;
-                    Cast(4+4*i+k,p,n,right,v,q,0,dt,now);
+                    int index=4+4*i+k;
+                    if(sq<(reduced?225:625))R173Wake.Track(index,p,R169Thermal.profiles[body.Slot].width,speed,q,0,now);
+                    Cast(index,p,n,right,v,q,0,dt,now);
                 }
             }
         }
@@ -122,13 +128,14 @@ namespace VRRacing.Desktop
             var velocity=vehicle&&R170Weather.Rain>.002f?vehicle.velocity:Vector3.zero;
             Shader.SetGlobalVector(Water,new Vector4(R170Weather.Puddle,reduced?1:0,velocity.x,velocity.z));
             if(!car||!car.isActiveAndEnabled||R164Course.Relocated||wet<.002f){
-                if(epoch>=0){Silence();epoch=-1;}
+                if(epoch>=0){Silence();R173Wake.Clear();epoch=-1;}
                 DrawCalls=Drops>0?2:0;
                 return;
             }
-            if(epoch!=car.Epoch){Silence();epoch=car.Epoch;}
+            if(epoch!=car.Epoch){Silence();R173Wake.Clear();epoch=car.Epoch;}
             float dt=Mathf.Min(.066f,Time.deltaTime),now=Time.time;
             if(dt<=0)return;
+            R173Wake.Begin(transform,reduced);
             float outflow=0,fast=0,skid=0;
             Vector3 centre=Vector3.zero;
             for(int k=0;k<4;k++){
@@ -138,6 +145,7 @@ namespace VRRacing.Desktop
                 float film=wet*.56f+.42f*R170Weather.WaterAt(w.Point);
                 float q=Mathf.Clamp01((film+.33f*R170Weather.DrainAt(k)+.14f*w.Slip*wet)
                     *Mathf.InverseLerp(2,28,speed));
+                R173Wake.Track(k,w.Point,w.Width,speed,q,w.Slip,now);
                 Cast(k,w.Point,w.Normal,transform.right,w.Velocity,q,w.Slip,dt,now);
                 fast=Mathf.Max(fast,speed);
                 skid=Mathf.Max(skid,w.Slip);

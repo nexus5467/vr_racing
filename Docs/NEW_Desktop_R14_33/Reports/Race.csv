@@ -1,0 +1,11 @@
+case,field,level,contact,weather,rank,seconds,finished,sides,rears,rubs,aiHits,slides,recovered
+Tour173NightFourEasyCalmPark,4,0,0,4,1,635.294,4,0,0,0,0,0,0
+Tour173NightSixParkRight,6,1,1,4,1,635.445,6,0,0,0,0,0,0
+Tour173NightProWildParkLeft,8,2,2,4,1,635.448,8,0,0,0,1,2,2
+Tour173NightPark,8,1,1,4,1,635.294,8,0,0,0,0,0,0
+Tour173CycleWildRejoinRearPark,8,1,2,3,1,634.844,8,0,0,0,1,2,2
+Tour173WildRearPark,8,1,2,0,4,633.444,8,0,1,1,1,4,4
+Tour173WildCounterOuterSidePark,8,1,2,0,3,632.606,8,0,0,0,0,0,0
+Tour173NightWildChainRearPark,8,1,2,4,1,635.294,8,0,0,0,0,0,0
+Tour173LightPark,8,1,1,1,1,634.644,8,0,0,0,0,0,0
+Tour173HeavyWildPark,8,1,2,2,1,635.294,8,0,0,0,0,0,0

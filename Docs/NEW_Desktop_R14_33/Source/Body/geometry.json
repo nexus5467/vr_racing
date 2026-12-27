@@ -1,0 +1,130 @@
+{
+  "input_sha256": "a3d3591f9a4c05ad94195c57a4aeff86472a4b1ed4806809bc1e1342e6acbd46",
+  "output_sha256": "7414298f383d9cbf2a7eadbccb01487eb33f6f47ca7d2be480557bae6bc93e83",
+  "bytes": 6169916,
+  "vertices": 65479,
+  "faces": 118184,
+  "open_edges": 12368,
+  "reversible": true,
+  "unchanged_indices_and_other_parts": true,
+  "duplicate_vertices_locked": 8766,
+  "moved": 14681,
+  "normal_edits": 13164,
+  "min_directed_area": 0.9573911960746072,
+  "max_face_turn_deg": 4.991809144805254,
+  "max_normal_turn_deg": 2.6203831840405805,
+  "zone": {
+    "headlamp_surround": {
+      "moved": 1672,
+      "left": 828,
+      "right": 844,
+      "peak_mm": 0.85008,
+      "regional": {
+        "edges": 6884,
+        "bend_p95_deg": [
+          9.95188,
+          9.14479
+        ],
+        "tangent_error_median_deg": [
+          2.74384,
+          2.59284
+        ]
+      },
+      "edited": {
+        "edges": 4809,
+        "bend_p95_deg": [
+          8.51191,
+          7.40384
+        ],
+        "tangent_error_median_deg": [
+          3.22523,
+          2.94624
+        ]
+      }
+    },
+    "arch": {
+      "moved": 6033,
+      "left": 2956,
+      "right": 3077,
+      "peak_mm": 0.78447,
+      "regional": {
+        "edges": 26560,
+        "bend_p95_deg": [
+          12.90325,
+          12.87016
+        ],
+        "tangent_error_median_deg": [
+          1.92477,
+          1.88882
+        ]
+      },
+      "edited": {
+        "edges": 19236,
+        "bend_p95_deg": [
+          6.8087,
+          6.67901
+        ],
+        "tangent_error_median_deg": [
+          2.83828,
+          2.753
+        ]
+      }
+    },
+    "hood": {
+      "moved": 3004,
+      "left": 1477,
+      "right": 1527,
+      "peak_mm": 1.46004,
+      "regional": {
+        "edges": 9045,
+        "bend_p95_deg": [
+          6.84879,
+          6.29342
+        ],
+        "tangent_error_median_deg": [
+          2.36903,
+          2.23848
+        ]
+      },
+      "edited": {
+        "edges": 8935,
+        "bend_p95_deg": [
+          6.71678,
+          6.01676
+        ],
+        "tangent_error_median_deg": [
+          2.33874,
+          2.21413
+        ]
+      }
+    },
+    "fender": {
+      "moved": 3972,
+      "left": 1983,
+      "right": 1989,
+      "peak_mm": 1.33002,
+      "regional": {
+        "edges": 11584,
+        "bend_p95_deg": [
+          7.50095,
+          6.46747
+        ],
+        "tangent_error_median_deg": [
+          3.4577,
+          3.10977
+        ]
+      },
+      "edited": {
+        "edges": 11225,
+        "bend_p95_deg": [
+          7.11491,
+          6.03699
+        ],
+        "tangent_error_median_deg": [
+          3.43532,
+          3.08354
+        ]
+      }
+    }
+  }
+}

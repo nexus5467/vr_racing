@@ -1,0 +1,8 @@
+R147 showroom ready exhibits=12
+R173 RT preparing hardware query
+R173 RT ready Vulkan KHR_ray_query faces=251848 resolution=320x256 centre=(-5.20, -0.02, 0.00) traceMs=4.098
+R173 TEST (-5.20, -0.02, 0.00) (-2.40, 1.21, -4.31) (0.00000, 0.82904, 0.00000, 0.55919) (1.00, 1.00, 1.00) chassis=(-0.01, 0.05, 0.02)
+R173 TEST front=(-5.20, 0.00, 1.00, 1.00) frames=13 history=6 ms=4.4791
+R173 RT preparing hardware query
+R173 RT ready Vulkan KHR_ray_query faces=251848 resolution=320x256 centre=(-5.20, -0.02, 0.00) traceMs=5.272
+ROUND BENCH done=True gallery (-5.20, 0.00, 1.00, 1.00) 22 ms=4.4137 gone=True

@@ -1,0 +1,5 @@
+R172 city upper=486 shops=216 trim=14040 ridges=10752
+R160 BENCH name=StreetCam173OldNightPhoto tier=3 target=3 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=False vsync=0 timings=True
+R172 ACTIVE tick=175 tier=3 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=17 mirrors=0 wet=197 cars=4
+R170 DATA slot=0 mode=4 checks=2072 yields=0 sprays=1119 ai=2185 wipes=23 long=0.7228 water=1.000 drainage=0.5890 practice=False
+ROUND BENCH done=True

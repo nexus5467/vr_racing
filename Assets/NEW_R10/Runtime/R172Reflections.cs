@@ -18,7 +18,12 @@ namespace VRRacing.Desktop
         static RenderTexture road;
         static CommandBuffer buffer;
         static XrViewDirector view;
-        static int last=-1;
+        static int last=-1,visible,near;
+        public static int WakeSegments=>R173Wake.Live;
+        public static int WakeFrames=>R173Wake.Frames;
+        public static int WakeWriterMask=>R173Wake.Writers;
+        public static Texture Wake=>R173Wake.Field;
+        public static int WakeWidth=>Wake?Wake.width:0;
         public static int Bodies{get;private set;}
         public static int Frames{get;private set;}
         public static int Width=>road?road.width:0;
@@ -34,21 +39,23 @@ namespace VRRacing.Desktop
         static void Reset(){
             RenderPipelineManager.beginCameraRendering-=CameraBegin;
             Bodies=Frames=RearCars=RearFrames=HeadPairs=TailPairs=0;last=-1;
-            view=null;
+            visible=near=0;view=null;
         }
         internal static void Bind(XrViewDirector v){
             view=v;
+            R173Wake.Bind();
             RenderPipelineManager.beginCameraRendering-=CameraBegin;
             RenderPipelineManager.beginCameraRendering+=CameraBegin;
         }
         internal static void Dispose(){
             RenderPipelineManager.beginCameraRendering-=CameraBegin;
+            R173Wake.Dispose();
             Shader.SetGlobalTexture(Image,null);
             Shader.SetGlobalVector(Info,Vector4.zero);
             if(buffer!=null){buffer.Release();buffer=null;}
             if(road){road.Release();Object.Destroy(road);road=null;}
             System.Array.Clear(sources,0,sources.Length);
-            view=null;Bodies=RearCars=HeadPairs=TailPairs=0;last=-1;
+            visible=near=0;view=null;Bodies=RearCars=HeadPairs=TailPairs=0;last=-1;
         }
         internal static bool Following(Transform root){
             var race=R162Rivals.Current;
@@ -87,22 +94,36 @@ namespace VRRacing.Desktop
             Bodies=0;
             Shader.SetGlobalVector(Info,Vector4.zero);
             var race=R162Rivals.Current;
-            if(!race||R170Weather.Wet<.025f||R164Course.Relocated||R164Course.PlayerStage>=6)return;
+            if(R170Weather.Wet<.002f||R164Course.Relocated||R164Course.PlayerStage>=6){
+                visible=near=0;return;
+            }
             bool eco=view.XrActive||R160Quality.Tier==0;
             bool high=R172Quality.Ultra&&!eco;
+            R173Wake.Draw(context,eco,high);
+            if(!race||R170Weather.Wet<.025f){visible=near=0;return;}
             float radius=high?58:eco?24:40;
             int cap=high?7:eco?2:4;
             var eye=c.transform.position;
             var ahead=c.transform.forward;
-            int count=0;
+            int count=0,held=visible,detail=near;
+            // R14.33. Keep a small hysteresis band for both the capped fleet
+            // and the near-mesh switch. Reject cars outside the horizontal FOV.
+            visible=near=0;
+            var side=c.transform.right;
+            float tan=1/Mathf.Max(.08f,Mathf.Abs(c.nonJitteredProjectionMatrix.m00));
             for(int i=0;i<race.Count&&i<sources.Length;i++){
                 var root=race.DriverRoot(i);
-                if(!root||!root.gameObject.activeInHierarchy)continue;
+                if(!root||!root.gameObject.activeInHierarchy||race.Airborne(i))continue;
                 var d=root.position-eye;float sq=d.sqrMagnitude;
-                if(sq>radius*radius||Vector3.Dot(d,ahead)<-2)continue;
+                float forward=Vector3.Dot(d,ahead),offset=Mathf.Abs(Vector3.Dot(d,side));
+                if(sq>radius*radius||forward< -2||offset>(Mathf.Max(0,forward)+2.7f)*tan+2.9f)continue;
                 var car=sources[i];
                 if(!car||car.transform!=root)car=sources[i]=root.GetComponent<R163Models>();
                 if(!car||!car.Body||!car.Body.enabled||car.Body.forceRenderingOff||!car.Finish||!car.RoadMesh)continue;
+                int id=1<<i;
+                if(high&&sq<((detail&id)!=0?256:196))near|=id;
+                if((held&id)!=0)sq*=.78f;
+                if(offset>Mathf.Max(0,forward)*tan+1.7f)sq*=2;
                 int j=count++;
                 while(j>0&&cost[j-1]>sq){cost[j]=cost[j-1];order[j]=order[j-1];--j;}
                 cost[j]=sq;order[j]=i;
@@ -126,12 +147,14 @@ namespace VRRacing.Desktop
             var vp=GL.GetGPUProjectionMatrix(c.nonJitteredProjectionMatrix,true)*c.worldToCameraMatrix;
             buffer.SetGlobalMatrix(Pass,vp);
             buffer.SetGlobalVector(Eye,new Vector4(eye.x,eye.y,eye.z,R171Event.City));
-            buffer.SetGlobalVector(Axis,new Vector4(ahead.x,ahead.y,ahead.z,0));
+            buffer.SetGlobalVector(Axis,new Vector4(ahead.x,ahead.y,ahead.z,radius));
             for(int i=0;i<count&&i<cap;i++){
                 var source=sources[order[i]];
                 int pass=source.RoadPass;
                 if(pass<0)continue;
-                var mesh=high&&cost[i]<196?source.CloseRoadMesh:source.RoadMesh;
+                int flag=1<<order[i];
+                visible|=flag;
+                var mesh=(near&flag)!=0&&source.CloseRoadMesh?source.CloseRoadMesh:source.RoadMesh;
                 buffer.DrawMesh(mesh,source.transform.localToWorldMatrix,source.Finish,0,pass);
                 ++Bodies;
             }

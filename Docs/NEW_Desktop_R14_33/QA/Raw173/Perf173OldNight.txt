@@ -1,0 +1,36 @@
+R161 EVENT exit.skyReady f=0 real=0.653303 ms=0.081 count=0
+R161 EVENT bridge.request f=1 real=1.724549 ms=0.133 count=0
+R160 BENCH name=Perf173OldNight tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT bridge.ready f=3 real=1.822434 ms=98.019 count=0
+R161 EVENT ocean.request f=3 real=1.823750 ms=0.020 count=1
+R161 EVENT ocean.ready f=5 real=4.260799 ms=2437.070 count=0
+R161 EVENT ocean.restore f=5 real=4.260913 ms=0.002 count=2
+R161 EVENT ocean.roots f=5 real=4.261490 ms=0.240 count=5
+R161 EVENT ocean.companion f=6 real=4.277697 ms=1.760 count=0
+R161 EVENT ocean.voices f=7 real=4.305439 ms=19.365 count=0
+R161 EVENT ocean.skins f=8 real=4.319197 ms=2.486 count=0
+R161 EVENT ocean.detailFinished f=26 real=4.437692 ms=182.539 count=9101
+R161 EVENT bridge.lods f=37 real=4.499816 ms=2679.376 count=612
+R161 EVENT ocean.exitIndex f=38 real=4.509837 ms=0.001 count=946
+R161 EVENT ocean.primed f=39 real=4.514702 ms=0.001 count=18
+R161 EVENT bridge.primed f=50 real=4.569459 ms=0.001 count=4
+R161 EVENT bridge.detailFinished f=53 real=4.582924 ms=2763.476 count=10037
+R161 EVENT bridge.prepared f=58 real=4.606527 ms=47.403 count=10
+R172 ACTIVE tick=175 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=25 wet=173 cars=4
+R172 ACTIVE tick=385 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=46 wet=383 cars=2
+R161 EVENT city.enter f=1674 real=10.596079 ms=0.001 count=0
+R161 EVENT city.stop f=1702 real=10.688574 ms=0.018 count=5013
+R161 EVENT bridge.prefilter f=7312 real=26.598073 ms=0.001 count=6013
+R161 EVENT bridge.swap f=7312 real=26.598752 ms=0.680 count=6751
+R172 ACTIVE tick=7450 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=549 wet=677 cars=0
+R161 EVENT ocean.plan f=8550 real=29.549609 ms=1.358 count=392
+R161 EVENT ocean.children f=8789 real=30.068324 ms=0.001 count=392
+R161 EVENT ocean.waveFrames f=8789 real=30.068367 ms=0.000 count=23
+R161 EVENT ocean.peakMicroseconds f=8789 real=30.068376 ms=0.001 count=643
+R161 EVENT ocean.cut f=8795 real=30.084472 ms=0.263 count=946
+R161 EVENT finale.switch f=10862 real=35.357917 ms=1.495 count=628
+R161 EVENT finale.fork f=10862 real=35.364761 ms=0.058 count=0
+R172 ACTIVE tick=12000 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=799 wet=677 cars=0
+R164 RESULT Perf173OldNight stageMask=127 gates=14 launches=1 finished=True elapsed=635.294 slot=0 level=1 P=1 gap=0.000 pass=6 loss=2 chimes=10 best=True splits=7 practice=False valid=True cross=1 park=False hud=True isolated=True locked=True crossings=2
+R165 DATA draws=13031 mirrors=851 field=8 active=7 parked=False end=1 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=51 blocks=4 rubs=0 lift=161 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=0.00 safe=False
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13034 wall=38.20

@@ -1,0 +1,1 @@
+CPU contact replay passed. 6000 steps, 32 contacts per step, 768 slots. Skips, teleports, dry and stationary rejection, both spacing thresholds, wraparound, expiry verified.

@@ -20,6 +20,17 @@ Shader "VRRacing/BridgeSky"
 {
     Properties
     {
+        [HideInInspector] _Dive173 ("Underwater depth (-1 above)",Float) = -1
+        [HideInInspector] _ShallowTop ("MidSea Starlit Top", Color) = (0.095, 0.195, 0.365, 1)
+        [HideInInspector] _ShallowMid ("MidSea Mid Water (matches Fog)", Color) = (0.045, 0.105, 0.215, 1)
+        [HideInInspector] _ShallowBottom ("MidSea Deep Floor", Color) = (0.018, 0.045, 0.105, 1)
+        [HideInInspector] _DeepTop ("Abyss Top", Color) = (0.022, 0.048, 0.108, 1)
+        [HideInInspector] _DeepMid ("Abyss Mid Water (matches Fog)", Color) = (0.012, 0.026, 0.062, 1)
+        [HideInInspector] _DeepBottom ("Abyss Floor", Color) = (0.005, 0.010, 0.025, 1)
+        [HideInInspector] _SunGlowColor ("Underwater Starlight Window Color", Color) = (0.48, 0.64, 0.92, 1)
+        [HideInInspector] _CosmicRimTint ("Subtle Cosmic Violet Edge Tint", Color) = (0.45, 0.19, 0.38, 1)
+        [HideInInspector] _SunGlowStrength ("Underwater Starlight Window Strength", Range(0, 2.5)) = 0.65
+        [HideInInspector] _RayStrength ("Volumetric Light Curtain Strength", Range(0, 1.5)) = 0.24
         [HideInInspector] _StartMap ("Approach cubemap", Cube) = "black" {}
         [HideInInspector] _StartTint ("Approach color", Color) = (1,1,1,1)
         [HideInInspector] _StartGain ("Approach intensity", Float) = 0
@@ -115,6 +126,7 @@ Shader "VRRacing/BridgeSky"
             #pragma shader_feature_local _USE_BAKED_SKY_CUBEMAP
 
             #include "BridgeSkyCommon.hlsl"
+            #include "Assets/_Game/Environment/OceanTunnel/Shaders/R173Submerged.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl"
             TEXTURECUBE(_StartMap);
             SAMPLER(sampler_StartMap);
@@ -146,6 +158,7 @@ Shader "VRRacing/BridgeSky"
             half4 frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                UNITY_BRANCH if(_Dive173>=0.0)return Submerged173(normalize(i.dir),_Dive173);
 
                 // 石林段 _Blend=0 时跳过全部星空/行星环/流星计算，避免浪费 VR 片元算力
                 UNITY_BRANCH if (_StartGain > 0.0 && _Blend <= 0.001)

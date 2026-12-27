@@ -1,0 +1,184 @@
+"""Generate repeatable, matched R14.32/R14.33 offscreen CPU-wall replay reports.
+Run in the directory containing Perf173{Old,}{Night,Dry,Wild} .log/.csv/_detail.csv.
+Use --archive Raw173 to export the minimum inputs for an offline rerun. No packages.
+"""
+import argparse, csv, gzip, io, math, re, statistics
+from pathlib import Path
+
+CASES={'Night':'城市雨夜','Dry':'干地','Wild':'干地激烈'}
+WINDOWS={
+    'Bridge':('大桥',4,0,99999),
+    'BridgeEntry':('桥头 0–200 m',4,0,200),
+    'Plan':('下潜准备 280–569 m',5,280,569),
+    'Dive':('入水 570–950 m',5,570,950),
+    'Core':('入水核心 706–834 m',5,706,834),
+    'Ocean':('海底全段',5,0,99999),
+    'Course':('全程',None,0,99999),
+    'Grid':('发车准备',None,0,99999),
+}
+ATTR=re.compile(r'(\w+)=([^\s]+)')
+def flags(s):
+    return dict(ATTR.findall(s))
+def ensure(ok,message):
+    if not ok:raise ValueError(message)
+def one(lines,prefix):
+    hits=[s for s in lines if s.startswith(prefix)]
+    ensure(len(hits)==1,'missing or duplicate log line '+prefix)
+    return hits[0]
+def read_text(folder,name):
+    path=folder/name
+    if path.is_file():raw=path.read_bytes()
+    elif name.endswith('.log'):raw=path.with_suffix('.txt').read_bytes()
+    else:raw=gzip.decompress((folder/(name+'.gz')).read_bytes())
+    return raw.decode('utf-8-sig',errors='replace')
+def export(folder,name,data):
+    if folder is None:return
+    folder.mkdir(parents=True,exist_ok=True)
+    if name.endswith('.log'):
+        keep=('R160 BENCH name=','R161 EVENT ','R164 RESULT ','R165 DATA ','R172 ACTIVE ','R173 ACTIVE ','ROUND BENCH ')
+        selected=[s for s in data.splitlines() if s.startswith(keep) or 'Exception:' in s or 'Shader error' in s]
+        (folder/(name[:-4]+'.txt')).write_bytes(('\n'.join(selected)+'\n').encode())
+    else:(folder/(name+'.gz')).write_bytes(gzip.compress(data.encode(),compresslevel=5,mtime=0))
+def csv_file(name,records):
+    with Path(name).open('w',encoding='utf8',newline='') as out:
+        writer=csv.DictWriter(out,fieldnames=list(records[0]),lineterminator='\n')
+        writer.writeheader();writer.writerows(records)
+def text_table(header,lines):
+    return ['| '+' | '.join(header)+' |','|'+'---|'*len(header)]+['| '+' | '.join(map(str,row))+' |' for row in lines]+['']
+def windows(data,key):
+    if key=='Grid':return data[:120]
+    if key=='Course':return data[120:]
+    _,stage,lo,hi=WINDOWS[key]
+    return [r for r in data[120:] if r['s']==stage and lo<=r['m']<=hi]
+def collect(folder,stem,case,version,archive=None):
+    log=read_text(folder,stem+'.log')
+    lines=log.splitlines()
+    ensure('Exception:' not in log and 'Shader error' not in log,stem+' runtime error')
+    bench=one(lines,'R160 BENCH name=')
+    spec=flags(bench)
+    platform=re.search(r'backend=(.*?) gpu=(.*?) cpu=(.*?) vram=',bench)
+    ensure(platform and spec['name']==stem and spec['tier']=='1' and spec['dimensions']=='1600x900' and spec['camera']=='True' and spec['xr']=='False' and spec['vsync']=='0',bench)
+    result=flags(one(lines,'R164 RESULT '))
+    race=flags(one(lines,'R165 DATA '))
+    done=flags(one(lines,'ROUND BENCH '))
+    ensure(done['done']=='True' and done['stage']=='6' and result['stageMask']=='127' and result['finished']=='True' and result['valid']=='True' and race['field']=='8' and race['active']=='7',stem+' incomplete eight car run')
+    camera=[flags(s) for s in lines if s.startswith(('R172 ACTIVE ','R173 ACTIVE ')) and ' size=' in s and ' mode=' in s]
+    ensure(camera and all(c['mode']=='0' and c['size']=='1600x900' and c['msaa']=='2' for c in camera),stem+' missing native 2xMSAA evidence')
+    events={}
+    for line in lines:
+        if not line.startswith('R161 EVENT '):continue
+        key=line.split()[2]
+        if not key.startswith(('ocean.','bridge.')):continue
+        a=flags(line)
+        ensure(key not in events,stem+' duplicate '+key)
+        events[key]=dict(case=stem,version=version,event=key,frame=int(a['f']),elapsed_real_s=a['real'],ms=a['ms'],count=int(a['count']))
+    def n(k):return events[k]['count']
+    def f(k):return events[k]['frame']
+    ensure(n('ocean.plan')==n('ocean.children')>0 and n('ocean.exitIndex')>=n('ocean.cut')>0,stem+' incomplete object list')
+    ensure(f('bridge.prepared')<f('bridge.swap')<f('ocean.plan')<f('ocean.cut') and n('ocean.primed')>0 and n('bridge.primed')>0,stem+' unprimed')
+    if version=='R14.33':
+        ensure(n('ocean.planSlices')>1 and n('ocean.keepSky')==1 and n('bridge.core')>0,stem+' expected new stream events')
+        ensure(n('ocean.waveStart')==n('ocean.plan') and f('ocean.plan')<f('ocean.waveStart')<=f('ocean.waterline')<=f('ocean.keepSky')<=f('ocean.cut'),stem+' inconsistent entry')
+    plain=read_text(folder,stem+'.csv')
+    data=[]
+    for i,row in enumerate(csv.DictReader(io.StringIO(plain))):
+        frame=int(row['frame']);wall=float(row['wall_ms'])
+        ensure(int(row['tick'])==i and math.isfinite(wall) and wall>0 and (not data or frame>data[-1]['f']),stem+' bad tick '+str(i))
+        data.append(dict(f=frame,i=i,s=int(row['stage']),m=int(row['metres']),v=wall,gc=int(row['gc0']),mirror=int(row['mirror_frames'])))
+    ensure(len(data)==int(done['ticks']) and len(data)>12000,stem+' incomplete sample file')
+    summaries=[];picked={}
+    for key in WINDOWS:
+        section=windows(data,key)
+        ensure(len(section)>=20,stem+' missing '+key)
+        times=[r['v'] for r in section]
+        pct=statistics.quantiles(times,n=100,method='inclusive')
+        slow=sorted(section,key=lambda r:-r['v'])
+        top=slow[0]
+        summaries.append(dict(case=stem,version=version,scenario=case,window=key,section=WINDOWS[key][0],cars=8,frames=len(times),
+            mean=round(statistics.fmean(times),5),median=round(statistics.median(times),5),p95=round(pct[94],5),p99=round(pct[98],5),peak=top['v'],
+            peak_stage=top['s'],peak_metres=top['m'],peak_frame=top['f'],over11=sum(v>11.11 for v in times),over16=sum(v>16 for v in times)))
+        for rank,r in enumerate(slow,1):
+            if rank>3 and r['v']<=11.11:break
+            picked.setdefault(r['f'],[]).append(key)
+    detail=read_text(folder,stem+'_detail.csv')
+    loops={int(l['frame']):l for l in csv.DictReader(io.StringIO(detail)) if int(l['frame']) in picked}
+    ensure(len(loops)==len(picked),stem+' missing phase data')
+    outliers=[]
+    for r in data:
+        if r['f'] not in picked:continue
+        fid=r['f'];d=loops[fid]
+        name=max((k for k in d if k!='frame'),key=lambda k:float(d[k]))
+        prev=data[max(0,r['i']-1)]
+        near=min(events.values(),key=lambda q:abs(fid-q['frame']))
+        delta=fid-near['frame']
+        outliers.append(dict(case=stem,version=version,windows='|'.join(picked[fid]),stage=r['s'],metres=r['m'],frame=fid,wall_ms=r['v'],
+            largest_phase=name,phase_ms=d[name],late_ms=d['ScriptRunBehaviourLateUpdate'],loading_ms=d['UpdatePreloading'],
+            rendering_ms=d['FinishFrameRendering'],present_wait_ms=d['WaitForLastPresentationAndUpdateTime'],
+            gc0_delta=r['gc']-prev['gc'],mirror_delta=r['mirror']-prev['mirror'],
+            nearest_event_within_30=near['event'] if abs(delta)<=30 else '',offset_frames=delta if abs(delta)<=30 else ''))
+    for suffix,src in [('.log',log),('.csv',plain),('_detail.csv',detail)]:export(archive,stem+suffix,src)
+    return platform.groups(),summaries,list(events.values()),outliers
+
+def render(platform,records,events,outliers,cases,baseline):
+    backend,gpu,cpu=platform
+    title='R14.32 同轮重建基线' if baseline else 'NEW R14.33 · 大桥与海底入水前后对照'
+    md=['# '+title,'',f'{cpu}，{gpu}，{backend}。812 驾驶位，八车，1600 × 900，均衡档，原生 2× MSAA，垂直同步关闭。每组单独启动，固定 0.05 秒模拟步长，单次完整离屏重放。','',
+        '下表单位为毫秒，数值越小越好。wall_ms 是相邻采样间的实时时间，包含相机绘制、CPU 提交、驱动等待和系统调度。它不代表显示屏刷新率、独立 GPU 耗时或头显帧率。城市雨夜指开局天气，后续路段仍遵循游戏自己的天气过渡。','',
+        '全程排除开头 120 个发车准备样本，另行统计。大桥对应阶段 4，海底对应阶段 5。桥头、准备、入水和核心区间均按各阶段的赛道里程取闭区间。各窗口有重叠，不能相加。P95 与 P99 使用线性插值，核心区间只有约 66 帧，极端值应结合完整入水区间解读。','']
+    rows={(r['scenario'],r['version'],r['window']):r for r in records}
+    versions=['R14.32'] if baseline else ['R14.32','R14.33']
+    fmt=lambda v:f'{v:.3f}'
+    changes=[]
+    if not baseline:
+        md+=['## 同工况对照','','同轮重建的 R14.32 在前，R14.33 在后。变化率用新版减旧版后除以旧版，负值表示耗时下降。单轮数据允许观察局部变化，无法证明所有机器都能稳定复现。','']
+        for key in WINDOWS:
+            for case in cases:
+                old,new=[rows[case,version,key] for version in versions]
+                row=dict(scenario=case,window=key,old_n=old['frames'],new_n=new['frames'])
+                for metric in ('mean','p95','p99','peak'):
+                    row['old_'+metric]=old[metric];row['new_'+metric]=new[metric]
+                    row['delta_pct_'+metric]=round((new[metric]/old[metric]-1)*100,3)
+                changes.append(row)
+        def arrow(r,k):return fmt(r['old_'+k])+' → '+fmt(r['new_'+k])
+        md+=text_table(['区间','工况','均值','P95','P99','P99 变化','最慢帧'],
+            [[WINDOWS[r['window']][0],CASES[r['scenario']],arrow(r,'mean'),arrow(r,'p95'),arrow(r,'p99'),f"{r['delta_pct_p99']:+.1f}%",arrow(r,'peak')] for r in changes if r['window'] in ('Bridge','Dive','Core','Course')])
+        csv_file('Changes173.csv',changes)
+    md+=['## 运行日志中的预热与交接','','主桥数量是主桥和海平面额外扫描的 MeshRenderer 数。预热两列是登记的材质变体数，无法据此断定驱动已缓存全部绘制管线。波次为子物件分批启用的帧数。单批峰值来自主线程计时，单位为微秒。','']
+    by_event={(r['case'],r['event']):r for r in events}
+    def count(stem,event):return by_event.get((stem,event),{}).get('count','—')
+    def at(stem,event):return by_event.get((stem,event),{}).get('frame','—')
+    md+=text_table(['用例','主桥数量','桥预热','海底预热','队列分帧','队列单帧峰值 μs','波次','启用峰值 μs','启用项','共用天空'],
+        [[r['case']]+[count(r['case'],event) for event in ('bridge.core','bridge.primed','ocean.primed','ocean.planSlices','ocean.planPeakUs','ocean.waveFrames','ocean.peakMicroseconds','ocean.children','ocean.keepSky')] for r in records if r['window']=='Bridge'])
+    md+=['下表给出各事件帧号。共用天空为 1 表示入水时走同一运行时天空材质，破折号表示旧版没有该观测点。队列完成的事件耗时只计最后一个切片，跨帧请求及准备耗时会包含调度等待。','']
+    md+=text_table(['用例','桥预热','静态列表完成','桥面交接','海底队列完成','开始启用','越过水线','天空过渡','隐藏大桥','启用结束'],
+        [[r['case']]+[at(r['case'],event) for event in ('bridge.primed','bridge.prepared','bridge.swap','ocean.plan','ocean.waveStart','ocean.waterline','ocean.keepSky','ocean.cut','ocean.children')] for r in records if r['window']=='Bridge'])
+    md+=['## 分段样本与慢帧','','所有样本均保留，含最慢帧。里程为该阶段的相对距离。超过阈值的帧数用于观察长尾，11.11 和 16 毫秒仅为统计阈值。','']
+    md+=text_table(['区间','用例','帧数','均值','P95','P99','最大值','阶段 / 米','帧号','>11.11','>16'],
+        [[r['section'],r['case'],r['frames'],fmt(r['mean']),fmt(r['p95']),fmt(r['p99']),fmt(r['peak']),f"{r['peak_stage']} / {r['peak_metres']}",r['peak_frame'],r['over11'],r['over16']] for key in WINDOWS for r in records if r['window']==key])
+    md+=['[分段统计](Bridge173.csv)　[加载与预热](Events173.csv)　[慢帧明细](Slow173.csv)'+('' if baseline else '　[变化率](Changes173.csv)'),'',
+        'Slow173.csv 每个区间列出最慢三帧以及超过 11.11 毫秒的全部帧，相同帧去重。循环计时按帧号关联，部分大项含有子阶段，不可相加。LateUpdate 含主动相机绘制，GC 和镜面计数差取相邻两次采样，事件偏移为当前帧号减最近事件帧号。帧号相邻只能说明时间关系，不能据此归因。']
+    csv_file('Bridge173.csv',records);csv_file('Events173.csv',events);csv_file('Slow173.csv',outliers)
+    Path('Bridge173.md').write_bytes(('\n'.join(md)+'\n').encode('utf8'))
+    for r in records:
+        if r['window'] in ('Bridge','Dive','Core'):
+            print(r['case'],r['window'],r['frames'],'mean',fmt(r['mean']),'P95',fmt(r['p95']),'P99',fmt(r['p99']),'max',fmt(r['peak']),'at',r['peak_metres'])
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--inputs',type=Path,default=Path.cwd())
+    parser.add_argument('--archive',type=Path,help='optional compressed reproducibility package')
+    parser.add_argument('--baseline-only',action='store_true',help='produce R14.32 diagnostics only')
+    parser.add_argument('--cases',choices=list(CASES),nargs='+',default=list(CASES))
+    args=parser.parse_args()
+    ensure(len(set(args.cases))==len(args.cases),'duplicate case')
+    if args.archive:ensure(args.archive.resolve()!=args.inputs.resolve(),'archive needs a separate directory')
+    records=[];events=[];outliers=[];platform=None
+    for prefix,version in [('Old','R14.32'),('','R14.33')]:
+        if not prefix and args.baseline_only:break
+        for case in args.cases:
+            stem='Perf173'+prefix+case
+            hw,rec,log,slow=collect(args.inputs,stem,case,version,args.archive)
+            if platform is None:platform=hw
+            ensure(hw==platform,stem+' mixed hardware')
+            records.extend(rec);events.extend(log);outliers.extend(slow)
+    render(platform,records,events,outliers,args.cases,args.baseline_only)
+if __name__=='__main__':main()

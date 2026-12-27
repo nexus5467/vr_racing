@@ -230,12 +230,22 @@ namespace VRRacing.BridgeExt
 
             if (!PausedByExternalStreamer)
                 ApplyAtmosphere(distanceToSeam);
+            else _fullSky=false;
         }
 
         // ---------------------------------------------------------------- 氛围
 
+        // The bridge owns a runtime instance, never a project material.
+        internal Material RuntimeSky => _runtimeBridgeSky;
+        bool _fullSky;
         void ApplyAtmosphere(float along)
         {
+            // R14.33. Once both curves reach their plateau, avoid invalidating
+            // ambient probes and shader state every frame. Reapply on reversal,
+            // an external sky change, reset or after the ocean takes control.
+            bool full=along>=atmoEnd && along>=seaDoneAt;
+            if(full && _fullSky && _runtimeBridgeSky && RenderSettings.skybox==_runtimeBridgeSky)return;
+            _fullSky=full;
             // 主过渡系数
             float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(atmoStart, atmoEnd, along));
             atmoT = t;
@@ -294,6 +304,7 @@ namespace VRRacing.BridgeExt
             if (_runtimeBridgeSky != null) _runtimeBridgeSky.SetFloat(ID_BLEND, 0f);
             if (bridgeSky != null) bridgeSky.SetFloat(ID_BLEND, 0f);
             if (bridgeSea != null) bridgeSea.SetFloat(ID_ALPHA, 0f);
+            _fullSky=false;
             atmoT = 0f;
             seaAlpha = 0f;
         }

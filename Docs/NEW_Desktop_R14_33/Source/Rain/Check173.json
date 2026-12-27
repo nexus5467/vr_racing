@@ -1,0 +1,42 @@
+{
+  "wake-vs bytes": 1724,
+  "wake-ps bytes": 2340,
+  "rivals-vs bytes": 5792,
+  "rivals-ps bytes": 636,
+  "track-wet-ps bytes": 16416,
+  "194mm crest at 0,100,250,450,600ms [mm]": [
+    126,
+    168,
+    230,
+    314,
+    376
+  ],
+  "229mm crest at 0,100,250,450,600ms [mm]": [
+    145,
+    186,
+    249,
+    332,
+    394
+  ],
+  "239mm crest at 0,100,250,450,600ms [mm]": [
+    150,
+    191,
+    254,
+    337,
+    399
+  ],
+  "266mm crest at 0,100,250,450,600ms [mm]": [
+    164,
+    205,
+    268,
+    351,
+    413
+  ],
+  "tiling continuity samples": 6000,
+  "wake samples": 163812,
+  "full puddle remaining at t0 / t360 / t720": [
+    0.3448,
+    0.6473,
+    1
+  ]
+}
