@@ -1,0 +1,16 @@
+Windows archive extraction startup
+R155 stand 0 paint=1 wheels=True spec=0/0/0/1
+R155 stand 1 paint=1 wheels=True spec=0/1/0/0
+R155 stand 2 paint=1 wheels=True spec=0/2/0/2
+R155 stand 3 paint=1 wheels=True spec=0/3/0/0
+R155 stand 4 paint=1 wheels=True spec=0/4/0/1
+R155 stand 5 paint=1 wheels=True spec=0/5/0/3
+R155 stand 6 paint=1 wheels=True spec=0/6/0/0
+R155 stand 7 paint=1 wheels=True spec=0/7/0/0
+R155 stand 8 paint=1 wheels=True spec=0/8/0/0
+R155 stand 9 paint=1 wheels=True spec=0/9/0/0
+R155 stand 10 paint=1 wheels=True spec=0/10/0/2
+R155 stand 11 paint=1 wheels=True spec=0/11/0/0
+R147 showroom ready exhibits=12
+R150 display ready CAB3 1
+R150 display ready CAB3 0

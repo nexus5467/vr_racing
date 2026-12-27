@@ -1,0 +1,105 @@
+R176 Hide 512x512 linear shared
+R174 812 lock seated 231 vertices
+R175 Crystal covers=True source=330/329 windscreen=True
+R174 812 R174Studio vertices=107433 triangles=202316
+R176 Coach slot=9 gallery=True faces=5964 anchorMM=0.062
+R177 panel PG86_Body gallery=True moved=771 normals=763 anchors=791/875
+R175 Coach PG86_Bumper_B_1 moved=321 normals=310 total=848 adjustedBase=68 maxMM=4.9311 frozen=10 limited=0
+R175 Coach PG86_Bumper_F_2 moved=652 normals=538 total=2311 adjustedBase=0 maxMM=0.0005 frozen=0 limited=0
+R175 Coach PG86_Hood_2 moved=172 normals=170 total=793 adjustedBase=0 maxMM=0.0112 frozen=0 limited=0
+R177 panel PG86_Trunk gallery=True moved=456 normals=462 anchors=526/526
+R175 Coach PG86_Wing_L moved=185 normals=179 total=592 adjustedBase=20 maxMM=6.3235 frozen=6 limited=0
+R175 Coach PG86_Wing_R moved=187 normals=181 total=588 adjustedBase=20 maxMM=6.3108 frozen=6 limited=0
+R177 COACH slot=9 gallery=True panels=2 moved=1227 normals=1225 cabin=3376
+R176 Coach slot=10 gallery=True faces=3892 anchorMM=0.001
+R177 panel G34_Body gallery=True moved=751 normals=753 anchors=787/863
+R177 panel G34_Bumper_B_3 gallery=True moved=551 normals=515 anchors=607/613
+R177 panel G34_Bumper_F_2 gallery=True moved=918 normals=828 anchors=1142/1145
+R177 panel G34_Hood_2 gallery=True moved=156 normals=152 anchors=156/198
+R177 panel G34_Trunk gallery=True moved=311 normals=258 anchors=457/457
+R177 panel G34_Wing_L gallery=True moved=196 normals=187 anchors=197/216
+R177 panel G34_Wing_R gallery=True moved=196 normals=187 anchors=197/216
+R177 COACH slot=10 gallery=True panels=7 moved=3079 normals=2880 cabin=3616
+R176 Coach slot=11 gallery=True faces=4420 anchorMM=0.057
+R177 panel GMS_4x4_Body gallery=True moved=1394 normals=1371 anchors=1529/1776
+R177 panel GMS_4x4_Bumper_Front gallery=True moved=900 normals=922 anchors=924/924
+R177 panel GMS_4x4_Hood gallery=True moved=138 normals=136 anchors=138/138
+R177 panel GMS_4x4_Trunk gallery=True moved=80 normals=123 anchors=201/228
+R177 COACH slot=11 gallery=True panels=4 moved=2512 normals=2552 cabin=2408
+R147 showroom ready exhibits=12
+R177 rear ready race=False lamps=28800 aero=51574
+R173 RT preparing hardware query
+R177 parked ready=12 faces=30354 bytes=355536
+R177 rear tier race=False near=True
+R173 RT ready Vulkan KHR_ray_query faces=363608 resolution=400x320 centre=(-5.20, -0.02, 0.00) traceMs=5.514
+R176 Studio active 192x192x6 batches=7 bay=0
+R174 TEST front=(-5.20, 0.00, 1.00, 1.00) frames=10 history=10 ms=5.5319 activeTris=750543 hall=2350018
+R177 REFLECTION mask=FFE submissions=39 pixels=1897
+R176 SURVEY warm=3 submitted=18 bay=0
+R174 TEST idle from=10 end=10 history=10
+R173 RT preparing hardware query
+R173 RT ready Vulkan KHR_ray_query faces=363608 resolution=400x320 centre=(-5.20, -0.02, 0.00) traceMs=6.671
+R174 TEST pose=Side t=16 history=6 ms=5.4659 visible=750543
+R174 TEST pose=Lens t=22 history=6 ms=5.5172 visible=750543
+R174 TEST pose=Grille t=28 history=6 ms=5.1142 visible=750543
+R174 TEST pose=Arch t=34 history=6 ms=5.4522 visible=751543
+R174 TEST pose=Hood t=40 history=6 ms=5.7413 visible=750543
+R174 TEST pose=Seam t=46 history=6 ms=5.4112 visible=751543
+R174 TEST pose=Wheel t=52 history=6 ms=5.6014 visible=751543
+R174 TEST pose=Glass t=58 history=6 ms=5.6771 visible=751543
+R176 REFRACT active=True bay=0
+R176 MATERIAL hide=512x512
+R174 TEST pose=Hall t=65 history=5 ms=5.3761 visible=750543
+R174 TEST pose=Roof t=71 history=5 ms=5.0959 visible=750543
+R174 TEST pose=Handle t=77 history=5 ms=5.0548 visible=751543
+R174 TEST pose=Tail t=83 history=5 ms=5.2915 visible=750543
+R174 TEST pose=Haunch t=89 history=5 ms=5.2081 visible=751543
+R174 TEST pose=TailLens t=95 history=5 ms=5.5075 visible=751543
+R174 TEST pose=Pipes t=101 history=5 ms=5.7052 visible=751543
+R174 TEST pose=Apron t=107 history=5 ms=5.3998 visible=751543
+R174 TEST pose=Corner t=113 history=5 ms=5.4192 visible=751543
+R174 TEST pose=Gleam t=119 history=5 ms=5.2362 visible=751543
+R174 TEST pose=Shut t=125 history=5 ms=5.3897 visible=751543
+R174 TEST shared hinge shell and key backing OK
+R174 TEST pose=Door t=131 history=5 ms=5.4619 visible=1027158
+R174 TEST pose=Open t=137 history=5 ms=5.1978 visible=1027158
+R174 TEST pose=Trim t=143 history=5 ms=6.9592 visible=1027158
+R174 TEST pose=Pilot t=149 history=5 ms=5.1807 visible=1027158
+R174 TEST pose=Cluster t=155 history=5 ms=5.2828 visible=1027158
+R174 TEST pose=Entry t=161 history=5 ms=5.6721 visible=1027158
+R175 Lever follows hinge
+R175 Lever restored with pocket
+R175 MOULD slot=0 found=True texture=True
+R177 rear tier race=False near=False
+R175 MOULD slot=1 found=True texture=True
+R175 MOULD slot=2 found=True texture=True
+R175 MOULD slot=3 found=True texture=True
+R175 MOULD slot=4 found=True texture=True
+R175 MOULD slot=5 found=True texture=True
+R175 MOULD slot=6 found=True texture=True
+R177 rear tier race=False near=True
+R175 MOULD slot=7 found=True texture=True
+R177 rear tier race=False near=False
+R175 MOULD slot=8 found=True texture=True
+R175 MOULD slot=9 found=True texture=True
+R176 TRIM i=9 k=0 found=True active=True
+R177 NEAR slot=9 cabin=3376 visible=True panels=2
+R176 TRIM i=9 k=1 found=True active=False
+R176 TRIM i=9 k=2 found=True active=False
+R175 MOULD slot=10 found=True texture=True
+R176 TRIM i=10 k=0 found=True active=True
+R177 NEAR slot=10 cabin=3616 visible=True panels=7
+R176 TRIM i=10 k=1 found=True active=False
+R176 TRIM i=10 k=2 found=True active=False
+R175 MOULD slot=11 found=True texture=True
+R176 TRIM i=11 k=0 found=True active=True
+R177 NEAR slot=11 cabin=2408 visible=True panels=4
+R176 TRIM i=11 k=1 found=True active=False
+R176 TRIM i=11 k=2 found=True active=False
+R177 rear tier race=False near=True
+R174 TIER showroom marks=264 mounted=202316 pinned=True idle=6
+R175 WALK fresh=31 maxeye=0.2249 minopacity=0.9007
+R176 SURVEY done=43 submitted=258 bay=0 glass=False
+R177 SURVEY all=FFF reflected=607 captures=43
+ROUND BENCH done=True gallery (-5.20, 0.00, 1.00, 1.00) 219 ms=5.3426 gone=True
+R177 rear tier race=False near=False

@@ -1,0 +1,5 @@
+9 files collected in memory, 926 CSV rows identical except labels.
+9 files collected in memory, 879 CSV rows identical except labels.
+4 files collected in memory, 419 CSV rows identical except labels.
+1 files collected in memory, 36 CSV rows identical except labels.
+12 historical wave bounds identical, 6 simulated event decompositions pass. No new benchmark data written.

@@ -64,6 +64,8 @@ namespace VRRacing.Desktop
         bool markHidden;
         bool showing, dialsHidden, consoleHidden;
         float tripMetres, rpm;
+        R179Readout readout;
+        static readonly int Mechanical=Shader.PropertyToID("_R179Mechanical");
         readonly Stack<bool> renderStack = new Stack<bool>(4);
 
         public static void Install(PG.CarController driver, XrViewDirector view)
@@ -568,16 +570,26 @@ namespace VRRacing.Desktop
             bool connected=linkage&&linkage.BoundTo(car);
             rpm=connected?linkage.Tachometer*car.MaxRPM:
                 Mathf.Lerp(rpm, car.EngineRPM, 1 - Mathf.Exp(-Time.deltaTime * 16));
-            float throttle=connected?linkage.Travel.x:Mathf.Clamp01(car.CurrentAcceleration);
-            float brake=connected?linkage.Travel.y:Mathf.Clamp01(car.CurrentBrake);
-            Vector3 local = car.transform.InverseTransformDirection(velocity);
-            float slip = local.sqrMagnitude < 9 ? 0 : Mathf.Atan2(local.x, Mathf.Abs(local.z)) * Mathf.Rad2Deg;
+            var signals=readout.Apply(car,linkage,instruments);
+            float slip=R179Readout.Slip(car.transform.InverseTransformDirection(velocity));
+            float needle=connected?linkage.SpeedNeedle:velocity.magnitude*3.6f;
+            float front=0,rear=0;
+            // Live axle maxima from the player's simulation. No second wheel query.
+            var heat=R169Thermal.Current;
+            if(heat&&heat.gameObject==car.gameObject){
+                var wheels=heat.Wheels;
+                front=Mathf.Max(wheels[0].DiscC,wheels[1].DiscC);
+                rear=Mathf.Max(wheels[2].DiscC,wheels[3].DiscC);
+            }
+            instruments.SetVector(Mechanical,R148Instruments.Testing ?
+                new Vector4(320,888,888,1)*R148Instruments.Needle:
+                new Vector4(needle,front,rear,R171ABS.Pulse));
             instruments.SetVector(Telemetry, R148Instruments.Readout(velocity.magnitude * 3.6f,
                 Mathf.Clamp01(rpm / Mathf.Max(1, car.MaxRPM)), car.CurrentGear, tripMetres));
             float sweep = R148Instruments.Needle;
             instruments.SetVector(InputData, R148Instruments.Testing
                 ? new Vector4(sweep, sweep, 45 * sweep, 8888 * sweep)
-                : new Vector4(throttle, brake, slip, rpm));
+                : new Vector4(signals.y, signals.z, slip, rpm));
         }
 
         void OnEnable()

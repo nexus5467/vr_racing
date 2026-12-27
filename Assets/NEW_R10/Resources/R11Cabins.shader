@@ -2,6 +2,8 @@ Shader "VRRacing/R11/Cabins"
 {
  Properties
  {
+  _R179Signals("Bank, gas, brake, handbrake",Vector)=(0,0,0,0)
+  _R179Mechanical("Pointer km/h, front and rear disc C, ABS",Vector)=(0,0,0,0)
   _Telemetry("Speed, revs, gear, trip",Vector)=(0,0,0,0)
   _InputData("Accelerator, brake, sideslip, RPM",Vector)=(0,0,0,0)
   _TrimMode("Dashboard upholstery",Float)=0
@@ -29,6 +31,7 @@ Shader "VRRacing/R11/Cabins"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
 
    CBUFFER_START(UnityPerMaterial)
+   float4 _R179Mechanical,_R179Signals;
    float4 _Telemetry, _InputData, _TrimColour, _WheelAccent;
    float _TrimMode, _Weave, _CabinStyle;
    CBUFFER_END
@@ -98,7 +101,7 @@ Shader "VRRacing/R11/Cabins"
     if(index<0||index>=count)return 0;
     int place=count-index-1;
     int divisor=place==3?1000:place==2?100:place==1?10:1;
-    return digit(float2(frac(column),p.y),((int)value/divisor)%10);
+    return digit(float2(frac(column),p.y),((uint)value/(uint)divisor)%10u);
    }
 
    float glyph(float2 p,int pattern)
@@ -134,7 +137,10 @@ Shader "VRRacing/R11/Cabins"
     float r=length(p);
     float turn=atan2(p.x,p.y);
     float sweep=(turn+2.35)/4.70;
-    float tick=abs(frac(sweep*40+.5)-.5);
+    bool fastback=_CabinStyle==0;
+    bool pocket=_CabinStyle==5;
+    bool targa=_CabinStyle==8;
+    float tick=abs(frac(sweep*(pocket?32:40)+.5)-.5);
     float major=1-step(.14,abs(frac(sweep*8+.5)-.5));
     // Filter the tick pitch before the narrow divisions alias in stereo.
     float pitchPixel=min(.49,length(fwidth(p))*8.5/max(.7,r));
@@ -142,19 +148,46 @@ Shader "VRRacing/R11/Cabins"
     float ticks=graduated*smoothstep(lerp(.75,.63,major),lerp(.79,.67,major),r)
      *(1-smoothstep(.86,.90,r))*step(0,sweep)*step(sweep,1);
     float ring=smoothstep(.86,.91,r)*(1-smoothstep(.93,.97,r));
+    float arc=step(0,sweep)*step(sweep,1);
+    float inner=1-smoothstep(.006,.026,abs(r-.586));
+    float live=rev||pocket?_R179Signals.x:saturate(value);
+    float band=smoothstep(.61,.64,r)*(1-smoothstep(.694,.724,r))*arc;
+    float fill=1-smoothstep(live-.007,live+.007,sweep);
     float3 dial=lerp(float3(.009,.012,.014),tint*.38,ring);
+    if(fastback){
+        // Two brass chapter rings with long enamel batons over a dark well.
+        dial+=tint*(.151*inner+.066*band+.31*major*band);
+        dial*=.55+.45*smoothstep(.22,.81,r);
+    }else if(targa){
+        // Mint edge scale, ivory centre, two red registration marks.
+        dial+=tint*(.034+.33*band*fill+.087*inner);
+        dial+=float3(.68,.11,.04)*band*step(.95,sweep);
+    }else{
+        // On the Pocket speedometer the inner arc belongs to the engine.
+        float3 accent=lerp(tint,float3(.98,.12,.025),smoothstep(.79,.93,sweep));
+        dial+=accent*band*(.082+.72*fill);
+    }
     float high=rev?step(.87,sweep):0;
     dial=lerp(dial,lerp(tint,float3(1,.15,.045),high),ticks);
     float angle=lerp(-2.35,2.35,saturate(value));
     float2 hand=float2(sin(angle),cos(angle));
-    float needle=1-smoothstep(.018,.033,segment(p,-.15*hand,.69*hand));
-    float hub=1-smoothstep(.041,.076,r);
+    float along=dot(p,hand);
+    float edge=segment(p,-.19*hand,.756*hand);
+    float width=lerp(.043,.016,saturate((along+.11)*1.14));
+    float feather=clamp(.33*length(fwidth(p)),.009,.055);
+    float needle=1-smoothstep(width-feather,width+feather,edge);
+    float hub=1-smoothstep(.076,.102,r);
     // One legible digital repeater inside each analog dial.
     float reading=numeral(float2(uv.x,(uv.y-.195)/.155),mark,4.3);
-    dial=lerp(dial,tint*.86,reading);
+    float window=max(abs(uv.x-.5)-.218,abs(uv.y-.2725)-.083);
+    dial=lerp(dial,float3(.002,.004,.005),1-smoothstep(0,.016,window));
+    dial=lerp(dial,tint*.91,reading);
     float shadow=1-smoothstep(.010,.052,segment(p+float2(.013,.028),-.15*hand,.69*hand));
     dial*=1-.51*shadow;
-    dial=lerp(dial,float3(.97,.30,.11),max(needle,hub));
+    float3 blade=fastback?float3(1,.52,.14):targa?float3(.98,.215,.074):float3(.91,.26,.031);
+    blade=lerp(blade,tint,.49*(1-smoothstep(.002,.014,edge)));
+    dial=lerp(dial,blade,needle);
+    dial=lerp(dial,tint*(.23+.44*saturate(.53+8*p.y)),hub);
     return lerp(dial,lerp(float3(.046,.062,.066),tint*.57,saturate(.42+12*p.y)),1-smoothstep(.024,.059,r));
    }
 
@@ -349,7 +382,7 @@ Shader "VRRacing/R11/Cabins"
     float frame=smoothstep(.001,.039,max(inset.x,inset.y));
     panel=lerp(panel,tint*.112,frame);
     float speed=clamp(round(_Telemetry.x),0,999);
-    if(face==1)return half4(roundDial(uv,lerp(speed/320,_Telemetry.y,_R148Testing),speed,tint,false),1);
+    if(face==1)return half4(roundDial(uv,lerp(_R179Mechanical.x/320,_Telemetry.y,_R148Testing),speed,tint,false),1);
     if(face==2)return half4(roundDial(uv,_Telemetry.y,clamp(round(_InputData.w),0,9999),tint,true),1);
     if(face==4)
     {
@@ -358,19 +391,83 @@ Shader "VRRacing/R11/Cabins"
      float neutral=min(segment(p,float2(.18,.13),float2(.18,.87)),segment(p,float2(.82,.13),float2(.82,.87)));
      neutral=min(neutral,segment(p,float2(.18,.87),float2(.82,.13)));
      float ink=gear>0?digit(p,min(9,gear)):gear==0?1-smoothstep(.061,.115,neutral):glyph((p-.5)/.72+.5,23275);
-     return half4(lerp(panel,tint,ink),1);
+     float3 gearColour=gear<0?float3(1,.24,.074):gear==0?float3(.22,.81,.48):tint;
+     if(model==8){
+        float r=length(uv-.5);
+        panel=lerp(float3(.009,.021,.021),tint*.59,1-smoothstep(.009,.027,abs(r-.389)));
+     }else{
+        // Guard lamps flank the digit, clear of the neutral/reverse glyphs.
+        float x=abs(uv.x-.5);
+        float guard=(1-smoothstep(.017,.041,abs(x-.341)))*smoothstep(.162,.244,uv.y)*(1-smoothstep(.76,.84,uv.y));
+        float level=model==6?_R179Signals.w:_R179Signals.x;
+        float3 led=lerp(tint,float3(1,.13,.03),model==6?1:smoothstep(.74,.94,level));
+        panel=lerp(panel,led*(.093+.79*smoothstep(uv.y-.065,uv.y+.065,.16+.68*level)),guard);
+     }
+     return half4(lerp(panel,gearColour,ink),1);
     }
     if(face==5)
     {
      float t=saturate((uv.x-.087)/.826);
-     float led=smoothstep(.06,.20,frac(t*13))*(1-smoothstep(.81,.96,frac(t*13)));
-     float lamps=bar(uv,1,.5,.216)*led;
-     float lit=step(t,_Telemetry.y);
-     float3 ledColour=lerp(tint,float3(1,.16,.04),smoothstep(.73,.83,t));
+     // Hypercar closes in towards a centre shift cue. Track Day uses a
+     // straight bank with an independent pit-style pedal display below.
+     bool race=model==9;
+     float cell=t*(race?16:13);
+     float level=race?(floor(cell)+.5)/16:1-abs(floor(cell)-6)/6.5;
+     float2 diode=float2(frac(cell)-.5,(uv.y-.5)*1.51);
+     float shape=race?max(abs(diode.x),abs(diode.y)):length(diode);
+     float lamps=(1-smoothstep(.29,.44,shape))*step(.087,uv.x)*step(uv.x,.913);
+     float lit=smoothstep(level-.055,level+.009,_R179Signals.x);
+     float3 ledColour=lerp(race?float3(.12,.81,.54):tint,float3(1,.57,.06),step(.54,level));
+     ledColour=lerp(ledColour,float3(1,.11,.033),step(.82,level));
      return half4(lerp(panel,lerp(ledColour*.106,ledColour,lit),lamps),1);
     }
     if(face==6||face==9)
     {
+     if(face==9){
+        // Electric GT has no engine tach or fictitious state-of-charge.
+        // The shallow repeater splits at zero. The square main screen
+        // shows independently pressed pedals and a real R/N/D selector.
+        if(i.face.y>2){
+            float t=(uv.x-.5)/.397;
+            float lane=1-smoothstep(.084,.148,abs(uv.y-.49));
+            float level=t<0?_R179Signals.z:_R179Signals.y;
+            float3 ink=t<0?float3(1,.31,.11):tint;
+            panel=lerp(panel,ink*(.103+.787*(1-smoothstep(level-.017,level+.017,abs(t)))),lane*step(abs(t),1));
+            return half4(lerp(panel,.78.xxx,(1-smoothstep(.009,.027,abs(t)))*step(abs(uv.y-.49),.28)),1);
+        }
+        bool gas=uv.y>.46;
+        float3 ink=gas?tint:float3(1,.30,.11);
+        float t=(uv.x-.378)/.479;
+        float rail=smoothstep(.066,.221,frac(t*9))*(1-smoothstep(.817,.971,frac(t*9)));
+        rail*=step(0,t)*step(t,1)*(1-smoothstep(.053,.077,abs(uv.y-(gas?.682:.374))));
+        float level=gas?_R179Signals.y:_R179Signals.z;
+        panel=lerp(panel,ink*(.108+.87*smoothstep(t-.041,t+.041,level)),rail);
+        float legend=labelAt(uv,float2(.491,gas?.522:.221),float2(.222,.104),
+            gas?int4(23530,29263,29263,0):int4(15083,23275,23277,0),3);
+        int selector=_Telemetry.z<0?23275:_Telemetry.z>0?15211:0;
+        float2 p=(uv-float2(.224,.505))/float2(.148,.359)+.5;
+        float neutral=min(segment(p,float2(.07,.06),float2(.07,.94)),segment(p,float2(.93,.06),float2(.93,.94)));
+        neutral=min(neutral,segment(p,float2(.07,.94),float2(.93,.06)));
+        float range=selector==0?1-smoothstep(.071,.114,neutral):glyph(p,selector);
+        return half4(lerp(panel,tint,max(.57*legend,range)),1);
+     }
+     if(model==9){
+        // The pit display dedicates its outer fields to the hottest front
+        // and rear brake discs, retaining a pair of physical travel bars.
+        bool upper=uv.y>.5;
+        float2 p=float2(uv.x,(uv.y-(upper?.563:.186))/.247);
+        float temp=upper?_R179Mechanical.y:_R179Mechanical.z;
+        float value=upper?_R179Signals.y:_R179Signals.z;
+        float3 colour=upper?float3(.13,.86,.58):float3(.99,.21,.062);
+        float t=(uv.x-.094)/.392;
+        float rail=(1-smoothstep(.24,.38,abs(p.y-.5)))*step(0,t)*step(t,1);
+        panel=lerp(panel,colour*(.13+.83*smoothstep(t-.018,t+.018,value)),rail);
+        float number=temp>0?numeral(float2((p.x-.688)*.975+.5,p.y),round(temp),8.1):0;
+        float axle=labelAt(uv,float2(.541,upper?.689:.309),float2(.043,.21),int4(upper?4815:23275,0,0,0),1);
+        float unit=labelAt(uv,float2(.873,upper?.689:.309),float2(.041,.21),int4(29263,0,0,0),1);
+        float3 heat=lerp(tint,float3(1,.28,.059),smoothstep(430,580,temp));
+        return half4(lerp(panel,heat,max(number,max(unit,axle)*.74)),1);
+     }
      float twin=step(1.2,i.face.y);
      float pedal=bar(uv,1,.55+.14*twin,.09+.061*(1-twin));
      float applied=bar(uv,_InputData.x,.55+.14*twin,.09+.061*(1-twin));
@@ -387,7 +484,12 @@ Shader "VRRacing/R11/Cabins"
      float x=(uv.x-.5)/.39;
      float chevron=step(min(slip,0),x)*step(x,max(slip,0)+.013)*(1-smoothstep(.046,.070,abs(uv.y-.70)));
      float zero=(1-smoothstep(.006,.015,abs(uv.x-.5)))*(1-smoothstep(.08,.118,abs(uv.y-.70)));
-     float ink=numeral(float2(uv.x,(uv.y-.19)/.39),round(abs(_InputData.z)),i.face.y);
+     float ink=numeral(float2(uv.x,(uv.y-.19)/.39),round(abs(_InputData.z)),3.8);
+     // Mirrored angle scale with a handbrake witness on the left.
+     float tick=(1-smoothstep(.026,.078,abs(frac(x*3+.5)-.5)))*step(abs(x),1);
+     panel+=tint*.41*tick*(1-smoothstep(.016,.029,abs(uv.y-.818)));
+     float lamp=labelAt(uv,float2(.191,.372),float2(.096,.174),int4(23533,0,0,0),1);
+     panel=lerp(panel,float3(.99,.17,.055),lamp*(.13+.85*_R179Signals.w));
      float symbol=labelAt(uv,float2(.77,.37),float2(.184,.15),int4(15211,29391,31567,0),3);
      return half4(lerp(panel,tint,max(max(chevron,zero),max(ink,symbol*.6))),1);
     }
@@ -397,12 +499,41 @@ Shader "VRRacing/R11/Cabins"
     bool kilometres=_Telemetry.w>=9999.5;
     float distance=kilometres?round(_Telemetry.w*.001):round(_Telemetry.w);
     float reading=trip?min(distance,9999):revs?clamp(round(_InputData.w),0,9999):speed;
-    float digits=numeral(float2(uv.x,(uv.y-.294)/.565),reading,i.face.y);
+    float2 display=uv;
+    if(trip){
+        // Rally co-driver trip. Keep 10 m resolution after 9999 m until
+        // 100 km, then revert to rounded whole kilometres.
+        if(kilometres&&_Telemetry.w<99995){
+            reading=floor(_Telemetry.w*.1+.5);
+            float decimalDot=1-smoothstep(.012,.022,length((uv-float2(.5,.339))*float2(1,.316)));
+            panel=lerp(panel,tint,decimalDot);
+        }
+    }else if((model==0||model==8)&&face==3){
+        // Centre console drive indicator: Fastback twin knobs leave only
+        // the middle 65% clear. Targa repeats the dial on a longer scale.
+        float t=(uv.x-.5)/(model==0?.283:.362);
+        float y=model==0?.20:.19;
+        float stroke=smoothstep(.106,.247,abs(t))*(1-smoothstep(.96,1,abs(t)))*
+            (1-smoothstep(.022,.046,abs(uv.y-y)));
+        stroke*=smoothstep(.32,.39,abs(t));
+        float foot=t<0?_R179Signals.z:_R179Signals.y;
+        float3 colour=t<0?float3(.94,.21,.08):tint;
+        panel=lerp(panel,colour*(.137+.72*(1-smoothstep(.38+.55*foot,.41+.55*foot,abs(t)))),stroke);
+    }else if(model==3&&revs){
+        float b=bar(uv,_R179Signals.x,.166,.041)*smoothstep(.182,.211,abs(uv.x-.5));
+        panel=lerp(panel,lerp(tint,float3(.96,.12,.039),smoothstep(.73,.88,uv.x)),b);
+    }else if(model==5||model==6){
+        float x=abs(uv.x-.5);
+        float signal=model==5?_R179Signals.x:_R179Mechanical.w;
+        float flag=(1-smoothstep(.013,.032,abs(x-.372)))*step(abs(uv.y-.531),.25);
+        panel=lerp(panel,float3(1,.32,.061),flag*(.088+.83*signal));
+    }
+    float digits=numeral(float2(display.x,(display.y-.294)/.565),reading,i.face.y);
     float unit=trip?labelAt(uv,float2(.5,.204),float2(kilometres?.155:.09,.128),
       kilometres?int4(23277,23549,0,0):int4(23549,0,0,0),kilometres?2:1)
      :revs?labelAt(uv,float2(.5,.204),float2(.247,.128),int4(23275,4843,23549,0),3)
-     :labelAt(uv,float2(.5,.204),float2(.315,.128),int4(23277,23549,4772,23533),4);
-    return half4(lerp(lerp(panel,tint*.52,unit),lerp(float3(.82,.89,.91),tint,.38),digits),1);
+     :labelAt(uv,float2(.5,.204),float2((model==0||model==8)?.173:.315,.128),int4(23277,23549,4772,23533),4);
+    return half4(lerp(lerp(panel,tint*.69,unit),lerp(float3(.82,.89,.91),tint,.38),digits),1);
    }
    half4 Frag(CabinData i) : SV_Target
    {

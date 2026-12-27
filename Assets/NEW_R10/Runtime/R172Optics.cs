@@ -21,7 +21,18 @@ namespace VRRacing.Desktop
         static readonly int Axis=Shader.PropertyToID("_R172Axis");
         static readonly int Origin=Shader.PropertyToID("_R172Origin");
         Camera survey;
-        RenderTexture local;
+        // NEW R14.39. Reproject the last complete paint survey for the first
+        // few milliseconds after a refresh. Never feed a blended result back.
+        static readonly int OldAtlas=Shader.PropertyToID("_R179LastMap");
+        static readonly int OldR=Shader.PropertyToID("_R179LastR");
+        static readonly int OldU=Shader.PropertyToID("_R179LastU");
+        static readonly int OldD=Shader.PropertyToID("_R179LastD");
+        static readonly int OldEye=Shader.PropertyToID("_R179LastEye");
+        RenderTexture local,history;
+        Vector3 basisR,basisU,historyEye;
+        bool reuse;
+        public int Reprojections{get;private set;}
+        public int Cuts{get;private set;}
         XrViewDirector view;
         Vector3 last,axis;
         bool valid,busy,failed;
@@ -44,6 +55,10 @@ namespace VRRacing.Desktop
         }
         void Release(){
             valid=false;
+            reuse=false;
+            Shader.SetGlobalTexture(OldAtlas,null);
+            Shader.SetGlobalVector(OldEye,Vector4.zero);
+            if(history){history.Release();Destroy(history);history=null;}
             if(survey)survey.targetTexture=null;
             if(local){
                 Shader.SetGlobalTexture(Atlas,null);
@@ -65,6 +80,12 @@ namespace VRRacing.Desktop
             if(Current!=this)return;
             if(!Ultra&&local)Release();
             if((transform.position-last).sqrMagnitude>196)valid=false;
+            if(reuse){
+                float confidence=Mathf.Clamp01(1f-(Time.unscaledTime-clock)*23f);
+                if(!valid || !history || !history.IsCreated())confidence=0;
+                Shader.SetGlobalVector(OldEye,new Vector4(historyEye.x,historyEye.y,historyEye.z,.58f*confidence));
+                if(confidence<=0)reuse=false;
+            }
             Publish();
         }
         void Prepare(Camera src){
@@ -89,7 +110,8 @@ namespace VRRacing.Desktop
                 };
                 survey.targetTexture=local;
             }
-            if(!local.IsCreated())local.Create();
+            if(!local.IsCreated()&&!local.Create())throw new System.InvalidOperationException("paint target unavailable");
+            survey.targetTexture=local;
             survey.clearFlags=src.clearFlags==CameraClearFlags.Skybox?CameraClearFlags.Skybox:CameraClearFlags.SolidColor;
             survey.backgroundColor=src.backgroundColor;
             survey.cullingMask=src.cullingMask&~(1<<5);
@@ -102,7 +124,7 @@ namespace VRRacing.Desktop
             Vector3 dir=Vector3.ProjectOnPlane(src.transform.forward,t.up);
             if(dir.sqrMagnitude<.04f)dir=t.forward;
             dir=(dir.normalized+t.up*.53f).normalized;
-            bool jump=!valid||(pos-last).sqrMagnitude>100||Vector3.Dot(dir,axis)<.92f;
+            bool jump=!LocalReady||(pos-last).sqrMagnitude>100||Vector3.Dot(dir,axis)<.92f;
             if(!jump&&(Time.frameCount-frame<3||Time.unscaledTime-clock<.047f))return;
             // In a wet city the cockpit sees only a narrow part of the hood.
             // Decouple the low-frequency environment from per-frame light
@@ -115,9 +137,19 @@ namespace VRRacing.Desktop
                 if(cos>.997f && fleet && fleet.RearUpdated && age<.092f)return;
             }
             if(!jump&&(pos-last).sqrMagnitude<.0036f&&Vector3.Dot(dir,axis)>.9997f&&Time.unscaledTime-clock<.12f)return;
+            reuse=!jump&&Vector3.Dot(dir,axis)>.978f&&(pos-last).sqrMagnitude<9f&&Time.unscaledTime-clock<.18f;
             frame=Time.frameCount;clock=Time.unscaledTime;
             busy=true;
             try{
+                Shader.SetGlobalTexture(OldAtlas,null);
+                Shader.SetGlobalVector(OldEye,Vector4.zero);
+                if(reuse){
+                    historyEye=last;
+                    Shader.SetGlobalVector(OldR,basisR);
+                    Shader.SetGlobalVector(OldU,basisU);
+                    Shader.SetGlobalVector(OldD,axis);
+                    var previous=local;local=history;history=previous;
+                }else Cuts++;
                 Prepare(src);
                 var tr=survey.transform;
                 tr.SetPositionAndRotation(pos,Quaternion.LookRotation(dir,t.up));
@@ -125,11 +157,17 @@ namespace VRRacing.Desktop
                 Shader.SetGlobalTexture(Atlas,null);valid=false;Publish();
                 UniversalRenderPipeline.RenderSingleCamera(context,survey);
                 float span=.5f/Mathf.Tan(survey.fieldOfView*Mathf.Deg2Rad*.5f);
-                Shader.SetGlobalVector(Right,tr.right*(span/survey.aspect));
-                Shader.SetGlobalVector(Up,tr.up*span);
+                basisR=tr.right*(span/survey.aspect);basisU=tr.up*span;
+                Shader.SetGlobalVector(Right,basisR);
+                Shader.SetGlobalVector(Up,basisU);
                 Shader.SetGlobalVector(Axis,dir);
                 Shader.SetGlobalVector(Origin,pos);
                 Shader.SetGlobalTexture(Atlas,local);
+                if(reuse){
+                    Shader.SetGlobalTexture(OldAtlas,history);
+                    Shader.SetGlobalVector(OldEye,new Vector4(historyEye.x,historyEye.y,historyEye.z,.58f));
+                    Reprojections++;
+                }
                 last=pos;axis=dir;Captures++;valid=true;
             }catch(System.Exception ex){
                 failed=true;Release();

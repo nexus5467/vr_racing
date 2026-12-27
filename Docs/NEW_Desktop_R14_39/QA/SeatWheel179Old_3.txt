@@ -1,0 +1,18 @@
+R176 Hide 512x512 linear shared
+R178 cabin id=4 controls=14534 wheel=16216
+R177 City canopy=216 blades=68 uprights=702 faces=33100
+R172 city upper=486 shops=216 trim=33100 ridges=10752
+R160 BENCH name=SeatWheel179Old_3 tier=2 target=2 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R179 eye slot=3 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R174 TIER drive tick=115 slot=3 k=1 body=86786 wheels=26208 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R179 eye slot=3 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=3 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=115 kmh=44.65 brake=0.000 throttle=1.000
+R173 WAKE tick=151 width=0 segments=0 mask=0 frames=0 bodies=0
+R179 eye slot=3 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=206 kmh=71.11 brake=0.038 throttle=0.062
+R170 DATA slot=3 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+R178 ROAD first=115 last=216 baseline=512 target=400 runs=2 city=89 mountain=0 forest=0 peakPopulation=9262 peakPending=0 stops=0 external=0 restored=512
+R177 REEF handled=0 enabled=0 deferred=0 reached=0 checks=1 seeks=0 hidden=0 unresolved=0

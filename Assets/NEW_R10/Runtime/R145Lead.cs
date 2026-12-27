@@ -110,7 +110,10 @@ namespace VRRacing.Desktop
                        (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(8360,8505,s)));
             float y = -51f + 16.5f*lift + .72f * Mathf.Sin(clock * .49f + s*.004f);
             float bank = 1.25f * Mathf.Sin((s - 8050f) * .009f) + .16f * Mathf.Sin(clock * .65f);
-            Vector3 heading = new Vector3(-forward.x, 0, forward.y);
+            // The head pitches into the ascent and settles at the crest.
+            float pitch179=.052f*Mathf.Sin(Mathf.Clamp01((s-8030f)/205f)*Mathf.PI)
+                -.046f*Mathf.Sin(Mathf.Clamp01((s-8360f)/145f)*Mathf.PI);
+            Vector3 heading = new Vector3(-forward.x,forward.magnitude*pitch179,forward.y);
             Quaternion rot = Quaternion.LookRotation(heading,Vector3.up)
                            * Quaternion.AngleAxis(bank,Vector3.forward) * axis;
             root.SetPositionAndRotation(new Vector3(-pos.x,y,pos.y),rot);

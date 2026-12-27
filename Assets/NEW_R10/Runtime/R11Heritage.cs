@@ -23,6 +23,8 @@ namespace VRRacing.Desktop
         Renderer originalWheel;
         bool originalWheelEnabled;
         float trip;
+        R179Readout instruments;
+        Rigidbody chassisBody;
         PG.DashboardInsideCar factory;
         R13Cockpit linkage;
         readonly R148Backlights dials = new R148Backlights();
@@ -96,6 +98,7 @@ namespace VRRacing.Desktop
         void Build(PG.CarController driver, XrViewDirector cameras, Car type, Shader shader)
         {
             car = driver;
+            chassisBody=driver.GetComponent<Rigidbody>();
             view = cameras;
             factory = driver.GetComponentInChildren<PG.DashboardInsideCar>(true);
             if (factory)
@@ -364,6 +367,7 @@ namespace VRRacing.Desktop
             trip += speed * Time.deltaTime * .001f;
             if (view && !view.XrActive && !view.DesktopCockpit) return;
             material.SetVector(Data, R148Instruments.Readout(speed * 3.6f, connected?linkage.Tachometer:Mathf.Clamp01(car.EngineRPM / Mathf.Max(1, car.MaxRPM)), car.CurrentGear, trip));
+            instruments.Apply(car,linkage,material);
             dials.Apply(R148Instruments.Level);
             if (R148Instruments.Testing)
             {
@@ -388,10 +392,14 @@ namespace VRRacing.Desktop
                 if(factory.RPMArrow)factory.RPMArrow.localRotation=Quaternion.AngleAxis(
                     Mathf.Lerp(factory.MinRPMAngle,factory.MaxRPMAngle,linkage.Tachometer),Vector3.forward);
             }
-            Vector3 attitude = car.transform.eulerAngles;
-            material.SetVector(Motion, new Vector4(
-                Mathf.DeltaAngle(0, attitude.z), Mathf.DeltaAngle(0, attitude.x),
-                speed < 1 ? 0 : car.VelocityAngle, connected?linkage.Travel.x:Mathf.Clamp01(car.CurrentAcceleration)));
+            // Derive the attitude from gravity, independent of yaw and Euler wrapping.
+            var up=car.transform.InverseTransformDirection(Vector3.up);
+            float roll=Mathf.Atan2(up.x,up.y)*Mathf.Rad2Deg;
+            float pitch=-Mathf.Asin(Mathf.Clamp(up.z,-1,1))*Mathf.Rad2Deg;
+            float slip=chassisBody?R179Readout.Slip(car.transform.InverseTransformDirection(chassisBody.velocity)):
+                speed<1?0:car.VelocityAngle;
+            material.SetVector(Motion, new Vector4(roll,pitch,slip,
+                connected?linkage.Travel.x:Mathf.Clamp01(car.CurrentAcceleration)));
         }
 
         void OnDisable() => dials.Apply(1);

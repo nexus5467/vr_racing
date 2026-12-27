@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using DiveTrace=VRRacing.Desktop.R161Trace;
 
 namespace VRRacing.OceanTunnel
 {
@@ -528,9 +529,15 @@ namespace VRRacing.OceanTunnel
             if (_loadDone && autoHeadlightsUnderwater && _indexedCar!=player &&
                 VRRacing.Desktop.R164Course.PlayerStage==5 && alongFromD>415f)
                 IndexPlayerLamps();
+            double waveGate=0;
             if (_loadDone && !_staggerStarted && VRRacing.Desktop.R164Course.PlayerStage != 6 && alongFromD > 640f && player.position.y < 4.5f)
             {
-                StartCoroutine(ActivateUnderwaterBatchesStaggered());
+                waveGate=DiveTrace.Now;
+                var wave=_reservedWave;
+                _reservedWave=null;
+                DiveTrace.End("ocean.waveGate",waveGate,wave==null?0:1);
+                StartCoroutine(wave??ActivateUnderwaterBatchesStaggered(false));
+                DiveTrace.End("ocean.waveYield",waveGate,_queued);
             }
 
             bool wantUnderwater = alongFromD > 350f && player.position.y < diveStartY;
@@ -581,6 +588,7 @@ namespace VRRacing.OceanTunnel
                 }
                 SetOceanUnderwaterOnlyObjects(false);
             }
+            if(waveGate>0)DiveTrace.WaveLate(waveGate);
         }
 
         IEnumerator LoadOceanAsync()
@@ -644,6 +652,11 @@ namespace VRRacing.OceanTunnel
             // Never add warm-up work to a mid-race fallback load.
             var race=VRRacing.Desktop.R164Race.Current;
             if(!race||race.Started)yield break;
+            // R14.39. Prime the actual iterator during grid warmup. Advance
+            // only to its reservation point, without starting a Unity coroutine.
+            // No token, player, queue or root state is captured before the gate.
+            var wave=ActivateUnderwaterBatchesStaggered(true);
+            if(wave.MoveNext())_reservedWave=wave;
             // Include the fixed tunnel and glass as well as skinned sea life.
             // Only submit materials, never a second view or animated geometry.
             var draws=new List<Renderer>(1152);
@@ -720,7 +733,7 @@ namespace VRRacing.OceanTunnel
         struct Pending {
             public GameObject go;
             public float distance;
-            public int index;
+            public int index,rootIndex;
         }
         readonly List<Pending> _pending=new List<Pending>(448);
         // R14.33. Insert after equal distances to preserve authored sibling
@@ -733,7 +746,7 @@ namespace VRRacing.OceanTunnel
                 if(_pending[mid].distance.CompareTo(distance)<=0)lo=mid+1;
                 else hi=mid;
             }
-            _pending.Insert(lo,new Pending{go=go,distance=distance,index=_proximity?_proximity.PlanIndex(go):-1});
+            _pending.Insert(lo,new Pending{go=go,distance=distance,rootIndex=_planRoot,index=_proximity?_proximity.PlanIndex(go):-1});
         }
         // R14.33. The exported coral/rock cells have (0,0,0) pivots.
         // Pick the nearest child mesh bounds, even while the parent is inactive.
@@ -804,8 +817,12 @@ namespace VRRacing.OceanTunnel
             _planRoot=_planChild=_planSlices=_escortOwned=0;_planPeak=0;
             _pending.Clear();_planned=false;
         }
-        IEnumerator ActivateUnderwaterBatchesStaggered()
+        IEnumerator _reservedWave;
+        IEnumerator ActivateUnderwaterBatchesStaggered(bool reserve)
         {
+            // A pre-advanced iterator resumes here on StartCoroutine. A late
+            // load or return visit enters directly, with no extra frame.
+            if(reserve)yield return null;
             int token=++_dive;
             _staggerStarted=true;
             PlanWave(true);
@@ -815,6 +832,7 @@ namespace VRRacing.OceanTunnel
             for(int i=0;i<_underwaterBatches.Count;i++){
                 var root=_underwaterBatches[i];
                 if(!root||root.activeSelf)continue;
+                double rootStamp=i==0?DiveTrace.Now:0;
                 var begin=System.Diagnostics.Stopwatch.GetTimestamp();
                 root.SetActive(true);
                 // A sleeping front entry can belong to the last (living)
@@ -826,13 +844,18 @@ namespace VRRacing.OceanTunnel
                     var parent=root.transform;
                     for(int k=0;k<limit && taken<3;k++){
                         if(System.Diagnostics.Stopwatch.GetTimestamp()-begin>=System.Diagnostics.Stopwatch.Frequency/4000)break;
-                        var g=_pending[k].go;
+                        // Skip unrelated siblings using the planning pass.
+                        // Recheck the actual hierarchy before every early wake.
+                        var item=_pending[k];
+                        if(item.rootIndex!=i)continue;
+                        var g=item.go;
                         if(!g || g.transform.parent!=parent || !parent.gameObject.activeInHierarchy)continue;
-                        var item=_pending[k];_pending[k]=default;
+                        _pending[k]=default;
                         WakeEntry(item);taken++;early++;
                     }
                 }
                 rootPeak=System.Math.Max(rootPeak,1000000.0*(System.Diagnostics.Stopwatch.GetTimestamp()-begin)/System.Diagnostics.Stopwatch.Frequency);
+                if(rootStamp>0)DiveTrace.End("ocean.waveRoot",rootStamp,i);
                 yield return null;
                 if(token!=_dive)yield break;
             }

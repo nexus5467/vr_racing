@@ -193,7 +193,18 @@ namespace VRRacing.Desktop
                 fill+=new Vector3(.009f,.012f,.024f)*(night*(1-roof));
             }
             // Smoother dark adaptation. Hard scene warps still reset immediately.
-            if(!jump && source.w<dark)blend=1-Mathf.Exp(-Mathf.Min(.1f,Time.unscaledDeltaTime)*6.8f);
+            // Adapt gradually across daylight, tunnel shade, the water and the
+            // lunar harbour. Preserve abrupt spatial resets at actual portals.
+            if(!jump){
+                float approach=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.12f,.12f,dark-source.w));
+                float rate=Mathf.Lerp(7.9f,5.9f,approach);
+                blend=1-Mathf.Exp(-Mathf.Min(.1f,Time.unscaledDeltaTime)*rate);
+            }
+            if(finale){
+                float silver=1f-Mathf.Clamp01(quayBlend);
+                fill+=new Vector3(.018f,.012f,.006f)*silver;
+                local+=new Vector3(.038f,.019f,.007f)*quayBlend;
+            }
             Shader.SetGlobalVector(Wake,shadow);
             Shader.SetGlobalVector(Scatter,new Vector4(glow.x,glow.y,glow.z,0));
             sky=Vector4.Lerp(sky,new Vector4(fill.x,fill.y,fill.z,roof),blend);

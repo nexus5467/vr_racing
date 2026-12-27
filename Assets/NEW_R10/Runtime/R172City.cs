@@ -16,8 +16,37 @@ namespace VRRacing.Desktop
         Mesh ridge;
         MeshRenderer draw;
         Material material;
+        int kerbs,drains;
         public R172City(){Blades=Upper=Shops=DetailTriangles=RidgeTriangles=0;RidgeVisible=false;}
-        public void UpperWindows(Mesh m,Vector3[] v,Vector3[] n,Vector2[] u)=>Fit(m,v,n,u,true);
+        public void UpperWindows(Mesh m,Vector3[] v,Vector3[] n,Vector2[] u){
+            // R179. Source quads run around the curved kerb in pairs. Fit a
+            // whole number of coping stones between the two ends. Encode
+            // the transverse edge in the high bit of a negative coordinate.
+            // Leave all non-matching profiles alone, including upper fascias.
+            int changed=0;
+            for(int j=0;j+3<u.Length;j++){
+                float id=u[j].x;
+                bool drain=Mathf.Abs(id-18)<.001f&&n[j].y>.98f&&Mathf.Abs(v[j].y-2.816f)<.003f;
+                bool toe=Mathf.Abs(id-18.08f)<.001f;
+                bool path=Mathf.Abs(id-15.42f)<.001f;
+                bool coping=Mathf.Abs(id-18.45f)<.001f;
+                if(!drain&&!toe&&!path&&!coping)continue;
+                if(u[j+1].x!=id||u[j+2].x!=id||u[j+3].x!=id)continue;
+                float span=Vector3.Distance(v[j],v[j+3]);
+                int count=Mathf.Clamp(Mathf.RoundToInt(span*1.07f),1,48);
+                if(drain){
+                    // Local X follows the long side of the iron cover.
+                    u[j].y=-1;u[j+1].y=-2;u[j+2].y=-130;u[j+3].y=-129;
+                    drains++;
+                }else{
+                    u[j].y=-1;u[j+1].y=-129;u[j+2].y=-129-count;u[j+3].y=-1-count;
+                    if(toe)kerbs++;
+                }
+                changed++;j+=3;
+            }
+            if(changed>0)m.uv=u;
+            Fit(m,v,n,u,true);
+        }
         public void Stores(Mesh m,Vector3[] v,Vector3[] n,Vector2[] u)=>Fit(m,v,n,u,false);
         // Each frame is an extruded open-backed profile. Inward faces are
         // culled by the building. All dimensions are in metres.
@@ -34,7 +63,7 @@ namespace VRRacing.Desktop
                 if(Mathf.Abs(v[j].y-v[j+2].y)<1.86f)countBlades++;
                 j+=3;
             }
-            profiles+=countBlades*5;
+            profiles+=countBlades*9;
             int nv=v.Length,limit=nv+profiles*8;
             if(limit>65535)return;
             int[] index=m.triangles;
@@ -81,6 +110,12 @@ namespace VRRacing.Desktop
                     float reach=.276f+.168f*style;
                     float rise=.052f+.10f*style;
                     if(height<1.86f){
+                        // R179. Pair of stand-offs, brushed metal grip and a low kick plate.
+                        Vector3 grip=middle+side*(width*.35f)-Vector3.up*.177f;
+                        Rail(grip+Vector3.up*.212f,side*.032f,Vector3.up*.024f,face,.085f,38+style);
+                        Rail(grip-Vector3.up*.212f,side*.032f,Vector3.up*.024f,face,.085f,38+style);
+                        Rail(grip+face*.072f,side*.019f,Vector3.up*.243f,face,.039f,44+style);
+                        Rail(middle-Vector3.up*(height*.5f+.197f),side*(width*.49f),Vector3.up*.174f,face,.039f,44+style);
                         // Door panes are shorter than the adjacent shop glass.
                         // Fix a double-sided race pennant above the canopy.
                         Vector3 mount=top+side*(.36f*width)+Vector3.up*1.37f;
@@ -159,6 +194,7 @@ namespace VRRacing.Desktop
             material=new Material(shader);draw.sharedMaterial=material;
             draw.shadowCastingMode=ShadowCastingMode.Off;draw.receiveShadows=false;
             draw.lightProbeUsage=LightProbeUsage.Off;draw.reflectionProbeUsage=ReflectionProbeUsage.Off;
+            Debug.Log($"R179 kerbs={kerbs} drains={drains} grips={Blades} addedTriangles={40*Blades}");
             Debug.Log($"R177 City canopy={Shops} blades={Blades} uprights={Upper+Shops} faces={DetailTriangles}");
             Debug.Log($"R172 city upper={Upper} shops={Shops} trim={DetailTriangles} ridges={RidgeTriangles}");
         }

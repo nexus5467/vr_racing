@@ -34,7 +34,8 @@ float3 R176Room(float3 p,float3 ray,float blur){
         else{f=d.z<0?5:4;st=d.xy/max(.001,w.z);}
         float4 tap=SAMPLE_TEXTURE2D_ARRAY_LOD(_R176Atlas,sampler_R176Atlas,.5+.436*st,f,clamp(blur,.42,3.75));
         float confidence=(1-smoothstep(.05,.23,abs(tap.a-texel.a)))*(1-smoothstep(.74,.93,texel.a));
-        texel.rgb=lerp(texel.rgb,tap.rgb,confidence*.86);
+        float blurFade=1-smoothstep(2.22,2.74,blur);
+        texel.rgb=lerp(texel.rgb,tap.rgb,confidence*.86*blurFade);
     }
     return texel.rgb;
 }

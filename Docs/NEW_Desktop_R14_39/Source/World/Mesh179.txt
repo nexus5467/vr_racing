@@ -1,0 +1,2 @@
+{'path': 786, 'toe': 786, 'coping': 786, 'cover': 33, 'upper': 486, 'grip': 68, 'trim_triangles': 35820, 'alpine_trees_vertices': 160572, 'limestone_vertices': 131115, 'shop': 216}
+Peak city vertices 29080 new grip and skirting triangles 2720

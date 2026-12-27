@@ -81,7 +81,8 @@ Shader "VRRacing/NewR161/Harbour" {
     bool cliff=id==0||id==26||id==27;
     [branch] if(id==28){
       // Streaks are advected in fall time, not at a fixed scroll rate.
-      float along=p.x;
+      // Fall strata have a common time origin under the bridge.
+     float along=p.x+.19*p.z;
       float t=sqrt(max(.14,130.0-p.y)*.204);
       float2 u=float2(along*.46+seed*.13,(t-_R08Clock)*.76);
       float4 water=WEATHER(u);
@@ -94,7 +95,10 @@ Shader "VRRacing/NewR161/Harbour" {
         float filaments=WEATHER(u*float2(3.2,2.21)+water.gb*.115).a;
         col+=float3(.154,.209,.24)*filaments*(1-smoothstep(95,195,d));
       }
-      col*=.72+.29*seed+.14*rim;
+      float breaking179=1-smoothstep(79,116,p.y);
+     float bubbles179=smoothstep(.21,.84,froth+water.b*.21);
+     col+=float3(.107,.199,.227)*breaking179*bubbles179;
+     col*=.72+.29*seed+.14*rim;
       col=lerp(float3(.15,.201,.341),col,smoothstep(41,92,p.y));
       return display8(air8(col,p,v,d),1);
     }
@@ -150,8 +154,21 @@ Shader "VRRacing/NewR161/Harbour" {
         float shelf=1-smoothstep(.023,.067+min(.16,fwidth(q.y)*.4),abs(frac(q.y*.531)-.5));
         float nearRoom=1-smoothstep(65,164,d);
         interior-=nearRoom*(.36*mullion+.19*shade+.28*shelf);
+       // Recessed brass window frames, curtains, reading lamps and slatted
+       // shutters. Vary by bay and storey, preserving a dark window group.
+       float row179=q.y*.325;
+       float unit179=hash2(float2(floor(x)+seed*39,floor(row179)));
+       float2 cell179=frac(float2(back,row179));
+       float line179=1-smoothstep(.015,.04+aa,abs(cell179.x-.49));
+       float valance179=smoothstep(.73,.87,cell179.y)*step(.46,unit179);
+       float lamp179=saturate(1-length((cell179-float2(.26+.44*unit179,.56))*float2(4.3,7.8)));
+       float shutter179=smoothstep(.22,.27,unit179);
+       tint=lerp(tint,float3(1.04,.64,.31),nearRoom*.24*unit179);
+       interior*=1-nearRoom*(.51*line179+.35*valance179+.52*(1-shutter179));
+       lamp+=nearRoom*float3(1,.58,.21)*lamp179*lamp179*shutter179*frame;
+       a+=nearRoom*float3(.049,.037,.026)*line179;
       }
-      lamp=tint*bright*frame*blinds*(.72+.19*seed)*interior;
+      lamp+=tint*bright*frame*blinds*(.72+.19*seed)*interior;
       lamp+=float3(.045,.123,.236)*rim;
     }
     if(id==8||id==9||id==25)lamp=a*.83;
@@ -199,6 +216,10 @@ Shader "VRRacing/NewR161/Harbour" {
       float2 fw=min(.49,fwidth(uv));
       float2 joint=1-smoothstep(.018-fw,.052+fw,abs(frac(uv+.5)-.5));
       float tileVariation=hash2(floor(uv));
+       float seam179=max(joint.x,joint.y);
+       float wear179=(1-smoothstep(38,132,d))*(1-smoothstep(.08,.42,max(fw.x,fw.y)));
+       a*=1+wear179*(.18*(tileVariation-.5)-.093*seam179);
+       lamp+=float3(.033,.056,.081)*rim*wear179*(1-seam179);
       float tone=(tileVariation-.5)*.21-.28*max(joint.x,joint.y);
       a*=1+tone*(1-smoothstep(.12,.62,max(fw.x,fw.y)))*(1-smoothstep(73,157,d));
     }

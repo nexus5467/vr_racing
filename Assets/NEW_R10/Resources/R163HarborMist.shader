@@ -56,6 +56,20 @@ Shader "VRRacing/NewR163/HarbourVeil" {
      float silver=saturate(.48+.61*(density-.5)+1.46*(a.g-.5)+.88*(b.r-.5));
      float3 light=lerp(float3(.067,.105,.197),float3(.34,.468,.641),silver);
      if(spray) light=lerp(light,float3(.356,.541,.68),.42);
+    // An opposing, moonward density sample gives the cloud bank a silver
+    // edge. Bounded extra tap only in the desktop high-quality path.
+    float toward179=saturate(dot(-view,MoonDir));
+    float lobes179=toward179*toward179;
+    float shape179=saturate(.5+.83*(a.a-b.a));
+    [branch] if(_R08Lean<.5 && _R160Quality>1.5 && d<258){
+      float2 slice179=uv+drift+float2(.047,-.022)+.015*view.xz;
+      float upper179=WEATHER(slice179).a;
+      shape179=lerp(shape179,saturate(.53+1.76*(a.a-upper179)),1-smoothstep(162,258,d));
+    }
+    float glow179=lobes179*shape179*(1-saturate(density-.42));
+    float floor179=1-smoothstep(77,111,p.y);
+    light*=.85+.29*shape179;
+    light+=float3(.24,.29,.33)*glow179+float3(.054,.067,.084)*floor179*(spray?1:.42);
      float opacity=lerp(spray?.052:.014,fall?.53:id==1?.59:id==2?.46:.61,smoothstep(.13,.91,density));
      float reach=_R160Quality>1.5?460:328;
      float fade=1-smoothstep(.65*reach,reach,d);

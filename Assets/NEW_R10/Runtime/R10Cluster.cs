@@ -22,6 +22,45 @@ namespace VRRacing.Desktop
         }
     }
 
+    // R14.39. One per fitted cluster. Read the calibrated mechanical linkage
+    // after it has advanced, never inject display values into the drivetrain.
+    internal struct R179Readout
+    {
+        static readonly int Signals=Shader.PropertyToID("_R179Signals");
+        bool announced;
+        public static float Bank(PG.CarController car)
+        {
+            if(R148Instruments.Testing)return R148Instruments.Needle;
+            float limit=car.Engine.RPMToNextGear;
+            if(limit<=car.MinRPM || limit>car.MaxRPM)limit=car.MaxRPM;
+            if(car.Engine.CutOffRPM>car.MinRPM)limit=Mathf.Min(limit,car.Engine.CutOffRPM);
+            return Mathf.InverseLerp(limit*.55f,limit,car.EngineRPM);
+        }
+        public static float Slip(Vector3 local)
+        {
+            // Ignore vertical travel and suppress the zero-speed singularity in reverse.
+            float planar=local.x*local.x+local.z*local.z;
+            return Mathf.Atan2(local.x,Mathf.Max(.1f,Mathf.Abs(local.z)))*Mathf.Rad2Deg*
+                Mathf.InverseLerp(4,16,planar);
+        }
+        public Vector4 Apply(PG.CarController car,R13Cockpit linkage,Material face)
+        {
+            bool connected=linkage&&linkage.BoundTo(car);
+            if(connected&&!announced)
+            {
+                announced=true;
+                Debug.Log($"R179 instruments cabin={linkage.Variant} face={face.shader.name} linkage={linkage.ShiftStyle} maxRPM={car.MaxRPM:0} nextRPM={car.Engine.RPMToNextGear:0}");
+            }
+            Vector4 pedals=connected?linkage.Travel:new Vector4(
+                Mathf.Clamp01(car.CurrentAcceleration),Mathf.Clamp01(car.CurrentBrake),car.InHandBrake?1:0,0);
+            float sweep=R148Instruments.Needle;
+            Vector4 signal=R148Instruments.Testing?new Vector4(sweep,sweep,sweep,sweep):
+                new Vector4(connected&&linkage.Electric?0:Bank(car),pedals.x,pedals.y,pedals.z);
+            face.SetVector(Signals,signal);
+            return signal;
+        }
+    }
+
     // Authored illuminated markings use ordinary URP submaterials. Preserve
     // their per-slot overrides, and put them back when the self-test ends.
     internal sealed class R148Backlights
@@ -88,6 +127,7 @@ namespace VRRacing.Desktop
         MeshRenderer screen;
         XrViewDirector cameras;
         float rpm;
+        R179Readout instruments;
         R13Cockpit linkage;
         readonly R148Backlights lights=new R148Backlights();
         public void Fit(PG.CarController driver,XrViewDirector view){
@@ -151,7 +191,12 @@ namespace VRRacing.Desktop
             lights.Apply(R148Instruments.Level);
             var value=R148Instruments.Readout(body.velocity.magnitude*3.6f,rpm,car.CurrentGear,0);
             dial.SetVector("_Data",value);
-            if(shift)shift.SetVector("_Data",value);
+            var signal=instruments.Apply(car,linkage,dial);
+            if(shift){
+                // The strip only consumes y. Keep the calibrated face needle independent.
+                value.y=signal.x;
+                shift.SetVector("_Data",value);
+            }
         }
         void OnDisable()=>lights.Apply(1);
         void OnDestroy(){if(mesh)Destroy(mesh);if(dial)Destroy(dial);if(shift)Destroy(shift);}

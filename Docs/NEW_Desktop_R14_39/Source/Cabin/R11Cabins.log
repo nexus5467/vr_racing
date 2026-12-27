@@ -1,0 +1,4 @@
+0 0 b'Vert' 8852
+0 0 b'Frag' 133572 NEW_R10/R11Cabins.shader(352,63): warning X4000: use of potentially uninitialized variable (CabinFace)
+1 0 b'Vert' 4996
+1 0 b'Frag' 134260 NEW_R10/R11Cabins.shader(353,63): warning X4000: use of potentially uninitialized variable (CabinFace)

@@ -1,0 +1,27 @@
+R176 Hide 512x512 linear shared
+R178 cabin id=0 controls=198 wheel=13796
+R174 812 lock seated 231 vertices
+R174 812 R174Driver vertices=82852 triangles=153178
+R179 kerbs=786 drains=33 grips=68 addedTriangles=2720
+R177 City canopy=216 blades=68 uprights=702 faces=35820
+R172 city upper=486 shops=216 trim=35820 ridges=10752
+R177 rear ready race=True lamps=28800 aero=51574
+R179 instruments cabin=0 face=VRRacing/NewR10/Cluster linkage=Paddle maxRPM=7000 nextRPM=6400
+R160 BENCH name=Screen179NewQHDNightNative tier=3 target=3 dimensions=2560x1440 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R174 TIER drive tick=115 slot=0 k=1 body=153178 wheels=25856 draw=0 cabin=True near=6 mid=1 far=0 limit=6 swaps=6 ai=192162
+R179 surveys history=5 cuts=2 tick=140 mirror=40 local=7 cars=3 width=768
+R173 CLOCK 140 actual=2560x1440 display=2560x1600 camera=2560x1440 mode=0 ngx=False samples=0 in=2560x1440 out=2560x1440 speed=0.00 active=True cam=True tier=3 vsync=0
+R173 WAKE tick=151 width=0 segments=0 mask=0 frames=0 bodies=3
+R173 WAKE tick=222 width=0 segments=0 mask=0 frames=0 bodies=3
+R173 WAKE tick=300 width=512 segments=188 mask=F0FFFFFF frames=57 bodies=6
+R174 TIER drive tick=330 slot=0 k=1 body=153178 wheels=25856 draw=0 cabin=True near=6 mid=1 far=0 limit=6 swaps=6 ai=192162
+R175 DISC tick=330 slot=0 texture=True wear=0.095000,0.095000,0.095000,0.095000
+R179 surveys history=38 cuts=9 tick=660 mirror=170 local=47 cars=2 width=768
+R173 CLOCK 660 actual=2560x1440 display=2560x1600 camera=2560x1440 mode=0 ngx=False samples=0 in=2560x1440 out=2560x1440 speed=69.22 active=True cam=True tier=3 vsync=0
+R174 TIER drive tick=1008 slot=0 k=1 body=153178 wheels=25856 draw=0 cabin=True near=6 mid=1 far=0 limit=6 swaps=10 ai=209264
+R179 surveys history=69 cuts=37 tick=1290 mirror=293 local=106 cars=2 width=768
+R173 CLOCK 1290 actual=2560x1440 display=2560x1600 camera=2560x1440 mode=0 ngx=False samples=0 in=2560x1440 out=2560x1440 speed=46.21 active=True cam=True tier=3 vsync=0
+ROUND BENCH done=True D3D11
+R170 DATA slot=0 mode=4 checks=8064 yields=0 sprays=1529 ai=2723 wipes=28 long=0.7190 water=1.000 drainage=0.6385 practice=False
+R178 ROAD first=211 last=1353 baseline=512 target=400 runs=1 city=1142 mountain=0 forest=0 peakPopulation=9292 peakPending=0 stops=0 external=0 restored=512
+R177 REEF handled=0 enabled=0 deferred=0 reached=0 checks=1 seeks=0 hidden=0 unresolved=0

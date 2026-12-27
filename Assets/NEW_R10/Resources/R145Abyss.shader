@@ -56,7 +56,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
     // The travelling pulse follows the animal, while the surface caustics stay in the water.
     float time=_Water145.x,other=_Body145.w;
     float lengthwise=dot(o.pos-_Body145.xyz,_Forward145.xyz);
-    float rhythm=time*lerp(1.24,.94,other)+other*2.07;
+    float rhythm=time*lerp(.94,1.24,other)+other*2.07;
     float swell=.5+.5*sin(lengthwise*.097+rhythm);
     float2 water=o.pos.xz+o.pos.y*float2(-.28,.39);
     float ripple=sin(.287*water.x+.135*water.y+time*.73)+sin(.371*water.y-.071*water.x-time*.54);
@@ -72,7 +72,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
     half3 pigment=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv).rgb*_BaseColor.rgb;
     half3 phosphor=SAMPLE_TEXTURE2D(_EmissionMap,sampler_EmissionMap,i.uv).rgb;
     float3 normal=normalize(i.n);
-    float gloss=.35,metal=.14;
+    float gloss=.35,metal=.14; float ridge179=0;
     // The lowest tier and distant silhouettes use two samples and the original animated normals.
     [branch] if(_Water145.w<.5 && _Forward145.w>.001){
      float3 tangent=i.t.xyz-normal*dot(i.t.xyz,normal);
@@ -82,7 +82,12 @@ Shader "VRRacing/NEW_R145/Leviathan"
      float3 perturbed=tangent*fine.x+binormal*fine.y+normal*max(fine.z,.18);
      normal=normalize(lerp(normal,perturbed,_Forward145.w*.84));
      half4 finish=SAMPLE_TEXTURE2D(_MetallicGlossMap,sampler_MetallicGlossMap,i.uv);
-     gloss=lerp(gloss,finish.a*_Smoothness,_Forward145.w);
+     // The two cover layers come from the rig UVs and original
+            // tangent normal. No extra texture sample or untracked world noise.
+            float micro179=saturate(1.9*dot(fine.xy,fine.xy)+abs(fine.x)*.61);
+            ridge179=micro179*_Forward145.w;
+            pigment*=1+(.17*ridge179-.042*_Forward145.w);
+            gloss=lerp(gloss,finish.a*_Smoothness,_Forward145.w)*(1-.23*ridge179);
      metal=lerp(metal,finish.r,_Forward145.w);
     }
     float3 sun=normalize(float3(-.34,.91,.23));
@@ -103,7 +108,12 @@ Shader "VRRacing/NEW_R145/Leviathan"
     // Cyan ridges and copper eye markings are separate channels of the source texture.
     float pulse=.51+.32*i.bands.x+.17*i.bands.y;
     float markings=max(phosphor.g,phosphor.b);
-    float3 glow=gill*markings*(.49+.58*pulse)*(.86+.16*encounter);
+    float channel179=saturate((i.bands.x-.38)*1.62);
+        float3 glow=gill*markings*(.42+.52*pulse+.22*channel179)*(.86+.16*encounter);
+        // Local scattering through the thinner, naturally marked fin edges.
+        float tissue179=ridge179*rim*(.32+.68*saturate(-dot(normal,sun)));
+        plate+=flank*(.16*tissue179)+gill*(.049*ridge179*caustic);
+        glow+=gill*(.23*ridge179+.17*tissue179)*markings*channel179;
     glow*=lerp(float3(1,1,1),clamp(_EmissionColor.rgb,.35,1.4),.28);
     // The source fin tips are almost uniformly emissive. Let the membrane's
     // curvature and metallic map modulate transmission only at close range.

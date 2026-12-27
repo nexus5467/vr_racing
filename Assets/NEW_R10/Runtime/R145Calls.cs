@@ -9,7 +9,7 @@ namespace VRRacing.Desktop
         sealed class Voice
         {
             public AudioSource source;
-            public float left, logAt;
+            public float left, logAt, baseSpread, range, rate, nominal;
             public string name;
         }
 
@@ -47,7 +47,7 @@ namespace VRRacing.Desktop
             s.playOnAwake=false;
             s.loop=false;
             s.spatialBlend=.96f;
-            s.spread=spread;
+            s.spread=spread; voice.baseSpread=spread;
             s.priority=priority;
             s.dopplerLevel=0;
             // Proximity and attenuation are applied once in Tick. Keep the
@@ -121,7 +121,7 @@ namespace VRRacing.Desktop
             v.name=names[index];
             var s=v.source;
             s.clip=clip;
-            s.pitch=pitch;
+            s.pitch=pitch;v.nominal=pitch;v.range=-1;v.rate=0;
             s.volume=gain;
             v.left=clip.length/pitch;
             v.logAt=Time.time+.10f;
@@ -130,13 +130,27 @@ namespace VRRacing.Desktop
             Count++;
         }
 
-        void Follow(Voice v,float gain,float dt)
+        void Follow(Voice v,float gain,float dt,Vector3 listener)
         {
             if(!v.source||v.left<=0)return;
             if(v.left<=dt){End(v);return;}
-            v.left-=dt;
+            // NEW R14.39. Estimate the closing speed in the listener frame.
+            // Keep the voice anchored to the creature. Let the built-in 3D
+            // panner resolve both ears, without applying a second Doppler shift.
+            float range=Vector3.Distance(listener,v.source.transform.position);
+            float rate=v.range<0 ? 0 : (v.range-range)/dt;
+            if(Mathf.Abs(rate)>160)rate=0;
+            v.range=range;
+            v.rate=Mathf.Lerp(v.rate,rate,1-Mathf.Exp(-dt*4.2f));
+            float close=1-Ease(36,216,range);
+            float width=v.baseSpread+close*(v==wake?35f:19f);
+            if(Mathf.Abs(width-v.source.spread)>.42f)v.source.spread=width;
+            float shift=1+Mathf.Clamp(v.rate/1490f,-.026f,.026f);
+            if(Mathf.Abs(v.nominal*shift-v.source.pitch)>.0005f)v.source.pitch=v.nominal*shift;
+            v.left-=dt*shift;
             var s=v.source;
-            s.volume=Mathf.Lerp(s.volume,gain,1-Mathf.Exp(-dt*13f));
+            float release=Ease(0,.16f,v.left);
+            s.volume=Mathf.Lerp(s.volume,gain,1-Mathf.Exp(-dt*13f))*release;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(Time.time>=v.logAt){
                 v.logAt+=.10f;
@@ -188,9 +202,9 @@ namespace VRRacing.Desktop
             float c=gate*(.18f+.19f*proximityB)*farB;
             // Leave headroom for the engine and ease the bellow under the rush.
             if(wake.left>0)b*=.68f;
-            Follow(escort,a,dt);
-            Follow(trench,b,dt);
-            Follow(wake,c,dt);
+            Follow(escort,a,dt,driver);
+            Follow(trench,b,dt,driver);
+            Follow(wake,c,dt,driver);
             if(x>=7660)End(escort);
             if(Window(0,5340-60*proximityA,5620))Trigger(0,escort,1.013f,a);
             if(Window(1,6290-70*proximityA,6560))Trigger(1,escort,.97f,a);

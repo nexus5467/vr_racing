@@ -1,0 +1,16 @@
+SeatWheel179_0.log R179 instruments cabin=0 face=VRRacing/NewR10/Cluster linkage=Paddle maxRPM=7000 nextRPM=6400
+SeatWheel179_1.log R179 instruments cabin=1 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+SeatWheel179_10.log R179 instruments cabin=15 face=VRRacing/R11/Heritage linkage=Sequential maxRPM=7000 nextRPM=6400
+SeatWheel179_11.log R179 instruments cabin=17 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+SeatWheel179_2.log R179 instruments cabin=3 face=VRRacing/R11/Cabins linkage=Rotary maxRPM=7000 nextRPM=6400
+SeatWheel179_3.log R179 instruments cabin=4 face=VRRacing/R11/Cabins linkage=Paddle maxRPM=7000 nextRPM=6400
+SeatWheel179_4.log R179 instruments cabin=6 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+SeatWheel179_5.log R179 instruments cabin=7 face=VRRacing/R11/Cabins linkage=Sequential maxRPM=7000 nextRPM=6400
+SeatWheel179_6.log R179 instruments cabin=9 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+SeatWheel179_7.log R179 instruments cabin=10 face=VRRacing/R11/Cabins linkage=Paddle maxRPM=7000 nextRPM=6400
+SeatWheel179_8.log R179 instruments cabin=12 face=VRRacing/R11/Cabins linkage=Sequential maxRPM=7000 nextRPM=6400
+SeatWheel179_9.log R179 instruments cabin=13 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+Screen179NewQHDNightNative.log R179 instruments cabin=0 face=VRRacing/NewR10/Cluster linkage=Paddle maxRPM=7000 nextRPM=6400
+Screen179NewQHDNightNative.log R179 surveys history=5 cuts=2 tick=140 mirror=40 local=7 cars=3 width=768
+Screen179NewQHDNightNative.log R179 surveys history=38 cuts=9 tick=660 mirror=170 local=47 cars=2 width=768
+Screen179NewQHDNightNative.log R179 surveys history=69 cuts=37 tick=1290 mirror=293 local=106 cars=2 width=768

@@ -1,5 +1,6 @@
 Shader "VRRacing/NewR10/Cluster"{
- Properties{_Data("Speed / rev fraction / gear",Vector)=(0,0,0,0)
+ Properties{_R179Signals("Bank, gas, brake, handbrake",Vector)=(0,0,0,0)
+ _Data("Speed / rev fraction / gear",Vector)=(0,0,0,0)
  _Shift("Wheel strip",Vector)=(0,0,0,0)}
  SubShader{
   Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Geometry+40"}
@@ -13,7 +14,7 @@ Shader "VRRacing/NewR10/Cluster"{
    #include "../Shaders/Light.hlsl"
    #include "R178Cabin.cginc"
    CBUFFER_START(UnityPerMaterial)
-    float4 _Data,_Shift;
+    float4 _Data,_Shift,_R179Signals;
    CBUFFER_END
    float _R148Unlit;
    float lineSeg(float2 p,float2 a,float2 b){
@@ -83,7 +84,7 @@ Shader "VRRacing/NewR10/Cluster"{
     if(place>=0&&place<columns){
      int remaining=columns-1-place;
      int divisor=remaining==2?100:remaining==1?10:1;
-     numeral=digit(float2(frac(p.x),p.y),(value/divisor)%10);
+     numeral=digit(float2(frac(p.x),p.y),((uint)value/(uint)divisor)%10u);
     }
     float unitInk=speedUnit(uv);
     float split=(1-smoothstep(.004,.012,abs(uv.x-.717)))
@@ -92,25 +93,45 @@ Shader "VRRacing/NewR10/Cluster"{
     float3 colour=lerp(background,float3(.77,.88,.94),numeral);
     colour=lerp(colour,float3(.28,.38,.43),unitInk);
     colour=lerp(colour,float3(.073,.095,.109),split);
-    return half4(lerp(colour,float3(.98,.46,.12),gear),1);
+    // 812. The gear aperture has a rev crown and separate pedal witnesses.
+    float2 q=(uv-float2(.84,.828))/float2(.179,.075);
+    float cell=saturate(q.x+.5)*5;
+    float lens=1-smoothstep(.26,.50,length(float2(frac(cell)-.5,q.y)));
+    float lit=smoothstep(.03,.15,5*_R179Signals.x-floor(cell));
+    colour=lerp(colour,(cell<4?float3(1,.43,.06):float3(.29,.81,1))*(.068+.83*lit),
+       lens*step(abs(q.x),.5));
+    float2 feet=(uv-float2(.755,.15))/float2(.171,.10);
+    float foot=feet.y>.5?_R179Signals.y:_R179Signals.z;
+    float band=step(0,feet.x)*step(feet.x,1)*step(0,feet.y)*step(feet.y,1)*
+        (1-smoothstep(.13,.24,abs(frac(feet.y*2)-.5)));
+    colour=lerp(colour,(feet.y>.5?float3(.22,.86,.66):float3(.98,.11,.04))*
+        (.09+.79*smoothstep(-.02,.02,foot-feet.x)),band);
+    float3 accent=lerp(float3(.98,.46,.12),float3(1,.14,.05),smoothstep(.86,1,_R179Signals.x));
+    return half4(lerp(colour,accent,gear),1);
    }
    half4 frag(R10Data i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     if(_Shift.x>.5){
      float x=saturate((i.local.x-_Shift.y)*_Shift.z);
-     float f=saturate((_Data.y-.26)/.69);
+     float f=saturate(_Data.y);
      float3 on=x>.75?float3(.22,.78,1):float3(.99,.09,.008);
      float3 offColour=float3(.015,.019,.026);
-     return half4(lerp(x+.008<f?on:offColour,offColour,_R148Unlit),1);
+     return half4(lerp(f>0&&x<=f?on:offColour,offColour,_R148Unlit),1);
     }
     float2 uv=i.uv;
     if(uv.x<1.1){
      float2 p=(uv-.5)*2;
      float t=3.93-_Data.y*4.76;
      float2 a=float2(cos(t),sin(t));
+     float along=dot(p,a);
      float d=lineSeg(p,-.17*a,.856*a);
-     clip(max(.034-d,.09-length(p)));
-     return half4(lerp(float3(1,.155,.026),float3(.018,.008,.005),_R148Unlit),1);
+     float r=length(p);
+     float width=lerp(.046,.019,saturate(along*1.17));
+     clip(max(width-d,.115-r));
+     float3 hand=lerp(float3(1,.155,.026),float3(1,.65,.31),1-smoothstep(.002,.010,d));
+     float3 hub=lerp(.038.xxx,.29.xxx,saturate(.36+4*p.y));
+     hub*=1-.8*smoothstep(.081,.099,r);
+     return half4(lerp(r<.115?hub:hand,float3(.018,.008,.005),_R148Unlit),1);
     }
     if(uv.x<3.1){
      float3 display=speedFace(uv-float2(2,0)).rgb;

@@ -1,0 +1,7 @@
+case,first,last,baseline,target,runs,city,mountain,forest,peakPopulation,peakPending,stops,external,restored
+Perf179NewNight,91,6660,512,400,2,1482,3244,1601,9341,0,0,0,512
+Perf179NewDry,91,6643,512,400,2,1471,3243,1600,9349,0,0,0,512
+Perf179NewWild,91,6643,512,400,2,1471,3243,1600,9349,0,0,0,512
+Perf179RetryNight,91,6660,512,400,2,1482,3244,1601,9341,0,0,0,512
+Perf179RetryDry,91,6643,512,400,2,1471,3243,1600,9349,0,0,0,512
+Perf179RetryWild,91,6643,512,400,2,1471,3243,1600,9349,0,0,0,512

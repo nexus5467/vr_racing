@@ -1,0 +1,8 @@
+Assets\_Game\Scripts\View\RearViewMirror.cs(275,13): warning CS0618: 'UniversalRenderPipeline.RenderSingleCamera(ScriptableRenderContext, Camera)' is obsolete: 'RenderSingleCamera is obsolete, please use RenderPipeline.SubmitRenderRequest with UniversalRenderer.SingleCameraRequest as RequestData type'
+Assets\NEW_R10\Runtime\R10Fleet.cs(630,17): warning CS0618: 'UniversalRenderPipeline.RenderSingleCamera(ScriptableRenderContext, Camera)' is obsolete: 'RenderSingleCamera is obsolete, please use RenderPipeline.SubmitRenderRequest with UniversalRenderer.SingleCameraRequest as RequestData type'
+Assets\NEW_R10\Runtime\R172Optics.cs(126,17): warning CS0618: 'UniversalRenderPipeline.RenderSingleCamera(ScriptableRenderContext, Camera)' is obsolete: 'RenderSingleCamera is obsolete, please use RenderPipeline.SubmitRenderRequest with UniversalRenderer.SingleCameraRequest as RequestData type'
+Assets\_Game\Scripts\Vehicle\VehicleGodMode.cs(30,32): warning CS0414: The field 'VehicleGodMode.rescanInterval' is assigned but its value is never used
+Assets\_Game\Scripts\Vehicle\VehicleGodMode.cs(33,31): warning CS0414: The field 'VehicleGodMode.logChanges' is assigned but its value is never used
+Assets\_Game\Scripts\UI\RacingHud.cs(31,32): warning CS0414: The field 'RacingHud.recordInterval' is assigned but its value is never used
+Assets\_Game\Environment\NewTrack\BridgeExt\Scripts\BridgeSceneStreamer.cs(91,33): warning CS0414: The field 'BridgeSceneStreamer.state' is assigned but its value is never used
+Assets\Davis3D\OceanEnvironmentPack\Scripts\PlayerController.cs(11,36): warning CS0414: The field 'PlayerController.movementSmoothing' is assigned but its value is never used

@@ -79,7 +79,7 @@ Shader "VRRacing/NewR08/Highland"
      debris=smoothstep(.42,.84,gully*.47+patch*.39+broad*.20)*saturate(surface.y*1.18+.13);
     }
     float sed=abs(sin(ridge*.47+.31*sin(ridge*.69)));
-    float groove=1-smoothstep(0,.16,sed);
+    float groove=(1-smoothstep(0,.16,sed))*(1-smoothstep(.16,1.27,fwidth(ridge)));
     float occ=.61+.33*patch+.21*dapple;
     float3 base;
     float strataAO=1, rimStone=0;
@@ -132,7 +132,8 @@ Shader "VRRacing/NewR08/Highland"
        float edge=1-smoothstep(.006,.043+px,abs(frost));
        float tip=1-smoothstep(.012,.085+px,abs(frost-.071));
        float joint=p.x*.118+p.z*.161+.082*p.y+.43*drain+.145*dapple;
-       float fault=(1-smoothstep(.003,.033+fwidth(joint),abs(frac(joint)-.5)))*smoothstep(.26,.68,patch);
+       float dxFault=max(.001,fwidth(joint));
+       float fault=(1-smoothstep(.003,.033+dxFault,abs(frac(joint)-.5)))*smoothstep(.26,.68,patch)*(1-smoothstep(.05,.34,dxFault));
        float cuts=saturate(edge*.89+fault*.91);
        float seam=readable*cuts;
        float water=runoff*cliff*(.58+.42*karst);
@@ -152,6 +153,36 @@ Shader "VRRacing/NewR08/Highland"
        float gravel=shoulder*(1-green)*(.53+.47*scree);
        rock=lerp(rock,rock*float3(.74,.81,.79)+float3(.046,.032,.018)*dapple,gravel);
        rock=lerp(rock,rock*float3(1.21,1.23,1.16),altitude*saturate(surface.y)*.51);
+       // R179. High, fractured slate descends into warmer karst. Let the
+       // texture already on the rock interrupt the long bedding planes.
+       float fleck=saturate(2.7*albedo.g+.31*dapple);
+       float chips=smoothstep(.21,.76,fleck+.23*streak);
+       float limestone=karst*smoothstep(.19,.85,broad*.62+.47*gully);
+       rock*=lerp(float3(.91,.968,1.04),float3(1.14,1.071,.892),limestone);
+       float shelf=readable*tip*chips;
+       float tuft=saturate(shoulder*.72+shelf*.59+fault*readable*.31);
+       float rooting=smoothstep(.33,.72,moss*.56+gully*.36+.34*chips);
+       float fern=tuft*rooting*(1-.72*altitude);
+       green=saturate(green+fern*(.45+.29*karst));
+       plant*=lerp(float3(.59,.72,.76),float3(1.27,1.18,.67),saturate(chips+.19*fern-.23*altitude));
+       strataAO*=1-.23*fern-.16*seam*(1-chips);
+       rimStone*=.56+.91*chips;
+       [branch] if(_R160Quality>.5 && d<224 && _R171Night.x<.98){
+         // Subordinate calcite seams are restrained to exposed rock.
+         // Fade by projected footprint as well as view range.
+         float fracture=bed*3.21+.57*drain+.142*streak+.08*fleck;
+         float width=max(.002,fwidth(fracture));
+         float close=readable*(1-smoothstep(86,224,d))*(1-smoothstep(.04,.29,width));
+         close*=1-smoothstep(.64,.98,_R171Night.x);
+         float lip=frac(fracture)-.5;
+         float crack=1-smoothstep(.014,.048+width,abs(lip));
+         float vein=1-smoothstep(.008,.032+width,abs(lip-.068));
+         float level=close*smoothstep(.19,.74,streak+.19*fleck);
+         rock*=1+level*(.31*vein-.37*crack);
+         strataAO*=1-.14*level*crack;
+         // An offset highlight on one edge reads as relief when passing.
+         rimStone+=.49*level*vein;
+       }
       }
       base=lerp(rock,plant,green*(_Mode>1.5?.39:1));
       float damp=saturate((.68-rough)*1.21+.36*dapple);
@@ -169,7 +200,8 @@ Shader "VRRacing/NewR08/Highland"
     if(!pier){
      float face=1-smoothstep(.4,.88,n.y);
      float seamDistance=abs(frac(ridge*.068+broad*.39+.115*dapple)-.5);
-     float band=1-smoothstep(.006,.041+fwidth(seamDistance),seamDistance);
+     float dy=fwidth(seamDistance);
+     float band=(1-smoothstep(.006,.041+dy,seamDistance))*(1-smoothstep(.06,.24,dy));
      float3 summit=lerp(float3(.72,.81,.99),float3(1.19,1.08,.93),smoothstep(.12,.86,nl));
      lit*=lerp(float3(1,1,1),summit,.7*face);
      lit*=1-face*band*fade*.24;
@@ -186,7 +218,12 @@ Shader "VRRacing/NewR08/Highland"
      float blue=smoothstep(194,1110,d);
      float high=smoothstep(350,760,p.y);
      float3 nearAir=lerp(float3(.084,.173,.209),float3(.198,.312,.407),high);
-     lit=lerp(lit,nearAir,valley);
+     // Short shelves retain a dark toe. A mist band confined to
+     // ravines separates them from the next spine without a new pass.
+     float foldFog=valleyFog*(1-smoothstep(.23,.79,gully))*(.48+.52*patch);
+     float pockets=smoothstep(84,382,d)*(1-smoothstep(591,1050,d))*foldFog;
+     lit=lerp(lit,nearAir,valley+.143*pockets);
+     lit*=1-.12*foldFog*(1-smoothstep(45,203,d));
      lit=lerp(lit,air*float3(.82,.96,1.08),haze*lerp(.28,.43,valleyFog));
      lit*=lerp(float3(1.045,1.026,.993),float3(.779,.917,1.083),blue);
      lit*=1-.24*(1-smoothstep(.16,.78,surface.y))*smoothstep(.08,.86,gully)*(1-.71*blue);

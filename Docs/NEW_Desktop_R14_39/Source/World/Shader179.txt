@@ -1,0 +1,15 @@
+NEW_R10/Resources/R10Street.shader
+0 0 b'StreetVertex' 8660
+0 0 b'frag' 87444
+1 0 b'StreetVertex' 5156
+1 0 b'frag' 88016
+NEW_R10/Resources/R146Facade.shader
+0 0 b'LitPassVertex' 9588
+0 0 b'Facade' 82904
+1 0 b'LitPassVertex' 7652
+1 0 b'Facade' 86808
+NEW_R08_Highland/Highland.shader
+0 0 b'vert' 7980
+0 0 b'frag' 45440
+1 0 b'vert' 4696
+1 0 b'frag' 45912

@@ -1,7 +1,7 @@
 Shader "VRRacing/R177/Dial"
 {
  Properties {
-  [HideInInspector] _R177Instrument("Brightness, speed band, softening, reserved",Vector)=(0,0,1,0)
+  [HideInInspector] _R177Instrument("Brightness, slip / rev / inclination, softening, reserved",Vector)=(0,0,1,0)
   [HideInInspector] _Stand("Static display",Float)=0
  }
  SubShader {
@@ -71,14 +71,16 @@ Shader "VRRacing/R177/Dial"
      }
      if(_Stand<.5)lit*=lerp(half3(1,1,1),half3(.31,.41,.58),_R171Night.x);
      // Fixed trim uses the same ignition level as the existing instruments.
-     // Lamps progress from the driver's left to right without a flashing stage.
+     // PG86 slip magnitude, S34 calibrated shift bank, 4x4 total inclination.
+     // The three-lamp banks use the same continuous rise as the race bar.
      if(type>=8&&_Stand<.5){
         float indicator=type-8;
         float threshold=(indicator+.5)/(slot==10?12:3);
         float signal=smoothstep(threshold-.065,threshold+.065,_R177Instrument.y);
         float3 tint=slot==10?(indicator<6?float3(.13,.81,.55):
                        indicator<10?float3(1,.58,.071):float3(.995,.093,.029)):
-                       slot==9?float3(1,.35,.095):float3(.77,.66,.28);
+                       slot==9?lerp(float3(1,.53,.14),float3(1,.12,.046),indicator*.5):
+                       lerp(float3(.35,.76,.38),float3(1,.37,.04),indicator*.5);
         lit+=tint*_R177Instrument.x*(_R177Instrument.z*(.028+signal*.83));
      }
      return half4(lit/(1+.27*lit),1);

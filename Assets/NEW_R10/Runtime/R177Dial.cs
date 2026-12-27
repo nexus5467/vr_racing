@@ -14,6 +14,7 @@ namespace VRRacing.Desktop
         Material finish;
         MeshRenderer display;
         PG.CarController driver;
+        Rigidbody body;
         bool hall;
         int slot;
         bool positioned;
@@ -67,6 +68,7 @@ namespace VRRacing.Desktop
             display.lightProbeUsage=LightProbeUsage.Off;display.reflectionProbeUsage=ReflectionProbeUsage.Off;
             if(!hall){
                 driver=owner.GetComponent<PG.CarController>();
+                if(slot==9)body=owner.GetComponent<Rigidbody>();
                 if(owner.TryGetComponent<PG.VehicleDamageController>(out var damage))
                     damage.IgnoreDeformMeshes.Add(filter);
             }
@@ -90,9 +92,14 @@ namespace VRRacing.Desktop
             if(display.enabled!=visible)display.enabled=visible;
             if(!visible||hall)return;
             float level=R148Instruments.Level;
-            float rpm=R148Instruments.Testing?R148Instruments.Needle:
-                Mathf.Clamp01(driver.EngineRPM/Mathf.Max(1f,driver.MaxRPM));
-            float bank=slot==10?Mathf.InverseLerp(.49f,.98f,rpm):rpm;
+            float bank=R179Readout.Bank(driver);
+            if(!R148Instruments.Testing){
+                if(slot==9&&body){
+                    float slip=R179Readout.Slip(driver.transform.InverseTransformDirection(body.velocity));
+                    bank=Mathf.InverseLerp(3,40,Mathf.Abs(slip));
+                }
+                if(slot==11)bank=Mathf.InverseLerp(0,30,Vector3.Angle(driver.transform.up,Vector3.up));
+            }
             finish.SetVector(State,new Vector4(level,bank,R174Detail.DriveXR?.68f:1,0));
         }
         public void Release(){

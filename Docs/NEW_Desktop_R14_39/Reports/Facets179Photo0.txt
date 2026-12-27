@@ -1,0 +1,10 @@
+R178 cabin id=0 controls=198 wheel=13796
+R179 kerbs=786 drains=33 grips=68 addedTriangles=2720
+R177 City canopy=216 blades=68 uprights=702 faces=35820
+R177 rear ready race=True lamps=28800 aero=51574
+R177 rear tier race=True near=True
+R174 TIER drive tick=115 slot=0 k=1 body=153178 wheels=25856 draw=25856 cabin=False near=4 mid=3 far=0 limit=4 swaps=4 ai=142150
+ROUND BENCH done=True surface=14
+R178 ROAD first=91 last=279 baseline=512 target=400 runs=2 city=174 mountain=0 forest=0 peakPopulation=9276 peakPending=0 stops=0 external=0 restored=512
+R177 REEF handled=0 enabled=0 deferred=0 reached=0 checks=1 seeks=0 hidden=0 unresolved=0
+R177 rear tier race=True near=False

@@ -23,7 +23,7 @@ namespace VRRacing.Desktop
         readonly R145Calls voices=new R145Calls();
         PG.CarController driver;
         R09Soundscape mix;
-        float travel,previous,decision,clock,rest;
+        float travel,previous,decision,clock,rest,swim179,animDefault179;
         bool moving,attached;
         Vector3 last,baseScale;
         bool originalPatrol,originalActive;
@@ -102,7 +102,7 @@ namespace VRRacing.Desktop
             if(Companion){
                 Companion.transform.localScale=baseScale;
                 Companion.enabled=originalPatrol;
-                if(anim)anim.cullingMode=culling;
+                if(anim){anim.cullingMode=culling;anim.speed=animDefault179;}
                 if(activeColliders!=null)foreach(var c in activeColliders)if(c)c.enabled=true;
                 Companion.gameObject.SetActive(originalActive);
             }
@@ -133,7 +133,7 @@ namespace VRRacing.Desktop
             foreach(var col in activeColliders)col.enabled=false;
             Companion.enabled=false;Companion.transform.localScale=Vector3.one*2260f;
             anim=Companion.GetComponentInChildren<Animator>(true);
-            if(anim){culling=anim.cullingMode;anim.cullingMode=AnimatorCullingMode.AlwaysAnimate;}
+            if(anim){animDefault179=anim.speed;culling=anim.cullingMode;anim.cullingMode=AnimatorCullingMode.AlwaysAnimate;}
             lead.Bind(Primary);
             attached=true;
             ResetSwim();
@@ -209,13 +209,20 @@ namespace VRRacing.Desktop
             // reversal or scale change when the driver brakes.
             travel+=Mathf.Clamp(rest+(x-travel)*1.35f,-15,85)*dt;
             var at=Where(travel);
-            at.y+=.68f*Mathf.Sin(clock*.58f);at.z+=1.60f*Mathf.Sin(clock*.34f);
+            // A small lateral stroke leads the roll. Scale the existing rig rate
+            // smoothly so both animals keep moving even if the player stops.
+            float pace179=Mathf.Clamp01(Mathf.Abs(rest)/46f);
+            swim179=snap?.63f:Mathf.Lerp(swim179,.42f+.46f*pace179,1-Mathf.Exp(-dt*2.4f));
+            if(anim)anim.speed=animDefault179*swim179;
+            float stroke179=clock*.51f+travel*.0042f;
+            at.y+=.62f*Mathf.Sin(stroke179)+.21f*Mathf.Sin(stroke179*1.8f);
+            at.z+=1.48f*Mathf.Sin(clock*.34f)+.45f*Mathf.Sin(stroke179);
             var axis=Where(travel+3)-Where(travel-3);
             if(axis.sqrMagnitude<.0001f)axis=last.sqrMagnitude>0?last:Vector3.left;
-            axis.y=0;
+            axis.y=Mathf.Clamp(axis.y,-.226f,.226f);
             if(axis.sqrMagnitude<.0001f)axis=Vector3.left;
             last=axis;
-            var turn=Quaternion.LookRotation(axis,Vector3.up)*Quaternion.Euler(0,0,1.25f*Mathf.Sin(travel*.009f));
+            var turn=Quaternion.LookRotation(axis,Vector3.up)*Quaternion.Euler(0,0,1.25f*Mathf.Sin(travel*.009f)+.54f*Mathf.Sin(stroke179-.65f));
             var a=Companion.transform;
             a.SetPositionAndRotation(at,snap?turn:Quaternion.Slerp(a.rotation,turn,1-Mathf.Exp(-dt*4.3f)));
             previous=x;
@@ -229,7 +236,9 @@ namespace VRRacing.Desktop
             var local=driver.transform.InverseTransformDirection((wA>wB?da:db).normalized);
             float weight=Mathf.Max(NearA,NearB);
             float shade=weight*weight*Ease(.12f,.88f,local.y);
-            float pulse=.81f+.19f*Mathf.Sin(Time.time*1.24f);
+            // Match the dominant animal's travelling light, including the slower lead.
+            float pulse=Mathf.Lerp(.81f+.19f*Mathf.Sin(Time.time*1.24f+2.07f),
+                .81f+.19f*Mathf.Sin(Time.time*.94f),Ease(-.14f,.14f,NearB-NearA));
             var glint=(new Vector3(.004f,.098f,.16f)*NearA+new Vector3(.016f,.165f,.127f)*NearB)*pulse;
             Wake=Vector4.Lerp(Wake,new Vector4(local.x,local.y,local.z,shade),smooth);
             Scatter=Vector3.Lerp(Scatter,glint,smooth);

@@ -48,8 +48,9 @@ Shader "VRRacing/NewR146/Facade" {
        c.rgb*=float3(.945,.965,1.04);
        return c;
      }
-     if(p.x>1100 && p.x<1840 && p.z>90 && p.z<690)
-       c.rgb=R160Wall(c.rgb,p,n,d,max(0,-_Cutoff));
+     bool city=p.x>1100 && p.x<1840 && p.z>90 && p.z<690;
+     float type=max(0,-_Cutoff);
+     if(city)c.rgb=R160Wall(c.rgb,p,n,d,type);
      float ground=saturate(n.y);
      float nearDetail=1-smoothstep(35,124,d);
      [branch] if(nearDetail>0){
@@ -58,17 +59,47 @@ Shader "VRRacing/NewR146/Facade" {
        float stain=R146Noise(face*float2(4.2,.58)+tide);
        float foot=1-smoothstep(2.68,3.83+tide*.39,p.y);
        float grime=foot*(.19+.32*stain)+.11*(1-tide)*stain;
-       float2 slab=p.xz*float2(1.12,1.56);
-       slab.x+=floor(slab.y)*.5;
-       float2 seam=abs(frac(slab+.5)-.5);
-       float joint=(1-smoothstep(.004,.021+fwidth(slab.y),min(seam.x,seam.y)))*(1-smoothstep(.05,.31,fwidth(slab.y)));
-       float pavement=.69+.13*tide+.1*R146Hash(floor(slab))-.18*joint;
-       c.rgb*=lerp(1,lerp(1-grime,pavement,ground*foot),nearDetail);
+       // R179. R160Wall already supplies joints for imported pavement.
+       // Use one course of setts, with a darker, rain-soaked plinth.
+       if(ground>.45 && foot>.001){
+         float pavement=.73+.13*tide+.1*stain-.14*_R146Atlas.w;
+         if(!city||type!=4){
+           float2 slab=p.xz*float2(1.12,1.56);
+           float2 pixel=max(.001,fwidth(slab)*.55);
+           slab.x+=floor(slab.y)*.5;
+           float2 edge=abs(frac(slab+.5)-.5);
+           float2 gap=1-smoothstep(.004-pixel,.012+pixel,edge);
+           float fade=1-smoothstep(.055,.28,max(pixel.x,pixel.y));
+           pavement+=fade*(.12*(R146Hash(floor(slab))-.5)-.23*max(gap.x,gap.y));
+         }
+         c.rgb*=lerp(1,lerp(1-grime,pavement,ground*foot),nearDetail);
+       }else{
+         c.rgb*=1-grime*nearDetail;
+       }
+       [branch] if(city && abs(n.y)<.26 && (type==0||type==3)){
+          // Keep glass, signs and saturated paint intact. Work in the wall
+          // tangent so pilasters turn at corners and reveals cast downwards.
+          float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b));
+          float stone=1-smoothstep(.28,.63,(hi-lo)/max(.02,hi));
+          float2 wall=float2(dot(p.xz,float2(-n.z,n.x)),p.y-2.83);
+          float2 bond=wall/float2(1.36,.81);
+          float2 pix=max(.001,fwidth(bond)*.65);
+          float2 cell=frac(bond);
+          float2 seam=1-smoothstep(.004-pix,.011+pix,min(cell,1-cell));
+          float mortar=max(seam.x,seam.y);
+          float cap=R160Band(cell.y-.033,.013,pix.y);
+          float detail=nearDetail*stone*(1-smoothstep(.035,.28,max(pix.x,pix.y)));
+          float variation=R146Hash(floor(bond))-.5;
+          float skirt=1-smoothstep(.38,.42+pix.y,wall.y);
+          float sill=R160Band(wall.y-.43,.031,pix.y);
+          float water=foot*stain*_R146Atlas.w;
+          c.rgb*=1+detail*(.129*variation-.27*mortar+.148*cap-.26*skirt+.32*sill-.36*water);
+       }
      }
      float3 previous=c.rgb;
      c.rgb=R146Day(c.rgb,p,n,d,.97);
      [branch] if(_R171Night.x>.001 && abs(n.y)<.43){
-        float type=max(0,-_Cutoff);
+        // The opaque material type is shared with the daylight pass.
         float2 cell=float2(dot(p.xz,float2(-n.z,n.x)),p.y-3.03);
         cell/=float2(2.38,3.55);
         float2 lo=abs(frac(cell)-.5);
@@ -103,13 +134,14 @@ Shader "VRRacing/NewR146/Facade" {
           float3 r=R172Room(c.rgb,n,view,frac(cell),eye,chance,1-step(6.21,p.y),d);
           c.rgb=lerp(c.rgb,r,night*.92);
         }
-        if(p.x>1100 && p.x<1840 && p.z>90 && p.z<690 && d<165){
+        if(city && d<165){
           float2 wall=float2(dot(p.xz,float2(-n.z,n.x)),p.y-2.83);
           float2 tile=wall/float2(2.7,3.16);
           float2 edge=min(frac(tile),1-frac(tile));
           float seam=1-smoothstep(.002,.011+fwidth(tile.y),edge.y);
           float bleach=R146Noise(wall*float2(.87,.34));
-          float patina=R146Noise(wall*float2(3.51,.45)+bleach);
+          float patina=bleach;
+          [branch] if(_R172CityLevel>.5 && d<99)patina=lerp(bleach,R146Noise(wall*float2(3.51,.45)+bleach),1-smoothstep(59,99,d));
           float ledge=1-smoothstep(.006,.023+fwidth(tile.y),abs(frac(tile.y)-.039));
           float feet=(1-smoothstep(2.83,4.86+bleach*.52,p.y));
           float near=night*(1-smoothstep(78,165,d));

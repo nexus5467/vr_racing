@@ -21,6 +21,11 @@ Shader "VRRacing/NewR10/Street" {
     o.local.x=ComputeFogFactor(o.clip.z);
     float pane=max(0,v.uv.y-1);
     o.local.yz=float2(pane-floor(.5*pane)*2,floor(.5*pane));
+    if(v.uv.y<0){
+     float strip=-1-v.uv.y;
+     float across=step(128,strip);
+     o.local.yz=float2(strip-128*across,across);
+    }
     return o;
    }
    float StreetHash(float2 p){
@@ -104,6 +109,13 @@ Shader "VRRacing/NewR10/Street" {
       else valance+=glow*_R171Night.x*.056;
       return half4(MixFog(valance,i.local.x),1);
     }
+    if(k==44){
+      float3 metal=lerp(float3(.23,.28,.29),float3(.46,.276,.113),step(.53,tone));
+      float sheen=saturate(dot(n,normalize(GetCameraPositionWS()-p)));
+      metal=metal*(.55+.41*GetMainLight().color)*R10Night();
+      metal+=float3(.21,.23,.25)*(1-sheen)*(1-sheen);
+      return half4(MixFog(metal,i.local.x),1);
+    }
     if(k>=37&&k<=39){
       float latched=step(38.5,k);
       float3 lacquer=lerp(float3(.057,.073,.083),float3(.135,.093,.048),tone);
@@ -170,18 +182,34 @@ Shader "VRRacing/NewR10/Street" {
     if(k==31)col=float3(.027,.064,.135);
     if(k==32)col=float3(.457,.049,.032);
     if(k==33)col=float3(.025,.245,.214);
-    if(k==34){
-     float2 bricks=float2(p.x+p.z,p.y)/float2(.294,.091);
-     bricks.x+=.5*fmod(floor(bricks.y),2);
-     col=float3(.30,.105,.058)*(.76+.37*StreetHash(floor(bricks)));
-     col=lerp(col,float3(.38,.315,.266),PaverJoint(bricks,.035)*(1-smoothstep(9,39,d))*.72);
-    }
+    // R179. Joint directions follow the actual front of the shop. A warm
+    // brick return and ashlar quoins share the same pavement datum.
     if(k==35)col=float3(.485,.431,.341);
-    if(k==36)col=float3(.925,.545,.169);
-    if(k>=30&&k<=35){
-     float2 uv=float2(p.x+.59*p.z,p.y+.68*p.z);
-     float weave=StreetNoise(uv*39);
-     col*=.87+.17*StreetNoise(uv*2.1)+.12*(weave-.5)*(1-smoothstep(8,23,d));
+    if(k==34)col=float3(.30,.105,.058);
+    [branch] if(k>=30&&k<=35&&d<116){
+     float2 plane=float2(dot(p.xz,float2(-n.z,n.x)),p.y-2.789);
+     float close=1-smoothstep(31,116,d);
+     float fine=1-smoothstep(8,32,d);
+     float stain=StreetNoise(plane*float2(2.1,.48));
+     float weave=.5;
+     [branch] if(fine>0 && _R172CityLevel>.5)weave=StreetNoise(plane*39);
+     col*=1+close*(.19*(stain-.5)+.13*(weave-.5)*fine);
+     if(k>=34&&abs(n.y)<.36){
+       float2 cell=plane/(k==34?float2(.31,.0975):float2(1.115,.41475));
+       float2 aa=max(.001,fwidth(cell)*.62);
+       cell.x+=.5*step(.5,frac(cell.y*.5));
+       float2 e=frac(cell);
+       float2 cut=k==34?float2(.016,.043):float2(.005,.012);
+       float2 edge=1-smoothstep(cut-aa,cut+aa,min(e,1-e));
+       float detail=close*(1-smoothstep(.07,.55,max(aa.x,aa.y)));
+       float bevel=1-smoothstep(.012,.029+aa.y,abs(e.y-2*cut.y));
+       col*=1+detail*((StreetHash(floor(cell))-.5)*(k==34?.41:.139)+.18*bevel);
+       float3 grout=k==34?float3(.39,.32,.265):float3(.099,.09,.074);
+       col=lerp(col,grout,.78*detail*max(edge.x,edge.y));
+       float plinth=1-smoothstep(.287,.319+fwidth(plane.y),plane.y);
+       float runoff=1-smoothstep(.14,.76+stain*.27,plane.y);
+       col*=1-close*(.41*plinth+runoff*(.14+.28*stain));
+     }
     }
     Light main=GetMainLight();
     float3 shade=lerp(float3(.37,.43,.48),float3(.73,.76,.75),saturate(n.y*.56+.44));
@@ -190,7 +218,8 @@ Shader "VRRacing/NewR10/Street" {
     [branch] if(k==7||k==9||k==11||k==21||k==25){
      float2 layer=float2(p.x+.62*p.z,p.y+.49*p.z+.22*p.x);
      float clump=StreetNoise(layer*2.7);
-     float detail=lerp(.5,StreetNoise(layer*13.8),1-smoothstep(17,62,d));
+     float detail=.5;
+     [branch] if(d<62)detail=lerp(.5,StreetNoise(layer*13.8),1-smoothstep(17,62,d));
      float canopy=saturate(tone*.73+n.y*.19+clump*.31);
      float3 low=k==11 ? float3(.016,.046,.034) : float3(.028,.058,.029);
      float3 tip=k==9 ? float3(.204,.283,.086) :
@@ -203,11 +232,21 @@ Shader "VRRacing/NewR10/Street" {
      direct=saturate(dot(n,main.direction)*.67+.21);
      float through=saturate(-dot(n,main.direction))*(.23+.38*canopy);
      transmit=tip*float3(.96,.78,.28)*through*main.color;
+     // Higher, colder slopes carry muted conifers, with fresh growth
+     // at the outer branch tips. Preserve the existing solid silhouettes.
+     float pine=smoothstep(97,484,p.y);
+     float bud=smoothstep(.47,.9,canopy*.51+clump*.31+detail*.28);
+     float crown=saturate(n.y*.68+.44);
+     col*=lerp(float3(1.09,1.023,.93),float3(.71,.89,1.23),pine);
+     col*=.71+.35*crown+.19*bud;
+     transmit*=.42+.76*crown+.33*bud;
+     col+=lerp(float3(.064,.057,.006),float3(.024,.048,.027),pine)*bud*crown;
      tone=.49;
     }
     [branch] if(k==15||k==18||k==19){
      float2 uv=float2(p.x*.948+p.z*.318,p.z*.948-p.x*.318);
-     float grain=lerp(.5,StreetNoise(uv*17),1-smoothstep(18,65,d));
+     float grain=.5;
+     [branch] if(d<65)grain=lerp(.5,StreetNoise(uv*17),1-smoothstep(18,65,d));
      if(k==15){
       float2 tiles=uv/float2(.63,.36);
       tiles.x+=.5*fmod(floor(tiles.y)+2048,2);
@@ -224,7 +263,7 @@ Shader "VRRacing/NewR10/Street" {
      }
      float wash=StreetNoise(uv*.81+float2(.19,.71));
      col*=(.84+.25*grain)*(.94+.14*wash);
-     if(k==18){
+     if(k==18 && i.uv.y>=0){
       float joint=PaverJoint(uv/float2(1.27,.94),.019);
       col*=1-.21*joint*(1-smoothstep(28,82,d));
      }
@@ -245,31 +284,37 @@ Shader "VRRacing/NewR10/Street" {
      float green=smoothstep(.47,.86,n.y*.59+mass*.41+chips*.12);
      col=lerp(col,float3(.088,.126,.065),green);
     }
-    [branch] if(p.x>1100 && p.y<3.12 && d<92 && (k==15||k==18||k==19)){
-     float nearCity=R160Range(d);
-     // Stone coping, dipped return and tactile blocks share the original kerb.
-     float2 q=p.xz*float2(.915,1.07);
-     float2 aa=min(.45,fwidth(q));
-     if(k==18){
-      float top=smoothstep(2.928,2.99,p.y);
-      float edge=R160Band(p.y-2.956,.008,.005+fwidth(p.y)*.45);
-      float2 cuts=1-smoothstep(.01-aa,.017+aa,abs(frac(q+.5)-.5));
-      col*=1+nearCity*(.42*top-.18*edge-.16*max(cuts.x,cuts.y)-.18*(1-top));
-     }
+    [branch] if(i.uv.y<0&&d<108){
+     float nearCity=R160Range(d)*(1-smoothstep(78,108,d));
+     float2 local=i.local.yz;
+     float2 aa=max(.001,fwidth(local)*.63);
+     float side=local.y;
+     float foot=1-smoothstep(.04,.27+aa.y,side);
+     float gutter=smoothstep(.64,.98,side);
      if(k==15){
-      float2 curb=abs(frac((p.xz+3.15)/2.84)-.5);
-      float inset=R160Band(max(curb.x,curb.y)-.46,.012,.005+max(aa.x,aa.y)*.24);
-      float2 slab=(p.xz+float2(.105,.194))/float2(1.14,.567);
-      slab.x+=.5*frac(.5*floor(slab.y))*2;
-      float2 spacing=abs(frac(slab+.5)-.5);
-      float2 pixel=max(.002,min(.21,fwidth(slab)*.66));
-      float2 gap=1-smoothstep(.002-pixel,.006+pixel,spacing);
-      float grime=StreetHash(floor(slab))-.5;
-      float seam=max(gap.x,gap.y)*(1-smoothstep(.055,.225,max(pixel.x,pixel.y)));
-      col*=1+nearCity*(.16*inset-.037+.147*grime-.29*seam);
+       // Contact shade under the coping and worn stones at the drop.
+       col*=1+nearCity*(.17*gutter-.39*foot-.12*_R146Atlas.w);
+     }else if(tone<.025){
+       // Ribbed, two-bay iron grating, fitted to 1.95 x 0.59 m covers.
+       float2 inset=min(local,1-local);
+       float rim=min(inset.x*3.305,inset.y);
+       float frame=smoothstep(.048,.081+aa.y,rim)*smoothstep(.026,.044+aa.y,abs(side-.5));
+       float rib=R160Band(frac(local.x*21)-.5,.276,min(.47,21*aa.x));
+       rib=lerp(rib,.55,smoothstep(.009,.031,aa.x));
+       float3 iron=lerp(float3(.109,.137,.148),float3(.018,.021,.021),frame*rib);
+       iron+=float3(.099,.075,.057)*R160Band(rim-.04,.012,min(.22,aa.y));
+       col=lerp(col,iron,nearCity);
+     }else{
+       // Segment lines run across the kerb, following each curved quad.
+       float joint=R160Band(frac(local.x+.5)-.5,.011,aa.x)*(1-smoothstep(.023,.18,aa.x));
+       float wet=_R146Atlas.w;
+       float toe=tone<.21?1:0;
+       float apron=1-.46*gutter-.32*joint+.34*foot-.12*side-.28*wet*gutter;
+       col*=lerp(1,apron*(1.36-.30*toe),nearCity);
+       col+=nearCity*foot*float3(.053,.05,.037)*(1+.84*wet);
      }
-     if(k==19)col*=1+.28*nearCity;
     }
+    if(k==19)col*=1+.28*R160Range(d);
     float3 c=(col*(.79+.35*tone)*(shade+.62*direct*main.color)+transmit)*R10Night();
     c=R146Day(c,p,n,d,.95);
     if(d<95 && p.x>1100)c=R160Receiver(c,p,n,col);

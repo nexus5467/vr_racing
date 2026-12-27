@@ -1,0 +1,4 @@
+0 0 b'R10Vert' 7940
+0 0 b'frag' 23488 NEW_R10/R10Dial.shader(34,35): warning X4000: use of potentially uninitialized variable (gearGlyph)
+1 0 b'R10Vert' 4796
+1 0 b'frag' 23988 NEW_R10/R10Dial.shader(35,35): warning X4000: use of potentially uninitialized variable (gearGlyph)

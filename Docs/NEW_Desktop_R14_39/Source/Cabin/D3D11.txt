@@ -1,0 +1,21 @@
+R177DialFinish 0 0 0 b'vert' 8080
+0 0 b'frag' 10716
+1 0 b'vert' 4748
+1 0 b'frag' 11128
+R10Dial 0 0 0 b'R10Vert' 7940
+0 0 b'frag' 23488 NEW_R10/R10Dial.shader(34,35): warning X4000: use of potentially uninitialized variable (gearGlyph)
+1 0 b'R10Vert' 4796
+1 0 b'frag' 23988 NEW_R10/R10Dial.shader(35,35): warning X4000: use of potentially uninitialized variable (gearGlyph)
+R11Heritage 0 0 0 b'Vert' 8744
+0 0 b'Frag' 68016 NEW_R10/R11Heritage.shader(83,70): warning X4000: use of potentially uninitialized variable (Gear)
+NEW_R10/R11Heritage.shader(232,17): warning X4000: use of potentially uninitialized variable (Panel)
+NEW_R10/R11Heritage.shader(83,70): warning X4000: use of potentially uninitialized variable (Gear)
+1 0 b'Vert' 4996
+1 0 b'Frag' 68548 NEW_R10/R11Heritage.shader(84,70): warning X4000: use of potentially uninitialized variable (Gear)
+NEW_R10/R11Heritage.shader(233,17): warning X4000: use of potentially uninitialized variable (Panel)
+NEW_R10/R11Heritage.shader(84,70): warning X4000: use of potentially uninitialized variable (Gear)
+R11Cabins 0 0 0 b'Vert' 8852
+0 0 b'Frag' 133572 NEW_R10/R11Cabins.shader(352,63): warning X4000: use of potentially uninitialized variable (CabinFace)
+1 0 b'Vert' 4996
+1 0 b'Frag' 134260 NEW_R10/R11Cabins.shader(353,63): warning X4000: use of potentially uninitialized variable (CabinFace)
+PASS 16 D3D11 stages

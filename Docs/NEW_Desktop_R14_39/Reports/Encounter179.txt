@@ -1,0 +1,24 @@
+R145 call R145Reef
+R179 encounter index=0 calls=1 distance=269.34 azimuth=56.06 near=0.384/0.000 active=True
+R179 audio index=0 clip=R145Reef spread=29.0 pitch=1.0056 volume=0.2033 spatial=0.96
+R145 call R145Answer
+R179 encounter index=1 calls=2 distance=382.96 azimuth=37.94 near=0.000/0.000 active=True
+R179 audio index=1 clip=R145Answer spread=29.0 pitch=0.9689 volume=0.1305 spatial=0.96
+R145 call R145Arc
+R179 encounter index=2 calls=3 distance=156.10 azimuth=-8.44 near=0.924/0.000 active=True
+R179 audio index=2 clip=R145Arc spread=34.2 pitch=0.9871 volume=0.2720 spatial=0.96
+R145 call R145Trench
+R179 encounter index=3 calls=4 distance=327.40 azimuth=19.23 near=0.000/0.000 active=True
+R179 audio index=3 clip=Abyss_Call spread=54.0 pitch=1.0000 volume=0.5400 spatial=0.82
+R179 audio index=3 clip=R145Trench spread=38.0 pitch=0.9964 volume=0.1937 spatial=0.96
+R179 encounter index=4 calls=4 distance=204.63 azimuth=-12.06 near=0.000/0.815 active=True
+R179 audio index=4 clip=Abyss_Call spread=54.0 pitch=1.0000 volume=0.5400 spatial=0.82
+R179 audio index=4 clip=R145Trench spread=38.0 pitch=0.9857 volume=0.3050 spatial=0.96
+R179 encounter index=5 calls=4 distance=201.81 azimuth=-11.29 near=0.000/0.976 active=True
+R179 audio index=5 clip=Abyss_Call spread=54.0 pitch=1.0000 volume=0.5400 spatial=0.82
+R179 audio index=5 clip=R145Trench spread=38.0 pitch=0.9802 volume=0.0000 spatial=0.96
+R145 call R145Wake
+R179 encounter index=6 calls=5 distance=78.86 azimuth=-42.59 near=0.000/0.980 active=True
+R179 audio index=6 clip=Abyss_Call spread=54.0 pitch=1.0000 volume=0.5400 spatial=0.82
+R179 audio index=6 clip=R145Trench spread=38.0 pitch=0.9802 volume=0.0000 spatial=0.96
+R179 audio index=6 clip=R145Wake spread=53.5 pitch=1.0296 volume=0.1930 spatial=0.96

@@ -1,0 +1,5 @@
+R10Cluster.cs syntax diagnostics 0
+R11Cabins.cs syntax diagnostics 0
+R11Heritage.cs syntax diagnostics 0
+R177Dial.cs syntax diagnostics 0
+Roslyn editor response file, no disk emission, 282 source files, 290 references, 0 errors.

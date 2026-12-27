@@ -1,0 +1,8 @@
+0 0 b'Vert' 8744
+0 0 b'Frag' 68016 NEW_R10/R11Heritage.shader(83,70): warning X4000: use of potentially uninitialized variable (Gear)
+NEW_R10/R11Heritage.shader(232,17): warning X4000: use of potentially uninitialized variable (Panel)
+NEW_R10/R11Heritage.shader(83,70): warning X4000: use of potentially uninitialized variable (Gear)
+1 0 b'Vert' 4996
+1 0 b'Frag' 68548 NEW_R10/R11Heritage.shader(84,70): warning X4000: use of potentially uninitialized variable (Gear)
+NEW_R10/R11Heritage.shader(233,17): warning X4000: use of potentially uninitialized variable (Panel)
+NEW_R10/R11Heritage.shader(84,70): warning X4000: use of potentially uninitialized variable (Gear)
