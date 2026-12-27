@@ -1,0 +1,76 @@
+R172 city upper=486 shops=216 trim=14040 ridges=10752
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=1 real=2.687372 ms=0.187 count=0
+STAGE City t=0 kmh=0.1 real=0.16
+R160 BENCH name=StreetCam172ArcNightShopPhoto tier=3 target=3 dimensions=1920x1080 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=False vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R161 EVENT bridge.ready f=3 real=2.829452 ms=142.266 count=0
+R161 EVENT ocean.request f=3 real=2.831503 ms=0.032 count=1
+R161 EVENT ocean.ready f=6 real=6.855494 ms=4024.023 count=0
+R161 EVENT ocean.restore f=6 real=6.855806 ms=0.005 count=2
+R161 EVENT ocean.roots f=6 real=6.856984 ms=0.521 count=5
+R161 EVENT ocean.companion f=7 real=6.890016 ms=3.535 count=0
+R161 EVENT ocean.voices f=8 real=7.314269 ms=30.762 count=0
+R161 EVENT ocean.skins f=9 real=7.347288 ms=3.998 count=0
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R161 EVENT ocean.detailFinished f=27 real=7.557346 ms=707.022 count=9101
+R161 EVENT bridge.lods f=37 real=7.651173 ms=4824.674 count=612
+R161 EVENT ocean.exitIndex f=38 real=7.671910 ms=0.002 count=946
+R161 EVENT ocean.primed f=40 real=7.690712 ms=0.002 count=18
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R161 EVENT bridge.primed f=50 real=8.082962 ms=0.002 count=4
+R161 EVENT bridge.detailFinished f=53 real=8.105940 ms=5280.926 count=10037
+R161 EVENT bridge.prepared f=58 real=8.149511 ms=167.580 count=10
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R172 ACTIVE tick=175 tier=3 mode=0 valid=False input=1920x1080 output=1920x1080 size=1600x900 msaa=2 local=27 mirrors=0 wet=206 cars=4
+R172 ACTIVE tick=385 tier=3 mode=0 valid=False input=1920x1080 output=1920x1080 size=1600x900 msaa=2 local=58 mirrors=0 wet=435 cars=2
+R164 PORTAL tick=1701 prev=1218.913 now=1235.999 valid=True
+STAGE Spiral t=1701 kmh=0.0 real=18.82
+STAGE Stone t=5057 kmh=123.3 real=33.80
+STAGE Exit t=6722 kmh=109.0 real=41.44
+R161 EVENT bridge.prefilter f=7312 real=46.574607 ms=0.003 count=6013
+R161 EVENT bridge.swap f=7312 real=46.575470 ms=0.866 count=6751
+STAGE Bridge t=7338 kmh=154.6 real=44.08
+R172 ACTIVE tick=7450 tier=3 mode=0 valid=False input=1920x1080 output=1920x1080 size=1600x900 msaa=2 local=1175 mirrors=0 wet=919 cars=0
+STAGE Ocean t=8408 kmh=175.6 real=48.46
+R161 EVENT ocean.plan f=8550 real=51.541633 ms=1.662 count=392
+R161 EVENT ocean.children f=8790 real=52.407027 ms=0.002 count=392
+R161 EVENT ocean.waveFrames f=8790 real=52.407073 ms=0.001 count=24
+R161 EVENT ocean.peakMicroseconds f=8790 real=52.407082 ms=0.001 count=955
+R161 EVENT ocean.cut f=8795 real=52.428701 ms=0.462 count=946
+R164 PORTAL tick=10861 prev=18064.51 now=18186 valid=True
+STAGE Finale t=10861 kmh=140.3 real=60.86
+R172 ACTIVE tick=12000 tier=3 mode=0 valid=False input=1920x1080 output=1920x1080 size=1600x900 msaa=2 local=2004 mirrors=0 wet=919 cars=0
+R161 CROSS lane=0 local=(530.04, 126.02, 3061.03) support=True flat=False kmh=147.44
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=2.168 wide=0 settled=-1.0000
+R167 TOW drafts=15 pulls=6 passes=2 brake=0 abort=13 block=4 clear=4 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R168 CLOSE parallel=5 seconds=56.799 repeats=0 blocked=0 yields=0 swept=0
+R169 TYRE slot=0 startT=46.88 startD=31.97 maxT=102.95 maxD=153.22 slip=1.000 grip=0.9808 fade=1.0000 glow=0.0310 stops=0
+R169 FX marks=191 smoke=0 cuts=27 sound=0.8761 longest=1.1275 voices=2 draw=1 air=4 broken=0
+R171 SUMMARY peak=0.9390 pulse=0.4703 releases=117 skims=142 clicks=56 rev=0
+R170 DATA slot=0 mode=4 checks=62022 yields=7 sprays=49810 ai=6171 wipes=528 long=0.5320 water=1.000 drainage=1.0000 practice=False
+R164 RESULT StreetCam172ArcNightShopPhoto stageMask=127 gates=14 launches=1 finished=True elapsed=635.294 slot=0 level=1 P=1 gap=0.000 pass=6 loss=2 chimes=10 best=True splits=7 practice=False valid=True cross=1 park=False hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=81.0649 drawn=1700/1700/1700
+R164 SPLIT 1 time=167.8276 drawn=968/1066/124
+R164 SPLIT 2 time=83.2556 drawn=0/0/0
+R164 SPLIT 3 time=30.8030 drawn=0/0/0
+R164 SPLIT 4 time=53.5154 drawn=0/0/0
+R164 SPLIT 5 time=122.5939 drawn=0/0/0
+R164 SPLIT 6 time=96.2332 drawn=0/0/0
+R163 PILOTS StreetCam172ArcNightShopPhoto models=0/1/5 banks=5 pass=0 attack=7 defence=4 error=0 corrected=0 yield=7 contacts=0 pushes=0 guard=False upload=32MB stream=True pool=2048 full=961420164 actual=673481604 nonstreamed=317742844 pending=0
+R162 TRIP StreetCam172ArcNightShopPhoto frames=13033 lanes=7 merge=0 finish=0 minRival=3.20 minPlayer=3.50 both=0.000 takeoffs=0 touchdown=0 position=1 split=0.000 travel=85.0 district=69546
+R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+R166 HIT mode=1 attack=7 blocks=4 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=13031 mirrors=0 field=8 active=7 parked=False end=1 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=51 blocks=4 rubs=0 lift=161 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=0.00 safe=False
+R165 TABLE place=1 id=-1 slot=0 time=635.2937 delta=0.0000
+R165 TABLE place=2 id=1 slot=1 time=-1.0000 delta=-1.0000
+R165 TABLE place=3 id=3 slot=1 time=-1.0000 delta=-1.0000
+R165 TABLE place=4 id=0 slot=0 time=-1.0000 delta=-1.0000
+R165 TABLE place=5 id=4 slot=5 time=-1.0000 delta=-1.0000
+R165 TABLE place=6 id=5 slot=9 time=-1.0000 delta=-1.0000
+R165 TABLE place=7 id=2 slot=5 time=-1.0000 delta=-1.0000
+R165 TABLE place=8 id=6 slot=10 time=-1.0000 delta=-1.0000
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13034 wall=67.58

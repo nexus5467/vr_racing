@@ -44,6 +44,9 @@ namespace VRRacing.Desktop
         public float RearZ=>Rear[id].y;
         public bool Near {get; private set;}
         public int Triangles(int lod)=>lod>=0&&lod<2&&levels[lod]?(int)levels[lod].GetIndexCount(0)/3:0;
+        internal Mesh RoadMesh=>levels[1];
+        internal Mesh CloseRoadMesh=>levels[0];
+        internal int RoadPass{get;private set;}=-1;
         public MeshRenderer Body {get; private set;}
         public Material Finish {get; private set;}
 
@@ -72,6 +75,7 @@ namespace VRRacing.Desktop
                 }
             }finally{Resources.UnloadAsset(source);}
             m.Finish=new Material(shader){name="R163 "+Names[index]};
+            m.RoadPass=m.Finish.FindPass("R172Road");
             var colour=driver==5?new Color(.856f,.871f,.85f):driver==6?new Color(.335f,.067f,.745f):
                        driver==3?new Color(1.0f,.39f,.016f):driver==4?new Color(.012f,.58f,.37f):bank.liveries[index].GetColor("_Tint");
             m.Finish.SetVector("_Pigment",colour);

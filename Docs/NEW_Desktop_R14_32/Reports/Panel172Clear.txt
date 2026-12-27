@@ -1,0 +1,41 @@
+R172 city upper=486 shops=216 trim=14040 ridges=10752
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=1 real=2.908047 ms=0.300 count=0
+STAGE City t=0 kmh=0.1 real=0.20
+R160 BENCH name=Panel172Clear tier=3 target=3 dimensions=1920x1080 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R161 EVENT bridge.ready f=3 real=3.092252 ms=184.505 count=0
+R161 EVENT ocean.request f=3 real=3.094578 ms=0.048 count=1
+R172 ORIGINAL post=False volume=1
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R161 EVENT bridge.lods f=37 real=7.325602 ms=4236.372 count=612
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R161 EVENT bridge.primed f=50 real=7.492024 ms=0.001 count=4
+R161 EVENT bridge.detailFinished f=53 real=7.528687 ms=4441.143 count=8141
+R161 EVENT bridge.prepared f=58 real=7.589586 ms=123.028 count=10
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R172 PROOF tick=64 camera=(1548.7600, 3.9659, 248.2108) forward=(-0.4618, 0.0000, 0.8870) mode=Native bodies=0 rear=0 local=7
+R161 EVENT ocean.ready f=69 real=7.969933 ms=4875.404 count=0
+R161 EVENT ocean.restore f=69 real=7.970232 ms=0.004 count=2
+R161 EVENT ocean.roots f=69 real=7.971850 ms=0.767 count=5
+R161 EVENT ocean.companion f=70 real=7.991322 ms=4.177 count=0
+R161 EVENT ocean.voices f=71 real=8.036095 ms=31.702 count=0
+R161 EVENT ocean.skins f=72 real=8.059792 ms=4.911 count=0
+R161 EVENT ocean.exitIndex f=77 real=8.113146 ms=0.001 count=946
+R161 EVENT ocean.primed f=80 real=8.145541 ms=0.001 count=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R161 EVENT ocean.detailFinished f=90 real=8.245188 ms=279.371 count=10037
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R172 PROOF tick=118 camera=(1547.5160, 3.9586, 250.6029) forward=(-0.4612, 0.0120, 0.8872) mode=Native bodies=0 rear=0 local=14
+R172 PROOF tick=132 camera=(1544.7720, 3.9577, 255.8814) forward=(-0.4611, 0.0134, 0.8872) mode=Native bodies=0 rear=0 local=17
+R172 ACTIVE tick=175 tier=3 mode=0 valid=False input=1920x1080 output=1920x1080 size=1920x1080 msaa=4 local=24 mirrors=81 wet=0 cars=0
+R172 PROOF tick=175 camera=(1527.9570, 3.9684, 287.2266) forward=(-0.4331, -0.0129, 0.9013) mode=Native bodies=0 rear=3 local=24
+R172 PROOF tick=240 camera=(1554.9500, 3.9658, 321.6000) forward=(0.8797, -0.0082, 0.4755) mode=Native bodies=0 rear=3 local=34
+R172 PROOF tick=320 camera=(1560.5880, 3.9761, 383.6489) forward=(-0.2676, -0.0113, 0.9635) mode=Native bodies=0 rear=3 local=45
+R172 ACTIVE tick=385 tier=3 mode=0 valid=False input=1920x1080 output=1920x1080 size=1920x1080 msaa=4 local=56 mirrors=162 wet=0 cars=0
+R172 PROOF tick=416 camera=(1484.7490, 3.9538, 390.1693) forward=(-0.9625, -0.0101, 0.2711) mode=Native bodies=0 rear=3 local=62
+R172 PROOF tick=498 camera=(1472.6190, 3.9503, 441.7325) forward=(0.5826, 0.0114, 0.8127) mode=Native bodies=0 rear=3 local=78
+R172 SUMMARY tier=3 selection=0 requested=0 valid=False samples=0 sources=0 captures=79 mirrors=217 bodies=0 roadFrames=0 rear=4 heads=4 tails=0 shops=216 upper=486 trim=14040 ridge=10752
+R171 SUMMARY peak=0.0000 pulse=0.3443 releases=3 skims=0 clicks=3 rev=0
+R170 DATA slot=0 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True view=498

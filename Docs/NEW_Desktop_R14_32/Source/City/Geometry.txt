@@ -1,0 +1,4 @@
+Centreline samples 612 minimum XZ ridge exclusion radius 333 m, clearance 118.703 m
+Tag 0 panes 486 width 0.71 0.822 height 1.205 1.205 largest updated tile 12228 coplanarity error mm 0.1102
+Tag 5 panes 216 width 0.755 0.954 height 1.784 1.93 largest updated tile 27080 coplanarity error mm 0.0996
+Frame triangles 14040 ridge triangles 10752 index budget OK

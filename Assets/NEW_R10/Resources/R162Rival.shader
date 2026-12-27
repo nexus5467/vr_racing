@@ -220,5 +220,74 @@ Shader "VRRacing/R162/Rival" {
    }
    ENDHLSL
   }
+  // R14.32. Only the wet-field command buffer asks for this pass.
+  // The existing material, wheel channels, livery and suspension are shared.
+  Pass{
+   Name "R172Road"
+   Tags{"LightMode"="R172Road"}
+   Cull Off ZWrite On ZTest LEqual
+   HLSLPROGRAM
+   #pragma target 3.5
+   #pragma vertex roadVert
+   #pragma fragment roadFrag
+   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   CBUFFER_START(UnityPerMaterial)
+    float4 _Pigment,_Gear,_FrontHub,_RearHub,_Entry;
+    float _Model;
+   CBUFFER_END
+   float4x4 _R172RoadVP;
+   float4 _R172RoadEye;
+   struct InputR{float4 pos:POSITION;float3 normal:NORMAL;float2 uv:TEXCOORD0;};
+   struct ImageR{float4 clip:SV_POSITION;half3 rgb:TEXCOORD0;float height:TEXCOORD1;};
+   float2 spinR(float2 v,float phi){
+    float s,c;sincos(phi,s,c);
+    return float2(c*v.x-s*v.y,s*v.x+c*v.y);
+   }
+   ImageR roadVert(InputR i){
+    ImageR o;
+    float3 p=i.pos.xyz;
+    int tag=(int)round(i.uv.x);
+    bool wheel=tag>=10&&tag<22;
+    p.y+=_FrontHub.w;
+    if(wheel){
+        bool fixedPart=tag>=18;
+        int corner=fixedPart?(tag-18):((tag-10)>>1);
+        bool front=corner<2;
+        float4 a=front?_FrontHub:_RearHub;
+        float3 hub=float3(((corner&1)==0?-1:1)*a.x,a.z,a.y);
+        float3 q=p-hub;
+        if(!fixedPart)q.yz=spinR(q.yz,_Gear.x*(.5*(_FrontHub.z+_RearHub.z)/a.z));
+        if(front)q.xz=spinR(q.xz,-_Gear.y);
+        p=hub+q;
+    }else p.y+=_Gear.w;
+    float3 shade=tag==0?_Pigment.rgb:tag==3?float3(.092,.156,.225):float3(.019,.024,.038);
+    if(tag==0){
+        if(_Model==5&&p.y<.59)shade=float3(.024,.094,.40);
+        if(_Model==9&&p.y<.45)shade=float3(.916,.048,.019);
+        if(_Model==10&&abs(p.y+.197*p.z-.34)<.085)shade=float3(.645,.777,.887);
+        if(_Entry.w>.5&&abs(p.x+.30)<.12)shade=float3(.014,.024,.043);
+    }
+    if(wheel&&(tag&1)==0)shade=float3(.15,.18,.22);
+    float3 n=TransformObjectToWorldNormal(i.normal);
+    float3 world=TransformObjectToWorld(p);
+    float3 dir=SafeNormalize(_R172RoadEye.xyz-world);
+    float rim=1-saturate(abs(dot(n,dir)));
+    shade=shade*(.54+.45*saturate(n.y))+.095*rim*rim;
+    shade*=lerp(float3(.84,.89,.99),float3(.30,.38,.56),_R172RoadEye.w);
+    if(tag==4||tag==6||tag==7)shade=float3(1,.021,.013)*(.52+.48*_Gear.z);
+    if(tag==5||tag==8||tag==9)shade=tag==9?float3(.94,.42,.078):float3(.69,.84,.97);
+    // Local y=0 is the tyre plane of each racing model, including bank and grade.
+    o.height=p.y;
+    p.y=-p.y;
+    o.clip=mul(_R172RoadVP,float4(TransformObjectToWorld(p),1));
+    o.rgb=shade;
+    return o;
+   }
+   half4 roadFrag(ImageR i):SV_Target{
+    clip(i.height+.008);
+    return half4(i.rgb,1);
+   }
+   ENDHLSL
+  }
  }
 }

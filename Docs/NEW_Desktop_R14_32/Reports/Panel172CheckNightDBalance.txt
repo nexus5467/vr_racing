@@ -1,0 +1,43 @@
+R172 city upper=486 shops=216 trim=14040 ridges=10752
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=1 real=2.091032 ms=0.169 count=0
+STAGE City t=0 kmh=0.1 real=0.19
+R160 BENCH name=Panel172CheckNightDBalance tier=3 target=3 dimensions=1920x1080 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R161 EVENT bridge.ready f=3 real=2.274065 ms=183.203 count=0
+R161 EVENT ocean.request f=3 real=2.276642 ms=0.049 count=1
+R161 EVENT ocean.ready f=6 real=6.002283 ms=3725.690 count=0
+R161 EVENT ocean.restore f=6 real=6.002470 ms=0.003 count=2
+R161 EVENT ocean.roots f=6 real=6.003358 ms=0.387 count=5
+R161 EVENT ocean.companion f=7 real=6.026965 ms=3.130 count=0
+R161 EVENT ocean.voices f=8 real=6.080543 ms=32.913 count=0
+R161 EVENT ocean.skins f=9 real=6.112122 ms=3.140 count=0
+R172 ORIGINAL post=False volume=1
+R172 DLSS requested=2 recommended=1114x626 screen=1920x1080
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R172 NGX valid=True mode=2 input=1114x626 output=1920x1080 frame=8
+R161 EVENT ocean.detailFinished f=27 real=6.516151 ms=518.355 count=9101
+R161 EVENT bridge.lods f=37 real=6.639179 ms=4368.457 count=612
+R161 EVENT ocean.exitIndex f=38 real=6.678861 ms=0.002 count=946
+R161 EVENT ocean.primed f=40 real=6.716210 ms=0.001 count=18
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R161 EVENT bridge.primed f=50 real=6.852943 ms=0.002 count=4
+R161 EVENT bridge.detailFinished f=53 real=6.888177 ms=4619.554 count=10037
+R161 EVENT bridge.prepared f=58 real=6.947028 ms=116.195 count=10
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R172 PROOF tick=64 camera=(1548.7600, 3.9659, 248.2108) forward=(-0.4618, 0.0000, 0.8870) mode=DLSS Balanced  1114x626 > 1920x1080 bodies=5 rear=0 local=10
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R172 PROOF tick=118 camera=(1547.5190, 3.9586, 250.5972) forward=(-0.4612, 0.0119, 0.8872) mode=DLSS Balanced  1114x626 > 1920x1080 bodies=6 rear=0 local=17
+R172 PROOF tick=132 camera=(1544.7740, 3.9576, 255.8788) forward=(-0.4611, 0.0136, 0.8872) mode=DLSS Balanced  1114x626 > 1920x1080 bodies=6 rear=0 local=20
+R172 ACTIVE tick=175 tier=3 mode=2 valid=True input=1114x626 output=1920x1080 size=1920x1080 msaa=1 local=28 mirrors=91 wet=173 cars=4
+R172 PROOF tick=175 camera=(1528.1860, 3.9671, 286.7864) forward=(-0.4599, -0.0117, 0.8879) mode=DLSS Balanced  1114x626 > 1920x1080 bodies=4 rear=3 local=28
+R172 PROOF tick=240 camera=(1554.0920, 3.9634, 321.2068) forward=(0.8883, -0.0066, 0.4592) mode=DLSS Balanced  1114x626 > 1920x1080 bodies=2 rear=4 local=39
+R172 PROOF tick=320 camera=(1560.8930, 3.9717, 382.6120) forward=(-0.2255, -0.0132, 0.9742) mode=DLSS Balanced  1114x626 > 1920x1080 bodies=2 rear=5 local=53
+R172 ACTIVE tick=385 tier=3 mode=2 valid=True input=1114x626 output=1920x1080 size=1920x1080 msaa=1 local=66 mirrors=182 wet=383 cars=2
+R172 PROOF tick=416 camera=(1486.6670, 3.9498, 389.2865) forward=(-0.9725, -0.0074, 0.2329) mode=DLSS Balanced  1114x626 > 1920x1080 bodies=2 rear=5 local=73
+R172 PROOF tick=498 camera=(1470.9180, 3.9510, 439.6243) forward=(0.6023, 0.0109, 0.7982) mode=DLSS Balanced  1114x626 > 1920x1080 bodies=2 rear=4 local=87
+R172 SUMMARY tier=3 selection=2 requested=2 valid=True samples=5 sources=24 captures=88 mirrors=236 bodies=6 roadFrames=498 rear=5 heads=5 tails=0 shops=216 upper=486 trim=14040 ridge=10752
+R171 SUMMARY peak=0.0767 pulse=0.3556 releases=21 skims=0 clicks=11 rev=63
+R170 DATA slot=0 mode=4 checks=2947 yields=0 sprays=1695 ai=2984 wipes=31 long=0.7168 water=1.000 drainage=0.6022 practice=False
+ROUND BENCH done=True view=498

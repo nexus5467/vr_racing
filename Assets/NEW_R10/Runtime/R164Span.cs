@@ -46,6 +46,48 @@ namespace VRRacing.Desktop
             if(cursor>=n){
                 enabled=false;pieces=null;
                 R161Trace.End("bridge.lods",begin,n);
+                StartCoroutine(PrimeDeck());
+            }
+        }
+
+        // R14.32. Prime the bridge's actual material variants using a
+        // zero-area mesh on the driver camera during final grid setup.
+        System.Collections.IEnumerator PrimeDeck(){
+            var race=R164Race.Current;
+            var view=FindObjectOfType<XrViewDirector>();
+            if(!race||race.Started||!view||!view.ActiveCamera)yield break;
+            var rs=new System.Collections.Generic.List<MeshRenderer>(1100);
+            var seen=new System.Collections.Generic.HashSet<Material>();
+            var unique=new System.Collections.Generic.HashSet<string>();
+            var slots=new System.Collections.Generic.List<Material>(4);
+            GetComponentsInChildren(true,rs);
+            var mesh=new Mesh{name="R172 bridge pipeline primer"};
+            mesh.vertices=new[]{Vector3.zero,Vector3.zero,Vector3.zero};
+            mesh.normals=new[]{Vector3.up,Vector3.up,Vector3.up};
+            mesh.tangents=new[]{new Vector4(1,0,0,1),new Vector4(1,0,0,1),new Vector4(1,0,0,1)};
+            mesh.uv=new[]{Vector2.zero,Vector2.zero,Vector2.zero};
+            mesh.triangles=new[]{0,1,2};mesh.bounds=new Bounds(Vector3.zero,Vector3.one*.1f);
+            mesh.UploadMeshData(true);
+            int scan=0,n=0;
+            try{
+                foreach(var r in rs){
+                    if(++scan>=100){scan=0;yield return null;}
+                    if(!race||race.Started||!view||!view.ActiveCamera)yield break;
+                    if(!r)continue;
+                    r.GetSharedMaterials(slots);
+                    foreach(var m in slots){
+                        if(!m||!seen.Add(m)||!m.shader||!m.shader.isSupported)continue;
+                        if(!unique.Add(m.shader.name+"|"+string.Join(";",m.shaderKeywords)))continue;
+                        var cam=view.ActiveCamera;var basis=cam.transform;
+                        Graphics.DrawMesh(mesh,Matrix4x4.TRS(basis.position+basis.forward*2,basis.rotation,Vector3.one),
+                            m,0,cam,0,null,UnityEngine.Rendering.ShadowCastingMode.Off,true,null,UnityEngine.Rendering.LightProbeUsage.Off);
+                        ++n;yield return null;
+                        if(n>=16||!race||race.Started||!view||!view.ActiveCamera)yield break;
+                    }
+                }
+            }finally{
+                if(mesh)Destroy(mesh);
+                R161Trace.End("bridge.primed",R161Trace.Now,n);
             }
         }
     }

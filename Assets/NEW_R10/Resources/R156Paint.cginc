@@ -36,6 +36,15 @@ float3 R156Reflection(float3 env,float3 dye,float metal,float coat,float clear,f
     float3 tinted=(.021+.118*metal)*dye*travel*travel;
     return env*(.26*coat+.85*clear)*(f+tinted);
 }
+// NEW R14.32. Two interfaces, a clean 1.51 IOR dielectric on top
+// of the pigment. Both traversals of the lacquer attenuate the lower layer.
+float3 R172Clear(float3 env,float3 dye,float metal,float clear,float edge,float footprint){
+    float transmission=1-(.0413+.9587*edge*edge*edge*edge*edge);
+    float3 under=(.018+.115*metal)*dye*transmission*transmission;
+    float aa=rsqrt(1+min(2.25,22*footprint));
+    float3 varnish=env*((1-transmission)*(.82+.32*aa)+under);
+    return lerp(env*.026,varnish,clear);
+}
 float3 R156Shoulder(float3 spec){
     return spec/(1+.43*max(spec.x,max(spec.y,spec.z)));
 }
@@ -49,6 +58,15 @@ float3 R168Varnish(float3 light,float3 dye,float facing,float key,float coat,
     float q=alpha2+2*off;
     float gloss=.0118*alpha2/(q*q);
     float broad=.075/(.075+2*off);
+    // Keep a single continuous highlight over adjoining panels. A broad
+    // base and a narrower film share the energy of the original lobe.
+    if(coach>.5){
+        float a2=.00295+blur*blur*.092+min(.11,variance);
+        float q2=a2+2*off;
+        float body=.032+min(.12,variance);
+        float w=body+2*off;
+        gloss=.0072*a2/(q2*q2)+.0046*body/(w*w);
+    }
     float3 flake=lerp(float3(.084,.084,.084),dye*.38,saturate(metal));
     return light*(clear*key)*(gloss+(.085+flake)*broad*broad);
 }

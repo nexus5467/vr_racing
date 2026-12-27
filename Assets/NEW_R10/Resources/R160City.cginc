@@ -15,6 +15,91 @@ float R160Box(float2 p,float2 r,float aa){
  float2 q=abs(p)-r;
  return 1-smoothstep(-aa,aa,max(q.x,q.y));
 }
+
+// NEW R14.32. Rays start at the measured pane corners. The glass, the
+// merchandise, the rear shelving and curtains stay at different depths.
+float _R172CityLevel;
+float3 R172Room(float3 old,float3 n,float3 v,float2 q,float2 eye,float seed,float shop,float d){
+    float level=_R172CityLevel;
+    float end=level<.5?65:level<1.5?113:157;
+    float near=1-smoothstep(.61*end,end,d);
+    if(near<=0)return old;
+    float facing=abs(dot(v,n));
+    float aa=clamp((length(ddx(q))+length(ddy(q)))*.24,.003,.11);
+    float type=frac(seed*17.321+.173);
+    float warm=step(.25,type);
+    float on=shop>.5?.86+.14*type:lerp(.09,.85+.15*type,step(.37,frac(seed*7.667)));
+    float3 tungsten=lerp(float3(.27,.553,.80),float3(1,.59,.255),warm);
+    float3 indirect=tungsten*(.068+.064*seed)+float3(.006,.017,.032);
+    float3 frame=float3(.009,.019,.03);
+    float2 ray=eye/(.52+.56*facing)*float2(.52,.28);
+    float2 rear=q-ray;
+    float2 mid=q-ray*.51;
+    float2 front=q-ray*.16;
+    float back=R160Box(rear-.5,.49,aa);
+    float3 c=indirect*(1.49-.79*rear.y);
+    // Grazing panes reveal the edge wall. A coloured return and a lit
+    // ceiling give the room box depth, without exploding at corner views.
+    float3 side=indirect*(.56+.32*saturate(rear.y));
+    side+=tungsten*smoothstep(.88,1.12,rear.y)*.16;
+    c=lerp(side,c,back);
+    if(shop>.5){
+      float2 lamp=mid-float2(.34+.35*seed,.735+.082*type);
+      float shade=R160Box(lamp,float2(.084-.48*lamp.y,.034),aa);
+      float wire=R160Band(lamp.x,.006,aa)*smoothstep(.025,.045,lamp.y);
+      float glow=saturate(1-length(lamp*float2(3.2,5.1)));
+      float lip=R160Band(front.y-.213,.019,aa);
+      c=lerp(c,frame*.74,wire);
+      c+=tungsten*(shade*1.47+.38*glow*glow);
+      [branch] if(level>.5){
+        // Recessed books, workshop parts bins and hanging display boards.
+        float2 uv=rear*float2(9,3.9);
+        float2 cell=floor(uv);
+        float pick=R146Hash(cell+float2(seed*117,seed*31));
+        float2 slot=frac(uv);
+        float cover=R160Box(slot-float2(.5,.29+.19*pick),float2(.356,.17+.19*pick),aa*4);
+        float rack=R160Band(slot.y-.075,.073,aa*2);
+        float3 paint=lerp(float3(.037,.081,.088),float3(.56,.226,.106),pick);
+        paint=lerp(paint,float3(.63,.479,.252),step(.77,pick));
+        float visible=back*(1-smoothstep(.62,.64,rear.y));
+        c=lerp(c,paint,visible*cover*.84);
+        c=lerp(c,frame,rack*visible);
+        float2 picture=mid-float2(.29+.43*seed,.55);
+        float placard=R160Box(picture,float2(.143,.118),aa)*(1-warm*.86);
+        float mark=R160Band(picture.y-.011,.012,aa);
+        c=lerp(c,float3(.024,.139,.171)+float3(.36,.63,.59)*mark,placard);
+      }
+      float stock=front.x*4.7+seed;
+      float h=R146Hash(float2(floor(stock),seed));
+      float product=R160Box(float2(frac(stock)-.51,front.y-.245-.047*h),float2(.314,.025+.043*h),aa*2);
+      c=lerp(c,lerp(float3(.026,.072,.070),float3(.24,.072,.029),h),product);
+      c=lerp(c,frame*(1.15+seed),1-smoothstep(.19,.215,front.y));
+      c+=tungsten*(.30*lip+.49*R160Band(q.y-.956,.011,aa));
+    }else{
+      float desk=R160Band(mid.y-.276,.022,aa);
+      float screen=R160Box(mid-float2(.44+.18*type,.397),float2(.115,.086),aa);
+      float3 colour=lerp(float3(.021,.082,.146),float3(.176,.334,.423),seed);
+      c=lerp(c,colour,screen*.95);
+      c=lerp(c,frame,saturate(desk+.84*(1-smoothstep(.19,.25,mid.y))));
+      float edge=min(front.x,1-front.x);
+      float curtain=1-smoothstep(.045+.17*seed,.079+.17*seed,edge);
+      float rib=.68+.24*cos(56*front.x+type*11)*(1-smoothstep(.012,.058,aa));
+      c=lerp(c,tungsten*(.108+.14*seed)*rib,curtain*.94);
+      c+=tungsten*(.54*R160Box(mid-float2(.51,.784),float2(.255,.012),aa));
+      if(level>1.5 && d<48){
+       float blind=R160Band(frac(q.y*11)-.5,.183,aa*9);
+       c*=1-blind*.31*smoothstep(.6+.21*seed,.72+.21*seed,q.y);
+      }
+    }
+    float2 edge=min(q,1-q);
+    float bevel=min(edge.x,edge.y);
+    float stop=1-smoothstep(.014-aa,.026+aa,bevel);
+    float glint=R160Band(bevel-.034,.005,aa);
+    float3 room=lerp(c*on+old*(.124+.28*Pow4(1-facing)),frame,stop);
+    room+=float3(.13,.198,.254)*glint*.36;
+    return lerp(old,room,near*smoothstep(.031,.27,facing));
+}
+
 float3 R160Pane(float3 sky,float3 n,float3 v,float2 q,float2 eye,float seed,float shop,float d,float3 old){
  float near=R160Range(d);
  if(near<=0)return old;

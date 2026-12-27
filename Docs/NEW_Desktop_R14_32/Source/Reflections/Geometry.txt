@@ -1,0 +1,17 @@
+R162Pack 0 tris 38681 tyre plane mm -4.52
+R162Pack 1 tris 11235 tyre plane mm -4.09
+R163Fastback 0 tris 38715 tyre plane mm 0.0
+R163Fastback 1 tris 12923 tyre plane mm 0.0
+R163Rally 0 tris 37426 tyre plane mm 0.0
+R163Rally 1 tris 13206 tyre plane mm 0.0
+R166PG86 0 tris 13377 tyre plane mm 0.0
+R166PG86 1 tris 4015 tyre plane mm 0.0
+R166S34 0 tris 15268 tyre plane mm 0.0
+R166S34 1 tris 4924 tyre plane mm 0.0
+reflected vertex checks 217350
+R13 glass UV fans 56
+256 144 max uncompressed KB 216.0 budget 2
+384 216 max uncompressed KB 486.0 budget 4
+512 288 max uncompressed KB 864.0 budget 4
+768 432 max uncompressed KB 1944.0 budget 7
+PASS

@@ -1,0 +1,5 @@
+case,preset,in_w,in_h,out_w,out_h,input_pixel_pct,frames,confirmed_rows,valid_polls,mean_delta_r,mean_delta_g,mean_delta_b,mean_blue_bias,mae_rgb
+Panel172CheckNightNative,Native,1920,1080,1920,1080,100.000,8,0,0,0.0000,0.0000,0.0000,0.0000,0.0000
+Panel172CheckNightDQuality,DQuality,1280,720,1920,1080,44.444,8,481,5,-0.4124,-0.5600,-0.7254,-0.2392,1.6777
+Panel172CheckNightDBalance,DBalance,1114,626,1920,1080,33.631,8,481,5,-0.4375,-0.5772,-0.7241,-0.2167,1.7839
+Panel172CheckNightDSpeed,DSpeed,960,540,1920,1080,25.000,8,481,5,-0.4476,-0.5849,-0.7318,-0.2156,1.8948

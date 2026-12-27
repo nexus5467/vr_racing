@@ -89,6 +89,7 @@ namespace VRRacing.Desktop
                 kit.Front=kit.Part(kit.headMesh,kit.front);
                 kit.Tail=kit.Part(kit.tailMesh,kit.tail);
                 kit.road=car.gameObject.AddComponent<R159RoadLight>();
+                if(index==0&&!car.GetComponent<R172Optics>())car.gameObject.AddComponent<R172Optics>();
             }
             if(!kit.enabled)return;
             kit.road.Select(kit);

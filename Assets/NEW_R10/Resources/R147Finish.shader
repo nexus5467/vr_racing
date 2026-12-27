@@ -393,6 +393,7 @@ Shader "VRRacing/R147/Showroom enamel"{
      float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
      float3 sx=ddx(filmRay),sy=ddy(filmRay);
      float footprint=max(dot(sx,sx),dot(sy,sy));
+       if(coach>.5)spec=R172Clear(env,paint,metal,clear,edge,footprint);
      // Same varnish as the circuit. Gallery emitters subtend a wider angle.
      spec+=R168Varnish(float3(1,.934,.862)*(.21+.41*weight),paint,
                        facing,key,coat,metal,clear,.026+footprint*.64,coach);

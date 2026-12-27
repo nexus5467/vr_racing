@@ -14,7 +14,7 @@ namespace VRRacing.Desktop
         public static int Tier {get; private set;} = 1;
         public static string Key(bool xr) => xr ? "VRRacing.R160.VR" : "VRRacing.R10.Quality";
         static readonly int Level = Shader.PropertyToID("_R160Quality");
-        static readonly string[] Names = {"ECO   12 Hz", "BALANCED   24 Hz", "HIGH   36 Hz"};
+        static readonly string[] Names = {"ECO   12 Hz", "BALANCED   24 Hz", "HIGH   36 Hz", "ULTRA   /   PC"};
         XrViewDirector view;
         bool headset, held, started, changedScale;
         float baseBias, baseScale, pressed, until;
@@ -26,6 +26,7 @@ namespace VRRacing.Desktop
             baseBias=QualitySettings.lodBias;
             started=true;
             ChangeDevice(view && view.XrActive);
+            gameObject.AddComponent<R172Quality>().Bind(view,this);
         }
         void ChangeDevice(bool xr)
         {
@@ -43,9 +44,9 @@ namespace VRRacing.Desktop
         public void Set(int tier,bool remember)
         {
             if(counting) EndCapture();
-            Tier=Mathf.Clamp(tier,0,2);
+            Tier=Mathf.Clamp(tier,0,headset?2:3);
             Shader.SetGlobalFloat(Level,Tier);
-            QualitySettings.lodBias=baseBias*(Tier==0?.75f:Tier==1?1:1.15f);
+            QualitySettings.lodBias=baseBias*(Tier==0?.75f:Tier==1?1:Tier==2?1.15f:1.38f);
             if(headset && XRSettings.enabled && baseScale>0)
             {
                 float target=baseScale*(Tier==0?.82f:Tier==1?.92f:1);
@@ -102,7 +103,7 @@ namespace VRRacing.Desktop
                 bool down=left.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxisClick,out var click) && click;
                 cycle|=StepStick(down,Time.unscaledDeltaTime);
             }
-            if(cycle)Set((Tier+1)%3,true);
+            if(cycle)Set((Tier+1)%(headset?3:4),true);
             if(k!=null && k.f9Key.wasPressedThisFrame)
             {
                 if(counting)EndCapture();

@@ -15,7 +15,8 @@ Shader "VRRacing/R152/Front optics"
    #pragma fragment frag
    #pragma target 3.5
    #pragma multi_compile_instancing
-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #include "../Shaders/Light.hlsl"
+   #include "../Shaders/R172Coat.hlsl"
    #include "../Shaders/R167Panel.hlsl"
    float4 _R148Welcome;
    CBUFFER_START(UnityPerMaterial)
@@ -23,7 +24,7 @@ Shader "VRRacing/R152/Front optics"
     float _RoadSet;
    CBUFFER_END
    struct A { float4 p:POSITION; float3 n:NORMAL; float4 uv:TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
-   struct V { float4 pos:SV_POSITION; float3 p:TEXCOORD0; float3 n:TEXCOORD1; float4 uv:TEXCOORD2; half turn:TEXCOORD3; UNITY_VERTEX_OUTPUT_STEREO };
+   struct V { float4 pos:SV_POSITION; float3 p:TEXCOORD0; float3 n:TEXCOORD1; float4 uv:TEXCOORD2; half turn:TEXCOORD3; half side:TEXCOORD4; UNITY_VERTEX_OUTPUT_STEREO };
    V vert(A i)
    {
     V o;
@@ -34,6 +35,7 @@ Shader "VRRacing/R152/Front optics"
     if(_RoadSet>.5)R167Bend(o.p,o.n,7);
     o.pos=TransformWorldToHClip(o.p);
     o.uv=i.uv;
+    o.side=i.p.x<0?-1:1;
     o.turn=i.p.x<0?_RoadSignals.z:_RoadSignals.w;
     return o;
    }
@@ -63,6 +65,16 @@ Shader "VRRacing/R152/Front optics"
     // refracted pupil are evaluated in the physical lens' tangent disk.
     [branch] if(k>=8){
         float facing=saturate(abs(dot(n,v)));
+        float spread=dot(fwidth(r),fwidth(r));
+        // The projector, reflector cups and perimeter share the same light
+        // field as the enamel instead of an always-on studio strip.
+        [branch] if(_RoadSet>.5){
+            float mip=.92+.5*log2(1+1800*spread);
+            float3 sky=R10Env(r,min(4.35,mip));
+            env=R172Local(sky,i.p,r,mip,0);
+            env+=R172Lights(i.p,r,spread)*_R171Night.x;
+            env*=.91-.28*on.y;
+        }
         float3 steel=float3(.72,.81,.93);
         float3 cold=float3(.36,.67,1);
         float3 shell=env*(.23+.43*f)+float3(.018,.024,.036);
@@ -74,14 +86,29 @@ Shader "VRRacing/R152/Front optics"
             // Project each eye through the aspheric element. Keep the
             // aperture in lamp space when the vehicle changes heading.
             float3 eyeMap=TransformWorldToObjectDir(v);
-            float2 uv=q*float2(1,.985)+eyeMap.xy*.186;
+            // R152FrontOptics. Fitted local disk basis (26 mm per UV).
+            // Both lenses yaw out and tilt up. The vertex disk has 16.06
+            // mm of quadratic sag per unit radius squared.
+            float3 ex=float3(.98699,0,-.16078*i.side);
+            float3 ey=float3(-.02374*i.side,.98912,-.14531);
+            float3 axis=cross(ex,ey);
+            float3 eye=float3(dot(eyeMap,ex),dot(eyeMap,ey),dot(eyeMap,axis));
+            float3 capN=normalize(float3(q*1.235,1));
+            float3 path=refract(-eye,capN,1.0/1.517);
+            float gap=max(.09,.845-.617*dot(q,q));
+            float2 uv=q+path.xy*gap/max(.19,-path.z);
             float radial=dot(uv,uv);
-            uv*=.89+.17*radial;
+            uv*=.78+.13*min(1,radial);
             float rho=length(uv);
             float halo=exp2(-36*abs(rho-.667));
             float pupil=1-smoothstep(.06,.58,rho);
             float shoulder=pow(saturate(d),3);
-            float catchLight=exp2(-66*dot(uv-float2(-.19,.29),uv-float2(-.19,.29)));
+            float2 glintUV=q-(-.37*eye.xy+float2(-.19,.29));
+            float catchLight=exp2(-68*dot(glintUV,glintUV));
+            float fres=.042+.958*pow(1-saturate(dot(eye,capN)),5);
+            float gate=saturate((eye.z+.18)*2.15);
+            float2 sep=float2(q.x*1.9,q.y*2.1);
+            float twin=exp2(-53*dot(sep+eye.xy,sep+eye.xy));
             float cut=1-smoothstep(.017,.049,abs(uv.y+.132-.11*uv.x));
             float arc=exp2(-54*abs(rho-.81));
             float inner=1-smoothstep(.22,.47,rho);
@@ -91,6 +118,11 @@ Shader "VRRacing/R152/Front optics"
             c+=lerp(float3(.102,.049,.27),float3(.036,.34,.46),coat)*(arc+.15*inner);
             c+=ice*cut*(.11+.16*on.y)*pupil;
             c+=ice*on.y*(.173+1.25*inner+.29*halo);
+            float3 ar=lerp(float3(.71,.33,.97),float3(.24,.94,1),saturate(.14+.83*facing));
+            float ring=1-smoothstep(.018,.039+fwidth(d),abs(d-.866));
+            c*=gate*(1-.69*fres);
+            c+=env*(.12+.76*fres)+ar*(ring*(.078+.32*fres)+.085*twin);
+            c+=float3(1,.893,.724)*.16*catchLight*on.y;
         }
         if(k==12)c=.19*env+ice*(.133+.52*on.y+.108*_RoadSet);
         if(k==13)c=.024+.33*env;

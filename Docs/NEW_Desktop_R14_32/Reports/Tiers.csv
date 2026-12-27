@@ -1,0 +1,6 @@
+case,tier,bodies,rear,heads,tails,wetFrames,mirrorFrames,lightSources,captures,upper,shops,trim,ridge,width
+Panel172NightEco,0,2,5,5,0,486,48,4,0,486,216,14040,10752,256
+Panel172NightBalanced,1,4,5,5,0,498,129,9,0,486,216,14040,10752,384
+Panel172NightHigh,2,4,5,5,0,498,159,9,0,486,216,14040,10752,512
+Panel172CheckNightNative,3,6,5,5,0,498,200,24,73,486,216,14040,10752,768
+Panel172Clear,3,0,4,4,0,0,217,0,79,486,216,14040,10752,0

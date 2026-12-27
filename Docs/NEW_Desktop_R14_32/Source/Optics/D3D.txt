@@ -1,0 +1,32 @@
+R10Enamel.shader
+0 0 b'vert' 12144
+0 0 b'frag' 40616
+0 1 b'vert' 12432
+0 1 b'frag' 41772
+0 2 b'vert' 12144
+0 2 b'frag' 44308
+1 0 b'vert' 12804
+1 0 b'frag' 41208
+1 1 b'vert' 13092
+1 1 b'frag' 42376
+1 2 b'vert' 12804
+1 2 b'frag' 44900
+0 0 b'depth167' 9124
+0 0 b'depth167Frag' 492
+1 0 b'depth167' 9752
+1 0 b'depth167Frag' 544
+R147Finish.shader
+0 0 b'vert' 8904
+0 0 b'frag' 78624
+1 0 b'vert' 5464
+1 0 b'frag' 79096
+R11Lens.shader
+0 0 b'R167Cover' 10708
+0 0 b'frag' 31852
+1 0 b'R167Cover' 11364
+1 0 b'frag' 32360
+R152Front.shader
+0 0 b'vert' 11148
+0 0 b'frag' 33960
+1 0 b'vert' 11808
+1 0 b'frag' 34912

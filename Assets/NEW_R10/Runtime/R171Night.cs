@@ -144,6 +144,7 @@ namespace VRRacing.Desktop
         void Start(){
             Current=this;
             director=FindObjectOfType<XrViewDirector>();
+            R172Reflections.Bind(director);
             var shader=Resources.Load<Shader>("R171Glow");
             if(!shader||!shader.isSupported)return;
             mesh=new Mesh{name="R171 lens and spray glow"};
@@ -200,8 +201,16 @@ namespace VRRacing.Desktop
             RenderSettings.ambientIntensity=ambient*(1-.73f*strength);
             RenderSettings.reflectionIntensity=probes*(1-.74f*strength);
             RenderSettings.fogColor=Color.Lerp(fog,new Color(.085f,.137f,.216f),strength);
+            FromCamera(director.ActiveCamera);
+        }
+        public void ReturnEye(){
+            if(director&&director.ActiveCamera)FromCamera(director.ActiveCamera);
+        }
+        public void FromCamera(Camera camera){
+            if(!held||!camera||!director||Strength<=0)return;
+            float strength=Strength;
             bool eco=R160Quality.Tier==0||director.XrActive;
-            var eye=director.ActiveCamera.transform;
+            var eye=camera.transform;
             var pos=eye.position;
             if(draw){draw.transform.position=pos;draw.enabled=true;}
             int max=eco?6:Limit;
@@ -286,7 +295,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalVectorArray(Colors,colors);
             Shader.SetGlobalVector(Grade,new Vector4(strength,Lamps,at,eco?1:0));
         }
-        void OnDisable(){if(Current==this){Restore();Current=null;}}
+        void OnDisable(){if(Current==this){R172Reflections.Dispose();Restore();Current=null;}}
         void OnDestroy(){if(mat)Destroy(mat);if(mesh)Destroy(mesh);}
     }
 }

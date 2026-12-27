@@ -345,7 +345,12 @@ namespace VRRacing.BridgeExt
             state = "loaded(waiting-seam)";
             // Cache only static membership, retaining the original visibility
             // cut at the seam. Late / teleported arrivals fall back to Swap.
-            while (_prepareOnApproach && !_swapped && distanceToSeam < -preloadDistance-70f) yield return null;
+            // Cache the static groups well before the last bend. Allow the
+            // dynamic bridge templates to settle first. A late start skips
+            // the delay, retaining the existing synchronous seam guard.
+            if (_prepareOnApproach) {
+                for(int wait=0;wait<45 && !_swapped && distanceToSeam < -preloadDistance-70f;wait++)yield return null;
+            }
             if (_swapped) yield break;
             var start = VRRacing.Desktop.R161Trace.Now;
             foreach (var rootName in hideRoots)
@@ -373,13 +378,15 @@ namespace VRRacing.BridgeExt
         // No colliders, components near the seam or active sight lines change.
         void RetireDistant()
         {
-            int left = 126;
+            int left = distanceToSeam < -swapDistance - 220f ? 84 : 142;
+            long deadline=System.Diagnostics.Stopwatch.GetTimestamp()+System.Diagnostics.Stopwatch.Frequency/3000;
             foreach (var pair in _prepared)
             {
                 var g = pair.Value;
                 if (g.atSeam || !g.root || !g.root.activeInHierarchy) continue;
                 while (g.scan < g.live && left-- > 0)
                 {
+                    if ((left & 15)==0 && System.Diagnostics.Stopwatch.GetTimestamp()>deadline) return;
                     var r = g.renderers[g.scan];
                     if (!r || !r.enabled || !r.forceRenderingOff ||
                         (r.bounds.center - player.position).sqrMagnitude < 900f * 900f)

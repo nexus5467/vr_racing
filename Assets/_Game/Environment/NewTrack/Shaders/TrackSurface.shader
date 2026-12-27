@@ -87,6 +87,42 @@ Shader "VRRacing/TrackSurface"
             float4 _R11Wet,_R170Water;
             float4 _R171P[30],_R171C[30];
 
+            // R14.32. Colour and coverage share the downsampled depth-tested
+            // silhouette atlas. Only fragments of wet, marked asphalt sample it.
+            TEXTURE2D(_R172Bodies); SAMPLER(sampler_R172Bodies);
+            float4x4 _R172RoadVP;
+            float4 _R172Road,_R172RoadEye,_R172RoadAxis;
+            float4 R172WetFleet(float3 ws,float2 slope,float film,float pool,float range,float coverage){
+                if(_R172Road.w<.5||range>_R172Road.z||coverage<=0)return 0;
+                // A nested mirror or paint camera cannot reuse the driver's projection.
+                if(dot(_R172RoadAxis.xyz,-UNITY_MATRIX_V[2].xyz)<.985)return 0;
+                float3 eye=GetCameraPositionWS()-_R172RoadEye.xyz;
+                if(dot(eye,eye)>.08)return 0;
+                float4 clipR=mul(_R172RoadVP,float4(ws-.39*eye,1));
+                if(clipR.w<=.001)return 0;
+                float2 uv=clipR.xy/clipR.w*.5+.5;
+                #if UNITY_UV_STARTS_AT_TOP
+                    uv.y=1-uv.y;
+                #endif
+                if(any(uv<=0)||any(uv>=1))return 0;
+                float rough=1-pool;
+                float wave=R146Noise(ws.xz*float2(4.44,11.43))-.5;
+                float2 p=uv+_R172Road.xy*(clamp(slope,-.34,.34)*float2(4,6)+float2(wave*1.7,wave*.85))*(.58+rough);
+                float4 sampleR=SAMPLE_TEXTURE2D_LOD(_R172Bodies,sampler_R172Bodies,p,0);
+                [branch]if(_R172Road.w>1.5){
+                    float2 delta=_R172Road.xy*float2(.37,1.08+.76*rough);
+                    sampleR=.5*sampleR+.25*(SAMPLE_TEXTURE2D_LOD(_R172Bodies,sampler_R172Bodies,p+delta,0)+SAMPLE_TEXTURE2D_LOD(_R172Bodies,sampler_R172Bodies,p-delta,0));
+                    [branch]if(_R172Road.w>2.5){
+                        delta=_R172Road.xy*float2(.92+.31*rough,-.55);
+                        sampleR=.72*sampleR+.14*(SAMPLE_TEXTURE2D_LOD(_R172Bodies,sampler_R172Bodies,p+delta,0)+SAMPLE_TEXTURE2D_LOD(_R172Bodies,sampler_R172Bodies,p-delta,0));
+                    }
+                }
+                float tail=1-smoothstep(.54*_R172Road.z,_R172Road.z,range);
+                float alpha=coverage*tail*(.225*film+.46*pool)*(.94+.12*wave);
+                // Premultiplied filtering keeps the tyre and roof edges clean.
+                return sampleR*alpha;
+            }
+
             // Mirror about the actual surface at this fragment. A long rough lobe
             // spreads along the view vector. Width and breakup are in metres.
             float3 R171Reflections(float3 ws,float3 eye,float2 normal,float range,float film,float pool){
@@ -304,6 +340,7 @@ Shader "VRRacing/TrackSurface"
 
                 half4 color = UniversalFragmentPBR(inputData, surf);
                 float3 glow171=0;
+                float4 body172=0;
                 if (_R11Wet.y > .002 && _Markings > .5 && facingUp > .55)
                 {
                     // NEW R14.30. Sample the same metre-space puddles as
@@ -343,6 +380,8 @@ Shader "VRRacing/TrackSurface"
                         *lerp(.37,1,nearWeight);
                     float shade=.39*film+.14*puddle;
                     color.rgb=lerp(color.rgb,color.rgb*(1-shade)+sky*returnLight,coverage);
+                    UNITY_BRANCH if(_R172Road.w>.5)
+                        body172=R172WetFleet(i.positionWS,smoothN.xz,film,puddle,range,coverage);
                     UNITY_BRANCH if(_R171Night.x>.001){
                         glow171=R171Reflections(i.positionWS,GetCameraPositionWS()-i.positionWS,smoothN.xz,range,film,puddle)
                             *(_R171Night.x*coverage);
@@ -351,6 +390,8 @@ Shader "VRRacing/TrackSurface"
                 float rangeWS=distance(GetCameraPositionWS(),i.positionWS);
                 if(i.positionWS.x> -1540)
                     color.rgb=R146Day(color.rgb,i.positionWS,normalWS,rangeWS,.98);
+                // Car colours are already graded in the mirrored mesh pass.
+                color.rgb=color.rgb*(1-body172.a)+body172.rgb;
                 color.rgb=R159Pavement(color.rgb+glow171,i.positionWS,normalWS,albedo.rgb,_R11Wet.y);
                 if(normalWS.y<.65)color.rgb=R160Receiver(color.rgb,i.positionWS,normalWS,albedo.rgb);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);

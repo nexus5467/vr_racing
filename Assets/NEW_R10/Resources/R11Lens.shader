@@ -10,6 +10,7 @@ Shader "VRRacing/NewR11/OpticalCover"{
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
    #include "../Shaders/R167Panel.hlsl"
+   #include "../Shaders/R172Coat.hlsl"
    CBUFFER_START(UnityPerMaterial)
    float4x4 _BodyLocal;
    CBUFFER_END
@@ -36,10 +37,15 @@ Shader "VRRacing/NewR11/OpticalCover"{
     // the thick optical cover to the authored 812 body-space transform.
     if(abs(_BodyLocal._m33)>.5 && p.z>1){
         float path=rsqrt(.598+.402*nv*nv);
+        float3 local=R172Local(env,i.ws,r,.82+min(2.62,16*spread),0);
+        env=local+R172Lights(i.ws,r,spread*spread)*_R171Night.x;
+        float t=1-nv;
+        float3 antiReflection=lerp(float3(.81,.948,1.062),float3(.937,.847,1.058),t*t);
+        env*=antiReflection;
         float F=.051+.949*Pow4(1-nv)*(1-nv);
         float coating=.66*(2*F/(1+F));
         float extinction=1-exp2(-.089*path);
-        float shine=spec*.22;
+        float shine=spec*.22*(1-.84*_R171Night.x);
         float a=min(.60,coating+extinction+shine);
         float3 c=env*float3(.78,.939,1.1)*(coating+.015)
                 +float3(.014,.052,.08)*extinction+shine;

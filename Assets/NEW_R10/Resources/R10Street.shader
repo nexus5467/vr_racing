@@ -19,6 +19,8 @@ Shader "VRRacing/NewR10/Street" {
    R10Data StreetVertex(R10Vertex v){
     R10Data o=R10Vert(v);
     o.local.x=ComputeFogFactor(o.clip.z);
+    float pane=max(0,v.uv.y-1);
+    o.local.yz=float2(pane-floor(.5*pane)*2,floor(.5*pane));
     return o;
    }
    float StreetHash(float2 p){
@@ -74,6 +76,14 @@ Shader "VRRacing/NewR10/Street" {
     if(k==16)col=float3(.075,.058,.037);
     if(k==17)col=float3(.64,.183,.055);
     if(k==22)col=float3(.035,.162,.179);
+    if(k>=37&&k<=39){
+      float latched=step(38.5,k);
+      float3 lacquer=lerp(float3(.057,.073,.083),float3(.135,.093,.048),tone);
+      lacquer*=.58+.33*GetMainLight().color;
+      float3 accent=lerp(float3(.122,.55,.69),float3(.91,.402,.136),step(.33,tone));
+      float3 trim=lerp(lacquer,lerp(lacquer*.49+.014,accent*1.39,latched),_R171Night.x);
+      return half4(MixFog(trim,i.local.x),1);
+    }
     if(k==26){
      float3 v=normalize(GetCameraPositionWS()-p);
      float3 sky=R10Env(reflect(-v,n),2.32);
@@ -96,6 +106,12 @@ Shader "VRRacing/NewR10/Street" {
      float3 windowGlow=lerp(float3(.005,.021,.054),float3(.24,.103,.042),
          smoothstep(.38,.79,StreetHash(floor(p.xz*float2(.16,.19))+floor(p.y*.3))));
      c0=lerp(c0,c0*.47+windowGlow*(.76+.24*slats),_R171Night.x);
+     [branch] if(_R171Night.x>.001&&i.uv.y>.5&&abs(n.y)<.24){
+      float2 across=float2(-n.z,n.x);
+      float2 eye=float2(dot(v.xz,across),v.y);
+      float3 shop=R172Room(c0,n,v,i.local.yz,eye,tone,1-step(7,p.y),d);
+      c0=lerp(c0,shop,_R171Night.x);
+     }
      return half4(MixFog(c0,i.local.x),1);
     }
     if(k==23)col=float3(.47,.405,.289);

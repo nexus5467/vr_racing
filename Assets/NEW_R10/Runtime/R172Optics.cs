@@ -1,0 +1,130 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace VRRacing.Desktop
+{
+    // NEW R14.32. Local, upward-biased reflection capture for the active
+    // 812 only. Lights continue to respond every frame at every tier.
+    [DisallowMultipleComponent, DefaultExecutionOrder(2108)]
+    public sealed class R172Optics : MonoBehaviour
+    {
+        public static R172Optics Current {get;private set;}
+        public bool Ultra=>view&&!view.XrActive&&R172Quality.Ultra;
+        public bool LocalReady=>valid&&local&&local.IsCreated()&&Ultra;
+        public int Captures {get;private set;}
+        public int Sources {get;private set;}
+        static readonly int Atlas=Shader.PropertyToID("_R172LocalMap");
+        static readonly int Flags=Shader.PropertyToID("_R172Optical");
+        static readonly int Right=Shader.PropertyToID("_R172Right");
+        static readonly int Up=Shader.PropertyToID("_R172Up");
+        static readonly int Axis=Shader.PropertyToID("_R172Axis");
+        static readonly int Origin=Shader.PropertyToID("_R172Origin");
+        Camera survey;
+        RenderTexture local;
+        XrViewDirector view;
+        Vector3 last,axis;
+        bool valid,busy,failed;
+        int frame=-1000;
+        float clock;
+        const float Plane=2.62f;
+        const int Width=256,Height=144;
+        void OnEnable(){
+            Current=this;
+            view=FindObjectOfType<XrViewDirector>();
+            RenderPipelineManager.beginCameraRendering+=Prepass;
+        }
+        void OnDisable(){
+            RenderPipelineManager.beginCameraRendering-=Prepass;
+            if(Current==this){
+                Current=null;
+                Shader.SetGlobalVector(Flags,Vector4.zero);
+            }
+            Release();
+        }
+        void Release(){
+            valid=false;
+            if(survey)survey.targetTexture=null;
+            if(local){
+                Shader.SetGlobalTexture(Atlas,null);
+                local.Release();Destroy(local);local=null;
+            }
+        }
+        void OnDestroy(){
+            if(survey)Destroy(survey.gameObject);
+        }
+        void Publish(){
+            var n=R171Night.Current;
+            bool cheap=R160Quality.Tier==0||(view&&view.XrActive);
+            int lamps=n?Mathf.Min(n.Lamps,cheap?2:Ultra?10:5):0;
+            int cars=n?Mathf.Min(n.Cars,cheap?1:Ultra?7:2):0;
+            Sources=lamps+cars*2;
+            Shader.SetGlobalVector(Flags,new Vector4(LocalReady?1:0,lamps,cars*2,Ultra?1:0));
+        }
+        void LateUpdate(){
+            if(Current!=this)return;
+            if(!Ultra&&local)Release();
+            if((transform.position-last).sqrMagnitude>196)valid=false;
+            Publish();
+        }
+        void Prepare(Camera src){
+            if(!survey){
+                var go=new GameObject("R172 paint survey");
+                go.transform.SetParent(transform,false);
+                survey=go.AddComponent<Camera>();survey.enabled=false;
+                survey.stereoTargetEye=StereoTargetEyeMask.None;
+                var data=survey.GetUniversalAdditionalCameraData();
+                data.allowDeepLearningSuperSampling=false;data.renderPostProcessing=false;
+                data.renderShadows=false;data.requiresDepthTexture=false;
+                data.requiresColorTexture=false;data.allowXRRendering=false;
+                survey.allowMSAA=false;survey.allowHDR=false;
+                survey.allowDynamicResolution=false;survey.useOcclusionCulling=false;
+                survey.fieldOfView=95;survey.nearClipPlane=Plane;
+                survey.farClipPlane=88;survey.aspect=(float)Width/Height;
+            }
+            if(!local){
+                local=new RenderTexture(Width,Height,16,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){
+                    name="R172 local body radiance",useMipMap=true,autoGenerateMips=true,
+                    filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Clamp
+                };
+                survey.targetTexture=local;
+            }
+            if(!local.IsCreated())local.Create();
+            survey.clearFlags=src.clearFlags==CameraClearFlags.Skybox?CameraClearFlags.Skybox:CameraClearFlags.SolidColor;
+            survey.backgroundColor=src.backgroundColor;
+            survey.cullingMask=src.cullingMask&~(1<<5);
+        }
+        void Prepass(ScriptableRenderContext context,Camera src){
+            if(Current!=this||busy||failed||!Ultra||src!=view.ActiveCamera||
+               !isActiveAndEnabled||Time.frameCount==frame||R148Drive.Starting)return;
+            var t=transform;
+            var pos=t.position+t.up*.74f;
+            Vector3 dir=Vector3.ProjectOnPlane(src.transform.forward,t.up);
+            if(dir.sqrMagnitude<.04f)dir=t.forward;
+            dir=(dir.normalized+t.up*.53f).normalized;
+            bool jump=!valid||(pos-last).sqrMagnitude>100||Vector3.Dot(dir,axis)<.92f;
+            if(!jump&&(Time.frameCount-frame<3||Time.unscaledTime-clock<.047f))return;
+            if(!jump&&(pos-last).sqrMagnitude<.0036f&&Vector3.Dot(dir,axis)>.9997f&&Time.unscaledTime-clock<.12f)return;
+            frame=Time.frameCount;clock=Time.unscaledTime;
+            busy=true;
+            try{
+                Prepare(src);
+                var tr=survey.transform;
+                tr.SetPositionAndRotation(pos,Quaternion.LookRotation(dir,t.up));
+                // Never sample the texture while it is bound for writing.
+                Shader.SetGlobalTexture(Atlas,null);valid=false;Publish();
+                UniversalRenderPipeline.RenderSingleCamera(context,survey);
+                float span=.5f/Mathf.Tan(survey.fieldOfView*Mathf.Deg2Rad*.5f);
+                Shader.SetGlobalVector(Right,tr.right*(span/survey.aspect));
+                Shader.SetGlobalVector(Up,tr.up*span);
+                Shader.SetGlobalVector(Axis,dir);
+                Shader.SetGlobalVector(Origin,pos);
+                Shader.SetGlobalTexture(Atlas,local);
+                last=pos;axis=dir;Captures++;valid=true;
+            }catch(System.Exception ex){
+                failed=true;Release();
+                Debug.LogWarning("R172 local reflection unavailable: "+ex.Message);
+            }finally{busy=false;Publish();}
+        }
+    }
+}

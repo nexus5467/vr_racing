@@ -1,0 +1,49 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "driver_version_raw": 2605432832,
+  "vulkan": "1.4.357",
+  "extensions": [
+    "VK_KHR_acceleration_structure",
+    "VK_KHR_ray_query",
+    "VK_KHR_deferred_host_operations"
+  ],
+  "BLAS_bytes": 8272512,
+  "TLAS_bytes": 2048,
+  "timestamp_ns": 1.0,
+  "dispatch_ms": [
+    0.28288,
+    0.280576,
+    0.280576,
+    0.280576,
+    0.280576,
+    0.2816,
+    0.280576,
+    0.280576,
+    0.2816,
+    0.282624,
+    0.2816,
+    0.280576,
+    0.280576
+  ],
+  "body_sha256": "a3d3591f9a4c05ad94195c57a4aeff86472a4b1ed4806809bc1e1342e6acbd46",
+  "vertices": 65479,
+  "triangles": 118184,
+  "shader_sha256": "86d665626a102500579bb70eca114d0dcbb98b5beedc68812bc4a1f76f3f9b45",
+  "readback_sha256": "d157d42c253097fb23b083356104bb6acc79659e8949ca159843cec2c54db80f",
+  "median_dispatch_ms": 0.280576,
+  "width": 640,
+  "height": 360,
+  "body_hits": 22439,
+  "body_misses": 207958,
+  "distinct_triangles": 14365,
+  "control_index": 118184,
+  "control_t": 4.0,
+  "control_bary": [
+    0.25,
+    0.5
+  ],
+  "control_misses": 2,
+  "max_reprojection_mm": 0.0019757251337599886,
+  "cpu_checked": 48,
+  "max_cpu_t_error_mm": 0.0010319535572733685
+}

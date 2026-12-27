@@ -26,6 +26,7 @@ namespace VRRacing.Desktop
         bool originalEconomy;
         XrViewDirector cameras;
         Texture2D contact;
+        R172City city;
         public int Visible{get;private set;}
         void BindWaterline(){
             if(!SystemInfo.SupportsTextureFormat(TextureFormat.R8))return;
@@ -58,7 +59,9 @@ namespace VRRacing.Desktop
             var peakRenderer=peak?peak.GetComponent<MeshRenderer>():null;
             Material strata=peakRenderer?peakRenderer.sharedMaterial:null;
             if(strata&&(!strata.shader||strata.shader.name!="VRRacing/NewR08/Highland"))strata=null;
+            city=new R172City();
             LoadTiles("R10Places",strata);
+            city.Build(transform);
             LoadTiles("R160Highlands",strata);
             BindWaterline();
             Debug.Log("R10 street groups "+blocks.Count);
@@ -70,7 +73,10 @@ namespace VRRacing.Desktop
             using(var stream=new BinaryReader(new MemoryStream(src.bytes))){
                 while(stream.BaseStream.Position<stream.BaseStream.Length){
                     int kind=stream.ReadInt32();
-                    var mesh=R10Fleet.Decode(stream,"R11 Streetscape "+kind);
+                    System.Action<Mesh,Vector3[],Vector3[],Vector2[]> decorate=null;
+                    if(kind==0)decorate=city.UpperWindows;
+                    if(kind==5)decorate=city.Stores;
+                    var mesh=R10Fleet.Decode(stream,"R11 Streetscape "+kind,false,decorate);
                     meshes.Add(mesh);
                     var g=new GameObject(mesh.name);var t=g.transform;t.SetParent(transform,false);
                     g.AddComponent<MeshFilter>().sharedMesh=mesh;
@@ -97,6 +103,7 @@ namespace VRRacing.Desktop
         }
         void LateUpdate(){
             if(!cameras||!cameras.ActiveCamera)return;
+            city?.Update(cameras.XrActive);
             bool inside=port&&port.Inside;
             if(inside&&!sky){sky=port.GetComponentInChildren<R08LightField>(true);if(sky)originalEconomy=sky.economy;}
             bool low=R160Quality.Tier==0;
@@ -131,6 +138,7 @@ namespace VRRacing.Desktop
         }
         void OnDestroy()
         {
+            city?.Release();
             if(contact){
                 Shader.SetGlobalFloat("_R160Shore",0);
                 Shader.SetGlobalTexture("_R160Bank",null);

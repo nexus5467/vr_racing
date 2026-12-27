@@ -28,6 +28,14 @@ half4 R144Mirror(float2 uv,float border,float side,float live,float2 shift,float
         q+=shift*saturate(min(q,1-q)*float2(14,8));
         q=clamp(q,.002,.998);
         float3 rear=SAMPLE_TEXTURE2D(_View,sampler_View,q).rgb;
+        // Highlight bleed stays in lens space. Use the rear texture only,
+        // never the scene colour of the front-facing camera.
+        [branch] if(_R171Night.x>.001){
+            float2 spread=float2(.0028,.0014);
+            float3 h0=SAMPLE_TEXTURE2D_LOD(_View,sampler_View,q+spread,0).rgb;
+            float3 h1=SAMPLE_TEXTURE2D_LOD(_View,sampler_View,q-spread,0).rgb;
+            rear+=max(0,(h0+h1)*.5-.31)*(_R171Night.x*.22);
+        }
         float top=max(rear.r,max(rear.g,rear.b));
         float low=saturate(_R144Sky.w);
         float gain=(1.025+.085*low+.028*(1-saturate(_R144Bounce.w)))/(1+.43*max(0,top-.63));

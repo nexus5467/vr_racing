@@ -1,0 +1,36 @@
+R172 city upper=486 shops=216 trim=14040 ridges=10752
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=1 real=3.058487 ms=0.214 count=0
+STAGE City t=0 kmh=0.1 real=0.19
+R160 BENCH name=Reel172SkidLowStreet tier=3 target=3 dimensions=1440x810 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=False vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R161 EVENT bridge.ready f=3 real=3.237816 ms=179.543 count=0
+R161 EVENT ocean.request f=3 real=3.240947 ms=0.039 count=1
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R161 EVENT bridge.lods f=37 real=7.966879 ms=4733.013 count=612
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R161 EVENT bridge.primed f=50 real=8.138209 ms=0.003 count=4
+R161 EVENT bridge.detailFinished f=53 real=8.173338 ms=4941.607 count=8141
+R161 EVENT bridge.prepared f=58 real=8.242424 ms=133.914 count=10
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R161 EVENT ocean.ready f=74 real=8.445282 ms=5204.374 count=0
+R161 EVENT ocean.restore f=74 real=8.445501 ms=0.004 count=2
+R161 EVENT ocean.roots f=74 real=8.446706 ms=0.680 count=5
+R161 EVENT ocean.companion f=75 real=8.463394 ms=2.824 count=0
+R161 EVENT ocean.voices f=76 real=8.498860 ms=27.216 count=0
+R161 EVENT ocean.skins f=77 real=8.520212 ms=4.395 count=0
+R161 EVENT ocean.primed f=80 real=8.547927 ms=0.001 count=3
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R161 EVENT ocean.exitIndex f=82 real=8.575003 ms=0.002 count=946
+R161 EVENT ocean.detailFinished f=95 real=8.665782 ms=224.683 count=10037
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R166 ROLL 48000 Stereo
+R172 ACTIVE tick=175 tier=3 mode=0 valid=False input=1440x810 output=1440x810 size=1440x810 msaa=2 local=33 mirrors=0 wet=0 cars=0
+R172 ACTIVE tick=385 tier=3 mode=0 valid=False input=1440x810 output=1440x810 size=1440x810 msaa=2 local=103 mirrors=0 wet=0 cars=0
+R166 ENDTAKE 360
+R169 TYRE slot=0 startT=46.88 startD=31.97 maxT=55.19 maxD=81.08 slip=0.328 grip=1.0000 fade=1.0000 glow=0.0000 stops=0
+R169 FX marks=32 smoke=0 cuts=4 sound=0.2981 longest=1.1280 voices=2 draw=1 air=0 broken=0
+R171 SUMMARY peak=0.0000 pulse=0.3443 releases=3 skims=0 clicks=3 rev=0
+R170 DATA slot=0 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+R168 SKID slot=0 m=326 turns=3 peak=3.171 edge=1.390 measures=0,0,1.0000,0.000,0
+ROUND BENCH done=True turns=3 m=326

@@ -201,7 +201,16 @@ Shader "VRRacing/NewR08/Highland"
       float layer=R146Noise(view.xz*7.2+view.y*3.1);
       float3 clouds=lerp(float3(.008,.017,.038),float3(.032,.048,.087),horizon)*(.66+.56*layer);
       float3 slope=terrain*float3(.20,.29,.38);
-      terrain=lerp(terrain,lerp(slope,clouds,smoothstep(150,555,d)*.78),_R171Night.x);
+      float fold=R146Noise(float2(rail.x*.014,rail.y*.0048)+broad*.16);
+      float flute=smoothstep(.25,.72,fold*.51+patch*.27+broad*.22);
+      float hazeBank=(1-smoothstep(36,241,p.y))*smoothstep(102,340,d);
+      float face=saturate(dot(surface,float3(.43,.62,.645)));
+      float3 upper=lerp(float3(.004,.009,.021),float3(.016,.029,.049),face*.54+flute*.46);
+      float3 rim=float3(.013,.019,.029)*saturate(surface.y)*flute;
+      float3 gravel=lerp(slope,upper+rim,smoothstep(62,265,d)*.90);
+      gravel+=float3(.006,.010,.016)*hazeBank*patch;
+      float mist=smoothstep(215,1030,d)*(.34+layer*.22);
+      terrain=lerp(terrain,lerp(gravel,clouds,mist),_R171Night.x);
     }
     return half4(terrain,1);
    }

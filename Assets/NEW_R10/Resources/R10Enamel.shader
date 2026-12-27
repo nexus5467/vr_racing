@@ -42,6 +42,7 @@ Shader "VRRacing/NewR10/Enamel" {
    CBUFFER_END
    #include "R155Paint.cginc"
    #include "R156Paint.cginc"
+   #include "../Shaders/R172Coat.hlsl"
    #include "../Shaders/R166Marks.hlsl"
    #include "../Shaders/R167Panel.hlsl"
    #include "R156BodySeam.cginc"
@@ -242,7 +243,13 @@ Shader "VRRacing/NewR10/Enamel" {
     }
     [branch] if(_R165Arrival.w>0&&!wheel)
         pierLight(i.ws,n,ray,coat,paint,env,lit);
+    [branch] if(_Finish.w>.5){
+        env=R172Local(env,i.ws,ray,mip,lip);
+        env+=R172Lights(i.ws,ray,footprint+variance)*(1-.67*lip)*_R171Night.x;
+    }
     float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
+    [branch] if(_Finish.w>.5)
+        spec=R172Clear(env,paint,metal,clear,edge,footprint);
     [branch] if(wheel){
      // Wheel_02 puts white spokes and sidewall lettering in the same
      // atlas. Only its metallic pixels get a polished return. Wheel_03

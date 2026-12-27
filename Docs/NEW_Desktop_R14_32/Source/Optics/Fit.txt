@@ -1,0 +1,5 @@
+side -1 vertices 241 rms_mm 1.2765 max_mm 1.9952 sag_mm 16.0614
+tested front-facing paths 167977 Snell max error 5.55e-16
+side 1 vertices 241 rms_mm 1.2763 max_mm 1.9925 sag_mm 16.0611
+tested front-facing paths 167977 Snell max error 5.55e-16
+Clear coat dielectric F0 0.0413 F90 1.0

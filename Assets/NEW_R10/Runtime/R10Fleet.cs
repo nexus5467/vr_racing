@@ -148,7 +148,7 @@ namespace VRRacing.Desktop
                 Debug.Log("R152 nose overlap vertices="+hits);
             }
         }
-        internal static Mesh Decode(BinaryReader b,string label,bool alignWinding=false){
+        internal static Mesh Decode(BinaryReader b,string label,bool alignWinding=false,System.Action<Mesh,Vector3[],Vector3[],Vector2[]> finish=null){
             int size=b.ReadInt32(),count=b.ReadInt32();
             if(size<3||size>65535||count<3||count>400000||count%3!=0)throw new InvalidDataException(label);
             Vector3 V()=>new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
@@ -167,7 +167,9 @@ namespace VRRacing.Desktop
                     }
                 }
             }
-            var m=new Mesh{name=label,vertices=v,normals=n,uv=uv,triangles=t};m.UploadMeshData(true);return m;
+            var m=new Mesh{name=label,vertices=v,normals=n,uv=uv,triangles=t};
+            finish?.Invoke(m,v,n,uv);
+            m.UploadMeshData(true);return m;
         }
         static Material Make(string label){
             var shader=Resources.Load<Shader>(label);
@@ -434,7 +436,8 @@ namespace VRRacing.Desktop
         void Reflect(ScriptableRenderContext context,Camera camera){
             if(!ready||capturing||!car||!view||(R164Finish.Current&&R164Finish.Current.Showing)||(!view.XrActive&&!view.DesktopCockpit)||camera!=view.ActiveCamera)return;
             if(lastRearFrame==Time.frameCount)return;
-            int width=Mode==0?320:Mode==1?576:864;
+            bool ultra=R172Quality.Ultra&&!view.XrActive;
+            int width=ultra?1152:Mode==0?320:Mode==1?576:864;
             bool resize=!rear||rear.width!=width;
             if(!resize&&Time.unscaledTime<next)return;
             if(!cockpitEffects)cockpitEffects=GetComponent<R13Cockpit>();
@@ -451,15 +454,17 @@ namespace VRRacing.Desktop
                 calibrated=true;
             }
             lastRearFrame=Time.frameCount;
-            next=Time.unscaledTime+1f/(Mode==0?12:Mode==1?24:36);
+            // A following car gets priority. A distant empty road retains its old cadence.
+            bool near=!view.XrActive&&Mode>0&&R172Reflections.Following(anchor);
+            next=Time.unscaledTime+1f/(ultra?(near?60:40):near?(Mode==1?30:44):(Mode==0?12:Mode==1?24:36));
             if(!rearCamera){
                 var g=new GameObject("R10 rear camera");g.transform.SetParent(transform,false);
                 rearCamera=g.AddComponent<Camera>();rearCamera.enabled=false;
                 rearCamera.stereoTargetEye=StereoTargetEyeMask.None;
-                var d=rearCamera.GetUniversalAdditionalCameraData();d.renderPostProcessing=false;d.renderShadows=false;
+                var d=rearCamera.GetUniversalAdditionalCameraData();d.allowDeepLearningSuperSampling=false;d.renderPostProcessing=false;d.renderShadows=false;
                 d.requiresColorTexture=false;d.requiresDepthTexture=false;d.allowXRRendering=false;
-                rearCamera.allowMSAA=false;rearCamera.allowHDR=false;
-                rearCamera.nearClipPlane=.115f;rearCamera.fieldOfView=42;
+                rearCamera.allowMSAA=false;rearCamera.allowHDR=false;rearCamera.allowDynamicResolution=false;
+                rearCamera.nearClipPlane=.095f;rearCamera.fieldOfView=46;
             }
             if(resize){
                 if(rear){rearCamera.targetTexture=null;rear.Release();Destroy(rear);}
@@ -482,6 +487,8 @@ namespace VRRacing.Desktop
             rearCamera.transform.SetPositionAndRotation(anchor.TransformPoint(point),anchor.rotation*Quaternion.Euler(id==19?10:6,180,0));
             capturing=true;
             try{
+                // Re-evaluate light direction from the lens origin before the nested URP draw.
+                R172Reflections.RearBegin(rearCamera);
                 UniversalRenderPipeline.RenderSingleCamera(context,rearCamera);
                 if(boundGlass!=glass){
                     boundGlass=glass;
@@ -490,7 +497,7 @@ namespace VRRacing.Desktop
                 }
                 if(!live){glass.SetFloat(RearLive,1);live=true;}
                 MirrorFrames++;
-            }finally{capturing=false;}
+            }finally{R171Night.Current?.ReturnEye();capturing=false;}
         }
         void OnDestroy(){
             if(initialUploadBuffer>0&&QualitySettings.asyncUploadBufferSize==32)

@@ -1,0 +1,33 @@
+R168 SURFACE slot=1 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=2 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=3 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=4 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=5 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=6 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=7 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=8 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=9 panels=8 verifiedOrAdjusted=112 clones=8
+R168 SURFACE slot=10 panels=8 verifiedOrAdjusted=132 clones=8
+R168 SURFACE slot=11 panels=3 verifiedOrAdjusted=76 clones=3
+R170 BOARD quick=True warm=False
+R170 ENTER seconds=0.556 resources=6 read=0
+R172 city upper=486 shops=216 trim=14040 ridges=10752
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=79 real=3.773677 ms=0.126 count=0
+R170 STREAM scene=Bridge_Standalone ignition=False clock=0.000 sinceBoard=2.614
+R161 EVENT bridge.ready f=83 real=3.919696 ms=146.145 count=0
+R161 EVENT ocean.request f=83 real=3.921848 ms=0.012 count=1
+R161 EVENT bridge.lods f=117 real=4.479630 ms=561.683 count=612
+R161 EVENT bridge.primed f=130 real=4.696751 ms=0.001 count=4
+R161 EVENT bridge.detailFinished f=133 real=4.746119 ms=829.272 count=8141
+R161 EVENT bridge.prepared f=138 real=4.830656 ms=165.838 count=10
+R170 STREAM scene=Ocean_Tunnel_Track ignition=False clock=0.000 sinceBoard=4.084
+R161 EVENT ocean.ready f=171 real=5.387812 ms=1465.976 count=0
+R161 EVENT ocean.restore f=171 real=5.388020 ms=0.003 count=2
+R161 EVENT ocean.roots f=171 real=5.388810 ms=0.322 count=5
+R161 EVENT ocean.companion f=172 real=5.399115 ms=2.650 count=0
+R161 EVENT ocean.voices f=173 real=5.440309 ms=28.547 count=0
+R161 EVENT ocean.skins f=174 real=5.446162 ms=3.807 count=0
+R161 EVENT ocean.exitIndex f=179 real=5.525260 ms=0.001 count=946
+R161 EVENT ocean.detailFinished f=192 real=5.741939 ms=356.797 count=10037
+ROUND BENCH done=True quick=True drive=False scenes=3 seconds=5.059

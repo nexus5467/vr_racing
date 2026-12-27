@@ -83,7 +83,47 @@ Shader "VRRacing/NewR146/Facade" {
           float blue=smoothstep(.001,.029,previous.b-previous.r);
           emission=light*blue*tint*(.18+.43*frame);
         }
-        c.rgb+=emission*_R171Night.x*(1-smoothstep(80,248,d));
+        float night=_R171Night.x;
+        c.rgb+=emission*night*(1-smoothstep(80,248,d));
+        // Reuse the source glass mask. Relay depth only to real glazing
+        // so the edge paint, atlas signs and opaque walls stay opaque.
+        float3 view=normalize(GetCameraPositionWS()-p);
+        if(type==1 && d<157){
+          float3 local=TransformWorldToObject(p);
+          float width=abs(local.x)<1.46?2.82:2.21;
+          float center=abs(local.x)<1.46?0:sign(local.x)*2.68;
+          float2 q=float2((local.x-center)/width+.5,(local.y-.155)/2.87);
+          if(local.z<-.545&&min(q.x,q.y)>0&&max(q.x,q.y)<1){
+            float seed=R146Hash(floor(TransformObjectToWorld(float3(0,0,0)).xz*.5)+center);
+            float3 r=R172Room(c.rgb,n,view,q,TransformWorldToObjectDir(view).xy,seed,1,d);
+            c.rgb=lerp(c.rgb,r,night);
+          }
+        }else if(type==2&&d<157){
+          float2 eye=float2(dot(view.xz,float2(-n.z,n.x)),view.y);
+          float3 r=R172Room(c.rgb,n,view,frac(cell),eye,chance,1-step(6.21,p.y),d);
+          c.rgb=lerp(c.rgb,r,night*.92);
+        }
+        if(p.x>1100 && p.x<1840 && p.z>90 && p.z<690 && d<165){
+          float2 wall=float2(dot(p.xz,float2(-n.z,n.x)),p.y-2.83);
+          float2 tile=wall/float2(2.7,3.16);
+          float2 edge=min(frac(tile),1-frac(tile));
+          float seam=1-smoothstep(.002,.011+fwidth(tile.y),edge.y);
+          float bleach=R146Noise(wall*float2(.87,.34));
+          float patina=R146Noise(wall*float2(3.51,.45)+bleach);
+          float ledge=1-smoothstep(.006,.023+fwidth(tile.y),abs(frac(tile.y)-.039));
+          float feet=(1-smoothstep(2.83,4.86+bleach*.52,p.y));
+          float near=night*(1-smoothstep(78,165,d));
+          float facade=near*(type==1||type==2?.20:1);
+          c.rgb*=1+facade*(.115*(patina-.5)-.22*seam-.23*feet);
+          c.rgb+=facade*(float3(.005,.010,.019)*(.39+.59*bleach)+float3(.009,.014,.023)*ledge);
+          // Warm / turquoise spill at the foot of shopfronts, segmented
+          // by facade direction and street block, rather than screen UV.
+          float panel=R146Hash(floor(p.xz/9.7));
+          float3 spill=lerp(float3(.012,.054,.068),float3(.088,.041,.015),step(.42,panel));
+          float cone=1-smoothstep(0,3.78,abs(p.y-5.49));
+          float u=frac(wall.x/6.83+panel);
+          c.rgb+=facade*spill*cone*cone*(.18+.44*patina)*smoothstep(.07,.45,min(u,1-u));
+        }
      }
      return c;
    }
