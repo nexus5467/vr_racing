@@ -20,12 +20,17 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
    #include "../../NEW_R10/Shaders/R170Glass.hlsl"
    float4 _R144Sky, _R144Bounce;
    struct MeshData{float4 v:POSITION;UNITY_VERTEX_INPUT_INSTANCE_ID};
-   struct Varyings{float4 p:SV_POSITION;float3 pos:TEXCOORD0;float3 eye:TEXCOORD1;float3 w:TEXCOORD2;UNITY_VERTEX_OUTPUT_STEREO};
+   struct Varyings{float4 p:SV_POSITION;float3 pos:TEXCOORD0;float3 eye:TEXCOORD1;float3 w:TEXCOORD2;nointerpolation float2 armDir:TEXCOORD3;UNITY_VERTEX_OUTPUT_STEREO};
    Varyings vert(MeshData v){
     Varyings o;UNITY_SETUP_INSTANCE_ID(v);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
     o.p=TransformObjectToHClip(v.v.xyz);
     o.w=TransformObjectToWorld(v.v.xyz);
     o.pos=v.v.xyz;o.eye=TransformWorldToObject(GetCameraPositionWS());
+    // R14.38. Both parallel wiper arms use the same eased motor angle.
+    float swing=1-abs(_R170Wipe.x*2-1);
+    float slow=min(swing,1-swing);
+    float angle=.11+1.34*(swing<.5?2*slow*slow:1-2*slow*slow);
+    o.armDir=float2(-cos(angle),sin(angle));
     return o;
    }
    half4 frag(Varyings i):SV_Target{
@@ -106,8 +111,8 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
      float2 glass=float2(x,(p.y-.828)*2.23);
      float water=_R170Film.x,blade=0,glint=0,residue=0;
      if(_R170Film.w>.5){
-      R170Sweep(glass-float2(-.061,.018),.703,1.34,.11,0,water,blade,glint,residue);
-      R170Sweep(glass-float2(.565,.015),.703,1.34,.11,0,water,blade,glint,residue);
+      R170Sweep(glass-float2(-.061,.018),.703,1.34,.11,0,i.armDir,water,blade,glint,residue);
+      R170Sweep(glass-float2(.565,.015),.703,1.34,.11,0,i.armDir,water,blade,glint,residue);
      }
      R170WetPane(glass,false,water,blade,glint,aperture*_R144Sky.rgb+_R144Bounce.rgb,
                  _R144Bounce.rgb,_R10Capture.w>.1,residue,i.p.xy,TransformObjectToWorldDir(v),tint,alpha);

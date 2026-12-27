@@ -1,0 +1,12 @@
+R177 panel GMS_4x4_Body gallery=False moved=18 normals=192 anchors=581/583
+R177 panel GMS_4x4_Bumper_Front gallery=False moved=19 normals=26 anchors=76/76
+R177 panel GMS_4x4_Hood gallery=False moved=8 normals=14 anchors=23/23
+R177 panel GMS_4x4_Trunk gallery=False moved=3 normals=16 anchors=82/85
+R177 COACH slot=11 gallery=False panels=4 moved=48 normals=248 cabin=1992
+R178 cabin id=17 controls=14 wheel=13692
+R177 City canopy=216 blades=68 uprights=702 faces=33100
+R174 TIER drive tick=115 slot=11 k=1 body=5733 wheels=33536 draw=33536 cabin=False near=4 mid=3 far=0 limit=4 swaps=4 ai=142150
+R177 PILOT slot=11 shown=False cabin=1992 body=4 moved=48 normals=248
+ROUND BENCH done=True surface=14
+R178 ROAD first=91 last=265 baseline=512 target=400 runs=2 city=160 mountain=0 forest=0 peakPopulation=9293 peakPending=0 stops=0 external=0 restored=512
+R177 REEF handled=0 enabled=0 deferred=0 reached=0 checks=1 seeks=0 hidden=0 unresolved=0

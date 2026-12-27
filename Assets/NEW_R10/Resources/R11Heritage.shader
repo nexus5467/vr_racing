@@ -20,6 +20,7 @@ Shader "VRRacing/R11/Heritage"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             #include "../Shaders/Light.hlsl"
+   #include "R178Cabin.cginc"
    #include "../Shaders/R13Light.hlsl"
    #include "../Shaders/R14Surface.hlsl"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
@@ -283,7 +284,8 @@ Shader "VRRacing/R11/Heritage"
                 if (kind == 14) reading = Grade(input.uv, input.color.rgb);
                 else if (kind == 10 || kind == 13 || kind == 17) reading = Dial(input.uv, input.color.rgb, kind);
                 else reading = Panel(input.uv, input.color.rgb, kind);
-                return half4(lerp(reading, float3(.006,.009,.012), _R148Unlit), 1);
+                bool lens = kind == 10 || kind == 13 || kind == 14 || kind == 17;
+                return half4(R178Lens(lerp(reading, float3(.006,.009,.012), _R148Unlit),input.uv,input.world,input.normal,lens), 1);
             }
 
             ENDHLSL

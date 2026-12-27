@@ -11,6 +11,7 @@ Shader "VRRacing/NewR10/Cluster"{
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "R178Cabin.cginc"
    CBUFFER_START(UnityPerMaterial)
     float4 _Data,_Shift;
    CBUFFER_END
@@ -113,7 +114,7 @@ Shader "VRRacing/NewR10/Cluster"{
     }
     if(uv.x<3.1){
      float3 display=speedFace(uv-float2(2,0)).rgb;
-     return half4(lerp(display,float3(.006,.009,.012),_R148Unlit),1);
+     return half4(R178Lens(lerp(display,float3(.006,.009,.012),_R148Unlit),uv-float2(2,0),i.ws,i.n,false),1);
     }
     float3 casing=float3(.022,.024,.026)*(.78+.28*saturate(i.n.y));
     return half4(casing,1);

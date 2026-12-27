@@ -1,0 +1,4 @@
+PASS 800 synthetic culling frames, 813167 cursor visits, 33379 ordered toggles, 486525 safe skips. No measured timing implied.
+PASS 320000 scan bounds, no more than five added frames per full scan at a fixed renderer population.
+PASS seven modeled stop/recovery paths including external ownership and queued loads.
+PASS 392 unique scene entries; 1 protected encounter scripts, 1 registered actors. Scene SHA256 999e488fce8720a3d1c0f8f2b53e7874ffd01e7f6472b908a3eb838c9d5409bd

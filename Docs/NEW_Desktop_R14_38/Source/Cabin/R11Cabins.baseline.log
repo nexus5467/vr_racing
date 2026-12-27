@@ -1,0 +1,9 @@
+0 0 b'Vert' 8852
+0 0 b'Frag' 96180 Assets/NEW_R10\R11Cabins.shader(87,44-61): warning X3556: integer divides may be much slower, try using uints if possible.
+Assets/NEW_R10\R11Cabins.shader(87,43-65): warning X3556: integer modulus may be much slower, try using uints if possible.
+Assets/NEW_R10\R11Cabins.shader(272,63): warning X4000: use of potentially uninitialized variable (CabinFace)
+
+1 0 b'Vert' 4996
+1 0 b'Frag' 96768 Assets/NEW_R10\R11Cabins.shader(88,44-61): warning X3556: integer divides may be much slower, try using uints if possible.
+Assets/NEW_R10\R11Cabins.shader(88,43-65): warning X3556: integer modulus may be much slower, try using uints if possible.
+Assets/NEW_R10\R11Cabins.shader(273,63): warning X4000: use of potentially uninitialized variable (CabinFace)

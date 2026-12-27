@@ -1,0 +1,15 @@
+R177 panel G34_Body gallery=False moved=11 normals=144 anchors=342/342
+R177 panel G34_Bumper_B_3 gallery=False moved=4 normals=99 anchors=311/314
+R177 panel G34_Hood_2 gallery=False moved=2 normals=62 anchors=82/82
+R177 panel G34_Trunk gallery=False moved=3 normals=72 anchors=276/291
+R177 panel G34_Wing_L gallery=False moved=3 normals=40 anchors=77/77
+R177 panel G34_Wing_R gallery=False moved=3 normals=40 anchors=77/77
+R177 COACH slot=10 gallery=False panels=6 moved=26 normals=457 cabin=3156
+R178 cabin id=15 controls=30 wheel=15932
+R177 City canopy=216 blades=68 uprights=702 faces=33100
+R177 S34 connected screen and key tray
+R174 TIER drive tick=115 slot=10 k=1 body=3904 wheels=24856 draw=24856 cabin=False near=4 mid=3 far=0 limit=4 swaps=4 ai=142150
+R177 PILOT slot=10 shown=False cabin=3156 body=6 moved=26 normals=457
+ROUND BENCH done=True surface=14
+R178 ROAD first=91 last=257 baseline=512 target=400 runs=2 city=152 mountain=0 forest=0 peakPopulation=9287 peakPending=0 stops=0 external=0 restored=512
+R177 REEF handled=0 enabled=0 deferred=0 reached=0 checks=1 seeks=0 hidden=0 unresolved=0

@@ -5,7 +5,7 @@ Shader "VRRacing/R12/CabinFinish"
   _Trim("Dyed hide",Color)=(.25,.18,.16,1)
  }
  SubShader{
-  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" "DisableBatching"="True"}
+  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry-20" "DisableBatching"="True"}
   Pass{
    Cull Back ZWrite On
    HLSLPROGRAM
@@ -14,6 +14,7 @@ Shader "VRRacing/R12/CabinFinish"
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "R178Cabin.cginc"
    #include "../Shaders/R13Light.hlsl"
    #include "../Shaders/R14Surface.hlsl"
    #include "R176Hide.cginc"
@@ -167,6 +168,12 @@ Shader "VRRacing/R12/CabinFinish"
       base*=1+(sport?.12:.19)*pore-(sport?.43:.69)*holes;
       // Conditioned palm contact and a satin shoulder, no painted light bands.
       base*=1+.105*thumb+.17*pore;
+      base=R178Binding(base,_Accent.rgb,i.local,i.uv.x-33,id);
+      // Palm sectors are conditioned, with a softer finish on the return.
+      float split=abs(abs(p.y)-(sport?.083:classic?.102:.094));
+      float blur=length(fwidth(p));
+      float wrap=(1-smoothstep(.00055,.00205+blur,split))*(1-smoothstep(.001,.0055,blur));
+      base*=1-.46*wrap*smoothstep(.078,.131,abs(p.x));
       rough=(sport?.706:.593)-.087*thumb+.13*fleck+.1*holes;
       nap=sport?.018:.007;
       n=normalize(n+float3(micro.r,micro.a,micro.g)*(sport?.121:.066));
@@ -196,7 +203,9 @@ Shader "VRRacing/R12/CabinFinish"
     if(leather){
      // Larger coated panels are matte. The grip remains smoother at the thumb.
      n=R176PoreNormal(n,stamped.rg);
-     base*=1+.36*stamped.b-.17*stamped.a;
+     float valley=saturate(-stamped.b*2.31+stamped.a*.75);
+     base*=max(.47,1+.49*stamped.b-.29*stamped.a-.19*valley);
+     rough+=.087*valley;
      rough+=.43*stamped.a;
      float coated=k==6?.53:k==0?.59:.57;
      float sheen=wheel?.46:coated;
@@ -246,6 +255,10 @@ Shader "VRRacing/R12/CabinFinish"
         color+=float3(.91,.94,1)*night*sheen*fibre*(1-.72*ao);
         color*=1+detail.grain*(.147-.11*palm);
     }
+    if(k==20||k==7){
+     // Existing relief threads catch skylight at grazing angles.
+     color+=night*float3(.043,.037,.028)*(.18+.82*edge)*(1-.64*ao);
+    }
     if(k==19)color+=float3(.05,.043,.04)*edge*night;
     // The fibre lobe also receives the local occlusion and the panel light.
     if(leather||textile)color=R14Soft(color,n,view,textile?1:.15,night);
@@ -253,6 +266,11 @@ Shader "VRRacing/R12/CabinFinish"
     // Apply the shared light to the entire finish before adding emissive graphics.
     float grazing=pow(1-nv,3);
     float brushed=exp2(-abs(ray.y-.29+micro.g*.08)*18);
+    if(metal>.5){
+     float rimBand=exp2(-abs(ray.y+.23*ray.x+.37)*22);
+     float3 alloy=lerp(float3(.72,.82,1),base,.42);
+     color+=alloy*night*(.088+.14*grazing)*rimBand*(1-.76*ao);
+    }
     color+=metal*(1-ao*.8)*night*(.021+.077*brushed+.046*grazing)*(1+micro.g*.59+.19*detail.grain);
     if(k==5||k==13)color*=.79;
     if(k==12)color+=night*brushed*.032*(1-ao);

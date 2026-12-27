@@ -8,7 +8,7 @@ Shader "VRRacing/R162/Rival" {
   _Gear("Spin, steer, brake, suspension",Vector)=(0,0,0,0)
  }
  SubShader{
-  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
+  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry-5"}
   Pass{
    Tags{"LightMode"="SRPDefaultUnlit"}
    Cull Off ZWrite On
@@ -85,13 +85,15 @@ Shader "VRRacing/R162/Rival" {
     float edge=min((bits&mid)!=0?h:.2,(bits&side)!=0?v:.2);
     return 1-smoothstep(-aa,aa,edge);
    }
+   float4 _R178Key,_R144Source,_R144Sky,_R144Bounce;
    half4 frag(B i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float3 eye=GetCameraPositionWS()-i.p;float dist=max(.01,length(eye));
     float3 v=eye/dist,n=SafeNormalize(i.n);if(dot(n,v)<0)n=-n;
     float3 r=reflect(-v,n);float fres=1-saturate(dot(n,v));fres=fres*fres*fres;
     int k=(int)round(i.local.w);float3 p=i.local.xyz;
-    float3 lunar=normalize(float3(.54,.62,-.56));
+    // Key and ambient are filtered by route, once for both eyes.
+    float3 lunar=lerp(normalize(float3(.54,.62,-.56)),_R178Key.xyz,_R178Key.w);
     float key=saturate(dot(n,lunar));float3 sky=R10Env(r,k==0?1.76:2.44);
     float3 base=k==0?_Pigment.rgb:k==2?float3(.036,.025,.019):float3(.014,.019,.027);
     float metal=.09;
@@ -212,12 +214,17 @@ Shader "VRRacing/R162/Rival" {
      base=lerp(base,float3(.026,.037,.052),sill);
      metal=lerp(metal,.123,sill);
     }
-    float3 lit=base*(float3(.24,.30,.44)+key*float3(.61,.69,.81)+.19*max(0,n.y));
+    float share=_R178Key.w*(1-_R171Night.x);
+    float3 route178=_R144Sky.rgb*(.405+.21*saturate(n.y))+
+        _R144Source.rgb*(key*.79)+_R144Bounce.rgb*.64;
+    float3 lit=base*lerp(float3(.24,.30,.44)+key*float3(.61,.69,.81)+.19*max(0,n.y),route178,share);
+    float3 rim178=lerp(float3(.45,.62,.84),.83*_R144Sky.rgb+.35*_R144Bounce.rgb,share);
+    sky*=1-.61*share*_R144Sky.w;
     float ridge=r.y-.19;
     float streak=exp2(-ridge*ridge*32);
     float reflectivity=(k>=10&&k<22)?.21:k==3?.62:k==23?.60:1;
-    lit+=reflectivity*(sky*(metal*.37+fres*.16)+float3(.45,.62,.84)*metal*(streak*.29+.19*fres));
-    lit+=reflectivity*metal*pow(saturate(dot(r,lunar)),40)*.23;
+    lit+=reflectivity*(sky*(metal*.37+fres*.16)+rim178*metal*(streak*.29+.19*fres));
+    lit+=reflectivity*metal*pow(saturate(dot(r,lunar)),40)*.23*lerp(1.0.xxx,_R144Source.rgb,share);
     [branch] if(_R171Night.x>0){
       float3 cool=lit*float3(.122,.178,.291);
       float roof=smoothstep(-.12,.72,n.y);
@@ -225,7 +232,7 @@ Shader "VRRacing/R162/Rival" {
       float3 ribbon=lerp(float3(.036,.63,.88),float3(1,.31,.074),smoothstep(-.13,.47,sin(streakPhase*.53)));
       float band=exp2(-26*abs(frac(streakPhase*.368)-.5));
       cool+=ribbon*(metal*.89+fres*.19)*band*(.25+.61*roof);
-      lit=lerp(lit,cool,_R171Night.x);
+      lit=lerp(lit,cool+base*_R144Bounce.rgb*.56,_R171Night.x);
       glow*=1+_R171Night.x*.73;
     }
     lit=lerp(lit,R160Receiver(lit,i.p,n,base),k==0?.53:.32);

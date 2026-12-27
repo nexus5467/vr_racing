@@ -175,7 +175,9 @@ namespace VRRacing.OceanTunnel
 
         void OnDisable()
         {
+            EndRoadScan(false);
             EndScan(2);
+            ReportRoadScan();
             ReportScan();
             ReportReef();
             if(_hasSnapshot)ExitBiosphereRestore();
@@ -186,6 +188,7 @@ namespace VRRacing.OceanTunnel
 
         void OnPlayerVehicleChanged(PG.CarController car)
         {
+            EndRoadScan(false);
             RestorePlayerHeadlights();
             if (car != null) player = car.transform;
         }
@@ -210,11 +213,12 @@ namespace VRRacing.OceanTunnel
         internal bool BatchesOpen=>_staggerStarted;
         bool _reefReport;
         int _handled,_enabledHere;
-        void WakeEntry(GameObject g){
+        void WakeEntry(Pending item){
+            var g=item.go;
             if(!g)return;
             _handled++;
             if(g.activeSelf)return;
-            if(_proximity && _proximity.HoldFar(g,player))return;
+            if(_proximity && _proximity.HoldFar(g,player,item.index))return;
             g.SetActive(true);_enabledHere++;
         }
         void ReportReef(){
@@ -418,8 +422,79 @@ namespace VRRacing.OceanTunnel
             else _scanBeginC=Time.frameCount;
         }
 
+        // R14.38. City and stone-forest tests found no queued texture loads
+        // through the settled first three legs. Share the bounded scan formula,
+        // but never hold this budget across the portal, a seek or a dive.
+        bool _roadHeld,_roadExternal,_roadReported;
+        int _roadBase,_roadTarget,_roadLevel,_roadQuiet,_roadResume,_roadRuns;
+        int _roadFirst,_roadLast,_roadPeak,_roadPressure,_roadStops;
+        int _cityFrames,_mountainFrames,_forestFrames;
+        void EndRoadScan(bool pressure){
+            _roadQuiet=0;
+            if(!_roadHeld)return;
+            _roadHeld=false;
+            _roadLast=Time.frameCount;
+            if(QualitySettings.GetQualityLevel()==_roadLevel &&
+               QualitySettings.streamingMipmapsRenderersPerFrame==_roadTarget)
+                QualitySettings.streamingMipmapsRenderersPerFrame=_roadBase;
+            else _roadExternal=true;
+            if(pressure){
+                _roadStops++;
+                _roadResume=_roadLast+Mathf.Min(480,60*_roadStops);
+            }
+        }
+        void ReportRoadScan(){
+            if(_roadReported||_roadRuns==0||VRRacing.Desktop.R161Trace.Now<=0)return;
+            _roadReported=true;
+            Debug.Log(System.FormattableString.Invariant($"R178 ROAD first={_roadFirst} last={_roadLast} baseline={_roadBase} target={_roadTarget} runs={_roadRuns} city={_cityFrames} mountain={_mountainFrames} forest={_forestFrames} peakPopulation={_roadPeak} peakPending={_roadPressure} stops={_roadStops} external={(_roadExternal?1:0)} restored={QualitySettings.streamingMipmapsRenderersPerFrame}"));
+        }
+        void RoadScan(){
+            var race=VRRacing.Desktop.R164Race.Current;
+            int stage=VRRacing.Desktop.R164Course.PlayerStage;
+            float station=VRRacing.Desktop.R164Course.PlayerMetres;
+            if(_roadExternal||!_loadDone||!_hasBridgeIndex||_scanHeld||_inBiosphere||
+               !player||!race||!race.Started||race.Finished||race.ContactProtected||
+               !VRRacing.Desktop.R164Course.Ready||VRRacing.Desktop.R164Course.Relocated||
+               stage<0||stage>2||station>=VRRacing.Desktop.R164Course.End(2)-100f||
+               Mathf.Abs(station-VRRacing.Desktop.R164Course.End(0))<100f||
+               Time.unscaledDeltaTime>.075f||Application.platform!=RuntimePlatform.WindowsPlayer||
+               UnityEngine.XR.XRSettings.isDeviceActive||!QualitySettings.streamingMipmapsActive){
+                EndRoadScan(false);return;
+            }
+            if(Time.frameCount<_roadResume)return;
+            if(_roadRuns>0 && (QualitySettings.GetQualityLevel()!=_roadLevel ||
+                QualitySettings.streamingMipmapsRenderersPerFrame!=(_roadHeld?_roadTarget:_roadBase))){
+                _roadExternal=true;EndRoadScan(false);return;
+            }
+            int pressure=Mathf.Max((int)Texture.streamingTexturePendingLoadCount,(int)Texture.streamingTextureLoadingCount);
+            if(pressure>0){
+                _roadPressure=Mathf.Max(_roadPressure,pressure);
+                EndRoadScan(true);return;
+            }
+            if(!_roadHeld && ++_roadQuiet<12)return;
+            int live=(int)Texture.streamingRendererCount;
+            _roadPeak=Mathf.Max(_roadPeak,live);
+            if(!_roadHeld){
+                _roadBase=QualitySettings.streamingMipmapsRenderersPerFrame;
+                _roadLevel=QualitySettings.GetQualityLevel();
+                _roadTarget=ScanBudget(live,_roadBase);
+                if(_roadTarget>=_roadBase){
+                    _roadQuiet=0;_roadResume=Time.frameCount+120;return;
+                }
+                if(_roadRuns++==0)_roadFirst=Time.frameCount;
+                QualitySettings.streamingMipmapsRenderersPerFrame=_roadTarget;
+                _roadHeld=true;
+            }else if(live<=0||ScanBudget(live,_roadBase)>_roadTarget){
+                EndRoadScan(true);return;
+            }
+            if(stage==0)_cityFrames++;
+            else if(stage==1)_mountainFrames++;
+            else _forestFrames++;
+        }
+
         void LateUpdate()
         {
+            if(_roadHeld||VRRacing.Desktop.R164Course.PlayerStage<=2)RoadScan();
             if(_inBiosphere || _scanHeld)StreamWork();
             if(_staggerStarted && _proximity)_proximity.CheckSeek(player);
             if (player == null) { FindPlayer(); if (player == null) return; }
@@ -645,6 +720,7 @@ namespace VRRacing.OceanTunnel
         struct Pending {
             public GameObject go;
             public float distance;
+            public int index;
         }
         readonly List<Pending> _pending=new List<Pending>(448);
         // R14.33. Insert after equal distances to preserve authored sibling
@@ -657,7 +733,7 @@ namespace VRRacing.OceanTunnel
                 if(_pending[mid].distance.CompareTo(distance)<=0)lo=mid+1;
                 else hi=mid;
             }
-            _pending.Insert(lo,new Pending{go=go,distance=distance});
+            _pending.Insert(lo,new Pending{go=go,distance=distance,index=_proximity?_proximity.PlanIndex(go):-1});
         }
         // R14.33. The exported coral/rock cells have (0,0,0) pivots.
         // Pick the nearest child mesh bounds, even while the parent is inactive.
@@ -752,8 +828,8 @@ namespace VRRacing.OceanTunnel
                         if(System.Diagnostics.Stopwatch.GetTimestamp()-begin>=System.Diagnostics.Stopwatch.Frequency/4000)break;
                         var g=_pending[k].go;
                         if(!g || g.transform.parent!=parent || !parent.gameObject.activeInHierarchy)continue;
-                        _pending[k]=default;
-                        WakeEntry(g);taken++;early++;
+                        var item=_pending[k];_pending[k]=default;
+                        WakeEntry(item);taken++;early++;
                     }
                 }
                 rootPeak=System.Math.Max(rootPeak,1000000.0*(System.Diagnostics.Stopwatch.GetTimestamp()-begin)/System.Diagnostics.Stopwatch.Frequency);
@@ -772,8 +848,8 @@ namespace VRRacing.OceanTunnel
                 // Respect the budget even when a child contains a large
                 // nested LOD hierarchy. Always make forward progress.
                 do{
-                    var g=_pending[at].go;_pending[at++]=default;
-                    WakeEntry(g);
+                    var item=_pending[at];_pending[at++]=default;
+                    WakeEntry(item);
                 }while(at<end && System.Diagnostics.Stopwatch.GetTimestamp()-tick<System.Diagnostics.Stopwatch.Frequency/3200);
                 double ms=1000.0*(System.Diagnostics.Stopwatch.GetTimestamp()-tick)/System.Diagnostics.Stopwatch.Frequency;
                 if(ms>peak)peak=ms;
@@ -1171,7 +1247,9 @@ namespace VRRacing.OceanTunnel
 
         void OnApplicationQuit()
         {
+            EndRoadScan(false);
             EndScan(2);
+            ReportRoadScan();
             ReportScan();
             ReportReef();
             ExitBiosphereRestore();

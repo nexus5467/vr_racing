@@ -1,0 +1,49 @@
+0 cabin 73722 37413 23880 8.344
+0 wheel 27112 13796 6250 5.747
+1 cabin 75036 38160 23455 6.627
+1 wheel 28760 14672 7749 5.98
+3 cabin 73104 37252 22457 6.743
+3 wheel 27712 14158 6887 5.38
+4 cabin 72408 36912 22666 6.248
+4 wheel 31512 16120 8510 6.069
+6 cabin 74724 38020 23868 7.108
+6 wheel 27752 14174 6840 5.294
+7 cabin 73568 37486 23385 6.85
+7 wheel 28864 14718 7280 5.352
+9 cabin 74380 37816 23348 6.589
+9 wheel 28552 14584 7537 5.937
+10 cabin 71784 36624 22273 6.071
+10 wheel 31120 15920 8163 5.879
+12 cabin 73976 37686 23587 6.795
+12 wheel 29032 14810 7452 5.373
+13 cabin 88060 44874 31023 7.648
+13 wheel 30312 15472 8193 5.698
+15 cabin 88788 45246 31147 7.478
+15 wheel 31200 15932 8973 6.087
+17 cabin 93248 47450 32925 7.657
+17 wheel 26800 13692 6793 5.507
+CAB3 AO only, changed bytes 394641
+id 0 grip 0 to 8191 mechanical channel mask 198
+id 1 grip 1678 to 9869 mechanical channel mask 14
+id 3 grip 1312 to 9503 mechanical channel mask 38
+id 4 grip 1416 to 9607 mechanical channel mask 14534
+id 6 grip 1312 to 9503 mechanical channel mask 14
+id 7 grip 1416 to 9607 mechanical channel mask 30
+id 9 grip 1678 to 9869 mechanical channel mask 14
+id 10 grip 1416 to 9607 mechanical channel mask 14534
+id 12 grip 1416 to 9607 mechanical channel mask 30
+id 13 grip 0 to 8191 mechanical channel mask 30
+id 15 grip 0 to 8191 mechanical channel mask 30
+id 17 grip 0 to 8191 mechanical channel mask 14
+CAB3 12 kits: 652987 vertices 1281526 triangles 21645340 bytes
+before f9e85ef36365d9e3cfbbdfce25fec1720baf4fa30585a27624e20de3e2966bd6
+after  b7d7a0f64ea256547a3c000dfe1762ebca5c0a82e66a16ba209ae4710a941f4e
+bay 1 knobs 2 dials 2 flat screens 1 delta triangles 1360
+bay 2 knobs 0 dials 0 flat screens 3 delta triangles 192
+bay 3 knobs 0 dials 0 flat screens 5 delta triangles 320
+bay 4 knobs 1 dials 1 flat screens 2 delta triangles 776
+bay 5 knobs 1 dials 0 flat screens 4 delta triangles 688
+bay 6 knobs 0 dials 3 flat screens 1 delta triangles 712
+bay 7 knobs 0 dials 0 flat screens 6 delta triangles 384
+bay 8 knobs 0 dials 1 flat screens 3 delta triangles 408
+PASS

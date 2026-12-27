@@ -22,6 +22,7 @@ Shader "VRRacing/R11/Cabins"
    #pragma fragment Frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "R178Cabin.cginc"
    #include "../Shaders/R13Light.hlsl"
    #include "../Shaders/R14Surface.hlsl"
    #include "R176Hide.cginc"
@@ -49,7 +50,7 @@ Shader "VRRacing/R11/Cabins"
     float3 local : TEXCOORD1;
     float3 normal : TEXCOORD2;
     float2 uv : TEXCOORD3;
-    float3 face : TEXCOORD4;
+    float4 face : TEXCOORD4;
     half4 colour : COLOR;
     UNITY_VERTEX_OUTPUT_STEREO
    };
@@ -63,7 +64,7 @@ Shader "VRRacing/R11/Cabins"
     o.pos=TransformWorldToHClip(o.world);
     o.normal=TransformObjectToWorldNormal(i.normal);
     o.uv=i.uv;
-    o.face=i.face.xyz;
+    o.face=i.face;
     o.colour=i.colour;
     return o;
    }
@@ -135,7 +136,10 @@ Shader "VRRacing/R11/Cabins"
     float sweep=(turn+2.35)/4.70;
     float tick=abs(frac(sweep*40+.5)-.5);
     float major=1-step(.14,abs(frac(sweep*8+.5)-.5));
-    float ticks=(1-smoothstep(.063,.14,tick))*smoothstep(lerp(.75,.63,major),lerp(.79,.67,major),r)
+    // Filter the tick pitch before the narrow divisions alias in stereo.
+    float pitchPixel=min(.49,length(fwidth(p))*8.5/max(.7,r));
+    float graduated=lerp(.196,1-smoothstep(.052,.151+pitchPixel*.19,tick),1-smoothstep(.30,.49,pitchPixel));
+    float ticks=graduated*smoothstep(lerp(.75,.63,major),lerp(.79,.67,major),r)
      *(1-smoothstep(.86,.90,r))*step(0,sweep)*step(sweep,1);
     float ring=smoothstep(.86,.91,r)*(1-smoothstep(.93,.97,r));
     float3 dial=lerp(float3(.009,.012,.014),tint*.38,ring);
@@ -148,7 +152,10 @@ Shader "VRRacing/R11/Cabins"
     // One legible digital repeater inside each analog dial.
     float reading=numeral(float2(uv.x,(uv.y-.195)/.155),mark,4.3);
     dial=lerp(dial,tint*.86,reading);
-    return lerp(dial,float3(.97,.30,.11),max(needle,hub));
+    float shadow=1-smoothstep(.010,.052,segment(p+float2(.013,.028),-.15*hand,.69*hand));
+    dial*=1-.51*shadow;
+    dial=lerp(dial,float3(.97,.30,.11),max(needle,hub));
+    return lerp(dial,lerp(float3(.046,.062,.066),tint*.57,saturate(.42+12*p.y)),1-smoothstep(.024,.059,r));
    }
 
    float3 upholstery(CabinData i,float3 n)
@@ -167,7 +174,9 @@ Shader "VRRacing/R11/Cabins"
     float holes=(1-smoothstep(.088,.192,length(frac(grid)-.5)))*visible*inset;
     float grain=(1+.68*d.grain+.16*relief.r);
     float aspect=saturate(.32+.55*abs(n.y)+.13*n.z);
-    grain+=.068*relief.a*aspect+.31*stamped.b-.18*stamped.a;
+    float pores=saturate(-stamped.b*2.31+.75*stamped.a);
+    grain+=.068*relief.a*aspect+.49*stamped.b-.29*stamped.a-.19*pores;
+    grain=max(.47,grain);
     float3 albedo=_TrimColour.rgb*lerp(grain,1+.38*relief.a+.096*R14Weave(uv),nap);
     albedo*=1-holes*.62*(1-nap);
     // Slightly lighter raised seat centres keep a visible colour break at dusk.
@@ -277,6 +286,46 @@ Shader "VRRacing/R11/Cabins"
     return lerp(metal,interior,cavity)*(.37+.63*R10Night());
    }
 
+   // Brushed cap, lacquer index inlay and a lathe-cut groove. Normal and
+   // reflected direction belong to the current eye, marks to the instrument.
+   float3 R178Hardware(CabinData i,float3 n,int face,int model){
+    float2 xy=(i.uv-.5)*2.516;
+    float3 v=GetWorldSpaceNormalizeViewDir(i.world);
+    float3 ray=reflect(-v,n);
+    float grazing=Pow4(1-saturate(abs(dot(v,n))));
+    float3 alloy=(model==0||model==8||model==10)?float3(.384,.294,.187):
+                 (model==1||model==3||model==6||model==9||model==11)?float3(.108,.127,.144):float3(.321,.359,.395);
+    float3 env=min(1.4,R10Env(ray,3.13));
+    float band=exp2(-abs(ray.y-.29+.11*ray.z)*13);
+    float3 colour=alloy*(.34+.22*n.y+.31*band)+env*(.097+.21*grazing);
+    float contact=0;
+    if(face==10){
+        float radius=length(xy);
+        float px=min(.53,length(fwidth(xy)));
+        float lathe=sin(radius*89)*(1-smoothstep(.022,.088,px));
+        float2 q=xy/max(.011,radius);
+        float2 axis=SafeNormalize(float3(ray.x+.71,ray.y+.49,.055)).xy;
+        float lobe=Pow4(saturate(abs(dot(q,axis))));
+        float groove=1-smoothstep(.019,.053+px*.27,abs(radius-.81));
+        float indexInlay=(1-smoothstep(.042,.074+px*.23,abs(xy.x+.30*xy.y)))*
+                         smoothstep(.21,.37,xy.y)*(1-smoothstep(.66,.74,xy.y));
+        colour*=.77+.57*lobe+.085*lathe;
+        colour*=1-.79*groove;
+        colour=lerp(colour,lerp(.73.xxx,i.colour.rgb,.47),indexInlay);
+        contact=.23*smoothstep(.87,.99,radius);
+    }else{
+        // The dark skirt seats into the panel. Dampen individual flutes
+        // as the eye moves away without hiding the turned top bevel.
+        float g=i.face.w;
+        float fade=smoothstep(.10,.31,length(fwidth(xy)));
+        if(face==14)g=lerp(g,.54,fade*.74);
+        colour*=lerp(.21,1.14,g);
+        colour+=.066*band*g;
+        contact=.78*(1-g);
+    }
+    return colour*R13Cabin(i.world,n,v,contact);
+   }
+
    half4 CabinFace(CabinData i)
    {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
@@ -287,6 +336,7 @@ Shader "VRRacing/R11/Cabins"
     int face=(int)(i.face.x+.5);
     float2 uv=i.uv;
     float3 tint=i.colour.rgb;
+    if(face==10||face==14||face==15)return half4(R178Hardware(i,n,face,model),1);
     if(face==0)
     {
      float roughness=(.26+.29*saturate(n.y))*(.56+.44*saturate(n.y*.5+.5));
@@ -295,25 +345,12 @@ Shader "VRRacing/R11/Cabins"
     if(face==12)return half4(fascia(i,model)*R13Cabin(i.world,n,normalize(GetCameraPositionWS()-i.world),0),1);
     if(face==13)return half4(vent(i,model),1);
     float3 panel=float3(.006,.009,.013)+.008*pow(saturate(uv.y),3);
-    float3 viewer=normalize(GetCameraPositionWS()-i.world);
-    float reflectivity=pow(1-abs(dot(n,viewer)),3);
-    float cover=1-smoothstep(.015,.25,min(min(uv.x,uv.y),min(1-uv.x,1-uv.y)));
-    panel+=R10Env(reflect(-viewer,n),2.32)*(.007+.022*reflectivity+.015*cover);
     float2 inset=abs(uv-.5)-float2(.408,.365);
     float frame=smoothstep(.001,.039,max(inset.x,inset.y));
     panel=lerp(panel,tint*.112,frame);
     float speed=clamp(round(_Telemetry.x),0,999);
     if(face==1)return half4(roundDial(uv,lerp(speed/320,_Telemetry.y,_R148Testing),speed,tint,false),1);
     if(face==2)return half4(roundDial(uv,_Telemetry.y,clamp(round(_InputData.w),0,9999),tint,true),1);
-    if(face==10)
-    {
-     float2 p=(uv-.5)*2;
-     float r=length(p);
-     float edge=smoothstep(.61,.83,r);
-     float cut=abs(sin(atan2(p.x,p.y)*18));
-     return half4(lerp(tint*.31,tint*(.13+.32*cut),edge),1);
-    }
-
     if(face==4)
     {
      float2 p=(uv-float2(.5,.53))/float2(.50,.62)+.5;
@@ -372,7 +409,7 @@ Shader "VRRacing/R11/Cabins"
     half4 surface=CabinFace(i);
     int section=(int)round(i.face.x);
     if(_TrimMode<.5 && section>=1 && section<=11 && section!=10)
-     surface.rgb=lerp(surface.rgb,float3(.006,.009,.012),_R148Unlit);
+     surface.rgb=R178Lens(lerp(surface.rgb,float3(.006,.009,.012),_R148Unlit),i.uv,i.world,i.normal,i.face.z>.5);
     return surface;
    }
    ENDHLSL

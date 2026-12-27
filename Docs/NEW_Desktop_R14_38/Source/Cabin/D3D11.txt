@@ -1,0 +1,7 @@
+R11Cabins 4 stages 6 warnings. Match R14.37 or warning-free: True
+R10Dial 4 stages 6 warnings. Match R14.37 or warning-free: True
+R11Heritage 4 stages 12 warnings. Match R14.37 or warning-free: True
+R12Finish 4 stages 0 warnings. Match R14.37 or warning-free: True
+R177DialFinish 4 stages 0 warnings. Match R14.37 or warning-free: True
+R147Finish 12 stages 0 warnings. Match R14.37 or warning-free: True
+PASS 32 D3D11 stages, stereo instancing on/off

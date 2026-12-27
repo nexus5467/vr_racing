@@ -1,0 +1,10 @@
+R176 Hide 512x512 linear shared
+R178 cabin id=6 controls=14 wheel=14174
+R177 City canopy=216 blades=68 uprights=702 faces=33100
+R172 city upper=486 shops=216 trim=33100 ridges=10752
+R160 BENCH name=SeatWheel178_4 tier=2 target=2 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R174 TIER drive tick=115 slot=4 k=1 body=77090 wheels=25360 draw=0 cabin=True near=4 mid=3 far=0 limit=4 swaps=6 ai=157008
+R170 DATA slot=4 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+R178 ROAD first=137 last=150 baseline=512 target=400 runs=1 city=13 mountain=0 forest=0 peakPopulation=9259 peakPending=0 stops=0 external=0 restored=512
+R177 REEF handled=0 enabled=0 deferred=0 reached=0 checks=1 seeks=0 hidden=0 unresolved=0

@@ -57,17 +57,24 @@ namespace VRRacing.OceanTunnel
             }
         }
 
-        internal bool HoldFar(GameObject g,Transform driver){
-            if(!isActiveAndEnabled||!driver||!g||driver!=_player||g.activeSelf||
-               _targets==null||entries.Count!=_deferred.Length||checkInterval>.3f)return false;
-            if(!_targets.TryGetValue(g.GetInstanceID(),out int idx)||idx<0)return false;
+        // Resolve immutable scene membership while planning the approach.
+        // Keep the live driver, anchor, radius and active-state decisions
+        // on the actual wake frame. Never cache a player's pose across ticks.
+        internal int PlanIndex(GameObject g){
+            if(_targets==null||!_targets.TryGetValue(g.GetInstanceID(),out int idx)||idx<0||
+               g.TryGetComponent<OceanLeviathanEncounter>(out _))return -1;
+            return idx;
+        }
+
+        internal bool HoldFar(GameObject g,Transform driver,int idx){
+            if(idx<0||!isActiveAndEnabled||!driver||driver!=_player||
+               _deferred==null||entries.Count!=_deferred.Length||idx>=entries.Count||checkInterval>.3f)return false;
             var e=entries[idx];
             if(e.target!=g||!(e.activateDistSq>0))return false;
             // Leave a 64 m buffer beyond the existing radius. Keep the encounter
             // controller on its own timeline even when starting midway through.
             float far=Mathf.Sqrt(e.activateDistSq)+64f;
-            if((e.anchorPos-driver.position).sqrMagnitude<=far*far||
-               g.TryGetComponent<OceanLeviathanEncounter>(out _))return false;
+            if((e.anchorPos-driver.position).sqrMagnitude<=far*far)return false;
             _deferred[idx]=true;Deferred++;
             return true;
         }

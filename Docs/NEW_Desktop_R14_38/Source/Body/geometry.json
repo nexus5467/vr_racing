@@ -1,0 +1,202 @@
+{
+  "R174Studio": {
+    "vertices": 107433,
+    "triangles": 202316,
+    "opening_anchors": 12156,
+    "seam_region": 4590,
+    "bytes": 5435924,
+    "moved": 55791,
+    "max_mm": 0.79007,
+    "P95_moved_mm": 0.32853,
+    "normals_changed_over_001deg": 58228,
+    "P95_changed_normal_deg": 1.20667,
+    "max_normal_change_deg": 2.46441,
+    "max_face_change_deg": 5.71389,
+    "min_area_ratio": 0.95563,
+    "sha256": "0633f9ad474677cebf77a2c510d561d2e29c4796095afc027115881a8afcd32d",
+    "all_surfaces": {
+      "paired_edges": 263914,
+      "dihedral_P95_deg": [
+        6.91426,
+        6.594
+      ],
+      "film_P95_deg": [
+        6.74008,
+        6.71973
+      ]
+    },
+    "tight_returns": {
+      "paired_edges": 20979,
+      "dihedral_P95_deg": [
+        8.37325,
+        7.51348
+      ],
+      "film_P95_deg": [
+        7.88899,
+        7.87554
+      ]
+    },
+    "hood_and_deck": {
+      "paired_edges": 39134,
+      "dihedral_P95_deg": [
+        4.91454,
+        4.39012
+      ],
+      "film_P95_deg": [
+        5.43227,
+        5.44183
+      ]
+    },
+    "flank": {
+      "paired_edges": 38413,
+      "dihedral_P95_deg": [
+        6.44821,
+        5.81257
+      ],
+      "film_P95_deg": [
+        6.16867,
+        6.12
+      ]
+    },
+    "forequarter_bumpers": {
+      "paired_edges": 120062,
+      "dihedral_P95_deg": [
+        4.93668,
+        4.68972
+      ],
+      "film_P95_deg": [
+        5.49629,
+        5.45721
+      ]
+    },
+    "front": {
+      "paired_edges": 44506,
+      "dihedral_P95_deg": [
+        5.98615,
+        5.91206
+      ],
+      "film_P95_deg": [
+        5.81604,
+        5.75212
+      ]
+    },
+    "rear": {
+      "paired_edges": 15848,
+      "dihedral_P95_deg": [
+        7.99185,
+        7.99724
+      ],
+      "film_P95_deg": [
+        7.38652,
+        7.34421
+      ]
+    }
+  },
+  "R174Driver": {
+    "vertices": 82852,
+    "triangles": 153178,
+    "opening_anchors": 12116,
+    "seam_region": 3516,
+    "bytes": 4158000,
+    "moved": 32957,
+    "max_mm": 0.79007,
+    "P95_moved_mm": 0.50763,
+    "normals_changed_over_001deg": 34820,
+    "P95_changed_normal_deg": 1.1657,
+    "max_normal_change_deg": 2.46439,
+    "max_face_change_deg": 5.72621,
+    "min_area_ratio": 0.94929,
+    "sha256": "e3bbfe61676e39e19989cacd34db5f43cd171100a8e10794355d39d416ebacf2",
+    "all_surfaces": {
+      "paired_edges": 190869,
+      "dihedral_P95_deg": [
+        7.28162,
+        6.87198
+      ],
+      "film_P95_deg": [
+        6.96831,
+        6.96576
+      ]
+    },
+    "tight_returns": {
+      "paired_edges": 17423,
+      "dihedral_P95_deg": [
+        8.55353,
+        7.58382
+      ],
+      "film_P95_deg": [
+        7.91904,
+        7.89175
+      ]
+    },
+    "hood_and_deck": {
+      "paired_edges": 25054,
+      "dihedral_P95_deg": [
+        5.18496,
+        4.68654
+      ],
+      "film_P95_deg": [
+        5.56153,
+        5.56475
+      ]
+    },
+    "flank": {
+      "paired_edges": 27995,
+      "dihedral_P95_deg": [
+        6.98066,
+        6.33848
+      ],
+      "film_P95_deg": [
+        6.65205,
+        6.59911
+      ]
+    },
+    "forequarter_bumpers": {
+      "paired_edges": 73264,
+      "dihedral_P95_deg": [
+        5.63865,
+        5.32132
+      ],
+      "film_P95_deg": [
+        5.6663,
+        5.65391
+      ]
+    },
+    "front": {
+      "paired_edges": 27266,
+      "dihedral_P95_deg": [
+        6.68212,
+        6.38911
+      ],
+      "film_P95_deg": [
+        6.01691,
+        5.95707
+      ]
+    },
+    "rear": {
+      "paired_edges": 10496,
+      "dihedral_P95_deg": [
+        8.29986,
+        8.08166
+      ],
+      "film_P95_deg": [
+        7.50753,
+        7.40849
+      ]
+    }
+  },
+  "R177Ruby": {
+    "vertices": 18212,
+    "triangles": 28800,
+    "bytes": 537048,
+    "modules": 4,
+    "triangles_by_family": {
+      "4": 7680,
+      "5": 8832,
+      "6": 9152,
+      "7": 2304,
+      "8": 832
+    },
+    "sha256": "f0093605f720c500bad88451a6ee39699af29c5e594dbdc18489548062fa12cc"
+  }
+}

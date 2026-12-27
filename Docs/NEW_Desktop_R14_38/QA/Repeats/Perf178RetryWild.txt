@@ -1,0 +1,60 @@
+R161 EVENT exit.skyReady f=0 real=0.661822 ms=0.082 count=0
+R161 EVENT bridge.request f=1 real=1.783503 ms=0.158 count=0
+R160 BENCH name=Perf178RetryWild tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT bridge.ready f=3 real=1.887056 ms=103.711 count=0
+R161 EVENT ocean.request f=3 real=1.888878 ms=0.022 count=1
+R161 EVENT ocean.ready f=6 real=4.245092 ms=2356.236 count=0
+R161 EVENT ocean.restore f=6 real=4.245205 ms=0.002 count=2
+R161 EVENT ocean.roots f=6 real=4.246981 ms=1.433 count=5
+R161 EVENT ocean.companion f=7 real=4.260568 ms=1.711 count=0
+R161 EVENT ocean.voices f=8 real=4.291507 ms=17.650 count=0
+R161 EVENT ocean.skins f=9 real=4.301486 ms=2.438 count=0
+R161 EVENT ocean.mirrorGrid f=21 real=4.378532 ms=0.001 count=25
+R161 EVENT ocean.detailFinished f=27 real=4.415455 ms=176.125 count=9101
+R161 EVENT bridge.lods f=37 real=4.473725 ms=2588.482 count=612
+R161 EVENT bridge.core f=37 real=4.475794 ms=0.001 count=8
+R161 EVENT ocean.exitIndex f=38 real=4.482422 ms=0.001 count=946
+R161 EVENT ocean.primed f=48 real=4.540748 ms=0.001 count=25
+R161 EVENT ocean.rearSubmitted f=48 real=4.540791 ms=0.000 count=25
+R161 EVENT bridge.primed f=53 real=4.561575 ms=0.001 count=7
+R161 EVENT bridge.detailFinished f=53 real=4.561645 ms=2677.451 count=10037
+R161 EVENT bridge.prepared f=58 real=4.584160 ms=43.600 count=10
+R172 ACTIVE tick=175 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=24 wet=0 cars=0
+R172 ACTIVE tick=385 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=45 wet=0 cars=0
+R161 EVENT city.enter f=1662 real=10.246183 ms=0.001 count=0
+R161 EVENT city.stop f=1690 real=10.316166 ms=0.017 count=5013
+R161 EVENT bridge.prefilter f=7294 real=24.528898 ms=0.001 count=6013
+R161 EVENT bridge.swap f=7294 real=24.529329 ms=0.432 count=6751
+R172 ACTIVE tick=7450 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=542 wet=0 cars=0
+R161 EVENT ocean.plan f=8555 real=27.239114 ms=0.022 count=392
+R161 EVENT ocean.escortOwned f=8555 real=27.239155 ms=0.000 count=1
+R161 EVENT ocean.planSlices f=8555 real=27.239165 ms=0.000 count=28
+R161 EVENT ocean.planPeakUs f=8555 real=27.239170 ms=0.000 count=666
+R161 EVENT ocean.lampIndex f=8597 real=27.314040 ms=0.042 count=2
+R161 EVENT ocean.waveStart f=8740 real=27.583457 ms=0.001 count=392
+R161 EVENT ocean.sharedKey f=8752 real=27.622215 ms=0.001 count=1
+R161 EVENT ocean.waterline f=8752 real=27.622387 ms=0.000 count=0
+R161 EVENT ocean.keepSky f=8765 real=27.654690 ms=0.001 count=1
+R161 EVENT ocean.cut f=8773 real=27.678500 ms=0.263 count=946
+R161 EVENT ocean.children f=8797 real=27.740516 ms=0.001 count=392
+R161 EVENT ocean.early f=8797 real=27.740558 ms=0.001 count=2
+R161 EVENT ocean.rootPeakUs f=8797 real=27.740566 ms=0.001 count=474
+R161 EVENT ocean.waveFrames f=8797 real=27.740573 ms=0.001 count=52
+R161 EVENT ocean.peakMicroseconds f=8797 real=27.740579 ms=0.001 count=665
+R161 EVENT ocean.fullDepth f=8810 real=27.771350 ms=0.002 count=1
+R161 EVENT finale.switch f=10841 real=33.645492 ms=1.610 count=628
+R161 EVENT finale.fork f=10841 real=33.646294 ms=0.058 count=0
+R161 EVENT ocean.mirrorViews f=10849 real=33.670218 ms=0.001 count=140
+R161 EVENT ocean.mirrorCulled f=10849 real=33.673873 ms=0.001 count=36
+R161 EVENT ocean.mirrorGuard f=10849 real=33.673894 ms=0.001 count=85
+R172 ACTIVE tick=12000 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=802 wet=0 cars=0
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.677 wide=0 settled=-1.0000
+R164 RESULT Perf178RetryWild stageMask=127 gates=14 launches=1 finished=True elapsed=634.244 slot=0 level=1 P=4 gap=1.991 pass=16 loss=14 chimes=30 best=True splits=7 practice=False valid=True cross=1 park=False hud=True isolated=True locked=True crossings=2
+R163 PILOTS Perf178RetryWild models=0/1/5 banks=5 pass=4 attack=16 defence=19 error=0 corrected=0 yield=14 contacts=0 pushes=0 guard=False upload=32MB stream=True pool=2048 full=963517316 actual=667190148 nonstreamed=319839996 pending=0
+R166 HIT mode=2 attack=16 blocks=19 sides=0 rears=0 rubs=0 carhits=1 slides=2 recoveries=2 slip=1.313 pushes=0 peak=0.0000 sparks=20 smoke=40 sounds=1 scuffs=2 live=47 player=0 events=1 draws=24 banks=5 yaw=0.000 yields=0
+R165 DATA draws=13010 mirrors=866 field=8 active=7 parked=False end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=19 rubs=1 lift=202 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=0.00 safe=False
+R166 CUT n=8686 metres=13888.84 driver=3 kind=0 speed=141.42 pushes=0 sparks=20 smoke=4 scuffs=2 audio=1
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13013 wall=36.46
+R178 ROAD first=91 last=6643 baseline=512 target=400 runs=2 city=1471 mountain=3243 forest=1600 peakPopulation=9349 peakPending=0 stops=0 external=0 restored=512
+R176 STREAM first=8922 last=10803 baseline=512 target=256 population=1718 reason=1 restored=512 runs=1 endA=10803 beginB=0 endB=0 beginC=0 peakPopulation=2383 peakPending=3 queueStops=0 sizeStops=0
+R177 REEF handled=392 enabled=16 deferred=374 reached=307 checks=558 seeks=1 hidden=200954 unresolved=0

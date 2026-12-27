@@ -9,7 +9,7 @@ namespace VRRacing.Desktop
     [DefaultExecutionOrder(1915)]
     public sealed class R11Cabins : MonoBehaviour
     {
-        enum Face { Case, SpeedDial, RevDial, Speed, Gear, Shift, Pedals, Trip, Slip, Power, Knob, Engine, Fascia, Vent }
+        enum Face { Case, SpeedDial, RevDial, Speed, Gear, Shift, Pedals, Trip, Slip, Power, Knob, Engine, Fascia, Vent, Knurl, Bezel }
 
         static readonly string[] Models =
         {
@@ -668,7 +668,9 @@ namespace VRRacing.Desktop
             {
                 var matrix = toAssembly * mount.localToWorldMatrix;
                 Vector2 halfSize = new Vector2(width, height) * .5f;
-                int count = round ? 24 : 16;
+                bool knob = face == Face.Knob;
+                bool glazed = face != Face.Fascia && face != Face.Vent && !knob;
+                int count = knob ? 48 : round ? 36 : 16;
                 float corner = Mathf.Min(.011f, height * .24f);
                 Vector2 Outline(int index)
                 {
@@ -683,24 +685,47 @@ namespace VRRacing.Desktop
                     return Vector2.Scale(halfSize - Vector2.one * corner, origin)
                         + new Vector2(Mathf.Cos(angleAtCorner), Mathf.Sin(angleAtCorner)) * corner;
                 }
-                int Point(Vector2 xy, float z, Face kind, Color32 colour)
+                int Point(Vector2 xy, float z, Face kind, Color32 colour, float shoulder=0)
                 {
                     int index = vertices.Count;
                     vertices.Add(matrix.MultiplyPoint3x4(center + new Vector3(xy.x, xy.y, z)));
                     uv.Add(new Vector2(.5f + xy.x / width, .5f + xy.y / height));
-                    surfaces.Add(new Vector4((float)kind, width / height, round ? 1 : 0, 0));
+                    surfaces.Add(new Vector4((float)kind, width / height, round ? 1 : 0, shoulder));
                     colours.Add(colour);
                     return index;
                 }
 
+                // R178. A rolled retaining lip projects in front of the glass.
+                // The radio knobs have a 24-flute machined skirt and a separate
+                // front chamfer. Keep every piece in the original single batch.
                 int ring = vertices.Count;
-                for (int stage = 0; stage < 3; stage++)
+                int rings = knob ? 6 : glazed ? 5 : 3;
+                float frontScale = knob ? .795f : .94f;
+                for (int stage = 0; stage < rings; stage++)
                 {
                     float scale = stage == 1 ? 1 : stage == 0 ? .94f : .87f;
                     float z = stage == 0 ? 0 : stage == 1 ? .006f : depth;
-                    for (int i = 0; i < count; i++) Point(Outline(i) * scale, z, Face.Case, caseColour);
+                    Face edge = Face.Case;
+                    if(knob){
+                        scale = stage == 0 ? frontScale : stage == 1 ? .936f : stage < 4 ? 1 : stage == 4 ? .89f : .79f;
+                        z = stage == 0 ? 0 : stage == 1 ? .00062f : stage == 2 ? .0016f :
+                            stage == 3 ? .0091f : stage == 4 ? .0106f : depth;
+                        edge = Face.Knurl;
+                    }else if(glazed){
+                        scale = stage == 0 ? frontScale : stage == 1 ? .951f : stage == 2 ? .982f :
+                                stage == 3 ? 1 : .87f;
+                        z = stage == 0 ? 0 : stage == 1 ? -.0011f : stage == 2 ? -.00078f :
+                            stage == 3 ? .0045f : depth;
+                        edge = Face.Bezel;
+                    }
+                    for (int i = 0; i < count; i++){
+                        bool groove = knob && (i & 1) != 0 && (stage == 2 || stage == 3);
+                        float shoulder = groove ? .17f : stage == 0 ? .43f : stage == 1 ? 1 :
+                                         stage == 2 ? .87f : stage == 3 ? .52f : .13f;
+                        Point(Outline(i) * (scale - (groove ? .052f : 0)), z, edge, caseColour, shoulder);
+                    }
                 }
-                for (int stage = 0; stage < 2; stage++)
+                for (int stage = 0; stage < rings-1; stage++)
                 {
                     int start = ring + stage * count;
                     for (int i = 0; i < count; i++)
@@ -711,13 +736,13 @@ namespace VRRacing.Desktop
                     }
                 }
                 int front = vertices.Count;
-                for (int i = 0; i < count; i++) Point(Outline(i) * .94f, 0, face, ink);
+                for (int i = 0; i < count; i++) Point(Outline(i) * frontScale, 0, face, ink);
                 int pivot = Point(Vector2.zero, 0, face, ink);
-                int rear = Point(Vector2.zero, depth, Face.Case, caseColour);
+                int rear = Point(Vector2.zero, depth, knob ? Face.Knurl : glazed ? Face.Bezel : Face.Case, caseColour, .13f);
                 for (int i = 0; i < count; i++)
                 {
                     Triangle(pivot, front + (i + 1) % count, front + i);
-                    Triangle(rear, ring + 2 * count + i, ring + 2 * count + (i + 1) % count);
+                    Triangle(rear, ring + (rings-1) * count + i, ring + (rings-1) * count + (i + 1) % count);
                 }
             }
 

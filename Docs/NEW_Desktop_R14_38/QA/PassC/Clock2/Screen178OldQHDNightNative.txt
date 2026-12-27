@@ -1,0 +1,5 @@
+R160 BENCH name=Screen178OldQHDNightNative tier=3 target=3 dimensions=2560x1440 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R173 CLOCK 140 actual=2560x1440 display=2560x1600 camera=2560x1440 mode=0 ngx=False samples=0 in=2560x1440 out=2560x1440 speed=0.00 active=False cam=True tier=3 vsync=0
+R173 CLOCK 660 actual=2560x1440 display=2560x1600 camera=2560x1440 mode=0 ngx=False samples=0 in=2560x1440 out=2560x1440 speed=69.22 active=False cam=True tier=3 vsync=0
+R173 CLOCK 1290 actual=2560x1440 display=2560x1600 camera=2560x1440 mode=0 ngx=False samples=0 in=2560x1440 out=2560x1440 speed=46.21 active=False cam=True tier=3 vsync=0
+ROUND BENCH done=True D3D11

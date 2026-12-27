@@ -21,14 +21,16 @@ namespace VRRacing.Desktop
         // R14.28. A block may skip distance tests only when the entire
         // static group is already culled and even the largest quality
         // radius cannot reach the camera. Restore/popup rules stay local.
-        const int Block = 32;
-        struct Cluster { public Bounds extent; public int sleeping; }
-        readonly List<Cluster> clusters=new List<Cluster>(336);
+        // R14.38. Shorter contiguous blocks keep far groups asleep even if
+        // one adjacent street or coral cluster is visible. No reordering.
+        const int Block = 8;
+        struct Cluster { public Bounds extent; public int sleeping,count; }
+        readonly List<Cluster> clusters=new List<Cluster>(1320);
         void Include(Vector3 p, float radius) {
             int at=parts.Count/Block;
             var bounds=new Bounds(p, Vector3.one*(2.21f*radius));
-            if(at==clusters.Count)clusters.Add(new Cluster{extent=bounds});
-            else {var c=clusters[at];c.extent.Encapsulate(bounds);clusters[at]=c;}
+            if(at==clusters.Count)clusters.Add(new Cluster{extent=bounds,count=1});
+            else {var c=clusters[at];c.count++;c.extent.Encapsulate(bounds);clusters[at]=c;}
         }
         readonly List<Renderer> cockpitOnly=new List<Renderer>(), exteriorOnly=new List<Renderer>();
         readonly HashSet<Mesh> visited=new HashSet<Mesh>();
@@ -197,23 +199,33 @@ namespace VRRacing.Desktop
             }else if(portalScan>0){
                 steps=portalScan;portalScan=0;
             }
-            for(int k=0;k<steps;k++){
+            // Read each block once, including partially registered tails
+            // and portal half-passes. The cursor still visits precisely the
+            // same pieces in the same frame at every PC and stereo tier.
+            while(steps>0){
                 if(startIndex>=n)startIndex=0;
                 int cell=startIndex/Block;
                 var cluster=clusters[cell];
-                if(cluster.sleeping==Block && !cluster.extent.Contains(p)){
-                    int skip=Mathf.Min(steps-k,Block-startIndex%Block);
-                    k+=skip-1;startIndex+=skip;continue;
+                int end=Mathf.Min(startIndex+steps,cell*Block+cluster.count);
+                steps-=end-startIndex;
+                int asleep=cluster.sleeping;
+                if(asleep==cluster.count && !cluster.extent.Contains(p)){
+                    startIndex=end;continue;
                 }
-                var it=parts[startIndex++];
-
-                float d=(p-it.center).sqrMagnitude;
-                if(it.hidden?d>=it.back*rangeSq:d<=it.away*rangeSq)continue;
-                if(!it.renderer)continue;
-                if(!it.hidden&&it.renderer.forceRenderingOff)continue;
-                it.hidden=!it.hidden;it.renderer.forceRenderingOff=it.hidden;
-                cluster.sleeping+=it.hidden?1:-1;clusters[cell]=cluster;
-                Hidden+=it.hidden?1:-1;parts[startIndex-1]=it;
+                while(startIndex<end){
+                    var it=parts[startIndex++];
+                    float d=(p-it.center).sqrMagnitude;
+                    if(it.hidden?d>=it.back*rangeSq:d<=it.away*rangeSq)continue;
+                    if(!it.renderer)continue;
+                    if(!it.hidden&&it.renderer.forceRenderingOff)continue;
+                    it.hidden=!it.hidden;it.renderer.forceRenderingOff=it.hidden;
+                    cluster.sleeping+=it.hidden?1:-1;
+                    parts[startIndex-1]=it;
+                }
+                if(asleep!=cluster.sleeping){
+                    Hidden+=cluster.sleeping-asleep;
+                    clusters[cell]=cluster;
+                }
             }
         }
         void OnDestroy()

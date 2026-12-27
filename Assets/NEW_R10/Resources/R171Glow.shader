@@ -27,6 +27,9 @@ Shader "VRRacing/R171/Scattering"
         float localZ=dot(_R159Frame[2].xyz,eye);
         c.w*=smoothstep(.01,.52,(p.w<8.5?localZ:-localZ)/max(.01,d));
     }
+    // Avoid submitting a large additive quad to both eyes when its
+    // projector faces the opposite direction (all four vertices agree).
+    if(c.w<=0||d<=.68){o.clip=float4(-2,-2,0,1);return o;}
     float shop=step(2.5,p.w)*(1-car);
     float radius=lerp(p.w<1.5?2.4:1.24,.79,car)+min(1.08,d*.012);
     float2 q=i.pos.xy;

@@ -169,7 +169,7 @@ namespace VRRacing.Desktop
                         // satin alloy, recessed black and white-metal finishes.
                         int m=b.ReadByte();
                         int gallery=m==20?7:m==21?3:m==22?13:m==23?15:m==24?4:m==25?5:m==26?14:m;
-                        dst.uv[k]=new Vector2(gallery,b.ReadByte()/256f);
+                        dst.uv[k]=new Vector2(gallery+(rim&&m==1?R12Coach.RimOffset(fit.id,j):0),b.ReadByte()/256f);
                         b.ReadByte();
                     }
                     for(int j=0;j<c;j+=3){

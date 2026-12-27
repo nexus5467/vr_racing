@@ -14,7 +14,7 @@ Shader "VRRacing/NewR10/Enamel" {
   [HideInInspector] _R155Layer("Paint atlas",Float)=0
  }
  SubShader{
-  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
+  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry-10"}
   Pass{
    Cull [_Cull] ZWrite On
    HLSLPROGRAM
@@ -170,13 +170,13 @@ Shader "VRRacing/NewR10/Enamel" {
     float2 uv=i.local.xy+float2(.72,-.81)*i.local.z;
     float2 dx=ddx(uv),dy=ddy(uv);
     float fine=1-smoothstep(1.44,10.24,rangeSq);
-    float flake=0;
+    float flake=0;float2 mica178=0;
     // Filter base-layer tangent relief beneath the sprayed varnish.
     float3 film=wheel?n:SafeNormalize(lerp(n,panel,.42*clear*step(.5,_Finish.z)));
     [branch] if(!wheel&&fine>0&&_R10Capture.w==0){
      float2 grain=SAMPLE_TEXTURE2D_GRAD(_R12Grain,sampler_R12Grain,uv*5.4,dx*5.4,dy*5.4).ra;
      grain=(grain-float2(.594,.510))*fine;
-     flake=dot(grain,float2(.66,.34));
+     flake=dot(grain,float2(.66,.34));mica178=grain;
      // Convert car-space relief to world axes, independent of eye and heading.
      film=SafeNormalize(film+mul(R156Peel(grain,dx,dy),(float3x3)_R13Local)*clear*(1-.78*_Finish.w));
     }
@@ -269,7 +269,13 @@ Shader "VRRacing/NewR10/Enamel" {
                         variance*1.3+footprint*.34,_Finish.w);
     }
     spec*=1-.82*lip;
-    if(_Finish.w>.5)spec=R174Coat(spec,paint,flake,edge,fine,footprint);
+    [branch] if(_Finish.w>.5){
+       spec=R174Coat(spec,paint,flake,edge,fine,footprint);
+       float width178=max(dot(dx,dx),dot(dy,dy));
+       float micro=fine*(1-smoothstep(.00000018,.000004,width178));
+       lit+=clear*R178Mica(paint,mica178,micro,facing,edge,metal,
+          .56*(fill+direct*key)+min(env,2)*.33)*(1-lip);
+    }
     lit+=wheel?spec/(1+.42*max(spec.x,max(spec.y,spec.z))):R156Shoulder(spec);
     lit*=ao*lerp(1,.55+.45*smoothstep(.06,.53,body.y),active);
     if(_Finish.w>.5)lit=R156DoorFold(lit,i.local);

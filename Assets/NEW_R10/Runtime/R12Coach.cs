@@ -96,6 +96,18 @@ namespace VRRacing.Desktop
         }
         static Color Tint(int hex) => new Color32((byte)(hex>>16),(byte)(hex>>8),(byte)hex,255);
 
+        // CAB3 grip consists of 256 closed rings with 32 cross-section
+        // samples. Pack a continuous distance from the inner seam in the
+        // unused fraction of the material code. R13 channel and AO stay intact.
+        static readonly int[] RimStart={0,1678,-1,1312,1416,-1,1312,1416,-1,1678,1416,-1,1416,0,-1,0,-1,0};
+        internal static float RimOffset(int id,int vertex){
+            if((uint)id>=(uint)RimStart.Length||RimStart[id]<0)return 0;
+            int row=vertex-RimStart[id];
+            if((uint)row>=8192u)return 0;
+            int gap=Math.Abs((row&31)-22);
+            return (.40625f-.03125f*Math.Min(12,Math.Min(gap,32-gap)));
+        }
+
         void Select(Transform body,Transform steering,int id)
         {
             Clear();
@@ -122,7 +134,7 @@ namespace VRRacing.Desktop
                         normals[j]=new Vector3(r.ReadSByte(),r.ReadSByte(),r.ReadSByte())*(1f/127f);
                         int slot=r.ReadByte();float ao=r.ReadByte()/256f;int channel=r.ReadByte();
                         if(channel>0&&channel<15)channels|=1<<channel;
-                        uv[j]=new Vector2(slot+(k==1?32:0),channel+ao);
+                        uv[j]=new Vector2(slot+(k==1?32:0)+(k==1&&slot==1?RimOffset(id,j):0),channel+ao);
                     }
                     var triangles=new int[count];
                     for(int j=0;j<count;j++)triangles[j]=r.ReadUInt16();
@@ -148,6 +160,7 @@ namespace VRRacing.Desktop
                     mr.lightProbeUsage=LightProbeUsage.Off;mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
                 }
             }
+            Debug.Log($"R178 cabin id={id} controls={channels} wheel={(meshes[1]?meshes[1].vertexCount:0)}");
             BindWheel(steering,id);
             LateUpdate();
         }

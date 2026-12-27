@@ -1,0 +1,9 @@
+0 0 b'R10Vert' 7940
+0 0 b'frag' 17276 Assets/NEW_R10\R10Dial.shader(83,43-55): warning X3556: integer divides may be much slower, try using uints if possible.
+Assets/NEW_R10\R10Dial.shader(83,42-59): warning X3556: integer modulus may be much slower, try using uints if possible.
+Assets/NEW_R10\R10Dial.shader(33,35): warning X4000: use of potentially uninitialized variable (gearGlyph)
+
+1 0 b'R10Vert' 4796
+1 0 b'frag' 16588 Assets/NEW_R10\R10Dial.shader(84,43-55): warning X3556: integer divides may be much slower, try using uints if possible.
+Assets/NEW_R10\R10Dial.shader(84,42-59): warning X3556: integer modulus may be much slower, try using uints if possible.
+Assets/NEW_R10\R10Dial.shader(34,35): warning X4000: use of potentially uninitialized variable (gearGlyph)

@@ -1,0 +1,10 @@
+R177 panel PG86_Body gallery=False moved=23 normals=188 anchors=333/333
+R177 panel PG86_Hood_2 gallery=False moved=4 normals=52 anchors=60/60
+R177 COACH slot=9 gallery=False panels=2 moved=27 normals=240 cabin=2384
+R178 cabin id=13 controls=30 wheel=15472
+R177 City canopy=216 blades=68 uprights=702 faces=33100
+R174 TIER drive tick=115 slot=9 k=1 body=2904 wheels=30624 draw=30624 cabin=False near=4 mid=3 far=0 limit=4 swaps=4 ai=142150
+R177 PILOT slot=9 shown=False cabin=2384 body=2 moved=27 normals=240
+ROUND BENCH done=True surface=14
+R178 ROAD first=91 last=271 baseline=512 target=400 runs=2 city=166 mountain=0 forest=0 peakPopulation=9289 peakPending=0 stops=0 external=0 restored=512
+R177 REEF handled=0 enabled=0 deferred=0 reached=0 checks=1 seeks=0 hidden=0 unresolved=0

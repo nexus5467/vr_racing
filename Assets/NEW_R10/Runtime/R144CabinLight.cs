@@ -17,6 +17,9 @@ namespace VRRacing.Desktop
                 return Vector4.Lerp(centre,w<0?left:outer,Mathf.Abs(w));
             }
         }
+        // NEW R14.38. All vehicle surfaces use one filtered route light in
+        // world axes. Never reuse player-local normals for an opposing car.
+        static readonly int RouteKey=Shader.PropertyToID("_R178Key");
         static readonly int Sky=Shader.PropertyToID("_R144Sky");
         static readonly int Bounce=Shader.PropertyToID("_R144Bounce");
         static readonly int Beam=Shader.PropertyToID("_R144Beam");
@@ -179,6 +182,18 @@ namespace VRRacing.Desktop
                 visible*=1-night*.62f;
             }
             R159RoadLight.ApplyCabin(car,roof,ref fill,ref local);
+            // Retain colour in the shade. The cool skylight and warmer road
+            // return arrive through separate apertures and share one exposure.
+            float openAir=(1-roof)*(1-dusk)*(1-night);
+            float shadowFill=openAir*(1-sunlit);
+            fill+=new Vector3(.012f,.028f,.037f)*shadowFill;
+            local+=new Vector3(.041f,.032f,.022f)*(openAir*(.42f+.58f*sunlit)*(1-wet*.51f));
+            if(!finale){
+                local+=new Vector3(.032f,.017f,.008f)*(roof*(1-dusk));
+                fill+=new Vector3(.009f,.012f,.024f)*(night*(1-roof));
+            }
+            // Smoother dark adaptation. Hard scene warps still reset immediately.
+            if(!jump && source.w<dark)blend=1-Mathf.Exp(-Mathf.Min(.1f,Time.unscaledDeltaTime)*6.8f);
             Shader.SetGlobalVector(Wake,shadow);
             Shader.SetGlobalVector(Scatter,new Vector4(glow.x,glow.y,glow.z,0));
             sky=Vector4.Lerp(sky,new Vector4(fill.x,fill.y,fill.z,roof),blend);
@@ -187,7 +202,9 @@ namespace VRRacing.Desktop
             edges=Vector4.Lerp(edges,new Vector4(left,right,open?1:0,1),blend);
             key=Vector3.Lerp(key,direction,blend);
             depth=Mathf.Lerp(depth,caustic,blend);
-            var beam=car.InverseTransformDirection(key.normalized);
+            var unitKey=key.normalized;
+            var beam=car.InverseTransformDirection(unitKey);
+            Shader.SetGlobalVector(RouteKey,new Vector4(unitKey.x,unitKey.y,unitKey.z,1));
             var phase=pos.x*.103f+pos.z*.137f+Time.time*.58f;
             bool lean=R160Quality.Tier==0;
             Shader.SetGlobalVector(Sky,sky);Shader.SetGlobalVector(Source,source);
@@ -196,7 +213,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalVector(Water,new Vector4(phase,Time.time*.36f-pos.x*.092f,depth,0));
         }
         void OnDisable(){
-            Shader.SetGlobalVector(Journey,Vector4.zero);
+            Shader.SetGlobalVector(RouteKey,Vector4.zero);Shader.SetGlobalVector(Journey,Vector4.zero);
             Shader.SetGlobalVector(Wake,Vector4.zero);Shader.SetGlobalVector(Scatter,Vector4.zero);
             Shader.SetGlobalVector(Sky,Clear);Shader.SetGlobalVector(Bounce,new Vector4(0,0,0,1));
             Shader.SetGlobalVector(Source,Vector4.zero);Shader.SetGlobalVector(Beam,Vector4.zero);

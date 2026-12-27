@@ -34,6 +34,7 @@ Shader "VRRacing/R152/Rear optics"
    struct V {
     float4 pos:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;
     half4 data:TEXCOORD2;half power:TEXCOORD3;
+    half4 cover:TEXCOORD4;
     UNITY_VERTEX_OUTPUT_STEREO
    };
    V vert(A v){
@@ -44,6 +45,20 @@ Shader "VRRacing/R152/Rear optics"
     o.n=TransformObjectToWorldNormal(v.n);
     if(_RoadSet>.5)R167Bend(o.p,o.n,7);
     o.pos=TransformWorldToHClip(o.p);
+    // NEW R14.38. One continuous curved front lens spans each segmented
+    // reflector. Reconstruct its axis in the original stand space so that
+    // both meshes and both showroom and race transforms use the same fit.
+    o.cover=0;
+    [branch] if(v.optic.x>3.5){
+     float3 p=v.p+float3(-.006969452,.05169989,.016266823)*_RoadSet;
+     float3 c;
+     if(p.x<0)c=p.x<-.662?float3(-.740551,.896552,-2.077408):float3(-.584223,.911776,-2.163530);
+     else c=p.x>.627?float3(.706402,.896554,-2.090546):float3(.548561,.911779,-2.173862);
+     float3 axis=float3(p.x<0?-.423049:.423049,0,-.906107);
+     float3 delta=p-c;
+     float3 radial=delta-axis*dot(axis,delta);
+     o.cover=half4(TransformObjectToWorldNormal(axis+radial*5.25),length(radial)*1000);
+    }
     if(_RoadSet>.5){
      half turn=v.p.x<0?_RoadSignals.z:_RoadSignals.w;
      half stop=_RoadSignals.y;
@@ -77,36 +92,57 @@ Shader "VRRacing/R152/Rear optics"
     // own intensities: black carrier, ruby return, stop ring, outboard
     // indicator and inboard reversing optic. Preserve the car's switch data.
     [branch] if(type>3.5){
+        half radius=i.cover.w;
+        half brake=saturate(_RoadSignals.y*_RoadSet);
+        half running=max(0,i.data.w-2.18*brake);
+        half outer=smoothstep(47.5,49.5,radius);
+        half die=smoothstep(23,28,radius)*(1-smoothstep(34,38,radius));
         half band=saturate(1-abs(abs(r.y+.19*r.x)-.585)*7);
-        half spec=(.043+.19*edge+band*band*(.12+.65*closeUp))*(.15+.85*level);
+        half spec=(.035+.16*edge+band*band*(.11+.41*closeUp))*(.15+.85*level);
         half3 red=half3(1,.009,.0035);
         half3 metal=half3(.71,.83,1);
+        half3 glass=red*(.034+.204*level);
+        // The steady light follows the wide outer pipe. The two die rows
+        // under it carry most of the brake step, independent of the turns.
+        half mainRing=running*(.50+.87*outer);
+        half stopRing=brake*(3.08-.91*outer+.49*die);
+        half3 emission=red*(.015+.048*light+mainRing+stopRing);
         if(type<4.5){
-            return half4(half3(.011,.014,.021)+metal*(spec*.58+.045*level),1);
-        }
-        half3 glass=red*(.042+.22*level);
-        half3 emission=red*(.018+.071*light+1.26*i.data.w);
-        if(type<5.5){
-            glass=red*(.011+.084*level);
-            emission*=.29;
+            glass=half3(.011,.014,.021)+metal*(.045*level);
+            emission=0;
+        }else if(type<5.5){
+            glass=red*(.012+.079*level);
+            emission=red*(.012+.28*running+.62*brake);
         }else if(type>6.5 && type<7.5){
-            glass=half3(.12,.021,.003)*(.4+.6*level);
-            emission=half3(1,.241,.009)*(.012+1.95*i.data.z);
+            glass=half3(.104,.019,.003)*(.31+.63*level);
+            emission=half3(1,.257,.009)*(.009+2.38*i.data.z);
         }else if(type>=7.5){
-            glass=half3(.12,.14,.169)*(.26+.54*level);
-            emission=half3(1,.95,.846)*(1.84*_RoadReverse);
+            glass=half3(.13,.15,.178)*(.21+.58*level);
+            emission=half3(1,.952,.882)*(2.25*_RoadReverse);
         }
-        // Depth-varying ruby acrylic, with a second broad highlight on
-        // the continuous cover above the segmented reflector cups.
-        half thick=rsqrt(.598+.402*face*face);
-        half3 filterTint=lerp(half3(1,1,1),half3(.88,.51,.45),
-                             saturate((thick-.91)*2.6)*step(type,6.5));
-        half3 lit=glass*(.54+.38*face+.18*light)*filterTint+emission*level*level;
-        half film=exp2(-31*abs(r.y+.21*r.x-.38));
-        half inner=exp2(-19*abs(r.y-.24*r.x+.42));
-        lit+=half3(.23,.33,.47)*(film+.23*inner)*(.24+.76*level)*closeUp;
-        lit+=half3(.26,.016,.008)*edge*level*step(type,6.5);
-        lit+=metal*(spec*(.39+.15*light));
+        // Separate normals for the smooth cover and the cut facets below
+        // it. No screen-space or transparent pass. Both eyes evaluate the
+        // highlight from their own view direction.
+        half3 coverN=SafeNormalize(i.cover.xyz);
+        half3 ray=reflect(-v,coverN);
+        half incidence=abs(dot(v,coverN));
+        half f=1-saturate(incidence);
+        half fresnel=.043+.74*f*f*f*f*f;
+        half ruby=step(4.5,type)*step(type,6.5);
+        half thick=rsqrt(.598+.402*incidence*incidence);
+        half3 filterTint=lerp(half3(1,1,1),half3(.86,.41,.33),
+                             saturate((thick-.94)*2.6)*ruby);
+        half3 lit=glass*(.52+.33*face+.16*light)*filterTint;
+        lit+=emission*level*level*(.89+.11*face);
+        lit+=red*(.156*edge*level*ruby);
+        lit+=metal*(spec*(.35+.16*light));
+        half strip=saturate(1-9*abs(ray.y+.21*ray.x-.38));
+        half lower=saturate(1-6*abs(ray.y-.24*ray.x+.42));
+        half film=(strip*strip+.24*lower*lower)*(.09+.91*closeUp);
+        half3 sky=half3(.15,.22,.33)*(.68+.32*ray.y);
+        half daylight=lerp(.26,1,light);
+        half lens=1-smoothstep(60,63,radius);
+        lit+=lens*daylight*(fresnel*(sky-lit*.63)+film*half3(.19,.244,.31));
         return half4(_RoadSet>.5?R167Cracked(lit,i.p,7):lit,1);
     }
     if(type>.5 && type<1.5){

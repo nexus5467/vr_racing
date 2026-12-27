@@ -104,6 +104,16 @@ namespace VRRacing.Desktop
             dir=(dir.normalized+t.up*.53f).normalized;
             bool jump=!valid||(pos-last).sqrMagnitude>100||Vector3.Dot(dir,axis)<.92f;
             if(!jump&&(Time.frameCount-frame<3||Time.unscaledTime-clock<.047f))return;
+            // In a wet city the cockpit sees only a narrow part of the hood.
+            // Decouple the low-frequency environment from per-frame light
+            // glints. Update immediately on a sharp turn or any teleport.
+            if(!jump && view.DesktopCockpit && R171Event.City>.5f && R170Weather.Wet>.1f){
+                float age=Time.unscaledTime-clock;
+                float cos=Vector3.Dot(dir,axis);
+                if(cos>.995f && (pos-last).sqrMagnitude<4f && age<.079f)return;
+                var fleet=R10Fleet.Instance;
+                if(cos>.997f && fleet && fleet.RearUpdated && age<.092f)return;
+            }
             if(!jump&&(pos-last).sqrMagnitude<.0036f&&Vector3.Dot(dir,axis)>.9997f&&Time.unscaledTime-clock<.12f)return;
             frame=Time.frameCount;clock=Time.unscaledTime;
             busy=true;

@@ -1,0 +1,16 @@
+SeatWheel178_0.log R178 cabin id=0 controls=198 wheel=13796
+SeatWheel178_1.log R178 cabin id=1 controls=14 wheel=14672
+SeatWheel178_10.log R178 cabin id=15 controls=30 wheel=15932
+SeatWheel178_11.log R178 cabin id=17 controls=14 wheel=13692
+SeatWheel178_2.log R178 cabin id=3 controls=38 wheel=14158
+SeatWheel178_3.log R178 cabin id=4 controls=14534 wheel=16216
+SeatWheel178_4.log R178 cabin id=6 controls=14 wheel=14174
+SeatWheel178_5.log R178 cabin id=7 controls=30 wheel=14718
+SeatWheel178_6.log R178 cabin id=9 controls=14 wheel=14584
+SeatWheel178_7.log R178 cabin id=10 controls=14534 wheel=16016
+SeatWheel178_8.log R178 cabin id=12 controls=30 wheel=14810
+SeatWheel178_9.log R178 cabin id=13 controls=30 wheel=15472
+Screen178NewQHDNightNative.log R178 cabin id=0 controls=198 wheel=13796
+Screen178NewQHDNightNative.log R178 surveys tick=140 mirror=41 local=8 cars=3 width=768
+Screen178NewQHDNightNative.log R178 surveys tick=660 mirror=168 local=45 cars=2 width=768
+Screen178NewQHDNightNative.log R178 surveys tick=1290 mirror=282 local=101 cars=2 width=768

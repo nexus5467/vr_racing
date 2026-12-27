@@ -182,7 +182,14 @@ Shader "VRRacing/TrackSurface"
                     float2 offset=q.xz-origin.xz;
                     float along=dot(offset,axis);
                     float transverse=dot(offset,across);
+                    // NEW R14.38. Reject only lights whose entire wet lobe AND
+                    // ground pool have zero support. Works in each eye and mirrors.
                     float lamp=step(q.w,1.5);
+                    float2 dq=ws.xz-q.xz;
+                    float groundD2=dot(dq,dq);
+                    float groundR2=15+84*lamp;
+                    float depthDelta=along-distanceXZ;
+                    [branch] if(groundD2>=groundR2 && (along>=68 || depthDelta<=-.32))continue;
                     float car=step(5.5,q.w);
                     float shop=step(2.5,q.w)*(1-car);
                     float y=max(.08,q.y-ws.y);
@@ -191,14 +198,15 @@ Shader "VRRacing/TrackSurface"
                     float width=(.269+.32*shop+.109*lamp-.103*car+.011*distanceXZ)*(1-.22*pool);
                     float lengthM=.98+along*lerp(.203,.229,car);
                     float2 delta=float2(x/width,(distanceXZ-along*scale)/max(.2,lengthM));
-                    float v=saturate(1-dot(delta,delta)*.36);
-                    float highlight=(v*v*.36+.82*exp2(-dot(delta,delta)*3.25))*v;
+                    float ellipse=dot(delta,delta);
+                    [branch] if(ellipse>=2.778 && groundD2>=groundR2)continue;
+                    float v=saturate(1-ellipse*.36);
+                    float highlight=(v*v*.36+.82*exp2(-ellipse*3.25))*v;
                     float limit=smoothstep(.1,2,along-distanceXZ+.42);
                     float visibility=(1-smoothstep(17,68,along))*limit;
                     float energy=lerp(.76+.11*lamp+.25*shop,.37,car);
                     // Soft direct light below a sodium fixture or wall sign.
-                    float2 dq=ws.xz-q.xz;
-                    float under=saturate(1-dot(dq,dq)/(15+84*lamp));
+                    float under=saturate(1-groundD2/groundR2);
                     float scatter=under*under*(.102*lamp+.076*shop+.034*car);
                     result+=col.rgb*col.w*(energy*highlight*visibility+scatter);
                 }

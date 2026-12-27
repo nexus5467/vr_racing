@@ -32,6 +32,21 @@ namespace VRRacing.Desktop
         bool capturing,ready,live;
         float next;
         int lastRearFrame=-1;
+        internal bool RearUpdated=>lastRearFrame==Time.frameCount;
+        // Rain-night secondary camera. Prioritise a car about to pass, including
+        // alongside the driver. A distant illuminated street needs fewer surveys.
+        bool Overtaking178(Transform anchor){
+            var race=R162Rivals.Current;
+            if(!race)return false;
+            var position=anchor.position;var ahead=anchor.forward;
+            for(int i=0;i<race.Count;i++){
+                var root=race.DriverRoot(i);
+                if(!root||!root.gameObject.activeInHierarchy)continue;
+                Vector3 delta=root.position-position;
+                if(delta.sqrMagnitude<144 && Vector3.Dot(delta,ahead)<1.5f)return true;
+            }
+            return false;
+        }
         R12Coach rearCoach;
         Material boundGlass,outerGlass;
         static readonly int ReferenceEye=Shader.PropertyToID("_R156Eye");
@@ -573,7 +588,10 @@ namespace VRRacing.Desktop
             lastRearFrame=Time.frameCount;
             // A following car gets priority. A distant empty road retains its old cadence.
             bool near=!view.XrActive&&Mode>0&&R172Reflections.Following(anchor);
-            next=Time.unscaledTime+1f/(ultra?(near?60:40):near?(Mode==1?30:44):(Mode==0?12:Mode==1?24:36));
+            float hz=ultra?(near?60:40):near?(Mode==1?30:44):(Mode==0?12:Mode==1?24:36);
+            if(ultra && R171Event.City>.5f && R170Weather.Wet>.1f)
+                hz=Overtaking178(anchor)?60:near?40:30;
+            next=Time.unscaledTime+1f/hz;
             if(!rearCamera){
                 var g=new GameObject("R10 rear camera");g.transform.SetParent(transform,false);
                 rearCamera=g.AddComponent<Camera>();rearCamera.enabled=false;

@@ -19,18 +19,19 @@ float3 R170Cell(float2 uv)
 // Angular linkage with symmetric acceleration on each half stroke.
 // Derive the exact last passage on the outward OR return leg. Intermittent
 // pauses and the first stroke have no fictitious, always-clean sector.
-void R170Sweep(float2 p,float reach,float span,float rest,float gauge,
+void R170Sweep(float2 p,float reach,float span,float rest,float gauge,float2 dir,
                inout float water,inout float blade,inout float glint,inout float residue)
 {
     float phase=_R170Wipe.x;
-    float swing=1-abs(phase*2-1);
-    float slow=min(swing,1-swing);
-    float a=rest+span*(swing<.5?2*slow*slow:1-2*slow*slow);
-    float2 dir=float2(-cos(a),sin(a));
+    // R178. Uniform blade directions arrive from the pane vertices.
     float along=dot(p,dir);
     float z=dot(p,float2(dir.y,-dir.x));
     float aa=clamp(.62*fwidth(z),.00052,.005);
     float radius=length(p);
+    float radialAA=fwidth(radius);
+    // Outside the wipe annulus, avoid both sweep histories. Take derivatives
+    // before the branch. The knuckle and rubber stay within these margins.
+    [branch] if(radius>reach+.036 || (p.y<0 && abs(z)>.024))return;
     // p.y >= 0 in the wiping sector. Fast atan on the first quadrant.
     float2 ap=abs(p);
     float t=min(ap.x,ap.y)/max(.00001,max(ap.x,ap.y));
@@ -55,12 +56,12 @@ void R170Sweep(float2 p,float reach,float span,float rest,float gauge,
     float lengthM=radius;
     float fade=exp2(-elapsed*2.78)*inside*_R170Film.x;
     float streak=.5+.5*sin(lengthM*294+1.91*sin(lengthM*65));
-    float bands=streak*streak*(1-smoothstep(.006,.017,fwidth(lengthM)));
+    float bands=streak*streak*(1-smoothstep(.006,.017,radialAA));
     float edge=1-smoothstep(.002,.01,reach*min(abs(r-.974),abs(r-.153)));
     float front=(1-smoothstep(.0015,.0055+aa,abs(abs(z)-.010)))*
         step(0,along)*step(.001,phase);
     residue=max(residue,fade*(.16*bands+.50*edge+.56*front));
-    if(_R171Pane.y>.5)return;
+    [branch] if(_R171Pane.y>.5||abs(z)>.024||along<0)return;
     float s=along/reach;
     float lip=.0058+.0015*gauge;
     float rubber=smoothstep(.124,.14,s)*(1-smoothstep(.986,1,s))*
@@ -118,6 +119,9 @@ void R170WetPane(float2 p,bool side,float water,float blade,float glint,
     // Unit-sphere cap in the tangent frame of the current eye. Bend
     // incident light using air/water eta. Clamp to a small relative
     // displacement so distant lights remain legible on the driver's axis.
+    // All coverage below is alpha composite. Skip the no-op divisions in
+    // a completely dry part of a sweep, after the derivative instructions.
+    [branch] if(residue==0 && opacity==0 && blade==0)return;
     float trace=saturate(.28*residue);
     float wetAlpha=trace+(1-trace)*alpha;
     rgb=(rgb*alpha*(1-trace)+(.076*light+.56*env)*trace)/max(.001,wetAlpha);

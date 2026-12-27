@@ -58,6 +58,17 @@ Shader "VRRacing/R177/Dial"
      half3 lit=base*(sky*(.40+.23*n.y)+key*(.16+.49*face));
      float highlight=exp2((saturate(dot(dir,r))-1)*lerp(14,95,gloss));
      lit+=(sky*(.065+.288*stripe+.128*rim)+key*.59*highlight)*gloss*gloss;
+     // R178. The cold lens and the rolled nickel ring use the same bay
+     // direction as the rest of the case. Keep the LED bank independent.
+     if(type==6){
+        float sweep=exp2(-13*abs(r.y+.19*r.x-.27));
+        lit=base*(sky*.36+key*.19)+sky*(.014+.044*rim+.026*sweep)+key*highlight*.047;
+     }else if(type==1||type==3){
+        float edgeRoll=exp2(-18*abs(r.y+.21*r.x+.32));
+        lit+=lerp(base,sky,.39)*(.079+.12*rim)*edgeRoll;
+     }else if(type==0||type==2){
+        lit*=.78+.22*saturate(n.y+.53);
+     }
      if(_Stand<.5)lit*=lerp(half3(1,1,1),half3(.31,.41,.58),_R171Night.x);
      // Fixed trim uses the same ignition level as the existing instruments.
      // Lamps progress from the driver's left to right without a flashing stage.

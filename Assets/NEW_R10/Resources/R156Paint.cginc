@@ -41,8 +41,9 @@ float3 R156Reflection(float3 env,float3 dye,float metal,float coat,float clear,f
 float3 R172Clear(float3 env,float3 dye,float metal,float clear,float edge,float footprint){
     float transmission=1-(.0413+.9587*edge*edge*edge*edge*edge);
     float3 under=(.018+.115*metal)*dye*transmission*transmission;
-    float aa=rsqrt(1+min(2.25,22*footprint));
-    float3 varnish=env*((1-transmission)*(.82+.32*aa)+under);
+    // Spread only the clear interface where the normal field changes rapidly.
+ float aa=rsqrt(1+min(4.2,185*footprint));
+    float3 varnish=env*((1-transmission)*(.51+.59*aa)+under*(.91+.09*aa));
     return lerp(env*.026,varnish,clear);
 }
 // Colourless top film and a sparse pigment layer. Reuse the filtered,
@@ -59,10 +60,24 @@ float3 R174Coat(float3 reflection,float3 paint,float grain,float grazing,float n
     float pass2=(1-f)*(1-f);
     float microRough=weight*abs(grain);
     float3 tinted=reflection*(1-.029*weight-.093*microRough+.038*edge2);
-    float3 dye=lerp(float3(1,1,1),sqrt(saturate(paint)),.154*pass2);
+    float3 dye=lerp(float3(1,1,1),sqrt(saturate(paint)),.064*pass2);
     float strength=saturate(dot(reflection,float3(.20,.65,.15))*3.0);
     float flakes=sparkle*mica*(.101+.175*strength)*pass2;
     return tinted*dye+substrate*flakes;
+}
+// NEW R14.38. Resolved aluminium chips in the tinted basecoat. A broad
+// response survives minification, individual flashes disappear when the
+// 512 texel grain no longer resolves. No random time or eye-dependent seed.
+float3 R178Mica(float3 pigment,float2 flakes,float resolve,float alignment,
+                 float edge,float metal,float3 radiance){
+ float g=flakes.x+.53*flakes.y;
+ float face=saturate(1-edge);
+ float film=face*(2-face);
+ float angular=saturate(.47+alignment*.53+flakes.y*1.27);
+ float small=resolve*smoothstep(.027,.154,g);
+ float colour=saturate(.22+.72*metal);
+ float3 tint=lerp(sqrt(saturate(pigment)),float3(1,.953,.893),colour);
+ return radiance*tint*(film*film)*(.0037*colour+.146*small*angular*angular);
 }
 float3 R156Shoulder(float3 spec){
     return spec/(1+.43*max(spec.x,max(spec.y,spec.z)));
@@ -80,11 +95,11 @@ float3 R168Varnish(float3 light,float3 dye,float facing,float key,float coat,
     // Keep a single continuous highlight over adjoining panels. A broad
     // base and a narrower film share the energy of the original lobe.
     if(coach>.5){
-        float a2=.00295+blur*blur*.092+min(.11,variance);
+        float a2=.00375+blur*blur*.080+min(.11,variance);
         float q2=a2+2*off;
         float body=.032+min(.12,variance);
         float w=body+2*off;
-        gloss=.0072*a2/(q2*q2)+.0046*body/(w*w);
+        gloss=.00665*a2/(q2*q2)+.00515*body/(w*w);
     }
     float3 flake=lerp(float3(.084,.084,.084),dye*.38,saturate(metal));
     return light*(clear*key)*(gloss+(.085+flake)*broad*broad);

@@ -112,7 +112,7 @@ Shader "VRRacing/NewR10/Street" {
       float3 trim=lerp(lacquer,lerp(lacquer*.49+.014,accent*1.39,latched),_R171Night.x);
       return half4(MixFog(trim,i.local.x),1);
     }
-    if(k==26){
+    [branch] if(k==26){
      float3 v=normalize(GetCameraPositionWS()-p);
      float3 sky=R10Env(reflect(-v,n),2.32);
      float stripe=p.y*8.12+tone;
@@ -121,7 +121,10 @@ Shader "VRRacing/NewR10/Street" {
      float3 interior=lerp(float3(.017,.035,.047),float3(.14,.091,.056),inside)*(.73+.36*slats);
      float edge=1-saturate(abs(dot(n,v)));
      float3 c0=interior+sky*(.19+.43*edge*edge);
-     if(p.x>1100 && d<128 && abs(n.y)<.25){
+     // At night R172Room supplies the furnishings in the front
+     // glazing. Fade out its daylight duplicate as the shop lights rise.
+     bool furnished=i.uv.y>.5 && _R171Night.x>.998 && abs(n.y)<.24;
+     [branch] if(p.x>1100 && d<128 && abs(n.y)<.25 && !furnished){
       float2 across=float2(-n.z,n.x);
       float2 eye=float2(dot(v.xz,across),v.y);
       float high=step(7.0,p.y);
@@ -129,7 +132,9 @@ Shader "VRRacing/NewR10/Street" {
          lerp((p.y-3.292)/1.93,(p.y-7.7565)/3.35,high));
       float2 q=float2(frac(uv.x),lerp(saturate(uv.y),frac(uv.y),high));
       if(i.uv.y>.5)q=i.local.yz;
-      c0=R160Pane(sky,n,v,q,eye,tone,1-high,d,c0);
+      float3 dayPane=R160Pane(sky,n,v,q,eye,tone,1-high,d,c0);
+      float daylight=(i.uv.y>.5&&abs(n.y)<.24)?1-smoothstep(.68,.998,_R171Night.x):1;
+      c0=lerp(c0,dayPane,daylight);
       [branch] if(i.uv.y>.5 && high<.5 && d<78){
           float focus=R160Range(d);
           float2 sheet=q-eye*float2(.147,.092);
@@ -144,8 +149,8 @@ Shader "VRRacing/NewR10/Street" {
           float3 contents=lerp(float3(.045,.132,.146),float3(.466,.222,.058),sku);
           float3 shop=lerp(float3(.034,.061,.088),contents,product*.62);
           shop=lerp(shop,float3(.28,.184,.107),shelf);
-          c0=lerp(c0,shop+sky*.176,focus*reveal*cut*(.56-.22*edge));
-          c0*=1-.43*focus*smoothstep(.72,1,q.y);
+          c0=lerp(c0,shop+sky*.176,daylight*focus*reveal*cut*(.56-.22*edge));
+          c0*=1-.43*daylight*focus*smoothstep(.72,1,q.y);
       }
      }
      if(d<95)c0=R160Receiver(c0,p,n,interior);

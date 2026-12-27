@@ -1,0 +1,15 @@
+0 0 b'Vert' 8744
+0 0 b'Frag' 47776 Assets/NEW_R10\R11Heritage.shader(82,50-66): warning X3556: integer modulus may be much slower, try using uints if possible.
+Assets/NEW_R10\R11Heritage.shader(110,58-72): warning X3556: integer divides may be much slower, try using uints if possible.
+Assets/NEW_R10\R11Heritage.shader(110,57-78): warning X3556: integer modulus may be much slower, try using uints if possible.
+Assets/NEW_R10\R11Heritage.shader(82,68): warning X4000: use of potentially uninitialized variable (Gear)
+Assets/NEW_R10\R11Heritage.shader(191,17): warning X4000: use of potentially uninitialized variable (Panel)
+Assets/NEW_R10\R11Heritage.shader(82,68): warning X4000: use of potentially uninitialized variable (Gear)
+
+1 0 b'Vert' 4996
+1 0 b'Frag' 48256 Assets/NEW_R10\R11Heritage.shader(83,50-66): warning X3556: integer modulus may be much slower, try using uints if possible.
+Assets/NEW_R10\R11Heritage.shader(111,58-72): warning X3556: integer divides may be much slower, try using uints if possible.
+Assets/NEW_R10\R11Heritage.shader(111,57-78): warning X3556: integer modulus may be much slower, try using uints if possible.
+Assets/NEW_R10\R11Heritage.shader(83,68): warning X4000: use of potentially uninitialized variable (Gear)
+Assets/NEW_R10\R11Heritage.shader(192,17): warning X4000: use of potentially uninitialized variable (Panel)
+Assets/NEW_R10\R11Heritage.shader(83,68): warning X4000: use of potentially uninitialized variable (Gear)

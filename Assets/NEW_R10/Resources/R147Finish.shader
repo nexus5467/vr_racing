@@ -44,6 +44,7 @@ Shader "VRRacing/R147/Showroom enamel"{
    #include "R155Paint.cginc"
    #include "R176Room.cginc"
    #include "R176Hide.cginc"
+   #include "R178Cabin.cginc"
    #include "R156Paint.cginc"
    #include "R156BodySeam.cginc"
    #include "R159Stitch.cginc"
@@ -273,7 +274,9 @@ Shader "VRRacing/R147/Showroom enamel"{
      if(m==11)paint=float3(.05,.31,.58);
      if(m==19)paint=dye*1.22+.011;
      hide=m==0||m==19||m==1||m==6||m==15||m==16||m==7;
-     paint*=lerp(.47,1.13,i.uv.y);
+     // R178. CAB3 stores occlusion, not visibility. Same polarity as road.
+     if(m==1&&i.uv.x>1.01)paint=R178Binding(paint,_Tint.rgb,i.original.xyz,i.uv.x-1,R159Bays[index]);
+     paint*=1-.59*saturate(i.uv.y);
     }
     [branch] if(surface==5||surface==10||surface==11){
      float4 mask=SAMPLE_TEXTURE2D(_MetallicGlossMap,sampler_MetallicGlossMap,i.uv);
@@ -306,7 +309,7 @@ Shader "VRRacing/R147/Showroom enamel"{
     bool pile=(surface==13&&local.y<_Upholstery.x+.063)||trim==19||trim==16||(surface==4&&coat<.1);
     bool satin=trim==3||trim==4||trim==14||trim==18||
                (surface==0&&metal>.6&&glow==0)||alloy;
-    float brush=0,fibre=0,flake=0;
+    float brush=0,fibre=0,flake=0;float2 mica178=0;
     float3 peel=0;
     [branch] if(fine>0&&(hide||satin||trim==12||trim==8||enamel)){
      // R12Grain's measured linear channel means are not all 0.5.
@@ -318,6 +321,7 @@ Shader "VRRacing/R147/Showroom enamel"{
       fibre=pile?grain.a*.62+grain.r*.38:grain.r;
       float4 hideMap=R176Emboss(local,dx,dy,pile?0:fine);
       fibre+=.54*hideMap.b-.31*hideMap.a;
+      if(surface==7&&!pile)paint*=max(.66,1+.21*hideMap.b-.12*hideMap.a-.146*saturate(-2.31*hideMap.b+.75*hideMap.a));
       n=R176PoreNormal(n,hideMap.rg);
       paint*=1+fibre*(pile?.77:.52);
       // Keep micro-relief off the reflected ceiling strips and contact normal.
@@ -345,7 +349,7 @@ Shader "VRRacing/R147/Showroom enamel"{
      }else if(trim==12)paint*=1+.68*grain.b;
      else if(trim==8)paint*=1+.44*grain.a;
      else{
-      flake=grain.r*.66+grain.a*.34;
+      flake=grain.r*.66+grain.a*.34;mica178=grain.ra;
       float3 ripple=R156Peel(grain.ra,dx,dy);
       // Inverse of localAxes. The sample itself remains in closed mesh
       // coordinates, including the moving leaf and the original roof stripes.
@@ -408,7 +412,7 @@ Shader "VRRacing/R147/Showroom enamel"{
      // Keep long softbox reflections coherent across the 812 shoulder.
      // Use the flake for the buried colour layer, with lower slope on the film.
      float coach=(index==0 && surface==8)?1:0;
-     float3 panel=lerp(n,geometric,.42*clear);
+     float3 panel=lerp(n,geometric,(.42-.16*coach)*clear);
      if(coach>.5)panel=R174FoldNormal(panel,i.original.xyz);
      float3 filmRay=reflect(-view,SafeNormalize(panel+peel*clear*(1-.86*coach)));
      float facing=saturate(dot(filmRay,keyDir));
@@ -429,7 +433,7 @@ Shader "VRRacing/R147/Showroom enamel"{
      float localMix=R176Weight(bayData.xz)*closeUp*clear;
      [branch] if(localMix>.001){
          float variation=length(fwidth(filmRay));
-         float blur=.63+1.01*(1-coat)+min(2,variation*43);
+         float blur=.65+1.01*(1-coat)+min(2,variation*(43+9*coach));
          float3 room=R176Room(i.p,filmRay,blur);
          // Retain high intensity tubes above the LDR range, enrich the
          // reflected sides with real bays, vertical piers and timber ribs.
@@ -461,13 +465,11 @@ Shader "VRRacing/R147/Showroom enamel"{
          lit*=1-.24*ledge;
          // Base pigment scatters through a fine metallic bed. Keep the clear
          // interface colour-neutral and fade the grain with pixel footprint.
-         float micro=fine*(1-smoothstep(.0003,.006,footprint));
-         float glint=saturate(.38+flake*4.3);
-         float scatter175=glint*glint*(.22+.78*key)*micro;
-         lit*=1+micro*flake*.115;
-         lit+=lerp(paint,float3(.93,.83,.72),.16)*scatter175*.032;
-         spec*=1-.058*micro*abs(flake);
-         float broad=exp2(-7*abs(filmRay.y-.29))*smoothstep(.08,.68,bodyHeight);
+         float width178=max(dot(dx,dx),dot(dy,dy));
+     float micro=fine*(1-smoothstep(.00000018,.000004,width178));
+     float3 lamps178=irradiance*.56+min(env,2)*.33;
+     lit+=R178Mica(paint,mica178,micro,facing,edge,metal,lamps178)*clear;
+     float broad=exp2(-7*abs(filmRay.y-.29))*smoothstep(.08,.68,bodyHeight);
          spec+=float3(.012,.016,.023)*broad*(.56+.44*edge);
      }
      lit+=R156Shoulder(spec);

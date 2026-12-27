@@ -22,13 +22,23 @@ Shader "VRRacing/R13/Windscreen"
    };
    struct PaneOut {
     float4 clip:SV_POSITION;float3 ws:TEXCOORD0;float3 n:TEXCOORD1;
-    float4 pane:TEXCOORD2;float3 body:TEXCOORD3;
+    float4 pane:TEXCOORD2;float3 body:TEXCOORD3; nointerpolation float4 blades:TEXCOORD4;
     UNITY_VERTEX_OUTPUT_STEREO
    };
    PaneOut paneVert(PaneIn v){
     PaneOut o;UNITY_SETUP_INSTANCE_ID(v);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
     o.ws=TransformObjectToWorld(v.p.xyz);o.clip=TransformWorldToHClip(o.ws);
     o.body=v.p.xyz;
+    // Motor position is shared by the whole pane. Only the optical
+    // refraction and blade coverage vary per fragment or eye.
+    float swing=1-abs(_R170Wipe.x*2-1);
+    float slow=min(swing,1-swing);
+    float rotation=swing<.5?2*slow*slow:1-2*slow*slow;
+    float rise=.08+.05*step(1.04,_Layout.y);
+    float2 angle=_Layout.z==19?float2(.118,.118)+1.20*rotation:
+      float2(.086,.096)+(float2(1.49,1.27)+rise)*rotation;
+    float2 sn,cs;sincos(angle,sn,cs);
+    o.blades=float4(-cs.x,sn.x,-cs.y,sn.y);
     o.n=TransformObjectToWorldNormal(v.n);o.pane=float4(v.uv,v.trim);
     return o;
    }
@@ -100,15 +110,15 @@ Shader "VRRacing/R13/Windscreen"
       if(_Layout.z==19){
        [unroll] for(int k=0;k<2;k++){
         float2 at=float2(q.x*(1-2*k)+.103,q.y+.046);
-        R170Sweep(at,.462,1.20,.118,1,water,blade,glint,residue);
+        R170Sweep(at,.462,1.20,.118,1,i.blades.xy,water,blade,glint,residue);
        }
       }else{
        float heavy=step(16.5,_Layout.z);
        float rise=.08+.05*step(1.04,_Layout.y);
        bool single=(_Layout.z==4||_Layout.z==5||_Layout.z==10);
        if(single){len=_Layout.x*.721;q.x-=.17*_Layout.x;}
-       R170Sweep(q-float2(-_Layout.x*.013,.008),len,1.49+rise,.086,heavy,water,blade,glint,residue);
-       if(!single)R170Sweep(q-float2(_Layout.x*.432,.008),len*.909,1.27+rise,.096,heavy,water,blade,glint,residue);
+       R170Sweep(q-float2(-_Layout.x*.013,.008),len,1.49+rise,.086,heavy,i.blades.xy,water,blade,glint,residue);
+       if(!single)R170Sweep(q-float2(_Layout.x*.432,.008),len*.909,1.27+rise,.096,heavy,i.blades.zw,water,blade,glint,residue);
       }
      }
      R170WetPane(p,door,water,blade,glint,sky*lerp(.37,1,light)+_R144Bounce.rgb,

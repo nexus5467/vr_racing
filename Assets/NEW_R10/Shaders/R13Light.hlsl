@@ -48,7 +48,9 @@ float3 R144Incident(float3 p,float3 n,float3 worldN,float3 view){
  float3 cabin=light+beam*(entrance*pane*reach);
  float rim=1-saturate(abs(dot(worldN,view)));
  float spill=reach*(.42+side*.76+head*.71+rim*rim);
- cabin+=_R144Bounce.rgb*(2.78*spill);
+ // Scatter off the sill and lower fascia, preserving instrument emission.
+ cabin+=_R144Bounce.rgb*(2.42*spill+.23+.25*saturate(-n.y));
+ cabin+=_R144Sky.rgb*reach*(.035+.057*saturate(n.y));
  // Non-flashing refracted bands, fixed to the water rather than the camera.
  // Per-vehicle phase is calculated once on CPU to avoid long-route precision loss.
  [branch] if(_R144Water.z>.003 && _R144Beam.w>.5){
