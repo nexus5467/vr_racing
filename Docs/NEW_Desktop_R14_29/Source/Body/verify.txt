@@ -1,0 +1,8 @@
+R14.29: 65479 vertices, 118184 triangles, 12368 open edges
+10 parts read. Index budget, additional split incidence, winding, nonzero triangle area and material bounds pass.
+All nine following parts match the original tail checksum.
+Moved 12354 existing vertices. Largest adjustment 1.4196 mm.
+No new openings. All boundary vertices and original per-vertex finish channels match.
+bumper: 23486 comparable full-region edges. P95 11.8121 to 11.4689 degrees (-2.91%).
+fender: 42730 comparable full-region edges. P95 12.6117 to 12.5085 degrees (-0.82%).
+sill: 7524 comparable full-region edges. P95 9.0234 to 8.9231 degrees (-1.11%).

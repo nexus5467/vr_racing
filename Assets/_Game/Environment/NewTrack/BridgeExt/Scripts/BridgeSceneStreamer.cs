@@ -93,7 +93,7 @@ namespace VRRacing.BridgeExt
         [SerializeField] float seaAlpha;
 
         Scene _bridgeScene;
-        bool _loadStarted, _loadDone, _swapped;
+        bool _loadStarted, _loadDone, _swapped, _prepareOnApproach;
         readonly List<Renderer> _hidden = new List<Renderer>(7552);
         Material _runtimeBridgeSky;
         bool _sharedDaySky;
@@ -210,7 +210,17 @@ namespace VRRacing.BridgeExt
             // 沿出口切线方向的投影距离；负=还没到接缝，正=已过接缝
             distanceToSeam = Vector3.Dot(player.position - seamPoint, seamForward);
 
-            if (!_loadStarted && distanceToSeam > -preloadDistance) StartCoroutine(LoadBridgeAsync());
+            // NEW R14.29. Resolve the additive scene before the mountain exit.
+            // Gate on the race grid, never the showroom or an unrelated track.
+            // Distance remains the fallback when starting halfway down the route.
+            if (!_loadStarted)
+            {
+                var race = VRRacing.Desktop.R164Race.Current;
+                bool grid = race && !race.Started && VRRacing.Desktop.R164Course.Ready &&
+                    VRRacing.Desktop.R164Course.PlayerStage == 0;
+                if (grid || distanceToSeam > -preloadDistance)
+                    StartCoroutine(LoadBridgeAsync());
+            }
             if (_loadDone && !_swapped) {
                 if (distanceToSeam > -swapDistance) Swap();
                 else if (distanceToSeam < -preloadDistance - 30f && _hidden.Count != 0)
@@ -293,6 +303,7 @@ namespace VRRacing.BridgeExt
         IEnumerator LoadBridgeAsync()
         {
             _loadStarted = true;
+            _prepareOnApproach = distanceToSeam < -preloadDistance-70f;
             state = "loading";
 
             if (SceneManager.GetSceneByName(bridgeSceneName).isLoaded)
@@ -334,6 +345,8 @@ namespace VRRacing.BridgeExt
             state = "loaded(waiting-seam)";
             // Cache only static membership, retaining the original visibility
             // cut at the seam. Late / teleported arrivals fall back to Swap.
+            while (_prepareOnApproach && !_swapped && distanceToSeam < -preloadDistance-70f) yield return null;
+            if (_swapped) yield break;
             var start = VRRacing.Desktop.R161Trace.Now;
             foreach (var rootName in hideRoots)
             {

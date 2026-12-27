@@ -1,0 +1,76 @@
+R168 SURFACE slot=5 panels=1 verifiedOrAdjusted=1 clones=0
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=1 real=2.392050 ms=0.376 count=0
+STAGE City t=0 kmh=0.0 real=0.22
+R160 BENCH name=Full169Car05Park tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R161 EVENT bridge.ready f=3 real=2.516435 ms=124.761 count=0
+R161 EVENT ocean.request f=3 real=2.518364 ms=0.029 count=1
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R161 EVENT bridge.lods f=36 real=2.648244 ms=133.993 count=612
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R161 EVENT bridge.detailFinished f=52 real=2.695870 ms=182.983 count=8141
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R161 EVENT ocean.ready f=157 real=3.204922 ms=686.587 count=0
+R161 EVENT ocean.restore f=157 real=3.205199 ms=0.004 count=2
+R161 EVENT ocean.roots f=157 real=3.206545 ms=0.642 count=5
+R161 EVENT ocean.companion f=158 real=3.216054 ms=2.751 count=0
+R161 EVENT ocean.voices f=159 real=3.248008 ms=27.819 count=0
+R161 EVENT ocean.skins f=160 real=3.253586 ms=3.397 count=0
+R161 EVENT ocean.exitIndex f=165 real=3.264791 ms=0.001 count=946
+R161 EVENT ocean.detailFinished f=178 real=3.298392 ms=97.642 count=10037
+R164 PORTAL tick=1667 prev=1218.914 now=1235.999 valid=True
+STAGE Spiral t=1667 kmh=0.0 real=4.39
+STAGE Stone t=5019 kmh=123.2 real=12.34
+STAGE Exit t=6686 kmh=108.9 real=16.84
+R161 EVENT bridge.prepared f=7095 real=20.278715 ms=36.373 count=10
+R161 EVENT bridge.prefilter f=7276 real=20.768768 ms=0.001 count=5939
+R161 EVENT bridge.swap f=7276 real=20.769581 ms=0.815 count=6751
+STAGE Bridge t=7302 kmh=154.4 real=18.59
+STAGE Ocean t=8371 kmh=175.7 real=21.45
+R161 EVENT ocean.batch f=8725 real=24.524431 ms=0.024 count=0
+R161 EVENT ocean.batch f=8727 real=24.528806 ms=0.220 count=1
+R161 EVENT ocean.batch f=8729 real=24.533229 ms=0.326 count=2
+R161 EVENT ocean.batch f=8731 real=24.543283 ms=5.529 count=3
+R161 EVENT ocean.batch f=8733 real=24.552980 ms=3.288 count=4
+R161 EVENT ocean.cut f=8758 real=24.644976 ms=0.352 count=946
+R164 PORTAL tick=10826 prev=18066 now=18186 valid=True
+STAGE Finale t=10826 kmh=140.2 real=28.09
+R161 EVENT ocean.batch f=11507 real=31.933342 ms=0.007 count=0
+R161 EVENT ocean.batch f=11509 real=31.937902 ms=0.024 count=1
+R161 EVENT ocean.batch f=11511 real=31.942959 ms=0.038 count=2
+R161 EVENT ocean.batch f=11513 real=31.947843 ms=0.339 count=3
+R161 EVENT ocean.batch f=11515 real=31.952638 ms=0.146 count=4
+R161 CROSS lane=0 local=(529.98, 126.00, 3060.11) support=True flat=False kmh=147.28
+R164 DOCK initial speed=147.30 active=True position=5
+R167 ROAD slot=5 mass=1400 contacts=1 rear=0.0464 slip=0.1154 yaw=0.3325 counter=0.000 recovery=0.2750 saves=0 first=7823 trial=0.000 steer=0.0000 width=1.782 wide=0 settled=0.2750
+R167 TOW drafts=11 pulls=6 passes=1 brake=10 abort=10 block=14 clear=4 peak=2.280
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R168 CLOSE parallel=8 seconds=93.201 repeats=0 blocked=0 yields=1 swept=1
+R169 TYRE slot=5 startT=46.87 startD=31.97 maxT=92.80 maxD=182.03 slip=1.000 grip=0.9783 fade=1.0000 glow=0.0618 stops=0
+R169 FX marks=61 smoke=1 cuts=14 sound=0.2969 longest=1.1264 voices=2 draw=2 air=4 broken=0
+R164 RESULT Full169Car05Park stageMask=127 gates=14 launches=1 finished=True elapsed=633.821 slot=5 level=1 P=5 gap=2.035 pass=7 loss=8 chimes=19 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=79.3649 drawn=1661/1666/1666
+R164 SPLIT 1 time=167.6398 drawn=3335/3330/3284
+R164 SPLIT 2 time=83.3295 drawn=1667/1667/1667
+R164 SPLIT 3 time=30.8279 drawn=616/616/616
+R164 SPLIT 4 time=53.4449 drawn=1069/1069/1069
+R164 SPLIT 5 time=122.7031 drawn=2434/2455/2455
+R164 SPLIT 6 time=96.5112 drawn=2544/2526/2520
+R164 DOCK time=30.70 stable=0.000000 P=5/5 parked=True gap=0.78 side=0.00 AI=True/True/True
+R163 PILOTS Full169Car05Park models=0/1/5 banks=5 pass=3 attack=17 defence=15 error=0 corrected=0 yield=18 contacts=1 pushes=1 guard=False upload=32MB stream=True pool=2048 full=961420164 actual=665092996 nonstreamed=317742844 pending=0
+R162 TRIP Full169Car05Park frames=13369 lanes=7 merge=7 finish=7 minRival=3.28 minPlayer=0.05 both=0.000 takeoffs=1 touchdown=1 position=5 split=2.035 travel=85.0 district=69546
+R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+R166 HIT mode=1 attack=17 blocks=15 sides=0 rears=0 rubs=1 carhits=0 slides=1 recoveries=1 slip=0.355 pushes=1 peak=0.1534 sparks=16 smoke=0 sounds=1 scuffs=2 live=16 player=1 events=1 draws=9 banks=5 yaw=0.246 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=15 rubs=0 lift=200 sides=1 contact=1 pushes=1 peak=0.153 activeCar=0 loc=11954.4 bays=7 light=1.00 safe=False
+R165 TABLE place=1 id=3 slot=1 time=631.7860 delta=0.0000
+R165 TABLE place=2 id=0 slot=0 time=632.9766 delta=1.1906
+R165 TABLE place=3 id=1 slot=1 time=633.4675 delta=1.6815
+R165 TABLE place=4 id=2 slot=5 time=633.5922 delta=1.8062
+R165 TABLE place=5 id=-1 slot=5 time=633.8212 delta=2.0352
+R165 TABLE place=6 id=5 slot=9 time=634.8506 delta=3.0646
+R165 TABLE place=7 id=4 slot=5 time=636.3331 delta=4.5471
+R165 TABLE place=8 id=6 slot=10 time=637.7789 delta=5.9929
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13370 wall=34.48

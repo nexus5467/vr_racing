@@ -1,0 +1,84 @@
+using System;
+using System.Globalization;
+static class Mathf {
+    public static float Clamp(float x,float low,float high)=>Math.Clamp(x,low,high);
+    public static float Clamp01(float x)=>Math.Clamp(x,0f,1f);
+    public static float Abs(float x)=>MathF.Abs(x);
+    public static float Max(float x,float y)=>MathF.Max(x,y);
+    public static float MoveTowards(float f,float to,float delta)=>f+Math.Clamp(to-f,-delta,delta);
+}
+class ThermalCheck {
+    /*ACTUAL_CODE*/
+    static int checks;
+    static void Assert(bool valid,string what){
+        if(!valid)throw new Exception(what);
+        checks++;
+    }
+    static void TestSignals(){
+        for(int k=0;k<=40;k++){
+            float x=k*.05f;
+            Assert(Activity(x,0,x*4,25,25,1,25)>=0,"negative scrub");
+            Assert(Activity(x,0,x*4,25,25,0,25)==0,"zero load");
+            Assert(Activity(0,x,0,25,25,1,25)==0,"synchronous rolling");
+            Assert(Activity(x,x,x,0,0,1,0)==0,"at rest");
+            Assert(Activity(x,-x,x*3,22,36,1,22)==Activity(-x,x,-x*3,22,36,1,22),"left/right parity");
+            Assert(Activity(x,0,x*4,25,25,1,25)<=Activity(x+.05f,0,(x+.05f)*4,25,25,1,25),"ramp");
+        }
+        Assert(Activity(0,2,0,36,0,1,36)>.99f,"locked tyre");
+        Assert(Activity(0,-2,0,0,36,1,0)>.99f,"wheel spin");
+        Assert(Activity(.2f,.2f,.12f,30,30,1,30)==0,"straight cruise");
+        Assert(Activity(1.4f,0,5,25,25,1,25)>.99f,"slide");
+    }
+    static Energy Sim(int slot,bool rear,int hz,bool soft,bool emit){
+        Setup setup=profiles[slot];var r=new Energy();r.Start();
+        float dt=1f/hz;float highTyre=0,highDisc=0,minBrake=1,minGrip=1;
+        Assert(r.tyre==47&&r.disc==32&&r.grip==1&&r.fade==1&&r.heat==0,"initial");
+        // Synthetic dynamometer. Constant power is not a road speed trace.
+        for(int j=0;j<140*hz;j++){
+            int t=j/hz;
+            float v=t<10?25:t<30?21:t<50?38:t<95?32:0;
+            float tyre=t<10?650:t<30?21900:t<50?4000:0;
+            float power=t>=30&&t<50?215000:0;
+            var prev=r;r.Integrate(setup,rear,dt,v,tyre,power,soft);
+            Assert(float.IsFinite(r.tyre)&&r.tyre>=AirC&&r.tyre<=174,"tyre envelope");
+            Assert(float.IsFinite(r.disc)&&r.disc>=AirC&&r.disc<=935,"rotor envelope");
+            Assert(r.heat>=0&&r.heat<=1,"material input");
+            Assert(r.grip>=.891f&&r.grip<=1.010f&&r.fade>=.849f&&r.fade<=1,"feedback envelope");
+            Assert(!soft||r.grip>=.9629f&&r.fade>=.9579f,"comfort");
+            Assert(MathF.Abs(prev.grip-r.grip)<=.0371f*dt,"grip slew");
+            Assert(MathF.Abs(prev.fade-r.fade)<=.0621f*dt,"fade slew");
+            if(t>=50)Assert(r.disc<=prev.disc+.00001f,"disc cools on release");
+            highTyre=MathF.Max(highTyre,r.tyre);highDisc=MathF.Max(highDisc,r.disc);
+            minGrip=MathF.Min(minGrip,r.grip);minBrake=MathF.Min(minBrake,r.fade);
+            if(emit&&(j+1)%hz==0)Console.WriteLine($"{slot},{(rear?1:0)},{(soft?1:0)},{t+1},{v},{tyre},{power},{r.tyre:F4},{r.disc:F4},{r.grip:F5},{r.fade:F5},{r.heat:F5}");
+        }
+        Assert(highTyre>110&&highDisc>600,"high work generates heat");
+        Assert(minBrake<.995f&&minGrip<.992f,"heat reduces performance");
+        Assert(r.tyre<highTyre&&r.disc<highDisc&&r.fade>minBrake,"loss recovers");
+        var a=new Energy();a.Start();a.tyre=a.disc=22;
+        a.Integrate(setup,rear,dt,0,0,0,soft);
+        Assert(a.tyre==22&&a.disc==22,"ambient balance");
+        // Cross transfer: energy lost by disc equals the tread gain,
+        // accounting for both implicit cooling terms.
+        a.tyre=88;a.disc=596;
+        a.Integrate(setup,rear,dt,15,0,0,soft);
+        double loss=(a.tyre-AirC)*(9+.68*15)+(a.disc-AirC)*((9+1.17*15)*setup.duct+.000035*596*596);
+        double balance=(a.tyre-88)*setup.faceJ+(a.disc-596)*setup.discJ*(rear?.78:1)+dt*loss;
+        Assert(Math.Abs(balance)<.48,"coupling energy balance");
+        return r;
+    }
+    public static void Main(){
+        CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        Console.WriteLine("slot,rear,comfort,second,speed_mps,tread_input_w,brake_input_w,tread_c,disc_c,grip,brake_scale,material_heat");
+        TestSignals();
+        for(int i=0;i<12;i++)for(int k=0;k<4;k++){
+            bool rear=(k&1)!=0,soft=(k&2)!=0;
+            var target=Sim(i,rear,120,soft,true);
+            foreach(int hz in new[]{50,90,180}){
+                var other=Sim(i,rear,hz,soft,false);
+                Assert(Math.Abs(other.tyre-target.tyre)<.25f&&Math.Abs(other.disc-target.disc)<1.8f,"step convergence");
+            }
+        }
+        Console.Error.WriteLine($"PASS {checks} assertions. 12 profiles, 2 axles, 2 comfort settings, 4 rates, 192 controlled thermal cycles.");
+    }
+}

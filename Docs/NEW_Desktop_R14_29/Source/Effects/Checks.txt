@@ -1,0 +1,12 @@
+Noise band scrub samples=48000 peak=0.8200 rms=0.3465 mean=0.00020
+Noise band shear samples=48000 peak=0.8200 rms=0.3567 mean=-0.00004
+20 Hz tyre samples | hot marks 29 | puffs cold 48 hot 76 low 29 VR 46
+30 Hz tyre samples | hot marks 44 | puffs cold 48 hot 77 low 30 VR 46
+45 Hz tyre samples | hot marks 66 | puffs cold 48 hot 77 low 30 VR 46
+60 Hz tyre samples | hot marks 89 | puffs cold 49 hot 77 low 31 VR 47
+72 Hz tyre samples | hot marks 107 | puffs cold 49 hot 78 low 31 VR 47
+80 Hz tyre samples | hot marks 119 | puffs cold 49 hot 78 low 31 VR 47
+90 Hz tyre samples | hot marks 134 | puffs cold 49 hot 78 low 31 VR 47
+120 Hz tyre samples | hot marks 179 | puffs cold 49 hot 78 low 31 VR 47
+144 Hz tyre samples | hot marks 215 | puffs cold 49 hot 78 low 31 VR 47
+PASS 128111 checks

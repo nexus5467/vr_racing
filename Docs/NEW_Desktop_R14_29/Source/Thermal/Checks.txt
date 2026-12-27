@@ -1,0 +1,1 @@
+PASS 22599946 assertions. 12 profiles, 2 axles, 2 comfort settings, 4 rates, 192 controlled thermal cycles.

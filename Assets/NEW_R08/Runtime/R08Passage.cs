@@ -78,6 +78,10 @@ namespace VRRacing.Finale
             int limit=0;
             foreach(var root in roots){
                 if(!root)continue;
+                if(root.TryGetComponent<VRRacing.Desktop.R164Span>(out var span)){
+                    while(span && span.enabled && !span.Complete && !sector.ready)yield return null;
+                    if(!s.isLoaded||sector.ready||!root)yield break;
+                }
                 root.GetComponentsInChildren(true,draw);
                 root.GetComponentsInChildren(true,audioItems);
                 sector.render.AddRange(draw);sector.sound.AddRange(audioItems);

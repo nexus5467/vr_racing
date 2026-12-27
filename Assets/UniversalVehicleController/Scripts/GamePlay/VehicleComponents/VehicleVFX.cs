@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.ParticleSystem;
@@ -66,6 +66,7 @@ namespace PG
 
         protected virtual void Update ()
         {
+            bool r169 = VRRacing.Desktop.R169Effects.OwnsEffects(Vehicle);
             EmitParams emitParams;
             float rndValue = UnityEngine.Random.Range(0, 1f);
             for (int i = 0; i < Vehicle.Wheels.Length; i++)
@@ -73,6 +74,7 @@ namespace PG
                 var wheel = Vehicle.Wheels[i];
                 var groundConfig = wheel.CurrentGroundConfig;
                 var hasSlip = wheel.HasForwardSlip || wheel.HasSideSlip;
+                if (r169 && hasSlip) { UpdateTrail(wheel, false); continue; }
 
                 //Emit particle.
                 if (!wheel.IsDead && Vehicle.VehicleIsVisible && groundConfig != null)

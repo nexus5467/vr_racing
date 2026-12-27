@@ -1,0 +1,73 @@
+{
+  "input": "035a4e2d5d3e50bcf2d68a443c6d4e577beb13c1003457feb5d58daa757ad96a",
+  "output": "a3d3591f9a4c05ad94195c57a4aeff86472a4b1ed4806809bc1e1342e6acbd46",
+  "other_parts": "847eef4dc839ac0bf44d8dab2cadff137cd8b0e9e42fdaa7986d6b6d95c9245c",
+  "vertices": [
+    64918,
+    65479
+  ],
+  "triangles": [
+    117062,
+    118184
+  ],
+  "bytes": [
+    6140744,
+    6169916
+  ],
+  "pinned_vertices": 51991,
+  "untouched_open_edges": 12368,
+  "new_boundaries": 0,
+  "inverted_faces": 0,
+  "min_directed_area_ratio": 0.9540212908904345,
+  "bumper": {
+    "moved_vertices": 3697,
+    "new_vertices": 214,
+    "displacement_mm_p95_max": [
+      0.48523489329227143,
+      1.37181350829684
+    ],
+    "comparable_stencils": 7672,
+    "dihedral_p95_deg": [
+      9.688852481365542,
+      7.30874350919785
+    ],
+    "normal_gradient_jump_p95_per_m": [
+      1.123653120673395,
+      0.8097551125290576
+    ]
+  },
+  "fender": {
+    "moved_vertices": 7609,
+    "new_vertices": 219,
+    "displacement_mm_p95_max": [
+      0.3502628649260393,
+      1.4196156869338157
+    ],
+    "comparable_stencils": 18564,
+    "dihedral_p95_deg": [
+      6.110416088171946,
+      3.6403272600927754
+    ],
+    "normal_gradient_jump_p95_per_m": [
+      0.3088561856884194,
+      0.3011597486729173
+    ]
+  },
+  "sill": {
+    "moved_vertices": 1048,
+    "new_vertices": 128,
+    "displacement_mm_p95_max": [
+      0.5138893067968718,
+      0.8929333305150039
+    ],
+    "comparable_stencils": 2128,
+    "dihedral_p95_deg": [
+      5.315196498152931,
+      3.785097091688559
+    ],
+    "normal_gradient_jump_p95_per_m": [
+      1.5565662770065032,
+      1.2414848041563606
+    ]
+  }
+}

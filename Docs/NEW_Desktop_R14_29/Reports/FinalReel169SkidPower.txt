@@ -1,0 +1,28 @@
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=1 real=2.830271 ms=0.421 count=0
+STAGE City t=0 kmh=0.1 real=0.16
+R160 BENCH name=FinalReel169SkidPower tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=False vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R161 EVENT bridge.ready f=3 real=2.971232 ms=141.382 count=0
+R161 EVENT ocean.request f=3 real=2.973580 ms=0.029 count=1
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R161 EVENT bridge.lods f=37 real=3.124812 ms=156.837 count=612
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R161 EVENT bridge.detailFinished f=53 real=3.176442 ms=210.291 count=8141
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R166 ROLL 48000 Stereo
+R161 EVENT ocean.ready f=123 real=4.018951 ms=1045.400 count=0
+R161 EVENT ocean.restore f=123 real=4.019193 ms=0.004 count=2
+R161 EVENT ocean.roots f=123 real=4.020270 ms=0.457 count=5
+R161 EVENT ocean.companion f=124 real=4.066722 ms=2.688 count=0
+R161 EVENT ocean.voices f=125 real=4.141081 ms=27.723 count=0
+R161 EVENT ocean.skins f=126 real=4.186474 ms=3.421 count=0
+R161 EVENT ocean.exitIndex f=131 real=4.396225 ms=0.002 count=946
+R161 EVENT ocean.detailFinished f=144 real=4.952055 ms=937.154 count=10037
+R166 ENDTAKE 360
+R169 TYRE slot=0 startT=46.88 startD=31.97 maxT=61.88 maxD=78.07 slip=1.000 grip=1.0000 fade=1.0000 glow=0.0000 stops=0
+R169 FX marks=159 smoke=111 cuts=21 sound=1.0000 longest=1.2570 voices=2 draw=2 air=0 broken=0
+R168 SKID slot=0 m=326 turns=3 peak=23.324 edge=4.361 measures=3,3,1.0000,0.000,0
+ROUND BENCH done=True turns=3 m=326

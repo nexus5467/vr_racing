@@ -1,0 +1,9 @@
+run,slot,mode,bend1,bend2,bend3,worst,peakSlip,transfer
+Old169SkidFlickCar09,9,Flick,10.731,2.084,10.662,10.731,20.470,3
+Run169SkidFlickCar09,9,Flick,7.112,2.521,5.727,7.112,20.764,3
+Old169SkidKeysCar09,9,Keys,0.986,6.517,1.741,6.517,36.803,0
+Run169SkidKeysCar09,9,Keys,1.394,6.575,1.777,6.575,37.206,0
+Old169SkidFlickCar11,11,Flick,10.313,2.061,6.543,10.313,9.717,3
+Run169SkidFlickCar11,11,Flick,6.369,2.148,2.66,6.369,9.730,3
+Old169SkidKeysCar11,11,Keys,0.699,7.297,1.639,7.297,16.319,0
+Run169SkidKeysCar11,11,Keys,0.699,7.306,1.699,7.306,16.261,0

@@ -1,0 +1,12 @@
+ 300  406    y 0.276   ny -0.330   reflection.y -0.469    spec factor 0.288    mip increment 1.284
+ 432  411    y 0.272   ny -0.487   reflection.y -0.716    spec factor 0.242    mip increment 1.369
+ 520  419    y 0.260   ny -0.545   reflection.y -0.809    spec factor 0.242    mip increment 1.369
+ 600  428    y 0.248   ny -0.452   reflection.y -0.756    spec factor 0.242    mip increment 1.369
+ 760  427    y 0.256   ny -0.478   reflection.y -0.836    spec factor 0.242    mip increment 1.369
+ 900  416    y 0.279   ny -0.475   reflection.y -0.856    spec factor 0.242    mip increment 1.369
+1090  401    y 0.306   ny -0.463   reflection.y -0.844    spec factor 0.242    mip increment 1.369
+1250  420    y 0.283   ny -0.418   reflection.y -0.793    spec factor 0.242    mip increment 1.369
+1297  470    y 0.214   ny -0.409   reflection.y -0.807    spec factor 0.242    mip increment 1.369
+ 600  400    y 0.297   ny -0.099   reflection.y -0.214    spec factor 1.000    mip increment 0.000
+ 670  389    y 0.317   ny -0.055   reflection.y -0.131    spec factor 1.000    mip increment 0.000
+ 505  342    y 0.395   ny +0.240   reflection.y +0.379    spec factor 1.000    mip increment 0.000

@@ -184,6 +184,18 @@ namespace VRRacing.Desktop
         }
         void FixedUpdate(){
             if(gallery)return;
+            // NEW R14.29. Preserve the existing renderer and property
+            // block. Sample only the state owned by this car, never a
+            // different player's discs or static showroom wheels.
+            var heat=R169Thermal.Current;
+            if(heat&&heat.transform==transform){
+                for(int k=0;k<4;k++){
+                    var wheelState=heat.Wheels[k];
+                    corners[k].power=wheelState.BrakeWatts;
+                    corners[k].heat=wheelState.Glow;
+                }
+                return;
+            }
             // Use torque after the vehicle controller's brake ramp, ABS and
             // handbrake logic. A motionless disc cannot generate friction heat.
             // The energy scale is for art direction, not a thermal simulation.

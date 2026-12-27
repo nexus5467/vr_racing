@@ -1,0 +1,7 @@
+Moving samples 12915
+R10 part 7 4300 vertices 4944 faces 159946 candidate pairs 0 crossing samples
+R10 part 8 16460 vertices 15956 faces 7311 candidate pairs 0 crossing samples
+R10 part 9 5104 vertices 4730 faces 17954 candidate pairs 0 crossing samples
+R155 aero 29472 vertices 32364 faces 607987 candidate pairs 0 crossing samples
+R152 optics 5076 vertices 7084 faces 0 candidate pairs 0 crossing samples
+No change in 812 door clip classification at any moved or added vertex sample.

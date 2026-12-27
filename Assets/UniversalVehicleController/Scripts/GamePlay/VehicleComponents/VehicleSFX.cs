@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -29,13 +29,13 @@ namespace PG
         [Header("Collisions")]
         [SerializeField] float MinTimeBetweenCollisions = 0.1f;
         [SerializeField] float DefaultMagnitudeDivider = 20;                                //default divider to calculate collision volume.
-        [SerializeField] AudioClip DefaultCollisionClip;                                    //Clip playable if the desired one was not found.      
+        [SerializeField] AudioClip DefaultCollisionClip;                                    //Clip playable if the desired one was not found.
         [SerializeField] List<ColissionEvent> CollisionEvents = new List<ColissionEvent>();
 
         [Header("Frictions")]
         [SerializeField] AudioSource FrictionEffectSourceRef;
         [SerializeField] float PlayFrictionTime = 0.5f;
-        [SerializeField] AudioClip DefaultFrictionClip;                                     //Clip playable if the desired one was not found.                        
+        [SerializeField] AudioClip DefaultFrictionClip;                                     //Clip playable if the desired one was not found.
         [SerializeField] List<ColissionEvent> FrictionEvents = new List<ColissionEvent>();
 
         [Header("Shards settings")]
@@ -216,6 +216,7 @@ namespace PG
 
         void UpdateWheels ()
         {
+            bool r169 = VRRacing.Desktop.R169Effects.OwnsSound(Vehicle);
             //Wheels sounds logic.
             //Find the sound for each wheel.
             foreach (var wheel in Vehicle.Wheels)
@@ -269,7 +270,7 @@ namespace PG
                 AudioClip clip;
                 float targetVolume;
 
-                if (sound.Value.Slip >= 0.9f)
+                if (!r169 && sound.Value.Slip >= 0.9f)
                 {
                     clip = sound.Value.SlipGroundClip;
                     targetVolume = (sound.Value.Slip - 0.5f).Clamp ();
@@ -490,7 +491,7 @@ namespace PG
                 }
                 break;
             }
-            
+
         }
 
         #endregion //Collisions

@@ -1,0 +1,27 @@
+R168 SURFACE slot=11 panels=3 verifiedOrAdjusted=76 clones=3
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=1 real=2.669268 ms=0.560 count=0
+STAGE City t=0 kmh=0.5 real=0.20
+R160 BENCH name=Run169SkidKeysCar11 tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R161 EVENT bridge.ready f=3 real=2.838362 ms=169.654 count=0
+R161 EVENT ocean.request f=3 real=2.841341 ms=0.040 count=1
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R161 EVENT bridge.lods f=36 real=3.003308 ms=167.861 count=612
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R161 EVENT bridge.detailFinished f=52 real=3.058779 ms=225.370 count=8141
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R161 EVENT ocean.ready f=158 real=3.576470 ms=735.170 count=0
+R161 EVENT ocean.restore f=158 real=3.576732 ms=0.003 count=2
+R161 EVENT ocean.roots f=158 real=3.577680 ms=0.421 count=5
+R161 EVENT ocean.companion f=159 real=3.593343 ms=3.644 count=0
+R161 EVENT ocean.voices f=160 real=3.640583 ms=37.804 count=0
+R161 EVENT ocean.skins f=161 real=3.646953 ms=3.734 count=0
+R161 EVENT ocean.exitIndex f=166 real=3.671125 ms=0.002 count=946
+R161 EVENT ocean.detailFinished f=179 real=3.710762 ms=139.956 count=10037
+R169 TYRE slot=11 startT=46.90 startD=31.98 maxT=68.31 maxD=59.08 slip=1.000 grip=1.0000 fade=1.0000 glow=0.0000 stops=0
+R169 FX marks=138 smoke=104 cuts=18 sound=1.0000 longest=1.1751 voices=2 draw=2 air=0 broken=0
+R168 SKID slot=11 m=326 turns=3 peak=16.261 edge=7.306 measures=3,3,1.0000,0.000,0
+ROUND BENCH done=True turns=3 m=326

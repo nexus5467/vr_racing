@@ -1,0 +1,101 @@
+using System;
+using System.Runtime.InteropServices;
+public static class Mathf {
+ public static float Abs(float x)=>Math.Abs(x);
+ public static float Min(float x,float y)=>Math.Min(x,y);
+ public static float Max(float x,float y)=>Math.Max(x,y);
+ public static float Clamp(float x,float lo,float hi)=>Math.Clamp(x,lo,hi);
+ public static float Clamp01(float x)=>Math.Clamp(x,0,1);
+ public static float Lerp(float a,float b,float x)=>a+(b-a)*Clamp01(x);
+ public static float InverseLerp(float a,float b,float x)=>Clamp01((x-a)/(b-a));
+}
+public struct Vector3 {
+ public float x,y,z;
+ public Vector3(float xx,float yy,float zz){x=xx;y=yy;z=zz;}
+ public static Vector3 operator -(Vector3 p)=>p*(-1f);
+ public float sqrMagnitude=>x*x+y*y+z*z;
+ public float magnitude=>MathF.Sqrt(sqrMagnitude);
+ public static float Dot(Vector3 a,Vector3 b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+ public static Vector3 Cross(Vector3 a,Vector3 b)=>new Vector3(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+ public static Vector3 operator *(Vector3 a,float v)=>new Vector3(a.x*v,a.y*v,a.z*v);
+ public static Vector3 operator +(Vector3 a,Vector3 b)=>new Vector3(a.x+b.x,a.y+b.y,a.z+b.z);
+ public static Vector3 operator -(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.y-b.y,a.z-b.z);
+ public static Vector3 Lerp(Vector3 a,Vector3 b,float t)=>a+(b-a)*Mathf.Clamp01(t);
+ public Vector3 normalized=>magnitude>1e-5f?this*(1/magnitude):new Vector3();
+ public void Normalize(){this=normalized;}
+}
+public struct Vector4{
+ public float x,y,z,w;
+ public static Vector4 zero=>default;
+ public Vector4(float xx,float yy,float zz,float ww){x=xx;y=yy;z=zz;w=ww;}
+}
+class R169Thermal { public struct Patch {public Vector3 Point,Normal,Velocity,Forward; public float Side,Width,TyreC;}}
+class Test {
+ static int checks;
+ static void Require(bool ok){if(!ok)throw new Exception("check "+checks);checks++;}
+ int Puffs,Segments,Breaks;
+ float LongestSegment;
+ class Batch {
+  public int sent;public float peak,amount;
+  public void Append(float now,V a,V b,V c,V d){
+   sent++;
+   Require(a.uv.w==now&&d.uv.w==now);
+   Require(a.uv.x==-1&&b.uv.x==1&&c.uv.x==1&&d.uv.x==-1);
+   Require(a.uv.z>=0 && a.uv.z<=1 && c.uv.z>=0&&c.uv.z<=1);
+   Require(float.IsFinite(a.p.sqrMagnitude)&&float.IsFinite(d.p.sqrMagnitude));
+   Require((a.p-d.p).magnitude<5);
+   peak=Math.Max(peak,Math.Max(a.uv.z,d.uv.z));amount+=c.uv.z;
+  }
+ }
+ Batch marks=new Batch(),clouds=new Batch();
+ /*ACTUAL_CODE*/
+ void Replay(float dt,float heat, bool low, bool xr,float intensity){
+  var w=new WheelTrace();var patch=new R169Thermal.Patch{
+   Point=new Vector3(1,2,-2),Normal=new Vector3(0,1,0),Velocity=new Vector3(0,0,26),
+   Forward=new Vector3(0,0,1),Side=.9f, Width=.28f,TyreC=heat};
+  for(int i=0;i<Math.Round(1.5/dt);i++){
+    patch.Point+=patch.Velocity*dt;
+    Deposit(ref w,patch,intensity,26,i*dt,low,xr);
+  }
+  Require(Segments==marks.sent&&Puffs==clouds.sent);
+  Require(LongestSegment<1.5f);
+  int before=Segments;
+  patch.Point=new Vector3(1700,42,800);
+  Deposit(ref w,patch,intensity,26,1.52f,low,xr);
+  Require(Segments==before);
+  Cut(ref w);
+  Require(!w.touching&&w.opacity==0&&w.length==0&&w.cloudBudget==0);
+ }
+ public static void Main(){
+  foreach(bool r in new[]{false,true}){
+   var x=Friction(r); var y=Friction(r);double rms=0,peak=0,mean=0;
+   for(int i=0;i<x.Length;i++){
+    Require(x[i]==y[i]&&float.IsFinite(x[i]));
+    mean+=x[i];rms+=x[i]*x[i];peak=Math.Max(peak,Math.Abs(x[i]));
+   }
+   mean/=x.Length;rms=Math.Sqrt(rms/x.Length);
+   Require(peak<=.821 && rms>.05 && Math.Abs(mean)<.03);
+   Console.WriteLine($"Noise band {(r?"shear":"scrub")} samples={x.Length} peak={peak:F4} rms={rms:F4} mean={mean:F5}");
+  }
+  foreach(float fps in new[]{20,30,45,60,72,80,90,120,144}){
+   Test cold=new Test(),hot=new Test(),low=new Test(),vr=new Test(),idle=new Test();
+   cold.Replay(1/fps,25,false,false,.95f);
+   hot.Replay(1/fps,98,false,false,.95f);
+   low.Replay(1/fps,98,true,false,.95f);
+   vr.Replay(1/fps,98,false,true,.95f);
+   idle.Replay(1/fps,90,false,false,.01f);
+   Require(idle.Segments==0&&idle.Puffs==0);
+   Require(hot.Puffs>cold.Puffs && hot.marks.peak>cold.marks.peak);
+   Require(low.Puffs<vr.Puffs && vr.Puffs<hot.Puffs && vr.clouds.amount<hot.clouds.amount);
+   Console.WriteLine($"{fps} Hz tyre samples | hot marks {hot.Segments} | puffs cold {cold.Puffs} hot {hot.Puffs} low {low.Puffs} VR {vr.Puffs}");
+  }
+  Require(!Connected(5,.05f,200,1)&&!Connected(.1f,.22f,12,1)&&!Connected(.6f,.05f,50,.72f));
+  for(int n=0;n<=4100;n++){
+   int head=n%512,delta=Math.Min(n,512);
+   int start=(head-delta+512)%512;
+   int first=Math.Min(delta,512-start);
+   Require(first>=0&&start+first<=512&&delta-first<=start);
+  }
+  Console.WriteLine($"PASS {checks} checks");
+ }
+}

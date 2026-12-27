@@ -63,6 +63,34 @@ namespace VRRacing
         }
 
         bool diagnostics;
+        float nextHeatRefresh;
+        string heatRow;
+        Desktop.R169Thermal heatOwner;
+
+        // NEW R14.29. One extra line only in the requested diagnostics
+        // panel. Build at most four times a second, shared by both eyes.
+        void AppendTemperatures()
+        {
+            if (!diagnostics) return;
+            var model = Desktop.R169Thermal.Current;
+            if (!model) return;
+            if (heatOwner != model || Time.unscaledTime >= nextHeatRefresh)
+            {
+                heatOwner = model;
+                nextHeatRefresh = Time.unscaledTime + .25f;
+                int mark = builder.Length;
+                builder.Append("TYRE/DISC C");
+                for (int i = 0; i < 4; ++i)
+                {
+                    var p = model.Wheels[i];
+                    builder.Append(i == 0 ? " FL" : i == 1 ? " FR" : i == 2 ? " RL" : " RR");
+                    builder.Append(Mathf.RoundToInt(p.TyreC)).Append('/').Append(Mathf.RoundToInt(p.DiscC));
+                }
+                heatRow = builder.ToString(mark, builder.Length - mark);
+                builder.Length = mark;
+            }
+            builder.Append(heatRow).Append('\n');
+        }
         void Update()
         {
             if (telemetry == null)
@@ -145,6 +173,7 @@ namespace VRRacing
             }
             builder.Append('\n');
 
+            AppendTemperatures();
             builder.Append(PedalStateText()).Append('\n');
             builder.Append(saveStatus);
 

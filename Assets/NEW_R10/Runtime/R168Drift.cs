@@ -54,10 +54,10 @@ namespace VRRacing.Desktop
             internal bool settling;
             internal float target,grip,throttle,peak,counter,lastSettle,steer,angleCap;
             internal float turnRate,yawAccel,lateral,drag,blend;
-            float reverse,life,release,caught,steady,lockout;
+            internal float reverse,life,release,caught,steady,lockout,unload;
             internal void Reset(){
                 dir=0;settling=false;target=turnRate=yawAccel=lateral=drag=blend=0;
-                grip=1;reverse=life=release=caught=steady=lockout=0;
+                grip=1;reverse=life=release=caught=steady=lockout=unload=0;
             }
             internal bool Step(Tune p,float dt,float speed,float beta,float yaw,float courseYaw,
                      float wheel,float gas,float brake,bool held,bool keyStart,float keyTurn,
@@ -92,10 +92,17 @@ namespace VRRacing.Desktop
                 reverse=opposing&&held&&!settling&&lockout<=0 ? reverse+dt : 0;
                 // A brief countersteer catches a slide. Sustained opposite lock
                 // with the brake still held requests the next bend near neutral.
-                if(reverse>p.reverseHold&&slip<7.2f&&abs<11&&Mathf.Abs(yaw)<1.45f){
+                if(reverse>p.reverseHold&&slip<(p.yawLimit<2.4f?10f:7.2f)&&abs<11&&Mathf.Abs(yaw)<1.45f){
                     dir=-dir;transfers++;lockout=.235f;
                     reverse=caught=target=0;life=.1f;inside=-inside;slip=-slip;
                 }
+                // R14.29. On the two sensitive racks keep the tyres loaded
+                // across a rapid reversal. React to driver input only, with
+                // no knowledge of the lane or scripted manoeuvre.
+                bool light=p.yawLimit<2.4f;
+                bool utility=p.reverseHold>.24f;
+                bool reversal=(light||utility)&&held&&(reverse>.052f||lockout>.09f);
+                unload=Mathf.MoveTowards(unload,reversal?1f:0f,dt*(reversal?14f:4f));
                 float fast=Mathf.InverseLerp(20,49,speed);
                 float low=.58f+.42f*Mathf.InverseLerp(3.4f,12.8f,speed);
                 float power=throttle*(.82f+.18f*throttle);
@@ -159,6 +166,17 @@ namespace VRRacing.Desktop
                     drag+=loading*3.3f*Mathf.InverseLerp(6f,14f,speed);
                     lateral*=1-.76f*transfer;
                 }
+                if(unload>0f){
+                    float x=unload*Mathf.InverseLerp(6f,14f,speed);
+                    // Progressive return of rear lateral capacity and scrub
+                    // before the tyre takes load on the other shoulder.
+                    drag+=x*(utility?12f:11f);
+                    grip=Mathf.Lerp(grip,1f,x*(utility?.47f:0.4f));
+                    float limitRate=utility?.88f:1.10f;
+                    float stabilize=Mathf.Clamp((Mathf.Clamp(courseYaw,-limitRate,limitRate)-yaw)*12f,-limit,limit);
+                    yawAccel=Mathf.Lerp(yawAccel,stabilize,x*(soft?.72f:utility?.81f:(lockout>0f?0.9f:0.6f)));
+                    if(lockout>0f)lateral*=1-.85f*x;
+                }
                 if(settling){
                     lateral=-dir*Mathf.Min(soft?3.5f:6f,neutralise*speed*.53f);
                     drag*=.35f;
@@ -186,10 +204,42 @@ namespace VRRacing.Desktop
                 r.asym[k]=wc.sidewaysFriction.asymptoteSlip;
             }
             d.SlideModel=r;
+            // Keep the PG86 centre below the original high roll axis.
+            // Set once per installation; switching cars reuses this component.
+            if(slot==9)r.body.centerOfMass-=Vector3.up*.085f;
             r.m.Reset();
         }
+        float catchWindow;
+        // Stabilise the transition out of a sustained lock reversal. Use
+        // ground load and slip, never route, rank, lap or lane information.
+        void FixedUpdate(){
+            if(Slot!=9||driver==null||!body)return;
+            if(m.lockout>.05f&&m.dir!=0)catchWindow=2.12f;
+            if(catchWindow<=0)return;
+            catchWindow-=Time.fixedDeltaTime;
+            if(body.isKinematic||driver.FlightHold||R164Course.Relocated){catchWindow=0;return;}
+            if(m.dir!=0&&!m.settling)return;
+            int grounded=0;
+            for(int i=0;i<4;i++)if(wheels[i]&&wheels[i].IsGrounded)grounded++;
+            if(grounded<3)return;
+            var t=body.transform;
+            var up=t.up;
+            var v=Vector3.ProjectOnPlane(body.velocity,up);
+            float along=Vector3.Dot(v,t.forward);
+            if(along<5)return;
+            float slip=Mathf.Atan2(Vector3.Dot(v,t.right),along);
+            float r=Vector3.Dot(body.angularVelocity,up);
+            float x=Mathf.Clamp01(catchWindow*3)*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.048f,.22f,Mathf.Abs(slip)));
+            float rate=Mathf.Clamp(slip*49.3f,-10f,10f);
+            float brake=Mathf.Clamp01((Mathf.Abs(r)-1.04f)*.96f);
+            body.AddTorque(up*(rate-Mathf.Sign(r)*brake*3f)*x,ForceMode.Acceleration);
+            var side=Vector3.Cross(up,v.normalized);
+            body.AddForce((-Mathf.Sign(slip)*side*(5.075f)-v.normalized*1.75f)*x,ForceMode.Acceleration);
+        }
         void OnEnable(){Current=this;}
+
         void OnDisable(){
+            catchWindow=0;
             if(Current==this)Current=null;
             if(m.dir!=0&&owner&&driver){RestoreTyres();driver.Steer.TCS=owner.normalGripTCS;}
             m.Reset();

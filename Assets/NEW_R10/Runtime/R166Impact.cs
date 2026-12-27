@@ -267,7 +267,8 @@ namespace VRRacing.Desktop
         void LateUpdate(){
             Bind();
             damage.Draw(car?car.transform:null);
-            Skid();TyreTrail();
+            if(!R169Effects.OwnsEffects(car))Skid();
+            TyreTrail();
             if(rendererFX){
                 if(dirty){
                     var b=new Bounds();

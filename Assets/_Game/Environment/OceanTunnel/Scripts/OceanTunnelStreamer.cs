@@ -73,7 +73,39 @@ namespace VRRacing.OceanTunnel
         bool _searchedBridgeStreamer;
         float _nextPlayerFindTime;
         Material _runtimeUnderwaterSkybox;
-        readonly List<Renderer> _hiddenBridgeRends = new List<Renderer>();
+        readonly List<Renderer> _hiddenBridgeRends = new List<Renderer>(2600);
+        readonly List<Renderer> _bridgeDraw = new List<Renderer>(2600);
+        readonly List<Renderer> _scan = new List<Renderer>(1350);
+        readonly List<Light> _surface = new List<Light>(6);
+        bool _hasBridgeIndex;
+        int _farCursor;
+        IEnumerator PrepareExit()
+        {
+            var s=SceneManager.GetSceneByName("Bridge_Standalone");
+            if(!s.isLoaded)yield break;
+            foreach(var root in s.GetRootGameObjects()){
+                if(!root || root.name=="OceanTunnelStreamer")continue;
+                if(root.TryGetComponent<VRRacing.Desktop.R164Span>(out var span)){
+                    while(span && span.enabled && !span.Complete)yield return null;
+                }
+                if(!s.isLoaded||!root||_inBiosphere)yield break;
+                root.GetComponentsInChildren(true,_scan);
+                _bridgeDraw.AddRange(_scan);
+                yield return null;
+            }
+            _scan.Clear();
+            _hasBridgeIndex=true;
+            foreach(var light in FindObjectsOfType<Light>()){
+                if(light && light.type==LightType.Directional && light!=_oceanDirLight)
+                    _surface.Add(light);
+            }
+            VRRacing.Desktop.R161Trace.End("ocean.exitIndex",VRRacing.Desktop.R161Trace.Now,_bridgeDraw.Count);
+        }
+        void HideBridgePart(Renderer r){
+            if(!r||!r.enabled||!r.gameObject.activeInHierarchy)return;
+            r.enabled=false;
+            _hiddenBridgeRends.Add(r);
+        }
         readonly List<(Light light, float origIntensity)> _dimmedSurfaceLights = new List<(Light, float)>();
 
         struct HeadlightSnapshot
@@ -228,6 +260,17 @@ namespace VRRacing.OceanTunnel
             VRRacing.Desktop.R161Trace.End("ocean.roots",trace,_underwaterBatches.Count);
         }
 
+        // NEW R14.29. A single outstanding additive request at the grid.
+        // In practice this component lives on the bridge scene. Never issue
+        // the second load until that scene exists. Distance fallback stays live.
+        bool GridWindow()
+        {
+            var race=VRRacing.Desktop.R164Race.Current;
+            return race && !race.Started && VRRacing.Desktop.R164Course.Ready &&
+                VRRacing.Desktop.R164Course.PlayerStage==0 &&
+                SceneManager.GetSceneByName("Bridge_Standalone").isLoaded;
+        }
+
         void LateUpdate()
         {
             if (player == null) { FindPlayer(); if (player == null) return; }
@@ -235,12 +278,23 @@ namespace VRRacing.OceanTunnel
 
             float alongFromD = Vector3.Dot(player.position - portD, portDForward);
 
-            if (!_loadStarted && alongFromD > -preloadBeforePortD)
+            if (!_loadStarted && (alongFromD > -preloadBeforePortD || GridWindow()))
             {
                 StartCoroutine(LoadOceanAsync());
             }
 
             if (_loadDone && !_oceanObjectsCached) CacheOceanSceneObjects();
+            if (_hasBridgeIndex && !_inBiosphere && alongFromD > 120f && _farCursor<_bridgeDraw.Count){
+                int end=Mathf.Min(_farCursor+44,_bridgeDraw.Count);
+                while(_farCursor<end){
+                    var r=_bridgeDraw[_farCursor++];
+                    if(r && r.forceRenderingOff && (r.bounds.center-player.position).sqrMagnitude>1600000f)
+                        HideBridgePart(r);
+                }
+            }
+            if (_farCursor>0 && !_inBiosphere && alongFromD<0f){
+                SetBridgeVisible(true);
+            }
 
             // 在车真正俯冲贴近海面（y < 4.5m）时才分帧唤醒深海批次，确保海面上方两侧纯星河海水、零沙滩穿帮
             if (_loadDone && !_staggerStarted && alongFromD > 640f && player.position.y < 4.5f)
@@ -341,6 +395,7 @@ namespace VRRacing.OceanTunnel
             SetUnderwaterBatchesActive(false);
             SetOceanUnderwaterOnlyObjects(false);
             state = "loaded-above-water";
+            StartCoroutine(PrepareExit());
         }
 
         IEnumerator ActivateUnderwaterBatchesStaggered()
@@ -351,7 +406,9 @@ namespace VRRacing.OceanTunnel
                 var b = _underwaterBatches[i];
                 if (b != null && !b.activeSelf)
                 {
+                    var stamp=VRRacing.Desktop.R161Trace.Now;
                     b.SetActive(true);
+                    VRRacing.Desktop.R161Trace.End("ocean.batch",stamp,i);
                     yield return null;
                     yield return null;
                 }
@@ -414,7 +471,8 @@ namespace VRRacing.OceanTunnel
             // 交叉淡出主日光（3.1 -> 0），交叉淡入海底青蓝光（0 -> 1.15 -> 深渊 0.42）
             if (_dimmedSurfaceLights.Count == 0)
             {
-                foreach (var l in FindObjectsOfType<Light>())
+                if(_surface.Count==0 && !_hasBridgeIndex)_surface.AddRange(FindObjectsOfType<Light>());
+                foreach (var l in _surface)
                 {
                     if (l != null && l.type == LightType.Directional && l.gameObject.name != "Ocean_DirectionalLight" && l.enabled)
                     {
@@ -533,7 +591,12 @@ namespace VRRacing.OceanTunnel
         {
             if (!visible)
             {
-                _hiddenBridgeRends.Clear();
+                var stamp=VRRacing.Desktop.R161Trace.Now;
+                if(_hasBridgeIndex){
+                    for(int i=0;i<_bridgeDraw.Count;i++)HideBridgePart(_bridgeDraw[i]);
+                    VRRacing.Desktop.R161Trace.End("ocean.cut",stamp,_hiddenBridgeRends.Count);
+                    return;
+                }
                 var brScene = SceneManager.GetSceneByName("Bridge_Standalone");
                 if (brScene.IsValid() && brScene.isLoaded)
                 {
@@ -559,6 +622,7 @@ namespace VRRacing.OceanTunnel
                         _hiddenBridgeRends[i].enabled = true;
                 }
                 _hiddenBridgeRends.Clear();
+                _farCursor=0;
             }
         }
 

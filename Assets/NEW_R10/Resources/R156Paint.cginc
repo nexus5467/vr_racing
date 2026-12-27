@@ -59,6 +59,14 @@ float R168Return(float3 q,float ny){
     float y=smoothstep(.31,.42,q.y)*(1-smoothstep(.65,.731,q.y));
     // Six rays through the outlet lip on the 41 degree arch camera
     // hit adjacent return faces with Y normals from -0.425 to -0.488.
-    return z*y*smoothstep(.835,.922,abs(q.x))*smoothstep(.173,.458,-ny);
+    // NEW R14.29. The rocker curls back over a dark, projecting blade.
+    // Its downward-facing lip cannot see the road-centre stripe sampled
+    // by the panorama. Reuse the outlet response to broaden only the
+    // return, avoiding an extra probe fetch or a camera-specific mask.
+    float wing=z*y*smoothstep(.835,.922,abs(q.x))*smoothstep(.173,.458,-ny);
+    float zone=min((1.105-abs(q.z)) * 6.25,(.393-q.y)*13.9);
+    zone=min(zone,(abs(q.x)-.805)*13.34);
+    float rocker=smoothstep(0,1,zone)*smoothstep(.104,.37,-ny);
+    return max(wing,.925*rocker);
 }
 #endif
