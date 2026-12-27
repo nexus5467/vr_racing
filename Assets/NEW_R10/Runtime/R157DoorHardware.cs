@@ -194,6 +194,7 @@ namespace VRRacing.Desktop
             Bead(chassis,lip,shape.sill+.052f,centre+.052f,.048f,.005f,reach*.381f,.002f,nickel);
             for(int j=-1;j<=1;j+=2)
                 Bead(chassis,lip+.019f*j,shape.sill+.055f,centre+.052f,.002f,.0015f,reach*.367f,.0006f,trim);
+            if(model==0)Hardware812(rubber,nickel);
         }
 
         R148Foley cues;

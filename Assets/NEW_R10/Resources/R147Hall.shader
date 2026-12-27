@@ -58,6 +58,7 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
    float4 _R148Bays[12];
    TEXTURE2D(_R173Stone);SAMPLER(sampler_R173Stone);
    float4 _R173Area;
+   float4 _R175Capture;
    float4 _R165Dyes[12];
    float4 _R151Wheels[12];
    float4 _R151DoorSegment, _R151Swing;
@@ -225,7 +226,13 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float2 wheel=abs(coord)-axle.yx;
      float2 d=wheel*float2(4.4,5.02);
      float2 toe=max(abs(wheel)-float2(.036,.079),0);
-     float contact=.59*exp2(-dot(d,d))+.39*exp2(-dot(toe,toe)*318);
+     // Soft undertray bounce, compressed tread patch and a tighter sidewall penumbra.
+     float treadEdge=boxDistance(wheel,float2(.080,.108),.044);
+     float ambient=exp2(-dot(d,d)*.63);
+     float contact=.405*ambient+.22*exp2(-dot(toe,toe)*72)
+                  +.367*(1-smoothstep(-.016,.029+min(.04,pixel),treadEdge));
+     float sill175=exp2(-abs(shadow+.055)*10)*saturate(1.6-abs(coord.x)*.67);
+     occlusion=1-(1-occlusion)*(1-.20*sill175);
      // Trace the reflected sight line through the lower body and wheel
      // envelopes in the stand frame. This is a rough stone reflection,
      // not another scene render. Its tint follows the workshop preview.
@@ -254,6 +261,15 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      // Replace only the painted silhouette, keeping direct lamps, contact shadows and stone grain.
      [branch] if(index==0 && _R173Area.z>.001){
        float2 uv=(q-_R173Area.xy)/float2(7.6,6.4)+.5;
+       // Project the reflected point back to the last completed asynchronous
+       // capture. A low rocker plane pins tyres; the sill rises into the body.
+       // Never blend history across a teleport or a moving door.
+       float h=.39*(1-.83*ambient)+.16*smoothstep(.06,.74,shadow);
+       float2 hit=q; // q is hall space, slope above is car space
+       hit-=view.xz*(h/max(.12,view.y));
+       float2 oldFloor=lerp(hit,_R175Capture.xz,h/max(.19,h+_R175Capture.y));
+       float2 shift=clamp(oldFloor-q,-.108,.108);
+       uv+=shift*(smoothstep(.13,.32,view.y)*_R175Capture.w)/float2(7.6,6.4);
        float mask=saturate(min(.5-abs(uv.x-.5),.5-abs(uv.y-.5))*19);
        if(abs(_R151Swing.x)<.5)mask*=1-saturate(_R151Swing.y);
        float4 rt=SAMPLE_TEXTURE2D_LOD(_R173Stone,sampler_R173Stone,saturate(uv),0);
@@ -312,7 +328,25 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     float3 cast=lerp(float3(.105,.343,.599),float3(.969,.491,.152),smoothstep(.52,.62,lit+.18*tone-.31));
     float3 base=lerp(float3(.007,.016,.043),float3(.023,.052,.088),tone);
     float lights=lerp(window*bright*(.46+.38*lit),.065, smoothstep(.16,.56,max(edge.x,edge.y)));
-    return base+cast*lights;
+    // Floor screens, recessed sills and the occasional closed blind. Fade
+    // horizontal and vertical members before they alias against head motion.
+    float detail=1-smoothstep(.13,.51,max(edge.x,edge.y));
+    float2 cell=frac(uv);
+    float blind=hash(floor(uv)+float2(33,791));
+    float open=1-smoothstep(.27+.5*blind,.31+.5*blind+edge.y,cell.y);
+    float fin=smoothstep(.45,.49,unitCell.x);
+    float band=smoothstep(.32,.39,unitCell.y);
+    float mullion=1-smoothstep(.008,.025+edge.x,unitCell.x);
+    float3 tint=lerp(float3(.59,.77,1.),float3(1,.8,.68),tone);
+    float level=saturate((p.y+6)*.044);
+    float water=exp2(-abs(p.y+4)*.21);
+    float3 fog=float3(.036,.067,.132)*(.32+.71*water);
+    float3 wall=base*(.61+.48*level)*(1-detail*(.48*fin+.34*band));
+    wall+=float3(.029,.043,.072)*detail*(.43+.57*level)*window;
+    float litMask=lerp(1,(.34+.74*open)*(1-.67*mullion),detail);
+    float3 offices=cast*lights*litMask*tint;
+    float3 edgeLight=float3(.18,.39,.64)*detail*fin*step(.925,tone);
+    return lerp(wall+offices+edgeLight,fog,.07+.22*water);
    }
    // The baked curtain wall has mullions but no panes. Evaluate the pane on the
    // harbour ray per eye, with the first bank of lights reflected behind it.
@@ -339,7 +373,15 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float3 lens=nearLens.x<0?float3(1,.82,.61):float3(.56,.819,1);
      inside+=lens*strip*(.45+.65*lamp.w)*smoothstep(.075,.25,ray.y);
      inside+=float3(.35,.192,.081)*exp2(-abs(pane.y-4.27)*5.7);
-     exterior=tint+inside*fresnel;
+     float2 uvPane=float2(pane.z+8.95,pane.y);
+     float rim=min(abs(pane.y-.843),abs(pane.y-3.935));
+     float gasket=exp2(-abs(frac(uvPane.x/1.5+.5)-.5)*75);
+     float joint=exp2(-rim*21);
+     // Separated inner reflection of the insulating unit, plus a dark edge spacer.
+     float secondary=exp2(-abs(glow-.059)*10)*smoothstep(.035,.19,ray.y);
+     inside+=float3(.39,.57,.64)*secondary*(.08+.18*source.w);
+     inside+=float3(.057,.106,.159)*(.13+.48*frame+.47*joint);
+     exterior=(tint+inside*fresnel)*(1-.42*gasket-.15*joint);
     }
     return exterior;
    }
@@ -447,7 +489,16 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     if(k==4)base=float3(.385,.183,.067);
     if(k==6)base=float3(.024,.055,.079);
     if(k==12)base=float3(.066,.109,.161);
-    if(k==14)base=lerp(float3(.013,.047,.041),float3(.074,.245,.161),t);
+    [branch] if(k==14){
+        float fibre=dot(p,float3(17,31,15));
+        float vein=sin(6.283185*fibre)*(1-smoothstep(.14,.59,fwidth(fibre)));
+        float lower=smoothstep(.62,1.84,p.y);
+        float wax=exp2(-14*abs(ray.y-.55));
+        float back=.32+.68*abs(dot(n,float3(.61,.69,.395)));
+        float3 leaf=lerp(float3(.008,.039,.027),float3(.116,.32,.107),t);
+        float3 shade=leaf*light*(.43+.88*lower)*(.53+.61*back+.074*vein);
+        return half4(shade+float3(.059,.098,.107)*wax*(.43+.57*edge)+leaf*edge*.18,1);
+    }
     if(k==18)base=float3(.138,.152,.163);
     if(k==19)base=float3(.125,.172,.209);
     float3 c=base*light;

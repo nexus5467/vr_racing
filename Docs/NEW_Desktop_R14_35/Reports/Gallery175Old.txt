@@ -1,0 +1,25 @@
+R174 812 lock seated 231 vertices
+R174 812 R174Studio vertices=90132 triangles=167490
+R147 showroom ready exhibits=12
+R173 RT preparing hardware query
+R173 RT ready Vulkan KHR_ray_query faces=328782 resolution=400x320 centre=(-5.20, -0.02, 0.00) traceMs=5.331
+R174 TEST front=(-5.20, 0.00, 1.00, 1.00) frames=10 history=10 ms=5.1285 activeTris=653824 hall=2225439
+R174 TEST idle from=10 end=10 history=10
+R173 RT preparing hardware query
+R173 RT ready Vulkan KHR_ray_query faces=328782 resolution=400x320 centre=(-5.20, -0.02, 0.00) traceMs=5.854
+R174 TEST pose=Side t=16 history=6 ms=5.2333 visible=653824
+R174 TEST pose=Lens t=22 history=6 ms=5.6655 visible=653824
+R174 TEST pose=Grille t=28 history=6 ms=5.1991 visible=653824
+R174 TEST pose=Arch t=34 history=6 ms=5.2976 visible=654824
+R174 TEST pose=Hood t=40 history=6 ms=5.6791 visible=653824
+R174 TEST pose=Seam t=46 history=6 ms=5.5334 visible=654824
+R174 TEST pose=Wheel t=52 history=6 ms=5.6717 visible=654824
+R174 TEST pose=Glass t=58 history=6 ms=5.8146 visible=654824
+R174 TEST pose=Hall t=64 history=6 ms=6.0366 visible=653824
+R174 TEST pose=Roof t=70 history=6 ms=6.0116 visible=653824
+R174 TEST pose=Handle t=76 history=6 ms=5.9832 visible=654824
+R174 TEST shared hinge shell and key backing OK
+R174 TEST pose=Door t=82 history=6 ms=8.4956 visible=895568
+R174 TEST pose=Entry t=88 history=6 ms=8.9959 visible=895568
+R174 TIER showroom marks=251 mounted=167490 pinned=True idle=6
+ROUND BENCH done=True gallery (-5.20, 0.00, 1.00, 1.00) 114 ms=5.9363 gone=True

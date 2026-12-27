@@ -384,7 +384,7 @@ Shader "VRRacing/R147/Showroom enamel"{
      float coach=(index==0 && surface==8)?1:0;
      float3 panel=lerp(n,geometric,.42*clear);
      if(coach>.5)panel=R174FoldNormal(panel,i.original.xyz);
-     float3 filmRay=reflect(-view,SafeNormalize(panel+peel*clear*(1-.92*coach)));
+     float3 filmRay=reflect(-view,SafeNormalize(panel+peel*clear*(1-.86*coach)));
      float facing=saturate(dot(filmRay,keyDir));
      float scatter=exp2((facing-1)*10)*(.38+.62*weight);
      // Diffuse light from the paired shoulder banks at actual car heading.
@@ -415,6 +415,16 @@ Shader "VRRacing/R147/Showroom enamel"{
          float softKey=exp2(-7.3*abs(ledFacing-.74))*ledLevel;
          lit=lit*bodyShade+paint*(.058*softKey);
          spec=R174Coat(spec,paint,flake,edge,fine,footprint);
+         // Base pigment scatters through a fine metallic bed. Keep the clear
+         // interface colour-neutral and fade the grain with pixel footprint.
+         float micro=fine*(1-smoothstep(.0003,.006,footprint));
+         float glint=saturate(.38+flake*4.3);
+         float scatter175=glint*glint*(.22+.78*key)*micro;
+         lit*=1+micro*flake*.115;
+         lit+=lerp(paint,float3(.93,.83,.72),.16)*scatter175*.032;
+         spec*=1-.058*micro*abs(flake);
+         float broad=exp2(-7*abs(filmRay.y-.29))*smoothstep(.08,.68,bodyHeight);
+         spec+=float3(.012,.016,.023)*broad*(.56+.44*edge);
      }
      lit+=R156Shoulder(spec);
     }else if(rubber||hide){
@@ -530,7 +540,14 @@ Shader "VRRacing/R147/Showroom enamel"{
     // headlamp lenses and indicators before sampling it.
     [branch] if(rangeSq<25&&_Tint.a>=.99&&glow==0&&!front&&!back&&
                 !enamel&&!alloy&&!rubber&&surface!=9&&surface!=10&&surface!=1){
-     lit*=lerp(1,R151Contact(i.p,index,body,geometric),1-smoothstep(12.25,25,rangeSq));
+     // Analytic bounced light through the side aperture, limited to the
+     // cabin. Apply seam and crease occlusion to the bounce as well.
+     float proximity=1-smoothstep(12.25,25,rangeSq);
+     float cabin=(1-smoothstep(.70,.96,abs(body.x)))*(1-smoothstep(.85,1.39,abs(body.y)));
+     float glassFill=saturate(.43+.42*geometric.y+.25*abs(geometric.x));
+     float bounce175=cabin*proximity*glassFill*smoothstep(.13,.86,bodyHeight);
+     lit+=bounce175*(float3(.008,.013,.022)+float3(.032,.022,.012)*weight);
+     lit*=lerp(1,R151Contact(i.p,index,body,geometric),proximity);
     }
     [branch] if(surface==7&&rangeSq<12.25){
      float3 refined=R159Trim(lit,i.original.xyz,trim,geometric,view,R159Bays[index]);

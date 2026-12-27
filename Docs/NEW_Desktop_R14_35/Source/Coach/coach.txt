@@ -1,0 +1,6 @@
+PG86_Bumper_B_1 848 1152 332 331 max mm 1.4504 edges 1402 bend p50/p95 [[0.932, 7.851], [0.727, 7.428]] area floor 0.9952
+PG86_Bumper_F_2 2311 2952 715 652 max mm 1.4502 edges 3136 bend p50/p95 [[0.241, 11.842], [0.2, 11.174]] area floor 0.9797
+PG86_Hood_2 793 1134 172 172 max mm 2.0505 edges 675 bend p50/p95 [[0.679, 6.957], [0.633, 5.276]] area floor 0.9931
+PG86_Wing_L 592 828 193 191 max mm 1.6105 edges 809 bend p50/p95 [[1.614, 8.337], [1.33, 6.686]] area floor 0.9891
+PG86_Wing_R 588 828 195 193 max mm 1.6105 edges 814 bend p50/p95 [[1.607, 8.393], [1.296, 6.855]] area floor 0.9891
+bytes 41898 sha256 4b215d9159c4ff31963576da0833515f6594517c5a5ef97b22feb292431b0b84

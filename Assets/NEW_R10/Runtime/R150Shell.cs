@@ -55,7 +55,7 @@ namespace VRRacing.Desktop
                     if (!src || !src.isReadable || !src.HasVertexAttribute(VertexAttribute.Normal)) continue;
                     float scale = Mathf.Max(.0001f, Mathf.Abs(filter.transform.lossyScale.x));
                     var patch = new Patch(src, scale, glass, name, car.cabin != null);
-                    var mesh = patch.Build();
+                    var mesh = patch.Build(name);
                     if (!mesh) continue;
                     car.parts.Add((filter,src,mesh));
                     faces += patch.faces;
@@ -237,7 +237,7 @@ namespace VRRacing.Desktop
                     samples.Add((a,b),index=Point(a,a,b,Offset(a,b)*(8f/9)));
                 return index;
             }
-            public Mesh Build()
+            public Mesh Build(string panelName)
             {
                 if (sag.Count==0) return null;
                 foreach (var t in triangles)
@@ -264,6 +264,7 @@ namespace VRRacing.Desktop
                     }
                     triangles[k]=result;
                 }
+                R175Coach.Fit(panelName,p,n,tangents,triangles);
                 var mesh=new Mesh {name=source.name+" • gallery", indexFormat=p.Count>65535?IndexFormat.UInt32:IndexFormat.UInt16};
                 mesh.SetVertices(p); mesh.SetNormals(n);
                 if (uv!=null) mesh.SetUVs(0,uv);

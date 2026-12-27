@@ -1,0 +1,14 @@
+2940 independent rear-distance checks passed
+514 scalar light-mixing cases passed, including both endpoints
+256 visibility-gate sequences passed
+60 stable queue checks passed, including equal keys and interrupted passes
+18 simulated approach schedules passed, including immediate entry and reversal
+rear submissions 25
+handover (8774, 1) full depth (8832, 1) early 5 parent peak (us) 303
+Perf175OldNight.log escort 1 queued 392 slices 28 plan peak (us) 543 activation peak (us) 649
+rear submissions 25
+handover (8752, 1) full depth (8810, 1) early 3 parent peak (us) 343
+Perf175OldDry.log escort 1 queued 392 slices 29 plan peak (us) 584 activation peak (us) 1141
+rear submissions 22
+handover (8752, 1) full depth (8810, 1) early 3 parent peak (us) 362
+Perf175OldWild.log escort 1 queued 392 slices 28 plan peak (us) 583 activation peak (us) 685

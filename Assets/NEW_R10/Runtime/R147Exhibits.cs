@@ -208,6 +208,7 @@ namespace VRRacing.Desktop
             if(!shell||!shell.sharedMesh.isReadable)return;
             var trim=Instantiate(shell.sharedMesh);owned.Add(trim);
             R10Fleet.FitSplitter(trim);
+            R175Crystal.Install(chassis,trim,owned);
             trim.SetTriangles(System.Array.Empty<int>(),0,false);trim.UploadMeshData(true);
             shell.sharedMesh=trim;
             var src=Resources.Load<TextAsset>("R10Kit");

@@ -16,6 +16,7 @@ namespace VRRacing.Desktop
     {
         public const int W=400,H=320;
         static readonly int Field=Shader.PropertyToID("_R173Stone");
+        static readonly int Capture=Shader.PropertyToID("_R175Capture");
         static readonly int Area=Shader.PropertyToID("_R173Area");
         public int Frames{get;private set;}
         public string Status=>failed?"展台反射   /   兼容模式":!Enabled?"展台光追   /   关闭      R   开启":
@@ -82,17 +83,24 @@ namespace VRRacing.Desktop
                 Frames++;work.done=false;
             }
             float error=(p-lastEye).magnitude;
+            // R14.35. Never extrapolate a capture across a large step. Shader
+            // reprojection is confined to the original 812 floor rectangle.
+            float confidence=applied>0?1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.15f,.36f,error)):0;
+            Shader.SetGlobalVector(Capture,new Vector4(lastEye.x,lastEye.y-.006f,lastEye.z,confidence));
             // Stationary users can reuse the converged world-space mask. The
             // workshop colour and animated lights are evaluated on the floor.
             bool settled=applied>0&&error<.002f&&Accumulated>=10;
-            float target=applied>0&&(settled||Time.unscaledTime-stamp<.66f)?Mathf.Clamp01((.55f-error)*2.5f)*Mathf.Clamp01((90f-dist)*.05f):0;
+            float target=applied>0&&(settled||Time.unscaledTime-stamp<.66f)?Mathf.Clamp01((.425f-error)*4.5f)*Mathf.Clamp01((90f-dist)*.05f):0;
             fade=Mathf.MoveTowards(fade,target,Time.unscaledDeltaTime*7);
             var coat=hall.Garage?hall.Garage.Coats[0]:null;
             float factory=coat&&coat.Index!=0?0:1;
             Shader.SetGlobalVector(Area,new Vector4(centre.x,centre.z,fade,factory));
             if(!settled&&!work.busy&&!work.done&&Time.unscaledTime>=next){
                 bool still=applied>0&&error<.006f;
-                work.Push(p,centre,++seed,still?Math.Min(Accumulated+1,10):1);
+                // Anchor the sampling pattern during a walk. Restart the temporal
+                // sequence when still. No additional rays or readback textures.
+                if(!still)seed=0;
+                work.Push(p,centre,still?++seed:0,still?Math.Min(Accumulated+1,10):1);
                 next=Time.unscaledTime+(still?.061f:dist>50?.103f:.049f);
             }
 #endif

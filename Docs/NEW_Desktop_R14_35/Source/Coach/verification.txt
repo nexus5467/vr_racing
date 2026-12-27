@@ -1,0 +1,7 @@
+PG86_Hood_2 172 moved 418 fixed edge points 0.9931 area floor 3.836 max face rotation (deg)
+PG86_Wing_L 191 moved 330 fixed edge points 0.9891 area floor 4.318 max face rotation (deg)
+PG86_Wing_R 193 moved 324 fixed edge points 0.9891 area floor 4.319 max face rotation (deg)
+PG86_Bumper_F_2 652 moved 1487 fixed edge points 0.9797 area floor 5.084 max face rotation (deg)
+PG86_Bumper_B_1 331 moved 504 fixed edge points 0.9952 area floor 5.119 max face rotation (deg)
+Total 1539 moved out of 5132 gallery points
+6894 triangles, indices unchanged

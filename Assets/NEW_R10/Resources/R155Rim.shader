@@ -1,6 +1,8 @@
 Shader "VRRacing/R155/Rims"
 {
  Properties {
+  [NoScaleOffset] _R175Mould("Letterpress and compound",2D)="gray" {}
+  [HideInInspector] _R175Use("Bedding, wheel load, atlas, LOD",Vector)=(.095,1,0,0)
   _Gallery("Indoor",Float)=0
   _Bay("Gallery bay",Float)=0
   _Finish("Stock / silver / carbon / bronze",Float)=0
@@ -18,11 +20,12 @@ Shader "VRRacing/R155/Rims"
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
-   float4 _R148Bays[12];
+   float4 _R148Bays[12],_R11Wet;
+   TEXTURE2D(_R175Mould);SAMPLER(sampler_R175Mould);
    float4 _R144Sky,_R144Source,_R144Edges;
    CBUFFER_START(UnityPerMaterial)
     float _Gallery,_Bay,_Finish,_Caliper;
-    float4 _R156Patch,_R156Rotor;
+    float4 _R156Patch,_R156Rotor,_R175Use;
    CBUFFER_END
 
    struct A {
@@ -46,21 +49,27 @@ Shader "VRRacing/R155/Rims"
      float d=_R156Patch.w;
      float radius=length(p.yz);
      float down=-dot(p.yz,plane.yz)/max(.1,radius);
-     float patch=smoothstep(.72,.971,down);
-     float wall=smoothstep(_R156Rotor.z+.003,.283,radius)*(1-smoothstep(.295,.320,radius));
-     float bulge=patch*wall;
+     // Local tyre shoulder follows both load and camber. The bead stays
+     // clamped at the flange. Do not squeeze the wheel or brake hardware.
+     float load=saturate(.55*_R175Use.y);
+     float patch=smoothstep(.869-.124*load,.986-.015*load,down);
+     float crown=lerp(_R156Rotor.z,.310,.63);
+     float wall=smoothstep(_R156Rotor.z+.002,crown,radius)*(1-smoothstep(.297,.320,radius));
+     float sideLoad=saturate(.5+sign(p.x)*plane.x*1.83);
+     float bulge=patch*wall*(1.1-.2*sideLoad);
      p.x+=sign(p.x)*min(.0085,.38*d)*bulge;
      // Preserve the three recessed water channels even along the flat patch.
      float channel=abs(p.x)<.071 && radius>.319 ? max(0,.325-radius):0;
      float overlap=d-.325-dot(p,plane)+channel;
-     float softness=.002;
+     float softness=.0012+.00068*load;
      float ease=max(0,softness-abs(overlap));
      float lift=max(0,overlap)+ease*ease/(4*softness);
      p.yz+=plane.yz*(max(lift,.13*d*bulge)/max(.22,dot(plane.yz,plane.yz)));
-     float flatten=smoothstep(-.002,.006,overlap)*smoothstep(.297,.323,radius);
-     normal=lerp(normal,-plane,flatten*.83);
-     normal.yz+=plane.yz*bulge*(.29*radius-.083)*94*d/.012;
-     dye*=1-.31*smoothstep(.278,.323,-dot(p,plane));
+     float flatten=smoothstep(-softness,.0047,overlap)*smoothstep(.299,.323,radius);
+     normal=lerp(normal,-plane,flatten*.95);
+     normal.yz+=plane.yz*bulge*clamp((radius-crown)*16,-.24,.3)*d/.012;
+     float clearance=dot(p,plane)+.325-d;
+     dye*=1-.34*(1-smoothstep(.002,.035,clearance))-.12*patch;
     }
     o.ws=TransformObjectToWorld(p);o.pos=TransformWorldToHClip(o.ws);
     o.n=TransformObjectToWorldNormal(normal);o.local=i.p.xyz;
@@ -91,29 +100,63 @@ Shader "VRRacing/R155/Rims"
     float pixel=max(.00003,max(length(ddx(i.local)),length(ddy(i.local))));
     float nearby=1-smoothstep(.002,.009,pixel);
     float fine=1-smoothstep(.00045,.0027,pixel);
+    float fidelity=1-smoothstep(1.0,2.0,_R175Use.w);
+    float detailed=nearby*fidelity;
+    float wet=_Gallery>.5?0:saturate(_R11Wet.y);
+    float use=saturate(_R175Use.x);
+    float relief=0;
+    float satin=0;
     half3 radiant=0;
     half specMask=1;
     float motion=1-_R156Rotor.w;
     [branch] if(tyre && nearby>0){
      float angle=atan2(i.local.z,i.local.y)*.159154943;
+     // Resolve the two gradient channels in a rotating tyre frame.
+     float2 radial=i.local.yz/max(.01,radius);
+     float hand=sign(i.local.x);
+     float3 tangentWS=TransformObjectToWorldDir(float3(0,-radial.y,radial.x)*hand);
+     float3 radialWS=TransformObjectToWorldDir(float3(0,radial));
+     float2 distortion=0;
+     [branch] if(fine*detailed*motion*_R175Use.z>.002){
+      // Continuous at the angle wrap: eleven repetitions per revolution.
+      float2 uv=float2(angle*11,(radius+.22*width)*3.8);
+      float level=clamp(log2(pixel*1830),0,4);
+      float grit=SAMPLE_TEXTURE2D_LOD(_R175Mould,sampler_R175Mould,uv,level).a-.5;
+      float nib=SAMPLE_TEXTURE2D_LOD(_R175Mould,sampler_R175Mould,uv.yx*float2(1.93,2),level+.72).a-.5;
+      float fineWeight=fine*detailed*motion;
+      pigment*=1+fineWeight*(.48*grit+.31*nib);
+      gloss+=fineWeight*(.16*grit-.1*nib);
+      distortion=float2(grit,nib)*(.18*fineWeight);
+     }
      if(type<3.5){
-      // Fine mould ribs, raised twin cords and two densities of lettering-like
-      // relief. The bands scale with the free sidewall of each rim profile.
+      // Four sectors read in the outward direction on each handed wheel.
+      // The vehicle name row follows the car even after a rim swap.
       float height=.304-_R156Rotor.z;
       float wall=(radius-_R156Rotor.z)/height;
       float rings=abs(frac((radius-.286)*202)-.5);
       float rib=1-smoothstep(.055,.15+pixel*50,rings);
       float cords=min(abs(wall-.29),abs(wall-.83))*height;
       float bead=1-smoothstep(.00058,.00135+pixel,cords);
-      float band=1-smoothstep(.105,.14+pixel/height,abs(wall-.56));
-      float index=abs(frac(angle*8)-.5);
-      float slot=frac(angle*112+(wall-.56)*.98);
-      float ticks=1-smoothstep(.21,.29+pixel*13,abs(slot-.5));
-      float stamp=band*(1-smoothstep(.16,.21,index))*ticks*motion;
-      float edge=band*(1-smoothstep(.16,.21,index))*(.5-slot)*ticks;
-      float stipple=sin(angle*1608.495+radius*1963)*sin(radius*1590);
-      pigment*=1+nearby*(.29*bead+.46*stamp)+fine*(motion*(.56*edge+.083*stipple)-.20*rib);
-      gloss+=nearby*(.13*stamp+.085*bead);
+      float phase=angle*hand;
+      float quarter=round(phase*4);
+      float row=abs(quarter)>1.5?1+_Bay:quarter<-.5?13:quarter>.5?14:0;
+      float h=min(.043,.625*height)*(abs(quarter)==1?.74:1);
+      float arc=(phase-.25*quarter)*(6.2831853*radius);
+      float2 uv=float2(arc/(8*h),(wall-.55)*height/h)+.5;
+      float stamp=detailed*motion*_R175Use.z*(1-smoothstep(.083,.212,pixel/h));
+      [branch] if(stamp>.001&&all(uv>.004)&&all(uv<.996)){
+       uv.y=(uv.y+row)*.0625;
+       float mip=clamp(log2(pixel*30/h),0,2.4);
+       float3 mark=SAMPLE_TEXTURE2D_LOD(_R175Mould,sampler_R175Mould,uv,mip).rgb;
+       relief=mark.r*stamp;
+       distortion+=(mark.gb-.5)*(.84*stamp);
+      }
+      float divider=abs(abs(phase-quarter*.25)-.097);
+      float marker=(1-smoothstep(.0006,.00158+pixel/radius,divider))*
+                   (1-smoothstep(.03,.14,abs(wall-.55)))*motion;
+      pigment*=1+nearby*(.23*bead+.45*marker)-fine*.13*rib;
+      pigment+=float3(.026,.027,.028)*relief;
+      gloss+=nearby*.066*bead+.105*relief;
      }else{
       float shoulder=smoothstep(.076,.121,width);
       float lane=floor((width+.0255)/.051);
@@ -124,7 +167,16 @@ Shader "VRRacing/R155/Rims"
       float sipe=1-smoothstep(.025,.083+pixel*21,crossCut);
       pigment*=1+nearby*lerp(-.032,.06-.65*cut,motion)-motion*fine*sipe*.28;
       gloss*=1-.67*cut*nearby*motion;
+      // The centre grooves are in the mesh. Only add the mould cut
+      // normal to the blocks, leaving their water channels intact.
+      float groove=frac(phase)-.5;
+      distortion.x+=.103*sign(groove)*cut*(1-cut)*motion*detailed;
      }
+     float water=wet*nearby*(type<3.5?.52:1);
+     pigment*=1-.29*water;
+     gloss+=.108*water;
+     n=SafeNormalize(n+tangentWS*distortion.x+radialWS*distortion.y);
+     r=reflect(-v,n);
     }
     [branch] if(type>4.5 && type<5.5){
      float outer=_R156Rotor.y;
@@ -150,11 +202,20 @@ Shader "VRRacing/R155/Rims"
       bore=nearby*limit*lerp(.027,drill,motion);
       pigment*=1+nearby*motion*limit*bevel*(.20+.12*offsets.y/.004)-.93*bore;
       specMask=1-.955*bore;
-      float scoring=sin(radius*2870+sin(radius*423)*1.8);
-      float finePass=sin(radius*6421+scoring*.34);
-      float trackWear=sin(radius*919+sin(radius*73));
-      pigment*=1+nearby*.044*trackWear+fine*.086*scoring+.038*fine*fine*finePass;
-      gloss+=fine*(.079*scoring+.042*finePass);
+      // A polished pad path, scoring and a cooler unwiped peripheral lip.
+      // The bedding parameter integrates each rotor's own brake work.
+      float pad=smoothstep(.018,.135,track)*(1-smoothstep(.88,.986,track));
+      float scoring=sin(radius*2698+sin(radius*423)*1.8)*(1-smoothstep(.00046,.00135,pixel));
+      float finePass=sin(radius*5960+scoring*.34)*(1-smoothstep(.00018,.00068,pixel));
+      float trackWear=sin(radius*735+sin(radius*73));
+      float scratches=(.122*scoring+.067*finePass)*(.73+use);
+      float runout=sin(angle*18.8495559+track*3)*motion;
+      float wear=pad*use;
+      pigment*=1+nearby*(.057*trackWear+pad*.107-.137*(1-pad))+
+               detailed*(scratches+.122*wear+.076*runout*wear);
+      pigment*=lerp(float3(1,1,1),float3(.84,.70,.57),use*(1-pad)*.79);
+      gloss+=detailed*(.11*pad+scratches*.49+.097*wear-.074*(1-pad));
+      satin=pad*specMask*nearby;
      }
      pigment*=1-.32*edge;
      pigment*=lerp(half3(1,1,1),half3(1.19,.81,.52),smoothstep(.045,.30,warm));
@@ -162,6 +223,19 @@ Shader "VRRacing/R155/Rims"
      radiant=half3(1,.102,.013)*smoothstep(.38,.96,warm)*(.81+.57*annulus)*specMask;
      radiant+=half3(.51,.24,.027)*smoothstep(.78,1,warm)*specMask;
     }
+    // Preserve the authored spoke colour under a brushed clear finish.
+    bool alloy=(type>.5&&type<2.5)||(type>7.5&&type<8.5);
+    float face=smoothstep(.073,.116,width);
+    [branch] if(alloy&&nearby>0){
+     float lathe=sin(radius*1991+width*711)*(1-smoothstep(.00039,.00165,pixel));
+     float shoulder=1-smoothstep(.0013,.0054+pixel,abs(radius-_R156Rotor.z+.004));
+     float polish=nearby*(.63+.31*face);
+     float dust=use*(1-face*.82)*smoothstep(.056,.105,radius);
+     pigment*=1+.067*lathe*detailed-.32*dust;
+     gloss+=polish*(.085+.061*shoulder+.039*lathe)-.124*dust;
+     satin=polish*(type<1.5?1:.7);
+    }
+    gloss=clamp(gloss,.02,.965);
     half3 sky,key;
     float3 dir;
     half strip;
@@ -188,6 +262,23 @@ Shader "VRRacing/R155/Rims"
      env=env*.51+.68*R10Env(r,lerp(3.8,1.2,gloss))*sky;
     }
     lit+=(env*(.004+.218*metal)+key*flash*(.005+.33*metal))*specMask;
+    [branch] if(satin>.001){
+     float2 axis=i.local.yz/max(.002,radius);
+     float3 brush=TransformObjectToWorldDir(float3(0,-axis.y,axis.x));
+     float3 bisector=SafeNormalize(dir+v);
+     float streak=dot(brush,bisector);
+     float anis=exp2(-28*(1-saturate(dot(n,bisector)))-61*streak*streak);
+     float3 dye=alloy?lerp(float3(.80,.84,.90),pigment,.52):float3(.56,.57,.59);
+     float3 polish=sky*(.072+.107*fres+.269*strip)+key*(.054*flash+.24*anis);
+     // Narrow strip and broad softbox are in world space, even at rest.
+     if(_Gallery>.5){
+      float band=r.y+.18*r.x-.06*r.z;
+      float box=1-smoothstep(.031,.089,abs(abs(band)-.36));
+      polish+=key*box*.176+sky*(.087+.073*r.y);
+     }
+     lit+=polish*dye*(satin*(.38+.62*gloss));
+    }
+    lit+=relief*(sky*.008+key*.018*facing);
     if(tyre)lit*=1-.24*smoothstep(.34,.94,n.y);
     lit*=ao*(.9+.1*n.y);
     lit+=radiant;

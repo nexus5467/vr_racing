@@ -1,0 +1,13 @@
+R174 812 lock seated 231 vertices
+R174 812 R174Driver vertices=73179 triangles=133584
+R172 city upper=486 shops=216 trim=14040 ridges=10752
+R160 BENCH name=StreetCam175NewArcPhoto tier=3 target=3 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=False vsync=0 timings=True
+R174 TIER drive tick=115 slot=0 k=1 body=133584 wheels=25856 draw=25856 cabin=False near=6 mid=1 far=0 limit=6 swaps=6 ai=192162
+R173 WAKE tick=151 width=0 segments=0 mask=0 frames=0 bodies=0
+R172 ACTIVE tick=175 tier=3 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=18 mirrors=0 wet=0 cars=0
+R173 WAKE tick=222 width=0 segments=0 mask=0 frames=0 bodies=0
+R173 WAKE tick=300 width=0 segments=0 mask=0 frames=0 bodies=0
+R174 TIER drive tick=330 slot=0 k=1 body=133584 wheels=25856 draw=25856 cabin=False near=6 mid=1 far=0 limit=6 swaps=12 ai=209264
+R175 DISC tick=330 slot=0 texture=True wear=0.111978,0.112343,0.111544,0.112035
+R170 DATA slot=0 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True

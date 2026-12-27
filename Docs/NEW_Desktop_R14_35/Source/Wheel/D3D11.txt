@@ -1,0 +1,10 @@
+R162Rival.shader 0 0 b'vert' 14252 PASS
+R162Rival.shader 0 0 b'frag' 43476 PASS
+R162Rival.shader 1 0 b'vert' 14876 PASS
+R162Rival.shader 1 0 b'frag' 44032 PASS
+R162Rival.shader 0 0 b'roadVert' 12340 PASS
+R162Rival.shader 0 0 b'roadFrag' 636 PASS
+R155Rim.shader 0 0 b'vert' 12896 PASS
+R155Rim.shader 0 0 b'frag' 30128 PASS
+R155Rim.shader 1 0 b'vert' 9564 PASS
+R155Rim.shader 1 0 b'frag' 30540 PASS

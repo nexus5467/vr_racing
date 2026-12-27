@@ -1,0 +1,23 @@
+Optical SHA-256 b4cbe4cd0e90564e86596c4bc956606c9ffa7a19b65817cfe4f5cdbd54d97282
+4132 render vertices 7168 triangles 3588 welded locations min face area mm2 0.1452
+outer-inner mm 2.69983 2.7002
+722 render vertices 1216 triangles 610 welded locations min face area mm2 0.3871
+outer-inner mm 5.2499 5.25009
+lift degrees / covered samples / min outward gap mm / inside
+0.0 400 12.258 0
+0.525 400 12.231 0
+1.05 400 12.204 0
+1.575 400 12.174 0
+2.1 400 12.1 0
+2.625 400 12.027 0
+3.15 400 11.954 0
+3.675 400 11.881 0
+4.2 400 11.81 0
+4.725 400 11.739 0
+5.25 400 11.668 0
+5.775 400 11.598 0
+6.3 400 11.529 0
+6.825 400 11.46 0
+7.35 400 11.36 0
+7.875 400 11.257 0
+8.4 400 11.155 0

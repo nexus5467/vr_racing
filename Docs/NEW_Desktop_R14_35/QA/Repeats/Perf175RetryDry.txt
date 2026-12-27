@@ -1,0 +1,42 @@
+STAGE City t=0 kmh=0.1 real=0.11
+R160 BENCH name=Perf175RetryDry tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 EVENT ocean.request f=3 real=1.791700 ms=0.023 count=1
+R161 EVENT ocean.mirrorGrid f=20 real=4.290744 ms=0.001 count=25
+R161 EVENT ocean.ready f=37 real=4.457696 ms=2666.019 count=0
+R161 EVENT ocean.restore f=37 real=4.457854 ms=0.002 count=2
+R161 EVENT ocean.roots f=37 real=4.458596 ms=0.372 count=5
+R161 EVENT ocean.companion f=38 real=4.474696 ms=1.880 count=0
+R161 EVENT ocean.voices f=39 real=4.500932 ms=19.580 count=0
+R161 EVENT ocean.skins f=40 real=4.513154 ms=2.528 count=0
+R161 EVENT ocean.exitIndex f=45 real=4.545924 ms=0.001 count=946
+R161 EVENT ocean.detailFinished f=58 real=4.622106 ms=170.986 count=10037
+R161 EVENT ocean.primed f=79 real=4.723217 ms=0.001 count=25
+R161 EVENT ocean.rearSubmitted f=79 real=4.723261 ms=0.001 count=25
+R175 DISC tick=330 slot=0 texture=True wear=0.111978,0.112343,0.111544,0.112035
+STAGE Spiral t=1689 kmh=0.0 real=8.84
+STAGE Stone t=5041 kmh=123.3 real=17.27
+STAGE Exit t=6706 kmh=108.9 real=22.27
+STAGE Bridge t=7321 kmh=154.7 real=23.69
+STAGE Ocean t=8387 kmh=176.1 real=26.07
+R161 EVENT ocean.plan f=8555 real=28.010873 ms=0.016 count=392
+R161 EVENT ocean.escortOwned f=8555 real=28.010915 ms=0.001 count=1
+R161 EVENT ocean.planSlices f=8555 real=28.010923 ms=0.001 count=28
+R161 EVENT ocean.planPeakUs f=8555 real=28.010929 ms=0.001 count=565
+R161 EVENT ocean.lampIndex f=8597 real=28.090045 ms=0.059 count=2
+R175 DISC tick=8710 slot=0 texture=True wear=0.388449,0.389709,0.384289,0.385258
+R161 EVENT ocean.waveStart f=8740 real=28.358514 ms=0.001 count=392
+R161 EVENT ocean.sharedKey f=8752 real=28.402016 ms=0.002 count=1
+R161 EVENT ocean.waterline f=8752 real=28.402193 ms=0.001 count=0
+R161 EVENT ocean.keepSky f=8765 real=28.440811 ms=0.001 count=1
+R161 EVENT ocean.cut f=8773 real=28.467538 ms=0.260 count=946
+R161 EVENT ocean.children f=8797 real=28.539907 ms=0.001 count=392
+R161 EVENT ocean.early f=8797 real=28.539948 ms=0.001 count=3
+R161 EVENT ocean.rootPeakUs f=8797 real=28.539956 ms=0.001 count=304
+R161 EVENT ocean.waveFrames f=8797 real=28.539962 ms=0.001 count=52
+R161 EVENT ocean.peakMicroseconds f=8797 real=28.539967 ms=0.001 count=682
+R161 EVENT ocean.fullDepth f=8810 real=28.572952 ms=0.003 count=1
+STAGE Finale t=10840 kmh=140.3 real=32.27
+R161 EVENT ocean.mirrorViews f=10850 real=33.936427 ms=0.001 count=127
+R161 EVENT ocean.mirrorCulled f=10850 real=33.936467 ms=0.001 count=30
+R161 EVENT ocean.mirrorGuard f=10850 real=33.936474 ms=0.001 count=79
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13013 wall=36.64

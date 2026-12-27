@@ -53,6 +53,14 @@ Shader "VRRacing/R162/Rival" {
       float spin=_Gear.x*(.5*(_FrontHub.z+_RearHub.z)/a.z);
       q.yz=turn(q.yz,spin);
       n.yz=turn(n.yz,spin);
+      if((tag&1)==1){
+       // R14.35. Rivals have no wheel colliders. Limit decimated tyre
+       // vertices to their own support plane and soften the lower sidewall.
+       float shoulder=smoothstep(.871,.985,-q.y/a.z);
+       q.y=max(q.y,-a.z);
+       q.x+=sign(q.x)*.0023*shoulder;
+       n.y=lerp(n.y,-1,shoulder*.23);
+      }
      }
      if(front){q.xz=turn(q.xz,-_Gear.y);n.xz=turn(n.xz,-_Gear.y);}
      p=hub+q;local=q;
@@ -171,7 +179,22 @@ Shader "VRRacing/R162/Rival" {
       float stripe=1-smoothstep(.002,.007+fwidth(radius),abs(radius-rad*.847));
       base+=stripe*.022;
      }
-     metal=rim?.158:.013;
+     // Close cars reuse the same environment sample as the body.
+     // No hero-wheel texture fetches or extra per-opponent materials.
+     float proximity=1-smoothstep(6,18,dist);
+     if(rim){
+      float brush=exp2(-27*abs(abs(r.y+.12*r.z)-.34));
+      float side=smoothstep(.042,.11,abs(p.x));
+      base+=proximity*side*(.046+.13*brush)*float3(.72,.82,.98);
+      metal=.162+.069*proximity;
+     }else{
+      float wheelRadius=k<14?_FrontHub.z:_RearHub.z;
+      float contact=1-smoothstep(.006,.061,p.y+wheelRadius);
+      float bevel=1-smoothstep(.003,.008,abs(radius-wheelRadius*.896));
+      base*=1-.36*contact;
+      base+=proximity*bevel*.007;
+      metal=.013;
+     }
     }
     if(k>=18&&k<22){base=_Model<3?float3(.82,.046,.014):float3(.9,.27,.012);metal=.21;}
     if(k==22){base=_Entry.w>.5?float3(.017,.026,.044):float3(.80,.83,.85);metal=.23;}
@@ -256,7 +279,19 @@ Shader "VRRacing/R162/Rival" {
         float4 a=front?_FrontHub:_RearHub;
         float3 hub=float3(((corner&1)==0?-1:1)*a.x,a.z,a.y);
         float3 q=p-hub;
-        if(!fixedPart)q.yz=spinR(q.yz,_Gear.x*(.5*(_FrontHub.z+_RearHub.z)/a.z));
+        if(!fixedPart){
+            bool tyre=(tag&1)==1;
+            if(tyre&&_Model<.5){
+                float radius=length(q.yz);
+                q.yz*=lerp(1,a.z/max(.01,radius),smoothstep(.300,.344,radius));
+            }
+            q.yz=spinR(q.yz,_Gear.x*(.5*(_FrontHub.z+_RearHub.z)/a.z));
+            if(tyre){
+                float shoulder=smoothstep(.871,.985,-q.y/a.z);
+                q.y=max(q.y,-a.z);
+                q.x+=sign(q.x)*.0023*shoulder;
+            }
+        }
         if(front)q.xz=spinR(q.xz,-_Gear.y);
         p=hub+q;
     }else p.y+=_Gear.w;

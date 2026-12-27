@@ -14,6 +14,32 @@ namespace VRRacing.Desktop
         public static readonly string[] Brakes={"竞速红","明黄","钴蓝","烈橙"};
         static readonly Mesh[] cache=new Mesh[96];
         static int owners;
+        // NEW R14.35. The 12 fitted sets share one linear microdetail atlas.
+        // A raised stamp is encoded as height, two gradients and rubber grain.
+        static Texture2D mould;
+        static readonly int Stamp=Shader.PropertyToID("_R175Mould");
+        static readonly int Use=Shader.PropertyToID("_R175Use");
+        public bool SidewallReady=>surface&&mould&&surface.GetTexture(Stamp)==mould;
+        public float Wear(int i)=>corners[i].wear;
+        void FitMould(){
+            if(!mould){
+                var asset=Resources.Load<TextAsset>("R175Mould");
+                if(asset){
+                    var bytes=asset.GetData<byte>();
+                    if(bytes.Length==256*512*4){
+                        mould=new Texture2D(256,512,TextureFormat.RGBA32,true,true){
+                            name="R175 sidewall mould and compound",
+                            wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=1
+                        };
+                        mould.SetPixelData(bytes,0);
+                        mould.Apply(true,true);
+                    }
+                    Resources.UnloadAsset(asset);
+                }
+            }
+            if(mould)surface.SetTexture(Stamp,mould);
+            surface.SetVector(Use,new Vector4(.095f,1,mould?1:0,Fidelity));
+        }
         // Matching outer flange and friction track sizes in rim155.py, millimetres.
         static readonly float[] Flanges={253,227,247,259,217,235,251,246,239,207,243,196};
         static readonly float[] Discs={193,156,179,196,148,172,187,190,168,137,181,132};
@@ -31,7 +57,7 @@ namespace VRRacing.Desktop
             public MeshFilter rim,pad;
             public Renderer brake,rubber;
             public bool grounded;
-            public float load,compression,width,heat,power;
+            public float load,compression,width,heat,power,wear=.095f;
             public Vector3 normal,contact;
             public WheelCollider hub;
             public float radius,rotation,lateral;
@@ -49,6 +75,7 @@ namespace VRRacing.Desktop
             var right=Fetch(Style,false,false,level);
             for(int i=0;i<4;i++)corners[i].rim.sharedMesh=(i&1)==0?left:right;
             Fidelity=level;
+            surface.SetVector(Use,new Vector4(.095f,1,mould?1:0,level));
         }
         public int FaceCount(bool enabledOnly){
             int sum=0;
@@ -128,6 +155,7 @@ namespace VRRacing.Desktop
                 kit.wheelState=new MaterialPropertyBlock();
             }
             kit.surface=new Material(shader){name="R155 wheel set "+slot};
+            kit.FitMould();
             kit.surface.SetFloat("_Gallery",hall?1:0);kit.surface.SetFloat("_Bay",slot);
             root.TryGetComponent<PG.VehicleDamageController>(out var damage);
             for(int i=0;i<4;i++){
@@ -204,6 +232,12 @@ namespace VRRacing.Desktop
             near=show;
             for(int i=0;i<4;i++)corners[i].brake.enabled=show;
         }
+        // A visual bedding-in and dust parameter only. Keep one accumulator
+        // per rotor for this race. Neither force nor temperature is modified.
+        void Rub(Corner c){
+            float work=Mathf.Clamp(c.power,0,210000)*Time.fixedDeltaTime;
+            c.wear=Mathf.Clamp01(c.wear+work/(heatCapacity*18));
+        }
         void FixedUpdate(){
             if(gallery)return;
             // NEW R14.29. Preserve the existing renderer and property
@@ -215,6 +249,7 @@ namespace VRRacing.Desktop
                     var wheelState=heat.Wheels[k];
                     corners[k].power=wheelState.BrakeWatts;
                     corners[k].heat=wheelState.Glow;
+                    Rub(corners[k]);
                 }
                 return;
             }
@@ -228,6 +263,7 @@ namespace VRRacing.Desktop
                 var wheel=c.hub;
                 float rpm=Mathf.Abs(wheel.rpm);
                 c.power=wheel.enabled&&rpm>1?Mathf.Max(0,wheel.brakeTorque)*rpm*(Mathf.PI/30f):0;
+                Rub(c);
                 float loss=.031f+.0025f*airflow+.066f*c.heat*c.heat;
                 c.heat=Mathf.Clamp01((c.heat+dt*c.power/heatCapacity)/(1+dt*loss));
             }
@@ -235,7 +271,8 @@ namespace VRRacing.Desktop
         void SampleLoads(float dt){
             float gravity=Mathf.Max(1,Physics.gravity.magnitude);
             Vector3 up=transform.up;
-            float damp=1-Mathf.Exp(-dt*29);
+            float compress=1-Mathf.Exp(-dt*38);
+            float release=1-Mathf.Exp(-dt*22);
             for(int i=0;i<4;i++){
                 var c=corners[i];var w=c.hub;
                 if(!w.enabled||!w.GetGroundHit(out var hit)||Vector3.Dot(hit.normal,up)<.55f){
@@ -246,7 +283,7 @@ namespace VRRacing.Desktop
                 }
                 float resting=Mathf.Max(1,w.sprungMass*gravity);
                 float load=Mathf.Clamp(hit.force/resting,0,2.5f);
-                c.load=c.grounded?Mathf.Lerp(c.load,load,damp):load;
+                c.load=c.grounded?Mathf.Lerp(c.load,load,load>c.load?compress:release):load;
                 c.normal=hit.normal;c.contact=hit.point;c.grounded=true;
                 c.compression=deflection*c.radius*Mathf.Min(1.56f,Mathf.Sqrt(c.load));
             }
@@ -283,6 +320,7 @@ namespace VRRacing.Desktop
                 rotor.x=c.heat;
                 rotor.w=Mathf.SmoothStep(0,1,Mathf.InverseLerp(75,510,Mathf.Abs(rpm)));
                 wheelState.SetVector(Rotor,rotor);
+                wheelState.SetVector(Use,new Vector4(c.wear,c.load,mould?1:0,Fidelity));
                 c.rubber.SetPropertyBlock(wheelState);
             }
         }
@@ -290,6 +328,7 @@ namespace VRRacing.Desktop
             if(surface)Destroy(surface);
             if(--owners>0)return;
             for(int i=0;i<cache.Length;i++){if(cache[i])Destroy(cache[i]);cache[i]=null;}
+            if(mould){Destroy(mould);mould=null;}
             R155Rim.ReleaseSource();
         }
     }

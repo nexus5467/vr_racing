@@ -184,11 +184,11 @@ namespace VRRacing.Desktop
             float y=bottom+height*.79f;
             handle=new Vector3(shape.side*(x+.025f),y,rear+.184f)-Hinge.localPosition;
             if(split>0){
-                Bead(Hinge,x-.011f,y,rear+.184f,.067f,.044f,.197f,.019f,trim);
+                if(id!=0)Bead(Hinge,x-.011f,y,rear+.184f,.067f,.044f,.197f,.019f,trim);
                 lever=new GameObject("R157 handle pivot").transform;
                 lever.SetParent(Hinge,false);
                 lever.localPosition=Point(x+.023f,y+.008f,rear+.251f)-Hinge.localPosition;
-                Bead(lever,0,0,-.067f,.025f,.023f,.161f,.010f,satin);
+                if(id!=0)Bead(lever,0,0,-.067f,.025f,.023f,.161f,.010f,satin);
             }
             // Two rubber seals and a brushed insert, set above the carpet return.
             float plate=length*.51f;
