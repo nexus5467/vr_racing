@@ -1,0 +1,17 @@
+ 140  var f=R170Weather.GripAt(0);var g=R170Weather.LongitudinalAt(0);var h=R170Weather.DrainAt(0);
+ 142  if(j<440||j%8==0||stopAt>=0)
+ 143  met.WriteLine(System.FormattableString.Invariant($"{j},{stage},{m},{v*3.6f:F3},{side:F2},{hud.Elapsed:F2},{R170Weather.Mode},{R170Weather.Rain:F4},{R170Weather.Wet:F4},{R170Weather.WaterAt(p):F4},{f:F4},{g:F4},{h:F4},{R170Glass.Water:F3},{R170Glass.Mode},{R170Glass.Phase:F3},{R170Glass.Sweeps},{R170Weather.AiChecks},{R170Weather.AiYields},{r.Drops},{r.Sprays},{r.AiSprays},{r.LiveSpray},{r.DrawCalls},{r.Sound:F4}"));
+ 145  if(m>=16&&stopAt<0){
+ 146  brakeOrigin=brakePrevious=p;stopAt=j;
+ 147  rb.velocity=rb.velocity.normalized*(80f/3.6f);
+ 151  Acceleration=Horizontal=0;BrakeReverse=1;HandBrake=false;
+ 152  dist+=Vector3.Distance(brakePrevious,p);brakePrevious=p;
+ 153  if((v<.55f||Vector3.Dot(rb.velocity,car.transform.forward)<0)&&j>stopAt||j-stopAt>150){
+ 176  if(j==136)R170Weather.SetMode(2,true);
+ 177  if(j==296)R170Weather.SetMode(0,true);
+ 178  if(j==500){bool good=hud.Practising&&R170Weather.Rain==0&&R170Weather.Wet>0;EndWeather();Debug.Log("ROUND BENCH done="+good);enabled=false;Application.Quit(good?0:5);}
+ 639  Time.captureDeltaTime=.05f;Options();
+ 654  foreach(var row in File.ReadLines(Path.Combine(folder,alt?"right.csv":"routeL.csv"))){
+ 699  var p=rb.position;
+ 715  float v=rb.velocity.magnitude;
+ 719  int stage=stages[index];int m=(index-begins[stage])*2;

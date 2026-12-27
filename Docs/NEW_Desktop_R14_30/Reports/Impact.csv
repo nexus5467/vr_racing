@@ -1,0 +1,9 @@
+case,weather,difficulty,rank,checks,yields,sides,rears,rubs,aiHits,slides,recoveries
+Impact170WildRearPark,0,1,4,0,0,0,1,1,1,4,4
+Impact170WildCounterOuterSidePark,0,1,4,0,0,1,0,1,0,2,2
+Impact170WildLightSidePark,1,1,1,58743,0,0,0,0,0,0,0
+Impact170HeavyWildProRearPark,2,2,1,60103,6,0,0,0,1,2,2
+Impact170CycleWildCounterOuterSidePark,3,1,1,51840,1,0,0,0,1,2,2
+Impact170WildProLightChainRearPark,1,2,8,56884,0,0,0,0,0,0,0
+Impact170HeavyWildProSidePark,2,2,1,60103,6,0,0,0,1,2,2
+Impact170CycleWildOuterSidePark,3,1,1,51840,1,0,0,0,1,2,2

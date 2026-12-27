@@ -198,6 +198,16 @@ namespace VRRacing.Desktop
             // limit. Pace depends on the car and road, not the player's gap.
             float rate=road*(1+challenge*.034f)+style+
                 Mathf.Sin(.0105f*s+i*2.14f)*.38f-slope*.85f;
+            // The player may already be underwater while a trailing car is
+            // still on the exposed bridge. Sample each lane independently.
+            float risk=0;
+            if(R170Weather.HasFilm&&(stage<5||stage==5&&centre.x> -4599)){
+                var at=centre+right*a.lateral;
+                float preview=Mathf.Min(R164Course.End(stage)-2,s+Mathf.Clamp(a.speed*.43f,4,20));
+                float sampled=R170Weather.Risk(stage,at,Axis(a,preview)+right*a.lateral,a.speed);
+                risk=Mathf.MoveTowards(a.weatherRisk,sampled,dt*(sampled>a.weatherRisk?3.9f:1.65f));
+            }
+            a.weatherRisk=risk;
             if(stage==0)rate-=.17f;
             if(stage==1)rate-=.076f;
             if(stage==5&&a.alternate&&s>14676&&s<16376)rate*=1.0131f;
@@ -206,6 +216,12 @@ namespace VRRacing.Desktop
             if(i==0)rate-=.78f*(Ramp(16500,16700,s)-Ramp(19100,19300,s));
             float soon=R164Course.SpeedLimit(s+24)*(1+challenge*.034f);
             rate=Mathf.Min(rate,Mathf.Sqrt(soon*soon+480));
+            if(risk>0){
+                rate*=1-risk*(a.style==1?.087f:a.style==2?.094f:.105f);
+                float look=Mathf.Clamp(a.speed*(1.05f+.52f*risk),16,64);
+                float corner=R164Course.SpeedLimit(s+look)*(1+.034f*challenge)*(1-.13f*risk);
+                rate=Mathf.Min(rate,Mathf.Sqrt(corner*corner+look*(14-4.7f*risk)));
+            }
             float line=TrackLine(a,s);
             float contactSide=Vector3.Dot(centre+right*a.lateral-driver.transform.position,right);
             float aim=line;
@@ -239,11 +255,15 @@ namespace VRRacing.Desktop
             if(near&&a.rest<=0&&!occupied&&i!=4&&lead< -4&&lead> -20&&
                 Mathf.Abs(contactSide)>3.28f&&playerSpeed>12&&
                 playerSpeed<rate+1.4f&&s<Cloud+2100&&stage!=0){
-                a.battle=a.style==1?3.4f:2.9f;
-                a.rest=13+i*2;a.passing=true;AttackCount++;
+                if(risk>.52f&&Mathf.Abs(contactSide)<3.28f+risk*.91f){
+                    a.rest=1.1f;R170Weather.AiYields++;
+                }else{
+                    a.battle=a.style==1?3.4f:2.9f;
+                    a.rest=13+i*2;a.passing=true;AttackCount++;
+                }
             }
             if(a.battle>0){
-                rate+=a.style==1?2.9f:a.style==2?2.35f:1.85f;
+                rate+=(a.style==1?2.9f:a.style==2?2.35f:1.85f)*(1-.53f*risk);
                 a.action=1;
             }
             if(a.passing&&(lead>3.4f||lead< -29||a.rest<=0)){
@@ -253,6 +273,7 @@ namespace VRRacing.Desktop
             if(near&&Mathf.Abs(lead)<21&&Mathf.Abs(contactSide)<4.5f){
                 float dir=contactSide>=0?1:-1;
                 float space=ComfortProtected?3.8f:Level==0?3.94f:Level==2?3.20f:3.4f;
+                space+=.32f*risk;
                 float reserve=dir*(space-Mathf.Abs(contactSide));
                 if(Mathf.Abs(contactSide)<space){
                     aim=dir>0?Mathf.Max(aim,a.lateral+reserve):Mathf.Min(aim,a.lateral+reserve);
@@ -262,8 +283,9 @@ namespace VRRacing.Desktop
                 // accelerate away before the two mirror lines have met.
                 if(Mathf.Abs(contactSide)<2.76f&&!SideBySide(a,s,lead,contactSide,playerSpeed)&&
                     !Contested(a,s,lead+a.speed*dt,contactSide,playerSpeed)){
-                    if(lead<0&&-lead<9+Mathf.Pow(Mathf.Max(0,a.speed-playerSpeed),2)*.034f)
-                        rate=Mathf.Min(rate,Mathf.Max(0,playerSpeed+(-lead-8)*1.2f));
+                    float margin=risk*Mathf.Min(9,a.speed*.24f);
+                    if(lead<0&&-lead<9+margin+Mathf.Pow(Mathf.Max(0,a.speed-playerSpeed),2)*(.034f+.015f*risk))
+                        rate=Mathf.Min(rate,Mathf.Max(0,playerSpeed+(-lead-8-margin)*1.2f));
                     if(lead>=0&&lead<8)rate=Mathf.Max(rate,playerSpeed+1.5f);
                 }
             }
@@ -312,7 +334,7 @@ namespace VRRacing.Desktop
             float old=a.speed;
             float acceleration=i==0?6.05f:i==1?6.55f:i==2?6.3f:i==3?5.95f:i==5?5.86f:i==6?6.62f:6.12f;
             acceleration=Reapply(a,s,rate,dt,acceleration);
-            a.speed=Mathf.MoveTowards(old,rate,dt*(rate<old?11:acceleration));
+            a.speed=Mathf.MoveTowards(old,rate,dt*(rate<old?11-2.2f*risk:acceleration*(1-.14f*risk)));
             float ds=a.speed*dt;
             if(dt>0)AdvanceSafely(a,s,facing,right,centre,dt,oldX,ref ds);
             float next=s+ds;

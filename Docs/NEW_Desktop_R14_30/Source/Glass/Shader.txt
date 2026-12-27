@@ -1,0 +1,10 @@
+Resources/R13Screen.shader
+0 0 b'paneVert' 8096
+0 0 b'frag' 37664
+1 0 b'paneVert' 4852
+1 0 b'frag' 38140
+Extra/Assets/NEW_R08_Race/Materials/R08Windscreen.shader
+0 0 b'vert' 7860
+0 0 b'frag' 27684
+1 0 b'vert' 4660
+1 0 b'frag' 26996

@@ -84,7 +84,7 @@ Shader "VRRacing/TrackSurface"
             #include "../../../../NEW_R10/Shaders/R160Light.hlsl"
             #define R160_PAVED
             #include "../../../../NEW_R10/Shaders/R160Asphalt.hlsl"
-            float4 _R11Wet;
+            float4 _R11Wet,_R170Water;
 
             struct Attributes
             {
@@ -257,14 +257,43 @@ Shader "VRRacing/TrackSurface"
                 half4 color = UniversalFragmentPBR(inputData, surf);
                 if (_R11Wet.y > .002 && _Markings > .5 && facingUp > .55)
                 {
-                    float2 uv = i.uv1;
-                    float pool = .5 + .28*sin(uv.y*.618 + 8*sin(uv.x*9)) + .22*sin(uv.y*.21 - uv.x*69);
-                    float water = (.38 + .62*smoothstep(.19,.79,pool))*_R11Wet.y;
-                    float fres = pow(1.0-saturate(dot(normalWS,inputData.viewDirectionWS)),4);
-                    float3 ray = reflect(-inputData.viewDirectionWS,normalWS);
-                    float3 sky = R10Env(ray,lerp(3.6,1.92,water));
-                    sky=lerp(sky,float3(.34,.44,.53),.56*smoothstep(.01,.48,ray.y));
-                    color.rgb = color.rgb*(1-.39*water)+sky*(.068+.41*fres)*water;
+                    // NEW R14.30. Sample the same metre-space puddles as
+                    // R170Weather.Pool. Stay inside the asphalt, retain paint.
+                    float2 p=i.positionWS.xz;
+                    float depth=.50+.21*sin(p.x*.75+p.y*.24)
+                        +.21*sin(p.y*.93-p.x*.16)+.08*sin(2.21*p.x+1.26*p.y);
+                    float puddle=smoothstep(.52,.90,depth)*_R170Water.x;
+                    float rain=_R11Wet.x,film=_R11Wet.y;
+                    float edge=min(i.uv1.x,1-i.uv1.x);
+                    float asphalt=smoothstep(_CurbWidth,_CurbWidth+.005,edge);
+                    float unpainted=1-smoothstep(.16,.56,max(albedo.r,max(albedo.g,albedo.b)));
+                    float coverage=asphalt*lerp(.23,1,unpainted);
+                    float range=distance(GetCameraPositionWS(),i.positionWS);
+                    float nearWeight=1-smoothstep(23,74,range);
+                    puddle*=nearWeight;
+                    float3 underlying=normalize(i.normalWS);
+                    float3 smoothN=lerp(normalWS,underlying,.27*film+.68*puddle);
+                    // Small crown ripples settle as soon as the rain stops.
+                    // Two broad waves on the common world grid, no per-eye noise.
+                    UNITY_BRANCH if(_R170Water.y<.5 && rain>0 && range<24){
+                        float2 wave=sin(float2(p.x*9.3+p.y*6.4,p.y*11.4-p.x*8.7)
+                            +_Time.y*float2(-4.1,5.7));
+                        smoothN.xz+=.013*rain*puddle*wave*(1-smoothstep(11,24,range));
+                    }
+                    smoothN=normalize(smoothN);
+                    float fres=1-saturate(dot(smoothN,inputData.viewDirectionWS));
+                    fres*=fres;fres*=fres;
+                    float3 ray=reflect(-inputData.viewDirectionWS,smoothN);
+                    float3 sky=R10Env(ray,lerp(4.42,1.57,puddle)+_R170Water.y*.52);
+                    float dusk=saturate(_R146Journey.x);
+                    float3 overcast=lerp(float3(.292,.364,.43),float3(.111,.13,.214),dusk);
+                    sky=lerp(sky,overcast,rain*(.19+.65*smoothstep(.026,.48,ray.y)));
+                    sky=min(sky,float3(.61,.64,.70));
+                    // Concentrate highlights in pools. Do not wash out markings.
+                    float returnLight=(film*.35+puddle*.65)*(.052+.39*fres)
+                        *lerp(.37,1,nearWeight);
+                    float shade=.39*film+.14*puddle;
+                    color.rgb=lerp(color.rgb,color.rgb*(1-shade)+sky*returnLight,coverage);
                 }
                 float rangeWS=distance(GetCameraPositionWS(),i.positionWS);
                 if(i.positionWS.x> -1540)

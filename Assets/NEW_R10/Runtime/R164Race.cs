@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
 using XRDevices=UnityEngine.XR.InputDevices;
@@ -15,7 +15,7 @@ namespace VRRacing.Desktop
         static readonly string[] Levels={"轻松","标准","挑战"};
         static readonly string[] Contacts={"休闲","标准","激烈"};
         static readonly string[] Regions={"城市","盘山","石林","山口","大桥","海底","终章"};
-        static readonly float[] scratch=new float[12*3*8*3*3];
+        static readonly float[] scratch=new float[12*3*8*3*3*4];
         static bool loaded,isolated;
         static int difficulty,field,contact;
         public static int ContactLevel {get{Init();return contact;}}
@@ -89,7 +89,7 @@ namespace VRRacing.Desktop
         // (288..575) records. New fields never overwrite these keys.
         static int Record(int slot,int level,int part,int size,int strength){
             int mode=strength==1?0:strength==0?1:2;
-            return ((mode*3+(size-4)/2)*12*3+slot*3+level)*8+part;
+            return ((mode*3+(size-4)/2)*12*3+slot*3+level)*8+part+R170Weather.Mode*(12*3*8*3*3);
         }
         static float Read(int slot,int level,int part,int size,int strength){
             if(!ValidSize(size)||(uint)strength>=3)return -1;
@@ -162,7 +162,27 @@ namespace VRRacing.Desktop
         R165StartGate gate;
         double clock,remaining;
         float fieldTime,contactTime,green;
-        bool fieldHeld,contactHeld,justLaunched;
+        bool fieldHeld,contactHeld,justLaunched,weatherChord;
+        float weatherTime;
+        internal void WeatherChanged(){
+            if(Started&&!Finished)Practising=true;
+            if(!Finished)RefreshBest();
+            Notify("天气    "+R170Weather.Name+(Started?"    练习场次":""),2f);
+        }
+        internal bool HoldWeather(bool left,bool right,float dt){
+            if(!left&&!right){weatherTime=0;weatherChord=false;return false;}
+            if(!left||!right){
+                if(!weatherChord)weatherTime=0;
+                return weatherChord;
+            }
+            if(weatherChord)return true;
+            weatherTime+=Mathf.Max(0,dt);
+            if(weatherTime>=1){
+                weatherChord=true;
+                R170Weather.SetMode((R170Weather.Mode+1)%4,true);
+            }
+            return true;
+        }
         float startedAt;
         float lastProgress,lastZ,lastSplit,noticeTime,quiet,changedFor,padTime,cueDelay;
         int confirmed=3,candidate=3,notified=3;
@@ -246,6 +266,9 @@ namespace VRRacing.Desktop
             return CycleContact();
         }
         void RefreshBest(){PreviousBest=Best(Slot,Difficulty);}
+        public static void Toast(string message){
+            if(Current&&!Current.Finished)Current.Notify(message,1.8f);
+        }
         void Notify(string text,float duration){
             notice=text;noticeTime=duration;
         }
@@ -274,10 +297,12 @@ namespace VRRacing.Desktop
             if(key!=null&&key.f12Key.wasPressedThisFrame)CycleContact();
             if(xr){
                 bool hold=XRDevices.GetDeviceAtXRNode(XRNode.LeftHand).TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var x)&&x;
-                if(!simulate||hold)HoldDifficulty(hold,Mathf.Min(Time.unscaledDeltaTime,.1f));
                 var right=XRDevices.GetDeviceAtXRNode(XRNode.RightHand);
                 bool select=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var a)&&a;
-                if(!simulate||select)HoldFieldSize(select,Mathf.Min(Time.unscaledDeltaTime,.1f));
+                float holdDt=Mathf.Min(Time.unscaledDeltaTime,.1f);
+                bool weather=!DifficultyLocked&&!R148Drive.Starting&&HoldWeather(hold,select,holdDt);
+                if(!simulate||hold)HoldDifficulty(!weather&&hold,holdDt);
+                if(!simulate||select)HoldFieldSize(!weather&&select,holdDt);
                 bool change=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton,out var b)&&b;
                 if(!simulate||change)HoldContactLevel(change,Mathf.Min(Time.unscaledDeltaTime,.1f));
             }

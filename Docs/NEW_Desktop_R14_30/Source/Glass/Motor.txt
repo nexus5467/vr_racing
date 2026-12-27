@@ -1,0 +1,6 @@
+Hz auto-dry auto-light-0 auto-light-120 auto-heavy off intermittent low high park/dry
+30 0 11 13 38 0 8 23 38 PASS
+60 0 11 13 38 0 8 23 38 PASS
+72 0 11 13 38 0 8 23 38 PASS
+90 0 11 13 38 0 8 23 38 PASS
+120 0 11 13 38 0 8 23 38 PASS

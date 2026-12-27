@@ -121,7 +121,7 @@ namespace VRRacing.Desktop
                 side=a.lateral-Vector3.Dot(driver.transform.position-Axis(a,at),R164Course.Right(at));
             }
             if(w.state==0){
-                if(!occupied)CoverLine(a,lead,side,speed,ref aim,ref shift);
+                if(!occupied&&a.weatherRisk<.58f)CoverLine(a,lead,side,speed,ref aim,ref shift);
                 if(w.lockout>0||a.shield>0||a.action==2||a.lift>0)return;
                 // Find the nearest viable wake, including the human car.
                 float nearest=43;
@@ -160,6 +160,12 @@ namespace VRRacing.Desktop
                 float margin=half+(ComfortProtected?.98f:Level==0?.86f:.57f);
                 float safeLine=x+sign*Mathf.Max(Mathf.Abs(lane-x),margin+.26f);
                 float reserve=12+Mathf.Max(0,closing)*1.16f+Mathf.Max(0,closing)*Mathf.Max(0,closing)/18;
+                // A rain plume raises the minimum gap for a new move.
+                // Leave committed passes to the normal corridor checks.
+                reserve+=a.weatherRisk*(3.8f+.16f*Mathf.Max(0,closing));
+                if(a.weatherRisk>.48f&&gap<reserve&&Mathf.Abs(diff)<half+.61f){
+                    R170Weather.AiYields++;AbortTow(w);return;
+                }
                 bool fixedQueue=id>=0&&a.rank>=4&&IsLeader(a,front);
                 // At long range a driver may tuck in, but keeps an escape
                 // route, a closing-speed reserve and the original lane order.
@@ -182,7 +188,7 @@ namespace VRRacing.Desktop
                     w.line=safeLine;w.start=a.lateral;w.timer=0;w.state=2;
                     AttackCount++;
                 }else if(!occupied&&gap>reserve&&exposure>0&&a.lift<=0){
-                    w.gain=exposure*(.51f+1.16f*w.charge);
+                    w.gain=exposure*(.51f+1.16f*w.charge)*(1-.67f*a.weatherRisk);
                 }
             }
             if(w.state==2){

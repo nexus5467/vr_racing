@@ -29,10 +29,11 @@ namespace VRRacing.Desktop
         public static void Install(R169Thermal t){
             if(!t||t.GetComponent<R169Effects>())return;
             t.gameObject.AddComponent<R169Effects>().thermal=t;
+            if(!t.GetComponent<R170Rain>())t.gameObject.AddComponent<R170Rain>();
         }
 
         [StructLayout(LayoutKind.Sequential)]
-        struct V {
+        internal struct V {
             public Vector3 p;public Vector4 uv,extra;
             public V(Vector3 position,float s,float t,float weight,float birth,Vector4 aux){
                 p=position;uv=new Vector4(s,t,weight,birth);extra=aux;
@@ -40,7 +41,7 @@ namespace VRRacing.Desktop
         }
         // The geometry data never runs through a particle-system pool. Only the
         // contiguous ranges written since the last submission are uploaded.
-        sealed class Batch {
+        internal sealed class Batch {
             readonly V[] v;readonly float[] expiry;
             readonly GameObject root;readonly Mesh mesh;readonly Material mat;
             readonly MeshRenderer render;readonly int limit;
@@ -186,7 +187,7 @@ namespace VRRacing.Desktop
             float travel=(q-w.at).magnitude;
             if(w.touching&&!Connected(travel,time-w.stamp,speed,Vector3.Dot(w.normal,n)))Cut(ref w);
             float hot=Mathf.InverseLerp(34,112,p.TyreC);
-            float opacity=Mathf.InverseLerp(.12f,.83f,slip)*Mathf.Lerp(.53f,.86f,hot);
+            float opacity=(1-.86f*R170Weather.Wet)*Mathf.InverseLerp(.12f,.83f,slip)*Mathf.Lerp(.53f,.86f,hot);
             float half=Mathf.Clamp(p.Width*.46f,.072f,.176f);
             Vector3 across=Vector3.Cross(n,p.Forward).normalized;
             if(!w.touching){
@@ -206,7 +207,7 @@ namespace VRRacing.Desktop
                 Strip(q+axis*half,1,next,opacity,time),
                 Strip(q-axis*half,-1,next,opacity,time));
             Segments++;LongestSegment=Mathf.Max(LongestSegment,travel);
-            float smoke=Mathf.InverseLerp(.245f,.87f,slip);
+            float smoke=(1-R170Weather.Wet)*Mathf.InverseLerp(.245f,.87f,slip);
             float density=smoke*(low?.67f:vr?1.02f:1.68f)*Mathf.Lerp(.76f,1.3f,hot);
             w.cloudBudget=Mathf.Min(w.cloudBudget+travel*density,low?1.75f:3.75f);
             int spawn=(int)w.cloudBudget;w.cloudBudget-=spawn;
@@ -261,8 +262,8 @@ namespace VRRacing.Desktop
             float pitch=Mathf.InverseLerp(5,58,velocity/Mathf.Max(weight,.001f));
             float level=(mix?mix.FXLevel:.55f)*(vr?.80f:1f);
             Voices=0;
-            Sound(grit,level*.28f*Scrub,.81f+.40f*pitch,centre);
-            Sound(shear,level*.235f*Squeal,.84f+.23f*pitch+.105f*Squeal,centre);
+            Sound(grit,level*(.28f-.13f*R170Weather.Wet)*Scrub,.81f+.40f*pitch,centre);
+            Sound(shear,level*(.235f-.182f*R170Weather.Wet)*Squeal,.84f-.124f*R170Weather.Wet+.23f*pitch+.105f*Squeal,centre);
             DrawCalls=marks==null?0:marks.Submit(time,transform.position)+clouds.Submit(time,transform.position);
         }
         void OnDisable(){if(Current==this)Current=null;ResetEffects();}

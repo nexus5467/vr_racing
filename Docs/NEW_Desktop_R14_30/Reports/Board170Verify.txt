@@ -1,0 +1,32 @@
+R168 SURFACE slot=1 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=2 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=3 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=4 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=5 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=6 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=7 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=8 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=9 panels=8 verifiedOrAdjusted=112 clones=8
+R168 SURFACE slot=10 panels=8 verifiedOrAdjusted=132 clones=8
+R168 SURFACE slot=11 panels=3 verifiedOrAdjusted=76 clones=3
+R170 BOARD quick=False warm=True
+R170 ENTER seconds=8.598 resources=4 read=401305428
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=545 real=10.702514 ms=0.078 count=0
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.000 sinceBoard=9.791
+R161 EVENT bridge.ready f=549 real=10.812605 ms=110.170 count=0
+R161 EVENT ocean.request f=549 real=10.814822 ms=0.007 count=1
+R161 EVENT bridge.lods f=583 real=11.375178 ms=564.315 count=612
+R161 EVENT bridge.detailFinished f=599 real=11.640064 ms=829.942 count=8141
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.000 sinceBoard=10.826
+R161 EVENT ocean.ready f=611 real=11.845821 ms=1031.006 count=0
+R161 EVENT ocean.restore f=611 real=11.845925 ms=0.002 count=2
+R161 EVENT ocean.roots f=611 real=11.846372 ms=0.161 count=5
+R161 EVENT ocean.companion f=612 real=11.858800 ms=1.698 count=0
+R161 EVENT ocean.voices f=613 real=11.891557 ms=18.698 count=0
+R161 EVENT ocean.skins f=614 real=11.895744 ms=2.478 count=0
+R161 EVENT ocean.exitIndex f=619 real=11.976635 ms=0.001 count=946
+R161 EVENT ocean.detailFinished f=632 real=12.193091 ms=349.185 count=10037
+R148 ignition t=0.921
+R148 ready slot=0 engine=True rpm=700 t=3.943
+ROUND BENCH done=True quick=False drive=True scenes=3 seconds=15.741

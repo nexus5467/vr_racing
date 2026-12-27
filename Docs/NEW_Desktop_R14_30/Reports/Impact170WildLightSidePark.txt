@@ -1,0 +1,15 @@
+STAGE City t=0 kmh=0.1 real=0.14
+STAGE Spiral t=1693 kmh=0.0 real=4.19
+STAGE Stone t=5046 kmh=123.4 real=10.47
+STAGE Exit t=6711 kmh=108.9 real=13.69
+STAGE Bridge t=7326 kmh=154.7 real=14.81
+STAGE Ocean t=8395 kmh=175.6 real=16.55
+STAGE Finale t=10849 kmh=140.3 real=21.69
+R164 DOCK initial speed=147.49 active=True position=1
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=1.714 wide=0 settled=-1.0000
+R170 DATA slot=0 mode=1 checks=58743 yields=0 sprays=28778 ai=7248 wipes=186 long=0.8965 water=0.123 drainage=0.2435 practice=False
+R164 RESULT Impact170WildLightSidePark stageMask=127 gates=14 launches=1 finished=True elapsed=634.694 slot=0 level=1 P=1 gap=0.000 pass=7 loss=3 chimes=11 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 DOCK time=37.95 stable=0.000000 P=1/1 parked=True gap=0.78 side=0.00 AI=True/True/True
+R166 HIT mode=2 attack=10 blocks=24 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=43 blocks=24 rubs=0 lift=178 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13532 wall=25.93

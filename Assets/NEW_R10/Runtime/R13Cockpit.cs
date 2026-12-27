@@ -262,6 +262,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalVector(Volume,new Vector4(origin.x,origin.y,origin.z,inside&&field?1:0));
             Shader.SetGlobalMatrix(Local,car.transform.worldToLocalMatrix);
             AnimateControls();
+            R170Glass.Tick(SpeedKph,inside);
         }
         // Calibrated from the packed CAB3 channels, not the order in the gallery.
         Transform wheelVisual;
@@ -389,6 +390,7 @@ namespace VRRacing.Desktop
         }
         void Clear()
         {
+            R170Glass.Reset();
             if(oldControls!=null)for(int k=0;k<oldControls.Length;k++)
                 if(oldControls[k])oldControls[k].forceRenderingOff=hidden[k];
             oldControls=null;

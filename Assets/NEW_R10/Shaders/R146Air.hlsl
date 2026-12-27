@@ -43,7 +43,10 @@ float3 R146Day(float3 c,float3 p,float3 n,float d,float weight){
     float3 outRGB=c*lerp(key,fill,dark*weight);
     float valley=1-smoothstep(32,520,p.y);
     float air=smoothstep(65,790,d)*(.24+.14*valley);
-    return lerp(outRGB,float3(.238,.351,.471),air);
+    // NEW R14.30. Shorter, cooler aerial perspective beyond the braking zone.
+    float veil=_R146Atlas.w*smoothstep(38,307,d);
+    float3 haze=lerp(float3(.238,.351,.471),float3(.243,.295,.351),_R146Atlas.w);
+    return lerp(outRGB,haze,air+(1-air)*veil*.47);
 }
 float R146Hash(float2 p){
     float3 v=frac(p.xyx*float3(.1031,.1030,.0973));

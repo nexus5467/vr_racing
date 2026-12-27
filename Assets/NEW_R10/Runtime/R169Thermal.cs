@@ -135,6 +135,7 @@ namespace VRRacing.Desktop
             for(int i=0;i<4;i++){
                 ref var c=ref axles[i];
                 if(c.wheel&&c.maxTorque>0)c.wheel.MaxBrakeTorque=c.maxTorque;
+                R170Weather.ResetWheel(i);
                 Clear(ref Wheels[i]);
             }
         }
@@ -164,12 +165,13 @@ namespace VRRacing.Desktop
                 bool contact=!cut&&w&&wc&&wc.enabled&&w.isActiveAndEnabled&&w.IsGrounded;
                 WheelHit hit=contact?w.GetHit:default;
                 contact=contact&&hit.force>0&&Vector3.Dot(hit.normal,up)>.47f;
-                if(!contact)Clear(ref p);
+                if(!contact){Clear(ref p);R170Weather.ResetWheel(i);}
                 else{
                     p.Grounded=true;p.Point=hit.point;p.Normal=hit.normal;
                     p.Forward=hit.forwardDir;p.Velocity=body.GetPointVelocity(p.Point);
                     float force=Mathf.Clamp(hit.force,0,Mathf.Max(1,wc.sprungMass)*22.6f);
                     p.Load=force/Mathf.Max(1,wc.sprungMass*9.81f);
+                    R170Weather.Contact(i,Slot,p.Point,speed,p.Load,soft,dt);
                     float across=Vector3.Dot(hit.sidewaysDir,p.Velocity);
                     float rolling=Mathf.Abs(Vector3.Dot(p.Forward,p.Velocity));
                     float rate=Mathf.Abs(wc.rpm)*(Mathf.PI/30f);
@@ -197,12 +199,13 @@ namespace VRRacing.Desktop
                 p.Fade=c.state.fade;p.Grip=c.state.grip;
                 // Work from the immutable configured torque, never the
                 // previous wheel's ramped or ABS-modulated brakeTorque.
-                if(w&&c.maxTorque>0)w.MaxBrakeTorque=c.maxTorque*p.Fade;
-                if(contact&&speed>3f&&Mathf.Abs(p.Grip-1)>.0008f){
+                float lateral=R170Weather.GripAt(i),drive=R170Weather.LongitudinalAt(i);
+                if(w&&c.maxTorque>0)w.MaxBrakeTorque=c.maxTorque*p.Fade*(.24f+.76f*drive);
+                if(contact&&speed>3f&&(Mathf.Abs(p.Grip-1)>.0008f||drive<.9999f)){
                     // PG.Wheel resets both base curves every FixedUpdate,
                     // R168Drift and R167Grip finish before this component.
                     var s=wc.sidewaysFriction;var f=wc.forwardFriction;
-                    s.stiffness*=p.Grip;f.stiffness*=p.Grip;
+                    s.stiffness*=p.Grip*lateral;f.stiffness*=p.Grip*drive;
                     wc.sidewaysFriction=s;wc.forwardFriction=f;
                 }
                 PeakTyreC=Mathf.Max(PeakTyreC,p.TyreC);

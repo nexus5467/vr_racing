@@ -90,6 +90,7 @@ namespace VRRacing.Desktop
             public bool challenged,passed,slipped,contest,duel;
             public int number;
             public float lateral,hold,battle,rest;
+            public float weatherRisk;
             public bool portal,alternate,joining,passing;
             public float draft,shield,scuff,lift;
             public float slip,skidTime,skidAngle,skidAway,impactLock,blockRest;

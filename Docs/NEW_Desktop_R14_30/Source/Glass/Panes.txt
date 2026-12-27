@@ -1,0 +1,14 @@
+catalogue_id seat blades side_panes nominal_grid_inside_of_289
+0 LHD 2 0 289
+1 LHD 2 2 289
+3 LHD 2 2 289
+4 LHD 1 2 289
+6 LHD 2 2 289
+7 LHD 2 2 289
+9 LHD 2 2 289
+10 LHD 1 2 289
+12 LHD 2 2 289
+13 RHD 2 2 289
+15 RHD 2 2 289
+17 LHD 2 2 289
+inverse timing max phase error (double) 2.631228568361621e-14

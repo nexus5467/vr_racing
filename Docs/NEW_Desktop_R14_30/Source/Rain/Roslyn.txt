@@ -1,0 +1,6 @@
+NEW R14.30 / Windows / Tuanjie 2022.3.62t20 / Roslyn full player assembly
+Time 2026-12-27T15:06:39.5067905+08:00
+Command dotnet csc.dll @test.rsp, -warn:1, full compile based on player Assembly-CSharp.rsp with staged Runtime substitutions
+Only touched E drive for output. No launch or headset test.
+Compiler exit 0
+BAEE8FD5249982F599BB57B1B58B4EA9C1E6D1332E05832B1DF943ABFA626F0C

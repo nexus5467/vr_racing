@@ -14,26 +14,28 @@ namespace VRRacing.Desktop
         Material cloud, streak;
         Transform dome, drops;
         Mesh particles;
-        float water, road, wipe, message;
-        public bool Requested {get; private set;}
+        float water,road,wipe;
+        public bool Requested=>R170Weather.Mode!=0;
+        public static int ActiveDrops {get;private set;}
         public void Toggle()
         {
-            Requested=!Requested;
-            message=Time.unscaledTime+2.4f;
+            var race=R164Race.Current;
+            if(race&&(race.CountingDown||race.Finished))return;
+            R170Weather.SetMode((R170Weather.Mode+1)%4,true);
         }
         void Start()
         {
+            R170Weather.Begin();
             director=FindObjectOfType<XrViewDirector>();
             mix=FindObjectOfType<R09Soundscape>();
         }
         void Update()
         {
             var keys=Keyboard.current;
-            if(keys!=null&&keys.f4Key.wasPressedThisFrame&&!keys.leftAltKey.isPressed&&!keys.rightAltKey.isPressed&&director&&!director.XrActive)Toggle();
-        }
-        void OnGUI()
-        {
-            if(message>Time.unscaledTime)GUI.Box(new Rect(18,59,320,35),Requested?"F4    /    Rain in daylight sectors":"F4    /    Clear");
+            if(keys!=null&&keys.f4Key.wasPressedThisFrame&&!keys.leftAltKey.isPressed&&!keys.rightAltKey.isPressed&&Time.timeScale>0&&!AudioListener.pause)Toggle();
+            var thermal=R169Thermal.Current;
+            var point=thermal?thermal.transform.position:R164Course.Point(R164Course.PlayerMetres);
+            R170Weather.Tick(point);
         }
         Transform Layer(string label,Mesh mesh,Material material)
         {
@@ -52,7 +54,7 @@ namespace VRRacing.Desktop
             streak=new Material(Resources.Load<Shader>("R11Rain"));
             dome=Layer("Storm front",Resources.GetBuiltinResource<Mesh>("Cube.fbx"),cloud);
             dome.localScale=Vector3.one*16;
-            const int n=1080;
+            const int n=1680;
             var v=new Vector3[n*4];var uv=new Vector2[v.Length];var t=new int[n*6];
             var rng=new System.Random(113);
             for(int i=0;i<n;i++){
@@ -69,29 +71,31 @@ namespace VRRacing.Desktop
         }
         void LateUpdate()
         {
-            if(!mix||!director||!director.ActiveCamera)return;
-            bool outside=!director.XrActive&&(mix.Zone==R09Zone.City||mix.Zone==R09Zone.Ridge||mix.Zone==R09Zone.Karst);
-            if(!outside){road=water=wipe=0;}
-            else{
-                water=Mathf.MoveTowards(water,Requested?1:0,Time.deltaTime*.79f);
-                road=Mathf.MoveTowards(road,water,Time.deltaTime*(water>road?.51f:.25f));
+            ActiveDrops=0;
+            if(!mix||!director||!director.ActiveCamera){
+                if(dome){dome.gameObject.SetActive(false);drops.gameObject.SetActive(false);}
+                Shader.SetGlobalVector(Weather,Vector4.zero);
+                return;
             }
-            if(water==0&&road==0){
+            water=R170Weather.Rain;road=R170Weather.Wet;
+            bool eco=R160Quality.Tier==0||director.XrActive;
+            if(water<=0){
                 if(dome&&dome.gameObject.activeSelf){rain.Stop();dome.gameObject.SetActive(false);drops.gameObject.SetActive(false);}
-                Shader.SetGlobalVector(Weather,Vector4.zero);wipe=0;return;
+                Shader.SetGlobalVector(Weather,new Vector4(0,road,0,eco?1:0));wipe=0;return;
             }
             if(!dome)CreateLayers();
             if(!dome.gameObject.activeSelf){dome.gameObject.SetActive(true);drops.gameObject.SetActive(true);}
             var at=director.ActiveCamera.transform.position;
             dome.position=drops.position=at;
-            if(!rain.isPlaying)rain.Play();
+            if(!rain.isPlaying&&!AudioListener.pause)rain.Play();
+            ActiveDrops=1680;
             rain.volume=water*mix.AmbientLevel*(mix.Cabin?.41f:.67f);
-            if(water>0)wipe=Mathf.Repeat(wipe+Time.deltaTime*Mathf.Lerp(.54f,.93f,Mathf.Clamp01(mix.Speed/53)),1);
-            bool eco=R10Fleet.Instance&&R10Fleet.Instance.Mode==0;
+            wipe=Mathf.Repeat(wipe+Time.deltaTime*Mathf.Lerp(.54f,.93f,Mathf.Clamp01(mix.Speed/53)),1);
             Shader.SetGlobalVector(Weather,new Vector4(water,road,wipe,eco?1:0));
         }
         void OnDisable()
         {
+            ActiveDrops=0;
             if(dome){dome.gameObject.SetActive(false);drops.gameObject.SetActive(false);}
             Shader.SetGlobalVector(Weather,Vector4.zero);
         }

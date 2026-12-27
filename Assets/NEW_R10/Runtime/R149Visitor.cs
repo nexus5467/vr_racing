@@ -169,7 +169,7 @@ namespace VRRacing.Desktop
                 if(live){
                     if(hall.Garage.Active>=0)hall.Garage.End(false);
                     if(load!=null){
-                        R148Drive.Arm(slot);load.allowSceneActivation=true;live=false;
+                        R148Drive.Arm(slot);R170Transit.Enter(load);live=false;
                         return true;
                     }
                     desktopFeet=hall.Constrain(Phase==Stage.Browse?Floor:new Vector3(returnPoint.x,0,returnPoint.z));
@@ -244,6 +244,7 @@ namespace VRRacing.Desktop
                 if(phaseAge>=.27f){
                     Rebase(f,arrival.Door.Seat,arrival.Door.Facing);
                     hall.Book.Choose(slot);
+                    R170Transit.Board(false);
                     load=SceneManager.LoadSceneAsync(R147Showroom.Race,LoadSceneMode.Single);
                     load.allowSceneActivation=false;Enter(Stage.Seated);
                 }
@@ -256,7 +257,7 @@ namespace VRRacing.Desktop
                 if(phaseAge>=.31f&&!restored){
                     restored=true;R148Drive.Arm(slot);
                     VrCockpitRig.CarrySeatedPose(home,originYaw,arrival.Door.Facing);
-                    load.allowSceneActivation=true;
+                    R170Transit.Enter(load);
                 }
             }
             return true;

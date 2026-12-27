@@ -278,7 +278,7 @@ namespace VRRacing.OceanTunnel
 
             float alongFromD = Vector3.Dot(player.position - portD, portDForward);
 
-            if (!_loadStarted && (alongFromD > -preloadBeforePortD || GridWindow()))
+            if (!_loadStarted && (alongFromD > -preloadBeforePortD || GridWindow() || VRRacing.Desktop.R170Transit.Pending(oceanSceneName)))
             {
                 StartCoroutine(LoadOceanAsync());
             }
@@ -297,7 +297,7 @@ namespace VRRacing.OceanTunnel
             }
 
             // 在车真正俯冲贴近海面（y < 4.5m）时才分帧唤醒深海批次，确保海面上方两侧纯星河海水、零沙滩穿帮
-            if (_loadDone && !_staggerStarted && alongFromD > 640f && player.position.y < 4.5f)
+            if (_loadDone && !_staggerStarted && VRRacing.Desktop.R164Course.PlayerStage != 6 && alongFromD > 640f && player.position.y < 4.5f)
             {
                 StartCoroutine(ActivateUnderwaterBatchesStaggered());
             }
@@ -354,7 +354,7 @@ namespace VRRacing.OceanTunnel
             _loadStarted = true;
             state = "loading";
             var existing = SceneManager.GetSceneByName(oceanSceneName);
-            if (!existing.isLoaded)
+            if (!existing.isLoaded || VRRacing.Desktop.R170Transit.Pending(oceanSceneName))
             {
                 // Limit work per render frame only while this additive scene
                 // is streaming. Retain the existing upload buffer and its size.
@@ -366,7 +366,7 @@ namespace VRRacing.OceanTunnel
                     Application.backgroundLoadingPriority = ThreadPriority.Low;
                     if (_originalSlice > 1) QualitySettings.asyncUploadTimeSlice = 1;
                     var begin = VRRacing.Desktop.R161Trace.Now;
-                    var op = SceneManager.LoadSceneAsync(oceanSceneName, LoadSceneMode.Additive);
+                    var op = VRRacing.Desktop.R170Transit.Join(oceanSceneName);
                     VRRacing.Desktop.R161Trace.End("ocean.request",begin,QualitySettings.asyncUploadTimeSlice);
                     if (op == null)
                     {
@@ -398,21 +398,50 @@ namespace VRRacing.OceanTunnel
             StartCoroutine(PrepareExit());
         }
 
+        // NEW R14.30. Only split direct children which were active before
+        // the dive. Keep every authored inactive flag and nested LOD intact.
+        // An interrupted dive restores the pending flags under disabled roots.
+        readonly List<GameObject> _wave = new List<GameObject>(448);
+        int _dive;
+        void RestoreWave(){
+            for(int j=0;j<_wave.Count;j++)if(_wave[j])_wave[j].SetActive(true);
+            _wave.Clear();
+        }
         IEnumerator ActivateUnderwaterBatchesStaggered()
         {
+            int token=++_dive;
             _staggerStarted = true;
-            for (int i = 0; i < _underwaterBatches.Count; i++)
-            {
-                var b = _underwaterBatches[i];
-                if (b != null && !b.activeSelf)
-                {
-                    var stamp=VRRacing.Desktop.R161Trace.Now;
-                    b.SetActive(true);
-                    VRRacing.Desktop.R161Trace.End("ocean.batch",stamp,i);
-                    yield return null;
-                    yield return null;
+            for(int i=0;i<_underwaterBatches.Count;i++){
+                var root=_underwaterBatches[i];
+                if(!root||root.activeSelf)continue;
+                var stamp=VRRacing.Desktop.R161Trace.Now;
+                if(root.transform.childCount>100){
+                    foreach(Transform child in root.transform){
+                        if(!child.gameObject.activeSelf)continue;
+                        _wave.Add(child.gameObject);
+                        child.gameObject.SetActive(false);
+                    }
                 }
+                root.SetActive(true);
+                VRRacing.Desktop.R161Trace.End("ocean.batch",stamp,i);
+                yield return null;
+                if(token!=_dive)yield break;
             }
+            int at=0;
+            var body=player?player.GetComponentInParent<Rigidbody>():null;
+            while(at<_wave.Count){
+                var stamp=VRRacing.Desktop.R161Trace.Now;
+                int count=Mathf.Clamp(Mathf.CeilToInt((body?body.velocity.magnitude:38f)*Time.deltaTime*8f),8,36);
+                int end=Mathf.Min(_wave.Count,at+count);
+                for(;at<end;at++){
+                    if(_wave[at])_wave[at].SetActive(true);
+                    _wave[at]=null;
+                }
+                VRRacing.Desktop.R161Trace.End("ocean.wave",stamp,at);
+                yield return null;
+                if(token!=_dive)yield break;
+            }
+            _wave.Clear();
             _staggerDone = true;
         }
 
@@ -425,6 +454,8 @@ namespace VRRacing.OceanTunnel
             }
             if (!on)
             {
+                ++_dive;
+                RestoreWave();
                 _staggerStarted = false;
                 _staggerDone = false;
             }

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using System.Globalization;
 
@@ -235,12 +235,12 @@ namespace VRRacing.Desktop
             if(result)RefreshRows(race);
             bool waiting=!race.Started&&!race.CountingDown;
             if(!result)panel.sizeDelta=new Vector2(368,waiting?171:118);
-            choices.text=waiting?(xr?"长按 1 秒    X 难度    A 车数    B 对抗":"F1  难度       F11  车数       F12  对抗"):"";
+            choices.text=waiting?(xr?"长按 X 难度  A 车数  B 对抗  X+A 天气":"F1 难度    F11 车数    F12 对抗    F4 天气"):"";
             string intensity=R164Race.ContactName(contact);
             if(waiting){
                 var flight=R161Flight.Current;
                 bool soft=flight&&(flight.Mode==2||flight.Mode==1&&contact<2);
-                safety.text=intensity+"对抗    ·    "+(xr?"VR 车身保护开启":soft?"车身保护开启":"允许有限接触");
+                safety.text=R170Weather.Name+"   ·   "+intensity+"对抗   ·   "+(xr?"VR 车身保护开启":soft?"车身保护开启":"允许有限接触");
             }else safety.text="";
             string leg=race.Practising?"练习":race.Finished?"完赛":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
             title.text=leg+"   ·   "+R164Race.DifficultyName(level)+(waiting?"难度":"   ·   "+intensity+"对抗");

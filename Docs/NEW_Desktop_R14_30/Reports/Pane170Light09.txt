@@ -1,0 +1,25 @@
+R168 SURFACE slot=9 panels=8 verifiedOrAdjusted=112 clones=8
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=1 real=2.208136 ms=0.163 count=0
+STAGE City t=0 kmh=0.1 real=0.16
+R160 BENCH name=Pane170Light09 tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R161 EVENT bridge.ready f=3 real=2.388709 ms=180.736 count=0
+R161 EVENT ocean.request f=3 real=2.391852 ms=0.051 count=1
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R161 EVENT bridge.lods f=37 real=2.561276 ms=177.874 count=612
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R161 EVENT bridge.detailFinished f=53 real=2.619156 ms=239.117 count=8141
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R161 EVENT ocean.ready f=124 real=3.155868 ms=764.066 count=0
+R161 EVENT ocean.restore f=124 real=3.156002 ms=0.002 count=2
+R161 EVENT ocean.roots f=124 real=3.156634 ms=0.272 count=5
+R161 EVENT ocean.companion f=125 real=3.162754 ms=2.085 count=0
+R161 EVENT ocean.voices f=126 real=3.187440 ms=20.440 count=0
+R161 EVENT ocean.skins f=127 real=3.192435 ms=2.575 count=0
+R161 EVENT ocean.exitIndex f=132 real=3.204259 ms=0.001 count=946
+R161 EVENT ocean.detailFinished f=145 real=3.299951 ms=147.460 count=10037
+R170 DATA slot=9 mode=1 checks=2352 yields=0 sprays=945 ai=1955 wipes=9 long=0.9262 water=0.123 drainage=0.1757 practice=False
+ROUND BENCH done=True

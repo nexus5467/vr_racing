@@ -1,0 +1,5 @@
+Initial spray vector combinations passed 77760
+Curve m/s, radius m, separation from original tangent after .59 s (m): 15 18 2.132
+Curve m/s, radius m, separation from original tangent after .59 s (m): 32 85 2.088
+Curve m/s, radius m, separation from original tangent after .59 s (m): 50 240 1.811
+Head-centred distance gate (m, alpha multiplier) [(0, 0), (1.25, 0), (1.5, 0.05), (2, 0.36), (2.5, 0.753), (3.1, 1), (6, 1)]

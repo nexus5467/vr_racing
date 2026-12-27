@@ -119,7 +119,7 @@ namespace VRRacing.Desktop
                 if(!transition&&fade>.55f&&(quick||t>4.18f)&&loading.progress>=.899f){
                     transition=true;
                     if(!quick)R148Drive.Arm(Selected);
-                    loading.allowSceneActivation=true;
+                    R170Transit.Enter(loading);
                 }
                 return;
             }
@@ -153,6 +153,7 @@ namespace VRRacing.Desktop
             Book.Choose(id);
             quick=skip;
             if(!quick)Arrival.Begin(id,false);
+            R170Transit.Board(quick);
             loading=SceneManager.LoadSceneAsync(Race,LoadSceneMode.Single);
             loading.allowSceneActivation=false;
             signs.Board(id,0,0);

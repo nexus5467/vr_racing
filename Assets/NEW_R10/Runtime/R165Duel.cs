@@ -46,6 +46,7 @@ namespace VRRacing.Desktop
             float closing=Mathf.Max(0,a.speed-b.speed);
             float reserve=bend?19f:queue?11.8f+a.speed*(Level==0?.31f:Level==1?.23f:.19f):6.9f+a.speed*.20f;
             reserve+=closing*.32f+closing*closing/20;
+            reserve+=a.weatherRisk*(Mathf.Min(9,a.speed*.22f)+closing*closing*.018f);
             if(gap>=reserve+3)return;
             if(a.draft<=0)FollowingCount++;
             a.draft=.72f;
@@ -53,7 +54,7 @@ namespace VRRacing.Desktop
             target=Mathf.Min(target,Mathf.Max(0,b.speed+(gap-reserve)*.9f));
         }
         bool SideBySide(Pace a,float s,float lead,float side,float speed)=>
-            Level>0&&a.number==0&&s>contestUntil&&OpenStraight(s)&&!ComfortProtected&&touchCooldown<=0&&side>2.04f&&
+            Level>0&&a.weatherRisk<.5f&&a.number==0&&s>contestUntil&&OpenStraight(s)&&!ComfortProtected&&touchCooldown<=0&&side>2.04f&&
             Mathf.Abs(speed-a.speed)<5.8f&&speed>22&&Mathf.Abs(lead)<8.4f&&a.scuff<=0;
         void Duel(Pace a,float s,int stage,float lead,float side,float speed,float dt,
                    ref float rate,ref float aim,ref float shift){
@@ -80,12 +81,12 @@ namespace VRRacing.Desktop
                     // A committed attacker can brake a little later, still
                     // reserving ~3 m/s² of braking for a closing gap.
                     float early=Mathf.Min(rate-.09f,v-.24f);
-                    rate=LateBrake(a,s,lead,side,early,rate,cap,look);
+                    rate=a.weatherRisk>.5f?early:LateBrake(a,s,lead,side,early,rate,cap,look);
                 }
             }
             if(s<1700||s>19350||s>14430&&s<16460)return;
             float lateral=Mathf.Abs(side);
-            bool pressure=lead>7.8f&&lead<23&&lateral>3.35f&&lateral<8.5f&&speed>a.speed-.24f;
+            bool pressure=a.weatherRisk<.54f&&lead>7.8f&&lead<23&&lateral>3.35f&&lateral<8.5f&&speed>a.speed-.24f;
             if(pressure&&a.rest<=0&&a.draft<=0&&a.number!=4&&a.number!=3){
                 a.shield=1.34f;a.rest=6.8f;DefenseCount++;BlockCount++;
             }
@@ -107,7 +108,7 @@ namespace VRRacing.Desktop
                 bool clear=inside.lateral<4.95f&&inside.lateral>2.3f;
                 if(clear&&Mathf.Abs(dz)<14&&rubCooldown<=0&&a.scuff<=0){
                     float separation=OpenStraight(s)||stage==1?(Level==0?2.88f:Level==1?2.214f:2.174f):3.28f;
-                    aim=Mathf.Max(inside.lateral+separation,5.56f);
+                    aim=Mathf.Max(inside.lateral+separation+.36f*a.weatherRisk,5.56f);
                     shift=Mathf.Min(shift,1.21f);
                     if(dz>0&&dz<12&&a.action==0)a.action=1;
                 }

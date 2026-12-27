@@ -1,0 +1,29 @@
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=1 real=2.361970 ms=0.160 count=0
+STAGE City t=0 kmh=0.1 real=0.11
+R160 BENCH name=Reel170LightSkidPOVPower tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R161 EVENT bridge.ready f=3 real=2.492479 ms=130.669 count=0
+R161 EVENT ocean.request f=3 real=2.493909 ms=0.025 count=1
+R161 EVENT ocean.ready f=5 real=3.011314 ms=517.430 count=0
+R161 EVENT ocean.restore f=5 real=3.011450 ms=0.002 count=2
+R161 EVENT ocean.roots f=5 real=3.012116 ms=0.323 count=5
+R161 EVENT ocean.companion f=6 real=3.022526 ms=2.297 count=0
+R161 EVENT ocean.voices f=7 real=3.050058 ms=22.119 count=0
+R161 EVENT ocean.skins f=8 real=3.055695 ms=2.508 count=0
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R161 EVENT ocean.detailFinished f=26 real=3.102968 ms=95.100 count=9101
+R161 EVENT bridge.lods f=37 real=3.127706 ms=637.984 count=612
+R161 EVENT ocean.exitIndex f=38 real=3.134443 ms=0.001 count=946
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R161 EVENT bridge.detailFinished f=53 real=3.177385 ms=688.849 count=10037
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R166 ROLL 48000 Stereo
+R166 ENDTAKE 360
+R169 TYRE slot=0 startT=46.88 startD=31.97 maxT=63.87 maxD=75.97 slip=1.000 grip=1.0000 fade=1.0000 glow=0.0000 stops=0
+R169 FX marks=181 smoke=75 cuts=23 sound=1.0000 longest=1.2546 voices=2 draw=2 air=0 broken=0
+R170 DATA slot=0 mode=1 checks=3010 yields=0 sprays=1185 ai=2403 wipes=10 long=0.9098 water=0.123 drainage=0.1590 practice=False
+R168 SKID slot=0 m=326 turns=3 peak=23.739 edge=4.189 measures=3,3,1.0000,0.000,0
+ROUND BENCH done=True turns=3 m=326

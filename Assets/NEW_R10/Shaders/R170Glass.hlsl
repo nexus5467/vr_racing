@@ -1,0 +1,109 @@
+#ifndef VR_RACING_R170_GLASS
+#define VR_RACING_R170_GLASS
+// NEW R14.30. Measurements are in the source pane tangent plane, in metres.
+// Motor phase, current & last periods, time the blade spent parked in between.
+float4 _R170Wipe;
+// Water held on glass, relative airspeed, integrated runoff clock, driver view.
+float4 _R170Film;
+float3 R170Cell(float2 uv)
+{
+    float3 h=frac(uv.xyx*float3(.1031,.103,.0973));
+    h+=dot(h,h.yzx+33.33);
+    return frac((h.xxy+h.yzz)*h.zyx);
+}
+
+// Angular linkage with symmetric acceleration on each half stroke.
+// Derive the exact last passage on the outward OR return leg. Intermittent
+// pauses and the first stroke have no fictitious, always-clean sector.
+void R170Sweep(float2 p,float reach,float span,float rest,float gauge,
+               inout float water,inout float blade,inout float glint)
+{
+    float phase=_R170Wipe.x;
+    float swing=1-abs(phase*2-1);
+    float slow=min(swing,1-swing);
+    float a=rest+span*(swing<.5?2*slow*slow:1-2*slow*slow);
+    float2 dir=float2(-cos(a),sin(a));
+    float along=dot(p,dir);
+    float z=dot(p,float2(dir.y,-dir.x));
+    float aa=clamp(.62*fwidth(z),.00052,.005);
+    float radius=length(p);
+    // p.y >= 0 in the wiping sector. Fast atan on the first quadrant.
+    float2 ap=abs(p);
+    float t=min(ap.x,ap.y)/max(.00001,max(ap.x,ap.y));
+    float theta=t*(.999866+t*t*(-.3302995+t*t*(.180141+t*t*(-.085133+.0208351*t*t))));
+    if(ap.y>ap.x)theta=1.57079633-theta;
+    if(p.x>0)theta=3.14159265-theta;
+    float u=(theta-rest)/span;
+    float halfCross=sqrt(.125*saturate(min(u,1-u)));
+    float crossing=u<.5?halfCross:.5-halfCross;
+    float elapsed=phase*_R170Wipe.y;
+    elapsed+=phase>=1-crossing?(crossing-1)*_R170Wipe.y:
+             phase>=crossing?-crossing*_R170Wipe.y:_R170Wipe.w+crossing*_R170Wipe.z;
+    float r=radius/reach;
+    float inside=smoothstep(.125,.143,r)*(1-smoothstep(.99,1,r))*step(0,p.y)*
+                 smoothstep(-.006,.006,u)*(1-smoothstep(.994,1.006,u));
+    // Use min for overlapping arms so their ages never multiply.
+    float recovered=smoothstep(.054,lerp(2.21,.91,_R170Film.x),elapsed);
+    water=min(water,_R170Film.x*lerp(1,.022+.978*recovered,inside));
+
+    float s=along/reach;
+    float lip=.0058+.0015*gauge;
+    float rubber=smoothstep(.124,.14,s)*(1-smoothstep(.986,1,s))*
+                 (1-smoothstep(lip-aa,lip+aa,abs(z)));
+    float offset=.016*sin(saturate(s/.565)*3.141593);
+    float arm=step(0,s)*step(s,.565);
+    float steel=arm*(1-smoothstep(.004-aa,.006+aa,abs(z-offset)));
+    float joint=1-smoothstep(.010-aa,.014+aa,length(float2(z,along-.559*reach)));
+    float highlight=steel*(1-smoothstep(.0005,.0014+aa,abs(z-offset-.002)))+
+                    rubber*(1-smoothstep(.0006,.0013+aa,abs(z+lip*.61)));
+    glint=max(glint,highlight);
+    blade=max(blade,max(rubber,max(steel,joint)));
+}
+
+// Side jets descend while the wind carries them aft along local -Z.
+// The elongated wake follows each head and fades before the next one forms.
+float R170Runoff(float2 p,float air,float clock)
+{
+    p.x-=p.y*(.11+1.42*air);
+    float lane=p.x*22;
+    float3 h=R170Cell(float2(floor(lane),19.3));
+    float k=frac(p.y*3.7+clock*(.22+.37*h.y)+h.z);
+    float dx=(frac(lane)-.5)+(h.x-.5)*.52+.052*sin(p.y*47+h.z*37+clock*.74);
+    float width=.019+.022*h.y;
+    float aa=clamp(.55*fwidth(dx),.009,.05);
+    float head=1-smoothstep(width-aa,width+aa,length(float2(dx,(k-.116)*2.86)));
+    float trail=(1-smoothstep(.006,.014+aa,abs(dx)))*smoothstep(.108,.123,k)*(1-smoothstep(.13,.76,k));
+    return (head*.66+trail*.34)*smoothstep(.17,.75,h.x+.22*_R170Film.x);
+}
+
+void R170WetPane(float2 p,bool side,float water,float blade,float glint,
+                 float3 light,float3 env,bool economy,inout float3 rgb,inout float alpha)
+{
+    float air=_R170Film.y;
+    float clock=_R170Film.z;
+    float flow=0;
+    // Under the lowest quality tier only the thin wakes are omitted.
+    if(side&&!economy)flow=R170Runoff(p,air,clock);
+    float2 grid=p*(side?float2(48,44):float2(54,50));
+    float3 seed=R170Cell(floor(grid));
+    float age=frac(clock*(.24+.21*seed.x)+seed.z);
+    float2 off=frac(grid)-.5-(seed.xy-.5)*.49;
+    off.y+=(side?.23:.09)*(age-.5);
+    if(side)off.x+=air*(age-.5)*.19;
+    off.y*=side?.72:.88;
+    float radius=(.058+.139*seed.y)*lerp(.76,1,saturate(water*2));
+    float aa=clamp(.55*max(fwidth(grid.x),fwidth(grid.y)),.023,.204);
+    float disk=(1-smoothstep(radius-aa,radius+aa,length(off)))*
+               smoothstep(0,.075,age)*(1-smoothstep(.84,1,age));
+    float opacity=disk*(.31+.38*seed.z)*smoothstep(.04,.38,water+.22-seed.x*.32);
+    opacity=saturate((opacity+flow)*water);
+    float arc=smoothstep(-.025,.097,off.y-.56*off.x);
+    float3 bead=lerp(float3(.018,.039,.061),float3(.82,.91,1),arc)*light;
+    bead+=env*(.19+.31*arc)+flow*light*.59;
+    float outA=opacity+(1-opacity)*alpha;
+    rgb=(alpha*rgb*(1-opacity)+bead*opacity)/max(.001,outA);
+    alpha=outA;
+    rgb=lerp(rgb,float3(.006,.012,.019)+(.062*glint)*light,blade);
+    alpha=lerp(alpha,.997,blade);
+}
+#endif

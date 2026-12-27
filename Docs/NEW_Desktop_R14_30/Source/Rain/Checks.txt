@@ -1,0 +1,33 @@
+CPU & HLSL matched: .52,.90,.50+.21*sin(p.x*.75+p.y*.24)+.21*sin(p.y*.93-p.x*.16)+.08*sin(2.21*p.x+1.26*p.y)
+20500 field samples; mean pool in dry, light rain, downpour: [0.0, 0.02421, 0.19759]
+emitter budget scale 1 max full-confidence sprays per second 628 live upper limit 240
+emitter budget scale 0.62 max full-confidence sprays per second 389.36 live upper limit 240
+D3D11 R11Cloud.shader
+0 0 b'vert' 5096
+0 0 b'frag' 11196
+1 0 b'vert' 2172
+1 0 b'frag' 10508
+D3D11 R11Rain.shader
+0 0 b'vert' 9004
+0 0 b'frag' 5320
+1 0 b'vert' 9664
+1 0 b'frag' 4632
+D3D11 R170Mist.shader
+0 0 b'vert' 7088
+0 0 b'frag' 6176
+1 0 b'vert' 7804
+1 0 b'frag' 5488
+D3D11 TrackSurface.shader
+0 0 b'vert' 8780
+0 0 b'frag' 62816
+1 0 b'vert' 5352
+1 0 b'frag' 63416
+0 0 b'ShadowVert' 7652
+0 0 b'ShadowFrag' 488
+1 0 b'ShadowVert' 8200
+1 0 b'ShadowFrag' 488
+0 0 b'DepthVert' 7032
+0 0 b'DepthFrag' 488
+1 0 b'DepthVert' 4304
+1 0 b'DepthFrag' 540
+PASS

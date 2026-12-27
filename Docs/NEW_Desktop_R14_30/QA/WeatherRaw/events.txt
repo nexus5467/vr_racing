@@ -1,0 +1,269 @@
+BenchStopDryCalmFour	R167 CAR 0 expected=0 name=Player Car
+BenchStopDryCalmFour	R170 SET m=16 x=1545.107 z=256.062 speed=80.0000
+BenchStopDryCalmFour	R170 STOP slot=0 mode=0 start=80 end=1.08 metres=23.670 seconds=2.10 long=1.000 water=0.000 drain=0.000 lateral=0.192
+BenchStopDryCalmFour	R170 DATA slot=0 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour	ROUND BENCH done=True
+BenchStopLightCalmFour	R167 CAR 0 expected=0 name=Player Car
+BenchStopLightCalmFour	R170 SET m=16 x=1545.107 z=256.061 speed=80.0000
+BenchStopLightCalmFour	R170 STOP slot=0 mode=1 start=80 end=1.97 metres=25.607 seconds=2.25 long=0.912 water=0.114 drain=0.135 lateral=0.294
+BenchStopLightCalmFour	R170 DATA slot=0 mode=1 checks=294 yields=0 sprays=159 ai=211 wipes=3 long=0.9123 water=0.114 drainage=0.1346 practice=False
+BenchStopLightCalmFour	ROUND BENCH done=True
+BenchStopHeavyCalmFour	R167 CAR 0 expected=0 name=Player Car
+BenchStopHeavyCalmFour	R170 SET m=16 x=1545.109 z=256.058 speed=80.0000
+BenchStopHeavyCalmFour	R170 STOP slot=0 mode=2 start=80 end=1.23 metres=30.133 seconds=2.70 long=0.743 water=0.933 drain=0.452 lateral=0.534
+BenchStopHeavyCalmFour	R170 DATA slot=0 mode=2 checks=321 yields=0 sprays=255 ai=346 wipes=11 long=0.7428 water=0.933 drainage=0.4525 practice=False
+BenchStopHeavyCalmFour	ROUND BENCH done=True
+BenchStopDryCalmFour01	R167 CAR 1 expected=1 name=Player Car
+BenchStopDryCalmFour01	R170 SET m=16 x=1544.994 z=256.280 speed=80.0000
+BenchStopDryCalmFour01	R170 STOP slot=1 mode=0 start=80 end=1.50 metres=23.617 seconds=2.05 long=1.000 water=0.000 drain=0.000 lateral=0.204
+BenchStopDryCalmFour01	R170 DATA slot=1 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour01	ROUND BENCH done=True
+BenchStopLightCalmFour01	R167 CAR 1 expected=1 name=Player Car
+BenchStopLightCalmFour01	R170 SET m=16 x=1544.994 z=256.280 speed=80.0000
+BenchStopLightCalmFour01	R170 STOP slot=1 mode=1 start=80 end=1.24 metres=25.366 seconds=2.25 long=0.915 water=0.114 drain=0.142 lateral=0.295
+BenchStopLightCalmFour01	R170 DATA slot=1 mode=1 checks=231 yields=0 sprays=159 ai=220 wipes=3 long=0.9151 water=0.114 drainage=0.1419 practice=False
+BenchStopLightCalmFour01	ROUND BENCH done=True
+BenchStopHeavyCalmFour01	R167 CAR 1 expected=1 name=Player Car
+BenchStopHeavyCalmFour01	R170 SET m=16 x=1544.995 z=256.276 speed=80.0000
+BenchStopHeavyCalmFour01	R170 STOP slot=1 mode=2 start=80 end=1.27 metres=29.472 seconds=2.55 long=0.752 water=0.931 drain=0.478 lateral=0.508
+BenchStopHeavyCalmFour01	R170 DATA slot=1 mode=2 checks=249 yields=0 sprays=250 ai=319 wipes=10 long=0.7516 water=0.931 drainage=0.4777 practice=False
+BenchStopHeavyCalmFour01	ROUND BENCH done=True
+BenchStopDryCalmFour02	R167 CAR 2 expected=2 name=Player Car
+BenchStopDryCalmFour02	R170 SET m=16 x=1544.997 z=256.274 speed=80.0000
+BenchStopDryCalmFour02	R170 STOP slot=2 mode=0 start=80 end=1.41 metres=23.810 seconds=2.15 long=1.000 water=0.000 drain=0.000 lateral=0.211
+BenchStopDryCalmFour02	R170 DATA slot=2 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour02	ROUND BENCH done=True
+BenchStopLightCalmFour02	R167 CAR 2 expected=2 name=Player Car
+BenchStopLightCalmFour02	R170 SET m=16 x=1544.997 z=256.274 speed=80.0000
+BenchStopLightCalmFour02	R170 STOP slot=2 mode=1 start=80 end=1.64 metres=25.448 seconds=2.25 long=0.921 water=0.113 drain=0.153 lateral=0.300
+BenchStopLightCalmFour02	R170 DATA slot=2 mode=1 checks=228 yields=0 sprays=157 ai=214 wipes=3 long=0.9212 water=0.113 drainage=0.1527 practice=False
+BenchStopLightCalmFour02	ROUND BENCH done=True
+BenchStopHeavyCalmFour02	R167 CAR 2 expected=2 name=Player Car
+BenchStopHeavyCalmFour02	R170 SET m=16 x=1545.010 z=256.247 speed=80.0000
+BenchStopHeavyCalmFour02	R170 STOP slot=2 mode=2 start=80 end=1.55 metres=29.102 seconds=2.50 long=0.771 water=0.926 drain=0.511 lateral=0.490
+BenchStopHeavyCalmFour02	R170 DATA slot=2 mode=2 checks=243 yields=0 sprays=248 ai=310 wipes=10 long=0.7707 water=0.926 drainage=0.5108 practice=False
+BenchStopHeavyCalmFour02	ROUND BENCH done=True
+BenchStopDryCalmFour03	R167 CAR 3 expected=3 name=Player Car
+BenchStopDryCalmFour03	R170 SET m=16 x=1545.152 z=255.975 speed=80.0000
+BenchStopDryCalmFour03	R170 STOP slot=3 mode=0 start=80 end=1.62 metres=23.809 seconds=2.15 long=1.000 water=0.000 drain=0.000 lateral=0.197
+BenchStopDryCalmFour03	R170 DATA slot=3 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour03	ROUND BENCH done=True
+BenchStopLightCalmFour03	R167 CAR 3 expected=3 name=Player Car
+BenchStopLightCalmFour03	R170 SET m=16 x=1545.153 z=255.974 speed=80.0000
+BenchStopLightCalmFour03	R170 STOP slot=3 mode=1 start=80 end=1.86 metres=25.579 seconds=2.25 long=0.911 water=0.115 drain=0.134 lateral=0.286
+BenchStopLightCalmFour03	R170 DATA slot=3 mode=1 checks=231 yields=0 sprays=157 ai=220 wipes=3 long=0.9113 water=0.115 drainage=0.1336 practice=False
+BenchStopLightCalmFour03	ROUND BENCH done=True
+BenchStopHeavyCalmFour03	R167 CAR 3 expected=3 name=Player Car
+BenchStopHeavyCalmFour03	R170 SET m=16 x=1545.154 z=255.971 speed=80.0000
+BenchStopHeavyCalmFour03	R170 STOP slot=3 mode=2 start=80 end=1.19 metres=30.205 seconds=2.70 long=0.740 water=0.935 drain=0.454 lateral=0.533
+BenchStopHeavyCalmFour03	R170 DATA slot=3 mode=2 checks=258 yields=0 sprays=254 ai=334 wipes=10 long=0.7400 water=0.935 drainage=0.4539 practice=False
+BenchStopHeavyCalmFour03	ROUND BENCH done=True
+BenchStopDryCalmFour04	R167 CAR 4 expected=4 name=Player Car
+BenchStopDryCalmFour04	R170 SET m=16 x=1545.024 z=256.221 speed=80.0000
+BenchStopDryCalmFour04	R170 STOP slot=4 mode=0 start=80 end=1.45 metres=23.526 seconds=2.05 long=1.000 water=0.000 drain=0.000 lateral=0.197
+BenchStopDryCalmFour04	R170 DATA slot=4 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour04	ROUND BENCH done=True
+BenchStopLightCalmFour04	R167 CAR 4 expected=4 name=Player Car
+BenchStopLightCalmFour04	R170 SET m=16 x=1545.024 z=256.220 speed=80.0000
+BenchStopLightCalmFour04	R170 STOP slot=4 mode=1 start=80 end=1.25 metres=25.000 seconds=2.20 long=0.929 water=0.114 drain=0.168 lateral=0.273
+BenchStopLightCalmFour04	R170 DATA slot=4 mode=1 checks=231 yields=0 sprays=156 ai=220 wipes=3 long=0.9292 water=0.114 drainage=0.1678 practice=False
+BenchStopLightCalmFour04	ROUND BENCH done=True
+BenchStopHeavyCalmFour04	R167 CAR 4 expected=4 name=Player Car
+BenchStopHeavyCalmFour04	R170 SET m=16 x=1545.026 z=256.219 speed=80.0000
+BenchStopHeavyCalmFour04	R170 STOP slot=4 mode=2 start=80 end=1.66 metres=28.218 seconds=2.45 long=0.795 water=0.932 drain=0.560 lateral=0.454
+BenchStopHeavyCalmFour04	R170 DATA slot=4 mode=2 checks=246 yields=0 sprays=248 ai=313 wipes=10 long=0.7953 water=0.932 drainage=0.5604 practice=False
+BenchStopHeavyCalmFour04	ROUND BENCH done=True
+BenchStopDryCalmFour05	R167 CAR 5 expected=5 name=Player Car
+BenchStopDryCalmFour05	R170 SET m=16 x=1545.050 z=256.172 speed=80.0000
+BenchStopDryCalmFour05	R170 STOP slot=5 mode=0 start=80 end=1.25 metres=23.551 seconds=2.05 long=1.000 water=0.000 drain=0.000 lateral=0.195
+BenchStopDryCalmFour05	R170 DATA slot=5 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour05	ROUND BENCH done=True
+BenchStopLightCalmFour05	R167 CAR 5 expected=5 name=Player Car
+BenchStopLightCalmFour05	R170 SET m=16 x=1545.051 z=256.171 speed=80.0000
+BenchStopLightCalmFour05	R170 STOP slot=5 mode=1 start=80 end=1.15 metres=24.968 seconds=2.20 long=0.932 water=0.114 drain=0.175 lateral=0.269
+BenchStopLightCalmFour05	R170 DATA slot=5 mode=1 checks=228 yields=0 sprays=156 ai=214 wipes=3 long=0.9323 water=0.114 drainage=0.1748 practice=False
+BenchStopLightCalmFour05	ROUND BENCH done=True
+BenchStopHeavyCalmFour05	R167 CAR 5 expected=5 name=Player Car
+BenchStopHeavyCalmFour05	R170 SET m=16 x=1545.050 z=256.170 speed=80.0000
+BenchStopHeavyCalmFour05	R170 STOP slot=5 mode=2 start=80 end=1.44 metres=28.080 seconds=2.45 long=0.805 water=0.927 drain=0.581 lateral=0.449
+BenchStopHeavyCalmFour05	R170 DATA slot=5 mode=2 checks=243 yields=0 sprays=243 ai=310 wipes=10 long=0.8048 water=0.927 drainage=0.5809 practice=False
+BenchStopHeavyCalmFour05	ROUND BENCH done=True
+BenchStopDryCalmFour06	R167 CAR 6 expected=6 name=Player Car
+BenchStopDryCalmFour06	R170 SET m=16 x=1545.152 z=255.975 speed=80.0000
+BenchStopDryCalmFour06	R170 STOP slot=6 mode=0 start=80 end=1.49 metres=23.588 seconds=2.05 long=1.000 water=0.000 drain=0.000 lateral=0.187
+BenchStopDryCalmFour06	R170 DATA slot=6 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour06	ROUND BENCH done=True
+BenchStopLightCalmFour06	R167 CAR 6 expected=6 name=Player Car
+BenchStopLightCalmFour06	R170 SET m=16 x=1545.152 z=255.974 speed=80.0000
+BenchStopLightCalmFour06	R170 STOP slot=6 mode=1 start=80 end=1.26 metres=25.194 seconds=2.25 long=0.922 water=0.114 drain=0.151 lateral=0.267
+BenchStopLightCalmFour06	R170 DATA slot=6 mode=1 checks=234 yields=0 sprays=156 ai=224 wipes=3 long=0.9221 water=0.114 drainage=0.1511 practice=False
+BenchStopLightCalmFour06	ROUND BENCH done=True
+BenchStopHeavyCalmFour06	R167 CAR 6 expected=6 name=Player Car
+BenchStopHeavyCalmFour06	R170 SET m=16 x=1545.154 z=255.971 speed=80.0000
+BenchStopHeavyCalmFour06	R170 STOP slot=6 mode=2 start=80 end=1.53 metres=28.865 seconds=2.50 long=0.774 water=0.933 drain=0.512 lateral=0.472
+BenchStopHeavyCalmFour06	R170 DATA slot=6 mode=2 checks=249 yields=0 sprays=247 ai=318 wipes=10 long=0.7736 water=0.933 drainage=0.5124 practice=False
+BenchStopHeavyCalmFour06	ROUND BENCH done=True
+BenchStopDryCalmFour07	R167 CAR 7 expected=7 name=Player Car
+BenchStopDryCalmFour07	R170 SET m=16 x=1545.013 z=256.242 speed=80.0000
+BenchStopDryCalmFour07	R170 STOP slot=7 mode=0 start=80 end=1.70 metres=23.823 seconds=2.15 long=1.000 water=0.000 drain=0.000 lateral=0.212
+BenchStopDryCalmFour07	R170 DATA slot=7 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour07	ROUND BENCH done=True
+BenchStopLightCalmFour07	R167 CAR 7 expected=7 name=Player Car
+BenchStopLightCalmFour07	R170 SET m=16 x=1545.014 z=256.241 speed=80.0000
+BenchStopLightCalmFour07	R170 STOP slot=7 mode=1 start=80 end=1.09 metres=25.712 seconds=2.30 long=0.907 water=0.114 drain=0.129 lateral=0.310
+BenchStopLightCalmFour07	R170 DATA slot=7 mode=1 checks=237 yields=0 sprays=159 ai=225 wipes=3 long=0.9069 water=0.114 drainage=0.1292 practice=False
+BenchStopLightCalmFour07	ROUND BENCH done=True
+BenchStopHeavyCalmFour07	R167 CAR 7 expected=7 name=Player Car
+BenchStopHeavyCalmFour07	R170 SET m=16 x=1545.015 z=256.238 speed=80.0000
+BenchStopHeavyCalmFour07	R170 STOP slot=7 mode=2 start=80 end=1.77 metres=30.623 seconds=2.70 long=0.726 water=0.933 drain=0.434 lateral=0.546
+BenchStopHeavyCalmFour07	R170 DATA slot=7 mode=2 checks=261 yields=0 sprays=259 ai=335 wipes=10 long=0.7257 water=0.933 drainage=0.4341 practice=False
+BenchStopHeavyCalmFour07	ROUND BENCH done=True
+BenchStopDryCalmFour08	R167 CAR 8 expected=8 name=Player Car
+BenchStopDryCalmFour08	R170 SET m=16 x=1544.960 z=256.344 speed=80.0000
+BenchStopDryCalmFour08	R170 STOP slot=8 mode=0 start=80 end=1.26 metres=23.547 seconds=2.05 long=1.000 water=0.000 drain=0.000 lateral=0.202
+BenchStopDryCalmFour08	R170 DATA slot=8 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour08	ROUND BENCH done=True
+BenchStopLightCalmFour08	R167 CAR 8 expected=8 name=Player Car
+BenchStopLightCalmFour08	R170 SET m=16 x=1544.961 z=256.343 speed=80.0000
+BenchStopLightCalmFour08	R170 STOP slot=8 mode=1 start=80 end=1.63 metres=25.439 seconds=2.25 long=0.914 water=0.115 drain=0.140 lateral=0.302
+BenchStopLightCalmFour08	R170 DATA slot=8 mode=1 checks=237 yields=0 sprays=161 ai=225 wipes=3 long=0.9142 water=0.115 drainage=0.1405 practice=False
+BenchStopLightCalmFour08	ROUND BENCH done=True
+BenchStopHeavyCalmFour08	R167 CAR 8 expected=8 name=Player Car
+BenchStopHeavyCalmFour08	R170 SET m=16 x=1544.962 z=256.341 speed=80.0000
+BenchStopHeavyCalmFour08	R170 STOP slot=8 mode=2 start=80 end=1.22 metres=29.488 seconds=2.55 long=0.749 water=0.935 drain=0.475 lateral=0.497
+BenchStopHeavyCalmFour08	R170 DATA slot=8 mode=2 checks=255 yields=0 sprays=251 ai=326 wipes=10 long=0.7488 water=0.935 drainage=0.4753 practice=False
+BenchStopHeavyCalmFour08	ROUND BENCH done=True
+BenchStopDryCalmFour09	R167 CAR 9 expected=9 name=Player Car
+BenchStopDryCalmFour09	R170 SET m=16 x=1544.998 z=256.272 speed=80.0000
+BenchStopDryCalmFour09	R170 STOP slot=9 mode=0 start=80 end=1.66 metres=19.171 seconds=1.55 long=1.000 water=0.000 drain=0.000 lateral=0.059
+BenchStopDryCalmFour09	R170 DATA slot=9 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour09	ROUND BENCH done=True
+BenchStopLightCalmFour09	R167 CAR 9 expected=9 name=Player Car
+BenchStopLightCalmFour09	R170 SET m=16 x=1545.015 z=256.240 speed=80.0000
+BenchStopLightCalmFour09	R170 STOP slot=9 mode=1 start=80 end=1.88 metres=19.928 seconds=1.60 long=0.927 water=0.115 drain=0.159 lateral=0.067
+BenchStopLightCalmFour09	R170 DATA slot=9 mode=1 checks=201 yields=0 sprays=134 ai=181 wipes=3 long=0.9266 water=0.115 drainage=0.1586 practice=False
+BenchStopLightCalmFour09	ROUND BENCH done=True
+BenchStopHeavyCalmFour09	R167 CAR 9 expected=9 name=Player Car
+BenchStopHeavyCalmFour09	R170 SET m=16 x=1545.094 z=256.087 speed=80.0000
+BenchStopHeavyCalmFour09	R170 STOP slot=9 mode=2 start=80 end=1.82 metres=23.155 seconds=2.10 long=0.788 water=0.935 drain=0.529 lateral=0.164
+BenchStopHeavyCalmFour09	R170 DATA slot=9 mode=2 checks=231 yields=0 sprays=221 ai=290 wipes=9 long=0.7877 water=0.935 drainage=0.5295 practice=False
+BenchStopHeavyCalmFour09	ROUND BENCH done=True
+BenchStopDryCalmFour10	R167 CAR 10 expected=10 name=Player Car
+BenchStopDryCalmFour10	R170 SET m=16 x=1545.024 z=256.221 speed=80.0000
+BenchStopDryCalmFour10	R170 STOP slot=10 mode=0 start=80 end=1.87 metres=23.630 seconds=2.10 long=1.000 water=0.000 drain=0.000 lateral=0.200
+BenchStopDryCalmFour10	R170 DATA slot=10 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour10	ROUND BENCH done=True
+BenchStopLightCalmFour10	R167 CAR 10 expected=10 name=Player Car
+BenchStopLightCalmFour10	R170 SET m=16 x=1545.023 z=256.222 speed=80.0000
+BenchStopLightCalmFour10	R170 STOP slot=10 mode=1 start=80 end=1.80 metres=25.211 seconds=2.20 long=0.922 water=0.114 drain=0.153 lateral=0.284
+BenchStopLightCalmFour10	R170 DATA slot=10 mode=1 checks=228 yields=0 sprays=156 ai=214 wipes=3 long=0.9221 water=0.114 drainage=0.1528 practice=False
+BenchStopLightCalmFour10	ROUND BENCH done=True
+BenchStopHeavyCalmFour10	R167 CAR 10 expected=10 name=Player Car
+BenchStopHeavyCalmFour10	R170 SET m=16 x=1545.027 z=256.217 speed=80.0000
+BenchStopHeavyCalmFour10	R170 STOP slot=10 mode=2 start=80 end=1.50 metres=28.908 seconds=2.55 long=0.773 water=0.927 drain=0.509 lateral=0.478
+BenchStopHeavyCalmFour10	R170 DATA slot=10 mode=2 checks=249 yields=0 sprays=248 ai=318 wipes=10 long=0.7733 water=0.927 drainage=0.5090 practice=False
+BenchStopHeavyCalmFour10	ROUND BENCH done=True
+BenchStopDryCalmFour11	R167 CAR 11 expected=11 name=Player Car
+BenchStopDryCalmFour11	R170 SET m=16 x=1545.127 z=256.022 speed=80.0000
+BenchStopDryCalmFour11	R170 STOP slot=11 mode=0 start=80 end=1.15 metres=27.751 seconds=2.35 long=1.000 water=0.000 drain=0.000 lateral=0.409
+BenchStopDryCalmFour11	R170 DATA slot=11 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+BenchStopDryCalmFour11	ROUND BENCH done=True
+BenchStopLightCalmFour11	R167 CAR 11 expected=11 name=Player Car
+BenchStopLightCalmFour11	R170 SET m=16 x=1544.971 z=256.324 speed=80.0000
+BenchStopLightCalmFour11	R170 STOP slot=11 mode=1 start=80 end=1.41 metres=28.959 seconds=2.45 long=0.925 water=0.114 drain=0.161 lateral=0.501
+BenchStopLightCalmFour11	R170 DATA slot=11 mode=1 checks=243 yields=0 sprays=173 ai=236 wipes=3 long=0.9251 water=0.114 drainage=0.1611 practice=False
+BenchStopLightCalmFour11	ROUND BENCH done=True
+BenchStopHeavyCalmFour11	R167 CAR 11 expected=11 name=Player Car
+BenchStopHeavyCalmFour11	R170 SET m=16 x=1545.092 z=256.089 speed=80.0000
+BenchStopHeavyCalmFour11	R170 STOP slot=11 mode=2 start=80 end=0.76 metres=31.678 seconds=2.70 long=0.783 water=0.934 drain=0.530 lateral=0.611
+BenchStopHeavyCalmFour11	R170 DATA slot=11 mode=2 checks=258 yields=0 sprays=263 ai=334 wipes=10 long=0.7827 water=0.934 drainage=0.5301 practice=False
+BenchStopHeavyCalmFour11	ROUND BENCH done=True
+Switch170	R167 CAR 0 expected=0 name=Player Car
+Switch170	R170 DATA slot=0 mode=0 checks=2548 yields=0 sprays=1013 ai=1850 wipes=11 long=0.8902 water=0.185 drainage=0.1832 practice=True
+Switch170	ROUND BENCH done=True
+Race170DryPark	R167 CAR 0 expected=0 name=Player Car
+Race170DryPark	R170 DATA slot=0 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+Race170DryPark	R164 RESULT Race170DryPark stageMask=127 gates=14 launches=1 finished=True elapsed=634.144 slot=0 level=1 P=4 gap=1.625 pass=19 loss=17 chimes=37 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+Race170DryPark	R164 SPLIT 0 time=80.4649 drawn=1661/1666/1688
+Race170DryPark	R164 SPLIT 1 time=167.6237 drawn=3352/3352/3306
+Race170DryPark	R164 SPLIT 2 time=83.2491 drawn=1665/1665/1665
+Race170DryPark	R164 SPLIT 3 time=30.7408 drawn=615/615/615
+Race170DryPark	R164 SPLIT 4 time=53.3063 drawn=1066/1066/1066
+Race170DryPark	R164 SPLIT 5 time=122.5256 drawn=2433/2432/2451
+Race170DryPark	R164 SPLIT 6 time=96.2337 drawn=2539/2539/2502
+Race170DryPark	R164 DOCK time=30.75 stable=0.000000 P=4/4 parked=True gap=0.78 side=0.00 AI=True/True/True
+Race170DryPark	R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+Race170DryPark	R166 HIT mode=1 attack=17 blocks=15 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+Race170DryPark	R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=37 blocks=15 rubs=0 lift=204 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+Race170DryPark	R165 TABLE place=1 id=3 slot=1 time=632.5188 delta=0.0000
+Race170DryPark	R165 TABLE place=2 id=1 slot=1 time=632.7577 delta=0.2389
+Race170DryPark	R165 TABLE place=3 id=0 slot=0 time=633.7076 delta=1.1888
+Race170DryPark	R165 TABLE place=4 id=-1 slot=0 time=634.1441 delta=1.6253
+Race170DryPark	R165 TABLE place=5 id=5 slot=9 time=634.8506 delta=2.3318
+Race170DryPark	R165 TABLE place=6 id=2 slot=5 time=635.2030 delta=2.6842
+Race170DryPark	R165 TABLE place=7 id=4 slot=5 time=635.9091 delta=3.3903
+Race170DryPark	R165 TABLE place=8 id=6 slot=10 time=637.7789 delta=5.2601
+Race170DryPark	ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13377 wall=29.76
+Race170FourEasyCalmLightPark	R167 CAR 0 expected=0 name=Player Car
+Race170FourEasyCalmLightPark	R170 DATA slot=0 mode=1 checks=26015 yields=0 sprays=28778 ai=3392 wipes=186 long=0.8965 water=0.123 drainage=0.2435 practice=False
+Race170FourEasyCalmLightPark	R164 RESULT Race170FourEasyCalmLightPark stageMask=127 gates=6 launches=1 finished=True elapsed=634.694 slot=0 level=0 P=1 gap=0.000 pass=3 loss=1 chimes=9 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+Race170FourEasyCalmLightPark	R164 SPLIT 0 time=80.6649 drawn=1692/1692/1692
+Race170FourEasyCalmLightPark	R164 SPLIT 1 time=167.6688 drawn=1587/1441/496
+Race170FourEasyCalmLightPark	R164 SPLIT 2 time=83.2512 drawn=0/0/0
+Race170FourEasyCalmLightPark	R164 SPLIT 3 time=30.7508 drawn=0/0/0
+Race170FourEasyCalmLightPark	R164 SPLIT 4 time=53.4780 drawn=0/0/0
+Race170FourEasyCalmLightPark	R164 SPLIT 5 time=122.6463 drawn=0/0/0
+Race170FourEasyCalmLightPark	R164 SPLIT 6 time=96.2335 drawn=424/468/401
+Race170FourEasyCalmLightPark	R164 DOCK time=59.35 stable=0.000000 P=1/1 parked=True gap=0.78 side=0.00 AI=True/True/True
+Race170FourEasyCalmLightPark	R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+Race170FourEasyCalmLightPark	R166 HIT mode=0 attack=0 blocks=0 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+Race170FourEasyCalmLightPark	R165 DATA draws=0 mirrors=0 field=4 active=3 parked=True end=4 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=1 blocks=0 rubs=0 lift=72 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=3 light=1.00 safe=False
+Race170FourEasyCalmLightPark	R165 TABLE place=1 id=-1 slot=0 time=634.6935 delta=0.0000
+Race170FourEasyCalmLightPark	R165 TABLE place=2 id=1 slot=1 time=665.7540 delta=31.0605
+Race170FourEasyCalmLightPark	R165 TABLE place=3 id=0 slot=0 time=667.8602 delta=33.1667
+Race170FourEasyCalmLightPark	R165 TABLE place=4 id=2 slot=5 time=669.0391 delta=34.3456
+Race170FourEasyCalmLightPark	ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13960 wall=23.46
+Race170SixHeavyParkRight	R167 CAR 0 expected=0 name=Player Car
+Race170SixHeavyParkRight	R170 DATA slot=0 mode=2 checks=44203 yields=7 sprays=49533 ai=5417 wipes=528 long=0.6133 water=1.000 drainage=0.9737 practice=False
+Race170SixHeavyParkRight	R164 RESULT Race170SixHeavyParkRight stageMask=127 gates=10 launches=1 finished=True elapsed=635.446 slot=0 level=1 P=1 gap=0.000 pass=5 loss=3 chimes=10 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+Race170SixHeavyParkRight	R164 SPLIT 0 time=81.0649 drawn=1700/1700/1700
+Race170SixHeavyParkRight	R164 SPLIT 1 time=167.8138 drawn=966/975/82
+Race170SixHeavyParkRight	R164 SPLIT 2 time=83.2580 drawn=0/0/0
+Race170SixHeavyParkRight	R164 SPLIT 3 time=30.7985 drawn=0/0/0
+Race170SixHeavyParkRight	R164 SPLIT 4 time=53.5006 drawn=0/0/0
+Race170SixHeavyParkRight	R164 SPLIT 5 time=122.6247 drawn=0/0/0
+Race170SixHeavyParkRight	R164 SPLIT 6 time=96.3851 drawn=497/543/399
+Race170SixHeavyParkRight	R164 DOCK time=62.20 stable=0.000000 P=1/1 parked=True gap=0.78 side=0.00 AI=True/True/True
+Race170SixHeavyParkRight	R161 TRIP lane=1 selected=True armedKph=145.49 launch=1 land=1 inAir=0.808 impact=3.807 sound=1/1 rescue=0 chimes=1
+Race170SixHeavyParkRight	R166 HIT mode=1 attack=7 blocks=4 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+Race170SixHeavyParkRight	R165 DATA draws=0 mirrors=0 field=6 active=5 parked=True end=6 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=26 blocks=4 rubs=0 lift=112 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=5 light=1.00 safe=False
+Race170SixHeavyParkRight	R165 TABLE place=1 id=-1 slot=0 time=635.4456 delta=0.0000
+Race170SixHeavyParkRight	R165 TABLE place=2 id=1 slot=1 time=665.7370 delta=30.2914
+Race170SixHeavyParkRight	R165 TABLE place=3 id=3 slot=1 time=666.7720 delta=31.3264
+Race170SixHeavyParkRight	R165 TABLE place=4 id=0 slot=0 time=667.9612 delta=32.5157
+Race170SixHeavyParkRight	R165 TABLE place=5 id=4 slot=5 time=668.5414 delta=33.0958
+Race170SixHeavyParkRight	R165 TABLE place=6 id=2 slot=5 time=672.9121 delta=37.4666
+Race170SixHeavyParkRight	ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=14032 wall=23.93
+Race170EightCycleProWildParkLeft	R167 CAR 0 expected=0 name=Player Car
+Race170EightCycleProWildParkLeft	R170 DATA slot=0 mode=3 checks=49851 yields=9 sprays=31223 ai=24908 wipes=261 long=0.6198 water=1.000 drainage=0.9737 practice=False
+Race170EightCycleProWildParkLeft	R164 RESULT Race170EightCycleProWildParkLeft stageMask=127 gates=14 launches=1 finished=True elapsed=634.948 slot=0 level=2 P=8 gap=7.109 pass=15 loss=17 chimes=33 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+Race170EightCycleProWildParkLeft	R164 SPLIT 0 time=80.8149 drawn=1672/1678/1695
+Race170EightCycleProWildParkLeft	R164 SPLIT 1 time=167.7777 drawn=3355/3350/3298
+Race170EightCycleProWildParkLeft	R164 SPLIT 2 time=83.2479 drawn=1665/1665/1665
+Race170EightCycleProWildParkLeft	R164 SPLIT 3 time=30.7406 drawn=615/615/615
+Race170EightCycleProWildParkLeft	R164 SPLIT 4 time=53.4757 drawn=1069/1069/1069
+Race170EightCycleProWildParkLeft	R164 SPLIT 5 time=122.5037 drawn=2380/2382/2451
+Race170EightCycleProWildParkLeft	R164 SPLIT 6 time=96.3870 drawn=2542/2542/2509
+Race170EightCycleProWildParkLeft	R164 DOCK time=30.75 stable=0.000000 P=8/8 parked=True gap=0.78 side=0.00 AI=True/True/True
+Race170EightCycleProWildParkLeft	R161 TRIP lane=-1 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+Race170EightCycleProWildParkLeft	R166 HIT mode=2 attack=23 blocks=14 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+Race170EightCycleProWildParkLeft	R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=49 blocks=14 rubs=0 lift=189 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+Race170EightCycleProWildParkLeft	R165 TABLE place=1 id=3 slot=1 time=627.8385 delta=0.0000
+Race170EightCycleProWildParkLeft	R165 TABLE place=2 id=1 slot=1 time=628.1392 delta=0.3007
+Race170EightCycleProWildParkLeft	R165 TABLE place=3 id=0 slot=0 time=629.0947 delta=1.2562
+Race170EightCycleProWildParkLeft	R165 TABLE place=4 id=4 slot=5 time=631.0693 delta=3.2308
+Race170EightCycleProWildParkLeft	R165 TABLE place=5 id=5 slot=9 time=631.2687 delta=3.4302
+Race170EightCycleProWildParkLeft	R165 TABLE place=6 id=2 slot=5 time=632.8513 delta=5.0128
+Race170EightCycleProWildParkLeft	R165 TABLE place=7 id=6 slot=10 time=633.1857 delta=5.3472
+Race170EightCycleProWildParkLeft	R165 TABLE place=8 id=-1 slot=0 time=634.9476 delta=7.1091
+Race170EightCycleProWildParkLeft	ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13393 wall=22.95

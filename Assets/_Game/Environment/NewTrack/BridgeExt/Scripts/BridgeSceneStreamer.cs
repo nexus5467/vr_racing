@@ -218,7 +218,7 @@ namespace VRRacing.BridgeExt
                 var race = VRRacing.Desktop.R164Race.Current;
                 bool grid = race && !race.Started && VRRacing.Desktop.R164Course.Ready &&
                     VRRacing.Desktop.R164Course.PlayerStage == 0;
-                if (grid || distanceToSeam > -preloadDistance)
+                if (grid || VRRacing.Desktop.R170Transit.Pending(bridgeSceneName) || distanceToSeam > -preloadDistance)
                     StartCoroutine(LoadBridgeAsync());
             }
             if (_loadDone && !_swapped) {
@@ -306,7 +306,7 @@ namespace VRRacing.BridgeExt
             _prepareOnApproach = distanceToSeam < -preloadDistance-70f;
             state = "loading";
 
-            if (SceneManager.GetSceneByName(bridgeSceneName).isLoaded)
+            if (SceneManager.GetSceneByName(bridgeSceneName).isLoaded && !VRRacing.Desktop.R170Transit.Pending(bridgeSceneName))
             {
                 _loadDone = true;
                 state = "already-loaded";
@@ -314,7 +314,7 @@ namespace VRRacing.BridgeExt
             }
 
             var begin = VRRacing.Desktop.R161Trace.Now;
-            var op = SceneManager.LoadSceneAsync(bridgeSceneName, LoadSceneMode.Additive);
+            var op = VRRacing.Desktop.R170Transit.Join(bridgeSceneName);
             VRRacing.Desktop.R161Trace.End("bridge.request",begin);
             if (op == null)
             {

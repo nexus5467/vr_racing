@@ -67,6 +67,9 @@ namespace VRRacing.Desktop
             if(!Starting)return;
             if(!car&&switcher)car=switcher.CurrentCar;
             if(!car){Release();return;}
+            // Keep the existing seated blackout over scene activation. The
+            // guard uses wall time and never stalls the quick-start path.
+            if(Clock<=0&&R170Transit.HoldCover)return;
             if(stereo&&view&&view.XrActive&&Clock<=0){
                 settling+=Mathf.Min(.07f,Time.unscaledDeltaTime);
                 if(settling<.15f||(rig&&!rig.EyeReady&&settling<3.15f))return;

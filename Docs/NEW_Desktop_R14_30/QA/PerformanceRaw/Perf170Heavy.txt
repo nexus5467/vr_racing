@@ -1,0 +1,63 @@
+R161 EVENT exit.skyReady f=0 real=0.637943 ms=0.076 count=0
+R161 EVENT bridge.request f=1 real=1.692241 ms=0.126 count=0
+STAGE City t=0 kmh=0.1 real=0.10
+R160 BENCH name=Perf170Heavy tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 stream Bridge_Standalone frame=3 seconds=1.78064 tick=2
+R161 EVENT bridge.ready f=3 real=1.783054 ms=90.939 count=0
+R161 EVENT ocean.request f=3 real=1.784514 ms=0.021 count=1
+R161 stream Ocean_Tunnel_Track frame=5 seconds=2.27253 tick=4
+R161 EVENT ocean.ready f=5 real=2.275105 ms=490.612 count=0
+R161 EVENT ocean.restore f=5 real=2.275224 ms=0.002 count=2
+R161 EVENT ocean.roots f=5 real=2.276066 ms=0.369 count=5
+R161 EVENT ocean.companion f=6 real=2.289644 ms=1.874 count=0
+R161 EVENT ocean.voices f=7 real=2.314936 ms=17.847 count=0
+R161 EVENT ocean.skins f=8 real=2.323965 ms=2.420 count=0
+R161 EVENT ocean.detailFinished f=26 real=2.414497 ms=145.417 count=9101
+R161 EVENT bridge.lods f=37 real=2.458746 ms=677.741 count=612
+R161 EVENT ocean.exitIndex f=38 real=2.463599 ms=0.001 count=946
+R161 EVENT bridge.detailFinished f=53 real=2.523884 ms=743.979 count=10037
+R161 EVENT city.enter f=1674 real=8.103902 ms=0.001 count=0
+R161 EVENT city.stop f=1702 real=8.187800 ms=0.018 count=5012
+STAGE Spiral t=1701 kmh=0.0 real=6.54
+STAGE Stone t=5057 kmh=123.3 real=14.76
+STAGE Exit t=6722 kmh=109.0 real=19.66
+R161 EVENT bridge.prepared f=7130 real=22.308827 ms=34.485 count=10
+R161 EVENT bridge.prefilter f=7311 real=22.715639 ms=0.001 count=5941
+R161 EVENT bridge.swap f=7311 real=22.716117 ms=0.479 count=6751
+STAGE Bridge t=7338 kmh=154.6 real=21.12
+STAGE Ocean t=8408 kmh=175.6 real=23.48
+R161 EVENT ocean.batch f=8761 real=25.781601 ms=0.023 count=0
+R161 EVENT ocean.batch f=8762 real=25.783988 ms=0.146 count=1
+R161 EVENT ocean.batch f=8763 real=25.794040 ms=0.212 count=2
+R161 EVENT ocean.batch f=8764 real=25.797463 ms=0.334 count=3
+R161 EVENT ocean.batch f=8765 real=25.799597 ms=0.187 count=4
+R161 EVENT ocean.wave f=8766 real=25.802361 ms=0.234 count=16
+R161 EVENT ocean.wave f=8767 real=25.814692 ms=0.298 count=32
+R161 EVENT ocean.wave f=8768 real=25.818622 ms=0.253 count=48
+R161 EVENT ocean.wave f=8769 real=25.821997 ms=0.228 count=64
+R161 EVENT ocean.wave f=8770 real=25.826287 ms=0.283 count=80
+R161 EVENT ocean.wave f=8771 real=25.830257 ms=0.200 count=96
+R161 EVENT ocean.wave f=8772 real=25.832780 ms=0.200 count=112
+R161 EVENT ocean.wave f=8773 real=25.835260 ms=0.187 count=128
+R161 EVENT ocean.wave f=8774 real=25.839471 ms=0.447 count=144
+R161 EVENT ocean.wave f=8775 real=25.842929 ms=0.822 count=160
+R161 EVENT ocean.wave f=8776 real=25.846797 ms=0.448 count=176
+R161 EVENT ocean.wave f=8777 real=25.849322 ms=0.287 count=192
+R161 EVENT ocean.wave f=8778 real=25.852666 ms=0.237 count=208
+R161 EVENT ocean.wave f=8779 real=25.856474 ms=0.095 count=224
+R161 EVENT ocean.wave f=8780 real=25.859431 ms=0.091 count=240
+R161 EVENT ocean.wave f=8781 real=25.862456 ms=0.120 count=256
+R161 EVENT ocean.wave f=8782 real=25.864950 ms=0.057 count=272
+R161 EVENT ocean.wave f=8783 real=25.867812 ms=0.055 count=288
+R161 EVENT ocean.wave f=8784 real=25.870974 ms=0.056 count=304
+R161 EVENT ocean.wave f=8785 real=25.874718 ms=0.995 count=320
+R161 EVENT ocean.wave f=8786 real=25.883206 ms=0.284 count=334
+R161 EVENT ocean.cut f=8795 real=25.909897 ms=0.316 count=946
+R161 EVENT finale.switch f=10862 real=31.278872 ms=1.787 count=628
+R161 EVENT finale.fork f=10862 real=31.279641 ms=0.057 count=0
+STAGE Finale t=10861 kmh=140.3 real=29.63
+R169 TYRE slot=0 startT=46.88 startD=31.97 maxT=103.13 maxD=153.68 slip=1.000 grip=0.9802 fade=1.0000 glow=0.0315 stops=0
+R169 FX marks=174 smoke=0 cuts=23 sound=0.8600 longest=1.1278 voices=2 draw=1 air=4 broken=0
+R164 RESULT Perf170Heavy stageMask=127 gates=14 launches=1 finished=True elapsed=635.294 slot=0 level=1 P=1 gap=0.000 pass=6 loss=2 chimes=10 best=True splits=7 practice=False valid=True cross=1 park=False hud=True isolated=True locked=True crossings=2
+R165 DATA draws=13031 mirrors=774 field=8 active=7 parked=False end=1 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=51 blocks=4 rubs=0 lift=161 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=0.00 safe=False
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13034 wall=33.88
