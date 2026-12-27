@@ -65,7 +65,26 @@ Shader "VRRacing/NewR146/Facade" {
        float pavement=.69+.13*tide+.1*R146Hash(floor(slab))-.18*joint;
        c.rgb*=lerp(1,lerp(1-grime,pavement,ground*foot),nearDetail);
      }
+     float3 previous=c.rgb;
      c.rgb=R146Day(c.rgb,p,n,d,.97);
+     [branch] if(_R171Night.x>.001 && abs(n.y)<.43){
+        float type=max(0,-_Cutoff);
+        float2 cell=float2(dot(p.xz,float2(-n.z,n.x)),p.y-3.03);
+        cell/=float2(2.38,3.55);
+        float2 lo=abs(frac(cell)-.5);
+        float chance=R146Hash(floor(cell)+floor(n.xz*14));
+        float light=smoothstep(.46,.68,chance);
+        float frame=1-smoothstep(.28,.365,max(lo.x*.74,lo.y));
+        float3 tint=lerp(float3(.19,.51,.81),float3(1,.51,.163),step(.625,chance));
+        float3 emission=0;
+        if(type==1)emission=previous*1.47+float3(.12,.048,.016);
+        if(type==2)emission=(previous*.54+tint*.55)*light*frame;
+        if(type==3){
+          float blue=smoothstep(.001,.029,previous.b-previous.r);
+          emission=light*blue*tint*(.18+.43*frame);
+        }
+        c.rgb+=emission*_R171Night.x*(1-smoothstep(80,248,d));
+     }
      return c;
    }
    ENDHLSL

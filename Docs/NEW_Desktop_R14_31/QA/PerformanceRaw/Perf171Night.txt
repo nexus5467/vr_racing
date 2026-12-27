@@ -1,0 +1,42 @@
+R161 EVENT exit.skyReady f=0 real=0.680500 ms=0.079 count=0
+R161 EVENT bridge.request f=1 real=1.708130 ms=0.128 count=0
+STAGE City t=0 kmh=0.1 real=0.10
+R160 BENCH name=Perf171Night tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R161 stream Bridge_Standalone frame=3 seconds=1.79757 tick=2
+R161 EVENT bridge.ready f=3 real=1.800207 ms=92.205 count=0
+R161 EVENT ocean.request f=3 real=1.801680 ms=0.023 count=1
+R161 stream Ocean_Tunnel_Track frame=5 seconds=2.27281 tick=4
+R161 EVENT ocean.ready f=5 real=2.275544 ms=473.887 count=0
+R161 EVENT ocean.restore f=5 real=2.275652 ms=0.002 count=2
+R161 EVENT ocean.roots f=5 real=2.276315 ms=0.375 count=5
+R161 EVENT ocean.companion f=6 real=2.291329 ms=1.648 count=0
+R161 EVENT ocean.voices f=7 real=2.316587 ms=18.211 count=0
+R161 EVENT ocean.skins f=8 real=2.329783 ms=2.504 count=0
+R161 EVENT ocean.detailFinished f=26 real=2.438589 ms=168.969 count=9101
+R161 EVENT bridge.lods f=37 real=2.494011 ms=695.987 count=612
+R161 EVENT ocean.exitIndex f=38 real=2.499161 ms=0.001 count=946
+R161 EVENT ocean.primed f=39 real=2.504349 ms=0.001 count=18
+R161 EVENT bridge.detailFinished f=53 real=2.563405 ms=766.563 count=10037
+R161 EVENT city.enter f=1674 real=8.236288 ms=0.001 count=0
+R161 EVENT city.stop f=1702 real=8.310046 ms=0.018 count=5013
+STAGE Spiral t=1701 kmh=0.0 real=6.65
+STAGE Stone t=5057 kmh=123.3 real=14.99
+STAGE Exit t=6722 kmh=109.0 real=19.99
+R161 EVENT bridge.prepared f=7131 real=22.660616 ms=26.507 count=10
+R161 EVENT bridge.prefilter f=7312 real=23.063070 ms=0.001 count=5938
+R161 EVENT bridge.swap f=7312 real=23.063523 ms=0.454 count=6751
+STAGE Bridge t=7338 kmh=154.6 real=21.46
+STAGE Ocean t=8408 kmh=175.6 real=23.88
+R161 EVENT ocean.plan f=8550 real=25.811820 ms=1.157 count=392
+R161 EVENT ocean.children f=8789 real=26.303335 ms=0.001 count=392
+R161 EVENT ocean.waveFrames f=8789 real=26.303385 ms=0.000 count=23
+R161 EVENT ocean.peakMicroseconds f=8789 real=26.303394 ms=0.001 count=638
+R161 EVENT ocean.cut f=8795 real=26.319974 ms=0.354 count=946
+R161 EVENT finale.switch f=10862 real=31.376662 ms=1.693 count=628
+R161 EVENT finale.fork f=10862 real=31.377471 ms=0.071 count=0
+STAGE Finale t=10861 kmh=140.3 real=29.72
+R169 TYRE slot=0 startT=46.88 startD=31.97 maxT=102.95 maxD=153.22 slip=1.000 grip=0.9808 fade=1.0000 glow=0.0310 stops=0
+R169 FX marks=191 smoke=0 cuts=27 sound=0.8761 longest=1.1275 voices=2 draw=1 air=4 broken=0
+R164 RESULT Perf171Night stageMask=127 gates=14 launches=1 finished=True elapsed=635.294 slot=0 level=1 P=1 gap=0.000 pass=6 loss=2 chimes=10 best=True splits=7 practice=False valid=True cross=1 park=False hud=True isolated=True locked=True crossings=2
+R165 DATA draws=13031 mirrors=781 field=8 active=7 parked=False end=1 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=51 blocks=4 rubs=0 lift=161 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=0.00 safe=False
+ROUND BENCH done=True stage=6 m=4432 cross=0.00 dy=0.06 chimes=1 ticks=13034 wall=34.15

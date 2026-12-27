@@ -1,0 +1,4 @@
+case,weather,tick_start,tick_end,speed_start_kph,speed_end_kph,distance_m,duration_s,integral_m,releases,clicks,first_abs_s,skims,peak_hydro,peak_lock,min_ratio_FL,min_ratio_FR,min_ratio_RL,min_ratio_RR
+Flood171DryCalmFour,干地,7524,7598,146.281,1.780,76.575,3.70,76.743,110,28,0.40,0,0.0000,0.1899,0.9093,0.9093,0.9052,0.9089
+Flood171LightCalmFour,微雨,7530,7610,146.326,1.365,82.059,4.00,82.228,134,33,0.40,0,0.0000,0.1890,0.9086,0.9087,0.9079,0.9090
+Flood171NightCalmFour,大雨,7542,7639,146.414,1.895,102.038,4.85,102.206,123,38,0.30,1,0.8704,0.1944,0.9055,0.9081,0.8464,0.9072

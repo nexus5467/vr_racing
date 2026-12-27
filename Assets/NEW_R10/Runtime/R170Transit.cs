@@ -52,7 +52,8 @@ namespace VRRacing.Desktop
             Reset();
             began=Time.realtimeSinceStartup;
             pages=new ResourceRequest[]{Resources.LoadAsync<Shader>("R11Cloud"),Resources.LoadAsync<Shader>("R11Rain"),
-                Resources.LoadAsync<AudioClip>("R11Drizzle"),Resources.LoadAsync<Shader>("R170Mist")};
+                Resources.LoadAsync<AudioClip>("R11Drizzle"),Resources.LoadAsync<Shader>("R170Mist"),
+                Resources.LoadAsync<Shader>("R171Glow"),Resources.LoadAsync<Shader>("R171Wiper")};
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             int a=SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/Bridge_Standalone.unity");
             int b=SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/Ocean_Tunnel_Track.unity");

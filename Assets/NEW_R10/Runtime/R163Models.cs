@@ -35,6 +35,8 @@ namespace VRRacing.Desktop
         MeshFilter filter;
         public int Slot=>Slots[id];
         public string ModelName=>Names[id];
+        public float Brake {get;private set;}
+        public float Spring {get;private set;}
         public float Radius=>(Front[id].z+Rear[id].z)*.5f;
         public float HalfWidth=>Envelopes[id].x;
         public float HalfLength=>Envelopes[id].y;
@@ -99,6 +101,7 @@ namespace VRRacing.Desktop
                 Near=near;
                 filter.sharedMesh=levels[near?0:1];
             }
+            Brake=Mathf.Clamp01(brake);Spring=suspension;
             Finish.SetVector(Gear,new Vector4(spin,steer,Mathf.Clamp01(brake),suspension));
         }
         void OnDestroy(){

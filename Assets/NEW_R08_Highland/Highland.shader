@@ -194,7 +194,16 @@ Shader "VRRacing/NewR08/Highland"
      lit=lerp(lit,float3(.237,.348,.46),haze*.51);
     }
     [branch] if(d<115)lit=R160Receiver(lit,p,n,base);
-    return half4(MixFog(lit,i.fog),1);
+    float3 terrain=MixFog(lit,i.fog);
+    [branch] if(_R171Night.x>0){
+      // Converge to the rainy sky in the distance, suppress bright flat silhouettes.
+      float horizon=1-smoothstep(.05,.58,-view.y);
+      float layer=R146Noise(view.xz*7.2+view.y*3.1);
+      float3 clouds=lerp(float3(.008,.017,.038),float3(.032,.048,.087),horizon)*(.66+.56*layer);
+      float3 slope=terrain*float3(.20,.29,.38);
+      terrain=lerp(terrain,lerp(slope,clouds,smoothstep(150,555,d)*.78),_R171Night.x);
+    }
+    return half4(terrain,1);
    }
    ENDHLSL
   }

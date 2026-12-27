@@ -10,7 +10,7 @@ Shader "VRRacing/R11/Cloud"
    #pragma vertex vert
    #pragma fragment frag
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-   float4 _R11Wet,_R146Journey;
+   float4 _R11Wet,_R146Journey,_R171Night;
    struct A {float4 p:POSITION;UNITY_VERTEX_INPUT_INSTANCE_ID};
    struct V {float4 clip:SV_POSITION;float3 dir:TEXCOORD0;UNITY_VERTEX_OUTPUT_STEREO};
    V vert(A input){
@@ -42,7 +42,10 @@ Shader "VRRacing/R11/Cloud"
     float dark=saturate(_R146Journey.x*.72+_R146Journey.y+_R146Journey.z+_R146Journey.w);
     sky*=lerp(float3(.67,.72,.80),float3(.15,.18,.27),dark);
     float a=saturate(_R11Wet.x*1.47);
-    return half4(sky,.985*a);
+    float3 night=lerp(float3(.043,.07,.135),float3(.004,.012,.046),smoothstep(0,.49,d.y));
+    night*=.49+n*.83;
+    night+=float3(.11,.032,.044)*saturate(.91-d.y*3)*(.18+.72*soft(d.xz*5));
+    return half4(lerp(sky,night,_R171Night.x),lerp(.985*a,1,_R171Night.x));
    }
    ENDHLSL
   }

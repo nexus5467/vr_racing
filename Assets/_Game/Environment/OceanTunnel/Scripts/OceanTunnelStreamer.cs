@@ -9,9 +9,9 @@ namespace VRRacing.OceanTunnel
     /// 跨海斜拉桥 PORT_D -> 封闭入水下潜道 -> 深海生态球三幕式赛道（-50m 珊瑚/水母双线 -> -102m 海底山丘岩洞 -> 深渊利维坦海盆）无缝衔接控制器。
     ///
     /// 核心改进（v3）：
-    /// 1) 提前低优先级异步预加载（preloadBeforePortD = 1250m），加载后立刻关闭海底光与水下生态批次，彻底根除“桥中段卡顿”与“桥突然变白”！
+    /// 1) 提前低优先级异步预加载（preloadBeforePortD = 1250m），加载后立刻关闭海底光与水下生态批次，降低桥面激活负担。
     /// 2) 车在海面上方时仅显示入水引桥与封闭入水罩，彻底杜绝透过海面看到水下物体。
-    /// 3) 车进入封闭入水罩后分帧逐批唤醒水下生态批次（零卡顿），同时交叉淡入海底光（0->1）与淡出主日光（3.1->0）。
+    /// 3) 车进入封闭入水罩后分帧逐批唤醒水下生态批次，同时交叉淡入海底光（0->1）与淡出主日光（3.1->0）。
     /// 4) 随深度（-48m 中层珊瑚 -> -72m 荧光水母谷 -> -102m 深渊海盆）及海底山丘岩洞区间，实时平滑过渡雾色、雾浓度与光照压迫感。
     /// 5) 退出 Play 或传回桥面/城市时完整还原所有 RenderSettings 与主光源，零场景污染。
     /// </summary>
@@ -173,6 +173,7 @@ namespace VRRacing.OceanTunnel
         void OnDisable()
         {
             RestoreUploadBudget();
+            if(_warming)Destroy(_warming);
             VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
         }
 
@@ -297,6 +298,7 @@ namespace VRRacing.OceanTunnel
             }
 
             // 在车真正俯冲贴近海面（y < 4.5m）时才分帧唤醒深海批次，确保海面上方两侧纯星河海水、零沙滩穿帮
+            if (_loadDone && !_planned && VRRacing.Desktop.R164Course.PlayerStage==5 && alongFromD>280f)PlanWave();
             if (_loadDone && !_staggerStarted && VRRacing.Desktop.R164Course.PlayerStage != 6 && alongFromD > 640f && player.position.y < 4.5f)
             {
                 StartCoroutine(ActivateUnderwaterBatchesStaggered());
@@ -396,53 +398,134 @@ namespace VRRacing.OceanTunnel
             SetOceanUnderwaterOnlyObjects(false);
             state = "loaded-above-water";
             StartCoroutine(PrepareExit());
+            StartCoroutine(WarmReef());
         }
 
-        // NEW R14.30. Only split direct children which were active before
-        // the dive. Keep every authored inactive flag and nested LOD intact.
-        // An interrupted dive restores the pending flags under disabled roots.
+        // NEW R14.31. Pre-submit a zero-area primitive for a bounded set of
+        // actual reef materials. Use the active URP camera and its current
+        // stereo keywords. No camera, render target, shadow or extra lights.
+        Mesh _warming;
+        IEnumerator WarmReef(){
+            var view=FindObjectOfType<VRRacing.XrViewDirector>();
+            if(!view||!view.ActiveCamera||_staggerStarted)yield break;
+            // Never add warm-up work to a mid-race fallback load.
+            var race=VRRacing.Desktop.R164Race.Current;
+            if(!race||race.Started)yield break;
+            var draws=new List<MeshRenderer>(1024);
+            var seen=new HashSet<Material>();
+            var unique=new HashSet<string>();
+            var slots=new List<Material>(6);
+            int step=0,n=0;
+            var mesh=new Mesh{name="R171 reef pipeline primer"};
+            _warming=mesh;
+            mesh.vertices=new[]{Vector3.zero,Vector3.zero,Vector3.zero};
+            mesh.normals=new[]{Vector3.up,Vector3.up,Vector3.up};
+            mesh.tangents=new[]{new Vector4(1,0,0,1),new Vector4(1,0,0,1),new Vector4(1,0,0,1)};
+            mesh.uv=new[]{Vector2.zero,Vector2.zero,Vector2.zero};
+            mesh.triangles=new[]{0,1,2};mesh.bounds=new Bounds(Vector3.zero,Vector3.one*.1f);
+            mesh.UploadMeshData(true);
+            try{
+                foreach(var root in _underwaterBatches){
+                    if(!root)continue;
+                    root.GetComponentsInChildren(true,draws);
+                    foreach(var r in draws){
+                        if(!r)continue;
+                        if(++step>=180){step=0;yield return null;}
+                        if(!race||race.Started||_staggerStarted||!view||!view.ActiveCamera||!mesh||!r)yield break;
+                        r.GetSharedMaterials(slots);
+                        foreach(var m in slots){
+                            if(!m||!seen.Add(m)||!m.shader||!m.shader.isSupported)continue;
+                            if(!unique.Add(m.shader.name+"|"+string.Join(";",m.shaderKeywords)))continue;
+                            var cam=view.ActiveCamera;
+                            var tr=cam.transform;
+                            Graphics.DrawMesh(mesh,Matrix4x4.TRS(tr.position+tr.forward*2,tr.rotation,Vector3.one),m,0,cam,0,null,
+                                UnityEngine.Rendering.ShadowCastingMode.Off,true,null,UnityEngine.Rendering.LightProbeUsage.Off);
+                            ++n;
+                            yield return null;
+                            if(n>=24||!race||race.Started||!view||!view.ActiveCamera||!mesh)yield break;
+                        }
+                    }
+                    yield return null;
+                }
+            }finally{
+                VRRacing.Desktop.R161Trace.End("ocean.primed",VRRacing.Desktop.R161Trace.Now,n);
+                if(mesh)Destroy(mesh);
+                _warming=null;
+            }
+        }
+
+        // Prepare the work queue while the roots are still invisible. Sort
+        // by projected distance so the closest pieces come online first.
         readonly List<GameObject> _wave = new List<GameObject>(448);
-        int _dive;
+        int _dive,_queued;
+        bool _planned;
+        struct Pending {
+            public GameObject go;
+            public float distance;
+        }
+        readonly List<Pending> _pending=new List<Pending>(448);
+        static int ByDistance(Pending a,Pending b)=>a.distance.CompareTo(b.distance);
+        void PlanWave(){
+            if(_planned)return;
+            _planned=true;
+            var stamp=VRRacing.Desktop.R161Trace.Now;
+            var eye=portD+portDForward*720;
+            for(int i=0;i<_underwaterBatches.Count;i++){
+                var root=_underwaterBatches[i];
+                if(!root||root.activeSelf||root.transform.childCount<16)continue;
+                foreach(Transform t in root.transform){
+                    var g=t.gameObject;
+                    if(!g.activeSelf)continue;
+                    _pending.Add(new Pending{go=g,distance=(t.position-eye).sqrMagnitude});
+                    g.SetActive(false);
+                }
+            }
+            _pending.Sort(ByDistance);
+            foreach(var item in _pending)_wave.Add(item.go);
+            _pending.Clear();
+            _queued=_wave.Count;
+            VRRacing.Desktop.R161Trace.End("ocean.plan",stamp,_queued);
+        }
         void RestoreWave(){
-            for(int j=0;j<_wave.Count;j++)if(_wave[j])_wave[j].SetActive(true);
-            _wave.Clear();
+            foreach(var g in _wave)if(g)g.SetActive(true);
+            _wave.Clear();_planned=false;
         }
         IEnumerator ActivateUnderwaterBatchesStaggered()
         {
             int token=++_dive;
-            _staggerStarted = true;
+            _staggerStarted=true;
+            PlanWave();
             for(int i=0;i<_underwaterBatches.Count;i++){
                 var root=_underwaterBatches[i];
                 if(!root||root.activeSelf)continue;
-                var stamp=VRRacing.Desktop.R161Trace.Now;
-                if(root.transform.childCount>100){
-                    foreach(Transform child in root.transform){
-                        if(!child.gameObject.activeSelf)continue;
-                        _wave.Add(child.gameObject);
-                        child.gameObject.SetActive(false);
-                    }
-                }
                 root.SetActive(true);
-                VRRacing.Desktop.R161Trace.End("ocean.batch",stamp,i);
                 yield return null;
                 if(token!=_dive)yield break;
             }
-            int at=0;
+            int at=0,frames=0;
             var body=player?player.GetComponentInParent<Rigidbody>():null;
+            double peak=0;
             while(at<_wave.Count){
-                var stamp=VRRacing.Desktop.R161Trace.Now;
-                int count=Mathf.Clamp(Mathf.CeilToInt((body?body.velocity.magnitude:38f)*Time.deltaTime*8f),8,36);
-                int end=Mathf.Min(_wave.Count,at+count);
-                for(;at<end;at++){
-                    if(_wave[at])_wave[at].SetActive(true);
-                    _wave[at]=null;
-                }
-                VRRacing.Desktop.R161Trace.End("ocean.wave",stamp,at);
+                var tick=System.Diagnostics.Stopwatch.GetTimestamp();
+                float step=(body?body.velocity.magnitude:38f)*Mathf.Min(.08f,Time.deltaTime);
+                int quota=Mathf.Clamp(Mathf.CeilToInt(step*9f),6,48);
+                int end=Mathf.Min(_wave.Count,at+quota);
+                // Respect the budget even when a child contains a large
+                // nested LOD hierarchy. Always make forward progress.
+                do{
+                    var g=_wave[at];_wave[at++]=null;
+                    if(g)g.SetActive(true);
+                }while(at<end && System.Diagnostics.Stopwatch.GetTimestamp()-tick<System.Diagnostics.Stopwatch.Frequency/1900);
+                double ms=1000.0*(System.Diagnostics.Stopwatch.GetTimestamp()-tick)/System.Diagnostics.Stopwatch.Frequency;
+                if(ms>peak)peak=ms;
+                ++frames;
                 yield return null;
                 if(token!=_dive)yield break;
             }
-            _wave.Clear();
-            _staggerDone = true;
+            _wave.Clear();_staggerDone=true;
+            VRRacing.Desktop.R161Trace.End("ocean.children",VRRacing.Desktop.R161Trace.Now,at);
+            VRRacing.Desktop.R161Trace.End("ocean.waveFrames",VRRacing.Desktop.R161Trace.Now,frames);
+            VRRacing.Desktop.R161Trace.End("ocean.peakMicroseconds",VRRacing.Desktop.R161Trace.Now,(int)(peak*1000));
         }
 
         void SetUnderwaterBatchesActive(bool on)

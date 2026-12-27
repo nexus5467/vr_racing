@@ -49,6 +49,7 @@ namespace VRRacing.Desktop
             return bytes;
         }
         MeshFilter bladeFilter;
+        R171Wipers wipers;
         Mesh original,opened;
         byte[] positions;
         public int Removed {get;private set;}
@@ -237,9 +238,11 @@ namespace VRRacing.Desktop
                     float width=b.ReadSingle(),height=b.ReadSingle();
                     mirrorMesh=ReadMesh(b,n,ti);mirrorPart=Part(mirrorMesh,mirrors);
                     glassMesh=ReadFilm(b,w);glassPart=Part(glassMesh,film);
+                    wipers=new R171Wipers(car.transform,director,id,width,height);
                     film.SetVector("_Layout",new Vector4(width,height,id,id>=13&&id<=16?-1:1));
                 }
             }else{
+                wipers=new R171Wipers(car.transform,director,id,1.608f,.86f);
                 oldControls=Array.FindAll(car.GetComponentsInChildren<Renderer>(true),
                     p=>p.name=="Shift_Blades"||p.name=="Pedals_Buckles"||p.name=="wipers_car");
                 hidden=Array.ConvertAll(oldControls,p=>p.forceRenderingOff);
@@ -263,6 +266,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalMatrix(Local,car.transform.worldToLocalMatrix);
             AnimateControls();
             R170Glass.Tick(SpeedKph,inside);
+            wipers?.Step(inside);
         }
         // Calibrated from the packed CAB3 channels, not the order in the gallery.
         Transform wheelVisual;
@@ -321,6 +325,7 @@ namespace VRRacing.Desktop
             // The physical feet and drift lever still follow the driver's request.
             float gas=live?Mathf.Clamp01(input.Acceleration):0;
             float stop=live?Mathf.Clamp01(input.BrakeReverse):0;
+            stop*=1-R171ABS.Kick*.048f; // Visual pedal rebound only.
             bool pulled=live&&(input is UvcpDriverAdapter uvcp?uvcp.LastInput.Handbrake:input.HandBrake);
             throttle=Mathf.MoveTowards(throttle,gas,dt*(gas>throttle?10.8f:15f));
             brake=Mathf.MoveTowards(brake,stop,dt*(stop>brake?15.5f:11.5f));
@@ -390,6 +395,7 @@ namespace VRRacing.Desktop
         }
         void Clear()
         {
+            wipers?.Dispose();wipers=null;
             R170Glass.Reset();
             if(oldControls!=null)for(int k=0;k<oldControls.Length;k++)
                 if(oldControls[k])oldControls[k].forceRenderingOff=hidden[k];

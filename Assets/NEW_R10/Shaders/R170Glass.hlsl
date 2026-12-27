@@ -5,6 +5,10 @@
 float4 _R170Wipe;
 // Water held on glass, relative airspeed, integrated runoff clock, driver view.
 float4 _R170Film;
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+// Set per camera. Main desktop view can reuse URP's opaque colour. Each
+// other camera, economy and stereo use a bent ray into the local capture.
+float4 _R171Pane;
 float3 R170Cell(float2 uv)
 {
     float3 h=frac(uv.xyx*float3(.1031,.103,.0973));
@@ -16,7 +20,7 @@ float3 R170Cell(float2 uv)
 // Derive the exact last passage on the outward OR return leg. Intermittent
 // pauses and the first stroke have no fictitious, always-clean sector.
 void R170Sweep(float2 p,float reach,float span,float rest,float gauge,
-               inout float water,inout float blade,inout float glint)
+               inout float water,inout float blade,inout float glint,inout float residue)
 {
     float phase=_R170Wipe.x;
     float swing=1-abs(phase*2-1);
@@ -46,6 +50,17 @@ void R170Sweep(float2 p,float reach,float span,float rest,float gauge,
     float recovered=smoothstep(.054,lerp(2.21,.91,_R170Film.x),elapsed);
     water=min(water,_R170Film.x*lerp(1,.022+.978*recovered,inside));
 
+    // A pair of narrow water fronts at either end of the lip, and finer
+    // radial streaks. Their age is measured since the actual last crossing.
+    float lengthM=radius;
+    float fade=exp2(-elapsed*2.78)*inside*_R170Film.x;
+    float streak=.5+.5*sin(lengthM*294+1.91*sin(lengthM*65));
+    float bands=streak*streak*(1-smoothstep(.006,.017,fwidth(lengthM)));
+    float edge=1-smoothstep(.002,.01,reach*min(abs(r-.974),abs(r-.153)));
+    float front=(1-smoothstep(.0015,.0055+aa,abs(abs(z)-.010)))*
+        step(0,along)*step(.001,phase);
+    residue=max(residue,fade*(.16*bands+.50*edge+.56*front));
+    if(_R171Pane.y>.5)return;
     float s=along/reach;
     float lip=.0058+.0015*gauge;
     float rubber=smoothstep(.124,.14,s)*(1-smoothstep(.986,1,s))*
@@ -77,7 +92,7 @@ float R170Runoff(float2 p,float air,float clock)
 }
 
 void R170WetPane(float2 p,bool side,float water,float blade,float glint,
-                 float3 light,float3 env,bool economy,inout float3 rgb,inout float alpha)
+                 float3 light,float3 env,bool economy,float residue,float2 pixel,float3 eyeWS,inout float3 rgb,inout float alpha)
 {
     float air=_R170Film.y;
     float clock=_R170Film.z;
@@ -100,6 +115,32 @@ void R170WetPane(float2 p,bool side,float water,float blade,float glint,
     float arc=smoothstep(-.025,.097,off.y-.56*off.x);
     float3 bead=lerp(float3(.018,.039,.061),float3(.82,.91,1),arc)*light;
     bead+=env*(.19+.31*arc)+flow*light*.59;
+    // Unit-sphere cap in the tangent frame of the current eye. Bend
+    // incident light using air/water eta. Clamp to a small relative
+    // displacement so distant lights remain legible on the driver's axis.
+    float trace=saturate(.28*residue);
+    float wetAlpha=trace+(1-trace)*alpha;
+    rgb=(rgb*alpha*(1-trace)+(.076*light+.56*env)*trace)/max(.001,wetAlpha);
+    alpha=wetAlpha;
+    [branch] if(opacity>.003){
+        float2 cap=off/max(.046,radius);
+        cap*=rsqrt(max(1,dot(cap,cap)*1.19));
+        float3 tangent=float3(cap,sqrt(max(.04,1-dot(cap,cap))));
+        float3 bend=refract(float3(0,0,-1),tangent,.75188);
+        float3 through;
+        [branch] if(_R171Pane.x>.5){
+            float2 sampleUV=GetNormalizedScreenSpaceUV(pixel);
+            float2 shift=bend.xy*float2(1,-1)*min(14.0,_ScaledScreenParams.y*.014)*rcp(_ScaledScreenParams.xy);
+            through=SampleSceneColor(clamp(sampleUV+shift,.001,.999));
+        }else{
+            float3 viewOffset=mul((float3x3)UNITY_MATRIX_I_V,float3(bend.xy*.47,0));
+            through=R10Env(-eyeWS+viewOffset,1.38)*(.23+.74*light);
+        }
+        float rim=smoothstep(.34,.84,dot(cap,cap));
+        float highlight=1-smoothstep(.048,.17,dot(cap-float2(-.26,.45),cap-float2(-.26,.45)));
+        bead=through*(.94-.42*rim)+bead*(.18+.24*rim)+(.37*light+.037)*highlight;
+        opacity=min(.88,opacity*1.26);
+    }
     float outA=opacity+(1-opacity)*alpha;
     rgb=(alpha*rgb*(1-opacity)+bead*opacity)/max(.001,outA);
     alpha=outA;

@@ -7,6 +7,10 @@ SAMPLER(sampler_R10Panorama);
 float4 _R10Capture; // first and second slice offset, blend, mip offset
 float4 _R09Environment;
 float4 _R146Journey;
+#ifndef R171_STATE
+#define R171_STATE
+float4 _R171Night;
+#endif
 float3 R10Env(float3 d, float mip){
     float3 a=abs(d);
     float face;
@@ -31,7 +35,7 @@ float3 R10Env(float3 d, float mip){
         half3 y=SAMPLE_TEXTURE2D_ARRAY_LOD(_R10Panorama,sampler_R10Panorama,uv,face+_R10Capture.y,level).rgb;
         result=lerp(x,y,_R10Capture.z);
     }
-    return result;
+    return result*lerp(1,float3(.083,.129,.213),_R171Night.x);
 }
 float3 R10Night(){
     float3 c=lerp(float3(1.012,1,.974),float3(.598,.535,.688),_R146Journey.x);

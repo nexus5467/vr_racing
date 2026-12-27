@@ -1,0 +1,18 @@
+R167 CAR 0 expected=0 name=Player Car
+STAGE City t=0 kmh=0.1 real=0.14
+R160 BENCH name=Flood171LightCalmFour tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=3
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=3
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=3
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=3
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=3
+STAGE Spiral t=1693 kmh=0.0 real=3.52
+STAGE Stone t=5046 kmh=123.3 real=8.95
+STAGE Exit t=6711 kmh=108.9 real=11.69
+STAGE Bridge t=7326 kmh=154.7 real=12.66
+R171 BRAKE t=7530 m=450 kph=146.326 releases=20 skims=0
+R171 FLOOD t=7610 end=1.37 distance=82.059 duration=4.000 peak=0.0000 pulse=0.3594 releases=154 skims=0 clicks=48
+R171 SUMMARY peak=0.0000 pulse=0.3594 releases=154 skims=0 clicks=48 rev=319
+R170 DATA slot=0 mode=1 checks=21279 yields=0 sprays=24809 ai=4542 wipes=159 long=0.8965 water=0.123 drainage=0.2435 practice=False
+ROUND BENCH done=True

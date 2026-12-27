@@ -93,26 +93,26 @@ Shader "VRRacing/R13/Windscreen"
     col+=lamina*float3(.021,.078,.072)*(.44+.56*light);
     if(door)p=float2(i.body.z,i.body.y);
     [branch] if(_R170Film.x>.001||_R170Film.w>.5){
-     float water=_R170Film.x,blade=0,glint=0;
+     float water=_R170Film.x,blade=0,glint=0,residue=0;
      if(!bike&&!door&&_R170Film.w>.5){
       float2 q=p*float2(_Layout.w,1);
       float len=min(_Layout.y*.94,_Layout.x*.536);
       if(_Layout.z==19){
        [unroll] for(int k=0;k<2;k++){
         float2 at=float2(q.x*(1-2*k)+.103,q.y+.046);
-        R170Sweep(at,.462,1.20,.118,1,water,blade,glint);
+        R170Sweep(at,.462,1.20,.118,1,water,blade,glint,residue);
        }
       }else{
        float heavy=step(16.5,_Layout.z);
        float rise=.08+.05*step(1.04,_Layout.y);
        bool single=(_Layout.z==4||_Layout.z==5||_Layout.z==10);
        if(single){len=_Layout.x*.721;q.x-=.17*_Layout.x;}
-       R170Sweep(q-float2(-_Layout.x*.013,.008),len,1.49+rise,.086,heavy,water,blade,glint);
-       if(!single)R170Sweep(q-float2(_Layout.x*.432,.008),len*.909,1.27+rise,.096,heavy,water,blade,glint);
+       R170Sweep(q-float2(-_Layout.x*.013,.008),len,1.49+rise,.086,heavy,water,blade,glint,residue);
+       if(!single)R170Sweep(q-float2(_Layout.x*.432,.008),len*.909,1.27+rise,.096,heavy,water,blade,glint,residue);
       }
      }
      R170WetPane(p,door,water,blade,glint,sky*lerp(.37,1,light)+_R144Bounce.rgb,
-                 reflected,economy,col,alpha);
+                 reflected,economy,residue,i.clip.xy,v,col,alpha);
     }
     return half4(col,saturate(alpha));
    }

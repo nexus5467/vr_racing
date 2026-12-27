@@ -1,0 +1,26 @@
+     testMode=output.Contains("Night")?4:output.Contains("Heavy")?2:output.Contains("Light")?1:output.Contains("Cycle")?3:0;
+   var f=R170Weather.GripAt(0);var g=R170Weather.LongitudinalAt(0);var h=R170Weather.DrainAt(0);
+        snaps=output.StartsWith("Trip165");tierAI=output.Contains("Easy")?0:output.Contains("Pro")?2:1;alt=output.Contains("Alt");park=output.Contains("Park");
+        Time.captureDeltaTime=.05f;Options();
+            hud=R164Race.Current;finish=R164Finish.Current;R164Race.TrySetDifficulty(tierAI,false);R164Race.TrySetFieldSize(output.Contains("Four")?4:output.Contains("Six")?6:8,false);
+            R164Race.TrySetContactLevel(output.Contains("Calm")?0:output.Contains("Wild")?2:1,false);
+        var p=rb.position;
+        float v=rb.velocity.magnitude;
+        int stage=stages[index];int m=(index-begins[stage])*2;
+
+   if(output.Contains("Flood")&&stage==4){
+     if(stopAt<0&&m>=200){Acceleration=v<40.55f?1:0;BrakeReverse=v>41f?.35f:0;}
+     if(m>=450&&stopAt<0&&v>=145/3.6f){
+        stopAt=j;brakePrevious=p;
+        Debug.Log($"R171 BRAKE t={j} m={m} kph={v*3.6f:F3} releases={R171ABS.Releases} skims={R171ABS.Skims}");
+     }
+     if(stopAt>=0){
+        Acceleration=0;BrakeReverse=1;HandBrake=false;
+        dist+=Vector3.Distance(brakePrevious,p);brakePrevious=p;
+        if(v<.55f||Vector3.Dot(rb.velocity,car.transform.forward)<0||j-stopAt>170){
+           bool ok=j-stopAt<170&&dist>4;
+           Debug.Log($"R171 FLOOD t={j} end={v*3.6f:F2} distance={dist:F3} duration={(j-stopAt)*.05f:F3} peak={R171ABS.PeakHydro:F4} pulse={R171ABS.PeakPulse:F4} releases={R171ABS.Releases} skims={R171ABS.Skims} clicks={R171ABS.Clicks}");
+           EndWeather();Debug.Log("ROUND BENCH done="+ok);enabled=false;Application.Quit(ok?0:5);return;
+        }
+     }
+   }

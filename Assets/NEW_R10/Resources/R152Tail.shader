@@ -19,6 +19,10 @@ Shader "VRRacing/R152/Rear optics"
    #include "../Shaders/R167Panel.hlsl"
    float4 _R148Bays[12];
    float4 _R148Welcome;
+   #ifndef R171_STATE
+   #define R171_STATE
+   float4 _R171Night;
+   #endif
    CBUFFER_START(UnityPerMaterial)
     float4 _RoadSignals;
     float _RoadSet,_RoadReverse;
@@ -43,7 +47,7 @@ Shader "VRRacing/R152/Rear optics"
     if(_RoadSet>.5){
      half turn=v.p.x<0?_RoadSignals.z:_RoadSignals.w;
      half stop=_RoadSignals.y;
-     half running=lerp(.115,.38,_RoadSignals.x);
+     half running=lerp(.115,.38+.23*_R171Night.x,_RoadSignals.x);
      o.data=half4(v.optic.xy,turn,running+stop*2.18);
      o.power=1-.76*_RoadSignals.x;
     }else{

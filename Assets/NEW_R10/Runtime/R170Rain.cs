@@ -78,6 +78,11 @@ namespace VRRacing.Desktop
                     +right*(sign*(1.07f+1.39f*q+phase*.89f))
                     -velocity*(.042f+.084f*phase);
                 var v=new Vector4(move.x,move.y,move.z,phase);
+                // Encode local brake energy in the integral part of the noise seed.
+                if(!own&&R171Event.City>0){
+                    var source=bodies[(index-4)>>2];
+                    if(source&&index%4>=2)v.w+=1+Mathf.Floor(3.999f*source.Brake);
+                }
                 float a=q*(reduced?.195f:.224f)*(.79f+.36f*Rand());
                 spray.Append(now,new V(origin,-1,-1,a,now,v),new V(origin,1,-1,a,now,v),
                     new V(origin,1,1,a,now,v),new V(origin,-1,1,a,now,v));

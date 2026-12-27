@@ -16,6 +16,7 @@ namespace VRRacing.Desktop
         public static float Water {get;private set;}
         public static float Phase {get;private set;}
         public static bool Moving {get;private set;}
+        public static bool Fast=>period<1;
         public static int Sweeps {get;private set;}
 
         internal static void Reset()

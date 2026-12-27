@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
@@ -166,7 +166,16 @@ namespace PG
             //Just braking.
             else
             {
-                if (Steer.ABS > 0 && CurrentBrake > 0)
+                // NEW R14.31. The equipped vehicle limits actual service
+                // pressure per corner after the PG pedal ramp. Do not also
+                // release a whole wheel here on the previous slip sample.
+                if (CurrentBrake > 0 && VRRacing.Desktop.R171ABS.Owns(this))
+                {
+                    ABSIsActive = VRRacing.Desktop.R171ABS.Pulse > .03f;
+                    for (int i = 0; i < Wheels.Length; i++)
+                        Wheels[i].SetBrakeTorque(CurrentBrake);
+                }
+                else if (Steer.ABS > 0 && CurrentBrake > 0)
                 {
                     //ABS Logic.
                     float maxSlipForEnableAbs = 2.8f - Steer.ABS * 1.2f;

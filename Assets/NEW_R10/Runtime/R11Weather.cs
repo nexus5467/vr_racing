@@ -21,11 +21,12 @@ namespace VRRacing.Desktop
         {
             var race=R164Race.Current;
             if(race&&(race.CountingDown||race.Finished))return;
-            R170Weather.SetMode((R170Weather.Mode+1)%4,true);
+            R170Weather.SetMode((R170Weather.Mode+1)%R171Event.WeatherCount,true);
         }
         void Start()
         {
             R170Weather.Begin();
+            gameObject.AddComponent<R171Night>();
             director=FindObjectOfType<XrViewDirector>();
             mix=FindObjectOfType<R09Soundscape>();
         }

@@ -1,5 +1,9 @@
 #ifndef VRR_R146_AIR
 #define VRR_R146_AIR
+#ifndef R171_STATE
+#define R171_STATE
+float4 _R171Night;
+#endif
 TEXTURE2D(_R146Sun);
 float4 _R146Atlas; // sun ray slope in xz, 0 off / 1 eco / 2 normal, rain
 
@@ -46,7 +50,9 @@ float3 R146Day(float3 c,float3 p,float3 n,float d,float weight){
     // NEW R14.30. Shorter, cooler aerial perspective beyond the braking zone.
     float veil=_R146Atlas.w*smoothstep(38,307,d);
     float3 haze=lerp(float3(.238,.351,.471),float3(.243,.295,.351),_R146Atlas.w);
-    return lerp(outRGB,haze,air+(1-air)*veil*.47);
+    float3 day=lerp(outRGB,haze,air+(1-air)*veil*.47);
+    float3 night=lerp(c*float3(.093,.161,.31),float3(.026,.052,.109),smoothstep(38,246,d)*.78);
+    return lerp(day,night,_R171Night.x);
 }
 float R146Hash(float2 p){
     float3 v=frac(p.xyx*float3(.1031,.1030,.0973));

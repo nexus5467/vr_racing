@@ -1,0 +1,58 @@
+R160Mist.shader
+0 0 b'vert' 8172
+0 0 b'frag' 6964
+1 0 b'vert' 8796
+1 0 b'frag' 7452
+R152Tail.shader
+0 0 b'vert' 10956
+0 0 b'frag' 21392
+1 0 b'vert' 11580
+1 0 b'frag' 21512
+../Extra/Assets/NEW_R08_Highland/Highland.shader
+0 0 b'vert' 7980
+0 0 b'frag' 38656
+1 0 b'vert' 4696
+1 0 b'frag' 39128
+R171Glow.shader
+0 0 b'vert' 7352
+0 0 b'frag' 1124
+1 0 b'vert' 8068
+1 0 b'frag' 1172
+R10Street.shader
+0 0 b'StreetVertex' 8268
+0 0 b'frag' 61944
+1 0 b'StreetVertex' 4816
+1 0 b'frag' 62428
+R162Rival.shader
+0 0 b'vert' 13732
+0 0 b'frag' 42476
+1 0 b'vert' 14356
+1 0 b'frag' 43032
+R146Facade.shader
+0 0 b'LitPassVertex' 9536
+0 0 b'Facade' 51068
+1 0 b'LitPassVertex' 6040
+1 0 b'Facade' 51688
+R170Mist.shader
+0 0 b'vert' 7156
+0 0 b'frag' 6492
+1 0 b'vert' 7872
+1 0 b'frag' 5804
+R11Cloud.shader
+0 0 b'vert' 5144
+0 0 b'frag' 13212
+1 0 b'vert' 2172
+1 0 b'frag' 12524
+../Extra/Assets/_Game/Environment/NewTrack/Shaders/TrackSurface.shader
+0 0 b'vert' 8996
+0 0 b'frag' 70092
+1 0 b'vert' 5352
+1 0 b'frag' 70688
+0 0 b'ShadowVert' 7652
+0 0 b'ShadowFrag' 488
+1 0 b'ShadowVert' 8200
+1 0 b'ShadowFrag' 488
+0 0 b'DepthVert' 7032
+0 0 b'DepthFrag' 488
+1 0 b'DepthVert' 4304
+1 0 b'DepthFrag' 540

@@ -127,11 +127,13 @@ namespace VRRacing.Desktop
                 self.Wheels[k]=new Patch{TyreC=47,DiscC=32,Grip=1,Fade=1,
                     Width=self.config.width*(k>=2?1.02f:.94f)};
             }
+            if(self.isActiveAndEnabled)R171ABS.Select(car);
+            car.gameObject.AddComponent<R171ABS>();
             R169Effects.Install(self);
         }
-        void OnEnable(){Current=this;held=true;Epoch++;}
+        void OnEnable(){Current=this;held=true;Epoch++;if(driver)R171ABS.Select(driver);}
         void OnDisable(){
-            if(Current==this)Current=null;
+            if(Current==this){Current=null;R171ABS.Select(null);}
             for(int i=0;i<4;i++){
                 ref var c=ref axles[i];
                 if(c.wheel&&c.maxTorque>0)c.wheel.MaxBrakeTorque=c.maxTorque;
@@ -158,6 +160,7 @@ namespace VRRacing.Desktop
             previous=body.position;
             var up=transform.up;
             float speed=body.velocity.magnitude;
+            bool regulate=R171ABS.Begin(driver,cut,dt);
             for(int i=0;i<4;i++){
                 ref var c=ref axles[i];
                 ref var p=ref Wheels[i];
@@ -165,7 +168,7 @@ namespace VRRacing.Desktop
                 bool contact=!cut&&w&&wc&&wc.enabled&&w.isActiveAndEnabled&&w.IsGrounded;
                 WheelHit hit=contact?w.GetHit:default;
                 contact=contact&&hit.force>0&&Vector3.Dot(hit.normal,up)>.47f;
-                if(!contact){Clear(ref p);R170Weather.ResetWheel(i);}
+                if(!contact){Clear(ref p);R170Weather.ResetWheel(i);R171ABS.Free(i);}
                 else{
                     p.Grounded=true;p.Point=hit.point;p.Normal=hit.normal;
                     p.Forward=hit.forwardDir;p.Velocity=body.GetPointVelocity(p.Point);
@@ -190,6 +193,11 @@ namespace VRRacing.Desktop
                         Mathf.Abs(rolling-tread)*Ramp(.24f,1.04f,Mathf.Abs(longitudinal));
                     p.TreadWatts=force*(.009f*Mathf.Min(rolling,65f)+.62f*Mathf.Min(speedSlip,17f));
                     float torque=Mathf.Max(0,wc.brakeTorque);
+                    if(regulate){
+                        float limited=R171ABS.Limit(i,torque,w.MaxBrakeTorque,rolling,tread,
+                            w.ForwardSlipNormalized,p.Load,soft,dt);
+                        if(limited<torque)wc.brakeTorque=torque=limited;
+                    }else R171ABS.Free(i);
                     p.Brake=Mathf.Clamp01(torque/Mathf.Max(1,c.maxTorque));
                     p.BrakeWatts=(rate>.5f&&speed>.22f)?torque*rate:0;
                     PeakSlip=Mathf.Max(PeakSlip,p.Slip);
@@ -214,6 +222,7 @@ namespace VRRacing.Desktop
                 MinGrip=Mathf.Min(MinGrip,p.Grip);
                 MinBrake=Mathf.Min(MinBrake,p.Fade);
             }
+            R171ABS.End();
         }
     }
 }

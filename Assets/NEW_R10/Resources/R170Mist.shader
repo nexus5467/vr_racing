@@ -15,13 +15,13 @@ Shader "VRRacing/R170/Water spray" {
  CBUFFER_START(UnityPerMaterial)
  float _R169Life;
  CBUFFER_END
- float4 _R144Sky,_R144Bounce;
+ float4 _R144Sky,_R144Bounce,_R171Night;
  struct Input {
     float3 pos:POSITION; float4 uv:TEXCOORD0; float4 move:TEXCOORD1;
     UNITY_VERTEX_INPUT_INSTANCE_ID
  };
  struct Output {
-    float4 pos:SV_POSITION; float4 shape:TEXCOORD0; float2 fade:TEXCOORD1;
+    float4 pos:SV_POSITION; float4 shape:TEXCOORD0; float3 fade:TEXCOORD1;
     UNITY_VERTEX_OUTPUT_STEREO
  };
  Output vert(Input i){
@@ -32,7 +32,8 @@ Shader "VRRacing/R170/Water spray" {
     float d=length(GetCameraPositionWS()-p);
     if(t>=1||d>70||i.uv.z<=0){o.pos=float4(-3,-3,0,1);return o;}
     float2 q=i.uv.xy;
-    float seed=i.move.w;
+    float seed=frac(i.move.w);
+    o.fade.z=floor(i.move.w);
     // Drag on suspended droplets, then a short ballistic return for coarse spray.
     float drag=age/(1+2.9*age);
     p.xz+=i.move.xz*drag;
@@ -62,6 +63,9 @@ Shader "VRRacing/R170/Water spray" {
     half alpha=i.fade.x*smoothstep(-.094,.073,i.fade.y)*rim*
         saturate((rim+density-.42)*1.97)*(.44+density*.98);
     half3 light=clamp(.78*_R144Sky.rgb+_R144Bounce.rgb,.072,.69);
+    // Red scattered light dissipates as the plume separates from the lens.
+    float throwBack=_R171Night.x*step(.5,i.fade.z)*(.47+.55*i.fade.z)*saturate(1-i.shape.w*1.8);
+    light+=float3(.94,.045,.018)*throwBack;
     return half4(light*alpha,alpha);
  }
  ENDHLSL

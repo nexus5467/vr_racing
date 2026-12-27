@@ -15,7 +15,7 @@ namespace VRRacing.Desktop
         static readonly string[] Levels={"轻松","标准","挑战"};
         static readonly string[] Contacts={"休闲","标准","激烈"};
         static readonly string[] Regions={"城市","盘山","石林","山口","大桥","海底","终章"};
-        static readonly float[] scratch=new float[12*3*8*3*3*4];
+        static readonly float[] scratch=new float[12*3*8*3*3*R171Event.WeatherCount];
         static bool loaded,isolated;
         static int difficulty,field,contact;
         public static int ContactLevel {get{Init();return contact;}}
@@ -179,7 +179,7 @@ namespace VRRacing.Desktop
             weatherTime+=Mathf.Max(0,dt);
             if(weatherTime>=1){
                 weatherChord=true;
-                R170Weather.SetMode((R170Weather.Mode+1)%4,true);
+                R170Weather.SetMode((R170Weather.Mode+1)%R171Event.WeatherCount,true);
             }
             return true;
         }
@@ -292,6 +292,7 @@ namespace VRRacing.Desktop
             ChooseCar(roster.CurrentCar);
             bool xr=simulate||(view&&view.XrActive);
             var key=Keyboard.current;
+            if(key!=null&&key.nKey.wasPressedThisFrame)R171Event.ChooseEight(true);
             if(key!=null&&key.f1Key.wasPressedThisFrame)Cycle();
             if(key!=null&&key.f11Key.wasPressedThisFrame)CycleField();
             if(key!=null&&key.f12Key.wasPressedThisFrame)CycleContact();

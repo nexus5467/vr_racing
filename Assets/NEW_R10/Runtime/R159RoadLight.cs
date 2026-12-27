@@ -126,6 +126,7 @@ namespace VRRacing.Desktop
             Tunnel=jump?target:Mathf.Lerp(Tunnel,target,1-Mathf.Exp(-dt*10));
             Adaptation=jump?target:Mathf.Lerp(Adaptation,Tunnel,1-Mathf.Exp(-dt*(Tunnel>Adaptation?2.25f:3.4f)));
             float signal=Mode==0?Mathf.Max(circuit,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.08f,.67f,Tunnel))):Mode==3?0:1;
+            if(Mode==0)signal=Mathf.Max(signal,R171Event.City);
             float step=jump?1:dt*4.4f;
             Low=Mathf.MoveTowards(Low,Mode==2?0:signal,step);
             High=Mathf.MoveTowards(High,Mode==2?1:0,step);
@@ -134,7 +135,7 @@ namespace VRRacing.Desktop
             Shader.SetGlobalMatrix(FrameId,transform.worldToLocalMatrix);
             Shader.SetGlobalVector(BeamId,new Vector4(Low,High,Tail,Brake));
             Shader.SetGlobalVector(ResponseId,new Vector4(Tunnel,Adaptation,reverse?1:0,1));
-            scatter?.Step(Low,High,Tunnel,Shader.GetGlobalVector(DuskId).x);
+            scatter?.Step(Low,High,Tunnel,Mathf.Max(R171Event.City,Shader.GetGlobalVector(DuskId).x));
             reset=false;
             return Tail;
         }

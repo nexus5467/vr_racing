@@ -31,7 +31,7 @@ namespace VRRacing.Desktop
             new Color32(255,122,91,255),new Color32(190,155,255,255)};
         int oldSize=-1,signal=-1,known=-1,contact=-1;
         Camera camera;
-        float next;
+        float next,absUntil,skimUntil;
         string previous;
         bool result;
         int place,level=-1;
@@ -217,6 +217,14 @@ namespace VRRacing.Desktop
             }
             if(!canvas.enabled){canvas.enabled=true;next=0;}
             string message=race.Message;
+            // Latch short pulses. No head motion or flashing high-contrast overlays.
+            if(race.Started&&!race.Finished){
+                float now=Time.unscaledTime;
+                if(R171ABS.Pulse>.03f)absUntil=now+.38f;
+                if(R171ABS.Hydro>.14f)skimUntil=now+.62f;
+                if(now<skimUntil)message=now<absUntil?"积水滑水   ·   ABS 调节制动":"积水滑水   ·   平稳收油";
+                else if(now<absUntil)message="ABS   ·   调节制动";
+            }else absUntil=skimUntil=0;
             if(Time.unscaledTime<next&&previous==message&&race.Finished==result&&race.Position==place&&
                 level==R164Race.Difficulty&&contact==R164Race.ContactLevel&&oldSize==R164Race.FieldSize&&signal==race.StartSignal)return;
             if(signal!=race.StartSignal)Signal(race.StartSignal);
@@ -235,7 +243,7 @@ namespace VRRacing.Desktop
             if(result)RefreshRows(race);
             bool waiting=!race.Started&&!race.CountingDown;
             if(!result)panel.sizeDelta=new Vector2(368,waiting?171:118);
-            choices.text=waiting?(xr?"长按 X 难度  A 车数  B 对抗  X+A 天气":"F1 难度    F11 车数    F12 对抗    F4 天气"):"";
+            choices.text=waiting?(xr?"长按 X 难度  A 车数  B 对抗  X+A 天气":"F1 难度  F11 车数  F12 对抗  F4 天气"):"";
             string intensity=R164Race.ContactName(contact);
             if(waiting){
                 var flight=R161Flight.Current;
@@ -251,7 +259,7 @@ namespace VRRacing.Desktop
             string hint=R164Finish.Current?.Hint;
             line.text=race.Finished?(string.IsNullOrEmpty(hint)?"驶入停车区":hint):
                 message??(race.CountingDown?(xr?"VR 保护开启    可保持油门":"已锁定发车位    可保持油门"):!race.Started?
-                    "踩油门开始倒计时"+(race.PreviousBest>0?"    最佳 "+Stamp(race.PreviousBest):"    准备 3 秒"):
+                    (!xr&&!R171Event.Active?"N 雨夜八车  ·  踩油门发车":"踩油门开始倒计时")+(race.PreviousBest>0?"    最佳 "+Stamp(race.PreviousBest):!xr&&R171Event.Active?"    I 雨刮":"    准备 3 秒"):
                     "分段    "+Stamp(race.StageTime)+"       全程    "+(race.Progress*.001f).ToString("F2")+" km");
             line.color=message!=null?Gold:White;
         }

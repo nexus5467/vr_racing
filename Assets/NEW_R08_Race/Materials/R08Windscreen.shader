@@ -104,13 +104,13 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     }
     [branch] if(_R170Film.x>.001||_R170Film.w>.5){
      float2 glass=float2(x,(p.y-.828)*2.23);
-     float water=_R170Film.x,blade=0,glint=0;
+     float water=_R170Film.x,blade=0,glint=0,residue=0;
      if(_R170Film.w>.5){
-      R170Sweep(glass-float2(-.061,.018),.703,1.34,.11,0,water,blade,glint);
-      R170Sweep(glass-float2(.565,.015),.703,1.34,.11,0,water,blade,glint);
+      R170Sweep(glass-float2(-.061,.018),.703,1.34,.11,0,water,blade,glint,residue);
+      R170Sweep(glass-float2(.565,.015),.703,1.34,.11,0,water,blade,glint,residue);
      }
      R170WetPane(glass,false,water,blade,glint,aperture*_R144Sky.rgb+_R144Bounce.rgb,
-                 _R144Bounce.rgb,_R10Capture.w>.1,tint,alpha);
+                 _R144Bounce.rgb,_R10Capture.w>.1,residue,i.p.xy,TransformObjectToWorldDir(v),tint,alpha);
     }
     float3 rgb=lerp(tint,float3(.004,.008,.014)+.014*fr,seal);
     return half4(rgb,lerp(alpha,.96,seal));

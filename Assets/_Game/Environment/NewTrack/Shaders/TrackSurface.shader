@@ -85,6 +85,54 @@ Shader "VRRacing/TrackSurface"
             #define R160_PAVED
             #include "../../../../NEW_R10/Shaders/R160Asphalt.hlsl"
             float4 _R11Wet,_R170Water;
+            float4 _R171P[30],_R171C[30];
+
+            // Mirror about the actual surface at this fragment. A long rough lobe
+            // spreads along the view vector. Width and breakup are in metres.
+            float3 R171Reflections(float3 ws,float3 eye,float2 normal,float range,float film,float pool){
+                if(range>70||eye.y<.035)return 0;
+                float2 axis=-eye.xz*rsqrt(max(.0001,dot(eye.xz,eye.xz)));
+                float2 across=float2(axis.y,-axis.x);
+                float noise=R146Noise(ws.xz*9.4)-.5;
+                float warp=R146Noise(ws.xz*float2(4.9,5.37))-.5;
+                float wobble=(noise*.11+warp*.17+clamp(dot(normal,across),-.24,.24))*(1+.06*range);
+                float3 result=0;
+                float3 origin=eye+ws;
+                float distanceXZ=dot(-eye.xz,axis);
+                int count=(int)_R171Night.z;
+                [loop] for(int j=0;j<count;j++){
+                    float4 q=_R171P[j];
+                    float4 col=_R171C[j];
+                    if(col.w<=0)continue;
+                    if(q.w>7.5){
+                        float facing=dot(_R159Frame[2].xyz,origin-q.xyz);
+                        col.w*=smoothstep(0,1.4,q.w<8.5?facing:-facing);
+                    }
+                    float2 offset=q.xz-origin.xz;
+                    float along=dot(offset,axis);
+                    float transverse=dot(offset,across);
+                    float lamp=step(q.w,1.5);
+                    float car=step(5.5,q.w);
+                    float shop=step(2.5,q.w)*(1-car);
+                    float y=max(.08,q.y-ws.y);
+                    float scale=eye.y/(eye.y+y);
+                    float x=transverse*scale+wobble;
+                    float width=(.269+.32*shop+.109*lamp-.103*car+.011*distanceXZ)*(1-.22*pool);
+                    float lengthM=.98+along*lerp(.203,.229,car);
+                    float2 delta=float2(x/width,(distanceXZ-along*scale)/max(.2,lengthM));
+                    float v=saturate(1-dot(delta,delta)*.36);
+                    float highlight=(v*v*.36+.82*exp2(-dot(delta,delta)*3.25))*v;
+                    float limit=smoothstep(.1,2,along-distanceXZ+.42);
+                    float visibility=(1-smoothstep(17,68,along))*limit;
+                    float energy=lerp(.76+.11*lamp+.25*shop,.37,car);
+                    // Soft direct light below a sodium fixture or wall sign.
+                    float2 dq=ws.xz-q.xz;
+                    float under=saturate(1-dot(dq,dq)/(15+84*lamp));
+                    float scatter=under*under*(.102*lamp+.076*shop+.034*car);
+                    result+=col.rgb*col.w*(energy*highlight*visibility+scatter);
+                }
+                return (result/(1+.48*result))*film*(.71+.43*pool)*(.93+.58*noise+.44*warp)*(1-smoothstep(42,70,range));
+            }
 
             struct Attributes
             {
@@ -255,6 +303,7 @@ Shader "VRRacing/TrackSurface"
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
 
                 half4 color = UniversalFragmentPBR(inputData, surf);
+                float3 glow171=0;
                 if (_R11Wet.y > .002 && _Markings > .5 && facingUp > .55)
                 {
                     // NEW R14.30. Sample the same metre-space puddles as
@@ -294,11 +343,15 @@ Shader "VRRacing/TrackSurface"
                         *lerp(.37,1,nearWeight);
                     float shade=.39*film+.14*puddle;
                     color.rgb=lerp(color.rgb,color.rgb*(1-shade)+sky*returnLight,coverage);
+                    UNITY_BRANCH if(_R171Night.x>.001){
+                        glow171=R171Reflections(i.positionWS,GetCameraPositionWS()-i.positionWS,smoothN.xz,range,film,puddle)
+                            *(_R171Night.x*coverage);
+                    }
                 }
                 float rangeWS=distance(GetCameraPositionWS(),i.positionWS);
                 if(i.positionWS.x> -1540)
                     color.rgb=R146Day(color.rgb,i.positionWS,normalWS,rangeWS,.98);
-                color.rgb=R159Pavement(color.rgb,i.positionWS,normalWS,albedo.rgb,_R11Wet.y);
+                color.rgb=R159Pavement(color.rgb+glow171,i.positionWS,normalWS,albedo.rgb,_R11Wet.y);
                 if(normalWS.y<.65)color.rgb=R160Receiver(color.rgb,i.positionWS,normalWS,albedo.rgb);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 return color;

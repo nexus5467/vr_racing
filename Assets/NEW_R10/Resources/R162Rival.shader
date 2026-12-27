@@ -195,6 +195,16 @@ Shader "VRRacing/R162/Rival" {
     float reflectivity=(k>=10&&k<22)?.21:k==3?.62:k==23?.60:1;
     lit+=reflectivity*(sky*(metal*.37+fres*.16)+float3(.45,.62,.84)*metal*(streak*.29+.19*fres));
     lit+=reflectivity*metal*pow(saturate(dot(r,lunar)),40)*.23;
+    [branch] if(_R171Night.x>0){
+      float3 cool=lit*float3(.122,.178,.291);
+      float roof=smoothstep(-.12,.72,n.y);
+      float streakPhase=dot(i.p.xz,float2(.139,.084))+r.x*5+r.z*3;
+      float3 ribbon=lerp(float3(.036,.63,.88),float3(1,.31,.074),smoothstep(-.13,.47,sin(streakPhase*.53)));
+      float band=exp2(-26*abs(frac(streakPhase*.368)-.5));
+      cool+=ribbon*(metal*.89+fres*.19)*band*(.25+.61*roof);
+      lit=lerp(lit,cool,_R171Night.x);
+      glow*=1+_R171Night.x*.73;
+    }
     lit=lerp(lit,R160Receiver(lit,i.p,n,base),k==0?.53:.32);
     lit=lit/(1+.38*lit)+glow;
     [branch] if(k==0){

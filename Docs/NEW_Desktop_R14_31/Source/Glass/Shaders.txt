@@ -1,0 +1,15 @@
+Resources/R171Wiper.shader
+0 0 b'bladeVert' 9272
+0 0 b'frag' 5672
+1 0 b'bladeVert' 9896
+1 0 b'frag' 6144
+Resources/R13Screen.shader
+0 0 b'paneVert' 8196
+0 0 b'frag' 46896
+1 0 b'paneVert' 4852
+1 0 b'frag' 47436
+Extra/Assets/NEW_R08_Race/Materials/R08Windscreen.shader
+0 0 b'vert' 7960
+0 0 b'frag' 34268
+1 0 b'vert' 4660
+1 0 b'frag' 34776

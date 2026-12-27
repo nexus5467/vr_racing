@@ -13,6 +13,10 @@ Shader "VRRacing/R160Mist" {
  #pragma multi_compile_instancing
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  #include "../Shaders/R160Light.hlsl"
+ #ifndef R171_STATE
+ #define R171_STATE
+ float4 _R171Night;
+ #endif
  CBUFFER_START(UnityPerMaterial)
  float4 _Dose;
  CBUFFER_END
@@ -37,11 +41,12 @@ Shader "VRRacing/R160Mist" {
      float d=i.p.z-_R159Aim.y;
      float width=25+20*_Dose.y;
      float axial=smoothstep(.04,.39,d)*(1-smoothstep(.16*width,width,d))/(1+.24*d);
-     float radius=saturate(1-i.radial.z);
+     float radius=saturate(1-dot(i.radial.xy,i.radial.xy));
+     radius=lerp(saturate(1-i.radial.z),radius*radius,_R171Night.x);
      // Soft phase function, attenuated when viewed from the driver's seat.
      float toViewer=v.z*rsqrt(dist2);
      float phase=.23+.66*smoothstep(-.97,-.04,toViewer)+.45*saturate(toViewer);
-     float fog=.173*axial*radius*phase*_Dose.x*smoothstep(.07,.75,dist2);
+     float fog=(.173-.053*_R171Night.x)*axial*radius*phase*_Dose.x*smoothstep(.07,.75,dist2);
      return half4(float3(.82,.935,1.07)*fog,0);
  }
  ENDHLSL

@@ -66,7 +66,7 @@ Shader "VRRacing/NewR10/Street" {
     if(k==3)col=float3(.029,.209,.212);
     if(k==4)col=float3(.971,.53,.14);
     if(k==5)col=float3(.38,.079,.045);
-    if(k==6)return half4(MixFog(float3(1,.812,.481),i.local.x),1);
+    if(k==6)return half4(MixFog(lerp(float3(1,.812,.481),float3(2.7,1.56,.59),_R171Night.x),i.local.x),1);
     if(k==8)col=float3(.29,.31,.294);
     if(k==12)col=float3(.116,.141,.166);
     if(k==13)col=float3(.85,.565,.211);
@@ -93,6 +93,9 @@ Shader "VRRacing/NewR10/Street" {
       c0=R160Pane(sky,n,v,q,eye,tone,1-high,d,c0);
      }
      if(d<95)c0=R160Receiver(c0,p,n,interior);
+     float3 windowGlow=lerp(float3(.005,.021,.054),float3(.24,.103,.042),
+         smoothstep(.38,.79,StreetHash(floor(p.xz*float2(.16,.19))+floor(p.y*.3))));
+     c0=lerp(c0,c0*.47+windowGlow*(.76+.24*slats),_R171Night.x);
      return half4(MixFog(c0,i.local.x),1);
     }
     if(k==23)col=float3(.47,.405,.289);
@@ -196,7 +199,13 @@ Shader "VRRacing/NewR10/Street" {
     float3 c=(col*(.79+.35*tone)*(shade+.62*direct*main.color)+transmit)*R10Night();
     c=R146Day(c,p,n,d,.95);
     if(d<95 && p.x>1100)c=R160Receiver(c,p,n,col);
-    if(k==36)c+=float3(.33,.138,.03);
+    if(k==36){
+      float family=frac(round(dot(i.n.xz,i.ws.xz))/3)*3;
+      float3 lamp=family<.5?float3(.041,.805,1):family<1.5?float3(1,.081,.285):float3(1,.342,.063);
+      c+=lerp(float3(.33,.138,.03),lamp*2.16,_R171Night.x);
+    }
+    if(k==3||k==4||k==22||k==33||k==32)
+     c+=_R171Night.x*(k==4?float3(1.3,.62,.14):k==32?float3(.42,.025,.063):float3(.023,.392,.54));
     return half4(MixFog(c,i.local.x),1);
    }
    ENDHLSL

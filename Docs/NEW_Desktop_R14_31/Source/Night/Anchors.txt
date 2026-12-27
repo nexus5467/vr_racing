@@ -1,0 +1,22 @@
+Matched world anchors, rounded to nearest mm {1: 17, 2: 52, 5: 16, 4: 8, 3: 14}
+R162Pack rear 736 vertices [ 0.62   0.854 -2.164] min [ 0.508  0.788 -2.224] max [ 0.769  0.917 -2.091]
+R162Pack front 385 vertices [0.747 0.656 1.906] min [0.568 0.567 1.738] max [0.824 0.756 2.15 ]
+R163Fastback rear 1051 vertices [ 0.381  0.828 -2.423] min [ 0.173  0.794 -2.441] max [ 0.684  0.862 -2.374]
+R163Fastback front 421 vertices [0.637 0.708 2.332] min [0.485 0.486 2.254] max [0.75  0.768 2.366]
+R163Rally rear 885 vertices [ 0.719  0.857 -2.033] min [ 0.538  0.806 -2.102] max [ 0.864  0.903 -1.839]
+R163Rally front 495 vertices [0.575 0.658 1.963] min [0.103 0.593 1.653] max [0.859 0.71  2.247]
+R166PG86 rear 907 vertices [ 0.438  0.743 -2.026] min [ 0.278  0.699 -2.056] max [ 0.596  0.785 -1.987]
+R166PG86 front 243 vertices [0.617 0.499 2.057] min [0.582 0.469 2.01 ] max [0.669 0.529 2.071]
+R166S34 rear 699 vertices [ 0.636  0.862 -2.177] min [ 0.41   0.78  -2.231] max [ 0.757  0.948 -2.132]
+R166S34 front 311 vertices [0.53  0.662 2.077] min [0.421 0.618 2.005] max [0.708 0.709 2.149]
+Budget 10 at least one static emitter in 80 m: 612 of 612
+Grid candidate counts Counter({np.int64(1): 4, np.int64(2): 4, np.int64(5): 1, np.int64(4): 1})
+Eye -0.032 flat-road reflection unit-vector error 0.0
+Eye 0.032 flat-road reflection unit-vector error 0.0
+Budget 6 at least one static emitter in 80 m: 612 of 612
+Grid candidate counts Counter({np.int64(2): 3, np.int64(1): 1, np.int64(5): 1, np.int64(4): 1})
+Eye -0.032 flat-road reflection unit-vector error 0.0
+Eye 0.032 flat-road reflection unit-vector error 0.0
+812 player rear ring 0 stand centre [ 0.551  0.912 -2.18 ]
+812 player rear ring 1 stand centre [ 0.71   0.897 -2.098]
+812 player projector stand centre [0.749 0.702 1.926]

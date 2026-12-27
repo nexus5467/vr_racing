@@ -1,0 +1,68 @@
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=1 real=2.847917 ms=0.230 count=0
+STAGE City t=0 kmh=0.1 real=0.18
+R160 BENCH name=Tour171NightFourEasyCalmPark tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R161 EVENT bridge.ready f=3 real=3.016927 ms=169.240 count=0
+R161 EVENT ocean.request f=3 real=3.018891 ms=0.029 count=1
+R161 EVENT ocean.ready f=5 real=3.716104 ms=697.243 count=0
+R161 EVENT ocean.restore f=5 real=3.716245 ms=0.002 count=2
+R161 EVENT ocean.roots f=5 real=3.716984 ms=0.334 count=5
+R161 EVENT ocean.companion f=6 real=3.733717 ms=2.161 count=0
+R161 EVENT ocean.voices f=7 real=3.768320 ms=23.673 count=0
+R161 EVENT ocean.skins f=8 real=3.774815 ms=3.140 count=0
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=3
+R161 EVENT ocean.detailFinished f=26 real=3.822088 ms=109.602 count=9101
+R161 EVENT bridge.lods f=37 real=3.844035 ms=830.376 count=612
+R161 EVENT ocean.exitIndex f=38 real=3.846924 ms=0.001 count=946
+R161 EVENT ocean.primed f=39 real=3.848965 ms=0.001 count=18
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=3
+R161 EVENT bridge.detailFinished f=53 real=3.878585 ms=866.228 count=10037
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=3
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=3
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=3
+R164 PORTAL tick=1701 prev=1218.913 now=1235.999 valid=True
+STAGE Spiral t=1701 kmh=0.0 real=4.18
+STAGE Stone t=5057 kmh=123.3 real=10.52
+STAGE Exit t=6722 kmh=109.0 real=13.67
+R161 EVENT bridge.prepared f=7131 real=17.118595 ms=19.828 count=10
+R161 EVENT bridge.prefilter f=7312 real=17.396711 ms=0.001 count=5938
+R161 EVENT bridge.swap f=7312 real=17.397350 ms=0.639 count=6751
+STAGE Bridge t=7338 kmh=154.6 real=14.66
+STAGE Ocean t=8408 kmh=175.6 real=16.24
+R161 EVENT ocean.plan f=8550 real=19.233201 ms=1.374 count=392
+R161 EVENT ocean.children f=8790 real=19.690449 ms=0.001 count=392
+R161 EVENT ocean.waveFrames f=8790 real=19.690493 ms=0.001 count=24
+R161 EVENT ocean.peakMicroseconds f=8790 real=19.690504 ms=0.001 count=993
+R161 EVENT ocean.cut f=8795 real=19.702893 ms=0.421 count=946
+R164 PORTAL tick=10861 prev=18064.51 now=18186 valid=True
+STAGE Finale t=10861 kmh=140.3 real=21.18
+R161 CROSS lane=0 local=(530.04, 126.02, 3061.03) support=True flat=False kmh=147.44
+R164 DOCK initial speed=147.49 active=True position=1
+R167 ROAD slot=0 mass=1400 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=2.168 wide=0 settled=-1.0000
+R167 TOW drafts=0 pulls=0 passes=0 brake=0 abort=0 block=0 clear=0 peak=0.000
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R168 CLOSE parallel=0 seconds=0.000 repeats=0 blocked=0 yields=0 swept=0
+R169 TYRE slot=0 startT=46.88 startD=31.97 maxT=102.95 maxD=153.22 slip=1.000 grip=0.9808 fade=1.0000 glow=0.0310 stops=0
+R169 FX marks=191 smoke=0 cuts=27 sound=0.8761 longest=1.1275 voices=2 draw=1 air=4 broken=0
+R171 SUMMARY peak=0.9390 pulse=0.4703 releases=117 skims=142 clicks=56 rev=1056
+R170 DATA slot=0 mode=4 checks=27474 yields=0 sprays=49810 ai=3153 wipes=528 long=0.5320 water=1.000 drainage=1.0000 practice=False
+R164 RESULT Tour171NightFourEasyCalmPark stageMask=127 gates=6 launches=1 finished=True elapsed=635.294 slot=0 level=0 P=1 gap=0.000 pass=3 loss=1 chimes=9 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=81.0649 drawn=1700/1700/1700
+R164 SPLIT 1 time=167.8276 drawn=198/171/0
+R164 SPLIT 2 time=83.2556 drawn=0/0/0
+R164 SPLIT 3 time=30.8030 drawn=0/0/0
+R164 SPLIT 4 time=53.5154 drawn=0/0/0
+R164 SPLIT 5 time=122.5939 drawn=0/0/0
+R164 SPLIT 6 time=96.2332 drawn=480/563/401
+R164 DOCK time=85.60 stable=0.000000 P=1/1 parked=True gap=0.78 side=0.00 AI=True/True/True
+R163 PILOTS Tour171NightFourEasyCalmPark models=0/1/5 banks=5 pass=0 attack=0 defence=0 error=0 corrected=0 yield=3 contacts=0 pushes=0 guard=False upload=32MB stream=True pool=2048 full=961420164 actual=665092996 nonstreamed=317742844 pending=0
+R162 TRIP Tour171NightFourEasyCalmPark frames=14496 lanes=7 merge=3 finish=3 minRival=9.20 minPlayer=4.04 both=0.000 takeoffs=1 touchdown=1 position=1 split=0.000 travel=85.0 district=69546
+R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+R166 HIT mode=0 attack=0 blocks=0 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=4 active=3 parked=True end=4 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=1 blocks=0 rubs=0 lift=66 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=3 light=1.00 safe=False
+R165 TABLE place=1 id=-1 slot=0 time=635.2937 delta=0.0000
+R165 TABLE place=2 id=1 slot=1 time=687.8575 delta=52.5638
+R165 TABLE place=3 id=0 slot=0 time=691.9210 delta=56.6273
+R165 TABLE place=4 id=2 slot=5 time=695.8917 delta=60.5980
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=14497 wall=28.27
