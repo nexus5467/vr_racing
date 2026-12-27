@@ -1,0 +1,6 @@
+cuts [(-1.01, 1614, 296), (0.291, 2141, 369)] pressed 1138 max mm 1.22
+R174Studio vertices 98438 107433 triangles 184466 202316 added fascia points 5240 flips [223, 56, 1577, 174]
+moved by zone [    0  1735 10927  3141  1306] digest 738216058ede32bdd3337d86d6b4b993427ca38bfa95e7168c8ada42e019e70a
+cuts [(-1.01, 1157, 296), (0.291, 1524, 365)] pressed 692 max mm 1.22
+R174Driver vertices 78119 82852 triangles 143812 153178 added fascia points 2052 flips [594, 156, 770, 136]
+moved by zone [   0 1209 5202 1594  709] digest eff28cdc93b9f9ada106e84e1fb9a30b8713db161b33a615724110cec52340a3

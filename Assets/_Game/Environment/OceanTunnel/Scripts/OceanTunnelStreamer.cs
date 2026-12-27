@@ -177,6 +177,7 @@ namespace VRRacing.OceanTunnel
         {
             EndScan(2);
             ReportScan();
+            ReportReef();
             if(_hasSnapshot)ExitBiosphereRestore();
             RestoreUploadBudget();
             if(_warming)Destroy(_warming);
@@ -203,6 +204,24 @@ namespace VRRacing.OceanTunnel
             if (_bridgeStreamer != null || _searchedBridgeStreamer) return;
             _searchedBridgeStreamer = true;
             _bridgeStreamer = FindObjectOfType<VRRacing.BridgeExt.BridgeSceneStreamer>();
+        }
+
+        OceanProximityCuller _proximity;
+        internal bool BatchesOpen=>_staggerStarted;
+        bool _reefReport;
+        int _handled,_enabledHere;
+        void WakeEntry(GameObject g){
+            if(!g)return;
+            _handled++;
+            if(g.activeSelf)return;
+            if(_proximity && _proximity.HoldFar(g,player))return;
+            g.SetActive(true);_enabledHere++;
+        }
+        void ReportReef(){
+            if(_reefReport||!_proximity||VRRacing.Desktop.R161Trace.Now<=0)return;
+            _reefReport=true;
+            var c=_proximity;
+            Debug.Log(System.FormattableString.Invariant($"R177 REEF handled={_handled} enabled={_enabledHere} deferred={c.Deferred} reached={c.Reached} checks={c.HiddenChecks} seeks={c.FastChecks} hidden={c.Suppressed} unresolved={c.RemainingNear}"));
         }
 
         void CacheOceanSceneObjects()
@@ -264,6 +283,9 @@ namespace VRRacing.OceanTunnel
                     if (g != null) _underwaterBatches.Add(g);
                 }
             }
+            var cullRoot=FindInOceanScene("Ocean_TunnelCore");
+            if(cullRoot && cullRoot.TryGetComponent<OceanProximityCuller>(out _proximity))
+                _proximity.Attach(this,player,_underwaterBatches);
             VRRacing.Desktop.R161Trace.End("ocean.roots",trace,_underwaterBatches.Count);
         }
 
@@ -399,6 +421,7 @@ namespace VRRacing.OceanTunnel
         void LateUpdate()
         {
             if(_inBiosphere || _scanHeld)StreamWork();
+            if(_staggerStarted && _proximity)_proximity.CheckSeek(player);
             if (player == null) { FindPlayer(); if (player == null) return; }
             if (_bridgeStreamer == null) FindBridgeStreamer();
 
@@ -730,7 +753,7 @@ namespace VRRacing.OceanTunnel
                         var g=_pending[k].go;
                         if(!g || g.transform.parent!=parent || !parent.gameObject.activeInHierarchy)continue;
                         _pending[k]=default;
-                        g.SetActive(true);taken++;early++;
+                        WakeEntry(g);taken++;early++;
                     }
                 }
                 rootPeak=System.Math.Max(rootPeak,1000000.0*(System.Diagnostics.Stopwatch.GetTimestamp()-begin)/System.Diagnostics.Stopwatch.Frequency);
@@ -750,7 +773,7 @@ namespace VRRacing.OceanTunnel
                 // nested LOD hierarchy. Always make forward progress.
                 do{
                     var g=_pending[at].go;_pending[at++]=default;
-                    if(g)g.SetActive(true);
+                    WakeEntry(g);
                 }while(at<end && System.Diagnostics.Stopwatch.GetTimestamp()-tick<System.Diagnostics.Stopwatch.Frequency/3200);
                 double ms=1000.0*(System.Diagnostics.Stopwatch.GetTimestamp()-tick)/System.Diagnostics.Stopwatch.Frequency;
                 if(ms>peak)peak=ms;
@@ -776,6 +799,7 @@ namespace VRRacing.OceanTunnel
             if (!on)
             {
                 ++_dive;
+                if(_proximity)_proximity.ResetQueue();
                 RestoreWave();
                 _staggerStarted = false;
                 _staggerDone = false;
@@ -1149,6 +1173,7 @@ namespace VRRacing.OceanTunnel
         {
             EndScan(2);
             ReportScan();
+            ReportReef();
             ExitBiosphereRestore();
         }
 

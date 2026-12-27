@@ -1,0 +1,42 @@
+R10Street
+0 0 b'StreetVertex' 8464
+0 0 b'frag' 82616
+1 0 b'StreetVertex' 4960
+1 0 b'frag' 83040
+R146Facade
+0 0 b'LitPassVertex' 9588
+0 0 b'Facade' 79076
+1 0 b'LitPassVertex' 6040
+1 0 b'Facade' 79772
+R147Finish
+0 0 b'vert' 9012
+0 0 b'frag' 96416
+0 1 b'vert' 9404
+0 1 b'frag' 97628
+0 2 b'vert' 9012
+0 2 b'frag' 98364
+1 0 b'vert' 5464
+1 0 b'frag' 96892
+1 1 b'vert' 5856
+1 1 b'frag' 98104
+1 2 b'vert' 5464
+1 2 b'frag' 98836
+R147Hall
+0 0 b'vert' 7984
+0 0 b'frag' 64100
+0 3 b'vert' 8348
+0 3 b'frag' 64388
+1 0 b'vert' 4568
+1 0 b'frag' 64608
+1 3 b'vert' 7776
+1 3 b'frag' 63700
+R177Parked
+0 0 b'vert' 7896
+0 0 b'frag' 6844
+1 0 b'vert' 7160
+1 0 b'frag' 6108
+R177DialFinish
+0 0 b'vert' 8080
+0 0 b'frag' 9736
+1 0 b'vert' 4748
+1 0 b'frag' 10148

@@ -25,6 +25,16 @@ namespace VRRacing.Desktop
         public int Faces{get;private set;}
         public float AnchorError{get;private set;}
         public bool Showing=>draw&&draw.enabled&&!draw.forceRenderingOff&&draw.gameObject.activeInHierarchy;
+        internal readonly R177Fair Fair=new R177Fair();
+        readonly R177Dial dial=new R177Dial();
+        public int CabinFaces=>dial.Faces;
+        public bool CabinShowing=>dial.Showing;
+        public int PanelCount=>Fair.Count;
+        public int Moved=>Fair.Moved;
+        public int NormalCount=>Fair.NormalCount;
+        internal void Describe(){
+            Debug.Log($"R177 COACH slot={Slot} gallery={gallery} panels={PanelCount} moved={Moved} normals={NormalCount} cabin={CabinFaces}");
+        }
         bool gallery;
         MeshRenderer draw;
         Mesh mesh;
@@ -97,16 +107,19 @@ namespace VRRacing.Desktop
             if(!stand&&owner.TryGetComponent<PG.VehicleDamageController>(out var damage))
                 damage.IgnoreDeformMeshes.Add(filter);
             Debug.Log($"R176 Coach slot={slot} gallery={stand} faces={result.Faces} anchorMM={error*1000:F3}");
+            result.dial.Build(owner,slot,stand,Stand[index]);
+            if(!stand){result.Fair.Driver(owner);result.Describe();}
             return result;
         }
         void LateUpdate(){
+            dial.Tick();
             if(!draw)return;
             bool show=gallery?R174Detail.ExhibitLevel(Slot)==0:
                 R174Detail.PlayerSlot==Slot&&!R174Detail.PlayerCabin&&!R174Detail.DriveXR&&
                 R174Detail.PlayerLevel>=0&&R174Detail.PlayerLevel<2&&R160Quality.Tier>0;
             if(draw.enabled!=show)draw.enabled=show;
         }
-        void OnDisable(){if(draw)draw.enabled=false;}
-        void OnDestroy(){if(mesh)Destroy(mesh);if(surface)Destroy(surface);if(draw)Destroy(draw.gameObject);}
+        void OnDisable(){dial.Hide();if(draw)draw.enabled=false;}
+        void OnDestroy(){dial.Release();Fair.Release();if(mesh)Destroy(mesh);if(surface)Destroy(surface);if(draw)Destroy(draw.gameObject);}
     }
 }

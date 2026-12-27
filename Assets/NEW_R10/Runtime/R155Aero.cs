@@ -116,6 +116,7 @@ namespace VRRacing.Desktop
                 old.enabled = false;
                 exterior?.Remove(old);
             }
+            R177Rear.Install(owner.gameObject,root,race);
             owner.part.forceRenderingOff = false;
             if (race && !exterior.Contains(owner.part)) exterior.Add(owner.part);
         }

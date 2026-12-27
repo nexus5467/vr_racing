@@ -76,6 +76,34 @@ Shader "VRRacing/NewR10/Street" {
     if(k==16)col=float3(.075,.058,.037);
     if(k==17)col=float3(.64,.183,.055);
     if(k==22)col=float3(.035,.162,.179);
+    [branch] if(k==43){
+      float2 uv=i.local.yz;
+      float aa=max(.003,min(.19,length(fwidth(uv))*.45));
+      float2 pt=uv-.5;
+      float fold=pt.y-.29*abs(pt.x);
+      float chevrons=min(abs(fold-.11),min(abs(fold+.08),abs(fold+.27)));
+      float outline=abs(max(abs(pt.x)*.95,abs(pt.y))-.426);
+      float emblem=(1-smoothstep(.035-aa,.047+aa,chevrons))*(1-smoothstep(.24,.29+aa,abs(pt.x)));
+      float rim=1-smoothstep(.006,.014+aa,outline);
+      float3 pigment=tone<.31?float3(.027,.218,.233):tone<.62?float3(.48,.064,.022):float3(.041,.079,.177);
+      float3 lamp=lerp(float3(.96,.57,.25),float3(.46,.91,1),step(.55,tone));
+      float3 signColour=pigment*(.67+.35*uv.y)*(.74+.26*R10Night());
+      signColour+=lamp*(emblem+.56*rim)*(.75+1.08*_R171Night.x);
+      return half4(MixFog(signColour,i.local.x),1);
+    }
+    [branch] if(k>=40&&k<=42){
+      float3 ink=tone<.25?float3(.011,.095,.095):tone<.54?float3(.27,.061,.02):tone<.76?float3(.114,.153,.207):float3(.41,.25,.109);
+      float3 glow=lerp(float3(1,.526,.214),float3(.22,.776,.84),step(.57,tone));
+      float t177=dot(p.xz,float2(-n.z,n.x))*3.14;
+      float ribbon=1-smoothstep(.40,.46+fwidth(t177)*.65,abs(frac(t177)-.5));
+      float banding=(1-smoothstep(.12,.48,fwidth(t177)))*step(.27,tone)*step(tone,.52);
+      float3 textile=lerp(ink,float3(.48,.35,.219),banding*(1-ribbon)*.64);
+      float3 valance=textile*(.52+.38*GetMainLight().color)*R10Night();
+      if(k==40)valance*=.56;
+      if(k==42)valance=glow*(.31+1.85*_R171Night.x);
+      else valance+=glow*_R171Night.x*.056;
+      return half4(MixFog(valance,i.local.x),1);
+    }
     if(k>=37&&k<=39){
       float latched=step(38.5,k);
       float3 lacquer=lerp(float3(.057,.073,.083),float3(.135,.093,.048),tone);
@@ -100,7 +128,25 @@ Shader "VRRacing/NewR10/Street" {
       float2 uv=float2(dot(p.xz,across)/lerp(1.09,1.91,high)+tone,
          lerp((p.y-3.292)/1.93,(p.y-7.7565)/3.35,high));
       float2 q=float2(frac(uv.x),lerp(saturate(uv.y),frac(uv.y),high));
+      if(i.uv.y>.5)q=i.local.yz;
       c0=R160Pane(sky,n,v,q,eye,tone,1-high,d,c0);
+      [branch] if(i.uv.y>.5 && high<.5 && d<78){
+          float focus=R160Range(d);
+          float2 sheet=q-eye*float2(.147,.092);
+          float reveal=smoothstep(.05,.32,q.y)*(1-smoothstep(.70,.99,q.y));
+          float cut=smoothstep(.01,.104,min(q.x,1-q.x));
+          float2 slot=sheet*float2(5,3.1);
+          float2 j=abs(frac(slot)-.5);
+          float aa=min(.38,length(fwidth(slot))*.39+.005);
+          float sku=StreetHash(floor(slot)+tone*137);
+          float product=1-smoothstep(.24-aa,.27+aa,max(j.x,j.y*.76));
+          float shelf=1-smoothstep(.02,.058+aa,abs(frac(slot.y)-.08));
+          float3 contents=lerp(float3(.045,.132,.146),float3(.466,.222,.058),sku);
+          float3 shop=lerp(float3(.034,.061,.088),contents,product*.62);
+          shop=lerp(shop,float3(.28,.184,.107),shelf);
+          c0=lerp(c0,shop+sky*.176,focus*reveal*cut*(.56-.22*edge));
+          c0*=1-.43*focus*smoothstep(.72,1,q.y);
+      }
      }
      if(d<95)c0=R160Receiver(c0,p,n,interior);
      float3 windowGlow=lerp(float3(.005,.021,.054),float3(.24,.103,.042),
@@ -208,7 +254,14 @@ Shader "VRRacing/NewR10/Street" {
      if(k==15){
       float2 curb=abs(frac((p.xz+3.15)/2.84)-.5);
       float inset=R160Band(max(curb.x,curb.y)-.46,.012,.005+max(aa.x,aa.y)*.24);
-      col*=1+nearCity*(.16*inset-.072);
+      float2 slab=(p.xz+float2(.105,.194))/float2(1.14,.567);
+      slab.x+=.5*frac(.5*floor(slab.y))*2;
+      float2 spacing=abs(frac(slab+.5)-.5);
+      float2 pixel=max(.002,min(.21,fwidth(slab)*.66));
+      float2 gap=1-smoothstep(.002-pixel,.006+pixel,spacing);
+      float grime=StreetHash(floor(slab))-.5;
+      float seam=max(gap.x,gap.y)*(1-smoothstep(.055,.225,max(pixel.x,pixel.y)));
+      col*=1+nearCity*(.16*inset-.037+.147*grime-.29*seam);
      }
      if(k==19)col*=1+.28*nearCity;
     }

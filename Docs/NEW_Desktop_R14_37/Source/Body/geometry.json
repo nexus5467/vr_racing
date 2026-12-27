@@ -1,0 +1,84 @@
+{
+  "R174Studio": {
+    "old": {
+      "vertices": 98438,
+      "triangles": 184466,
+      "indices": 553398,
+      "indexed_boundary": 12016,
+      "front": {
+        "edges": 37403,
+        "bend_P95_deg": 6.57747
+      },
+      "rear": {
+        "edges": 9619,
+        "bend_P95_deg": 8.56707
+      }
+    },
+    "new": {
+      "vertices": 107433,
+      "triangles": 202316,
+      "indices": 606948,
+      "indexed_boundary": 12156,
+      "front": {
+        "edges": 44506,
+        "bend_P95_deg": 5.98615
+      },
+      "rear": {
+        "edges": 15848,
+        "bend_P95_deg": 7.99185
+      }
+    },
+    "old_positions_moved": 11896,
+    "max_old_mm": 1.21999,
+    "output": "738216058ede32bdd3337d86d6b4b993427ca38bfa95e7168c8ada42e019e70a"
+  },
+  "R174Driver": {
+    "old": {
+      "vertices": 78119,
+      "triangles": 143812,
+      "indices": 431436,
+      "indexed_boundary": 12016,
+      "front": {
+        "edges": 24724,
+        "bend_P95_deg": 7.28742
+      },
+      "rear": {
+        "edges": 7927,
+        "bend_P95_deg": 8.89995
+      }
+    },
+    "new": {
+      "vertices": 82852,
+      "triangles": 153178,
+      "indices": 459534,
+      "indexed_boundary": 12116,
+      "front": {
+        "edges": 27266,
+        "bend_P95_deg": 6.68212
+      },
+      "rear": {
+        "edges": 10496,
+        "bend_P95_deg": 8.29986
+      }
+    },
+    "old_positions_moved": 6689,
+    "max_old_mm": 1.21999,
+    "output": "eff28cdc93b9f9ada106e84e1fb9a30b8713db161b33a615724110cec52340a3"
+  },
+  "R177Ruby": {
+    "old_faces": 11136,
+    "faces": 28800,
+    "old_count": 7844,
+    "new_count": 18212,
+    "bytes": 537048,
+    "output": "516f69da92e86065d2d3396bb7f929cbb7d1c2c450b970dfea513ebf62831195"
+  },
+  "R177Outlet": {
+    "old_faces": 37302,
+    "faces": 51574,
+    "old_count": 34720,
+    "new_count": 42848,
+    "bytes": 1818640,
+    "output": "e7fe6794ebc63e0e3eef19c22d1b6e0f232e4e7fb5a367300e54161486230607"
+  }
+}

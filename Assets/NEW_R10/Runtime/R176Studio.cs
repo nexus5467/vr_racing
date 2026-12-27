@@ -6,8 +6,8 @@ using UnityEngine.Rendering.Universal;
 namespace VRRacing.Desktop
 {
     // NEW R14.36. One small, shared environment for the nearest display.
-    // The only submitted objects are the seven opaque architectural batches.
-    // No vehicle, UI, mirror camera, player depth or per-eye history is sampled.
+    // The seven room batches and other exhibits share the same depth buffer.
+    // The host car, UI, mirrors, player depth and per-eye history stay excluded.
     [DefaultExecutionOrder(2075)]
     public sealed class R176Studio : MonoBehaviour
     {
@@ -35,6 +35,11 @@ namespace VRRacing.Desktop
         }
         MeshFilter[] parts;
         Material capture;
+        readonly R177Parked neighbours=new R177Parked();
+        public int NeighbourMask=>neighbours.LastMask;
+        public int AllNeighbours=>neighbours.Seen;
+        public int NeighbourDraws=>neighbours.Draws;
+        int lastPaint=-1,painting;
         CommandBuffer cmd;
         RenderTexture visible,back;
         int slot=-1,published=-1,face;
@@ -68,13 +73,21 @@ namespace VRRacing.Desktop
             if(!source||!source.shader||!source.shader.isSupported)return false;
             capture=new Material(source){name="R176 architectural pass",hideFlags=HideFlags.DontSave};
             capture.EnableKeyword("_R176_SURVEY");
+            neighbours.Prepare(hall,gallery);
             cmd=new CommandBuffer{name="R176 one gallery face"};
             visible=Allocate();back=Allocate();
             return visible&&back;
         }
         void LateUpdate(){
             if(!hall||!hall.Eye||failed)return;
-            if(hall.Loading||hall.Eye.stereoEnabled||XRSettings.isDeviceActive||R174Detail.GalleryXR){
+            // Display LOD is throttled to 10 Hz. Gate the capture on the transition
+            // frame as well, including the in-editor visitor without an XR runtime.
+            bool immersive=hall.Eye.stereoEnabled||XRSettings.isDeviceActive||R174Detail.GalleryXR||
+                (hall.Garage&&hall.Garage.InVR);
+#if UNITY_EDITOR
+            immersive|=hall.Visitor&&hall.Visitor.Preview;
+#endif
+            if(hall.Loading||immersive){
                 if(capture||glass)Release();
                 return;
             }
@@ -106,8 +119,8 @@ namespace VRRacing.Desktop
             // Rebuild on a significant lamp transition or change of bay.
             // Six overlapping views, one per frame. Never show a partial set.
             float light=hall.Arrival.Brightness(slot);
-            if(face!=0||(Time.unscaledTime>=next&&Mathf.Abs(light-signature)>.085f)){
-                if(face==0)staging=light;
+            if(face!=0||(Time.unscaledTime>=next&&(Mathf.Abs(light-signature)>.085f||lastPaint!=neighbours.Revision))){
+                if(face==0){staging=light;painting=neighbours.Revision;}
                 capture.SetVector(Capture,new Vector4(origin.x,origin.y,origin.z,slot));
                 capture.SetFloat(Face,face);capture.SetFloat(LightPower,staging);
                 cmd.Clear();
@@ -115,13 +128,14 @@ namespace VRRacing.Desktop
                 cmd.ClearRenderTarget(true,true,new Color(.009f,.016f,.037f,1));
                 for(int k=0;k<parts.Length;k++)
                     cmd.DrawMesh(parts[k].sharedMesh,parts[k].transform.localToWorldMatrix,capture,0,0);
+                neighbours.Submit(cmd,slot,origin,face);
                 if(face==5)cmd.GenerateMips(back);
                 Graphics.ExecuteCommandBuffer(cmd);
                 Submitted++;
                 if(++face==6){
                     face=0;var temp=visible;visible=back;back=temp;
                     signature=staging;next=Time.unscaledTime+.24f;
-                    published=slot;Updates++;
+                    published=slot;lastPaint=painting;Updates++;
                     Shader.SetGlobalTexture(Atlas,visible);
                     if(Updates==1)Debug.Log("R176 Studio active 192x192x6 batches="+parts.Length+" bay="+slot);
                 }
@@ -134,6 +148,7 @@ namespace VRRacing.Desktop
             ShowGlass(false);
             Shader.SetGlobalVector(Anchor,Vector4.zero);
             Shader.SetGlobalTexture(Atlas,null);
+            neighbours.Release();
             if(cmd!=null){cmd.Release();cmd=null;}
             if(visible){visible.Release();Destroy(visible);}
             if(back){back.Release();Destroy(back);}

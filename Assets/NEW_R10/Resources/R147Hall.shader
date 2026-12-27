@@ -183,7 +183,9 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float mineral=(hash(floor(q*39+cloud))-.5)*(1-smoothstep(.006,.025,pixel));
      float rough=cloud*.23+mineral*.21+fleck*.28;
      float3 slate=float3(.014,.021,.035)*(1+.17*slab+rough+.13*bevel-.47*grout);
-     float3 podium=float3(.041,.048,.064)*(1+.64*rough);
+     float3 podium=float3(.038,.046,.061)*(1+.57*rough);
+     float wash=exp2(-abs(coord.y)*1.9)*(1-smoothstep(1.96,2.61,abs(coord.x)));
+     podium*=1-.11*wash;
      float3 surface=lerp(slate,podium,inlay);
      // The six downlights span two rails. Approximate their combined footprint as
      // a broad lobe along the rails, independent of the shape of the brass trim.
@@ -194,7 +196,9 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float warm=exp2(-abs(ax-9.94)*3.23);
      float3 direct=float3(.95,.93,.91)+float3(.46,.66,1)*window*1.23;
      float3 keyTint=lerp(float3(.67,.79,1),float3(1,.90,.75),smoothstep(.17,.85,level));
-     direct+=keyTint*pool*(.83+3.92*level+.18*_R158Guest.x);
+     float2 pair=abs(coord)-float2(1.515,.630);
+     float projected=exp2(-dot(pair*pair,float2(1.37,1.86)));
+     direct+=keyTint*(pool*(.75+3.24*level+.18*_R158Guest.x)+projected*fade*(.24+.59*level));
      // A diffused second footprint follows the car axis, clear of the aisle.
      float2 wideBand=float2(max(abs(coord.x)-1.29,0),abs(coord.y)-1.46);
      direct+=float3(.16,.36,.52)*exp2(-dot(wideBand,wideBand)*3.5)*level*fade;
@@ -242,7 +246,14 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float4 tracks=_R151Wheels[index];
      float2 axle=coord.x>0?tracks.xy:tracks.zw;
      float shadow=boxDistance(coord,float2(len,(tracks.x+tracks.z)*.5),.382);
-     float occlusion=.72*(1-smoothstep(-.33,.45,shadow))+.13*(1-smoothstep(-.32,.76,shadow));
+     // Long contact beneath the subframe, a feathered undertray, and
+     // two falls from the opposed softbox rails. Dimensions follow each axle.
+     float2 floorExt=float2(max(1.4,.5*(tracks.y+tracks.w)+.465),.5*(tracks.x+tracks.z)+.026);
+     float chassis177=boxDistance(coord-float2((tracks.y-tracks.w)*.5,0),floorExt,.308);
+     float occlusion=.55*(1-smoothstep(-.225,.275,chassis177))+.21*(1-smoothstep(-.245,.68,shadow));
+     float under=exp2(-abs(chassis177+.14)*4.28);
+     float blob=1-smoothstep(-.32,.22,boxDistance(coord,float2(1.31,.626),.32));
+     occlusion=saturate(occlusion+.10*under+.095*blob);
      float2 wheel=abs(coord)-axle.yx;
      float2 d=wheel*float2(4.4,5.02);
      float2 toe=max(abs(wheel)-float2(.036,.079),0);
@@ -256,7 +267,10 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float sill175=exp2(-abs(shadow+.055)*10)*saturate(1.6-abs(coord.x)*.67);
      float sillLine=exp2(-abs(shadow-.023)*13)*smoothstep(.21,.86,abs(coord.y));
      occlusion=1-(1-occlusion)*(1-.21*sill175-.105*sillLine)*(1-.31*axleShadow);
-     contact=1-(1-contact)*(1-.43*tread);
+     float patchWidth=lerp(.098,.142,saturate((axle.x-.60)*3.2));
+     float shoulder=boxDistance(wheel,float2(.102,patchWidth),.061);
+     float tyreShade=1-smoothstep(-.024,.084+min(.03,pixel),shoulder);
+     contact=1-(1-contact)*(1-.48*tread)*(1-.58*tyreShade);
      // Trace the reflected sight line through the lower body and wheel
      // envelopes in the stand frame. This is a rough stone reflection,
      // not another scene render. Its tint follows the workshop preview.
@@ -318,7 +332,7 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
       float u=saturate(dot(rel,seg)/max(.001,dot(seg,seg)));
       float2 shadowDist=rel-u*seg;
       float r2=dot(shadowDist,shadowDist);
-      float density=.34*exp2(-r2*8)+.37*exp2(-r2*42);
+      float density=.374*exp2(-r2*8)+.415*exp2(-r2*42);
       float2 castRel=rel+float2(.062*side,.041)*(.43+.57*u);
       float2 diff=castRel-saturate(dot(castRel,seg)/max(.001,dot(seg,seg)))*seg;
       density+=.141*exp2(-dot(diff,diff)*51);

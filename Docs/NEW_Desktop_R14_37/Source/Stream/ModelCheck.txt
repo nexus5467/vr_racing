@@ -1,0 +1,11 @@
+160 entry buffers, proximity threshold and reverse-seek models passed
+62920 renderer scan bounds checked
+retry cooldown and renderer growth checks passed
+2940 independent rear-distance checks passed
+514 scalar light-mixing cases passed, including both endpoints
+256 visibility-gate sequences passed
+60 stable queue checks passed, including equal keys and interrupted passes
+18 simulated approach schedules passed, including immediate entry and reversal
+rear submissions 25
+handover (8774, 1) full depth (8832, 1) early 5 parent peak (us) 283
+Perf177OldNight.log escort 1 queued 392 slices 28 plan peak (us) 567 activation peak (us) 654

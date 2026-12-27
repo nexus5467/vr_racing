@@ -365,10 +365,17 @@ Shader "VRRacing/R147/Showroom enamel"{
     float top=saturate(.47+.53*n.y);
     float2 shape=body*float2(.60,.30);
     float pool=exp2(-.61*dot(shape,shape));
-    float power=.32+weight*(.61+.39*pool);
+    float2 lamp177=abs(body)-float2(.628,1.51);
+    float lampPool=exp2(-dot(lamp177*lamp177,float2(1.74,1.01)));
+    float power=.30+weight*(.607+.30*pool+.19*lampPool);
     float3 indirect=lerp(float3(.028,.032,.046),float3(.105,.134,.187),top);
     float3 irradiance=indirect+float3(1,.91,.80)*key*power*.81+
-                      float3(.46,.66,1)*rim*(.23+.225*weight);
+                      float3(.46,.66,1)*rim*(.22+.21*weight);
+    // Separate pools on the outer and inner rail follow the body below
+    // them, with a warmer return from the inner aisle.
+    float warm177=saturate(.52+.44*body.x);
+    float3 panel177=lerp(float3(.46,.705,1),float3(1,.84,.652),warm177);
+    irradiance+=panel177*lampPool*(.053+.149*weight)*(.24+.76*top);
     // Local courtesy lamp underneath the dash. A warm grazing accent reveals
     // the dark trim without raising the illumination of the surrounding hall.
     float3 footwell=float3(body.x,bodyHeight-.90,body.y+.16);
@@ -422,12 +429,12 @@ Shader "VRRacing/R147/Showroom enamel"{
      float localMix=R176Weight(bayData.xz)*closeUp*clear;
      [branch] if(localMix>.001){
          float variation=length(fwidth(filmRay));
-         float blur=.81+.94*(1-coat)+min(2,variation*47);
+         float blur=.63+1.01*(1-coat)+min(2,variation*43);
          float3 room=R176Room(i.p,filmRay,blur);
          // Retain high intensity tubes above the LDR range, enrich the
          // reflected sides with real bays, vertical piers and timber ribs.
          float strength=(1-.55*smoothstep(.19,.78,filmRay.y))*(1-.74*smoothstep(.32,.72,-filmRay.y));
-         env=lerp(env,env*(.62+.13*coach)+room*1.72,localMix*strength);
+         env=lerp(env,env*(.62+.13*coach)+room*1.83,localMix*strength);
      }
      float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
      float3 sx=ddx(filmRay),sy=ddy(filmRay);
@@ -444,6 +451,14 @@ Shader "VRRacing/R147/Showroom enamel"{
          float softKey=exp2(-7.3*abs(ledFacing-.74))*ledLevel;
          lit=lit*bodyShade+paint*(.058*softKey);
          spec=R174Coat(spec,paint,flake,edge,fine,footprint);
+         // The lamp housing covers the upward return below the two rear lenses.
+         // Attenuate its reflected sky over the measured recess, not the bumper.
+         float3 q177=i.original.xyz;
+         float ledge=smoothstep(.865,.99,geometric.y)*(1-smoothstep(.006,.014,abs(q177.y-.7825)));
+         ledge*=1-smoothstep(.137,.18,abs(abs(q177.x-.014)-.727));
+         ledge*=1-smoothstep(.096,.144,abs(q177.z+2.048));
+         spec*=1-.69*ledge;
+         lit*=1-.24*ledge;
          // Base pigment scatters through a fine metallic bed. Keep the clear
          // interface colour-neutral and fade the grain with pixel footprint.
          float micro=fine*(1-smoothstep(.0003,.006,footprint));

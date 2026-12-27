@@ -120,6 +120,12 @@ Shader "VRRacing/OceanSeabedCaustics"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
+                // R14.37. In the exact zero-transmittance limit MixFog returns
+                // the fog colour alone. Keep all depth writes and scene layers.
+                #if defined(FOG_EXP2)
+                    UNITY_BRANCH if (IsFogEnabled() && (float)i.fogFactor >= 13.0)
+                        return half4(unity_FogColor.rgb, 1.0);
+                #endif
                 float2 sandUV = i.positionWS.xz * 0.065;
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, sandUV).rgb * _BaseColor.rgb;
                 half3 tsNorm = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, sandUV), _BumpScale);

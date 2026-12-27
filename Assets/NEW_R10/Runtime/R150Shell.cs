@@ -37,7 +37,7 @@ namespace VRRacing.Desktop
             {
                 bool pg = entry.prefab == "PG86_Drift";
                 if (!pg && entry.prefab != "S34_Race" && entry.prefab != "GMS_4x4") continue;
-                R176Coach.Install(entry.root,pg?9:entry.prefab=="S34_Race"?10:11,null);
+                var coach=R176Coach.Install(entry.root,pg?9:entry.prefab=="S34_Race"?10:11,null);
                 var car = new Display {root = entry.root};
                 var cabin = entry.root.GetChild(0).Find("R150 cabin");
                 if (!pg && cabin) car.cabin = cabin.GetComponent<MeshRenderer>();
@@ -56,7 +56,7 @@ namespace VRRacing.Desktop
                     if (!src || !src.isReadable || !src.HasVertexAttribute(VertexAttribute.Normal)) continue;
                     float scale = Mathf.Max(.0001f, Mathf.Abs(filter.transform.lossyScale.x));
                     var patch = new Patch(src, scale, glass, name, car.cabin != null);
-                    var mesh = patch.Build(name);
+                    var mesh = patch.Build(name,coach);
                     if (!mesh) continue;
                     car.parts.Add((filter,src,mesh));
                     faces += patch.faces;
@@ -67,6 +67,7 @@ namespace VRRacing.Desktop
                         if (bead) AddSeal(car, filter.transform, bead);
                     }
                 }
+                if(coach)coach.Describe();
                 Debug.Log($"R150 {entry.prefab} panels={car.parts.Count} curvedEdges={curved} triangles={faces}->{faces*9} seals={car.seals.Count}");
             }
             LateUpdate();
@@ -238,7 +239,7 @@ namespace VRRacing.Desktop
                     samples.Add((a,b),index=Point(a,a,b,Offset(a,b)*(8f/9)));
                 return index;
             }
-            public Mesh Build(string panelName)
+            public Mesh Build(string panelName,R176Coach coach)
             {
                 if (sag.Count==0) return null;
                 foreach (var t in triangles)
@@ -266,6 +267,7 @@ namespace VRRacing.Desktop
                     triangles[k]=result;
                 }
                 R175Coach.Fit(panelName,p,n,tangents,triangles);
+                if(coach)coach.Fair.Display(panelName,p,n,tangents,triangles);
                 var mesh=new Mesh {name=source.name+" • gallery", indexFormat=p.Count>65535?IndexFormat.UInt32:IndexFormat.UInt16};
                 mesh.SetVertices(p); mesh.SetNormals(n);
                 if (uv!=null) mesh.SetUVs(0,uv);

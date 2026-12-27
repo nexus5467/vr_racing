@@ -1,0 +1,4 @@
+R177DialFinish.shader 0 0 b'vert' 8080 PASS
+R177DialFinish.shader 0 0 b'frag' 9736 PASS
+R177DialFinish.shader 1 0 b'vert' 4748 PASS
+R177DialFinish.shader 1 0 b'frag' 10148 PASS

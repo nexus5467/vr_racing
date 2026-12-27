@@ -9,13 +9,14 @@ namespace VRRacing.Desktop
     {
         public static int Upper {get;private set;}
         public static int Shops {get;private set;}
+        public static int Blades {get;private set;}
         public static int DetailTriangles {get;private set;}
         public static int RidgeTriangles {get;private set;}
         public static bool RidgeVisible {get;private set;}
         Mesh ridge;
         MeshRenderer draw;
         Material material;
-        public R172City(){Upper=Shops=DetailTriangles=RidgeTriangles=0;RidgeVisible=false;}
+        public R172City(){Blades=Upper=Shops=DetailTriangles=RidgeTriangles=0;RidgeVisible=false;}
         public void UpperWindows(Mesh m,Vector3[] v,Vector3[] n,Vector2[] u)=>Fit(m,v,n,u,true);
         public void Stores(Mesh m,Vector3[] v,Vector3[] n,Vector2[] u)=>Fit(m,v,n,u,false);
         // Each frame is an extruded open-backed profile. Inward faces are
@@ -26,7 +27,14 @@ namespace VRRacing.Desktop
             int count=0,step=high?24:4;
             for(int j=0;j<u.Length;j++)if((int)u[j].x==26)count++;
             if(count==0||count%step!=0)return;
-            int windows=count/step,profiles=windows*2;
+            int windows=count/step,profiles=windows*(high?3:7);
+            int countBlades=0;
+            if(!high)for(int j=0;j+3<v.Length;j++){
+                if((int)u[j].x!=26)continue;
+                if(Mathf.Abs(v[j].y-v[j+2].y)<1.86f)countBlades++;
+                j+=3;
+            }
+            profiles+=countBlades*5;
             int nv=v.Length,limit=nv+profiles*8;
             if(limit>65535)return;
             int[] index=m.triangles;
@@ -60,6 +68,40 @@ namespace VRRacing.Desktop
                     u[j+k].y=1+(Vector3.Dot(delta,side)>0?1:0)+(delta.y>0?2:0);
                 }
                 float tint=u[j].x-26;
+                float block=Mathf.Floor(middle.x*.123f)+Mathf.Floor(middle.z*.114f)*11;
+                float style=Mathf.Repeat(block*.618034f+.192f,.94f);
+                if(high){
+                    // Standing jamb breaks up broad ribbons of identical glass.
+                    Rail(middle-side*(width*.5f-.016f),side*.021f,Vector3.up*(height*.5f),face,.062f,38+style);
+                }else{
+                    // One mounting bracket, folded fabric or anodised metal return,
+                    // diffuser, sill board and recessed door upright per shop pane.
+                    // Keep the sill and projections on the existing facade tile.
+                    Vector3 top=middle+Vector3.up*(height*.5f+.064f);
+                    float reach=.276f+.168f*style;
+                    float rise=.052f+.10f*style;
+                    if(height<1.86f){
+                        // Door panes are shorter than the adjacent shop glass.
+                        // Fix a double-sided race pennant above the canopy.
+                        Vector3 mount=top+side*(.36f*width)+Vector3.up*1.37f;
+                        var up=Vector3.up;
+                        Vector3 flag=mount+face*.814f;
+                        Rail(mount+up*.693f,side*.035f,up*.032f,face,1.249f,38+style);
+                        Rail(mount-up*.693f,side*.035f,up*.032f,face,1.249f,38+style);
+                        Rail(flag-side*.035f,face*.404f,up*.663f,side,.072f,38+style);
+                        for(int sign=-1;sign<=1;sign+=2){
+                            int start=at;
+                            Rail(flag+side*(sign*.042f),face*.385f,up*.645f,side*sign,.015f,43+style);
+                            u[start].y=1;u[start+1].y=2;u[start+2].y=4;u[start+3].y=3;
+                            for(int k=0;k<4;k++)u[start+4+k].y=u[start+k].y;
+                        }
+                    }
+                    Rail(top,side*(width*.5f+.004f),Vector3.up*.039f,face,reach,40+style);
+                    Rail(top+face*(reach-.016f)-Vector3.up*rise,side*(width*.5f+.004f),Vector3.up*(rise-.003f),face,.034f,41+style);
+                    Rail(top-Vector3.up*(2*rise+.012f)+face*(reach-.013f),side*(width*.5f-.025f),Vector3.up*.012f,face,.031f,42+style);
+                    Rail(middle+side*(width*.5f-.014f),side*.018f,Vector3.up*(height*.5f),face,.076f,38+style);
+                    Rail(middle+Vector3.up*(height*.26f),side*(width*.5f-.015f),Vector3.up*.0175f,face,.037f,38+style);
+                }
                 Rail(middle-Vector3.up*(height*.5f-.004f),side*(width*.5f+.01f),Vector3.up*(high?.029f:.04f),face,high?.137f:.083f,37+tint);
                 if(high){
                     Rail(middle+side*(width*(tint>.5f?.18f:-.14f)),side*.014f,Vector3.up*height*.5f,face,.047f,38+tint);
@@ -70,7 +112,7 @@ namespace VRRacing.Desktop
             }
             if(at!=limit||nt!=index.Length)return;
             m.vertices=v;m.normals=n;m.uv=u;m.triangles=index;
-            if(high)Upper+=windows;else Shops+=windows;
+            if(high)Upper+=windows;else {Shops+=windows;Blades+=countBlades;}
             DetailTriangles+=profiles*faces.Length/3;
         }
         // World-space folds. Two non-repeating ridge lines above the
@@ -117,6 +159,7 @@ namespace VRRacing.Desktop
             material=new Material(shader);draw.sharedMaterial=material;
             draw.shadowCastingMode=ShadowCastingMode.Off;draw.receiveShadows=false;
             draw.lightProbeUsage=LightProbeUsage.Off;draw.reflectionProbeUsage=ReflectionProbeUsage.Off;
+            Debug.Log($"R177 City canopy={Shops} blades={Blades} uprights={Upper+Shops} faces={DetailTriangles}");
             Debug.Log($"R172 city upper={Upper} shops={Shops} trim={DetailTriangles} ridges={RidgeTriangles}");
         }
         public void Update(bool xr){

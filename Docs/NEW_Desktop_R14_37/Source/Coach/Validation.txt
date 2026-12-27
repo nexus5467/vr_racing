@@ -1,0 +1,5 @@
+R177Dial 176692 7714e05f6f05cb9a315294f1c7f18aff05b6f06c4703a0a06c867f1b9c95aaab
+slot 9 triangles 3376 2384 indicators 3 centres clear
+slot 10 triangles 3616 3156 indicators 12 centres clear
+slot 11 triangles 2408 1992 indicators 3 centres clear
+R177Fair 25 records 274015 511a063d3941aa8f520700cb966c5f55ae8e5d6d06fd75e39f56826115f5b199

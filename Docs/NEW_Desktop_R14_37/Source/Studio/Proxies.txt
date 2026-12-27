@@ -1,0 +1,13 @@
+0 vertices 1294 faces 2909 parts [1, 12, 1, 2]
+1 vertices 883 faces 2434 parts [1, 4, 0, 0]
+2 vertices 804 faces 2434 parts [1, 4, 0, 0]
+3 vertices 799 faces 2428 parts [1, 4, 0, 0]
+4 vertices 806 faces 2433 parts [1, 4, 0, 0]
+5 vertices 775 faces 2433 parts [1, 4, 0, 0]
+6 vertices 785 faces 2432 parts [1, 4, 0, 0]
+7 vertices 842 faces 2435 parts [1, 4, 0, 0]
+8 vertices 801 faces 2432 parts [1, 4, 0, 0]
+9 vertices 1005 faces 2662 parts [13, 4, 17, 0]
+10 vertices 972 faces 2660 parts [11, 4, 19, 0]
+11 vertices 1066 faces 2662 parts [20, 4, 11, 0]
+bytes 355536

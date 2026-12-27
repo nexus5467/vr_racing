@@ -1,0 +1,2 @@
+R174Studio anchor vertices 12016 new samples 140 max distance mm 4.5537793344771924e-05
+R174Driver anchor vertices 12016 new samples 100 max distance mm 5.4772268640692946e-05

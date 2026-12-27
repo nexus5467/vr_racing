@@ -18,6 +18,24 @@ float3 R176Room(float3 p,float3 ray,float blur){
     if(a.x>a.y && a.x>a.z){face=q.x<0?1:0;uv=q.zy/max(.001,a.x);}
     else if(a.y>a.z){face=q.y<0?3:2;uv=q.xz/max(.001,a.y);}
     else{face=q.z<0?5:4;uv=q.xy/max(.001,a.z);}
-    return SAMPLE_TEXTURE2D_ARRAY_LOD(_R176Atlas,sampler_R176Atlas,.5+.436*uv,face,clamp(blur,0.42,3.75)).rgb;
+    float4 texel=SAMPLE_TEXTURE2D_ARRAY_LOD(_R176Atlas,sampler_R176Atlas,.5+.436*uv,face,clamp(blur,.42,3.75));
+    // Architecture writes unit alpha. The low-detail car meshes encode
+    // their distance in alpha. Only nearby reflections require a second tap.
+    [branch] if(texel.a<.93 && blur<2.74){
+        float3 delta=p-_R176Anchor.xyz;
+        float distanceToCar=max(3.,texel.a*42);
+        float along=dot(delta,ray);
+        float t=max(1.,sqrt(max(1.,distanceToCar*distanceToCar-dot(delta,delta)+along*along))-along);
+        float3 d=delta+t*ray;
+        float3 w=abs(d);
+        float f;float2 st;
+        if(w.x>w.y&&w.x>w.z){f=d.x<0?1:0;st=d.zy/max(.001,w.x);}
+        else if(w.y>w.z){f=d.y<0?3:2;st=d.xz/max(.001,w.y);}
+        else{f=d.z<0?5:4;st=d.xy/max(.001,w.z);}
+        float4 tap=SAMPLE_TEXTURE2D_ARRAY_LOD(_R176Atlas,sampler_R176Atlas,.5+.436*st,f,clamp(blur,.42,3.75));
+        float confidence=(1-smoothstep(.05,.23,abs(tap.a-texel.a)))*(1-smoothstep(.74,.93,texel.a));
+        texel.rgb=lerp(texel.rgb,tap.rgb,confidence*.86);
+    }
+    return texel.rgb;
 }
 #endif

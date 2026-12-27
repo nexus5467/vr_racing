@@ -117,17 +117,23 @@ Shader "VRRacing/OceanTunnelGlass"
 
                 float3 caustRGB = float3(0.0, 0.0, 0.0);
                 float spec = 0.0;
-                if (caustMask > 0.001)
+                UNITY_BRANCH if (caustMask > 0.001)
                 {
                     float topMask = smoothstep(0.08, 0.78, abs(n.y));
                     float t = _Time.y * _CausticSpeed;
                     float2 cp = i.positionWS.xz * _CausticScale;
 
-                    // 轻微 RGB 色散焦散（星月夜海柔和波光）
-                    float cR = causticPattern(cp + float2(0.05, 0.02), t) + causticPattern(cp * 1.65 + 4.2, -t * 0.82) * 0.55;
-                    float cG = causticPattern(cp, t) + causticPattern(cp * 1.65 + 4.2, -t * 0.82) * 0.55;
-                    float cB = causticPattern(cp - float2(0.05, 0.03), t) + causticPattern(cp * 1.65 + 4.2, -t * 0.82) * 0.55;
-                    caustRGB = float3(cR, cG, cB) * topMask * caustMask;
+                    // R14.37. Identical secondary wave for all channels.
+                    // At the vertical sides the mask is exactly zero. Keep the
+                    // star reflection outside this branch, including at grazing.
+                    UNITY_BRANCH if(topMask>0.0){
+                        float second = causticPattern(cp * 1.65 + 4.2,-t * 0.82)*0.55;
+                        float3 first = float3(
+                            causticPattern(cp + float2(0.05,0.02),t),
+                            causticPattern(cp,t),
+                            causticPattern(cp - float2(0.05,0.03),t));
+                        caustRGB=(first + second)*topMask*caustMask;
+                    }
 
                     // 浅层顶部星月透射微弱高光（同样在岩洞前归零）
                     float3 starDir = normalize(float3(-0.20, 0.94, 0.25));

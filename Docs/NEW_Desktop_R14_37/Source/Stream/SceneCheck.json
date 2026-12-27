@@ -1,0 +1,91 @@
+{
+  "scene": "Ocean_Tunnel_Track.unity",
+  "sha256": "999e488fce8720a3d1c0f8f2b53e7874ffd01e7f6472b908a3eb838c9d5409bd",
+  "entries": 392,
+  "particles": 166,
+  "minRadius": 175.0,
+  "maxRadius": 920.0,
+  "baseline": "Perf177OldNight",
+  "firstFrame": 8761,
+  "lastFrame": 8818,
+  "nearSamples": [
+    {
+      "frame": 8761,
+      "inRange": 8,
+      "withinBuffer": 16
+    },
+    {
+      "frame": 8765,
+      "inRange": 10,
+      "withinBuffer": 17
+    },
+    {
+      "frame": 8769,
+      "inRange": 12,
+      "withinBuffer": 17
+    },
+    {
+      "frame": 8773,
+      "inRange": 12,
+      "withinBuffer": 18
+    },
+    {
+      "frame": 8777,
+      "inRange": 13,
+      "withinBuffer": 18
+    },
+    {
+      "frame": 8781,
+      "inRange": 13,
+      "withinBuffer": 18
+    },
+    {
+      "frame": 8785,
+      "inRange": 14,
+      "withinBuffer": 18
+    },
+    {
+      "frame": 8789,
+      "inRange": 16,
+      "withinBuffer": 18
+    },
+    {
+      "frame": 8793,
+      "inRange": 16,
+      "withinBuffer": 18
+    },
+    {
+      "frame": 8797,
+      "inRange": 17,
+      "withinBuffer": 18
+    },
+    {
+      "frame": 8801,
+      "inRange": 17,
+      "withinBuffer": 18
+    },
+    {
+      "frame": 8805,
+      "inRange": 18,
+      "withinBuffer": 19
+    },
+    {
+      "frame": 8809,
+      "inRange": 18,
+      "withinBuffer": 19
+    },
+    {
+      "frame": 8813,
+      "inRange": 18,
+      "withinBuffer": 20
+    },
+    {
+      "frame": 8817,
+      "inRange": 18,
+      "withinBuffer": 21
+    }
+  ],
+  "outsideAtEverySample": 371,
+  "observedInRangeAlongRoute": 325,
+  "note": "Observed only at four-tick trajectory sample points, before filtering actor exclusions. Not a count of runtime activations."
+}

@@ -177,6 +177,9 @@ float3 R160Wall(float3 c,float3 p,float3 n,float d,float type){
      if(min(q.x,1-q.x)>0){
        float3 eye=TransformWorldToObjectDir(view);
        c=R160Pane(R10Env(reflect(-view,n),2.49),n,view,saturate(q),eye.xy,frac(seed+.22*center),1,d,c);
+       float hoodShade=smoothstep(.68,.95,q.y);
+       float seamShade=1-smoothstep(.01,.12,min(q.x,1-q.x));
+       c*=1-near*(.33*hoodShade+.14*seamShade);
        float2 tint=q-float2(.5,.62);
        float stripeMark=R160Band(tint.y,.008,max(.001,fwidth(q.y)*.45));
        c=lerp(c,float3(.78,.593,.358),stripeMark*.55*near);
@@ -205,11 +208,13 @@ float3 R160Wall(float3 c,float3 p,float3 n,float d,float type){
      c*=1-.072*trim*near;
    }
    if(type==4 && n.y>.7){
-      float2 uv=p.xz/.676;
+      float2 uv=p.xz/float2(1.205,.593);
+      uv.x+=.5*step(.5,frac(uv.y*.5));
       float grain=R146Noise(uv*7.25);
       float2 aa=min(.35,fwidth(uv));
       float2 joint=1-smoothstep(.013-aa,.023+aa,abs(frac(uv+.5)-.5));
-      c*=1+near*(.12*(grain-.5)-.23*max(joint.x,joint.y));
+      float variation=R146Hash(floor(uv))-.5;
+      c*=1+near*(.151*(grain-.5)+.11*variation-.23*max(joint.x,joint.y));
    }
  }
  if(d<95)c=R160Receiver(c,p,n,incoming);

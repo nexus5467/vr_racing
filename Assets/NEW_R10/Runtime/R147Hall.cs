@@ -82,6 +82,7 @@ namespace VRRacing.Desktop
         readonly Material[] bodies=new Material[12];
         readonly int[] lastChoice=new int[12];
         R155Garage garage;
+        internal Vector4 DisplayTint(int i)=>dyes[i];
         public int ReflectedCars {get;private set;}
         public int DyeRevisions {get;private set;}
         void Start(){

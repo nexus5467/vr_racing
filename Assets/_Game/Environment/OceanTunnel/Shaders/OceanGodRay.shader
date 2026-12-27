@@ -90,8 +90,14 @@ Shader "VRRacing/OceanGodRay"
                 if (envMask <= 0.001)
                     return half4(0.0, 0.0, 0.0, 0.0);
 
+                // R14.37. The exposure is exactly zero outside the original
+                // smoothstep support. Resolve the eye before this early out.
+                float3 delta = _WorldSpaceCameraPos - i.positionWS;
+                float dist2 = dot(delta,delta);
+                UNITY_BRANCH if(dist2 <= 196.0 || dist2 >= 144400.0)
+                    return half4(0.0,0.0,0.0,0.0);
                 float3 n = normalize(i.normalWS);
-                float3 v = normalize(_WorldSpaceCameraPos - i.positionWS);
+                float3 v = normalize(delta);
                 // 边缘柔化：越靠近圆柱/锥体侧边越透明，完全没有纸片边缘感
                 float facing = pow(abs(dot(n, v)), _EdgeFadePower);
 
@@ -104,7 +110,7 @@ Shader "VRRacing/OceanGodRay"
                              * (0.75 + 0.25 * cos(i.uv.x * 12.56 - t * 0.7));
 
                 // 近相机渐隐（防止贴脸过曝）+ 远景雾化衰减
-                float dist = length(_WorldSpaceCameraPos - i.positionWS);
+                float dist = sqrt(dist2);
                 float nearFade = smoothstep(14.0, 38.0, dist);
                 float farFade  = 1.0 - smoothstep(160.0, 380.0, dist);
 
