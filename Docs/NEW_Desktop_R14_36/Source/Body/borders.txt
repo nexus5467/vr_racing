@@ -1,0 +1,6 @@
+R174Studio 98438 184466 pocket joins 24 /24 12016 indexed boundaries
+Mesh load length 4969864 bytes. Pinned original boundaries outside pockets
+removed outside 0 added outside 0
+R174Driver 78119 143812 pocket joins 24 /24 12016 indexed boundaries
+Mesh load length 3913084 bytes. Pinned original boundaries outside pockets
+removed outside 0 added outside 0

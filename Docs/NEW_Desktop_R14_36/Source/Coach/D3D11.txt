@@ -1,0 +1,4 @@
+R176CoachTrim.shader 0 0 b'vert' 8080 PASS
+R176CoachTrim.shader 0 0 b'frag' 8544 PASS
+R176CoachTrim.shader 1 0 b'vert' 4748 PASS
+R176CoachTrim.shader 1 0 b'frag' 8956 PASS

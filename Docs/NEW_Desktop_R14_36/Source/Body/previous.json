@@ -1,0 +1,44 @@
+{
+  "R174Studio": {
+    "vertices": 90132,
+    "faces": 167490,
+    "digest": "4bd607f90927d9f7353cd57c5917c9020bdcd4725d4d61a930902895353a3751",
+    "door": {
+      "edges": 1769,
+      "bend_deg_P95": 6.29717
+    },
+    "wing": {
+      "edges": 39312,
+      "bend_deg_P95": 3.4873
+    },
+    "quarter": {
+      "edges": 4658,
+      "bend_deg_P95": 9.60224
+    },
+    "tail": {
+      "edges": 15693,
+      "bend_deg_P95": 9.91207
+    }
+  },
+  "R174Driver": {
+    "vertices": 73179,
+    "faces": 133584,
+    "digest": "2569d24ffeb5a839380af1befe9d9f33e852cea4a8496455c8aa5832cf00012c",
+    "door": {
+      "edges": 1769,
+      "bend_deg_P95": 6.29717
+    },
+    "wing": {
+      "edges": 24042,
+      "bend_deg_P95": 3.72416
+    },
+    "quarter": {
+      "edges": 4658,
+      "bend_deg_P95": 9.60392
+    },
+    "tail": {
+      "edges": 15693,
+      "bend_deg_P95": 9.91207
+    }
+  }
+}

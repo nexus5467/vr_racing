@@ -1,0 +1,7 @@
+Near mean RGB peak delta 0.0138 fraction > 8/255 0.0 max 39.0
+Door mean RGB peak delta 0.0024 fraction > 8/255 0.0 max 7.0
+Inspect mean RGB peak delta 0.004 fraction > 8/255 0.0 max 18.0
+Ready mean RGB peak delta 0.1696 fraction > 8/255 0.0002 max 53.0
+Seat mean RGB peak delta 0.001 fraction > 8/255 0.0 max 8.0
+Night mean RGB peak delta 1.5737 fraction > 8/255 0.0172 max 118.0
+Rain mean RGB peak delta 2.3539 fraction > 8/255 0.0777 max 94.0

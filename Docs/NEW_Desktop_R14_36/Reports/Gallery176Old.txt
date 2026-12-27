@@ -1,0 +1,52 @@
+R174 812 lock seated 231 vertices
+R175 Crystal covers=True source=330/329 windscreen=True
+R174 812 R174Studio vertices=90132 triangles=167490
+R175 Coach PG86_Bumper_B_1 moved=321 normals=310 total=848 adjustedBase=68 maxMM=4.9311 frozen=10 limited=0
+R175 Coach PG86_Bumper_F_2 moved=652 normals=538 total=2311 adjustedBase=0 maxMM=0.0005 frozen=0 limited=0
+R175 Coach PG86_Hood_2 moved=172 normals=170 total=793 adjustedBase=0 maxMM=0.0112 frozen=0 limited=0
+R175 Coach PG86_Wing_L moved=185 normals=179 total=592 adjustedBase=20 maxMM=6.3235 frozen=6 limited=0
+R175 Coach PG86_Wing_R moved=187 normals=181 total=588 adjustedBase=20 maxMM=6.3108 frozen=6 limited=0
+R147 showroom ready exhibits=12
+R173 RT preparing hardware query
+R173 RT ready Vulkan KHR_ray_query faces=328782 resolution=400x320 centre=(-5.20, -0.02, 0.00) traceMs=5.428
+R174 TEST front=(-5.20, 0.00, 1.00, 1.00) frames=10 history=10 ms=5.3731 activeTris=664421 hall=2261544
+R174 TEST idle from=10 end=10 history=10
+R173 RT preparing hardware query
+R173 RT ready Vulkan KHR_ray_query faces=328782 resolution=400x320 centre=(-5.20, -0.02, 0.00) traceMs=5.872
+R174 TEST pose=Side t=16 history=6 ms=5.7154 visible=664421
+R174 TEST pose=Lens t=22 history=6 ms=5.6282 visible=664421
+R174 TEST pose=Grille t=28 history=6 ms=5.1735 visible=664421
+R174 TEST pose=Arch t=34 history=6 ms=4.9866 visible=665421
+R174 TEST pose=Hood t=40 history=6 ms=5.4839 visible=664421
+R174 TEST pose=Seam t=46 history=6 ms=5.2840 visible=665421
+R174 TEST pose=Wheel t=52 history=6 ms=5.5486 visible=665421
+R174 TEST pose=Glass t=58 history=6 ms=5.7120 visible=665421
+R174 TEST pose=Hall t=64 history=6 ms=6.1637 visible=664421
+R174 TEST pose=Roof t=70 history=6 ms=6.5014 visible=664421
+R174 TEST pose=Handle t=76 history=6 ms=6.6674 visible=665421
+R174 TEST pose=Tail t=82 history=6 ms=5.5931 visible=664421
+R174 TEST pose=Haunch t=88 history=6 ms=8.7450 visible=665421
+R174 TEST pose=Shut t=94 history=6 ms=5.5898 visible=665421
+R174 TEST shared hinge shell and key backing OK
+R174 TEST pose=Door t=100 history=6 ms=6.0498 visible=906210
+R174 TEST pose=Open t=106 history=6 ms=5.4478 visible=906210
+R174 TEST pose=Trim t=112 history=6 ms=5.3567 visible=906210
+R174 TEST pose=Pilot t=118 history=6 ms=5.6782 visible=906210
+R174 TEST pose=Entry t=124 history=6 ms=5.8180 visible=906210
+R175 Lever follows hinge
+R175 Lever restored with pocket
+R175 MOULD slot=0 found=True texture=True
+R175 MOULD slot=1 found=True texture=True
+R175 MOULD slot=2 found=True texture=True
+R175 MOULD slot=3 found=True texture=True
+R175 MOULD slot=4 found=True texture=True
+R175 MOULD slot=5 found=True texture=True
+R175 MOULD slot=6 found=True texture=True
+R175 MOULD slot=7 found=True texture=True
+R175 MOULD slot=8 found=True texture=True
+R175 MOULD slot=9 found=True texture=True
+R175 MOULD slot=10 found=True texture=True
+R175 MOULD slot=11 found=True texture=True
+R174 TIER showroom marks=258 mounted=167490 pinned=True idle=6
+R175 WALK fresh=31 maxeye=0.2249 minopacity=0.9007
+ROUND BENCH done=True gallery (-5.20, 0.00, 1.00, 1.00) 181 ms=5.4373 gone=True

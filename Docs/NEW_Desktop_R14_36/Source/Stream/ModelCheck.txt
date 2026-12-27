@@ -1,0 +1,22 @@
+62920 renderer scan bounds checked
+retry cooldown and renderer growth checks passed
+2940 independent rear-distance checks passed
+514 scalar light-mixing cases passed, including both endpoints
+256 visibility-gate sequences passed
+60 stable queue checks passed, including equal keys and interrupted passes
+18 simulated approach schedules passed, including immediate entry and reversal
+rear submissions 25
+handover (8752, 1) full depth (8810, 1) early 3 parent peak (us) 340
+scan range 8922 9120 baseline 512 target 256 restored 512 reason 5
+underwater 137 limited 32 protected 85 grid submissions 25
+Perf176NewDry.txt escort 1 queued 392 slices 28 plan peak (us) 611 activation peak (us) 698
+rear submissions 25
+handover (8774, 1) full depth (8832, 1) early 5 parent peak (us) 289
+scan range 8941 9144 baseline 512 target 256 restored 512 reason 5
+underwater 140 limited 52 protected 87 grid submissions 25
+Perf176NewNight.txt escort 1 queued 392 slices 28 plan peak (us) 550 activation peak (us) 766
+rear submissions 25
+handover (8752, 1) full depth (8810, 1) early 5 parent peak (us) 305
+scan range 8922 9120 baseline 512 target 256 restored 512 reason 5
+underwater 134 limited 30 protected 84 grid submissions 25
+Perf176NewWild.txt escort 1 queued 392 slices 28 plan peak (us) 541 activation peak (us) 683

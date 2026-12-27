@@ -1,0 +1,20 @@
+{
+  "different_over_8": 150209,
+  "peak_rgb_change": 66,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "Raw": {
+    "coverage": 0.1603776960784314,
+    "active": 21251,
+    "paint_row_delta": 0.7974310776942356,
+    "alpha_row_delta": 1.901190476190476
+  },
+  "Filtered": {
+    "coverage": 0.16028400735294118,
+    "active": 23132,
+    "paint_row_delta": 0.49411027568922306,
+    "alpha_row_delta": 1.3298715538847117
+  }
+}

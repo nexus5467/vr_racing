@@ -58,6 +58,7 @@ namespace VRRacing.Desktop
             Arrival=gameObject.AddComponent<R148Arrival>();Arrival.Setup(Book,Eye);
             Visitor=gameObject.AddComponent<R149Visitor>();Visitor.Setup(this,feet,signs);
             gameObject.AddComponent<R173Gallery>().Bind(this);
+            gameObject.AddComponent<R176Studio>().Bind(this);
             SetLook(true);
             Debug.Log("R147 showroom ready exhibits="+Book.cars.Length);
         }

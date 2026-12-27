@@ -7,9 +7,14 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
    HLSLPROGRAM
    #pragma target 3.5
    #pragma vertex vert
+   #pragma multi_compile_local _ _R176_SURVEY
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #ifdef _R176_SURVEY
+   float4 _R176Observer;
+   float _R176Face, _R176LightPower;
+   #endif
    struct SurfaceIn {
     float4 pos:POSITION;float3 normal:NORMAL;float2 uv:TEXCOORD0;
     UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -20,7 +25,22 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
    };
    Surface vert(SurfaceIn v){
     Surface o;UNITY_SETUP_INSTANCE_ID(v);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-    o.clip=TransformObjectToHClip(v.pos.xyz);o.p=v.pos.xyz;
+    #if defined(_R176_SURVEY)
+    float3 rel=TransformObjectToWorld(v.pos.xyz)-_R176Observer.xyz;
+    float3 d=_R176Face<1.5?rel.zyx:(_R176Face<3.5?rel.xzy:rel);
+    d.z*=frac(.5*_R176Face)>.25?-1:1;
+    #if UNITY_UV_STARTS_AT_TOP
+    d.y=-d.y;
+    #endif
+    #if UNITY_REVERSED_Z
+    o.clip=float4(d.xy*.872,.05,d.z);
+    #else
+    o.clip=float4(d.xy*.872,d.z-.10,d.z);
+    #endif
+    #else
+    o.clip=TransformObjectToHClip(v.pos.xyz);
+    #endif
+    o.p=v.pos.xyz;
     o.n=v.normal;o.k=v.uv.x;
     return o;
    }
@@ -228,11 +248,15 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
      float2 toe=max(abs(wheel)-float2(.036,.079),0);
      // Soft undertray bounce, compressed tread patch and a tighter sidewall penumbra.
      float treadEdge=boxDistance(wheel,float2(.080,.108),.044);
-     float ambient=exp2(-dot(d,d)*.63);
+     float ambient=exp2(-dot(d,d)*.71);
+     float tread=exp2(-dot(wheel*wheel,float2(64,35)));
+     float axleShadow=exp2(-dot(wheel*wheel,float2(6.1,8.3)));
      float contact=.405*ambient+.22*exp2(-dot(toe,toe)*72)
                   +.367*(1-smoothstep(-.016,.029+min(.04,pixel),treadEdge));
      float sill175=exp2(-abs(shadow+.055)*10)*saturate(1.6-abs(coord.x)*.67);
-     occlusion=1-(1-occlusion)*(1-.20*sill175);
+     float sillLine=exp2(-abs(shadow-.023)*13)*smoothstep(.21,.86,abs(coord.y));
+     occlusion=1-(1-occlusion)*(1-.21*sill175-.105*sillLine)*(1-.31*axleShadow);
+     contact=1-(1-contact)*(1-.43*tread);
      // Trace the reflected sight line through the lower body and wheel
      // envelopes in the stand frame. This is a rough stone reflection,
      // not another scene render. Its tint follows the workshop preview.
@@ -294,7 +318,10 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
       float u=saturate(dot(rel,seg)/max(.001,dot(seg,seg)));
       float2 shadowDist=rel-u*seg;
       float r2=dot(shadowDist,shadowDist);
-      float density=.31*exp2(-r2*9.5)+.38*exp2(-r2*42);
+      float density=.34*exp2(-r2*8)+.37*exp2(-r2*42);
+      float2 castRel=rel+float2(.062*side,.041)*(.43+.57*u);
+      float2 diff=castRel-saturate(dot(castRel,seg)/max(.001,dot(seg,seg)))*seg;
+      density+=.141*exp2(-dot(diff,diff)*51);
       lit*=1-_R151Swing.y*density*(1-.21*u);
       // A door-mounted pool sweeps over the floor towards the visitor.
       float2 marker=q-_R158Marker.xz;
@@ -317,7 +344,8 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
    }
    float3 harbour(float3 p,float3 n,float tone){
     tone=floor(tone*64+.5)/64;
-    float2 uv=float2(abs(n.x)>.55?p.z:p.x,p.y)*float2(.65,.346)+tone*51;
+    float bays=hash(float2(tone,6.31));
+    float2 uv=float2(abs(n.x)>.55?p.z:p.x,p.y)*float2(.446+.316*bays,.306+.037*floor(bays*3))+tone*51;
     float2 unitCell=abs(frac(uv)-.5);
     float2 edge=fwidth(uv)*.5;
     float2 glass=1-smoothstep(float2(.343,.271)-edge,float2(.369,.321)+edge,unitCell);
@@ -344,7 +372,22 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     float3 wall=base*(.61+.48*level)*(1-detail*(.48*fin+.34*band));
     wall+=float3(.029,.043,.072)*detail*(.43+.57*level)*window;
     float litMask=lerp(1,(.34+.74*open)*(1-.67*mullion),detail);
-    float3 offices=cast*lights*litMask*tint;
+    // Interior blinds, corner bays, light from the floor and service cores.
+    // World-space window module with subpixel falloff for head movement.
+    float style=hash(float2(tone*113.4,29.4));
+    float2 hi=floor(uv);
+    float stair=1-step(.82,frac((hi.x+floor(style*7))*.11));
+    float office=hash(floor(hi/float2(3,1))+tone*19.2);
+    float longPane=1-smoothstep(.36,.45,abs(cell.y-.47));
+    float glow=exp2(-abs(cell.y-.33)*4.2);
+    float curtain=smoothstep(.24,.55,abs(cell.x-.49)+.21*office);
+    float banding=1-smoothstep(.038,.068+edge.y,abs(frac(uv.y*.3333)-.48));
+    float shade=lerp(.73+.41*glow-.24*curtain,.76+.24*longPane,style);
+    float3 offices=cast*lights*litMask*tint*lerp(1,shade*(.59+.53*office),detail);
+    float tower=step(.26,style)*step(style,.53)*detail;
+    wall+=tower*float3(.026,.067,.105)*banding*(.5+.5*stair);
+    offices*=1-.72*(1-stair)*detail;
+    wall+=float3(.081,.096,.109)*(1-stair)*window*detail*floorSelect*.52;
     float3 edgeLight=float3(.18,.39,.64)*detail*fin*step(.925,tone);
     return lerp(wall+offices+edgeLight,fog,.07+.22*water);
    }
@@ -402,7 +445,11 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
    }
    half4 frag(Surface i):SV_Target{
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+    #ifdef _R176_SURVEY
+    float3 eye=TransformWorldToObject(_R176Observer.xyz);
+    #else
     float3 eye=TransformWorldToObject(GetCameraPositionWS());
+    #endif
     float3 p=i.p;
     float3 v=SafeNormalize(eye-p);
     float3 n=normalize(i.n);
@@ -426,6 +473,9 @@ Shader "VRRacing/NEW_R147/HarbourGallery"
     [branch] if(k==15)return half4(display(p)*.63,1);
     if(k==24||k==25){
         float w=saturate(_R148Bays[station(p.xz)].w);
+        #ifdef _R176_SURVEY
+        if(abs(station(p.xz)-_R176Observer.w)<.5)w=_R176LightPower;
+        #endif
         float3 lens=k==24?float3(1,.876,.734):float3(.728,.882,1);
         return half4(lens*(.143+.106*_R158Guest.x+.588*w)*(.72+.28*saturate(abs(dot(n,v)))),1);
     }

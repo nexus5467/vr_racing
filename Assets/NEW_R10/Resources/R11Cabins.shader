@@ -24,6 +24,7 @@ Shader "VRRacing/R11/Cabins"
    #include "../Shaders/Light.hlsl"
    #include "../Shaders/R13Light.hlsl"
    #include "../Shaders/R14Surface.hlsl"
+   #include "R176Hide.cginc"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
 
    CBUFFER_START(UnityPerMaterial)
@@ -158,12 +159,15 @@ Shader "VRRacing/R11/Cabins"
     float inset=step(1.2,_TrimMode);
     float nap=saturate(_Weave);
     R14Detail d=R14Read(i.local,n,0,1-.22*nap);
-    n=d.normal;
+    float4 stamped=R176Emboss(i.local,ddx(uv),ddy(uv),1-.88*nap);
+    n=R176PoreNormal(d.normal,stamped.rg);
     float2 grid=uv*float2(165,194);
     float visible=1-smoothstep(.34,.89,length(fwidth(grid)));
     grid.x+=.5*step(.5,frac(grid.y*.5));
     float holes=(1-smoothstep(.088,.192,length(frac(grid)-.5)))*visible*inset;
-    float grain=(1+.79*d.grain+.23*relief.r);
+    float grain=(1+.68*d.grain+.16*relief.r);
+    float aspect=saturate(.32+.55*abs(n.y)+.13*n.z);
+    grain+=.068*relief.a*aspect+.31*stamped.b-.18*stamped.a;
     float3 albedo=_TrimColour.rgb*lerp(grain,1+.38*relief.a+.096*R14Weave(uv),nap);
     albedo*=1-holes*.62*(1-nap);
     // Slightly lighter raised seat centres keep a visible colour break at dusk.
@@ -174,6 +178,10 @@ Shader "VRRacing/R11/Cabins"
     float3 bounce=R10Env(reflect(-v,n),4.41+.45*nap+.79*d.rough);
     float3 reflected=(.012+.025*edge)*bounce*(1-.56*nap-.51*d.rough);
     float3 colour=albedo*lit*(.29+.71*day)+reflected;
+    float roll=saturate(dot(reflect(-v,n),normalize(float3(-.54,.68,-.35))));
+    float shoulder=roll*roll;shoulder*=shoulder;
+    float coatWeight=(1-.62*nap)*saturate(.65-.52*d.rough-.13*relief.r);
+    colour+=day*float3(.016,.017,.018)*shoulder*coatWeight*(1-holes*.67);
     return R14Soft(colour,n,v,nap,day)*R13Cabin(i.world,n,v,0);
 
    }
@@ -190,7 +198,12 @@ Shader "VRRacing/R11/Cabins"
     }
     float angle=atan2(p.x,p.y);
     float grip=1-smoothstep(.17,.41,abs(abs(angle)-1.46));
-    base*=1-.34*grip;
+    float hand=smoothstep(.085,.149,length(p))*(1-smoothstep(.185,.24,length(p)));
+    float3 v=SafeNormalize(GetCameraPositionWS()-i.world);
+    float thumb=grip*hand;
+    float satin=saturate(dot(reflect(-v,n),normalize(float3(-.32,.81,-.48))));
+    base*=1-.22*grip;
+    base+=float3(.013,.014,.016)*thumb*Pow4(satin)*R144Trim();
     float width=model==9||model==11?.061:model==2||model==7?.030:.045;
     float stripeWidth=(1-smoothstep(width,width+.014,abs(angle)))*smoothstep(.096,.118,p.y);
     if(model==3||model==10)stripeWidth*=smoothstep(.006,.017,abs(angle));

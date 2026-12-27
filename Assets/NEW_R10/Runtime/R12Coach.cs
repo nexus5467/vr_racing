@@ -26,6 +26,7 @@ namespace VRRacing.Desktop
         readonly MeshRenderer[] parts = new MeshRenderer[2];
         Material finish;
         Texture2D surface;
+        bool hideReady;
         Transform rigidSource;
         XrViewDirector cameras;
         int channels;
@@ -88,6 +89,7 @@ namespace VRRacing.Desktop
             Resources.UnloadAsset(grain);
             Shader.SetGlobalTexture(Grain,surface);
             R14CabinSurface.Bind();
+            if(!hideReady)hideReady=R14CabinSurface.AcquireHide();
             finish=new Material(shader){name="R12 Interior"};
             Debug.Log("R12 ready 20 cockpit sets");
             return true;
@@ -292,6 +294,7 @@ namespace VRRacing.Desktop
         void OnDestroy()
         {
             Clear();
+            if(hideReady)R14CabinSurface.ReleaseHide();
             if(surface){Shader.SetGlobalTexture(Grain,null);Destroy(surface);}
             if(finish)Destroy(finish);
         }

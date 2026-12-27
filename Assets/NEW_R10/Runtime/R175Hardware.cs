@@ -22,13 +22,15 @@ namespace VRRacing.Desktop
                 void Part(float z0,float z1,float x0,float x1,float y0,float y1,
                           float depth,float h,float arch,float rise,float exponent)
                 {
-                    const int steps=24,sides=16;
+                    int steps=Mathf.Abs(z1-z0)>.10f?32:12;const int sides=20;
                     int begin=vertices.Count;
                     for(int k=0;k<=steps;k++){
                         float u=.5f-.5f*Mathf.Cos(Mathf.PI*k/steps);
                         float curve=Mathf.Sin(Mathf.PI*u);
-                        float half=Mathf.Sqrt(Mathf.Clamp01(Mathf.Min(u,1-u)*15));
-                        float r=.24f+.76f*half;
+                        // R14.36. Elliptical shoulder with a continuous tangent at the grip.
+                        float end=Mathf.Abs(z1-z0);
+                        float tip=Mathf.Max(0,1f-Mathf.Min(u,1-u)*end/Mathf.Min(.013f,end*.38f));
+                        float r=Mathf.Sqrt(1f-.991f*tip*tip);
                         float x=Mathf.Lerp(x0,x1,u)+curve*arch;
                         float y=Mathf.Lerp(y0,y1,u)+curve*rise;
                         float z=Mathf.Lerp(z0,z1,u);
@@ -54,11 +56,11 @@ namespace VRRacing.Desktop
                     }
                 }
                 if(moving){
-                    Part(-.690f,-.875f,.958f,.971f,.770f,.792f,.0081f,.0096f,.008f,.002f,.59f);
+                    Part(-.690f,-.875f,.958f,.971f,.770f,.792f,.0081f,.0096f,.008f,.002f,.66f);
                 }else{
-                    Part(-.682f,-.888f,.936f,.946f,.768f,.789f,.0135f,.0231f,.0035f,.000f,.58f);
-                    Part(-.692f,-.720f,.949f,.951f,.768f,.774f,.0117f,.0124f,0,0,.76f);
-                    Part(-.849f,-.879f,.958f,.961f,.789f,.792f,.0097f,.0112f,0,0,.72f);
+                    Part(-.682f,-.888f,.9344f,.944f,.769f,.790f,.0115f,.0183f,.0022f,.000f,.66f);
+                    Part(-.692f,-.720f,.949f,.951f,.768f,.774f,.0117f,.0124f,0,0,.66f);
+                    Part(-.849f,-.879f,.958f,.961f,.789f,.792f,.0097f,.0112f,0,0,.66f);
                 }
                 string label=moving?Handle175:Housing175;
                 var mesh=new Mesh{name=label};
@@ -69,6 +71,38 @@ namespace VRRacing.Desktop
                 finish.SetVector("_Pack",moving?new Vector4(.58f,.67f,0,0):new Vector4(.19f,.13f,0,0));
                 lifetime.Add(finish);
                 Piece(parent,mesh,new[]{finish},label);
+                if(!moving){
+                    // The donor's passenger lock was partially covered by
+                    // the paint. Its cap belongs to the fixed passenger side,
+                    // never to the moving driver-side pocket.
+                    vertices.Clear();triangles.Clear();
+                    const int steps=36;
+                    float[] radius={.0121f,.0121f,.0116f,.0108f,.0098f,.0089f};
+                    float[] axis={.9494f,.9561f,.9569f,.9573f,.9573f,.9569f};
+                    for(int k=0;k<radius.Length;k++){
+                        for(int i=0;i<steps;i++){
+                            float phi=i*2*Mathf.PI/steps;
+                            float dy=radius[k]*Mathf.Cos(phi),dz=radius[k]*Mathf.Sin(phi);
+                            vertices.Add(new Vector3(axis[k]-.19f*dy-.076f*dz,.70293f+dy,-.75340f+dz));
+                            if(k==0)continue;
+                            int a=(k-1)*steps+i,b=(k-1)*steps+(i+1)%steps;
+                            triangles.Add(a);triangles.Add(b);triangles.Add(a+steps);
+                            triangles.Add(b);triangles.Add(b+steps);triangles.Add(a+steps);
+                        }
+                    }
+                    int c=vertices.Count;
+                    vertices.Add(new Vector3(.9569f,.70293f,-.75340f));
+                    vertices.Add(new Vector3(.9494f,.70293f,-.75340f));
+                    for(int i=0;i<steps;i++){
+                        int next=(i+1)%steps;
+                        triangles.Add(c);triangles.Add(c-steps+i);triangles.Add(c-steps+next);
+                        triangles.Add(c+1);triangles.Add(next);triangles.Add(i);
+                    }
+                    var plug=new Mesh{name="812 passenger escutcheon"};
+                    plug.SetVertices(vertices);plug.SetTriangles(triangles,0);
+                    plug.RecalculateNormals();plug.UploadMeshData(true);lifetime.Add(plug);
+                    Piece(parent,plug,new[]{finish},plug.name);
+                }
             }
             Build(false);Build(true);
         }

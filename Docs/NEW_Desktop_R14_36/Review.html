@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VR Racing · 港湾车展 / 新作 R14.36</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1015;--ink:#f4f3ec;--sub:#a6b5be;--stroke:#29343c;--mint:#88e3ce;--gold:#f4b879;--panel:#121b22}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{background:var(--bg);color:var(--ink);font:15px/1.7 "Microsoft YaHei UI","PingFang SC",sans-serif;margin:0}
+button,a,input{font:inherit;color:inherit;touch-action:manipulation}
+a{text-underline-offset:5px;text-decoration-color:#596772}a:hover{color:var(--mint)}
+button{background:transparent;border:1px solid transparent;padding:7px 13px;border-radius:4px;cursor:pointer;transition:background .18s;color:#c0ccd2}
+button[aria-pressed=true]{background:var(--mint);color:#071e18;font-weight:700}
+button:not([aria-pressed=true]):hover{background:#233338;color:white}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+main,header,footer{width:min(1320px,90%);margin:auto}
+header,.line,.tools,footer,.head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{padding:23px 0}
+.brand{display:flex;align-items:center;gap:12px;font:italic 900 21px Arial;letter-spacing:1px}
+.flag{width:23px;height:17px;transform:skew(-19deg);background:linear-gradient(to right,var(--mint) 45%,transparent 45% 58%,var(--mint) 58% 80%,transparent 80% 89%,var(--gold) 89%)}
+nav{display:flex;gap:8px 24px;flex-wrap:wrap;font-size:14px;color:var(--sub)}nav a{text-decoration:none}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(380px,36vw,515px);display:flex;align-items:center;padding:5%;border-radius:7px;background:#0f1b24}
+.hero img{position:absolute;z-index:-2;height:100%;width:89%;right:-2%;top:0;object-fit:cover;object-position:50% 42%}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0c171f 11%,#0c171fe5 19%,#0c171f77 37%,transparent 63%),linear-gradient(0deg,#0c141dcc,transparent 31%)}
+.hero p{color:#d2dbe2;max-width:20em;margin:20px 0 27px}
+.kicker,.no,small,.counter,.tags,td,.delta,.hero b{font-variant-numeric:tabular-nums}
+.kicker,.no,.counter,.hero b{font:600 12px/1.3 Consolas,monospace;letter-spacing:1.8px;color:var(--mint)}
+.hero b{color:#c5d3d9;position:absolute;bottom:21px;right:3%;font-weight:400}
+h1,h2,h3,p{margin:0}h1{font:italic 800 clamp(56px,6.7vw,104px)/1 Arial;letter-spacing:-.055em;margin:14px 0 12px}h1 em{font-size:.53em;letter-spacing:-.025em;font-weight:500}
+.hero h2{font-size:clamp(19px,2vw,30px);letter-spacing:.06em}
+.cta{display:inline-flex;align-items:center;gap:24px;padding:11px 18px;background:var(--mint);border-radius:3px;font-weight:700;color:#0d2928;text-decoration:none}
+.cta:hover{color:#071c1b;background:#b3f4e2}
+.ribbon{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--stroke);padding:25px 0}
+.ribbon div{padding:0 24px;border-left:1px solid var(--stroke)}.ribbon div:first-child{padding-left:0;border:none}
+.ribbon strong{display:block;font-size:16px;margin:0 0 4px}.ribbon p{font-size:14px;color:var(--sub)}
+section{padding:64px 0 0}.no{font-size:13px;letter-spacing:1.2px;margin-bottom:9px}
+.head{margin:0 0 20px;align-items:end}.head h2{font-size:clamp(24px,2.65vw,36px);line-height:1.32}
+.head p{font-size:15px;color:var(--sub);max-width:40em}
+.tabs{display:flex;gap:6px 4px;flex-wrap:wrap;margin:0 0 15px}
+.tabs button{background:var(--panel);border:1px solid var(--stroke);font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--mint);color:#05211d;border-color:var(--mint)}
+.preview{position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;overflow:hidden;background:#151b24;--split:45%;border-radius:5px}
+.preview img{position:absolute;width:100%;height:100%;top:0;left:0;object-fit:contain;user-select:none;pointer-events:none}
+.preview .rightImage{clip-path:inset(0 0 0 var(--split));z-index:1}
+.preview .handle{position:absolute;inset:0 auto 0 var(--split);width:2px;transform:translateX(-50%);background:#f7faf6cf;box-shadow:0 1px 12px #000c;z-index:2}
+.handle::before{content:"‹  ›";background:#fbfffc;color:#15222c;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;text-align:center;line-height:40px;letter-spacing:1px;font-size:21px;border-radius:50%;box-shadow:0 1px 13px #0006}
+.preview input{position:absolute;inset:0;z-index:5;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.preview:focus-within{outline:2px solid var(--mint);outline-offset:2px}
+.tag{position:absolute;top:12px;left:12px;z-index:3;padding:3px 10px;background:#04090ee0;color:var(--gold);font-size:13px;border-radius:2px}
+.tag.after{left:auto;right:12px;color:var(--mint)}
+.tools{padding:10px 0;gap:7px;border-bottom:1px solid var(--stroke)}.tools div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tools a,.tools button,.tools span{font-size:13px}.tools a{color:#cedbe1;padding:4px}.tools span,small,.note{color:var(--sub);font-size:14px}
+.tools button{padding:5px 10px}.tools button:first-child{color:var(--gold)}.tools button:last-child{color:var(--mint)}
+#bodyCaption,#roadCaption{display:flex;align-items:start;gap:15px;padding:16px 0;color:#bccbd2}
+#bodyCaption strong,#roadCaption strong{color:var(--ink);white-space:nowrap}
+.split{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:24px;align-items:start}
+#mask .preview{aspect-ratio:5/4}
+.maskInfo{min-height:41px;color:var(--sub);font-size:14px;display:flex;align-items:center;margin-bottom:15px}
+kbd{font:600 14px/1 monospace;border:1px solid #485b65;border-radius:4px;padding:3px 7px;color:#d1f6e8}
+.tablebox{border:1px solid var(--stroke);border-radius:6px;overflow:hidden;background:var(--panel);margin:16px 0}
+table{font-size:15px;border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{text-align:right;padding:11px 18px;line-height:1.6}
+th{color:var(--sub);font-size:14px;font-weight:400;background:#1b2630}
+th:first-child,td:first-child{text-align:left;width:26%;overflow-wrap:anywhere}
+td{border-top:1px solid var(--stroke);font:15px/1.58 Consolas,"Microsoft YaHei",monospace}
+#gpuRows tr:last-child td{color:var(--mint)}
+#mounts td{position:relative;isolation:isolate}
+#mounts td i{position:absolute;inset:22% 8px 22% auto;width:var(--value);z-index:-1;background:#508a843f;border-right:2px solid #82ddc7}
+#mounts td:last-child i{background:#b6784c47;border-color:var(--gold)}
+#mounts tr:hover{background:#19272e}
+#mounts td:first-child{font-weight:600;color:#cdd9de;font-family:Arial,"Microsoft YaHei",sans-serif}
+footer{border-top:1px solid var(--stroke);margin-top:55px;padding:23px 0 38px;color:var(--sub);font-size:14px}
+#summary{line-height:1.65}
+.fault{position:absolute;inset:35% 10% auto;z-index:6;padding:12px;color:#fecb9b;background:#141a20}
+[hidden]{display:none!important}
+@media(max-width:950px){
+ main,header,footer{width:93%}header{gap:16px}
+ .hero{min-height:350px}.hero img{width:100%;object-position:39% 50%}
+ .hero p{max-width:16em;font-size:14px}.hero:before{background:linear-gradient(90deg,#0c171ff5 3%,#0c171fba 35%,transparent 80%)}
+ .split{grid-template-columns:minmax(0,1fr)}#mask{max-width:480px}
+ .head{gap:12px;align-items:start;flex-direction:column}
+ .ribbon div{padding:0 14px}
+ .tools{gap:3px}
+}
+@media(max-width:640px){
+ header{padding:18px 0;gap:13px}nav{gap:5px 18px;font-size:13px}
+ .hero{min-height:0;padding:49vw 5% 26px}.hero img{height:51vw;top:0;right:0;object-fit:cover;object-position:50% 33%}
+ .hero:before{background:linear-gradient(0deg,#0c171f calc(100% - 49vw),transparent calc(100% - 32vw))}
+ .hero h2{font-size:20px}.hero p{max-width:none;margin:12px 0 17px}.hero b{display:none}
+ h1{margin:8px 0}.ribbon{grid-template-columns:1fr;gap:10px;padding:19px 0}.ribbon div{border:none;padding:0}.ribbon p{font-size:13px}.ribbon strong{font-size:14px;margin:0}
+ section{padding-top:40px}.head p{font-size:14px}
+ .tabs{gap:6px}.tabs button{padding:6px 10px;font-size:13px}
+ .tag{top:6px;left:6px;font-size:11px;padding:2px 6px}.tag.after{right:6px}
+ .handle::before{width:32px;line-height:32px;font-size:18px}
+ .tools a,.tools button{font-size:12px}
+ #bodyCaption,#roadCaption{font-size:14px;gap:8px}
+ th,td{font-size:clamp(10px,2.8vw,13px);padding:8px 4px}
+ th:first-child,td:first-child{width:26%}
+ #mounts td i{inset:26% 2px 26% auto}
+ .note,small{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none}}
+#carCaption,#entryCaption{display:flex;align-items:start;gap:15px;padding:16px 0;color:#bccbd2}
+#carCaption strong,#entryCaption strong{white-space:nowrap;color:var(--ink)}
+#seaChart{display:grid;gap:12px;margin:12px 0 24px}
+.seaLane{display:grid;grid-template-columns:130px minmax(0,1fr) 90px;align-items:center;gap:14px;font:14px/1.5 Consolas,"Microsoft Yahei",sans-serif}
+.seaLane div{background:var(--panel);height:12px}
+.seaLane i{display:block;height:100%;background:var(--gold)}
+.seaLane.new i{background:var(--mint)}
+.seaLane b{text-align:right;font-weight:500;color:var(--sub)}
+#seaRows .new{color:var(--mint)}
+#sea .note{margin:10px 0}
+@media(max-width:640px){.seaLane{grid-template-columns:95px minmax(0,1fr) 63px;gap:7px;font-size:12px}.seaLane b{font-size:11px}
+#sea .line{gap:0}#sea th,#sea td{padding-inline:3px}
+#carCaption,#entryCaption{font-size:14px;gap:8px}}
+</style>
+</head>
+<body id="top">
+<header><div class="brand"><i class="flag"></i>VR RACING</div>
+<nav><a href="#exhibits">展车细节</a><a href="#cabin">开门入座</a><a href="#coach">三款展车</a><a href="#reflection">局部反射</a><a href="#track">赛道实测</a><a href="#tiers">轮组分级</a><a href="#sea">海底性能</a></nav></header>
+<main>
+<div class="hero"><img src="Frames/NewFront.png" alt="港湾展厅中的红色 812 与通透幕墙">
+<div><div class="kicker">NEW R14.36 &nbsp; / &nbsp; 港湾车展</div><h1>812 <em>GTS</em></h1>
+<h2>车窗内外的光影</h2><p>透过风挡观察座舱，再拉开车门。对照驾驶员入座前后看到的车身、玻璃和内饰。</p>
+<a href="#exhibits" class="cta">查看同机位对照 <span>↓</span></a></div><b>01 &nbsp; / &nbsp; 12 VEHICLES</b></div>
+<div class="ribbon">
+<div><strong>812 外观与座舱</strong><p>从后翼子板移到驾驶席。用同一机位切换开关门，查看门边包覆和座舱衔接。</p></div>
+<div><strong>三款不同的车头</strong><p>沿着 PG86 的轮眉、S34 的灯罩和 GMS 的格栅，比较三款车各自的近景结构。</p></div>
+<div><strong>雨夜赛道与海底</strong><p>对照 1440p 雨夜窗口计时。切换入水路段，检查镜面调用、长帧和多次重放的变化。</p></div>
+</div>
+<section id="exhibits"><div class="head"><div><div class="no">01 / SHOWROOM</div><h2>同一机位，两次实拍</h2></div>
+<p>拖动分界线对照 R14.35 和新做的 R14.36。点击原片链接可按像素检查。</p></div>
+<div class="tabs" id="bodyPoses"></div><div id="body"></div><div id="bodyCaption" aria-live="polite"></div>
+</section>
+<section id="cabin"><div class="head"><div><div class="no">02 / DOOR &amp; CABIN</div><h2>拉开车门，看向驾驶席</h2></div>
+<p>前两个按钮比较同一版本车门开合。其余按钮比较两版的同一状态，包含座舱门边和驾驶员眼位。</p></div>
+<div id="entryMode" class="tabs"></div><div id="entry"></div><div id="entryCaption" aria-live="polite"></div>
+</section>
+<section id="coach"><div class="head"><div><div class="no">03 / COACHWORK</div><h2>三款展车，三种细节</h2></div>
+<p>观察保险杠开口、灯罩周边和轮眉。前景装饰按车距显示，远景和驾驶位使用独立预算。</p></div>
+<div id="coachPoses" class="tabs"></div><div id="car"></div><div id="carCaption" aria-live="polite"></div>
+</section>
+<section id="reflection"><div class="head"><div><div class="no">04 / REFLECTIONS</div><h2>展台上的局部反射</h2></div>
+<p>在 812 展位按 <kbd>R</kbd> 可切换局部光追。左图关闭，右图开启。右侧的采样缓冲可单独比较降噪前后的边缘。</p></div>
+<div class="split"><div><div class="tabs" id="reflectMode"></div><div id="reflect"></div></div>
+<div><div class="maskInfo">R14.36　局部反射采样</div><div id="mask"></div></div></div>
+<small>仅供展台局部反射检查。赛道车身、后视镜和积水各自使用独立的绘制路径。</small>
+</section>
+<section id="track"><div class="head"><div><div class="no">05 / CIRCUIT</div><h2>从展厅回到赛道</h2></div><p>按视角查看前灯、前翼子板和雨夜发车。动态灯光、雨滴、对手位置与仪表读数可能存在细微时差。</p></div>
+<div id="roadPoses" class="tabs"></div><div id="road"></div><div id="roadCaption" aria-live="polite"></div>
+<div class="tablebox"><table><thead><tr><th>1440p 雨夜驾驶</th><th>窗口 FPS</th><th>GPU 均值 / ms</th><th>循环 P99 / ms</th></tr></thead><tbody id="gpuRows"></tbody></table></div>
+<p class="note">窗口 FPS 反映应用循环吞吐量。GPU 均值和循环 P99 越低越好。这里的计时不代表显示器或头显的实际呈现帧率。</p></section>
+<section id="tiers"><div class="head"><div><div class="no">06 / WHEEL DETAIL</div><h2>十二款车的轮组预算</h2></div><p>切换绝对面数和相对比例。绿色条对应展车，琥珀色条对应驾驶车辆。每次比较同一款车的四个轮组。</p></div>
+<div id="tierMode" class="tabs"></div>
+<div class="tablebox"><table><thead><tr><th>车型</th><th>展厅近景</th><th>展厅中景</th><th>展厅远景</th><th>玩家驾驶</th></tr></thead><tbody id="mounts"></tbody></table></div>
+<p class="note" id="tierHint" aria-live="polite"></p></section>
+<section id="sea"><div class="head"><div><div class="no">07 / SUBMERGENCE</div><h2>海底路段的长帧与镜面开销</h2></div>
+<p>先选路段和工况，再对照首测与复测。表格按原始记录展示每一趟，避免一次异常长帧被平均值掩盖。</p></div>
+<div class="line"><div class="tabs" id="seaStage"></div><div class="tabs" id="seaRun"></div></div>
+<div class="line"><div class="tabs" id="seaMetric"></div><small>用时越短越好　/　毫秒</small></div>
+<div id="seaChart" aria-live="polite"></div>
+<div class="tablebox"><table><thead><tr><th>版本与趟次</th><th>帧数</th><th>镜面次数</th><th>调用均值<br>ms</th><th>帧间隔<br>P99</th><th>最慢帧<br>ms</th></tr></thead><tbody id="seaRows"></tbody></table></div>
+<p class="note" id="worst"></p>
+<p class="note">海底数据来自独立路段重放。后视镜调用均值只计算该次调用的计时区间，不能作为 GPU 帧时间。未采集的趟次不补值。</p>
+<div class="tools"><a href="Reports/Repeat176.csv">查看海底全部原始记录 ↗</a></div>
+</section>
+</main>
+<footer><div>VR RACING　/　新做 R14.36　·　团结引擎实机评审</div><a href="#top">回到顶部 ↑</a></footer>
+<script src="data.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=window.lab176||{gpu:[],tiers:[]};
+function node(parent,tag,label,cls){
+ const item=document.createElement(tag);
+ if(cls)item.className=cls;
+ if(label!=null)item.textContent=label;
+ parent.append(item);return item;
+}
+function buttons(name,list,select,initial=0){
+ const root=$(name);
+ const items=list.map((label,i)=>{
+  const btn=node(root,'button',label);
+  btn.type='button';
+  btn.onclick=()=>{items.forEach((el,n)=>el.setAttribute('aria-pressed',i===n));select(i)};
+  return btn;
+ });
+ items[initial].click();
+}
+function compare(id){
+ const root=$(id),stage=node(root,'div',null,'preview');
+ const left=node(stage,'img',null,'leftImage'),right=node(stage,'img',null,'rightImage');
+ const marker=node(stage,'span',null,'handle');
+ const before=node(stage,'span',null,'tag'),after=node(stage,'span',null,'tag after');
+ const slider=node(stage,'input');
+ slider.type='range';slider.min=0;slider.max=100;slider.step=1;
+ const error=node(stage,'div','图像未载入，请保留完整的 Frames 文件夹。','fault');
+ error.hidden=true;
+ left.onerror=right.onerror=()=>{error.hidden=false};
+ function change(p){
+  slider.value=p;stage.style.setProperty('--split',p+'%');
+  marker.hidden=p==0||p==100;
+  before.hidden=p<14;after.hidden=p>86;
+  slider.setAttribute('aria-valuetext',before.textContent+' '+p+'%');
+ }
+ slider.oninput=()=>change(slider.value);
+ const tools=node(root,'div',null,'tools');
+ const sides=node(tools,'div');
+ for(const [name,p] of [['只看左图',100],['对半',50],['只看右图',0]]){
+  const b=node(sides,'button',name);b.type='button';b.onclick=()=>change(p);
+ }
+ const links=node(tools,'div');
+ const first=node(links,'a','左图原片 ↗'),second=node(links,'a','右图原片 ↗');
+ for(const a of [first,second]){a.target='_blank';a.rel='noopener'}
+ return (a,b,x,y,note)=>{
+  error.hidden=true;
+  before.textContent=x;after.textContent=y;
+  left.alt=note+' · '+x;right.alt=note+' · '+y;
+  first.href=left.src='Frames/'+a;second.href=right.src='Frames/'+b;
+  slider.setAttribute('aria-label',note+'，左右对照');change(50);
+ };
+}
+const pair=(key,name,ext='png')=>['Old'+key+'.'+ext,'New'+key+'.'+ext,'R14.35','R14.36',name];
+const gallery=[
+ ['Tail','车尾','观察两侧灯组与车尾高光的过渡。'],
+ ['Haunch','后翼子板','沿着后轮拱向上看，检查反射在外板上的走向。'],
+ ['Wheel','轮组','从胎壁字标沿着轮辐看到制动盘，比较橡胶颗粒、金属高光与盘面磨痕。'],
+ ['Handle','把手','检查把手下方的锁芯、边缘阴影和关门后的漆面。'],
+ ['Seam','接缝','沿门把手后方的高光向下看，注意斜向接缝和门板边界。'],
+ ['Door','开门','对照车门上沿和内侧包边，注意门体与立柱的过渡。'],
+ ['Entry','入座','从正常上车高度看座椅、门槛和驾驶区。'],
+ ['Glass','玻璃','检查风挡与窗框轮廓，以及不同背景下的透视。'],
+ ['Hall','展厅','从展车看到幕墙后的城市，比较内外空间的明暗。'],
+ ['Roof','屋顶','沿屋顶和玻璃结构比较室内照明与远景。'],
+ ['Front','全车','观察整车姿态和地面反射，注意车轮接地。'],
+ ['Side','侧面','比较车门、轮眉和后翼子板连续反射。'],
+ ['Arch','轮拱','沿前翼子板向车轮看，观察轮缘与车身的间隙。'],
+ ['Lens','透镜','观察灯罩边界和内部透镜的受光。'],
+ ['Hood','引擎盖','沿车头两条弧形高光观察漆面变化。'],
+ ['Grille','格栅','检查格栅与保险杠下方的细节。']
+];
+const driving=[['Grid','雨夜驾驶','两次实拍均来自原生 1440p 驾驶位。'],['RoadLamp','赛道车灯','观察赛道自然光下的灯组与前盖。'],['RoadArch','赛道轮拱','从车外观察驾驶档轮系与车漆。']];
+function galleryGroup(controls,target,list){
+ const apply=compare(target);
+ buttons(controls,list.map(x=>x[1]),i=>{
+  const [key,name,note]=list[i];apply(...pair(key,name,key.startsWith('Road')?'jpg':'png'));
+  const box=$(target+'Caption');box.replaceChildren();node(box,'strong',name);node(box,'span',note);
+ });
+}
+galleryGroup('bodyPoses','body',gallery);
+galleryGroup('coachPoses','car',[
+ ['Coach','PG86','观察弹灯盖的压线、保险杠两端灯组和车窗密封条。'],
+ ['Sky','S34','比较前灯外缘的深色护圈、下方散热管片与紧固件。'],
+ ['Gms','GMS 4×4','看格栅后的金属竖片、方灯轮廓和前杠下方的牵引耳。']
+]);
+const booth=compare('entry');
+const board=[
+ ['New','新版开合','同一机位。左侧关门，右侧开门，观察门框与驾驶区的遮挡。'],
+ ['Old','上版开合','对照上一版本同机位的关门与开门状态。'],
+ ['Shut','关门','检查关闭状态下门板、玻璃和座椅之间的过渡。'],
+ ['Open','开门','同一机位比较两版开门后的内侧细节。'],
+ ['Trim','门边内饰','从门边看中控区和内饰接缝。'],
+ ['Pilot','驾驶眼位','从驾驶员视角检查方向盘、仪表与风挡视野。']
+];
+buttons('entryMode',board.map(r=>r[1]),i=>{
+ const [k,name,note]=board[i];
+ if(i<2)booth(k+'Shut.png',k+'Open.png','关闭','打开',name);
+ else booth(...pair(k,name));
+ const info=$('entryCaption');info.replaceChildren();node(info,'strong',name);node(info,'span',note);
+});
+galleryGroup('roadPoses','road',driving);
+const reflect=compare('reflect');
+buttons('reflectMode',['R14.35','R14.36'],i=>{
+ const prefix=i?'New':'Old';reflect(prefix+'Off.png',prefix+'Front.png','关闭','开启','展台反射');
+},1);
+compare('mask')('Raw.png','Filtered.png','原始采样','降噪结果','局部采样');
+for(const row of data.gpu){
+ const line=node($('gpuRows'),'tr');
+ for(const val of [row.version,(+row.fps).toFixed(2),(+row.gpu_ms).toFixed(3),(+row.p99).toFixed(3)])node(line,'td',val);
+}
+const keys=['near','mid','far','driver'];
+const peak=Math.max(1,...data.tiers.flatMap(x=>keys.map(k=>+x[k])));
+buttons('tierMode',['三角面数','相对近景'],i=>{
+ $('mounts').replaceChildren();
+ for(const r of data.tiers){
+  const line=node($('mounts'),'tr');node(line,'td',r.name);
+  for(const k of keys){
+   const x=+r[k],scale=x/(i?+r.near:peak);
+   const td=node(line,'td',i?(100*scale).toFixed(1)+'%':x.toLocaleString('en-US'));
+   node(td,'i').style.setProperty('--value',Math.min(93,93*scale)+'%');
+  }
+ }
+ $('tierHint').textContent=i?'每款车的近景轮组为 100%。比例仅表示几何预算变化，无法由此推算帧率。':'条长以全表最大的轮组三角面数为基准。表格不含车身与座舱，实际绘制还受到可见性影响。';
+});
+let sector='Approach',condition='Night',metric='p99';
+function sea(){
+ const rows=$('seaRows'),chart=$('seaChart'),worst=$('worst');
+ rows.replaceChildren();chart.replaceChildren();worst.textContent='';
+ const keys=['Old','New','OldRetry','Retry'];
+ const names=['R14.35 首测','R14.36 首测','R14.35 复测','R14.36 复测'];
+ const series=(data.repeat||[]).filter(r=>r.section===sector&&r.case.endsWith(condition))
+ .map(r=>({...r,run:r.case.replace(/^Perf\d+/,'').slice(0,-condition.length)}))
+ .sort((a,b)=>keys.indexOf(a.run)-keys.indexOf(b.run));
+ const valid=n=>n!=null&&n!==''&&Number.isFinite(+n);
+ const show=n=>valid(n)?(+n).toFixed(3):'—';
+ const peak=Math.max(.001,...series.map(r=>+r[metric]||0));
+ for(const r of series){
+  const index=keys.indexOf(r.run),name=names[index]||r.run;
+  const cls=(index===1||index===3)?'new':'old';
+  const lane=node(chart,'div',null,'seaLane '+cls);
+  node(lane,'span',name);
+  const bar=node(node(lane,'div'),'i');bar.style.width=100*(+r[metric]||0)/peak+'%';
+  node(lane,'b',show(r[metric])+' ms');
+  const line=node(rows,'tr',null,cls);
+  for(const v of [name,r.frames,r.mirrors,show(r.mirror_ms),show(r.p99),show(r.peak)])node(line,'td',v);
+ }
+ if(!series.length){worst.textContent='此工况没有可用的路段记录。';return}
+ const longest=series.reduce((a,b)=>+a.peak>=+b.peak?a:b);
+ worst.textContent='所选工况中最慢一帧出现在 '+(names[keys.indexOf(longest.run)]||longest.run)
+  +'，用时 '+show(longest.peak)+' ms'+(valid(longest.peak_m)?'，记录里程 '+longest.peak_m+' 米。':'。');
+}
+buttons('seaStage',['入水段','入水后','海底全段'],i=>{sector=['Dive','Approach','Ocean'][i];sea()},1);
+buttons('seaRun',['雨夜','干地','激烈'],i=>{condition=['Night','Dry','Wild'][i];sea()});
+buttons('seaMetric',['帧间隔 P99','最慢帧','镜面调用均值'],i=>{metric=['p99','peak','mirror_ms'][i];sea()});
+</script></body></html>

@@ -37,6 +37,7 @@ namespace VRRacing.Desktop
             {
                 bool pg = entry.prefab == "PG86_Drift";
                 if (!pg && entry.prefab != "S34_Race" && entry.prefab != "GMS_4x4") continue;
+                R176Coach.Install(entry.root,pg?9:entry.prefab=="S34_Race"?10:11,null);
                 var car = new Display {root = entry.root};
                 var cabin = entry.root.GetChild(0).Find("R150 cabin");
                 if (!pg && cabin) car.cabin = cabin.GetComponent<MeshRenderer>();
@@ -276,6 +277,14 @@ namespace VRRacing.Desktop
                 return mesh;
             }
 
+            // Two raised sealing lips with a recessed channel and a flat foot
+            // against the glass. Cross-section is in units of the 9 mm radius.
+            static readonly Vector2[] Weatherstrip={
+                new Vector2(.72f,-.49f),new Vector2(.48f,-.07f),new Vector2(.51f,.10f),
+                new Vector2(.75f,.54f),new Vector2(.64f,.93f),new Vector2(.21f,1.08f),
+                new Vector2(-.35f,1.02f),new Vector2(-.53f,.72f),new Vector2(-.53f,-.75f),
+                new Vector2(-.31f,-1.0f),new Vector2(.27f,-1.03f),new Vector2(.67f,-.87f)
+            };
             // Sweep a closed black rubber section along the actual free borders
             // of a single-layer window. Skip split or non-manifold outlines.
             public Mesh Seal(float radius)
@@ -295,7 +304,7 @@ namespace VRRacing.Desktop
                     if (next.ContainsKey(a)||prev.ContainsKey(b)) return null;
                     next.Add(a,b); prev.Add(b,a);
                 }
-                const int sides=8;
+                int sides=Weatherstrip.Length;
                 var v=new List<Vector3>(); var normals=new List<Vector3>(); var tris=new List<int>();
                 var start=new Dictionary<int,int>();
                 foreach (var (a,b) in border)
@@ -307,9 +316,10 @@ namespace VRRacing.Desktop
                     start.Add(a,v.Count);
                     for (int i=0;i<sides;i++)
                     {
-                        float angle=i*2*Mathf.PI/sides;
-                        Vector3 normal=up*Mathf.Cos(angle)+side*Mathf.Sin(angle);
-                        v.Add(p[a]+radius*normal); normals.Add(normal);
+                        Vector2 section=Weatherstrip[i];
+                        Vector2 edge=Weatherstrip[(i+1)%sides]-Weatherstrip[(i+sides-1)%sides];
+                        var normal=(up*edge.y-side*edge.x).normalized;
+                        v.Add(p[a]+radius*(up*section.x+side*section.y));normals.Add(normal);
                     }
                 }
                 foreach (var (a,b) in border)

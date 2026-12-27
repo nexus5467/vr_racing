@@ -376,6 +376,7 @@ namespace VRRacing.Desktop
             R153Paint.Fit(car,colour);
             Glaze(car,slot);
             R153Footprint.Attach(car,slot,exterior);
+            if(slot>=9&&slot<=11)R176Coach.Install(car.transform,slot,exterior);
             if(car.GetComponent<R08WheelRig>()){
                 // R11Cabins snapshots the material array on installation.
                 R153Lamps.Install(car,slot,exterior,hardware);

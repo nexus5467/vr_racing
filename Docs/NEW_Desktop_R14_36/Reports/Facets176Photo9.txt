@@ -1,0 +1,4 @@
+R176 Coach slot=9 gallery=False faces=5676 anchorMM=0.071
+R167 CAR 9 expected=9 name=Player Car
+R174 TIER drive tick=115 slot=9 k=1 body=2904 wheels=30624 draw=30624 cabin=False near=4 mid=3 far=0 limit=4 swaps=4 ai=142150
+ROUND BENCH done=True surface=14

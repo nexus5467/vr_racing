@@ -9,7 +9,10 @@ Shader "VRRacing/Showroom/812 optical shells" {
    #pragma target 3.5
    #pragma multi_compile_instancing
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+   #include "R176Room.cginc"
    float4 _R148Bays[12];
+   float _R176GlassCopy;
    struct App { float3 p:POSITION;float3 n:NORMAL;float2 tag:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID };
    struct V { float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float3 local:TEXCOORD2;float code:TEXCOORD3;UNITY_VERTEX_OUTPUT_STEREO };
    V vert(App i){
@@ -62,6 +65,13 @@ Shader "VRRacing/Showroom/812 optical shells" {
     env+=float3(1,.924,.82)*key*lerp(1,.65,screen);
     env+=(outside+float3(.35,.218,.13)*strip+float3(.076,.093,.12)*canopy)*(1-.93*inside);
     // Thin ceramic margin, following the leaning header and scuttle.
+    float sceneWeight=R176Weight(_R148Bays[0].xz);
+    [branch] if(sceneWeight>.001){
+        float broad=length(fwidth(ray));
+        float3 room=R176Room(i.p,ray,.65+min(2.3,broad*93));
+        float3 baseLight=float3(.019,.033,.049)+room*(1.03+.35*rim);
+        env=lerp(env,baseLight+env*.53,sceneWeight*.84*(1-.54*inside));
+    }
     float s=saturate((i.local.y-.874)/.394);
     float margin=min(.76*(.802-.209*s-abs(i.local.x-.002)),min(i.local.y-.876,1.276-.062*i.local.x*i.local.x-i.local.y));
     float band=screen*(1-smoothstep(.007,.031+max(.0006,fwidth(margin)),margin));
@@ -71,7 +81,27 @@ Shader "VRRacing/Showroom/812 optical shells" {
     float3 tint=lerp(float3(.019,.038,.050),float3(.015,.059,.067),screen);
     float3 c=lerp(tint*absorption+env*fresnel*(1-inside*.54),float3(.022,.077,.083)+env*(.25+.22*fresnel),rim);
     c=lerp(c,float3(.007,.013,.019)+env*fresnel*.34,band);
-    return half4(min(c,.97),alpha);
+    // Trace a ray through the finite slab. Project its lateral
+    // displacement onto the camera plane; never pull from offscreen.
+    // The opaque input excludes the shell itself. The ordinary premultiplied
+    // pass remains available without a camera colour copy (including XR).
+    [branch] if(_R176GlassCopy>.5 && band<.995 && inside<.5){
+        float3 transmitted=refract(-v,n,rcp(ior));
+        float thickness=lerp(.0027,.00525,screen);
+        float3 exitPoint=i.p+transmitted*thickness*path;
+        float4 clipEnd=TransformWorldToHClip(exitPoint);
+        float2 screenUV=GetNormalizedScreenSpaceUV(i.clip);
+        float4 projected=ComputeScreenPos(clipEnd);
+        float2 delta=projected.xy/max(.03,projected.w)-screenUV;
+        float2 uv=screenUV+clamp(delta,-.0025,.0025);
+        float border=1-smoothstep(.485,.498,max(abs(uv.x-.5),abs(uv.y-.5)));
+        float confidence=border*(1-band)*(.35+.51*q+.14*rim);
+        float3 through=SampleSceneColor(saturate(uv));
+        float3 absorp=lerp(float3(.995,.999,1.),float3(.951,.992,.986),screen);
+        c+=through*absorp*confidence*(1-alpha);
+        alpha+=confidence*(1-alpha);
+    }
+    return half4(min(c,.997),alpha);
    }
    ENDHLSL
   }

@@ -53,8 +53,16 @@ float3 R174Coat(float3 reflection,float3 paint,float grain,float grazing,float n
     float sparkle=saturate(mica*7.5)*weight;
     float3 substrate=lerp(paint,float3(.88,.86,.79),.31);
     float edge2=grazing*grazing;
-    float3 tinted=reflection*(1-.048*weight+.066*edge2);
-    return tinted+substrate*(sparkle*mica)*(.042+.042*edge2);
+    // Dielectric interface. The buried mica crosses the tinted film
+    // twice. The broad substrate lobe fades before the clear reflection.
+    float f=.0413+.9587*edge2*edge2*grazing;
+    float pass2=(1-f)*(1-f);
+    float microRough=weight*abs(grain);
+    float3 tinted=reflection*(1-.029*weight-.093*microRough+.038*edge2);
+    float3 dye=lerp(float3(1,1,1),sqrt(saturate(paint)),.154*pass2);
+    float strength=saturate(dot(reflection,float3(.20,.65,.15))*3.0);
+    float flakes=sparkle*mica*(.101+.175*strength)*pass2;
+    return tinted*dye+substrate*flakes;
 }
 float3 R156Shoulder(float3 spec){
     return spec/(1+.43*max(spec.x,max(spec.y,spec.z)));

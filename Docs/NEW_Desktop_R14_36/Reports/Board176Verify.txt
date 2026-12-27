@@ -1,0 +1,52 @@
+R176 Hide 512x512 linear shared
+R168 SURFACE slot=1 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=2 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=3 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=4 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=5 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=6 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=7 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=8 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=9 panels=8 verifiedOrAdjusted=112 clones=8
+R168 SURFACE slot=10 panels=8 verifiedOrAdjusted=132 clones=8
+R168 SURFACE slot=11 panels=3 verifiedOrAdjusted=76 clones=3
+R174 812 lock seated 231 vertices
+R175 Crystal covers=True source=330/329 windscreen=True
+R174 812 R174Studio vertices=98438 triangles=184466
+R176 Coach slot=9 gallery=True faces=5964 anchorMM=0.062
+R175 Coach PG86_Bumper_B_1 moved=321 normals=310 total=848 adjustedBase=68 maxMM=4.9311 frozen=10 limited=0
+R175 Coach PG86_Bumper_F_2 moved=652 normals=538 total=2311 adjustedBase=0 maxMM=0.0005 frozen=0 limited=0
+R175 Coach PG86_Hood_2 moved=172 normals=170 total=793 adjustedBase=0 maxMM=0.0112 frozen=0 limited=0
+R175 Coach PG86_Wing_L moved=185 normals=179 total=592 adjustedBase=20 maxMM=6.3235 frozen=6 limited=0
+R175 Coach PG86_Wing_R moved=187 normals=181 total=588 adjustedBase=20 maxMM=6.3108 frozen=6 limited=0
+R176 Coach slot=10 gallery=True faces=3892 anchorMM=0.001
+R176 Coach slot=11 gallery=True faces=4420 anchorMM=0.057
+R170 BOARD quick=False warm=True
+R170 ENTER seconds=8.591 resources=6 read=401305428
+R176 Hide 512x512 linear shared
+R174 812 lock seated 231 vertices
+R174 812 R174Driver vertices=78119 triangles=143812
+R164 grid owned by full-course rivals
+R161 EVENT bridge.request f=543 real=11.227044 ms=0.083 count=0
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.000 sinceBoard=10.214
+R161 EVENT bridge.ready f=547 real=11.358648 ms=131.686 count=0
+R161 EVENT ocean.request f=547 real=11.360578 ms=0.007 count=1
+R161 EVENT bridge.lods f=581 real=11.914600 ms=557.676 count=612
+R161 EVENT bridge.core f=581 real=11.916633 ms=0.001 count=8
+R161 EVENT bridge.primed f=597 real=12.182097 ms=0.001 count=7
+R161 EVENT bridge.detailFinished f=597 real=12.182217 ms=826.169 count=8141
+R161 EVENT bridge.prepared f=602 real=12.265955 ms=166.981 count=10
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.000 sinceBoard=11.347
+R161 EVENT ocean.ready f=615 real=12.490753 ms=1130.182 count=0
+R161 EVENT ocean.restore f=615 real=12.490893 ms=0.002 count=2
+R161 EVENT ocean.roots f=615 real=12.491615 ms=0.276 count=5
+R161 EVENT ocean.companion f=616 real=12.501382 ms=1.991 count=0
+R161 EVENT ocean.voices f=617 real=12.545133 ms=30.053 count=0
+R161 EVENT ocean.skins f=618 real=12.552516 ms=4.388 count=0
+R161 EVENT ocean.exitIndex f=623 real=12.631021 ms=0.001 count=946
+R161 EVENT ocean.detailFinished f=636 real=12.893205 ms=404.795 count=10037
+R161 EVENT ocean.primed f=657 real=13.342181 ms=0.001 count=25
+R161 EVENT ocean.rearSubmitted f=657 real=13.342252 ms=0.001 count=0
+R148 ignition t=0.911
+R148 ready slot=0 engine=True rpm=700 t=3.951
+ROUND BENCH done=True quick=False drive=True scenes=3 seconds=16.285

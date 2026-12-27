@@ -1,0 +1,6 @@
+R174Studio faces 167490 184466 vertices 90132 98438 flips [519, 156, 1367, 120] extra 6540 bytes 4969864
+plate movements [    0  1244   784  1350 10259] max mm 1.09002
+opening samples 12016 digest 7d33315178ff04d8e2adecab454e1f95aab9c9dc9865c06aa16df827f2b54fa2
+R174Driver faces 133584 143812 vertices 73179 78119 flips [465, 62, 700, 102] extra 1990 bytes 3913084
+plate movements [   0 1252  785 1350 5621] max mm 1.09003
+opening samples 12016 digest 94d12180191ca4a8a368477854e76afb884519235b6100b413d0a22f2d66265c

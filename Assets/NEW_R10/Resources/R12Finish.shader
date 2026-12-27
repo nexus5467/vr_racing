@@ -16,6 +16,7 @@ Shader "VRRacing/R12/CabinFinish"
    #include "../Shaders/Light.hlsl"
    #include "../Shaders/R13Light.hlsl"
    #include "../Shaders/R14Surface.hlsl"
+   #include "R176Hide.cginc"
    TEXTURE2D(_R12Grain);SAMPLER(sampler_R12Grain);
    CBUFFER_START(UnityPerMaterial)
    float4 _Accent,_Trim;
@@ -186,6 +187,7 @@ Shader "VRRacing/R12/CabinFinish"
     float weight=(leather || rubber || metal>.5)?1:0;
     R14Detail detail=R14Read(i.local,n,cls,weight*(wheel?.64:1));
     float weave=R14Weave(uv);
+    float4 stamped=R176Emboss(i.local,ddx(uv),ddy(uv),leather?(wheel?.83:.98):0);
     n=detail.normal;
     if(leather || rubber){
      base*=1+.75*detail.grain;
@@ -193,6 +195,9 @@ Shader "VRRacing/R12/CabinFinish"
     }
     if(leather){
      // Larger coated panels are matte. The grip remains smoother at the thumb.
+     n=R176PoreNormal(n,stamped.rg);
+     base*=1+.36*stamped.b-.17*stamped.a;
+     rough+=.43*stamped.a;
      float coated=k==6?.53:k==0?.59:.57;
      float sheen=wheel?.46:coated;
      rough=clamp(max(rough,sheen)+.074*detail.rough+.031*wide.r,.43,.9);
@@ -229,6 +234,18 @@ Shader "VRRacing/R12/CabinFinish"
     float3 color=base*(1-metal*.78)*(.39+.65*ambient)*(.22+.78*night);
     float edgeStrength=leather?.36:textile?.19:.64;
     color+=lerp(f0,1,edge*edgeStrength)*incident*(1-.81*rough);
+    // The curved bolster sees a wide, grazing window. Leave the
+    // perforations matte and let hand contact polish the sides of the grip.
+    [branch] if(leather && _R10Capture.w<=.1){
+        float palm=wheel?smoothstep(.081,.142,abs(i.local.x))*(1-smoothstep(.068,.131,abs(i.local.y))):0;
+        float2 axis=float2(-.43,.84);
+        float key=saturate(dot(ray,SafeNormalize(float3(axis,-.41))));
+        float lobe=key*key;lobe*=lobe;
+        float sheen=(.010+.015*palm)*lobe*saturate(1.05-rough-.19*detail.rough);
+        float fibre=1-.55*abs(detail.grain);
+        color+=float3(.91,.94,1)*night*sheen*fibre*(1-.72*ao);
+        color*=1+detail.grain*(.147-.11*palm);
+    }
     if(k==19)color+=float3(.05,.043,.04)*edge*night;
     // The fibre lobe also receives the local occlusion and the panel light.
     if(leather||textile)color=R14Soft(color,n,view,textile?1:.15,night);

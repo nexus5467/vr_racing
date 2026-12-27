@@ -14,6 +14,7 @@ namespace VRRacing.Desktop
         readonly List<Renderer> details=new List<Renderer>();
         static readonly int GrainId=Shader.PropertyToID("_R151Grain");
         Texture2D grain;
+        bool hideReady;
         Shader finish;
         Transform eye;
         float next;
@@ -112,6 +113,7 @@ namespace VRRacing.Desktop
             grain.Apply(true,true);
             owned.Add(grain);
             Shader.SetGlobalTexture(GrainId,grain);
+            if(!hideReady)hideReady=R14CabinSurface.AcquireHide();
         }
         public void Setup(R147Catalogue book,Transform camera){
             R174Detail.Open(GetComponent<R147Showroom>());
@@ -258,6 +260,7 @@ namespace VRRacing.Desktop
             }
         }
         void OnDestroy(){
+            if(hideReady)R14CabinSurface.ReleaseHide();
             R174Detail.Close();
             if(grain&&Shader.GetGlobalTexture(GrainId)==grain)Shader.SetGlobalTexture(GrainId,null);
             foreach(var item in owned)if(item)Destroy(item);

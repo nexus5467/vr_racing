@@ -1,0 +1,65 @@
+R147Hall
+0 0 b'vert' 7984
+0 0 b'frag' 62032
+0 3 b'vert' 8348
+0 3 b'frag' 62404
+1 0 b'vert' 4568
+1 0 b'frag' 62540
+1 3 b'vert' 7776
+1 3 b'frag' 61648
+R147Finish
+0 0 b'vert' 9012
+0 0 b'frag' 93856
+0 1 b'vert' 9404
+0 1 b'frag' 95020
+0 2 b'vert' 9012
+0 2 b'frag' 95704
+1 0 b'vert' 5464
+1 0 b'frag' 94332
+1 1 b'vert' 5856
+1 1 b'frag' 95496
+1 2 b'vert' 5464
+1 2 b'frag' 96176
+R175Crystal
+0 0 b'vert' 7724
+0 0 b'frag' 15564
+1 0 b'vert' 4796
+1 0 b'frag' 16120
+R10Enamel
+0 0 b'vert' 12144
+0 0 b'frag' 46996
+0 1 b'vert' 12432
+0 1 b'frag' 48148
+0 2 b'vert' 12144
+0 2 b'frag' 50712
+1 0 b'vert' 12804
+1 0 b'frag' 47640
+1 1 b'vert' 13092
+1 1 b'frag' 48808
+1 2 b'vert' 12804
+1 2 b'frag' 51332
+0 0 b'depth167' 9124
+0 0 b'depth167Frag' 492
+1 0 b'depth167' 9752
+1 0 b'depth167Frag' 544
+R11Cabins
+0 0 b'Vert' 8852
+0 0 b'Frag' 96180 ASSETS\R11Cabins.shader(87,44-61): warning X3556: integer divides may be much slower, try using uints if possible.
+ASSETS\R11Cabins.shader(87,43-65): warning X3556: integer modulus may be much slower, try using uints if possible.
+ASSETS\R11Cabins.shader(272,63): warning X4000: use of potentially uninitialized variable (CabinFace)
+
+1 0 b'Vert' 4996
+1 0 b'Frag' 96768 ASSETS\R11Cabins.shader(88,44-61): warning X3556: integer divides may be much slower, try using uints if possible.
+ASSETS\R11Cabins.shader(88,43-65): warning X3556: integer modulus may be much slower, try using uints if possible.
+ASSETS\R11Cabins.shader(273,63): warning X4000: use of potentially uninitialized variable (CabinFace)
+
+R12Finish
+0 0 b'R159Vert' 14212
+0 0 b'frag' 47712
+1 0 b'R159Vert' 10504
+1 0 b'frag' 48188
+R176CoachTrim
+0 0 b'vert' 8080
+0 0 b'frag' 8544
+1 0 b'vert' 4748
+1 0 b'frag' 8956

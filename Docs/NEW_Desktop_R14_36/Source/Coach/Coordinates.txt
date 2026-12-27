@@ -1,0 +1,18 @@
+slot 9 lamp AABB centre [0.61999458 0.59365398 2.01707119] expected [0.62   0.5936 2.0171] delta mm 0.06142476646898168
+PG86/PG86_Drift PG86_Bumper_F_Light_2_3_R_ translation mm 6e-05 linear delta 0.0
+PG86/PG86_Drift PG86_Wing_R translation mm 6e-05 linear delta 0.0
+PG86/PG86_Drift PG86_Hood_2 translation mm 6e-05 linear delta 0.0
+PG86/PG86_Drift PG86_Bumper_F_2 translation mm 6e-05 linear delta 0.0
+slot 9 hall / race faces 5964 5676
+static fender-trim radial separation (mm) 48.83
+static fender-trim radial separation (mm) 48.9
+slot 10 lamp AABB centre [0.58498654 0.77029654 2.02678853] expected [0.58498654 0.77029654 2.02678853] delta mm 4.566206622262068e-06
+S34/S34_Race G34_Body_Glass_Headlight_F_R_ translation mm 0.0 linear delta 0.0
+S34/S34_Race G34_Bumper_F_2 translation mm 0.0 linear delta 0.0
+S34/S34_Race G34_Body_Light_Brake_R_ translation mm 0.0 linear delta 0.0
+slot 10 hall / race faces 3892 3892
+slot 11 lamp AABB centre [0.51647574 0.95634967 2.14484372] expected [0.51645 0.9564  2.14485] delta mm 0.056876117395751866
+GMS_4x4/GMS_4x4 GMS_4x4_Body_MainLight_FR translation mm 6e-05 linear delta 0.0
+GMS_4x4/GMS_4x4 GMS_4x4_Bumper_Front translation mm 6e-05 linear delta 0.0
+GMS_4x4/GMS_4x4 GMS_4x4_Body translation mm 6e-05 linear delta 0.0
+slot 11 hall / race faces 4420 4420

@@ -42,6 +42,8 @@ Shader "VRRacing/R147/Showroom enamel"{
     float _R155Layer;
    CBUFFER_END
    #include "R155Paint.cginc"
+   #include "R176Room.cginc"
+   #include "R176Hide.cginc"
    #include "R156Paint.cginc"
    #include "R156BodySeam.cginc"
    #include "R159Stitch.cginc"
@@ -314,7 +316,10 @@ Shader "VRRacing/R147/Showroom enamel"{
                    -float4(.594,.496,.478,.510))*fine;
      if(hide){
       fibre=pile?grain.a*.62+grain.r*.38:grain.r;
-      paint*=1+fibre*(pile?.77:.54);
+      float4 hideMap=R176Emboss(local,dx,dy,pile?0:fine);
+      fibre+=.54*hideMap.b-.31*hideMap.a;
+      n=R176PoreNormal(n,hideMap.rg);
+      paint*=1+fibre*(pile?.77:.52);
       // Keep micro-relief off the reflected ceiling strips and contact normal.
       n=SafeNormalize(n+float3(grain.r,grain.a,.59*grain.r-.72*grain.a)*(pile?.16:.105));
       if(trim==15||trim==16){
@@ -372,6 +377,20 @@ Shader "VRRacing/R147/Showroom enamel"{
     courtesy*=saturate(1-coat*1.69)*(rubber?0:1);
     irradiance+=float3(1,.796,.604)*courtesy*(.64+.58*top);
     if(alloy||rubber)irradiance+=float3(.22,.243,.28)*(.54+.46*weight);
+    // Aperture illumination in car space. Warm light enters from
+    // the driver side as the hinge turns and reaches the centre stack later.
+    float swing=abs(index-_R151Swing.x)<.5?saturate(_R151Swing.y):0;
+    float seatSide=body.x*_R151Swing.z;
+    float insideZone=(1-smoothstep(.75,1.06,abs(body.x)))*(1-smoothstep(.65,1.16,abs(body.y)));
+    float litSide=smoothstep(-.49,.53,seatSide);
+    float3 doorRay=SafeNormalize(float3(-.374607*_R151Swing.z,.51,.927184*side*_R151Swing.z));
+    float spreadDoor=smoothstep(.075,.34,bodyHeight)*(1-smoothstep(.93,1.24,bodyHeight));
+    float opening=smoothstep(.03,.77,swing)*(.26+.74*litSide);
+    float sideLight=insideZone*spreadDoor*opening*(.47+.53*saturate(dot(geometric,doorRay)));
+    if(!enamel&&!alloy&&!rubber&&glow==0&&surface!=9&&surface!=12){
+        irradiance+=float3(.61,.46,.31)*sideLight*(.39+.61*weight);
+        irradiance+=float3(.054,.089,.138)*insideZone*spreadDoor*(.31+.69*top);
+    }
     float3 lit=paint*irradiance*(1-.3*metal);
     [branch] if(enamel){
      // PG86 and S34 share a scalar finish between the livery and dark trim.
@@ -400,6 +419,16 @@ Shader "VRRacing/R147/Showroom enamel"{
      lit=R156Base(paint,irradiance,float3(1,.941,.884),float3(.84,.92,1),
                   metal,clear,edge,key,scatter,flake,bodyHeight,n.y);
      float3 env=paintReflection(i.p,body,bodyHeight,side,filmRay,coat,weight,closeUp,coach);
+     float localMix=R176Weight(bayData.xz)*closeUp*clear;
+     [branch] if(localMix>.001){
+         float variation=length(fwidth(filmRay));
+         float blur=.81+.94*(1-coat)+min(2,variation*47);
+         float3 room=R176Room(i.p,filmRay,blur);
+         // Retain high intensity tubes above the LDR range, enrich the
+         // reflected sides with real bays, vertical piers and timber ribs.
+         float strength=(1-.55*smoothstep(.19,.78,filmRay.y))*(1-.74*smoothstep(.32,.72,-filmRay.y));
+         env=lerp(env,env*(.62+.13*coach)+room*1.72,localMix*strength);
+     }
      float3 spec=R156Reflection(env,paint,metal,coat,clear,edge);
      float3 sx=ddx(filmRay),sy=ddy(filmRay);
      float footprint=max(dot(sx,sx),dot(sy,sy));
@@ -433,6 +462,10 @@ Shader "VRRacing/R147/Showroom enamel"{
      float nap=rubber?.006:pile?.027:trim==7?.021:.013;
      lit+=float3(.89,.93,1)*(.16+edge*edge)*nap*(.38+top+.58*courtesy)*(1+.59*fibre);
      if(hide){
+      float grazing=1-saturate(abs(dot(geometric,view)));
+      float satinEdge=grazing*grazing*(.38+.62*top);
+      float poreWeight=saturate(.56-fibre);
+      lit+=float3(.021,.024,.029)*satinEdge*(.42+poreWeight)*(.33+.67*weight);
       float sheen=exp2((saturate(dot(ray,keyDir))-1)*(pile?4:10));
       float bounce=exp2((saturate(dot(ray,rimDir))-1)*6);
       lit+=(float3(1,.89,.78)*sheen*power+float3(.46,.67,1)*bounce*.54)*
@@ -546,7 +579,8 @@ Shader "VRRacing/R147/Showroom enamel"{
      float cabin=(1-smoothstep(.70,.96,abs(body.x)))*(1-smoothstep(.85,1.39,abs(body.y)));
      float glassFill=saturate(.43+.42*geometric.y+.25*abs(geometric.x));
      float bounce175=cabin*proximity*glassFill*smoothstep(.13,.86,bodyHeight);
-     lit+=bounce175*(float3(.008,.013,.022)+float3(.032,.022,.012)*weight);
+     lit+=bounce175*(float3(.006,.009,.015)+float3(.025,.018,.011)*weight);
+     lit+=float3(.026,.021,.016)*proximity*sideLight*(.6+.4*weight);
      lit*=lerp(1,R151Contact(i.p,index,body,geometric),proximity);
     }
     [branch] if(surface==7&&rangeSq<12.25){

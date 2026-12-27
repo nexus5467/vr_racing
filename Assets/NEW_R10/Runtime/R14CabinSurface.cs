@@ -11,6 +11,36 @@ namespace VRRacing.Desktop
         static readonly int Grip = Shader.PropertyToID("_R14RubberNR");
         static readonly int Ready = Shader.PropertyToID("_R14MapsReady");
 
+        // Lazy, shared by an exhibition and a concurrently loading driver.
+        static Texture2D pebble;
+        static int owners;
+        static readonly int Pebble=Shader.PropertyToID("_R176Hide");
+        static readonly int Enabled=Shader.PropertyToID("_R176HideReady");
+        public static bool AcquireHide(){
+            if(!pebble){
+                var src=Resources.Load<TextAsset>("R176Hide");
+                if(!src)return false;
+                var pixels=src.GetData<byte>();
+                if(pixels.Length!=512*512*4){Resources.UnloadAsset(src);return false;}
+                pebble=new Texture2D(512,512,TextureFormat.RGBA32,true,true){
+                    name="R176 embossed hide",wrapMode=TextureWrapMode.Repeat,
+                    filterMode=FilterMode.Trilinear,anisoLevel=2,hideFlags=HideFlags.DontSave
+                };
+                pebble.SetPixelData(pixels,0);pebble.Apply(true,true);
+                Resources.UnloadAsset(src);owners=0;
+                Debug.Log("R176 Hide 512x512 linear shared");
+            }
+            owners++;
+            Shader.SetGlobalTexture(Pebble,pebble);Shader.SetGlobalFloat(Enabled,1);
+            return true;
+        }
+        public static void ReleaseHide(){
+            if(owners<=0||--owners>0)return;
+            Shader.SetGlobalFloat(Enabled,0);Shader.SetGlobalTexture(Pebble,null);
+            if(pebble)Destroy(pebble);
+            pebble=null;
+        }
+
         public static void Bind()
         {
             var maps = Resources.Load<R14CabinSurface>("R14Interior");
