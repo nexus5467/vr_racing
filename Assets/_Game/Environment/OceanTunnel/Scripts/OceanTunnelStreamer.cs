@@ -182,6 +182,7 @@ namespace VRRacing.OceanTunnel
             ReportScan();
             ReportReef();
             if(_hasSnapshot)ExitBiosphereRestore();
+            else if(_restoreBridge)SetBridgeVisible(true);
             RestoreUploadBudget();
             if(_warming)Destroy(_warming);
             VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
@@ -497,12 +498,19 @@ namespace VRRacing.OceanTunnel
         {
             if(_roadHeld||VRRacing.Desktop.R164Course.PlayerStage<=2)RoadScan();
             if(_inBiosphere || _scanHeld)StreamWork();
-            if(_staggerStarted && _proximity)_proximity.CheckSeek(player);
             if (player == null) { FindPlayer(); if (player == null) return; }
             if (_bridgeStreamer == null) FindBridgeStreamer();
 
             float alongFromD = Vector3.Dot(player.position - portD, portDForward);
 
+            bool surfacing=_hasSnapshot && (alongFromD<=260f||player.position.y>diveStartY+2f);
+            if(_staggerStarted && _proximity && !surfacing)_proximity.CheckSeek(player);
+            // Bridge restoration is only deferred high above the far tunnel.
+            // Any return, disable, rewind, or re-entry drains the remainder now.
+            if(_restoreBridge){
+                if(player.position.x>-8770 || player.position.y<=diveStartY+2f) SetBridgeVisible(true);
+                else DrainBridge(48);
+            }
             if (!_loadStarted && (alongFromD > -preloadBeforePortD || GridWindow() || VRRacing.Desktop.R170Transit.Pending(oceanSceneName)))
             {
                 StartCoroutine(LoadOceanAsync());
@@ -575,7 +583,7 @@ namespace VRRacing.OceanTunnel
             }
             else if (_hasSnapshot && (alongFromD <= 260f || player.position.y > diveStartY + 2.0f))
             {
-                ExitBiosphereRestore();
+                ExitBiosphereRestore(_inBiosphere&&player.position.x<-8900&&player.position.y>diveStartY+2f&&_hasBridgeIndex);
                 state = _loadDone ? "loaded-above-water" : "idle";
             }
             else if (_loadDone && !_inBiosphere)
@@ -1208,16 +1216,35 @@ namespace VRRacing.OceanTunnel
                         _hiddenBridgeRends[i].enabled = true;
                 }
                 _hiddenBridgeRends.Clear();
+                _restoreBridge=false;
                 _farCursor=0;
             }
         }
 
-        void ExitBiosphereRestore()
+        bool _restoreBridge;
+        void DrainBridge(int budget){
+            int n=_hiddenBridgeRends.Count;
+            int from=Mathf.Max(0,n-budget);
+            for(int i=from;i<n;i++){
+                var r=_hiddenBridgeRends[i];
+                if(r)r.enabled=true;
+            }
+            _hiddenBridgeRends.RemoveRange(from,n-from);
+            if(from==0){
+                _restoreBridge=false;_farCursor=0;
+                DiveTrace.End("finale.bridgeReady",DiveTrace.Now);
+            }
+        }
+
+        void ExitBiosphereRestore(bool spread=false)
         {
             EndScan(2);_scanQuiet=0;
             RestoreKey();
             RestorePlayerHeadlights();
-            SetBridgeVisible(true);
+            if(spread){
+                _restoreBridge=true;_farCursor=_bridgeDraw.Count;
+                DiveTrace.End("finale.bridgeQueue",DiveTrace.Now,_hiddenBridgeRends.Count);
+            }else SetBridgeVisible(true);
             SetOceanUnderwaterOnlyObjects(false);
             SetUnderwaterBatchesActive(false);
 

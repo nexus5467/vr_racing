@@ -133,8 +133,16 @@ Shader "VRRacing/NewR10/Street" {
      float3 interior=lerp(float3(.017,.035,.047),float3(.14,.091,.056),inside)*(.73+.36*slats);
      float edge=1-saturate(abs(dot(n,v)));
      float3 c0=interior+sky*(.19+.43*edge*edge);
-     // At night R172Room supplies the furnishings in the front
-     // glazing. Fade out its daylight duplicate as the shop lights rise.
+     // R180. Ground-floor panes use one interior in both light regimes.
+     // Keep the real reflection and the headlight contribution on the glass.
+     [branch] if(i.uv.y>.5 && p.y<7 && abs(n.y)<.24){
+       float2 eye=float2(dot(v.xz,float2(-n.z,n.x)),v.y);
+       float3 old=lerp(c0,c0*.36+float3(.033,.044,.062),_R171Night.x);
+       float3 pane=R172Room(old,n,v,i.local.yz,eye,tone,1,d);
+       pane+=min(sky,1.4)*(.077+.14*edge*edge)*R160Range(d);
+       if(d<95)pane=R160Receiver(pane,p,n,interior);
+       return half4(MixFog(pane,i.local.x),1);
+     }
      bool furnished=i.uv.y>.5 && _R171Night.x>.998 && abs(n.y)<.24;
      [branch] if(p.x>1100 && d<128 && abs(n.y)<.25 && !furnished){
       float2 across=float2(-n.z,n.x);
@@ -147,23 +155,6 @@ Shader "VRRacing/NewR10/Street" {
       float3 dayPane=R160Pane(sky,n,v,q,eye,tone,1-high,d,c0);
       float daylight=(i.uv.y>.5&&abs(n.y)<.24)?1-smoothstep(.68,.998,_R171Night.x):1;
       c0=lerp(c0,dayPane,daylight);
-      [branch] if(i.uv.y>.5 && high<.5 && d<78){
-          float focus=R160Range(d);
-          float2 sheet=q-eye*float2(.147,.092);
-          float reveal=smoothstep(.05,.32,q.y)*(1-smoothstep(.70,.99,q.y));
-          float cut=smoothstep(.01,.104,min(q.x,1-q.x));
-          float2 slot=sheet*float2(5,3.1);
-          float2 j=abs(frac(slot)-.5);
-          float aa=min(.38,length(fwidth(slot))*.39+.005);
-          float sku=StreetHash(floor(slot)+tone*137);
-          float product=1-smoothstep(.24-aa,.27+aa,max(j.x,j.y*.76));
-          float shelf=1-smoothstep(.02,.058+aa,abs(frac(slot.y)-.08));
-          float3 contents=lerp(float3(.045,.132,.146),float3(.466,.222,.058),sku);
-          float3 shop=lerp(float3(.034,.061,.088),contents,product*.62);
-          shop=lerp(shop,float3(.28,.184,.107),shelf);
-          c0=lerp(c0,shop+sky*.176,daylight*focus*reveal*cut*(.56-.22*edge));
-          c0*=1-.43*daylight*focus*smoothstep(.72,1,q.y);
-      }
      }
      if(d<95)c0=R160Receiver(c0,p,n,interior);
      float3 windowGlow=lerp(float3(.005,.021,.054),float3(.24,.103,.042),
@@ -172,7 +163,7 @@ Shader "VRRacing/NewR10/Street" {
      [branch] if(_R171Night.x>.001&&i.uv.y>.5&&abs(n.y)<.24){
       float2 across=float2(-n.z,n.x);
       float2 eye=float2(dot(v.xz,across),v.y);
-      float3 shop=R172Room(c0,n,v,i.local.yz,eye,tone,1-step(7,p.y),d);
+      float3 shop=R172Room(c0,n,v,i.local.yz,eye,tone,0,d);
       c0=lerp(c0,shop,_R171Night.x);
      }
      return half4(MixFog(c0,i.local.x),1);

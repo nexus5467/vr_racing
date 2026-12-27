@@ -1,0 +1,576 @@
+[SeatWheel180Old_0]
+R178 cabin id=0 controls=198 wheel=13796
+R179 instruments cabin=0 face=VRRacing/NewR10/Cluster linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=0 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=0 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=0 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=115 kmh=18.00 brake=0.000 throttle=1.000
+R179 eye slot=0 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=206 kmh=48.25 brake=0.000 throttle=0.954
+R170 DATA slot=0 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_0]
+R178 cabin id=0 controls=198 wheel=13796
+R179 instruments cabin=0 face=VRRacing/NewR10/Cluster linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=0 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=0 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=0 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=115 kmh=18.00 brake=0.000 throttle=1.000
+R179 eye slot=0 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=206 kmh=48.25 brake=0.000 throttle=0.954
+R170 DATA slot=0 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_0]
+R178 cabin id=0 controls=198 wheel=13796
+R179 instruments cabin=0 face=VRRacing/NewR10/Cluster linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=0 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=0 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=0 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=115 kmh=17.94 brake=0.000 throttle=1.000
+R179 eye slot=0 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=206 kmh=47.49 brake=0.000 throttle=1.000
+R170 DATA slot=0 mode=4 checks=945 yields=0 sprays=411 ai=897 wipes=13 long=0.7454 water=1.000 drainage=0.4029 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_0]
+R178 cabin id=0 controls=198 wheel=13796
+R179 instruments cabin=0 face=VRRacing/NewR10/Cluster linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=0 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=0 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=0 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=115 kmh=17.94 brake=0.000 throttle=1.000
+R179 eye slot=0 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=0 tick=206 kmh=47.49 brake=0.000 throttle=1.000
+R170 DATA slot=0 mode=4 checks=945 yields=0 sprays=411 ai=897 wipes=13 long=0.7454 water=1.000 drainage=0.4029 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_1]
+R178 cabin id=1 controls=14 wheel=14672
+R179 instruments cabin=1 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=1 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=1 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=1 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=115 kmh=46.64 brake=0.000 throttle=1.000
+R179 eye slot=1 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=206 kmh=70.88 brake=0.150 throttle=0.000
+R170 DATA slot=1 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_1]
+R178 cabin id=1 controls=14 wheel=14672
+R179 instruments cabin=1 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=1 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=1 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=1 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=115 kmh=46.64 brake=0.000 throttle=1.000
+R179 eye slot=1 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=206 kmh=70.88 brake=0.150 throttle=0.000
+R170 DATA slot=1 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_1]
+R178 cabin id=1 controls=14 wheel=14672
+R179 instruments cabin=1 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=1 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=1 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=1 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=115 kmh=45.96 brake=0.000 throttle=1.000
+R179 eye slot=1 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=206 kmh=69.73 brake=0.000 throttle=0.196
+R170 DATA slot=1 mode=4 checks=945 yields=0 sprays=513 ai=993 wipes=13 long=0.7483 water=1.000 drainage=0.4922 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_1]
+R178 cabin id=1 controls=14 wheel=14672
+R179 instruments cabin=1 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=1 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=1 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=1 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=115 kmh=45.96 brake=0.000 throttle=1.000
+R179 eye slot=1 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=1 tick=206 kmh=69.73 brake=0.000 throttle=0.196
+R170 DATA slot=1 mode=4 checks=945 yields=0 sprays=513 ai=993 wipes=13 long=0.7483 water=1.000 drainage=0.4922 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_2]
+R178 cabin id=3 controls=38 wheel=14158
+R179 instruments cabin=3 face=VRRacing/R11/Cabins linkage=Rotary maxRPM=7000 nextRPM=6400
+R179 eye slot=2 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=2 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=2 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=115 kmh=50.20 brake=0.000 throttle=1.000
+R179 eye slot=2 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=206 kmh=70.73 brake=0.270 throttle=0.000
+R170 DATA slot=2 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_2]
+R178 cabin id=3 controls=38 wheel=14158
+R179 instruments cabin=3 face=VRRacing/R11/Cabins linkage=Rotary maxRPM=7000 nextRPM=6400
+R179 eye slot=2 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=2 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=2 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=115 kmh=50.20 brake=0.000 throttle=1.000
+R179 eye slot=2 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=206 kmh=70.73 brake=0.270 throttle=0.000
+R170 DATA slot=2 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_2]
+R178 cabin id=3 controls=38 wheel=14158
+R179 instruments cabin=3 face=VRRacing/R11/Cabins linkage=Rotary maxRPM=7000 nextRPM=6400
+R179 eye slot=2 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=2 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=2 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=115 kmh=47.64 brake=0.000 throttle=1.000
+R179 eye slot=2 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=206 kmh=70.32 brake=0.114 throttle=0.000
+R170 DATA slot=2 mode=4 checks=945 yields=0 sprays=519 ai=986 wipes=13 long=0.7683 water=1.000 drainage=0.5492 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_2]
+R178 cabin id=3 controls=38 wheel=14158
+R179 instruments cabin=3 face=VRRacing/R11/Cabins linkage=Rotary maxRPM=7000 nextRPM=6400
+R179 eye slot=2 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=2 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=2 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=115 kmh=47.64 brake=0.000 throttle=1.000
+R179 eye slot=2 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=2 tick=206 kmh=70.32 brake=0.114 throttle=0.000
+R170 DATA slot=2 mode=4 checks=945 yields=0 sprays=519 ai=986 wipes=13 long=0.7683 water=1.000 drainage=0.5492 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_3]
+R178 cabin id=4 controls=14534 wheel=16216
+R179 instruments cabin=4 face=VRRacing/R11/Cabins linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=3 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=3 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=3 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=115 kmh=44.65 brake=0.000 throttle=1.000
+R179 eye slot=3 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=206 kmh=71.11 brake=0.038 throttle=0.062
+R170 DATA slot=3 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_3]
+R178 cabin id=4 controls=14534 wheel=16216
+R179 instruments cabin=4 face=VRRacing/R11/Cabins linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=3 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=3 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=3 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=115 kmh=44.65 brake=0.000 throttle=1.000
+R179 eye slot=3 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=206 kmh=71.11 brake=0.038 throttle=0.062
+R170 DATA slot=3 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_3]
+R178 cabin id=4 controls=14534 wheel=16216
+R179 instruments cabin=4 face=VRRacing/R11/Cabins linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=3 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=3 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=3 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=115 kmh=44.32 brake=0.000 throttle=1.000
+R179 eye slot=3 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=206 kmh=69.32 brake=0.000 throttle=0.236
+R170 DATA slot=3 mode=4 checks=945 yields=0 sprays=508 ai=996 wipes=13 long=0.7354 water=1.000 drainage=0.4852 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_3]
+R178 cabin id=4 controls=14534 wheel=16216
+R179 instruments cabin=4 face=VRRacing/R11/Cabins linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=3 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=3 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=3 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=115 kmh=44.32 brake=0.000 throttle=1.000
+R179 eye slot=3 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=3 tick=206 kmh=69.32 brake=0.000 throttle=0.236
+R170 DATA slot=3 mode=4 checks=945 yields=0 sprays=508 ai=996 wipes=13 long=0.7354 water=1.000 drainage=0.4852 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_4]
+R178 cabin id=6 controls=14 wheel=14174
+R179 instruments cabin=6 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=4 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=4 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=4 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=115 kmh=43.08 brake=0.000 throttle=1.000
+R179 eye slot=4 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=206 kmh=71.08 brake=0.036 throttle=0.065
+R170 DATA slot=4 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_4]
+R178 cabin id=6 controls=14 wheel=14174
+R179 instruments cabin=6 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=4 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=4 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=4 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=115 kmh=43.08 brake=0.000 throttle=1.000
+R179 eye slot=4 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=206 kmh=71.08 brake=0.036 throttle=0.065
+R170 DATA slot=4 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_4]
+R178 cabin id=6 controls=14 wheel=14174
+R179 instruments cabin=6 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=4 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=4 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=4 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=115 kmh=43.32 brake=0.000 throttle=1.000
+R179 eye slot=4 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=206 kmh=68.80 brake=0.000 throttle=0.286
+R170 DATA slot=4 mode=4 checks=945 yields=0 sprays=512 ai=1003 wipes=13 long=0.7950 water=1.000 drainage=0.5884 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_4]
+R178 cabin id=6 controls=14 wheel=14174
+R179 instruments cabin=6 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=4 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=4 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=4 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=115 kmh=43.32 brake=0.000 throttle=1.000
+R179 eye slot=4 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=4 tick=206 kmh=68.80 brake=0.000 throttle=0.286
+R170 DATA slot=4 mode=4 checks=945 yields=0 sprays=512 ai=1003 wipes=13 long=0.7950 water=1.000 drainage=0.5884 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_5]
+R178 cabin id=7 controls=30 wheel=14718
+R179 instruments cabin=7 face=VRRacing/R11/Cabins linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=5 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=5 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=5 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=115 kmh=45.90 brake=0.000 throttle=1.000
+R179 eye slot=5 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=206 kmh=71.31 brake=0.177 throttle=0.000
+R170 DATA slot=5 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_5]
+R178 cabin id=7 controls=30 wheel=14718
+R179 instruments cabin=7 face=VRRacing/R11/Cabins linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=5 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=5 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=5 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=115 kmh=45.90 brake=0.000 throttle=1.000
+R179 eye slot=5 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=206 kmh=71.31 brake=0.177 throttle=0.000
+R170 DATA slot=5 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_5]
+R178 cabin id=7 controls=30 wheel=14718
+R179 instruments cabin=7 face=VRRacing/R11/Cabins linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=5 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=5 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=5 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=115 kmh=46.10 brake=0.000 throttle=1.000
+R179 eye slot=5 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=206 kmh=69.89 brake=0.000 throttle=0.181
+R170 DATA slot=5 mode=4 checks=945 yields=0 sprays=519 ai=992 wipes=13 long=0.8050 water=1.000 drainage=0.6312 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_5]
+R178 cabin id=7 controls=30 wheel=14718
+R179 instruments cabin=7 face=VRRacing/R11/Cabins linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=5 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=5 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=5 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=115 kmh=46.10 brake=0.000 throttle=1.000
+R179 eye slot=5 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=5 tick=206 kmh=69.89 brake=0.000 throttle=0.181
+R170 DATA slot=5 mode=4 checks=945 yields=0 sprays=519 ai=992 wipes=13 long=0.8050 water=1.000 drainage=0.6312 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_6]
+R178 cabin id=9 controls=14 wheel=14584
+R179 instruments cabin=9 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=6 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=6 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=6 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=115 kmh=41.56 brake=0.000 throttle=1.000
+R179 eye slot=6 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=206 kmh=71.00 brake=0.000 throttle=0.259
+R170 DATA slot=6 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_6]
+R178 cabin id=9 controls=14 wheel=14584
+R179 instruments cabin=9 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=6 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=6 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=6 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=115 kmh=41.56 brake=0.000 throttle=1.000
+R179 eye slot=6 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=206 kmh=71.00 brake=0.000 throttle=0.259
+R170 DATA slot=6 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_6]
+R178 cabin id=9 controls=14 wheel=14584
+R179 instruments cabin=9 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=6 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=6 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=6 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=115 kmh=41.77 brake=0.000 throttle=1.000
+R179 eye slot=6 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=206 kmh=67.61 brake=0.000 throttle=0.589
+R170 DATA slot=6 mode=4 checks=945 yields=0 sprays=505 ai=1005 wipes=13 long=0.7715 water=1.000 drainage=0.5370 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_6]
+R178 cabin id=9 controls=14 wheel=14584
+R179 instruments cabin=9 face=VRRacing/R11/Cabins linkage=H-gate maxRPM=7000 nextRPM=6400
+R179 eye slot=6 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=6 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=6 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=115 kmh=41.77 brake=0.000 throttle=1.000
+R179 eye slot=6 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=6 tick=206 kmh=67.61 brake=0.000 throttle=0.589
+R170 DATA slot=6 mode=4 checks=945 yields=0 sprays=505 ai=1005 wipes=13 long=0.7715 water=1.000 drainage=0.5370 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_7]
+R178 cabin id=10 controls=14534 wheel=16016
+R179 instruments cabin=10 face=VRRacing/R11/Cabins linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=7 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=7 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=7 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=115 kmh=43.30 brake=0.000 throttle=1.000
+R179 eye slot=7 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=206 kmh=70.52 brake=0.000 throttle=0.120
+R170 DATA slot=7 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_7]
+R178 cabin id=10 controls=14534 wheel=16016
+R179 instruments cabin=10 face=VRRacing/R11/Cabins linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=7 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=7 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=7 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=115 kmh=43.30 brake=0.000 throttle=1.000
+R179 eye slot=7 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=206 kmh=70.52 brake=0.000 throttle=0.120
+R170 DATA slot=7 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_7]
+R178 cabin id=10 controls=14534 wheel=16016
+R179 instruments cabin=10 face=VRRacing/R11/Cabins linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=7 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=7 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=7 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=115 kmh=43.24 brake=0.000 throttle=1.000
+R179 eye slot=7 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=206 kmh=68.44 brake=0.000 throttle=0.509
+R170 DATA slot=7 mode=4 checks=945 yields=0 sprays=506 ai=1003 wipes=13 long=0.7193 water=1.000 drainage=0.4716 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_7]
+R178 cabin id=10 controls=14534 wheel=16016
+R179 instruments cabin=10 face=VRRacing/R11/Cabins linkage=Paddle maxRPM=7000 nextRPM=6400
+R179 eye slot=7 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=7 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=7 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=115 kmh=43.24 brake=0.000 throttle=1.000
+R179 eye slot=7 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=7 tick=206 kmh=68.44 brake=0.000 throttle=0.509
+R170 DATA slot=7 mode=4 checks=945 yields=0 sprays=506 ai=1003 wipes=13 long=0.7193 water=1.000 drainage=0.4716 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_8]
+R178 cabin id=12 controls=30 wheel=14810
+R179 instruments cabin=12 face=VRRacing/R11/Cabins linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=8 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=8 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=8 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=115 kmh=41.04 brake=0.000 throttle=1.000
+R179 eye slot=8 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=206 kmh=70.87 brake=0.000 throttle=0.272
+R170 DATA slot=8 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_8]
+R178 cabin id=12 controls=30 wheel=14810
+R179 instruments cabin=12 face=VRRacing/R11/Cabins linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=8 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=8 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=8 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=115 kmh=41.04 brake=0.000 throttle=1.000
+R179 eye slot=8 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=206 kmh=70.87 brake=0.000 throttle=0.272
+R170 DATA slot=8 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_8]
+R178 cabin id=12 controls=30 wheel=14810
+R179 instruments cabin=12 face=VRRacing/R11/Cabins linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=8 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=8 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=8 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=115 kmh=41.26 brake=0.000 throttle=1.000
+R179 eye slot=8 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=206 kmh=67.52 brake=0.000 throttle=0.598
+R170 DATA slot=8 mode=4 checks=945 yields=0 sprays=502 ai=1010 wipes=13 long=0.7454 water=1.000 drainage=0.5125 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_8]
+R178 cabin id=12 controls=30 wheel=14810
+R179 instruments cabin=12 face=VRRacing/R11/Cabins linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=8 tick=58 image=Panel58 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=8 tick=115 image=Pilot camera=True generated=True fov=68.00
+R179 eye slot=8 tick=115 image=Panel115 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=115 kmh=41.26 brake=0.000 throttle=1.000
+R179 eye slot=8 tick=206 image=Panel206 camera=True generated=True fov=42.00
+R179 dial sample id=8 tick=206 kmh=67.52 brake=0.000 throttle=0.598
+R170 DATA slot=8 mode=4 checks=945 yields=0 sprays=502 ai=1010 wipes=13 long=0.7454 water=1.000 drainage=0.5125 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_9]
+R178 cabin id=13 controls=30 wheel=15472
+R179 instruments cabin=13 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+R179 eye slot=9 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=9 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=9 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=115 kmh=37.96 brake=0.000 throttle=1.000
+R179 eye slot=9 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=206 kmh=60.44 brake=0.000 throttle=1.000
+R170 DATA slot=9 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_9]
+R178 cabin id=13 controls=30 wheel=15472
+R179 instruments cabin=13 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+R179 eye slot=9 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=9 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=9 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=115 kmh=37.96 brake=0.000 throttle=1.000
+R179 eye slot=9 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=206 kmh=60.44 brake=0.000 throttle=1.000
+R170 DATA slot=9 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_9]
+R178 cabin id=13 controls=30 wheel=15472
+R179 instruments cabin=13 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+R179 eye slot=9 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=9 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=9 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=115 kmh=35.61 brake=0.000 throttle=1.000
+R179 eye slot=9 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=206 kmh=51.68 brake=0.000 throttle=1.000
+R170 DATA slot=9 mode=4 checks=945 yields=0 sprays=476 ai=1029 wipes=13 long=0.7907 water=1.000 drainage=0.4422 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_9]
+R178 cabin id=13 controls=30 wheel=15472
+R179 instruments cabin=13 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+R179 eye slot=9 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=9 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=9 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=115 kmh=35.61 brake=0.000 throttle=1.000
+R179 eye slot=9 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=9 tick=206 kmh=51.68 brake=0.000 throttle=1.000
+R170 DATA slot=9 mode=4 checks=945 yields=0 sprays=476 ai=1029 wipes=13 long=0.7907 water=1.000 drainage=0.4422 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_10]
+R178 cabin id=15 controls=30 wheel=15932
+R179 instruments cabin=15 face=VRRacing/R11/Heritage linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=10 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=10 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=10 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=115 kmh=46.76 brake=0.000 throttle=1.000
+R179 eye slot=10 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=206 kmh=70.69 brake=0.138 throttle=0.000
+R170 DATA slot=10 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_10]
+R178 cabin id=15 controls=30 wheel=15932
+R179 instruments cabin=15 face=VRRacing/R11/Heritage linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=10 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=10 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=10 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=115 kmh=46.76 brake=0.000 throttle=1.000
+R179 eye slot=10 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=206 kmh=70.69 brake=0.138 throttle=0.000
+R170 DATA slot=10 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_10]
+R178 cabin id=15 controls=30 wheel=15932
+R179 instruments cabin=15 face=VRRacing/R11/Heritage linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=10 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=10 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=10 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=115 kmh=45.22 brake=0.000 throttle=1.000
+R179 eye slot=10 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=206 kmh=69.69 brake=0.000 throttle=0.199
+R170 DATA slot=10 mode=4 checks=945 yields=0 sprays=512 ai=996 wipes=13 long=0.7700 water=1.000 drainage=0.5636 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_10]
+R178 cabin id=15 controls=30 wheel=15932
+R179 instruments cabin=15 face=VRRacing/R11/Heritage linkage=Sequential maxRPM=7000 nextRPM=6400
+R179 eye slot=10 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=10 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=10 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=115 kmh=45.22 brake=0.000 throttle=1.000
+R179 eye slot=10 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=10 tick=206 kmh=69.69 brake=0.000 throttle=0.199
+R170 DATA slot=10 mode=4 checks=945 yields=0 sprays=512 ai=996 wipes=13 long=0.7700 water=1.000 drainage=0.5636 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Old_11]
+R178 cabin id=17 controls=14 wheel=13692
+R179 instruments cabin=17 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+R179 eye slot=11 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=11 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=11 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=115 kmh=40.40 brake=0.000 throttle=1.000
+R179 eye slot=11 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=206 kmh=55.56 brake=0.000 throttle=1.000
+R170 DATA slot=11 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180_11]
+R178 cabin id=17 controls=14 wheel=13692
+R179 instruments cabin=17 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+R179 eye slot=11 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=11 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=11 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=115 kmh=40.40 brake=0.000 throttle=1.000
+R179 eye slot=11 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=206 kmh=55.56 brake=0.000 throttle=1.000
+R170 DATA slot=11 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180NightOld_11]
+R178 cabin id=17 controls=14 wheel=13692
+R179 instruments cabin=17 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+R179 eye slot=11 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=11 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=11 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=115 kmh=38.60 brake=0.000 throttle=1.000
+R179 eye slot=11 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=206 kmh=53.60 brake=0.000 throttle=1.000
+R170 DATA slot=11 mode=4 checks=945 yields=0 sprays=493 ai=1022 wipes=13 long=0.7865 water=1.000 drainage=0.4448 practice=False
+ROUND BENCH done=True detail
+[SeatWheel180Night_11]
+R178 cabin id=17 controls=14 wheel=13692
+R179 instruments cabin=17 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+R179 eye slot=11 tick=58 image=Panel58 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=58 kmh=0.00 brake=0.000 throttle=1.000
+R179 eye slot=11 tick=115 image=Pilot camera=True generated=False fov=68.00
+R179 eye slot=11 tick=115 image=Panel115 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=115 kmh=38.60 brake=0.000 throttle=1.000
+R179 eye slot=11 tick=206 image=Panel206 camera=True generated=False fov=42.00
+R179 dial sample id=11 tick=206 kmh=53.60 brake=0.000 throttle=1.000
+R170 DATA slot=11 mode=4 checks=945 yields=0 sprays=493 ai=1022 wipes=13 long=0.7865 water=1.000 drainage=0.4448 practice=False
+ROUND BENCH done=True detail

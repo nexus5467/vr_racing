@@ -78,7 +78,7 @@ Shader "VRRacing/R11/Cabins"
     return length(p-a-saturate(dot(p-a,d)/dot(d,d))*d);
    }
 
-   float digit(float2 p,int val)
+   float digit(float2 p,int val,float2 fw)
    {
     int mask=val==0?63:val==1?6:val==2?91:val==3?79:val==4?102:val==5?109:val==6?125:val==7?7:val==8?127:111;
     float d=1;
@@ -89,7 +89,7 @@ Shader "VRRacing/R11/Cabins"
     if(mask&16)d=min(d,segment(p,float2(.18,.16),float2(.18,.43)));
     if(mask&32)d=min(d,segment(p,float2(.18,.57),float2(.18,.84)));
     if(mask&64)d=min(d,segment(p,float2(.23,.5),float2(.77,.5)));
-    return 1-smoothstep(.047,.116,d);
+    return R180Glyph(d,fw);
    }
 
    float numeral(float2 p,float value,float aspect)
@@ -97,11 +97,12 @@ Shader "VRRacing/R11/Cabins"
     int count=value>=1000?4:value>=100?3:value>=10?2:1;
     float pitch=min(.222,.60/max(1,aspect));
     float column=(p.x-.5)/pitch+count*.5;
+    float2 fw=fwidth(float2(column,p.y));
     int index=(int)floor(column);
     if(index<0||index>=count)return 0;
     int place=count-index-1;
     int divisor=place==3?1000:place==2?100:place==1?10:1;
-    return digit(float2(frac(column),p.y),((uint)value/(uint)divisor)%10u);
+    return digit(float2(frac(column),p.y),((uint)value/(uint)divisor)%10u,fw);
    }
 
    float glyph(float2 p,int pattern)
@@ -140,19 +141,15 @@ Shader "VRRacing/R11/Cabins"
     bool fastback=_CabinStyle==0;
     bool pocket=_CabinStyle==5;
     bool targa=_CabinStyle==8;
-    float tick=abs(frac(sweep*(pocket?32:40)+.5)-.5);
-    float major=1-step(.14,abs(frac(sweep*8+.5)-.5));
-    // Filter the tick pitch before the narrow divisions alias in stereo.
-    float pitchPixel=min(.49,length(fwidth(p))*8.5/max(.7,r));
-    float graduated=lerp(.196,1-smoothstep(.052,.151+pitchPixel*.19,tick),1-smoothstep(.30,.49,pitchPixel));
-    float ticks=graduated*smoothstep(lerp(.75,.63,major),lerp(.79,.67,major),r)
-     *(1-smoothstep(.86,.90,r))*step(0,sweep)*step(sweep,1);
-    float ring=smoothstep(.86,.91,r)*(1-smoothstep(.93,.97,r));
+    float px=clamp(length(fwidth(p))*.707,.007,.16);
+    float ticks=R180Ticks(sweep,pocket?32:40,8,r,px,4.7);
+    float major=R180Scale(sweep*8,8*px/(4.7*max(.64,r)),.09);
+    float ring=R180Stroke(abs(r-.942),.027,px);
     float arc=step(0,sweep)*step(sweep,1);
-    float inner=1-smoothstep(.006,.026,abs(r-.586));
+    float inner=R180Stroke(abs(r-.586),.016,px);
     float live=rev||pocket?_R179Signals.x:saturate(value);
     float band=smoothstep(.61,.64,r)*(1-smoothstep(.694,.724,r))*arc;
-    float fill=1-smoothstep(live-.007,live+.007,sweep);
+    float fill=1-smoothstep(live-px*.18,live+px*.18,sweep);
     float3 dial=lerp(float3(.009,.012,.014),tint*.38,ring);
     if(fastback){
         // Two brass chapter rings with long enamel batons over a dark well.
@@ -174,9 +171,8 @@ Shader "VRRacing/R11/Cabins"
     float along=dot(p,hand);
     float edge=segment(p,-.19*hand,.756*hand);
     float width=lerp(.043,.016,saturate((along+.11)*1.14));
-    float feather=clamp(.33*length(fwidth(p)),.009,.055);
-    float needle=1-smoothstep(width-feather,width+feather,edge);
-    float hub=1-smoothstep(.076,.102,r);
+    float needle=R180Stroke(edge,max(width,px*.33),px);
+    float hub=R180Stroke(r,.089,px);
     // One legible digital repeater inside each analog dial.
     float reading=numeral(float2(uv.x,(uv.y-.195)/.155),mark,4.3);
     float window=max(abs(uv.x-.5)-.218,abs(uv.y-.2725)-.083);
@@ -390,7 +386,8 @@ Shader "VRRacing/R11/Cabins"
      int gear=(int)_Telemetry.z;
      float neutral=min(segment(p,float2(.18,.13),float2(.18,.87)),segment(p,float2(.82,.13),float2(.82,.87)));
      neutral=min(neutral,segment(p,float2(.18,.87),float2(.82,.13)));
-     float ink=gear>0?digit(p,min(9,gear)):gear==0?1-smoothstep(.061,.115,neutral):glyph((p-.5)/.72+.5,23275);
+     float2 fw=fwidth(p);
+     float ink=gear>0?digit(p,min(9,gear),fw):gear==0?R180Glyph(neutral,fw):glyph((p-.5)/.72+.5,23275);
      float3 gearColour=gear<0?float3(1,.24,.074):gear==0?float3(.22,.81,.48):tint;
      if(model==8){
         float r=length(uv-.5);
@@ -415,7 +412,8 @@ Shader "VRRacing/R11/Cabins"
      float level=race?(floor(cell)+.5)/16:1-abs(floor(cell)-6)/6.5;
      float2 diode=float2(frac(cell)-.5,(uv.y-.5)*1.51);
      float shape=race?max(abs(diode.x),abs(diode.y)):length(diode);
-     float lamps=(1-smoothstep(.29,.44,shape))*step(.087,uv.x)*step(uv.x,.913);
+     float dx=clamp(fwidth(uv.x)*(race?16:13)/.826,.071,.82);
+     float lamps=R180Stroke(shape,.365,dx)*step(.087,uv.x)*step(uv.x,.913);
      float lit=smoothstep(level-.055,level+.009,_R179Signals.x);
      float3 ledColour=lerp(race?float3(.12,.81,.54):tint,float3(1,.57,.06),step(.54,level));
      ledColour=lerp(ledColour,float3(1,.11,.033),step(.82,level));
@@ -429,7 +427,10 @@ Shader "VRRacing/R11/Cabins"
         // shows independently pressed pedals and a real R/N/D selector.
         if(i.face.y>2){
             float t=(uv.x-.5)/.397;
-            float lane=1-smoothstep(.084,.148,abs(uv.y-.49));
+            float y=abs(uv.y-.49);
+            float lane=R180Stroke(y,.116,fwidth(uv.y));
+            float marks=R180Scale(t*5,fwidth(t)*5,.115)*step(abs(t),1);
+            panel+=tint*.47*marks*R180Stroke(abs(uv.y-.698),.041,fwidth(uv.y));
             float level=t<0?_R179Signals.z:_R179Signals.y;
             float3 ink=t<0?float3(1,.31,.11):tint;
             panel=lerp(panel,ink*(.103+.787*(1-smoothstep(level-.017,level+.017,abs(t)))),lane*step(abs(t),1));
@@ -438,7 +439,7 @@ Shader "VRRacing/R11/Cabins"
         bool gas=uv.y>.46;
         float3 ink=gas?tint:float3(1,.30,.11);
         float t=(uv.x-.378)/.479;
-        float rail=smoothstep(.066,.221,frac(t*9))*(1-smoothstep(.817,.971,frac(t*9)));
+        float rail=R180Scale(t*9-.5,fwidth(t)*9,.752);
         rail*=step(0,t)*step(t,1)*(1-smoothstep(.053,.077,abs(uv.y-(gas?.682:.374))));
         float level=gas?_R179Signals.y:_R179Signals.z;
         panel=lerp(panel,ink*(.108+.87*smoothstep(t-.041,t+.041,level)),rail);
@@ -448,7 +449,7 @@ Shader "VRRacing/R11/Cabins"
         float2 p=(uv-float2(.224,.505))/float2(.148,.359)+.5;
         float neutral=min(segment(p,float2(.07,.06),float2(.07,.94)),segment(p,float2(.93,.06),float2(.93,.94)));
         neutral=min(neutral,segment(p,float2(.07,.94),float2(.93,.06)));
-        float range=selector==0?1-smoothstep(.071,.114,neutral):glyph(p,selector);
+        float range=selector==0?R180Glyph(neutral,fwidth(p)):glyph(p,selector);
         return half4(lerp(panel,tint,max(.57*legend,range)),1);
      }
      if(model==9){
@@ -462,6 +463,8 @@ Shader "VRRacing/R11/Cabins"
         float t=(uv.x-.094)/.392;
         float rail=(1-smoothstep(.24,.38,abs(p.y-.5)))*step(0,t)*step(t,1);
         panel=lerp(panel,colour*(.13+.83*smoothstep(t-.018,t+.018,value)),rail);
+        float ticks=R180Scale(t*4,fwidth(t)*4,.089)*step(0,t)*step(t,1);
+        panel+=.53*tint*ticks*R180Stroke(abs(p.y-.049),.051,fwidth(uv.y)/.247);
         float number=temp>0?numeral(float2((p.x-.688)*.975+.5,p.y),round(temp),8.1):0;
         float axle=labelAt(uv,float2(.541,upper?.689:.309),float2(.043,.21),int4(upper?4815:23275,0,0,0),1);
         float unit=labelAt(uv,float2(.873,upper?.689:.309),float2(.041,.21),int4(29263,0,0,0),1);
@@ -486,7 +489,7 @@ Shader "VRRacing/R11/Cabins"
      float zero=(1-smoothstep(.006,.015,abs(uv.x-.5)))*(1-smoothstep(.08,.118,abs(uv.y-.70)));
      float ink=numeral(float2(uv.x,(uv.y-.19)/.39),round(abs(_InputData.z)),3.8);
      // Mirrored angle scale with a handbrake witness on the left.
-     float tick=(1-smoothstep(.026,.078,abs(frac(x*3+.5)-.5)))*step(abs(x),1);
+     float tick=R180Scale(x*3,3*fwidth(x),.112)*step(abs(x),1);
      panel+=tint*.41*tick*(1-smoothstep(.016,.029,abs(uv.y-.818)));
      float lamp=labelAt(uv,float2(.191,.372),float2(.096,.174),int4(23533,0,0,0),1);
      panel=lerp(panel,float3(.99,.17,.055),lamp*(.13+.85*_R179Signals.w));
@@ -525,7 +528,9 @@ Shader "VRRacing/R11/Cabins"
     }else if(model==5||model==6){
         float x=abs(uv.x-.5);
         float signal=model==5?_R179Signals.x:_R179Mechanical.w;
-        float flag=(1-smoothstep(.013,.032,abs(x-.372)))*step(abs(uv.y-.531),.25);
+        float flag=R180Stroke(abs(x-.372),.023,fwidth(uv.x))*step(abs(uv.y-.531),.25);
+        float marks=R180Scale(8.0*(uv.y-.531),8*fwidth(uv.y),.15);
+        panel+=.26*tint*marks*R180Stroke(abs(x-.334),.014,fwidth(uv.x))*step(abs(uv.y-.531),.261);
         panel=lerp(panel,float3(1,.32,.061),flag*(.088+.83*signal));
     }
     float digits=numeral(float2(display.x,(display.y-.294)/.565),reading,i.face.y);
@@ -540,7 +545,7 @@ Shader "VRRacing/R11/Cabins"
     half4 surface=CabinFace(i);
     int section=(int)round(i.face.x);
     if(_TrimMode<.5 && section>=1 && section<=11 && section!=10)
-     surface.rgb=R178Lens(lerp(surface.rgb,float3(.006,.009,.012),_R148Unlit),i.uv,i.world,i.normal,i.face.z>.5);
+     surface.rgb=R178Lens(lerp(surface.rgb,float3(.006,.009,.012),_R148Unlit),i.uv,i.world,i.normal,i.face.z>.5,_R144Source.w,1-_R148Unlit);
     return surface;
    }
    ENDHLSL

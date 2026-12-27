@@ -132,10 +132,14 @@ namespace VRRacing.Desktop
             if(!jump && view.DesktopCockpit && R171Event.City>.5f && R170Weather.Wet>.1f){
                 float age=Time.unscaledTime-clock;
                 float cos=Vector3.Dot(dir,axis);
-                if(cos>.995f && (pos-last).sqrMagnitude<4f && age<.079f)return;
+                // At the start the foremost light sources move independently of the
+                // scenery and still shade every frame. Keep the two auxiliary
+                // cameras off the same frame during gentle steering.
+                if(cos>.995f && (pos-last).sqrMagnitude<6.25f && age<.090f)return;
                 var fleet=R10Fleet.Instance;
-                if(cos>.997f && fleet && fleet.RearUpdated && age<.092f)return;
+                if(cos>.988f && fleet && fleet.RearUpdated && age<.118f && (pos-last).sqrMagnitude<14)return;
             }
+            if(!jump&&view.DesktopCockpit && R171Event.City>.5f && (pos-last).sqrMagnitude<.04f&&Vector3.Dot(dir,axis)>.9998f&&Time.unscaledTime-clock<.165f)return;
             if(!jump&&(pos-last).sqrMagnitude<.0036f&&Vector3.Dot(dir,axis)>.9997f&&Time.unscaledTime-clock<.12f)return;
             reuse=!jump&&Vector3.Dot(dir,axis)>.978f&&(pos-last).sqrMagnitude<9f&&Time.unscaledTime-clock<.18f;
             frame=Time.frameCount;clock=Time.unscaledTime;

@@ -35,6 +35,7 @@ Shader "VRRacing/R152/Rear optics"
     float4 pos:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;
     half4 data:TEXCOORD2;half power:TEXCOORD3;
     half4 cover:TEXCOORD4;
+    half3 moduleAxis:TEXCOORD5;
     UNITY_VERTEX_OUTPUT_STEREO
    };
    V vert(A v){
@@ -48,13 +49,14 @@ Shader "VRRacing/R152/Rear optics"
     // NEW R14.38. One continuous curved front lens spans each segmented
     // reflector. Reconstruct its axis in the original stand space so that
     // both meshes and both showroom and race transforms use the same fit.
-    o.cover=0;
+    o.cover=0;o.moduleAxis=0;
     [branch] if(v.optic.x>3.5){
      float3 p=v.p+float3(-.006969452,.05169989,.016266823)*_RoadSet;
      float3 c;
      if(p.x<0)c=p.x<-.662?float3(-.740551,.896552,-2.077408):float3(-.584223,.911776,-2.163530);
      else c=p.x>.627?float3(.706402,.896554,-2.090546):float3(.548561,.911779,-2.173862);
      float3 axis=float3(p.x<0?-.423049:.423049,0,-.906107);
+     o.moduleAxis=TransformObjectToWorldNormal(axis);
      float3 delta=p-c;
      float3 radial=delta-axis*dot(axis,delta);
      o.cover=half4(TransformObjectToWorldNormal(axis+radial*5.25),length(radial)*1000);
@@ -93,6 +95,21 @@ Shader "VRRacing/R152/Rear optics"
     // indicator and inboard reversing optic. Preserve the car's switch data.
     [branch] if(type>3.5){
         half radius=i.cover.w;
+        // NEW R14.40. A second return from the light-pipe backing.
+        // Use actual module radius (mm) and an oblique path through
+        // a 2.6 mm polymer window, per eye. Analytic, no scene copy.
+        float3 axis180=i.moduleAxis;
+        float3 normal180=SafeNormalize(i.cover.xyz);
+        float3 radial180=normal180-axis180*dot(normal180,axis180);
+        float c180=saturate(dot(v,normal180));
+        float3 side180=v-normal180*c180;
+        float offset180=dot(side180,radial180)*rsqrt(max(.0004,dot(radial180,radial180)));
+        float r180=radius-2.6*offset180*rsqrt(1.515+c180*c180);
+        float delta180=max(.12,.55*fwidth(r180));
+        float roll180=abs(r180-44.95);
+        float rail180=(1-smoothstep(.11,.73+delta180,roll180))*(.94/(.94+delta180));
+        float step180=abs(r180-31.85);
+        float relay180=(1-smoothstep(.10,.63+delta180,step180))*(.78/(.78+delta180));
         half brake=saturate(_RoadSignals.y*_RoadSet);
         half running=max(0,i.data.w-2.18*brake);
         half outer=smoothstep(47.5,49.5,radius);
@@ -123,7 +140,7 @@ Shader "VRRacing/R152/Rear optics"
         // Separate normals for the smooth cover and the cut facets below
         // it. No screen-space or transparent pass. Both eyes evaluate the
         // highlight from their own view direction.
-        half3 coverN=SafeNormalize(i.cover.xyz);
+        half3 coverN=normal180;
         half3 ray=reflect(-v,coverN);
         half incidence=abs(dot(v,coverN));
         half f=1-saturate(incidence);
@@ -134,7 +151,12 @@ Shader "VRRacing/R152/Rear optics"
                              saturate((thick-.94)*2.6)*ruby);
         half3 lit=glass*(.52+.33*face+.16*light)*filterTint;
         lit+=emission*level*level*(.89+.11*face);
-        lit+=red*(.156*edge*level*ruby);
+        // Keep amber indicators and white reverse separate. Never leak
+        // their signals onto a neighbouring ruby carrier.
+        half guide180=rail180+.64*relay180;
+        half halo180=.032*ruby+(.24+.19*brake)*level;
+        lit+=closeUp*guide180*halo180*emission;
+        lit+=red*(.156*edge*level*ruby+.093*guide180*ruby*closeUp);
         lit+=metal*(spec*(.35+.16*light));
         half strip=saturate(1-9*abs(ray.y+.21*ray.x-.38));
         half lower=saturate(1-6*abs(ray.y-.24*ray.x+.42));

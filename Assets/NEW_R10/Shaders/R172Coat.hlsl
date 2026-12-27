@@ -32,12 +32,16 @@ float3 R172Local(float3 previous,float3 p,float3 ray,float mip,float lip){
                 float2 oldUV=.5+float2(dot(oldRay,_R179LastR),dot(oldRay,_R179LastU))/max(.2,forward);
                 float2 edge=abs(oldUV-.5);
                 float gate=smoothstep(1,4,forward)*(1-smoothstep(.39,.485,max(edge.x,edge.y)));
+                [branch] if(gate>.001){
                 float3 previousFrame=SAMPLE_TEXTURE2D_LOD(_R179LastMap,sampler_R172LocalMap,
                     saturate(oldUV),clamp(mip+.19,.69,4.75)).rgb;
                 float3 diff=abs(previousFrame-scene);
                 float residual=max(diff.x,max(diff.y,diff.z));
                 float stable=1-smoothstep(.067,.31,residual);
-                scene=lerp(scene,previousFrame,gate*stable*_R179LastEye.w);
+                // Prevent the older sample from colouring bright moving lamp edges.
+                float3 limited=clamp(previousFrame,scene-.107,scene+.107);
+                scene=lerp(scene,limited,gate*stable*_R179LastEye.w);
+                }
             }
             // Keep the high range of the route map under local LDR details.
             float gain=1.08+1.32*smoothstep(.07,.72,dot(scene,float3(.218,.706,.076)));
@@ -52,6 +56,7 @@ float3 R172Emitter(int index,float3 ws,float3 ray,float blur){
     float3 d=p.xyz-ws;
     float dist=dot(d,d)+.06;
     float along=dot(ray,d);
+    [branch] if(along<=0||light.w<=0)return 0;
     float3 miss=d-ray*along;
     // Lamps reflect as area lights. Shop signs have a long horizontal
     // aperture; passing brake lamps are compact, with a soft second lobe.

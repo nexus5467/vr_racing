@@ -1,0 +1,2 @@
+Store tiles Counter({'new_triangles': 2028, 'blocked': 70, 'door': 68, 'box': 26, 'bench': 26, 'plain': 26}) max vertices 29560
+Counter({'O': 28, 'PB-': 26, 'OOO': 14})

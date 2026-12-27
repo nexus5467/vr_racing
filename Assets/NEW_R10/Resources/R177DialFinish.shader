@@ -15,6 +15,7 @@ Shader "VRRacing/R177/Dial"
    #pragma fragment frag
    #pragma multi_compile_instancing
    #include "../Shaders/Light.hlsl"
+   #include "R178Cabin.cginc"
    float4 _R148Bays[12],_R144Sky,_R144Source,_R144Edges;
    CBUFFER_START(UnityPerMaterial)
     float _Stand;
@@ -81,7 +82,8 @@ Shader "VRRacing/R177/Dial"
                        indicator<10?float3(1,.58,.071):float3(.995,.093,.029)):
                        slot==9?lerp(float3(1,.53,.14),float3(1,.12,.046),indicator*.5):
                        lerp(float3(.35,.76,.38),float3(1,.37,.04),indicator*.5);
-        lit+=tint*_R177Instrument.x*(_R177Instrument.z*(.028+signal*.83));
+        float3 diode=tint*_R177Instrument.x*(_R177Instrument.z*(.028+signal*.83));
+        lit+=R180Light(diode,R180Dark(_R144Source.w));
      }
      return half4(lit/(1+.27*lit),1);
    }

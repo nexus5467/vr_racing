@@ -19,6 +19,64 @@ float R160Box(float2 p,float2 r,float aa){
 // NEW R14.32. Rays start at the measured pane corners. The glass, the
 // merchandise, the rear shelving and curtains stay at different depths.
 float _R172CityLevel;
+// R180. A single bounded ray through the measured glass intersects a side,
+// floor, ceiling or rear wall. Different eye positions get different reveals.
+// Use closed-form intersections rather than marching or rendering another view.
+float3 R180Showcase(float2 q,float2 eye,float facing,float seed,float3 lamp,float aa,float level,float d){
+    float night=_R171Night.x;
+    float2 ray=-eye*float2(1.12,.62)/max(.22,facing);
+    float2 hit=lerp(q,1-q,step(0,ray))/max(abs(ray),.0001);
+    float t=min(1,min(hit.x,hit.y));
+    float2 wall=saturate(q+ray*t);
+    float3 dark=float3(.015,.026,.036);
+    float3 base=lerp(float3(.098,.162,.174),float3(.35,.183,.076),step(.4,seed));
+    float rim=smoothstep(.91,1,t);
+    float endWall=smoothstep(.94-aa,1,wall.y);
+    float floorTile=1-smoothstep(.012,.062+aa,wall.y);
+    float3 c=base*(.38+.28*wall.y+.48*rim+.28*t);
+    c+=lamp*(.12+.08*night)*endWall;
+    c=lerp(c,base*.47+lamp*.12*t,floorTile);
+    // Bright coves continue around the return. An oblique view reveals jamb ribs.
+    float y=wall.y;
+    float trunk=R160Band(frac(t*4)-.5,.06,min(.36,aa*4));
+    c*=1-.31*trunk*(1-rim)*(1-endWall-floorTile);
+    c+=lamp*R160Band(y-.869,.018,aa)*(.32+.59*night);
+    float2 mid=q+ray*.32;
+    float2 front=q+ray*.084;
+    float3 frame=float3(.021,.031,.037);
+    float2 h=mid-float2(.29+.44*seed,.712+.076*seed);
+    float shade=R160Box(h,float2(.099-.58*h.y,.037),aa);
+    float stringMask=R160Band(h.x,.007,aa)*smoothstep(.035,.053,h.y);
+    float halo=saturate(1-length(h*float2(3.13,5.17)));
+    c=lerp(c,frame,stringMask);
+    c+=lamp*(shade*(.9+.76*night)+.42*halo*halo);
+    [branch] if(level>.5 && d<87){
+        // The distant and stereo variants omit the small display stock.
+        float visible=rim*(1-smoothstep(50,87,d))*(1-smoothstep(.021,.065,aa));
+        float2 shelf=wall*float2(6,4);
+        float sku=R146Hash(floor(shelf)+seed*73);
+        float2 pack=frac(shelf);
+        float box=R160Box(pack-float2(.5,.28+.17*sku),float2(.345,.18+.17*sku),aa*4);
+        float rail=R160Band(pack.y-.071,.057,aa*3);
+        float3 pigment=lerp(float3(.034,.083,.096),float3(.61,.296,.091),sku);
+        visible*=1-smoothstep(.61,.66,y);
+        c=lerp(c,pigment,box*visible);
+        c=lerp(c,dark,rail*visible);
+    }
+    // A small illuminated placard, or a wheel on an axle, behind the plinth.
+    float2 badge=front-float2(.34+.42*seed,.428);
+    badge.y*=1.65;
+    float radius=length(badge);
+    float roundel=R160Band(radius-.137,.029,aa*1.32);
+    float card=R160Box(badge,float2(.14,.125),aa);
+    float menu=step(.5,frac(seed*7.4));
+    float bar=R160Band(badge.y,.025,aa);
+    float mark=lerp(roundel,card,menu);
+    c=lerp(c,lerp(dark,lamp*.76,bar),mark);
+    c=lerp(c,dark+.037*seed,1-smoothstep(.26-aa,.26+aa,front.y));
+    c+=lamp*R160Band(front.y-.26,.014,aa)*(.36+.52*night);
+    return c*(.74+.26*night);
+}
 float3 R172Room(float3 old,float3 n,float3 v,float2 q,float2 eye,float seed,float shop,float d){
     float level=_R172CityLevel;
     float end=level<.5?65:level<1.5?113:157;
@@ -44,37 +102,7 @@ float3 R172Room(float3 old,float3 n,float3 v,float2 q,float2 eye,float seed,floa
     side+=tungsten*smoothstep(.88,1.12,rear.y)*.16;
     c=lerp(side,c,back);
     if(shop>.5){
-      float2 lamp=mid-float2(.34+.35*seed,.735+.082*type);
-      float shade=R160Box(lamp,float2(.084-.48*lamp.y,.034),aa);
-      float wire=R160Band(lamp.x,.006,aa)*smoothstep(.025,.045,lamp.y);
-      float glow=saturate(1-length(lamp*float2(3.2,5.1)));
-      float lip=R160Band(front.y-.213,.019,aa);
-      c=lerp(c,frame*.74,wire);
-      c+=tungsten*(shade*1.47+.38*glow*glow);
-      [branch] if(level>.5){
-        // Recessed books, workshop parts bins and hanging display boards.
-        float2 uv=rear*float2(9,3.9);
-        float2 cell=floor(uv);
-        float pick=R146Hash(cell+float2(seed*117,seed*31));
-        float2 slot=frac(uv);
-        float cover=R160Box(slot-float2(.5,.29+.19*pick),float2(.356,.17+.19*pick),aa*4);
-        float rack=R160Band(slot.y-.075,.073,aa*2);
-        float3 paint=lerp(float3(.037,.081,.088),float3(.56,.226,.106),pick);
-        paint=lerp(paint,float3(.63,.479,.252),step(.77,pick));
-        float visible=back*(1-smoothstep(.62,.64,rear.y));
-        c=lerp(c,paint,visible*cover*.84);
-        c=lerp(c,frame,rack*visible);
-        float2 picture=mid-float2(.29+.43*seed,.55);
-        float placard=R160Box(picture,float2(.143,.118),aa)*(1-warm*.86);
-        float mark=R160Band(picture.y-.011,.012,aa);
-        c=lerp(c,float3(.024,.139,.171)+float3(.36,.63,.59)*mark,placard);
-      }
-      float stock=front.x*4.7+seed;
-      float h=R146Hash(float2(floor(stock),seed));
-      float product=R160Box(float2(frac(stock)-.51,front.y-.245-.047*h),float2(.314,.025+.043*h),aa*2);
-      c=lerp(c,lerp(float3(.026,.072,.070),float3(.24,.072,.029),h),product);
-      c=lerp(c,frame*(1.15+seed),1-smoothstep(.19,.215,front.y));
-      c+=tungsten*(.30*lip+.49*R160Band(q.y-.956,.011,aa));
+      c=R180Showcase(q,eye,facing,seed,tungsten,aa,level,d);
     }else{
       float desk=R160Band(mid.y-.276,.022,aa);
       float screen=R160Box(mid-float2(.44+.18*type,.397),float2(.115,.086),aa);

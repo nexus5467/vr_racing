@@ -300,6 +300,21 @@ namespace VRRacing.Desktop
                 }
                 if(cap<far-.5f){target=cap;reefCuts++;}
             }
+            // NEW R14.40. Street props beyond the next block contribute only
+            // a few texels to the mirror. Keep the projection, skyline layers
+            // and every actual following opponent, including over a rise.
+            if(!ocean && !view.XrActive && R164Course.Ready && R164Course.PlayerStage==0 &&
+                pos.y<80 && pos.x>1070 && !R164Course.Relocated){
+                float cap=Mode==0?82:Mode==1?108:Mode==2?148:190;
+                var race=R162Rivals.Current;
+                if(race)for(int i=0;i<race.Count;i++){
+                    var rival=race.DriverRoot(i);
+                    if(!rival||!rival.gameObject.activeInHierarchy)continue;
+                    float along=Vector3.Dot(rival.position-pos,eye.forward);
+                    if(along>cap-14 && along<=far+6)cap=Mathf.Ceil((along+14)/32)*32;
+                }
+                if(cap<far)target=cap;
+            }
             // Zero restores the camera's normal far plane. Reuse the array
             // and avoid native setter calls when the limits haven't changed.
             if(target!=lastRearRange){
@@ -588,9 +603,12 @@ namespace VRRacing.Desktop
             lastRearFrame=Time.frameCount;
             // A following car gets priority. A distant empty road retains its old cadence.
             bool near=!view.XrActive&&Mode>0&&R172Reflections.Following(anchor);
+            bool grid=!view.XrActive&&R164Course.Ready&&R164Course.PlayerStage==0&&R164Course.PlayerMetres<193;
             float hz=ultra?(near?60:40):near?(Mode==1?30:44):(Mode==0?12:Mode==1?24:36);
             if(ultra && R171Event.City>.5f && R170Weather.Wet>.1f)
                 hz=Overtaking178(anchor)?60:near?40:30;
+            if(grid&&!ultra&&Mode>0&&!Overtaking178(anchor))
+                hz=Mathf.Min(hz,near?26:20);
             next=Time.unscaledTime+1f/hz;
             if(!rearCamera){
                 var g=new GameObject("R10 rear camera");g.transform.SetParent(transform,false);

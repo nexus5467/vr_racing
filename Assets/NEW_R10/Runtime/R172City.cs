@@ -17,7 +17,8 @@ namespace VRRacing.Desktop
         MeshRenderer draw;
         Material material;
         int kerbs,drains;
-        public R172City(){Blades=Upper=Shops=DetailTriangles=RidgeTriangles=0;RidgeVisible=false;}
+        static int boxes,seats;
+        public R172City(){boxes=seats=Blades=Upper=Shops=DetailTriangles=RidgeTriangles=0;RidgeVisible=false;}
         public void UpperWindows(Mesh m,Vector3[] v,Vector3[] n,Vector2[] u){
             // R179. Source quads run around the curved kerb in pairs. Fit a
             // whole number of coping stones between the two ends. Encode
@@ -52,27 +53,81 @@ namespace VRRacing.Desktop
         // culled by the building. All dimensions are in metres.
         static readonly int[] faces={0,1,2,0,2,3, 1,5,6,1,6,2, 3,2,6,3,6,7,
                                       0,3,7,0,7,4, 0,4,5,0,5,1};
+        // R180. Occupancy survey baked by verify180.py. Only known clear
+        // entries get street furniture. Door locations in 10 cm units.
+        static bool ClearFrontage(Vector3 c){
+            switch(Mathf.RoundToInt(c.x*10)*10000+Mathf.RoundToInt(c.z*10)){
+                case 12329*10000+3800:
+                case 12369*10000+3462:
+                case 12393*10000+3733:
+                case 12499*10000+3222:
+                case 12524*10000+5014:
+                case 12558*10000+3077:
+                case 13002*10000+4381:
+                case 13281*10000+4272:
+                case 13359*10000+3012:
+                case 13656*10000+2842:
+                case 13664*10000+3550:
+                case 13747*10000+4700:
+                case 13749*10000+4558:
+                case 13818*10000+4461:
+                case 13860*10000+4917:
+                case 13891*10000+4254:
+                case 14242*10000+3656:
+                case 14283*10000+4424:
+                case 14316*10000+3631:
+                case 14424*10000+3166:
+                case 14667*10000+5016:
+                case 14987*10000+4759:
+                case 15004*10000+2737:
+                case 15255*10000+3204:
+                case 15313*10000+3254:
+                case 15645*10000+2681:
+                    return true;
+                default:return false;
+            }
+        }
         static void Fit(Mesh m,Vector3[] v,Vector3[] n,Vector2[] u,bool high){
             int count=0,step=high?24:4;
             for(int j=0;j<u.Length;j++)if((int)u[j].x==26)count++;
             if(count==0||count%step!=0)return;
             int windows=count/step,profiles=windows*(high?3:7);
-            int countBlades=0;
-            if(!high)for(int j=0;j+3<v.Length;j++){
-                if((int)u[j].x!=26)continue;
-                if(Mathf.Abs(v[j].y-v[j+2].y)<1.86f)countBlades++;
-                j+=3;
+            // R180. The importer groups each doorway with its own display panes.
+            // Only furnish the fixed outer panes. Never occupy the door clearance.
+            int countBlades=0,boxesHere=0,seatsHere=0;
+            const int leaves=14;
+            byte[] furnishing=null;
+            if(!high){
+                furnishing=new byte[windows];
+                Vector3 entry=Vector3.zero;
+                int slot=0;
+                for(int j=0;j+3<v.Length;j++){
+                    if((int)u[j].x!=26)continue;
+                    var centre=(v[j]+v[j+2])*.5f;
+                    if(Mathf.Abs(v[j].y-v[j+2].y)<1.86f){
+                        countBlades++;entry=centre;
+                    }else{
+                        float offset=(centre-entry).sqrMagnitude;
+                        if(!ClearFrontage(entry)){slot++;j+=3;continue;}
+                        if(offset>8.27f&&offset<8.77f){
+                            furnishing[slot]=1;boxesHere++;
+                        }else if(offset>3.7f&&offset<4.1f){
+                            furnishing[slot]=2;seatsHere++;
+                        }
+                    }
+                    slot++;j+=3;
+                }
             }
-            profiles+=countBlades*9;
-            int nv=v.Length,limit=nv+profiles*8;
+            profiles+=countBlades*9+seatsHere*3+boxesHere*2;
+            int nv=v.Length,limit=nv+profiles*8+boxesHere*leaves*4;
             if(limit>65535)return;
             int[] index=m.triangles;
             int nt=index.Length;
-            System.Array.Resize(ref index,nt+profiles*faces.Length);
+            System.Array.Resize(ref index,nt+profiles*faces.Length+boxesHere*leaves*6);
             System.Array.Resize(ref v,limit);
             System.Array.Resize(ref n,limit);
             System.Array.Resize(ref u,limit);
-            int at=nv;
+            int at=nv,pane=0;
             void Rail(Vector3 mid,Vector3 side,Vector3 axis,Vector3 normal,float depth,float id){
                 int start=at;
                 for(int k=0;k<8;k++){
@@ -131,6 +186,43 @@ namespace VRRacing.Desktop
                             for(int k=0;k<4;k++)u[start+4+k].y=u[start+k].y;
                         }
                     }
+                    byte fixture=furnishing[pane++];
+                    if(fixture!=0){
+                        // Measured pavement datum is shared by these street tiles.
+                        Vector3 ground=middle+face*.032f;ground.y=2.789f;
+                        Vector3 up=Vector3.up;
+                        if(fixture==2){
+                            Rail(ground+up*.426f,side*.399f,up*.042f,face,.36f,20.68f);
+                            for(int sign=-1;sign<=1;sign+=2)
+                                Rail(ground+up*.194f+side*(sign*.286f)+face*.048f,side*.033f,up*.194f,face,.27f,38+style);
+                        }else{
+                            Rail(ground+up*.183f,side*.318f,up*.183f,face,.328f,20.26f);
+                            Rail(ground+up*.363f,side*.336f,up*.028f,face,.344f,38+style);
+                            // Two-sided folded lanceolate leaves with an opaque silhouette.
+                            // Root, left shoulder, crown and right shoulder form each blade.
+                            for(int l=0;l<leaves;l++){
+                                float azimuth=l*2.4f+style*6;
+                                float x=Mathf.Cos(azimuth),z=Mathf.Sin(azimuth);
+                                float growth=Mathf.Repeat(style*3+l*.391f,1);
+                                var root=ground+up*.386f+face*.176f+side*((l%3-1)*.171f);
+                                var span=(side*z-face*x)*(.037f+.026f*growth);
+                                var lean=(side*x+face*z)*(.139f-.079f*growth);
+                                var riseLeaf=up*(.165f+.228f*growth);
+                                var shoulder=root+riseLeaf*.56f+lean*.30f;
+                                int start=at;
+                                v[at]=root;v[at+1]=shoulder-span;
+                                v[at+2]=root+riseLeaf+lean;v[at+3]=shoulder+span;
+                                var normal=(up*.59f-side*x-face*z).normalized;
+                                float leaf=(style<.43f?9:7)+.15f+.32f*growth;
+                                for(int r=0;r<4;r++){
+                                    n[at]=normal;
+                                    u[at++]=new Vector2(leaf+(r==2?.47f:r==0?0:.21f),0);
+                                }
+                                index[nt++]=start;index[nt++]=start+1;index[nt++]=start+2;
+                                index[nt++]=start;index[nt++]=start+2;index[nt++]=start+3;
+                            }
+                        }
+                    }
                     Rail(top,side*(width*.5f+.004f),Vector3.up*.039f,face,reach,40+style);
                     Rail(top+face*(reach-.016f)-Vector3.up*rise,side*(width*.5f+.004f),Vector3.up*(rise-.003f),face,.034f,41+style);
                     Rail(top-Vector3.up*(2*rise+.012f)+face*(reach-.013f),side*(width*.5f-.025f),Vector3.up*.012f,face,.031f,42+style);
@@ -148,7 +240,8 @@ namespace VRRacing.Desktop
             if(at!=limit||nt!=index.Length)return;
             m.vertices=v;m.normals=n;m.uv=u;m.triangles=index;
             if(high)Upper+=windows;else {Shops+=windows;Blades+=countBlades;}
-            DetailTriangles+=profiles*faces.Length/3;
+            boxes+=boxesHere;seats+=seatsHere;
+            DetailTriangles+=profiles*faces.Length/3+boxesHere*leaves*2;
         }
         // World-space folds. Two non-repeating ridge lines above the
         // city. The near skirt stays outside the driveable course.
@@ -194,6 +287,7 @@ namespace VRRacing.Desktop
             material=new Material(shader);draw.sharedMaterial=material;
             draw.shadowCastingMode=ShadowCastingMode.Off;draw.receiveShadows=false;
             draw.lightProbeUsage=LightProbeUsage.Off;draw.reflectionProbeUsage=ReflectionProbeUsage.Off;
+            Debug.Log($"R180 planters={boxes} benches={seats} leafBlades={boxes*14} furnishingTriangles={48*boxes+30*seats}");
             Debug.Log($"R179 kerbs={kerbs} drains={drains} grips={Blades} addedTriangles={40*Blades}");
             Debug.Log($"R177 City canopy={Shops} blades={Blades} uprights={Upper+Shops} faces={DetailTriangles}");
             Debug.Log($"R172 city upper={Upper} shops={Shops} trim={DetailTriangles} ridges={RidgeTriangles}");

@@ -17,11 +17,12 @@ Shader "VRRacing/NewR10/Cluster"{
     float4 _Data,_Shift,_R179Signals;
    CBUFFER_END
    float _R148Unlit;
+   float4 _R144Source;
    float lineSeg(float2 p,float2 a,float2 b){
     float2 d=b-a;
     return length(p-a-saturate(dot(p-a,d)/dot(d,d))*d);
    }
-   float digit(float2 p,int val){
+   float digit(float2 p,int val,float2 fw){
     int mask=val==0?63:val==1?6:val==2?91:val==3?79:val==4?102:val==5?109:val==6?125:val==7?7:val==8?127:111;
     float d=1;
     if(mask&1)d=min(d,lineSeg(p,float2(.21,.92),float2(.79,.92)));
@@ -31,10 +32,11 @@ Shader "VRRacing/NewR10/Cluster"{
     if(mask&16)d=min(d,lineSeg(p,float2(.16,.14),float2(.16,.44)));
     if(mask&32)d=min(d,lineSeg(p,float2(.16,.55),float2(.16,.86)));
     if(mask&64)d=min(d,lineSeg(p,float2(.21,.50),float2(.79,.50)));
-    return 1-smoothstep(.055,.107,d);
+    return R180Glyph(d,fw);
    }
    float gearGlyph(float2 p,int gear){
-    if(gear>0)return digit(p,gear);
+    float2 fw=fwidth(p);
+    if(gear>0)return digit(p,gear,fw);
     float d=lineSeg(p,float2(.18,.1),float2(.18,.9));
     if(gear==0){
      d=min(d,lineSeg(p,float2(.82,.1),float2(.82,.9)));
@@ -45,10 +47,11 @@ Shader "VRRacing/NewR10/Cluster"{
      d=min(d,lineSeg(p,float2(.18,.52),float2(.81,.52)));
      d=min(d,lineSeg(p,float2(.31,.52),float2(.85,.1)));
     }
-    return 1-smoothstep(.055,.107,d);
+    return R180Glyph(d,fw);
    }
    float speedUnit(float2 uv){
     float2 p=(uv-float2(.264,.116))*float2(16.5,7.8);
+    float2 fw=fwidth(p);
     int letter=(int)floor(p.x);
     if(letter<0||letter>3||p.y<0||p.y>1)return 0;
     p.x=frac(p.x);
@@ -67,7 +70,7 @@ Shader "VRRacing/NewR10/Cluster"{
      d=min(lineSeg(p,bl,tl),lineSeg(p,br,tr));
      d=min(d,lineSeg(p,float2(.19,.5),float2(.81,.5)));
     }
-    return 1-smoothstep(.075,.19,d);
+    return R180Stroke(d,.131,clamp(max(.67*fw.x,fw.y),.075,.32));
    }
    half4 speedFace(float2 uv){
     float2 edge=abs((uv-.5)*float2(2.30,1))-float2(1.035,.377);
@@ -79,12 +82,13 @@ Shader "VRRacing/NewR10/Cluster"{
     int value=(int)clamp(round(_Data.x),0,999);
     int columns=value>=100?3:value>=10?2:1;
     float2 p=float2((uv.x-.075)/.204-(3-columns)*.5,(uv.y-.267)/.596);
+    float2 fw=fwidth(p);
     int place=(int)floor(p.x);
     float numeral=0;
     if(place>=0&&place<columns){
      int remaining=columns-1-place;
      int divisor=remaining==2?100:remaining==1?10:1;
-     numeral=digit(float2(frac(p.x),p.y),((uint)value/(uint)divisor)%10u);
+     numeral=digit(float2(frac(p.x),p.y),((uint)value/(uint)divisor)%10u,fw);
     }
     float unitInk=speedUnit(uv);
     float split=(1-smoothstep(.004,.012,abs(uv.x-.717)))
@@ -106,6 +110,14 @@ Shader "VRRacing/NewR10/Cluster"{
         (1-smoothstep(.13,.24,abs(frac(feet.y*2)-.5)));
     colour=lerp(colour,(feet.y>.5?float3(.22,.86,.66):float3(.98,.11,.04))*
         (.09+.79*smoothstep(-.02,.02,foot-feet.x)),band);
+    // Graduated repeater above the speed, showing calibrated needle travel.
+    float u=(uv.x-.105)/.555;
+    float du=max(.0005,fwidth(u));
+    float stepMark=R180Scale(u*10,du*10,.22);
+    float top=R180Stroke(abs(uv.y-.887),.015,fwidth(uv.y));
+    float arc=top*stepMark*step(0,u)*step(u,1);
+    float power=1-smoothstep(_Data.y-du,_Data.y+du,u);
+    colour=lerp(colour,lerp(float3(.135,.152,.164),float3(.88,.438,.087),power),arc);
     float3 accent=lerp(float3(.98,.46,.12),float3(1,.14,.05),smoothstep(.86,1,_R179Signals.x));
     return half4(lerp(colour,accent,gear),1);
    }
@@ -116,7 +128,7 @@ Shader "VRRacing/NewR10/Cluster"{
      float f=saturate(_Data.y);
      float3 on=x>.75?float3(.22,.78,1):float3(.99,.09,.008);
      float3 offColour=float3(.015,.019,.026);
-     return half4(lerp(f>0&&x<=f?on:offColour,offColour,_R148Unlit),1);
+     return half4(lerp(f>0&&x<=f?R180Light(on,R180Dark(_R144Source.w)):offColour,offColour,_R148Unlit),1);
     }
     float2 uv=i.uv;
     if(uv.x<1.1){
@@ -127,15 +139,17 @@ Shader "VRRacing/NewR10/Cluster"{
      float d=lineSeg(p,-.17*a,.856*a);
      float r=length(p);
      float width=lerp(.046,.019,saturate(along*1.17));
+     float px=clamp(length(fwidth(p))*.71,.005,.093);
+     width=max(width,px*.48);
      clip(max(width-d,.115-r));
      float3 hand=lerp(float3(1,.155,.026),float3(1,.65,.31),1-smoothstep(.002,.010,d));
      float3 hub=lerp(.038.xxx,.29.xxx,saturate(.36+4*p.y));
      hub*=1-.8*smoothstep(.081,.099,r);
-     return half4(lerp(r<.115?hub:hand,float3(.018,.008,.005),_R148Unlit),1);
+     return half4(lerp(R180Light(r<.115?hub:hand,R180Dark(_R144Source.w)),float3(.018,.008,.005),_R148Unlit),1);
     }
     if(uv.x<3.1){
      float3 display=speedFace(uv-float2(2,0)).rgb;
-     return half4(R178Lens(lerp(display,float3(.006,.009,.012),_R148Unlit),uv-float2(2,0),i.ws,i.n,false),1);
+     return half4(R178Lens(lerp(display,float3(.006,.009,.012),_R148Unlit),uv-float2(2,0),i.ws,i.n,false,_R144Source.w,1-_R148Unlit),1);
     }
     float3 casing=float3(.022,.024,.026)*(.78+.28*saturate(i.n.y));
     return half4(casing,1);

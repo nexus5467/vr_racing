@@ -39,11 +39,21 @@ float3 R156Reflection(float3 env,float3 dye,float metal,float coat,float clear,f
 // NEW R14.32. Two interfaces, a clean 1.51 IOR dielectric on top
 // of the pigment. Both traversals of the lacquer attenuate the lower layer.
 float3 R172Clear(float3 env,float3 dye,float metal,float clear,float edge,float footprint){
-    float transmission=1-(.0413+.9587*edge*edge*edge*edge*edge);
+    // NEW R14.40. Unpolarised specular power at the air/varnish
+    // interface (IOR 1.51). Preserve a neutral shoulder as the view
+    // crosses a compound curve. Only the buried reflector takes dye.
+    float cosine=saturate(1-edge);
+    float g=sqrt(1.2801+cosine*cosine);
+    float2 incident=cosine*float2(1,2.2801);
+    float2 r=(incident-g)/(incident+g);
+    float F=.5*dot(r,r);
+    float transmission=1-F;
+    // Two transits through the film, with a longer coloured path on
+    // the shoulders. No additional probe tap on either camera path.
     float3 under=(.018+.115*metal)*dye*transmission*transmission;
-    // Spread only the clear interface where the normal field changes rapidly.
- float aa=rsqrt(1+min(4.2,185*footprint));
-    float3 varnish=env*((1-transmission)*(.51+.59*aa)+under*(.91+.09*aa));
+    under*=lerp(float3(1,1,1),.84+.16*dye,1-cosine*cosine);
+    float aa=rsqrt(1+min(4.2,185*footprint));
+    float3 varnish=env*(F*(.53+.50*aa)+under*(.91+.09*aa));
     return lerp(env*.026,varnish,clear);
 }
 // Colourless top film and a sparse pigment layer. Reuse the filtered,

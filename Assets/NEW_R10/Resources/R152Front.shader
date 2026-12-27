@@ -35,6 +35,12 @@ Shader "VRRacing/R152/Front optics"
     if(_RoadSet>.5)R167Bend(o.p,o.n,7);
     o.pos=TransformWorldToHClip(o.p);
     o.uv=i.uv;
+    // NEW R14.40. The 812 ribbon and indicator have unused disk UVs.
+    // Project the guide in fixed housing space in both race and showroom.
+    if(i.uv.z>13.5 && i.uv.z<15.5){
+        float3 lamp=i.p.xyz+float3(-.006969452,.05169989,.016266823)*_RoadSet;
+        o.uv.x=dot(lamp.yz-float2(.618,2.173),float2(28.,-59.));
+    }
     o.side=i.p.x<0?-1:1;
     o.turn=i.p.x<0?_RoadSignals.z:_RoadSignals.w;
     return o;
@@ -115,7 +121,8 @@ Shader "VRRacing/R152/Front optics"
             float radial=dot(uv,uv);
             uv*=.78+.13*min(1,radial);
             float rho=length(uv);
-            float halo=exp2(-36*abs(rho-.667));
+            float aperture=max(.006,.6*fwidth(rho));
+            float halo=exp2(-abs(rho-.667)/(.027+aperture))*(.027/(.027+aperture));
             float pupil=1-smoothstep(.06,.58,rho);
             float shoulder=pow(saturate(d),3);
             float2 glintUV=q-(-.37*eye.xy+float2(-.19,.29));
@@ -124,8 +131,13 @@ Shader "VRRacing/R152/Front optics"
             float gate=saturate((eye.z+.18)*2.15);
             float2 sep=float2(q.x*1.9,q.y*2.1);
             float twin=exp2(-53*dot(sep+eye.xy,sep+eye.xy));
-            float cut=1-smoothstep(.017,.049,abs(uv.y+.132-.11*uv.x));
-            float arc=exp2(-54*abs(rho-.81));
+            // The knife edge of a stepped low-beam shield sits behind
+            // the curved glass. Fade the projected bevel below pixel size.
+            float shield=uv.y+.155-.082*smoothstep(-.11,.07,uv.x);
+            float blur180=max(.006,.53*fwidth(shield));
+            float cut=(1-smoothstep(.009,.029+blur180,abs(shield)))*(.037/(.037+blur180));
+            float pass180=smoothstep(-blur180,.023+blur180,shield);
+            float arc=exp2(-abs(rho-.81)/(.019+aperture))*(.019/(.019+aperture));
             float inner=1-smoothstep(.22,.47,rho);
             float coat=saturate(.54+.45*r.y);
             c=float3(.004,.012,.029)+env*(.17+.31*shoulder);
@@ -138,7 +150,8 @@ Shader "VRRacing/R152/Front optics"
             c=lerp(c,c*float3(.55,.65,.76),pupil*.64);
             c+=coating*bloom*(.26+.58*arcStop)+ice*cut*(.16+.24*on.y)*pupil;
             c+=ice*exp2(-86*dot(glintUV+float2(.20,-.12),glintUV+float2(.20,-.12)))*.36;
-            c+=ice*on.y*(.173+1.25*inner+.29*halo);
+            c*=.77+.23*pass180;
+            c+=ice*on.y*(.153+(.56+.91*pass180)*inner+.29*halo);
             float3 ar=lerp(float3(.71,.33,.97),float3(.24,.94,1),saturate(.14+.83*facing));
             float ring=1-smoothstep(.018,.039+fwidth(d),abs(d-.866));
             c*=gate*(1-.69*fres);
@@ -147,8 +160,18 @@ Shader "VRRacing/R152/Front optics"
         }
         if(k==12)c=.19*env+ice*(.133+.52*on.y+.108*_RoadSet);
         if(k==13)c=.024+.33*env;
-        if(k==14)c=ice*(.17+.31*_RoadSet+on.y*.56)+.24*env;
-        if(k==15)c=gold*(.13+1.24*on.x)+.16*env;
+        if(k==14 || k==15){
+            // Recessed dies feed a continuous guide. The bright centre
+            // and dark bridges average back to a strip at oblique angles.
+            float phase=q.x*(k==14?1.:1.77);
+            float dist=abs(frac(phase)-.5);
+            float aa180=fwidth(phase);
+            float resolve=1-smoothstep(.095,.55,aa180);
+            float cell=1-smoothstep(.035,.32,dist);
+            float diffuser=1+resolve*(cell-.355)*.78;
+            float3 energy=k==14?ice*(.17+.31*_RoadSet+on.y*.56):gold*(.13+1.24*on.x);
+            c=energy*diffuser*(.79+.21*facing)+env*(.138+.22*f);
+        }
         return half4(_RoadSet>.5?R167Cracked(c,i.p,7):c,1);
     }
     if(k==1) c=.052+.72*env;

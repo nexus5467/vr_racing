@@ -27,25 +27,81 @@ float3 R178Binding(float3 hide,float3 thread,float3 p,float code,int model){
     }
     return hide;
 }
-// The lens keeps its environment when the electrics are switched off.
-// Reflected energy is limited over the indicia, including the shift lamps.
 #ifdef VRR_R10_LIGHT
-float3 R178Lens(float3 ink,float2 uv,float3 ws,float3 normal,bool roundFace){
+// NEW R14.40. Average a strip over the local pixel. Use the unfurled
+// coordinate for the footprint so adjacent digits do not broaden at seams.
+float R180Stroke(float d,float halfWidth,float footprint){
+    float w=max(.014,footprint*.53);
+    return min(saturate((halfWidth+w-d)/ (2*w)),halfWidth/w);
+}
+float R180Glyph(float d,float2 footprint){
+    float fw=clamp(max(footprint.x*.71,footprint.y),.046,.262);
+    return R180Stroke(d,.081+.031*fw,fw);
+}
+// The period is measured in ticks per screen pixel. Minor marks approach
+// their mean duty while long marks remain anchored to the actual angles.
+float R180Scale(float phase,float pitch,float duty){
+    float d=abs(frac(phase+.5)-.5);
+    float resolved=R180Stroke(d,duty*.5,clamp(pitch,.04,.55));
+    return lerp(resolved,duty,smoothstep(.42,.86,pitch));
+}
+float R180Ticks(float sweep,float divs,float majors,float radius,float footprint,float span){
+    float coverage=footprint/max(.46,radius)/span;
+    float fine=R180Scale(sweep*divs,coverage*divs,.204);
+    float thick=R180Scale(sweep*majors,coverage*majors,.083);
+    float fade=smoothstep(-coverage,coverage,sweep)*(1-smoothstep(1-coverage,1+coverage,sweep));
+    float outer=1-smoothstep(.898-footprint*.53,.898+footprint*.53,radius);
+    float minor=fine*smoothstep(.788-footprint*.53,.788+footprint*.53,radius);
+    float major=thick*smoothstep(.667-footprint*.53,.667+footprint*.53,radius);
+    return max(minor,major)*fade*outer;
+}
+// _R144Source.w already follows the cabin's time-filtered tunnel, ocean,
+// twilight and roof lighting. Its value is identical for left and right eyes.
+float R180Dark(float dark){
+    return smoothstep(.09,.966,saturate(dark));
+}
+float3 R180Light(float3 rgb,float dark){
+    // Preserve warning hues. Dim luminous white more than dark markings.
+    float peak=max(rgb.r,max(rgb.g,rgb.b));
+    float dim=.17+.23*smoothstep(.12,.79,peak);
+    #if defined(UNITY_STEREO_INSTANCING_ENABLED) || defined(UNITY_STEREO_MULTIVIEW_ENABLED)
+        dim+=.038;
+    #endif
+    return rgb*(1-dim*dark);
+}
+// Single layer optical approximation. Bevel and gasket are tied to lens
+// coordinates. The reflection depends on the current eye in world space.
+float3 R178Lens(float3 ink,float2 uv,float3 ws,float3 normal,bool roundFace,float darkness,float power){
+    float dark=R180Dark(darkness);
     float3 v=GetWorldSpaceNormalizeViewDir(ws);
     float3 n=SafeNormalize(normal);
     float2 q=uv*2-1;
-    float radius=roundFace?length(q):max(abs(q.x),abs(q.y));
-    float edge=smoothstep(.714,.997,radius);
-    float lip=1-smoothstep(.008,.046,abs(radius-.904));
+    float2 a=abs(q);
+    float2 b=a-.802;
+    float radius=roundFace?length(q):length(max(0,b))+min(max(b.x,b.y),0)+.802;
+    float fw=clamp(fwidth(radius),.012,.18);
+    float edge=smoothstep(.763,.998,radius);
+    float lip=R180Stroke(abs(radius-.943),.017,fw);
+    float gasket=R180Stroke(abs(radius-.883),.022,fw);
     float grazing=Pow4(1-saturate(abs(dot(n,v))));
     float3 ray=reflect(-v,n);
-    float strip=abs(.31-ray.y-.18*ray.x-.34*q.y+.057*q.x);
-    float falloff=1-smoothstep(.012,.212,strip);
-    float3 env=min(R10Env(ray,2.28),1.28);
-    float3 daylight=R10Night()*lerp(1,.16,_R171Night.x);
-    float3 glass=env*(.014+.036*grazing+.012*edge);
-    glass+=float3(.76,.92,1)*daylight*(.014*falloff+.045*lip+.004*edge);
-    return ink*(1-.18*edge)+glass*(1-.78*saturate(max(ink.x,max(ink.y,ink.z))));
+    float3 env=min(R10Env(ray,2.34+fw*3),1.12);
+    float3 sky=R10Night()*lerp(1,.19,dark);
+    float bow=.074*q.x*q.x+.12*q.y-.042*q.x;
+    float strip=abs(.31-ray.y-.18*ray.x-.24*q.y+bow);
+    float veil=1-smoothstep(.012,.213,strip);
+    float glint=R180Stroke(abs(strip-.15),.012,fw);
+    float3 glass=env*(.012+.071*grazing+.016*edge);
+    glass+=float3(.74,.92,1)*sky*(.021*veil+.009*glint+.065*lip+.004*edge);
+    float value=max(ink.x,max(ink.y,ink.z));
+    float protect=smoothstep(.028,.375,value);
+    float shadow=(.29*edge+.42*gasket)*(1-.92*protect);
+    // Edge-lit diffuser, powered only with the instruments. Never bloom
+    // into other panels or onto the windscreen.
+    float spill=(.004+.026*smoothstep(.21,.935,radius))*(1-smoothstep(.90,.98,radius));
+    float3 lit=R180Light(ink,dark)*(1-shadow);
+    lit+=float3(.36,.65,.87)*power*dark*spill*(1-protect);
+    return lit+glass*(1-.92*protect);
 }
 #endif
 #endif

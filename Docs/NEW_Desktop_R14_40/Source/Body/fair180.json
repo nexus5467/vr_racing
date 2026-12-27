@@ -1,0 +1,82 @@
+{
+  "R174Studio": {
+    "vertices": 107433,
+    "triangle_count": 202316,
+    "locked_vertices": 52107,
+    "changed_above_0.01_deg": 47474,
+    "max_rotation_deg": 0.6720949976895663,
+    "hood_deck": {
+      "sample": 27123,
+      "residual_P95": [
+        0.002151018143373737,
+        0.0020611972912758726
+      ]
+    },
+    "flank": {
+      "sample": 12795,
+      "residual_P95": [
+        0.00404085785503498,
+        0.0038869492064380596
+      ]
+    },
+    "quarter_bumpers": {
+      "sample": 60541,
+      "residual_P95": [
+        0.0015178949913903909,
+        0.0014207546004744679
+      ]
+    },
+    "all_incl_pinned_neighbours": {
+      "sample": 115359,
+      "residual_P95": [
+        0.0025513865761894274,
+        0.0025190779971172514
+      ]
+    },
+    "rms": [
+      0.001743982227702919,
+      0.001615610258224382
+    ],
+    "sha256": "0103af03e5dd82f9c3fb49046709636d4b877d9b5812085556060659739c7dcb"
+  },
+  "R174Driver": {
+    "vertices": 82852,
+    "triangle_count": 153178,
+    "locked_vertices": 50079,
+    "changed_above_0.01_deg": 27046,
+    "max_rotation_deg": 0.6720951711883716,
+    "hood_deck": {
+      "sample": 15611,
+      "residual_P95": [
+        0.0035982341115762817,
+        0.00341310538933778
+      ]
+    },
+    "flank": {
+      "sample": 7421,
+      "residual_P95": [
+        0.006567854769848109,
+        0.006100992872481393
+      ]
+    },
+    "quarter_bumpers": {
+      "sample": 32493,
+      "residual_P95": [
+        0.0021108443368661077,
+        0.0020083188733316607
+      ]
+    },
+    "all_incl_pinned_neighbours": {
+      "sample": 68912,
+      "residual_P95": [
+        0.004361519357999522,
+        0.004276240441983431
+      ]
+    },
+    "rms": [
+      0.0024169781689530323,
+      0.0022647305137680593
+    ],
+    "sha256": "658df9146b58880e81225e9e8cea7db74b57afc40c2e8a64a2acb48fad9dcc5d"
+  }
+}

@@ -74,7 +74,7 @@ Shader "VRRacing/R11/Heritage"
                 return length(p - a - direction * saturate(dot(p-a, direction) / dot(direction, direction)));
             }
 
-            float Digit(float2 p, int number)
+            float Digit(float2 p, int number, float2 fw)
             {
                 int mask = number == 0 ? 63 : number == 1 ? 6 : number == 2 ? 91 : number == 3 ? 79 :
                            number == 4 ? 102 : number == 5 ? 109 : number == 6 ? 125 : number == 7 ? 7 :
@@ -87,12 +87,13 @@ Shader "VRRacing/R11/Heritage"
                 if (mask & 16) d = min(d, Segment(p, float2(.17,.15), float2(.17,.44)));
                 if (mask & 32) d = min(d, Segment(p, float2(.17,.56), float2(.17,.85)));
                 if (mask & 64) d = min(d, Segment(p, float2(.22,.50), float2(.78,.50)));
-                return 1 - smoothstep(.055, .112, d);
+                return R180Glyph(d,fw);
             }
 
             float Gear(float2 p)
             {
-                if (_Data.z > 0) return Digit(p, (uint)_Data.z % 10u);
+                float2 fw=fwidth(p);
+                if (_Data.z > 0) return Digit(p, (uint)_Data.z % 10u,fw);
                 float2 left = float2(.18, .12);
                 float2 top = float2(.18, .87);
                 float2 right = float2(.82, .12);
@@ -110,17 +111,18 @@ Shader "VRRacing/R11/Heritage"
                     d = min(d, Segment(p, float2(.18, .49), float2(.82, .49)));
                     d = min(d, Segment(p, float2(.35, .49), right));
                 }
-                return 1 - smoothstep(.052, .105, d);
+                return R180Glyph(d,fw);
             }
 
             float Number(float2 p, int value, int digits)
             {
                 float column = p.x * digits;
+                float2 fw=fwidth(float2(column,p.y));
                 int cell = (int)floor(column);
                 if (cell < 0 || cell >= digits || p.y < 0 || p.y > 1) return 0;
                 int place = digits - cell - 1;
                 int divisor = place == 3 ? 1000 : place == 2 ? 100 : place == 1 ? 10 : 1;
-                return Digit(float2(frac(column), p.y), ((uint)value / (uint)divisor) % 10u);
+                return Digit(float2(frac(column), p.y), ((uint)value / (uint)divisor) % 10u,fw);
             }
 
             // Five rows of three pixels, ordered from the top left.
@@ -157,17 +159,15 @@ Shader "VRRacing/R11/Heritage"
                 clip(1 - r);
                 float tilt = atan2(p.x, p.y);
                 float sweep = (tilt + 2.37) / 4.74;
-                float px=clamp(length(fwidth(p)),.014,.21);
-                float spacing = abs(frac(sweep * 24 + .5) - .5);
-                float major = 1 - step(.12, abs(frac(sweep * 6 + .5) - .5));
-                float ticks = (1 - smoothstep(.06, .17, spacing)) * step(0, sweep) * step(sweep, 1);
-                ticks *= smoothstep(lerp(.78, .67, major), lerp(.81, .72, major), r) * (1 - smoothstep(.89, .92, r));
+                float px=clamp(length(fwidth(p))*.707,.007,.18);
+                float ticks=R180Ticks(sweep,24,6,r,px,4.74);
+                float bead=R180Stroke(abs(r-.935),.0125,px);
                 float amount = kind == 10 ? saturate(.5 + _Motion.z / 110) : kind == 13 ? _Data.y : _Motion.w;
                 float angle = lerp(-2.37, 2.37, saturate(amount));
                 float2 pointer = float2(sin(angle), cos(angle));
-                float needle = 1 - smoothstep(.029, .048, Segment(p, -.17*pointer, .70*pointer));
+                float needle = R180Stroke(Segment(p, -.17*pointer, .70*pointer),max(.036,px*.33),px);
                 float hub = 1 - smoothstep(.076, .105, r);
-                float3 face = lerp(float3(.011,.015,.017), ink * .75, ticks);
+                float3 face = lerp(float3(.011,.015,.017), ink * .86, ticks)+ink*bead*.32;
                 if(kind==10){
                     // PG86. A centred tell-tale sweeps to the side of the slide.
                     float fromZero=abs(sweep-.5);
@@ -210,13 +210,14 @@ Shader "VRRacing/R11/Heritage"
                 float3 sky=lerp(float3(.026,.072,.104),float3(.065,.19,.228),saturate(axis));
                 float3 soil=lerp(float3(.174,.091,.041),float3(.062,.039,.017),saturate(-axis));
                 float3 color=lerp(soil,sky,smoothstep(-.013,.013,axis));
-                float marks=(1-smoothstep(.039,.108,abs(frac(axis*4+.5)-.5)))*
+                float marks=R180Scale(axis*4,4*fwidth(axis),.146)*
                     (1-smoothstep(.21,.28,abs(q.x)))*(1-smoothstep(.67,.751,r));
-                float horizon=1-smoothstep(.014,.039,abs(axis));
+                float horizon=R180Stroke(abs(axis),.028,fwidth(axis));
                 color=lerp(color,ink*.83,max(horizon,marks*.59));
                 float arc=abs(atan2(p.x,p.y));
-                float major=1-smoothstep(.032,.096,abs(frac(arc*1.90986+.5)-.5));
-                float tick=1-smoothstep(.071,.209,abs(frac(arc*5.72958+.5)-.5));
+                float px=clamp(length(fwidth(p))*.707,.007,.18);
+                float major=R180Scale(arc*1.90986,px*2.18,.127);
+                float tick=R180Scale(arc*5.72958,px*6.55,.273);
                 tick*=step(arc,1.086)*smoothstep(.838-.098*major,.887-.098*major,r);
                 float caret=(1-smoothstep(.018,.043,abs(q.x)-.55*(.85-q.y)))*step(.686,q.y)*step(q.y,.85);
                 color=lerp(color,.86.xxx,tick);
@@ -259,6 +260,8 @@ Shader "VRRacing/R11/Heritage"
                     float3 hue=uv.x<.5?float3(.97,.188,.069):float3(.12,.84,.54);
                     float x=abs(uv.x-.5);
                     float track=step(.029,x)*step(x,.45)*(1-smoothstep(.039,.071,abs(uv.y-.835)));
+                    float marks=R180Scale((x-.029)*9.50,9.50*fwidth(uv.x),.091);
+                    screen+=ink*.40*marks*step(.021,x)*step(x,.457)*R180Stroke(abs(uv.y-.746),.022,fwidth(uv.y));
                     screen+=track*hue*(.114+.816*smoothstep(x-.013,x+.013,.029+travel*.421));
                     float2 p=(uv-float2(.063,.218))/float2(.551,.464);
                     float speedMark=Number(p,(int)clamp(round(_Data.x),0,999),3);
@@ -271,7 +274,7 @@ Shader "VRRacing/R11/Heritage"
                 float rev = _Motion.w;
                 float2 row = (uv - float2(.055,.73)) / float2(.89,.18);
                 float segment = floor(row.x * 14);
-                float bar = BoxMask(row, 0, 1) * step(.15, frac(row.x * 14));
+                float bar = BoxMask(row, 0, 1) * R180Scale(row.x*14-.575,fwidth(row.x)*14,.85);
                 float enabled = step(segment, rev * 14 - .16);
                 float3 led = lerp(ink, float3(1,.095,.023), step(11, segment) * step(kind,11));
                 screen += bar * lerp(ink*.11, led, enabled);
@@ -342,7 +345,7 @@ Shader "VRRacing/R11/Heritage"
                 else if (kind == 10 || kind == 13 || kind == 17) reading = Dial(input.uv, input.color.rgb, kind);
                 else reading = Panel(input.uv, input.color.rgb, kind);
                 bool lens = kind == 10 || kind == 13 || kind == 14 || kind == 17;
-                return half4(R178Lens(lerp(reading, float3(.006,.009,.012), _R148Unlit),input.uv,input.world,input.normal,lens), 1);
+                return half4(R178Lens(lerp(reading, float3(.006,.009,.012), _R148Unlit),input.uv,input.world,input.normal,lens,_R144Source.w,1-_R148Unlit), 1);
             }
 
             ENDHLSL

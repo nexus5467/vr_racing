@@ -231,6 +231,8 @@ public class HollowRiftTeleportVR : MonoBehaviour
         if (CityGate && enteringPlayer)
         {
             cityArrival = enteringPlayer.GetComponent<Rigidbody>();
+            if (teleportDestination)
+                VRRacing.Desktop.R09Detail.PrepareArrival(teleportDestination.position,transitionDuration);
             VRRacing.Desktop.R161Trace.End("city.enter",VRRacing.Desktop.R161Trace.Now);
         }
         _overlayMat.SetFloat(PropProgress, 0f);
@@ -304,7 +306,11 @@ public class HollowRiftTeleportVR : MonoBehaviour
                 rb.velocity = teleportDestination.forward * speed;
                 rb.WakeUp();
             }
-            playerTransform.SetPositionAndRotation(teleportDestination.position, teleportDestination.rotation);
+            // With interpolation enabled the rendered pose may still be on the old road.
+            // Keep the transform fallback, but don't dirty an already synchronized pose.
+            if (!rb || !playerTransform.position.Equals(teleportDestination.position) ||
+                !playerTransform.rotation.Equals(teleportDestination.rotation))
+                playerTransform.SetPositionAndRotation(teleportDestination.position, teleportDestination.rotation);
         }
 
         // 恢复裂隙状态

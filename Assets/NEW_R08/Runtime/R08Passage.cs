@@ -96,6 +96,36 @@ namespace VRRacing.Finale
             foreach(var item in sectors.Values)needed+=item.render.Count;
             if(hidden.Capacity<needed)hidden.Capacity=needed;
         }
+        // During the last deep tunnel the bridge is already hidden by
+        // OceanTunnelStreamer. Claim its force flags in small batches while
+        // the renderer is disabled. Restore on a reverse seek as well as on exit.
+        Sector stagedBridge;
+        int stageCursor;
+        void Coast(Vector3 at){
+            if(!hideEarlierScenery||at.x>-8020 || at.y>-38){
+                if(stagedBridge!=null)ReleaseStaged();
+                return;
+            }
+            if(stagedBridge==null){
+                var bridge=SceneManager.GetSceneByName("Bridge_Standalone");
+                if(!bridge.IsValid()||!sectors.TryGetValue(bridge.handle,out var target)||!target.ready)return;
+                stagedBridge=target;
+                stageCursor=0;
+            }
+            var list=stagedBridge.render;
+            int end=Mathf.Min(list.Count,stageCursor+40);
+            for(;stageCursor<end;stageCursor++){
+                var r=list[stageCursor];
+                if(!r||r.enabled||r.forceRenderingOff)continue;
+                r.forceRenderingOff=true;
+                hidden.Add(r);
+            }
+        }
+        void ReleaseStaged(){
+            stagedBridge=null;stageCursor=0;
+            foreach(var r in hidden)if(r)r.forceRenderingOff=false;
+            hidden.Clear();
+        }
         void Hide(Scene s)
         {
             if(!Earlier(s))return;
@@ -109,6 +139,7 @@ namespace VRRacing.Finale
                 }
                 sector.ready=true;
             }
+            // Keep the check for enabled exceptions and late arrivals.
             foreach(var r in sector.render){
                 if(!r||r.forceRenderingOff)continue;
                 r.forceRenderingOff=true;hidden.Add(r);
@@ -120,7 +151,7 @@ namespace VRRacing.Finale
         }
         void Restore()
         {
-            foreach(var r in hidden)if(r)r.forceRenderingOff=false;
+            ReleaseStaged();
             foreach(var a in muted)if(a)a.mute=false;
             hidden.Clear();muted.Clear();
             if(cam&&Mathf.Approximately(cam.farClipPlane,7400))cam.farClipPlane=before;
@@ -154,11 +185,13 @@ namespace VRRacing.Finale
             if(!t)return;
             Vector3 q=transform.InverseTransformPoint(t.position);
             bool inRange=q.z>28&&q.z<4490&&Mathf.Abs(q.x)<1780&&q.y>-130&&q.y<1750;
+            if(!Inside&&!inRange)Coast(t.position);
             if(!wasRunning||inRange!=Inside){
                 double t0=VRRacing.Desktop.R161Trace.Now;
                 wasRunning=true;Inside=inRange;
                 foreach(var r in local)if(r)r.forceRenderingOff=!Inside;
                 if(!Inside){Restore();return;}
+                VRRacing.Desktop.R161Trace.End("finale.prepared",t0,hidden.Count);
                 last=q;
                 if(hideEarlierScenery)for(int i=0;i<SceneManager.sceneCount;i++)Hide(SceneManager.GetSceneAt(i));
                 VRRacing.Desktop.R161Trace.End("finale.switch",t0,hidden.Count);

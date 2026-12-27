@@ -42,6 +42,18 @@ namespace VRRacing.Desktop
         int startIndex,mode=-1;
         bool inFinale;
         int portalScan;
+        // NEW R14.40. A committed gate has two visible neighbourhoods until the cut.
+        // Share the normal cursor. Don't enable distant props by scanning all 10k at once.
+        static R09Detail active;
+        Vector3 destination;
+        float until;
+        int prepared,arrivalCount;
+        internal static void PrepareArrival(Vector3 point,float seconds){
+            if(!active || !active.isActiveAndEnabled)return;
+            active.destination=point;
+            active.until=Time.time+Mathf.Max(0,seconds)+.25f;
+            active.prepared=active.arrivalCount=0;
+        }
         Vector3 last;
         public int VisualMeshes => visited.Count;
         public int Registrations => parts.Count;
@@ -52,7 +64,7 @@ namespace VRRacing.Desktop
 
         public void Prepare(R09AudioBank settings,XrViewDirector cameras)
         {
-            bank=settings;view=cameras;audioDirector=GetComponent<R09Soundscape>();
+            active=this;bank=settings;view=cameras;audioDirector=GetComponent<R09Soundscape>();
             SceneManager.sceneLoaded+=Loaded;
             for(int i=0;i<SceneManager.sceneCount;i++)Loaded(SceneManager.GetSceneAt(i),LoadSceneMode.Additive);
         }
@@ -193,7 +205,18 @@ namespace VRRacing.Desktop
             int level=R160Quality.Tier;
             float rangeSq=level==0?.64f:level==2?1.21f:1;
             int steps=jump?n:Mathf.Min(n,Mathf.Max(level==0?336:420,n/(level==0?12:10)));
-            if(peakArrival){
+            bool approach=until>0&&Time.time<=until&&!jump;
+            if(approach)prepared+=steps;
+            bool covered=peakArrival&&Time.time<=until&&prepared>=n&&(p-destination).sqrMagnitude<625;
+            if(jump){
+                if(peakArrival)R161Trace.End(covered?"ridge.ready":"ridge.fallback",R161Trace.Now,arrivalCount);
+                until=0;
+            }
+            if(covered){
+                // The far city can sleep over ordinary passes. Keep the arrival
+                // road and all physics on the original schedule.
+                steps=Mathf.Min(n,Mathf.Max(420,n/10));
+            }else if(peakArrival){
                 steps=(n+1)/2;
                 portalScan=n-steps;
             }else if(portalScan>0){
@@ -209,12 +232,17 @@ namespace VRRacing.Desktop
                 int end=Mathf.Min(startIndex+steps,cell*Block+cluster.count);
                 steps-=end-startIndex;
                 int asleep=cluster.sleeping;
-                if(asleep==cluster.count && !cluster.extent.Contains(p)){
+                if(asleep==cluster.count && !cluster.extent.Contains(p) && (!approach||!cluster.extent.Contains(destination))){
                     startIndex=end;continue;
                 }
                 while(startIndex<end){
                     var it=parts[startIndex++];
                     float d=(p-it.center).sqrMagnitude;
+                    if(approach&&!it.additive){
+                        float target=(destination-it.center).sqrMagnitude;
+                        if(it.hidden&&target<it.back*rangeSq&&d>=it.back*rangeSq)arrivalCount++;
+                        d=Mathf.Min(d,target);
+                    }
                     if(it.hidden?d>=it.back*rangeSq:d<=it.away*rangeSq)continue;
                     if(!it.renderer)continue;
                     if(!it.hidden&&it.renderer.forceRenderingOff)continue;
@@ -230,6 +258,7 @@ namespace VRRacing.Desktop
         }
         void OnDestroy()
         {
+            if(active==this)active=null;
             SceneManager.sceneLoaded-=Loaded;
             foreach(var p in parts)if(p.hidden&&p.renderer)p.renderer.forceRenderingOff=false;
             Restore(cockpitOnly);Restore(exteriorOnly);

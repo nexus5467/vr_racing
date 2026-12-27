@@ -170,6 +170,8 @@ Shader "VRRacing/TrackSurface"
                 float3 result=0;
                 float3 origin=eye+ws;
                 float distanceXZ=dot(-eye.xz,axis);
+                float baseWidth=.269+.011*distanceXZ;
+                float poolScale=1-.22*pool;
                 int count=(int)_R171Night.z;
                 [loop] for(int j=0;j<count;j++){
                     float4 q=_R171P[j];
@@ -177,7 +179,11 @@ Shader "VRRacing/TrackSurface"
                     if(col.w<=0)continue;
                     if(q.w>7.5){
                         float facing=dot(_R159Frame[2].xyz,origin-q.xyz);
-                        col.w*=smoothstep(0,1.4,q.w<8.5?facing:-facing);
+                        float front=q.w<8.5?facing:-facing;
+                        // Identical across the eye: a projector facing away cannot
+                        // fill either the ground pool or the reflection lobe.
+                        [branch] if(front<=0)continue;
+                        col.w*=smoothstep(0,1.4,front);
                     }
                     float2 offset=q.xz-origin.xz;
                     float along=dot(offset,axis);
@@ -195,7 +201,9 @@ Shader "VRRacing/TrackSurface"
                     float y=max(.08,q.y-ws.y);
                     float scale=eye.y/(eye.y+y);
                     float x=transverse*scale+wobble;
-                    float width=(.269+.32*shop+.109*lamp-.103*car+.011*distanceXZ)*(1-.22*pool);
+                    float width=(baseWidth+.32*shop+.109*lamp-.103*car)*poolScale;
+                    // Exact horizontal support of the existing wet ellipse.
+                    [branch] if(groundD2>=groundR2 && abs(x)>1.668*width)continue;
                     float lengthM=.98+along*lerp(.203,.229,car);
                     float2 delta=float2(x/width,(distanceXZ-along*scale)/max(.2,lengthM));
                     float ellipse=dot(delta,delta);
