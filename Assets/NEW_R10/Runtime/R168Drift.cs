@@ -206,7 +206,10 @@ namespace VRRacing.Desktop
                 turnRate=Mathf.MoveTowards(turnRate,goal,dt*(soft?3.1f:5.6f));
                 float gain=p.response*(soft?.78f:1);
                 float err=(beta+dir*target)*Mathf.Deg2Rad;
-                float cap=soft?1.42f:p.yawLimit;
+                // NEW R14.44. Trim the upper end of the headset yaw assist.
+                // The tyre angles, steering curve and path-rate goal above
+                // are unchanged, including the first steering response.
+                float cap=soft?Mathf.Lerp(1.31f,1.21f,fast):p.yawLimit;
                 // If the chassis still yaws into the old bend after release,
                 // don't follow that stale heading rate against the driver's
                 // correction. Roll out once the lateral velocity has caught up.
@@ -222,6 +225,31 @@ namespace VRRacing.Desktop
                 float desired=Mathf.Clamp(courseYaw+gain*err-dir*neutralise,-cap,cap);
                 if(transfer>0)desired*=1-.69f*transfer;
                 float limit=(soft?7.5f:14f)*(wall?.38f:1);
+                if(soft&&!stop){
+                    // Release the old yaw request as soon as the driver
+                    // countersteers. Don't keep adding it until the rack
+                    // physically crosses centre, then abruptly reverse it.
+                    if(settling&&(digitalOpposite||opposing)&&turnBack>.22f){
+                        float ease=.22f*Mathf.Clamp01(release*23f);
+                        desired=dir*Mathf.Min(dir*desired,turnBack-ease);
+                    }
+                    // With the handbrake still down, start easing out of the
+                    // old turn during the digital rack's travel to centre.
+                    if(held&&!settling&&digitalOpposite&&turnBack>.22f)
+                        desired=dir*Mathf.Min(dir*desired,turnBack-.145f);
+                    // Grip recovery supplies part of the rotation. Reserve
+                    // full steering authority for the next bend and for rescue.
+                    if(abs<13f){
+                        // A transfer clears opposing immediately. Keep the
+                        // smaller assist across that instant, then open it
+                        // smoothly as the new shoulder takes the load.
+                        if(lockout>.015f)
+                            limit=Mathf.Lerp(4.05f,6.85f,Mathf.InverseLerp(.16f,.015f,lockout));
+                        else if(opposing&&held&&!settling)limit=4.25f;
+                        else if(settling||opposing)limit=5.65f;
+                        else if(turnBack>.48f)limit=6.85f;
+                    }
+                }
                 yawAccel=Mathf.Clamp((desired-yaw)*(correct?17:13),-limit,limit);
                 float speedErr=(turnRate-courseYaw)*speed;
                 lateral=Mathf.Clamp(speedErr*.85f+curve*dir*.46f,-curve,curve)*blend;
@@ -301,10 +329,36 @@ namespace VRRacing.Desktop
             var side=Vector3.Cross(up,v.normalized);
             body.AddForce((-Mathf.Sign(slip)*side*(5.075f)-v.normalized*1.75f)*x,ForceMode.Acceleration);
         }
+        // Keep the entry point for ordinary steering free of input filtering.
+        // Use only excess yaw acceleration during a grounded road turn.
+        // The next physics step sees the tyre response to this small torque.
+        bool haveRoadYaw;
+        float lastRoadYaw;
+        void EaseRoadTurn(float dt,float speed,float beta,float brake,bool wall,bool moving,R164Race race){
+            var flight=R161Flight.Current;
+            if(!moving||dt<=0||speed<6||wall||brake>.14f||Mathf.Abs(beta)>9f||
+               body.isKinematic||driver.FlightHold||R164Course.Relocated||catchWindow>0||
+               (race&&race.Finished)||(flight&&(flight.LockVehicle||flight.InAir||flight.LandingValve>.01f))){
+                haveRoadYaw=false;return;
+            }
+            var up=transform.up;
+            float yaw=Vector3.Dot(body.angularVelocity,up);
+            float change=haveRoadYaw?(yaw-lastRoadYaw)/dt:0;
+            lastRoadYaw=yaw;
+            haveRoadYaw=true;
+            float excess=Mathf.Abs(change)-3.25f;
+            // A contact spike, a steady bend or the onset of wheel lock
+            // must not generate an extra controller impulse.
+            if(excess<=0||excess>13f||Mathf.Abs(yaw)<.18f)return;
+            for(int i=0;i<4;i++)
+                if(!wheels[i]||!wheels[i].IsGrounded){haveRoadYaw=false;return;}
+            float trim=Mathf.Min(1.28f,excess*.30f)*Mathf.InverseLerp(.18f,.53f,Mathf.Abs(yaw));
+            body.AddTorque(-up*(Mathf.Sign(change)*trim),ForceMode.Acceleration);
+        }
         void OnEnable(){Current=this;}
 
         void OnDisable(){
-            catchWindow=0;
+            catchWindow=0;haveRoadYaw=false;
             WeightShift=AxleTransfer=0;ComfortLimited=false;
             if(Current==this)Current=null;
             if(m.dir!=0&&owner&&driver){RestoreTyres();driver.Steer.TCS=owner.normalGripTCS;}
@@ -321,7 +375,13 @@ namespace VRRacing.Desktop
         }
         internal bool Simulate(float dt,float speed,float beta,float courseYaw,float steer,float gas,float brake,
               bool hb,bool keyboardStart,float request,bool wall,bool moving){
-            if(m.dir==0&&!hb&&!keyboardStart)return false;
+            if(m.dir==0&&!hb&&!keyboardStart){
+                var ordinary=R164Race.Current;
+                if(ProtectedView(ordinary))EaseRoadTurn(dt,speed,beta,brake,wall,moving,ordinary);
+                else haveRoadYaw=false;
+                return false;
+            }
+            haveRoadYaw=false;
             int contacts=0;float slip=0;
             for(int i=0;i<4;i++){
                 var w=wheels[i];

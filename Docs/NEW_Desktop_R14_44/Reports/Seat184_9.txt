@@ -1,0 +1,141 @@
+R176 Hide 512x512 linear shared
+R174 812 lock seated 231 vertices
+R175 Crystal covers=True source=330/329 windscreen=True
+R174 812 R174Studio vertices=107433 triangles=202316
+R176 Coach slot=9 gallery=True faces=5964 anchorMM=0.062
+R177 panel PG86_Body gallery=True moved=771 normals=763 anchors=791/875
+R175 Coach PG86_Bumper_B_1 moved=321 normals=310 total=848 adjustedBase=68 maxMM=4.9311 frozen=10 limited=0
+R175 Coach PG86_Bumper_F_2 moved=652 normals=538 total=2311 adjustedBase=0 maxMM=0.0005 frozen=0 limited=0
+R175 Coach PG86_Hood_2 moved=172 normals=170 total=793 adjustedBase=0 maxMM=0.0112 frozen=0 limited=0
+R177 panel PG86_Trunk gallery=True moved=456 normals=462 anchors=526/526
+R175 Coach PG86_Wing_L moved=185 normals=179 total=592 adjustedBase=20 maxMM=6.3235 frozen=6 limited=0
+R175 Coach PG86_Wing_R moved=187 normals=181 total=588 adjustedBase=20 maxMM=6.3108 frozen=6 limited=0
+R177 COACH slot=9 gallery=True panels=2 moved=1227 normals=1225 cabin=3376
+R176 Coach slot=10 gallery=True faces=3892 anchorMM=0.001
+R177 panel G34_Body gallery=True moved=751 normals=753 anchors=787/863
+R177 panel G34_Bumper_B_3 gallery=True moved=551 normals=515 anchors=607/613
+R177 panel G34_Bumper_F_2 gallery=True moved=918 normals=828 anchors=1142/1145
+R177 panel G34_Hood_2 gallery=True moved=156 normals=152 anchors=156/198
+R177 panel G34_Trunk gallery=True moved=311 normals=258 anchors=457/457
+R177 panel G34_Wing_L gallery=True moved=196 normals=187 anchors=197/216
+R177 panel G34_Wing_R gallery=True moved=196 normals=187 anchors=197/216
+R177 COACH slot=10 gallery=True panels=7 moved=3079 normals=2880 cabin=3616
+R176 Coach slot=11 gallery=True faces=4420 anchorMM=0.057
+R177 panel GMS_4x4_Body gallery=True moved=1394 normals=1371 anchors=1529/1776
+R177 panel GMS_4x4_Bumper_Front gallery=True moved=900 normals=922 anchors=924/924
+R177 panel GMS_4x4_Hood gallery=True moved=138 normals=136 anchors=138/138
+R177 panel GMS_4x4_Trunk gallery=True moved=80 normals=123 anchors=201/228
+R177 COACH slot=11 gallery=True panels=4 moved=2512 normals=2552 cabin=2408
+R177 rear ready race=False lamps=28800 aero=51574
+XRTEST switch desktop updates=0 faces=0 glass=False
+XRTEST initial True
+XRTEST 12 hall dyes True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+XRTEST near 9 eye=(2.70, 1.46, 20.65) unlock=9
+XRTEST physical approach True
+XRTEST PG86 normal active T_PG86_MainMtl_Normal True
+XRTEST PG86 new seat present True
+XRTEST open workshop True
+XRTEST after switch updates=0 faces=0 glass=False
+XRTEST VR survey disabled True
+XRTEST pinned VR showroom True
+XRTEST no forced VR movement True
+XRTEST thumbstick hold one step True
+XRTEST reset preview True
+XRTEST cancel preview True
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+XRTEST four selections True
+XRTEST confirm without boarding True
+XRTEST paint revision reflected True
+XRTEST R165 hall sources=12 updates=6
+XRTEST second visit True
+XRTEST open courtesy lights in wait True
+XRTEST door trim linked True
+XRTEST physical lean True
+R170 BOARD quick=False warm=False
+XRTEST seat centre True
+XRTEST door shut True
+XRTEST door lamp cutoff True
+R170 ENTER seconds=0.739 resources=6 read=0
+R176 Coach slot=9 gallery=False faces=5676 anchorMM=0.071
+R177 panel PG86_Body gallery=False moved=23 normals=188 anchors=333/333
+R177 panel PG86_Hood_2 gallery=False moved=4 normals=52 anchors=60/60
+R177 COACH slot=9 gallery=False panels=2 moved=27 normals=240 cabin=2384
+R176 Hide 512x512 linear shared
+R178 cabin id=13 controls=30 wheel=15472
+R179 instruments cabin=13 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+R181 overlap matched=31 inactive=31 checked=216
+R181 shops atlas=1024 rows=14,8,10,7,6,10,9,4 signs=68 parcels=26 addedTriangles=1312
+R179 kerbs=786 drains=33 grips=68 addedTriangles=2720
+R177 City canopy=216 blades=68 uprights=702 faces=39160
+R164 grid owned by full-course rivals
+XRTEST configuration carried to grid 1/10/3/1 True
+XRTEST race PG86 / individual throttles
+XRTEST retained lean at grid err=3.814697E-06 True
+XRTEST retained yaw at grid True
+XRTEST soft bank 12 to 1.199737 True
+XRTEST turn head immediate 31 deg True
+XRTEST lean 85mm True
+XRTEST peripheral demand True
+XRTEST no straight draw True
+XRTEST turn shader True
+XRTEST mask raster center=1 corner=0.7098039 True
+XRTEST mask clear True
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.000 sinceBoard=6.748
+XRTEST startup lock True
+R148 ignition t=0.933
+XRTEST dash True
+R148 ready slot=9 engine=True rpm=700 t=3.967
+R170 STREAM scene=Ocean_Tunnel_Track ignition=False clock=3.967 sinceBoard=11.117
+XRTEST drive ready True
+XRTEST grid drift=0.0001954078
+XRTEST no late reset True
+XRTEST suspension True
+XRTEST single powertrain True
+XRTEST cabin channels True
+XRTEST road lighting True
+XRTEST shared cabin batches True
+XRTEST full race grid idle True
+XRTEST native initial True
+XRTEST desktop ultra True
+XRTEST quality restored True
+XRTEST stereo score layout True
+XRTEST difficulty long press exactly once True
+XRTEST race starts dry in isolation True
+XRTEST wait for weather chord True
+XRTEST weather chord once 1 True
+XRTEST weather protected 1 True
+XRTEST wait for weather chord True
+XRTEST weather chord once 2 True
+XRTEST weather protected 2 True
+XRTEST glass and film True
+XRTEST wait for weather chord True
+XRTEST weather chord once 3 True
+XRTEST weather protected 3 True
+XRTEST wait for weather chord True
+XRTEST weather chord once 4 True
+XRTEST weather protected 4 True
+XRTEST rain night lit True
+XRTEST wiper rig True
+XRTEST night windows ready True
+XRTEST wait for weather chord True
+XRTEST weather chord once 0 True
+XRTEST weather protected 0 True
+XRTEST bridge and ocean loaded before launch True
+XRTEST four cars switch once True
+XRTEST return to six True
+XRTEST six cars after reselect True
+XRTEST return to eight True
+XRTEST eight grid with PG86 S34 ready True
+XRTEST VR protected on grid True
+XRTEST VR single toggle and protected 0 True
+XRTEST VR single toggle and protected 1 True
+XRTEST VR single toggle and protected 2 True
+XRTEST desktop layout restored True
+XRTEST DONE errors=0 frames=0

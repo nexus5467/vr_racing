@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>出城之后 · 竞速与舒适度复测</title><style>
+*{box-sizing:border-box}body{background:#10191e;color:#f7fafb;font:16px/1.65 "Microsoft YaHei UI",sans-serif;margin:auto;width:min(1100px,92%);padding:5vh 0 10vh}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between;letter-spacing:1px;padding-bottom:16px;border-bottom:1px solid #30404b;font:600 14px/1.7 system-ui}
+h1{font-size:clamp(26px,4vw,54px);letter-spacing:1px;margin:26px 0 0}h2{font-size:24px;margin:36px 0 12px}header,b,a{color:#69e6cd}p{color:#bacbd3;max-width:850px;font-size:15px;margin:10px 0 18px}button,select{color:#e5f1f3;border:1px solid #415460;background:#182631;font:inherit;border-radius:6px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#78e5ce;border-color:#78e5ce;color:#092824}nav{gap:7px;margin:16px 0}details{border-top:1px solid #415460}summary{cursor:pointer;padding-top:12px}img,svg{width:100%;display:block}img{aspect-ratio:16/9;object-fit:contain;border-radius:6px}svg{margin:8px 0;background:#152229;border-radius:6px}.box{position:relative}.flag{position:absolute;left:14px;top:14px;background:#0b161dd9;padding:3px 14px;border-left:3px solid #73e4cb}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:15px;white-space:nowrap}th,td{padding:10px 7px;border-bottom:1px solid #31414b;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#a4b8c4}td:nth-child(3){color:#69e6cd}.scroll{overflow:auto}.links{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px}
+</style><header><span>VR RACING　 /　 NEW R14.44</span><span>协作版　·　团结引擎</span></header>
+<h1>出城之后，还能追上谁？</h1>
+<p>从驾驶位看进山后的车距。切换路段、里程和版本，查看相同路线及目标车速设置下的实拍。截帧按路线里程匹配，车身、天气和灯光的具体时刻略有差异。</p>
+<nav><select aria-label="测试组" id="group"></select><select aria-label="里程" id="station"></select><button id="old">原版 14.43</button><button id="now">新版 14.44</button></nav>
+<div class="box"><img id="road" alt="盘山段驾驶位实拍"><div class="flag" id="tag"></div></div>
+<p>这是桌面驾驶位。六车组启用模拟 VR 防护。慢速组的巡航目标降低了 16%。以上画面未模拟头显镜片。</p>
+<h2>沿途车群</h2><p>统计前后 80 米内至少有一名已激活对手的时间占比，每 0.2 秒采一次。距离沿赛道计算，弯道遮挡、海底分路和视线朝向都会影响你实际看到的车。</p>
+<nav><select aria-label="比赛" id="trips"></select></nav><div class="scroll"><table><thead><tr><th>路段</th><th>原版</th><th>本版</th><th>本版最长空窗</th></tr></thead><tbody id="legs"></tbody></table></div>
+<h2>反打时，车身转得有多快？</h2>
+<p>812 从约 48 km/h 开始转向，120 Hz 虚拟键盘输入，启用模拟 VR 防护。纵轴为车身绕自身上轴的角速度，线越陡，单位时间转速变化越大。曲线只反映车身运动，不能用来判断佩戴者是否会晕。</p>
+<nav id="options"></nav><div class="line"><span style="color:#ffb977">━ 原版</span><b>━ 本版</b><span>单位为 °/s</span></div>
+<svg id="chart" viewBox="0 0 800 274" role="img" aria-label="车辆横摆角速度对比"></svg>
+<h2>头显舒适设置</h2><p>在赛道按 F10 或长按左手柄 Y 约 1.2 秒循环切换。Soft VR 减轻车身侧倾并在急弯时渐暗视野边缘，Bridge assist 还会使用平桥。Standard 保留原有车身倾斜设置，关闭弯道边缘渐暗。三档均不会滤掉真实转头与探身。已检查模拟姿态和遮罩，仍待实体头显验证。感到不适时请停止体验。</p>
+<div class="links"><a href="快速上手.txt">操作说明</a><a href="Reports/Driver184.csv">转向数据</a><a href="Reports/Mountain184.csv">进山数据</a><a href="Reports/Route184.csv">各路段数据</a><a href="Reports/Race.csv">比赛结果</a></div>
+<script src="data.js"></script><script>
+const el=x=>document.getElementById(x);let latest=true;
+function show(yes){latest=yes;const [pos,prev,after]=result.hills[el('group').value][el('station').selectedIndex];el('road').src=yes?after:prev;el('tag').textContent=(yes?'R14.44':'R14.43')+'　 /　'+pos+' m';el('old').setAttribute('aria-pressed',!yes);el('now').setAttribute('aria-pressed',yes)}
+function populate(){let list=result.hills[el('group').value];el('station').replaceChildren(...list.map(x=>new Option(x[0]+' 米')));el('station').selectedIndex=3;show(latest)}
+el('old').onclick=()=>show(false);el('now').onclick=()=>show(true);el('station').onchange=()=>show(latest);
+el('group').replaceChildren(...Object.keys(result.hills).reverse().map(x=>new Option(x)));el('group').onchange=populate;populate();
+const races={'NightSixParkRight':'六车 · 雨夜标准','NightFourEasyCalmPark':'四车 · 雨夜轻松','NightProWildParkLeft':'八车 · 雨夜挑战','WildRearPark':'八车 · 干地激烈','HeavyWildPark':'八车 · 大雨激烈'};
+el('trips').replaceChildren(...Object.entries(races).map(([k,v])=>new Option(v,k)));
+function route(){let old=result.trips.filter(r=>r.case=='Tour183'+el('trips').value);el('legs').innerHTML=result.trips.filter(r=>r.case=='Tour184'+el('trips').value).map((x,i)=>'<tr><td>'+x.stage+'</td><td>'+old[i].any80_pct+'%</td><td>'+x.any80_pct+'%</td><td>'+x.longest_without80_s+' 秒</td></tr>').join('')}
+el('trips').onchange=route;route();
+function graph(k){let svg='';for(let i=-80;i<=80;i+=40){let y=128-i*1.31;svg+='<path stroke="#364751" d="M50 '+y+' H780"/><text x="4" y="'+(y+6)+'" fill="#c0cdd6">'+i+'</text>'}
+for(let i=0;i<=4;i++)svg+='<text x="'+(48+176*i)+'" y="261" fill="#bdd0d9">'+i/4+' s</text>';
+result.yaw[k].slice(1).forEach((r,j)=>{svg+='<polyline fill="none" stroke-width="2.6" stroke="'+(j?'#69e6cd':'#ffb977')+'" points="'+r.map((v,i)=>(50+i*6)+','+(128-v*1.31)).join(' ')+'"/>'});el('chart').innerHTML=svg;[...el('options').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==k))}
+result.yaw.forEach(([s],i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>graph(i);el('options').append(b)});graph(0)
+</script></html>

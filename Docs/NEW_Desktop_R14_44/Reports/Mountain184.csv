@@ -1,0 +1,17 @@
+﻿name,samples,active_pct,within80_pct,projected110_pct,noNear_s,noFront_s,medianAbsGap_m,lastGap_m,firstFront_m
+Hill184FinalDryNormal,838,100.0,100.0,99.9,0.0,0.2,2.5,12.0,1236
+Hill184FinalDryQuick184,804,99.8,99.8,91.8,0.4,13.2,18.5,17.5,1625
+Hill184FinalDrySlow184Shield184,990,100.0,100.0,100.0,0.0,0.0,32.6,28.9,1236
+Hill184FinalNightSixShield184,839,99.3,99.3,83.6,1.2,27.6,21.8,19.8,2102
+Hill184OldDryNormal,838,100.0,100.0,55.6,0.0,51.2,2.0,-0.5,2916
+Hill184OldDryQuick184,804,94.2,1.7,0.0,155.4,160.8,224.1,-313.2,-
+Hill184OldDrySlow184Shield184,990,12.1,0.0,0.0,198.0,198.0,715.5,1106.8,-
+Hill184OldHeavyWild,839,31.3,0.0,0.0,167.8,167.8,357.5,-563.5,-
+Hill184OldNightFourEasy,839,5.6,0.0,0.0,167.8,167.8,531.5,-823.6,-
+Hill184OldNightProWild,839,91.3,1.7,0.0,162.4,167.8,218.1,-319.2,-
+Hill184OldNightSixShield184,839,29.2,0.0,0.0,167.8,167.8,367.3,-565.7,-
+Tour184HeavyWildPark,839,99.3,99.3,84.6,1.2,25.8,21.9,19.8,2040
+Tour184NightFourEasyCalmPark,839,98.1,90.2,66.2,13.2,56.8,13.7,9.8,3102
+Tour184NightProWildParkLeft,839,100.0,100.0,98.3,0.0,2.8,32.2,29.2,1268
+Tour184NightSixParkRight,839,99.3,99.3,83.1,1.2,28.4,21.8,19.8,2129
+Tour184WildRearPark,838,100.0,100.0,99.9,0.0,0.2,5.6,15.2,1236

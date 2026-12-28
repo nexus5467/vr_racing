@@ -33,6 +33,14 @@ namespace VRRacing.Desktop
             v.draw.enabled=false;
             return v;
         }
+        // Dedicated instance on the headset only. A straight road has no
+        // fullscreen draw. Transition instances still use Cover unchanged.
+        static readonly int Edge = Shader.PropertyToID("_Turn");
+        public void Turn(float strength){
+            bool on=strength>.001f;
+            if(draw.enabled!=on)draw.enabled=on;
+            if(on)mat.SetFloat(Edge,Mathf.Clamp01(strength)*.54f);
+        }
         public void Cover(float alpha){
             Opacity=Mathf.Clamp01(alpha);
             draw.enabled=Opacity>.0001f;

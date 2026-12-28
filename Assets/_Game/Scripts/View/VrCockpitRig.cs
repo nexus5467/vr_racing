@@ -26,6 +26,43 @@ namespace VRRacing
         [SerializeField, Range(0f, 1f)] float tiltWeight = 1f;
 
         PG.CarController car;
+        Rigidbody seatBody;
+        Desktop.R149Comfort bendShade;
+        float rollAssist, edge;
+        const float RoadRoll = .10f;
+
+        // NEW R14.44. Only the car drives the peripheral mask. Never sample
+        // the user's head velocity or filter the XR pose. Advance this state
+        // once in LateUpdate, even when the runtime requests late poses.
+        static float TurnDemand(float speed, float yaw, float sideways)
+        {
+            float moving = Mathf.InverseLerp(3f, 10f, speed);
+            float turn = Mathf.InverseLerp(.19f, 1.08f, Mathf.Abs(yaw));
+            float slip = Mathf.InverseLerp(.85f, 3.2f, Mathf.Abs(sideways));
+            float amount = Mathf.Max(turn, slip * .82f);
+            return moving * amount * amount * (3f - 2f * amount);
+        }
+
+        void UpdateRoadComfort(float dt)
+        {
+            var mode = Desktop.R161Flight.Current;
+            bool soft = !mode || mode.Mode != 0;
+            rollAssist = Mathf.MoveTowards(rollAssist, soft ? 1f : 0f, dt * 3f);
+            float demand = 0f;
+            if (soft && seatBody && !seatBody.isKinematic && !Desktop.R164Course.Relocated)
+            {
+                Vector3 v = seatBody.velocity;
+                demand = TurnDemand(v.magnitude, Vector3.Dot(seatBody.angularVelocity, seatBody.transform.up),
+                                    Vector3.Dot(v, seatBody.transform.right));
+            }
+            edge = Mathf.MoveTowards(edge, demand, dt * (demand > edge ? 4.8f : 1.85f));
+            if (bendShade) bendShade.Turn(edge);
+        }
+
+        void OnDestroy()
+        {
+            if (bendShade) Destroy(bendShade.gameObject);
+        }
         ButtonControl recenterButton;
         bool recenterButtonDirty = true;
         Vector3 headLocalOffset;
@@ -113,6 +150,8 @@ namespace VRRacing
 
         void OnDisable()
         {
+            if (bendShade) bendShade.Turn(0f);
+            wasRigActive = false;
             InputSystem.onDeviceChange -= OnDeviceChange;
             Application.onBeforeRender -= OnBeforeRender;
         }
@@ -135,6 +174,8 @@ namespace VRRacing
                 targetRb = playerTarget.GetComponentInParent<Rigidbody>();
             if (targetRb == null && car != null)
                 targetRb = car.RB;
+            if (targetRb != seatBody) edge = 0f;
+            seatBody = targetRb;
             if (targetRb != null && targetRb.interpolation != RigidbodyInterpolation.Interpolate)
                 targetRb.interpolation = RigidbodyInterpolation.Interpolate;
         }
@@ -158,6 +199,13 @@ namespace VRRacing
                 hasHeadOffset = lastTracked = provisional = false;
                 trackingGap=0;
                 rigActiveTime = Time.unscaledTime;
+                edge = 0f;
+                rollAssist = Desktop.R161Flight.Current && Desktop.R161Flight.Current.Mode == 0 ? 0f : 1f;
+                if (!bendShade && viewCamera)
+                {
+                    bendShade = Desktop.R149Comfort.Create(viewCamera);
+                    bendShade.gameObject.layer = 5; // mirrors and car probes exclude UI
+                }
                 EnsurePlayerRigidbodyInterpolated();
             }
             wasRigActive = rigActive;
@@ -165,6 +213,7 @@ namespace VRRacing
             if (!rigActive)
                 return;
 
+            UpdateRoadComfort(Mathf.Min(.05f, Time.unscaledDeltaTime));
             ButtonControl button = FindRecenterButton();
             bool recenterPressed = (Keyboard.current != null &&
                                     Keyboard.current[recenterKey].wasPressedThisFrame) ||
@@ -190,8 +239,8 @@ namespace VRRacing
             Vector3 seatPosition = playerTarget.position;
             Quaternion seatRotation = playerTarget.rotation;
 
-            // Soften chassis tilt on the floating routes only. The physical
-            // eye offset and tracked rotation remain entirely under XR control.
+            // Preserve the graded road and the full heading, then attenuate
+            // only the chassis bank about that forward axis. Never delay yaw.
             float transfer = Mathf.Lerp(tiltWeight, Mathf.Min(.14f, tiltWeight), Desktop.R161Flight.Comfort);
             if (!Mathf.Approximately(transfer, 1f))
             {
@@ -202,6 +251,19 @@ namespace VRRacing
                     : Quaternion.Euler(0f, seatRotation.eulerAngles.y, 0f);
                 Quaternion tilt = Quaternion.Inverse(heading) * seatRotation;
                 seatRotation = heading * Quaternion.Slerp(Quaternion.identity, tilt, transfer);
+            }
+
+            if (rollAssist > 0f && transfer > RoadRoll)
+            {
+                Vector3 nose = seatRotation * Vector3.forward;
+                // Keep the original pose near vertical where world-up is ambiguous.
+                float level = Mathf.InverseLerp(.97f, .80f, Mathf.Abs(nose.y));
+                if (level > 0f)
+                {
+                    var upright = Quaternion.LookRotation(nose, Vector3.up);
+                    float amount = rollAssist * level * (1f - RoadRoll / transfer);
+                    seatRotation = Quaternion.Slerp(seatRotation, upright, amount);
+                }
             }
 
             Quaternion yawCorrection = hasHeadOffset

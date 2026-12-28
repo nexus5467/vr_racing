@@ -195,7 +195,67 @@ namespace VRRacing.Desktop
         }
         bool driftComfort;
 
+        // NEW R14.44. Measure progress along the road, so a drift or a
+        // spin cannot be mistaken for a faster driver. Do not train on the
+        // launch, a stationary player, pause, a gate jump or a reset.
+        float roadPace=1;
+        public float MeasuredPace=>roadPace;
+        void ObservePace(float station,float previous,float dt){
+            if(!R164Course.ValidRun||R164Course.Relocated||station<38||station>=17450||
+                (station>1160&&station<1345)||dt<=0||station<=previous)return;
+            float reference=R164Course.SpeedLimit(station);
+            float sample=(station-previous)/dt;
+            if(reference<5||sample<reference*.54f||sample>reference*1.55f)return;
+            // Recover the steady pace after the slow first city corners.
+            float factor=station<Gate?.36f:.57f;
+            roadPace=Mathf.Lerp(roadPace,Mathf.Clamp(sample/reference,.81f,1.115f),dt*factor);
+        }
+
+        // Two independent roles before the deep tunnel exit. Number 34 may use a
+        // wider throttle window on a clear straight. Number 57 can conserve
+        // tyres when far ahead. Everyone else runs the original schedule.
+        // Longitudinal braking, traffic, contact and acceleration still apply.
+        float ApproachPace(Pace a,float s,float road,float lead,int stage,float risk,float rate){
+            if((a.number!=1&&a.number!=2)||stage>5||s>=17450||!R164Course.ValidRun||s<35||
+                a.impactLock>0||a.skidTime>0||a.portal||a.air)return rate;
+            float bias=challenge;
+            float fade=1-Ramp(17000,17450,s);
+            if(a.number==2){
+                // Keep a genuine race lead: moderate the next cruise target,
+                // never wait for a stopped driver or cut into a braking zone.
+                float reserve=25+9*bias;
+                if(lead<reserve||roadPace>1.02f)return rate;
+                float lift=Ramp(reserve,reserve+34,lead)*(1-Ramp(.94f,1.02f,roadPace));
+                float economy=road*Mathf.Max(.773f,roadPace-.052f+.012f*bias);
+                return Mathf.Lerp(rate,Mathf.Min(rate,economy),lift*fade);
+            }
+            // A staggered cruise allows the gap to breathe on a constant-radius
+            // road. It grants no position change or pass priority.
+            float wanted=21+8*bias+5.6f*Mathf.Sin(s*.0079f);
+            if(lead>wanted+19||a.battle>0||a.shield>0||a.scuff>0||(stage==0&&s>1198)||(s>Gate&&s<Arrival+4))return rate;
+            float opportunity=1-Ramp(wanted,wanted+19,lead);
+            float bend=Mathf.Abs(CornerBend(a,s));
+            float ceiling;
+            if(stage==0){
+                // Retain the original wet limit on tight, low-radius bends.
+                float load=road*road*bend;
+                float straight=1-Ramp(4.9f,9f,load);
+                float reach=road*(1.159f+.016f*bias-.078f*risk);
+                if(load>6.9f)reach=Mathf.Min(reach,road*(1-.035f*risk));
+                ceiling=Mathf.Lerp(rate,reach,straight);
+            }else{
+                // Speed on the climb is a design cruise, not a racing line
+                // speed limit. Bound lateral acceleration and wet grip too.
+                float lateral=Mathf.Sqrt((8.6f-1.54f*risk)/Mathf.Max(.0001f,bend*(1+bend*Mathf.Abs(a.lateral))));
+                ceiling=Mathf.Min(road*(1.154f+.013f*bias-.052f*risk),lateral);
+            }
+            float demandSpeed=road*roadPace+Mathf.Clamp((wanted-lead)*.105f,0,5.6f);
+            float higher=Mathf.Max(rate,Mathf.Min(demandSpeed,ceiling));
+            return Mathf.Lerp(rate,higher,opportunity*fade);
+        }
+
         void SetGrid(float metres,Vector3 local){
+            roadPace=1;
             ThroughRace=true;
             grid=true;PortalCount=StageMask=CoursePasses=0;
             Begin(metres-Cloud,0,Vector3.zero);
@@ -245,6 +305,7 @@ namespace VRRacing.Desktop
             }
             float dt=Mathf.Clamp(Time.deltaTime,0,.08f);
             if(dt<=0)return true;
+            ObservePace(metres,priorMetres,dt);
             var velocity=frame.InverseTransformDirection(body.velocity);
             float speed=finale?Mathf.Clamp(Vector3.Dot(velocity,(Road(PlayerProgress+2)-Road(PlayerProgress-2)).normalized),0,68):body.velocity.magnitude;
             touchCooldown=Mathf.Max(0,touchCooldown-dt);rubCooldown=Mathf.Max(0,rubCooldown-dt);ComfortProtected=Protected(ride);
@@ -351,7 +412,7 @@ namespace VRRacing.Desktop
             float style=Trim[i,stage];
             float slope=stage==0?0:Mathf.Clamp(facing.y,-.16f,.16f);
             // Gear-limited acceleration and anticipation of a lower speed
-            // limit. Pace depends on the car and road, not the player's gap.
+            // limit. The base schedule is still determined by car and road.
             float rate=road*(1+challenge*.034f)+style+
                 Mathf.Sin(.0105f*s+i*2.14f)*.38f-slope*.85f;
             // The player may already be underwater while a trailing car is
@@ -371,9 +432,13 @@ namespace VRRacing.Desktop
             // Ease off in the last tunnel and the first climbing hairpin.
             if(i==0)rate-=.78f*(Ramp(16500,16700,s)-Ramp(19100,19300,s));
             float soon=R164Course.SpeedLimit(s+24)*(1+challenge*.034f);
-            rate=Mathf.Min(rate,Mathf.Sqrt(soon*soon+480));
+            float previewCap=Mathf.Sqrt(soon*soon+480);
+            rate=Mathf.Min(rate,previewCap);
             if(risk>0){
                 rate*=1-risk*(a.style==1?.087f:a.style==2?.094f:.105f);
+            }
+            if(i==1||i==2)rate=Mathf.Min(previewCap,ApproachPace(a,s,road,lead,stage,risk,rate));
+            if(risk>0){
                 float look=Mathf.Clamp(a.speed*(1.05f+.52f*risk),16,64);
                 float corner=R164Course.SpeedLimit(s+look)*(1+.034f*challenge)*(1-.13f*risk);
                 rate=Mathf.Min(rate,Mathf.Sqrt(corner*corner+look*(14-4.7f*risk)));
@@ -407,7 +472,7 @@ namespace VRRacing.Desktop
                 }
             }
             // Commit only to an unobstructed corridor. No boosts to erase
-            // a large deficit and no waiting for a slower or stopped player.
+            // a traffic constraint and no waiting for a stopped player.
             if(near&&a.rest<=0&&!occupied&&i!=4&&lead< -4&&lead> -20&&
                 Mathf.Abs(contactSide)>3.28f&&playerSpeed>12&&
                 playerSpeed<rate+1.4f&&s<Cloud+2100&&stage!=0){
@@ -490,6 +555,10 @@ namespace VRRacing.Desktop
             a.lateral=Mathf.MoveTowards(a.lateral,aim,dt*Mathf.Min(shiftRate,.165f*a.speed));
             float old=a.speed;
             float acceleration=i==0?6.05f:i==1?6.55f:i==2?6.3f:i==3?5.95f:i==5?5.86f:i==6?6.62f:6.12f;
+            // V8 short-gear response out of city corners. No change to
+            // grid launch, grip penalties or braking authority.
+            if(i==1&&s>35&&s<1335&&rate>a.speed&&a.impactLock<=0&&a.skidTime<=0)
+                acceleration+=1.22f*(1-Ramp(19,28,a.speed))*(1-Ramp(1270,1335,s));
             acceleration=Reapply(a,s,rate,dt,acceleration);
             a.speed=Mathf.MoveTowards(old,rate,dt*(rate<old?11-2.2f*risk:acceleration*(1-.14f*risk)));
             float ds=a.speed*dt;
