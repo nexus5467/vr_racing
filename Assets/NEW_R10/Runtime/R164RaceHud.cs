@@ -34,6 +34,18 @@ namespace VRRacing.Desktop
         float next,absUntil,skimUntil;
         string previous;
         bool result;
+        int titleState=-1,intervalMetres=-1,intervalSign;
+        static readonly string[] P={"","P1","P2","P3","P4","P5","P6","P7","P8"};
+        // NEW R14.43. Prime the exact sizes used during the first overtakes
+        // while the HUD is still hidden. Glyph uploads can rebuild all labels
+        // sharing this dynamic font, including those on the results board.
+        void PrimeGrid(){
+            if(!font||!font.dynamic)return;
+            font.RequestCharactersInTexture("P12345678",39);
+            font.RequestCharactersInTexture("0123456789:.",26);
+            font.RequestCharactersInTexture("0123456789:.mPk/ 领先距前分段全程发车完成超越被锁定位已准备倒计时保持油门积水滑平稳收调节制动ABS·",17);
+            font.RequestCharactersInTexture("0123456789 ·普通标准轻松休闲激烈对抗城市雨夜八车",16);
+        }
         int place,level=-1;
         public bool Visible=>canvas&&canvas.enabled;
         public bool Stereo{get;private set;}
@@ -67,6 +79,7 @@ namespace VRRacing.Desktop
             rig=Object.FindObjectOfType<VrCockpitRig>(true);
             ink=new Material(Resources.Load<Shader>("R149Text"));
             font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei UI","Microsoft YaHei","SimHei","Arial"},28);
+            PrimeGrid();
             root=Box("Race timing",owner,0,0,368,118);
             canvas=root.gameObject.AddComponent<Canvas>();
             canvas.enabled=false;
@@ -110,10 +123,18 @@ namespace VRRacing.Desktop
             if(ink)Object.Destroy(ink);
             if(font)Object.Destroy(font);
         }
+        static readonly char[] clockText="00:00.00".ToCharArray();
+        static void Digits(int index,int value){
+            clockText[index]=(char)('0'+value/10);
+            clockText[index+1]=(char)('0'+value%10);
+        }
         internal static string Stamp(float seconds){
             if(seconds<0)return "--:--.--";
             int h=Mathf.RoundToInt(seconds*100);
-            return string.Format(CultureInfo.InvariantCulture,"{0:00}:{1:00}.{2:00}",h/6000,h/100%60,h%100);
+            if(h>=600000)return string.Format(CultureInfo.InvariantCulture,"{0:00}:{1:00}.{2:00}",h/6000,h/100%60,h%100);
+            // Unity main thread. One immutable result, no boxed parameters.
+            Digits(0,h/6000);Digits(3,h/100%60);Digits(6,h%100);
+            return new string(clockText);
         }
         void Mount(Camera eye,bool xr){
             camera=eye;Stereo=xr;
@@ -234,7 +255,7 @@ namespace VRRacing.Desktop
             }
             next=Time.unscaledTime+.085f;
             previous=message;
-            if(place!=race.Position){place=race.Position;rank.text="P"+place;}
+            if(place!=race.Position){place=race.Position;rank.text=(uint)place<P.Length?P[place]:"P"+place;}
             level=R164Race.Difficulty;contact=R164Race.ContactLevel;
             if(race.Finished&&!result)Result(race);
             if(!race.Finished&&result){
@@ -242,7 +263,7 @@ namespace VRRacing.Desktop
             }
             if(result)RefreshRows(race);
             bool waiting=!race.Started&&!race.CountingDown;
-            if(!result)panel.sizeDelta=new Vector2(368,waiting?171:118);
+            if(!result&&panel.sizeDelta.y!=(waiting?171:118))panel.sizeDelta=new Vector2(368,waiting?171:118);
             choices.text=waiting?(xr?"长按 X 难度  A 车数  B 对抗  X+A 天气":"F1 难度  F11 车数  F12 对抗  F4 天气"):"";
             string intensity=R164Race.ContactName(contact);
             if(waiting){
@@ -250,17 +271,33 @@ namespace VRRacing.Desktop
                 bool soft=flight&&(flight.Mode==2||flight.Mode==1&&contact<2);
                 safety.text=R170Weather.Name+"   ·   "+intensity+"对抗   ·   "+(xr?"VR 车身保护开启":soft?"车身保护开启":"允许有限接触");
             }else safety.text="";
-            string leg=race.Practising?"练习":race.Finished?"完赛":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
-            title.text=leg+"   ·   "+R164Race.DifficultyName(level)+(waiting?"难度":"   ·   "+intensity+"对抗");
-            timer.text=Stamp(race.Elapsed);
-            distance.text=race.Finished?(place==1?"冠军":"+"+race.FinalGap.ToString("F2")+" s"):
-                race.CountingDown?"发车倒计时":!race.Started?"待发车":!race.HasGap?"":(place==1?"领先 ":"距前 ")+Mathf.RoundToInt(Mathf.Abs(race.Gap))+" m";
+            int status=race.Practising?8:race.Finished?9:race.Stage;
+            int signature=status+16*(level+4*(contact+(waiting?4:0)));
+            if(titleState!=signature){
+                titleState=signature;
+                string leg=race.Practising?"练习":race.Finished?"完赛":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
+                title.text=leg+"   ·   "+R164Race.DifficultyName(level)+(waiting?"难度":"   ·   "+intensity+"对抗");
+            }
+            string elapsed=Stamp(race.Elapsed);
+            timer.text=elapsed;
+            if(!race.Finished&&race.Started&&race.HasGap){
+                int gap=Mathf.RoundToInt(Mathf.Abs(race.Gap));
+                int sign=place==1?1:-1;
+                if(intervalMetres!=gap||intervalSign!=sign){
+                    intervalMetres=gap;intervalSign=sign;
+                    distance.text=(sign==1?"领先 ":"距前 ")+gap+" m";
+                }
+            }else{
+                intervalSign=0;
+                distance.text=race.Finished?(place==1?"冠军":"+"+race.FinalGap.ToString("F2")+" s"):
+                    race.CountingDown?"发车倒计时":!race.Started?"待发车":"";
+            }
             bar.sizeDelta=new Vector2(336*Mathf.Clamp01(race.Finished?1:race.Progress/R164Course.Finish),3);
             string hint=R164Finish.Current?.Hint;
             line.text=race.Finished?(string.IsNullOrEmpty(hint)?"驶入停车区":hint):
                 message??(race.CountingDown?(xr?"VR 保护开启    可保持油门":"已锁定发车位    可保持油门"):!race.Started?
                     (!xr&&!R171Event.Active?"N 雨夜八车  ·  踩油门发车":"踩油门开始倒计时")+(race.PreviousBest>0?"    最佳 "+Stamp(race.PreviousBest):!xr&&R171Event.Active?"    I 雨刮":"    准备 3 秒"):
-                    "分段    "+Stamp(race.StageTime)+"       全程    "+(race.Progress*.001f).ToString("F2")+" km");
+                    "分段    "+(race.StageTime==race.Elapsed?elapsed:Stamp(race.StageTime))+"       全程    "+(race.Progress*.001f).ToString("F2")+" km");
             line.color=message!=null?Gold:White;
         }
     }

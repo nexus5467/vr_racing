@@ -46,11 +46,18 @@ Shader "VRRacing/R169/Rubber" {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float2 q=i.uv.xy;
     float w=abs(q.x);
-    float shoulder=smoothstep(.76,1,w);
-    float fade=1-saturate(fwidth(q.x)*3.8);
-    float tread=1-.46*fade*(1-smoothstep(.018,.066,min(abs(w-.36),abs(w-.72))));
-    float graininess=grain(q*float2(8.2,4.6));
-    float a=i.shade*(1-shoulder)*tread*lerp(.80,.65+.28*graininess,fade);
+    // NEW R14.43. Rubber transfer follows axle pressure and continuous
+    // travel distance. Filter both dimensions to stop distant stripes flickering.
+    float pressure=saturate(i.uv.w);
+    float2 footprint=fwidth(q);
+    float fade=1-saturate(max(footprint.x*4,footprint.y*5));
+    float shoulder=smoothstep(.64+.17*pressure,1,w);
+    float graininess=grain(q*float2(12.8,4.6));
+    float groove=min(abs(w-.36),abs(w-.72));
+    float tread=1-(.57-.19*pressure)*fade*(1-smoothstep(.016,.074,groove));
+    float skips=smoothstep(.11,.39,graininess+.21*pressure);
+    float fibre=lerp(.34,.63+.35*graininess,skips);
+    float a=i.shade*(1-shoulder)*tread*lerp(.80,fibre,fade);
     return half4(0,0,0,saturate(a));
  }
  ENDHLSL

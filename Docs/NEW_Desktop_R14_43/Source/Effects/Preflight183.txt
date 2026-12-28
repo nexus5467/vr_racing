@@ -1,0 +1,8 @@
+OK R169Smoke.shader vert base bytes 7792 warnings 0
+OK R169Smoke.shader frag base bytes 5116 warnings 0
+OK R169Smoke.shader vert STEREO_INSTANCING_ON bytes 8524 warnings 0
+OK R169Smoke.shader frag STEREO_INSTANCING_ON bytes 5164 warnings 0
+OK R169Rubber.shader vert base bytes 5820 warnings 0
+OK R169Rubber.shader frag base bytes 2424 warnings 0
+OK R169Rubber.shader vert STEREO_INSTANCING_ON bytes 6488 warnings 0
+OK R169Rubber.shader frag STEREO_INSTANCING_ON bytes 2472 warnings 0

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VR Racing · 入弯之后 ｜ NEW R14.43</title><style>
+
+:root{color-scheme:dark;--bg:#091019;--muted:#a0b5c5;--a:#64e7c7;--b:#ffb869;--line:#243749}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#ecf1f5;font:16px/1.7 "Microsoft YaHei UI",system-ui,sans-serif}
+main{width:min(1140px,92%);margin:0 auto;padding:50px 0}header,.strip,.flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid var(--line);font-size:13px;letter-spacing:2px;color:var(--muted)}a{color:var(--a);text-decoration:none}b{color:var(--a)} small,.sub,p{color:var(--muted)}h1{font-size:clamp(30px,5vw,55px);letter-spacing:-1px;line-height:1.25;margin:38px 0 14px}h2{font-size:26px;margin:40px 0 12px}p{margin:8px 0 22px;max-width:880px}
+.chooser{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0 14px}
+label{display:flex;align-items:center;gap:12px;color:var(--a);min-width:0}label:last-child{color:var(--b)}
+select,button{font:inherit;color:#eef5f6;background:#152331;border:1px solid #36516a;border-radius:6px;padding:9px 12px;cursor:pointer}select{width:100%;min-width:0}button:hover{border-color:var(--a)}
+.card{padding:20px clamp(12px,2.5vw,28px);background:#0e1925;border:1px solid var(--line);border-radius:12px}
+canvas{display:block;width:100%;height:306px;cursor:crosshair}input{flex:1;accent-color:var(--a)}output,td{font-variant-numeric:tabular-nums}output{font:600 17px Consolas,monospace;min-width:82px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;text-align:right}td,th{border-bottom:1px solid var(--line);padding:11px 14px 11px 4px}td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-weight:500}
+.v{overflow-x:auto}.v p{font-size:13px}.key{display:inline-block;padding:1px 9px;border:1px solid #3b536b;border-radius:4px;background:#172534;font:15px Consolas,monospace}video{width:100%;background:#05070b;display:block;border-radius:10px;max-height:82vh}
+.sub{font-size:14px}.name{color:var(--a);font-family:Consolas,monospace;font-size:17px;font-weight:700}
+#read{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+#read div{background:#142332;border-radius:6px;padding:11px 14px;font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:740px){.chooser,#read{grid-template-columns:1fr}main{padding:24px 0}button,select{font-size:14px}.strip{gap:6px}h2{font-size:21px}}
+
+html{scroll-behavior:smooth}body{background:#090f16}.hero{position:relative;overflow:hidden;margin:22px 0 38px;border-radius:15px;isolation:isolate;background:#152331;min-height:416px;display:flex;align-items:end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;object-position:center 58%}
+.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#030b15bf,#030b1512 65%),linear-gradient(0deg,#030a12ea,transparent 60%);z-index:-1}
+.hero div{padding:36px}.hero h1{margin:7px 0;font-weight:800}.hero p{margin:0;color:#e2e7ee}
+.tag{font:700 14px/1.5 Consolas,monospace;letter-spacing:2px;color:#7ff8da}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px}section{scroll-margin-top:16px}
+h2{font-weight:700;margin:54px 0 12px}
+#heroTop{font-family:Consolas,monospace;color:#b9c6d1}
+.detail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 26px}
+.stat{padding:17px 23px;background:#111c28;border:1px solid #223143;border-radius:10px}.stat span{font-size:14px;color:#acc2d3}
+.stat strong{display:block;font:bold 32px/1.4 Consolas,monospace;color:#fafaff}
+.stat small{font-size:13px}.bar{background:#1a2c39;border-radius:8px;display:block;height:6px;overflow:hidden}.bar i{background:#60dfc0;display:block;height:6px}
+#switches{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}button.on{color:#091019;background:#7ff8da;font-weight:700}
+#plate{display:block;border-radius:12px;width:100%;aspect-ratio:16/9;object-fit:cover}#images{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}#images button{padding:0;overflow:hidden;border:2px solid transparent}#images button.on{border-color:var(--a)}
+#images img{width:100%;display:block}.note{font-size:14px;background:#111c28;border-left:2px solid var(--b);padding:13px 18px;max-width:none}
+footer{margin:44px 0 10px;border-top:1px solid var(--line);padding:20px 0 0}.sub{display:block;margin:12px 0 20px}td{padding:12px 12px 12px 0}
+@media(max-width:760px){.hero{min-height:340px}.hero div{padding:18px}.hero p{font-size:14px}.detail{grid-template-columns:1fr}.stat{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:6px}.stat strong{font-size:24px}.stat small{width:100%}#images{grid-template-columns:repeat(4,1fr)}.v{border-right:1px solid var(--line)}}
+</style></head><body><main>
+<header><span class="name">VR RACING　/　NEW R14.43</span><nav><a href="#lab">键盘测试</a><a href="#film">双视角回放</a><a href="#fleet">12 款车</a><a href="#rivals">AI 过弯</a><a href="#budget">性能</a></nav></header>
+<section class="hero"><img src="Frames/Hero.jpg" alt="812 在城市车群里起漂"><div><span class="tag">812 GTS　/　CITY CIRCUIT</span><h1>入弯之后</h1><p>轻点手刹，给油延续侧滑。反打时，观察后轮怎样重新抓住路面。</p></div></section>
+<section id="lab"><span class="tag">01　/　DRIVER INPUT</span><h2 style="margin-top:6px">同一组按键，两条侧滑曲线</h2>
+<p>812 以约 48 km/h 入弯。按空格 50 毫秒，松开等 50 毫秒再按 D。旧版在高更新率下会立即回正。新版保留转向意图，等待轮胎和车身响应。</p>
+<div class="detail"><div class="stat"><span>120 Hz · 侧滑角峰值</span><strong>2.8° → 14.9°</strong><small>R14.42 与 R14.43，提前短按</small></div><div class="stat"><span>进入有效漂移</span><strong>12 / 12</strong><small>全车重复同一组短按，120 Hz</small></div><div class="stat"><span>模拟 VR · 长按峰值</span><strong>6.3°</strong><small>桌面 F10 三档均为 24.9°</small></div></div>
+<div id="switches"><button data-pair="early">短按修复</button><button data-pair="rate">60 与 144 Hz</button><button data-pair="throttle">补油与收油</button><button data-pair="vr">桌面与 VR</button><button data-pair="flip">反打与换向</button></div>
+<div class="chooser"><label>Ａ<select id="a" aria-label="第一种操作"></select></label><label>Ｂ<select id="b" aria-label="第二种操作"></select></label></div>
+<section class="card"><div class="strip"><strong>首次按键后的一秒</strong><span class="sub">横向拖动，比较两次按键的车辆响应</span></div>
+<canvas id="chart" aria-label="侧滑角绝对值及后轮抓地倍率对比"></canvas>
+<div class="flex"><button id="go">播放</button><input id="time" aria-label="取样时间" type="range" min="0" max="1000" value="150" step="1"><output id="ms"></output></div><div id="read"></div></section>
+<p class="sub">采样覆盖第一次操作后的 1 秒。上图取侧滑角绝对值，下图取控制器后轮抓地倍率。键盘经团结输入系统注入，所有测试均在 PC 上执行。Hz 表示模拟输入更新频率。</p></section>
+<section id="film"><h2>812 · 城市三连弯</h2>
+<video controls playsinline preload="metadata" poster="Frames/812-preview.jpg" src="Frames/NEW_R14_43_812_Drift.mp4"></video>
+<p>两次逐帧轨迹一致的脚本驾驶合成了车外和座舱画面。20 帧／秒，18 秒，采用游戏原声。回放会自动反打、循迹，键盘响应请看上面的输入实测。</p>
+<div id="turns" class="v"></div><p class="sub">每次操作后分析 1.5 秒。尖啸时长统计音效控制量高于 90% 的时间，实际声音还受驾驶位、速度和其他声源影响。</p></section>
+<section id="fleet"><h2>12 款车 · 同一入弯动作</h2><p>下表按实测车速列出 120 Hz 的提前轻点和长按。短按测试已在最终候选版逐车复核，长按和换向来自加入残余舵量防误触之前的同轮测试。</p>
+<div class="v" id="grid"></div><p class="note">PG86 需要更多时间卸掉原方向的侧滑。统一节奏下，11 款车在松手刹前触发换向。PG86 延长反打后，约在反打 0.65 秒时进入反向漂移。换向计数反映控制状态切换，不代表已完整驶出第二个弯。</p></section>
+<section id="rivals"><h2>AI 对手 · 读弯与让线</h2>
+<p>选择天气并点击缩略图，查看过弯时的车身方向。AI 继续沿赛道行驶，按弯道负荷、车辆性格、余量和水膜调整偏角。周围车辆占线时，它会放弃主动漂移。</p>
+<div class="strip" style="margin-bottom:14px"><div><button id="dry" class="on">干地</button> <button id="wet">雨夜</button></div><a id="cabin" href="Frames/DryCabin2.jpg">同时刻驾驶位 ↗</a><a id="full" href="Frames/DryAI0.jpg">查看原图 ↗</a></div>
+<img id="plate" alt="AI 车辆过弯"><p id="cap" class="sub"></p><div id="images"></div>
+<h2>从城市发车到终点入库</h2><div class="v" id="finish"></div><p class="sub">主动漂移与碰撞失控分别统计。计数覆盖所有对手，包含视野外的弯道。打滑恢复按每场的碰撞系统日志统计。</p></section>
+<section id="budget"><h2>城市发车 · 帧时间</h2><p>i7-12650H 与 RTX 4060 Laptop，D3D11。八车均衡档 1600 × 900 离屏，2× MSAA。新旧版交替跑 6 对，计时窗口去除每次前 120 帧。P99 越低，长帧越少见。</p><div class="v" id="timing"></div>
+<p class="note" id="limits"></p><div id="gpu" class="v"></div><p class="sub" id="focus"></p></section>
+<footer><nav><a href="README.md">交付说明</a><a href="快速上手.txt">键位指南</a><a href="QA/README.md">复测步骤</a><a href="Reports/Keyboard183.csv">按键数据</a><a href="Reports/Skid183.csv">三连弯</a><a href="Reports/Race.csv">完赛</a><a href="Reports/Sections183.csv">城市帧时间</a><a href="Reports/Cross183.md">原生雨夜</a><a href="Reports/Windows.txt">构建</a></nav></footer>
+</main><script src="data.js"></script><script>
+const q=k=>document.getElementById(k),a=q('a'),b=q('b'),slider=q('time'),c=q('chart'),g=c.getContext('2d');
+const colors=['#64e7c7','#ffb869'],data=window.drift183,runs=data.runs;
+for(const r of runs)for(const s of [a,b])s.add(new Option(r.title,r.id));
+const pairs={early:['oldEarlyKeys120','EarlyKeys120'],rate:['EarlyKeys60','EarlyKeys144'],throttle:['HoldKeys120','LiftKeys120'],vr:['HoldKeys120','HoldSafe120'],flip:['oldFlickKeys120','FlickKeys120']};
+function pick(k){a.value=pairs[k][0];b.value=pairs[k][1];slider.value=k==='early'?405:590;document.querySelectorAll('[data-pair]').forEach(v=>v.classList.toggle('on',v.dataset.pair===k));paint()}
+document.querySelectorAll('[data-pair]').forEach(v=>v.onclick=()=>pick(v.dataset.pair));
+function table(id,header,rows){
+ const tb=document.createElement('table'),tr=tb.createTHead().insertRow(),body=tb.createTBody();
+ for(const h of header){let th=document.createElement('th');th.textContent=h;tr.append(th)}
+ for(const row of rows){const r=body.insertRow();for(const x of row)r.insertCell().textContent=x}
+ q(id).append(tb)
+}
+for(let k of ['turns','grid','finish','timing','gpu'])table(k,data[k].columns,data[k].rows);
+q('limits').textContent=data.limits;q('focus').textContent=data.gpu.note;
+function group(w){
+ const arr=data[w];q('images').replaceChildren();q('dry').classList.toggle('on',w==='Dry');q('wet').classList.toggle('on',w==='Night');
+ for(const [i,item] of arr.entries()){
+  const el=document.createElement('button'),im=document.createElement('img');im.alt='镜头 '+(i+1);im.src=item.pic;el.append(im);
+  el.onclick=()=>{q('plate').src=item.pic;q('full').href=item.pic;q('cabin').href=item.driver;q('cap').textContent=item.caption;for(const button of q('images').children)button.classList.toggle('on',button===el)};
+  q('images').append(el)
+ }
+ q('images').children[w==='Dry'?2:1].click();
+}
+q('dry').onclick=()=>group('Dry');q('wet').onclick=()=>group('Night');group('Dry');
+function paint(){
+ let w=c.clientWidth,h=c.clientHeight,d=window.devicePixelRatio||1;
+ c.width=w*d;c.height=h*d;g.scale(d,d);
+ const selected=[a,b].map(s=>runs.find(r=>r.id==s.value)),t=+slider.value;
+ const max=Math.max(8,...selected.map(r=>Math.ceil(r.peak/4)*4)),x=i=>45+(w-64)*i;
+ function line(x1,y1,x2,y2,color){g.beginPath();g.strokeStyle=color;g.lineWidth=1;g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+ function y(k,v){return k=='angle'?134-95*Math.abs(v)/max:267-96*v}
+ g.font='13px Microsoft YaHei UI, sans-serif';g.fillStyle='#a0b5c5';
+ g.fillText('侧滑角绝对值',4,21);g.fillText('后轮抓地倍率',4,159);
+ for(let i=0;i<=4;i++){line(x(i/4),32,x(i/4),267,'#203347');g.fillText((i*250)+'',x(i/4)-10,290)}
+ for(let key of ['angle','grip']){
+  for(let i=0;i<3;i++){let v=(key=='angle'?max:1)*i/2;let yy=y(key,v);line(45,yy,w-19,yy,'#2c4054');g.fillText(v+(key=='angle'?'°':''),5,yy+4)}
+  selected.forEach((r,idx)=>{let data=r.trace[key];g.beginPath();g.strokeStyle=colors[idx];g.lineWidth=2.7;data.forEach((v,i)=>g.lineTo(x(i/r.hz),y(key,v)));g.stroke()})
+ }
+ line(x(t/1000),31,x(t/1000),268,'#fff');
+ q('read').replaceChildren();
+ selected.forEach((r,idx)=>{let row=document.createElement('div'),v=r.trace,i=Math.round(t*r.hz/1000);
+ row.style.color=colors[idx];row.textContent=(idx?'Ｂ　':'Ａ　')+Math.abs(v.angle[i]).toFixed(2)+'°　×'+v.grip[i].toFixed(3)+'　'+(v.hb[i]?'手刹按下':'手刹松开')+'　'+(v.active[i]?'漂移':v.settling[i]?'回正':'常规');q('read').append(row);
+ for(let key of ['angle','grip']){g.beginPath();g.fillStyle=colors[idx];g.arc(x(t/1000),y(key,v[key][i]),4,0,Math.PI*2);g.fill()}
+ });q('ms').textContent=t+' ms';
+}
+a.onchange=b.onchange=()=>{document.querySelectorAll("[data-pair]").forEach(v=>v.classList.remove("on"));paint()};slider.oninput=window.onresize=paint;
+let id,start=0;
+function stop(){cancelAnimationFrame(id);id=0;q('go').textContent='播放'}
+function tick(n){slider.value=Math.min(1000,(n-start)/4);paint();if(+slider.value>=1000)stop();else id=requestAnimationFrame(tick)}
+q('go').onclick=()=>{if(id){stop();return}q('go').textContent='暂停';start=performance.now();id=requestAnimationFrame(tick)};
+function seek(e){stop();slider.value=(e.clientX-c.getBoundingClientRect().left-45)*1000/(c.clientWidth-64);paint()}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);seek(e)};c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId))seek(e)};
+slider.onpointerdown=stop;pick("early");
+</script></body></html>

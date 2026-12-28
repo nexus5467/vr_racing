@@ -152,7 +152,9 @@ namespace VRRacing.Desktop
             float dt=Time.fixedDeltaTime;
             var flight=R161Flight.Current;
             var race=R164Race.Current;
-            bool soft=(race&&race.ContactProtected)||(flight&&flight.Mode!=0);
+            // F10 changes the flight policy. A dry/wet tyre must not switch
+            // its road calibration when desktop drivers change that setting.
+            bool soft=R168Drift.ProtectedView(race);
             bool cut=body.isKinematic||R164Course.Relocated||driver.FlightHold||
                 (flight&&(flight.InAir||flight.LockVehicle))||
                 (body.position-previous).sqrMagnitude>100f;

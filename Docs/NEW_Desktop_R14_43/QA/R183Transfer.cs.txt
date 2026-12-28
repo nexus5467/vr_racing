@@ -1,0 +1,94 @@
+#if UNITY_EDITOR
+using System;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using VRRacing;
+using VRRacing.Desktop;
+using System.IO;
+using System.Reflection;
+[DefaultExecutionOrder(-31000)]
+public class R183Transfer : MonoBehaviour{
+ public static void Open(){
+   EditorSceneManager.OpenScene("Assets/Scenes/RaceTest_NewTrack_2500.unity");
+   SessionState.SetBool("R183TransferOnly",true);
+   EditorApplication.EnterPlaymode();
+ }
+ [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+ static void Select(){
+   if(!SessionState.GetBool("R183TransferOnly",false))return;
+   typeof(R147Catalogue).GetProperty("Requested",BindingFlags.Public|BindingFlags.Static).GetSetMethod(true).Invoke(null,new object[]{9});
+ }
+ [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+ static void Run(){
+   if(!SessionState.GetBool("R183TransferOnly",false))return;
+   SessionState.EraseBool("R183TransferOnly");
+   new GameObject("R182 simulated keys").AddComponent<R183Transfer>();
+ }
+ Keyboard keyboard;StreamWriter csv;string test;int tick,age=-1,maxrate;float peak;bool done;
+ PG.CarController driver;Rigidbody body;KeyboardDriverInput input;UvcpDriverAdapter adapter;DriverInputRouter route;R168Drift model;
+ void Start(){
+  test="FlickRaw120";
+  maxrate=test.EndsWith("s60")?60:120;
+  Time.captureDeltaTime=1f/maxrate;
+  QualitySettings.vSyncCount=0;Application.targetFrameRate=-1;
+  keyboard=InputSystem.AddDevice<Keyboard>();
+  csv=new StreamWriter(Path.Combine(Environment.GetEnvironmentVariable("VR168_WORK"),"Keyboard183PG86Extended"+".csv"));
+  csv.WriteLine("tick,age,speed,req,held,adapter,gas,hb,steer,angle,yaw,grip,entry,catch,trans,active,settling,target,impact");
+  csv.AutoFlush=true;
+ }
+ void Update(){
+  if(done)return;
+  if(++tick>maxrate*17){Debug.LogError("KEYS TIMEOUT "+tick+" "+age+" "+(body?body.velocity.magnitude:0));Stop(44);return;}
+  if(!driver){
+   var sw=FindObjectOfType<PlayerVehicleSwitcher>();if(!sw||!sw.CurrentCar)return;
+   driver=sw.CurrentCar;body=driver.GetComponent<Rigidbody>();
+   input=driver.GetComponent<KeyboardDriverInput>();adapter=driver.GetComponent<UvcpDriverAdapter>();route=driver.GetComponent<DriverInputRouter>();
+   route.Mode=DriverInputRouter.SourceMode.Keyboard;
+  }
+  if(!model)model=driver.GetComponent<R168Drift>();
+  if(tick==50&&R161Flight.Current){
+    int before=R161Flight.Current.Mode;
+    if(test.Contains("Raw"))R161Flight.Current.Choose(0,false);
+    Debug.Log($"KEYS RIDE modeBefore={before} mode={R161Flight.Current.Mode} protect={R164Race.Current.ContactProtected} xr={UnityEngine.XR.XRSettings.isDeviceActive}");
+  }
+  if(age<0&&body.velocity.magnitude*3.6f>=48f&&R164Race.Current&&R164Race.Current.Started)age=0;
+  else if(age>=0)age++;
+  float a=age/(float)maxrate;
+  var keys=new KeyboardState();if(tick>20)keys.Set(Key.W,true);
+  if(age>=0){
+    bool buffered=test.StartsWith("Early");
+    bool flick=test.StartsWith("Flick");
+    bool coast=test.StartsWith("Lift");
+    bool shortTap=test.StartsWith("Tap")||buffered;
+    if(!test.StartsWith("Base")&&a<(shortTap?.05f:flick?1.29f:.45f))keys.Set(Key.Space,true);
+    if(coast&&a>=.15f)keys.Set(Key.W,false);
+    if((!buffered||a>=.10f)&&a<(buffered?.55f:.45f))keys.Set(Key.D,true);
+    else if(a>=(buffered?.55f:.45f)&&a<(flick?1.29f:buffered?.75f:.65f))keys.Set(Key.A,true);
+  }
+  keyboard.MakeCurrent(); InputSystem.QueueStateEvent(keyboard,keys); InputSystem.Update();
+  if(tick==120)Debug.Log($"KEYS CHECK same={Keyboard.current==keyboard} dev={keyboard.enabled} down={keyboard.wKey.isPressed} state={keyboard.wKey.ReadValue()}");
+ }
+ void LateUpdate(){
+  if(done||!driver||!model)return;
+  var v=driver.transform.InverseTransformDirection(body.velocity);
+  float angle=Mathf.Atan2(v.x,Mathf.Max(1,v.z))*Mathf.Rad2Deg;
+  float speed=body.velocity.magnitude*3.6f;
+  bool active=ReferenceEquals(driver.CarControl,adapter);
+  var direction=adapter.LastInput;
+  if(tick==120)Debug.Log($"KEYS ROUTE same={Keyboard.current==keyboard} down={Keyboard.current?.wKey.isPressed} adapter={adapter.enabled} throttle={direction.Throttle} drive={R148Drive.Starting}");
+  if(age>=0&&age<=maxrate*1.29f)peak=Mathf.Max(peak,Mathf.Abs(angle));
+  var impact=R166Impact.Current;
+  csv.WriteLine(FormattableString.Invariant($"{tick},{age},{speed:F3},{input.TurnRequest:F2},{input.DriftHeld},{active},{direction.Throttle:F1},{direction.Handbrake},{direction.Steer:F5},{angle:F3},{model.YawDeg:F3},{model.GripRear:F4},{model.Entries},{model.Catches},{model.Transfers},{model.Active},{model.Settling},{model.TargetDeg:F3},{(impact?impact.PlayerDents:0)}"));
+  if(age>=maxrate*1.48f){
+    Debug.Log($"KEYS DONE {test} slot={model.Slot} driver={active} source={route.ActiveSourceName} entries={model.Entries} catches={model.Catches} transfers={model.Transfers} peak={peak:F3} speed={speed:F2} previous={model.RestoreSeconds:F3}");
+    Stop(active&&route.ActiveSourceName=="Keyboard"&&model.Slot==9?0:43);
+  }
+ }
+ void Stop(int code){
+  done=true;csv.Dispose();InputSystem.RemoveDevice(keyboard);EditorApplication.Exit(code);
+ }
+}
+#endif

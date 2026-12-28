@@ -23,6 +23,9 @@ namespace VRRacing
 
         public string ActiveSourceName { get; private set; } = "None";
 
+        // NEW R14.43. Remember who supplied this actual steering sample,
+        // including mixed keyboard/pedal and wheel operation.
+        internal bool SteeringFromKeys { get; private set; }
         string lastActiveName;
 
         void Awake()
@@ -35,6 +38,7 @@ namespace VRRacing
 
         public DriverInput Read()
         {
+            SteeringFromKeys = false;
             DriverInput result;
             string sourceName;
 
@@ -45,6 +49,7 @@ namespace VRRacing
                     sourceName = wheel != null ? wheel.DisplayName : "None";
                     break;
                 case SourceMode.Keyboard:
+                    SteeringFromKeys = keyboard != null;
                     result = keyboard != null ? keyboard.Read() : default;
                     sourceName = keyboard != null ? keyboard.DisplayName : "None";
                     break;
@@ -83,6 +88,7 @@ namespace VRRacing
             if (!hasWheel || !wheel.IsActive)
             {
                 sourceName = hasKeyboard ? "Keyboard (G923 inactive)" : "None";
+                SteeringFromKeys = hasKeyboard;
                 return keyboardInput;
             }
 
@@ -92,6 +98,7 @@ namespace VRRacing
                 sourceName = wheel.DisplayName;
 
             bool keyboardSteering = hasKeyboard && keyboard.SteerHeld;
+            SteeringFromKeys = keyboardSteering;
 
             return new DriverInput
             {

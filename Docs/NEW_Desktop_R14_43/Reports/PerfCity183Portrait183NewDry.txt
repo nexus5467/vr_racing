@@ -1,0 +1,11 @@
+R160 BENCH name=PerfCity183Portrait183NewDry tier=1 target=1 dimensions=640x360 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R183 SHOT id=0 tick=139 rival=0 slot=0 deg=4.47 speed=13.18
+R183 SHOT id=1 tick=214 rival=4 slot=5 deg=4.47 speed=11.26
+R183 SHOT id=2 tick=249 rival=3 slot=1 deg=-14.04 speed=12.42
+R183 SHOT id=3 tick=284 rival=0 slot=0 deg=-8.00 speed=14.64
+R183 SHOT id=4 tick=327 rival=1 slot=1 deg=-4.47 speed=16.42
+R183 SHOT id=5 tick=362 rival=3 slot=1 deg=-12.81 speed=17.69
+R183 SHOT id=6 tick=397 rival=0 slot=0 deg=6.09 speed=13.12
+R183 SHOT id=7 tick=432 rival=1 slot=1 deg=12.42 speed=14.89
+R183 AI entries=24 exits=23 drivers=123 stages=1 peak=19.767 puffs=114
+ROUND BENCH done=True stage=0 metres=436 ticks=650 entrants=8

@@ -304,7 +304,9 @@ namespace VRRacing
             float lateral = car.RB != null ? Vector3.Dot(car.RB.velocity, car.transform.right) : 0f;
             float slide = Mathf.Clamp(lateral / 6f, -1f, 1f) * slideResistance * speed01;
             float constant = (-steer * steerResistance * (0.15f + 0.85f * speed01) + slide) * gain;
-            constant = Mathf.Clamp(constant, -1f, 1f);
+            // NEW R14.43. Match the front contact loss in the legacy path.
+            // Preserve spring, damper, torque polarity and configured limits.
+            constant = Mathf.Clamp(constant, -1f, 1f) * Desktop.R169Effects.SteeringLoad(car);
             if (invertConstantForce)
                 constant = -constant;
 

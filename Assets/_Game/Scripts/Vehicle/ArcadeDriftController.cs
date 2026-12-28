@@ -145,9 +145,40 @@ namespace VRRacing
             }
         }
 
+        // NEW R14.43. A render frame can contain the entire press while
+        // the wheel controller sees only the released state next fixed step.
+        // Carry the edge for one physics step, never the steering or brake.
+        bool pendingSpace;
+        void Update()
+        {
+            if (isDrifting || !_adapter || !_adapter.enabled || !_keys || !_keys.isActiveAndEnabled ||
+                !_router || _router.Mode == DriverInputRouter.SourceMode.Wheel ||
+                !_car || !_car.IsPlayerVehicle || !ReferenceEquals(_car.CarControl, _adapter) ||
+                Desktop.R148Drive.Starting || Time.timeScale <= 0f)
+            {
+                pendingSpace = false;
+                return;
+            }
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if ((_keys.DriftHeld && _adapter.LastInput.Handbrake) ||
+                (kb != null && kb.spaceKey.wasPressedThisFrame))
+                pendingSpace = true;
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) { pendingSpace = false; _tapWindow = 0f; }
+        }
+
         void FixedUpdate()
         {
-            if (_car == null || _rb == null || _car.CarControl == null || !_car.IsPlayerVehicle) return;
+            bool tap = pendingSpace;
+            pendingSpace = false;
+            if (_car == null || _rb == null || _car.CarControl == null || !_car.IsPlayerVehicle)
+            {
+                _tapWindow = 0f;
+                return;
+            }
 
             SaveOriginalsIfNeeded();
 
@@ -213,18 +244,28 @@ namespace VRRacing
             // A short Space press and a steering key need not arrive on the same input frame.
             bool canKick = keyboard && grounded && movingForward && brakeIn < .1f &&
                            speedKmh >= Mathf.Min(keyboardEntryKmh, minDriftSpeedKmh);
-            if (!canKick || _wallContactTimer > 0f || isDrifting)
-                _tapWindow = 0f;
-            else if (space && Mathf.Abs(request) < .5f)
-                _tapWindow = keyboardBuffer;
-            else
-                _tapWindow = Mathf.Max(0f, _tapWindow - dt);
-            bool keyboardStart = canKick && (space || _tapWindow > 0f) && Mathf.Abs(request) > .5f;
+            // Sample digital intent before steer-rate filtering. Consume a
+            // buffered edge once. A brake, wall or lost contact invalidates it.
+            var flight = Desktop.R161Flight.Current;
+            bool ready = canKick && !isDrifting && _wallContactTimer <= 0f &&
+                         !_car.FlightHold && !_rb.isKinematic && !Desktop.R164Course.Relocated &&
+                         (!flight || (!flight.InAir && !flight.LockVehicle));
+            if (!ready) _tapWindow = 0f;
+            else if (space || tap) _tapWindow = keyboardBuffer;
+            else _tapWindow = Mathf.Max(0f, _tapWindow - dt);
+            bool keyboardStart = ready && (space || _tapWindow > 0f) && Mathf.Abs(request) > .5f;
+            if (keyboardStart) _tapWindow = 0f;
             bool responsive = SlideModel && SlideModel.isActiveAndEnabled;
             if (responsive)
             {
+                // The rack still moves after D/A is released. Do not mistake
+                // that residual angle, or A+D held together, for a new flick.
+                // Existing slides and steering from a physical wheel retain
+                // their handbrake. The digital buffer remains available.
+                bool slideBrake = hbRaw && (isDrifting || keyboardStart ||
+                    !keyboard || !_router.SteeringFromKeys);
                 if (SlideModel.Simulate(dt, hSpeed, slipDeg, _measuredVelYawRate, steerIn,
-                    throttle, brakeIn, hbRaw, keyboardStart, request, _wallContactTimer > 0f, movingForward))
+                    throttle, brakeIn, slideBrake, keyboardStart, request, _wallContactTimer > 0f, movingForward))
                 {
                     if (!isDrifting) EnterDrift(SlideModel.Direction);
                     driftDir = SlideModel.Direction;
@@ -557,6 +598,7 @@ namespace VRRacing
 
         void OnDisable()
         {
+            pendingSpace = false;
             _tapWindow = 0f;
             _hasPrevVel = false;
             _measuredVelYawRate = 0f;

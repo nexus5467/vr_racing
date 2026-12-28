@@ -24,6 +24,34 @@ namespace VRRacing.Desktop
         public float CounterSeconds=>m.counter;
         public float RearTyreSlip {get;private set;}
 
+        // NEW R14.43. Protect actual and simulated headsets on the road.
+        // The F10 flight choice remains local to the islands and jump safety.
+        public bool ComfortLimited {get;private set;}
+        public float WeightShift {get;private set;}   // positive right
+        public float AxleTransfer {get;private set;}  // positive front
+        internal static bool ProtectedView(R164Race race){
+            return (race&&race.ContactProtected)||UnityEngine.XR.XRSettings.isDeviceActive;
+        }
+        void SampleLoads(float dt){
+            // Reuse the four previous fixed-step patch loads. Each is already
+            // normalised by its own sprung weight. Suppress kerb impulses and
+            // airborne readings instead of differentiating world velocity.
+            var heat=R169Thermal.Current;
+            float side=0,axle=0;
+            if(heat&&heat.Slot==Slot){
+                var w=heat.Wheels;
+                if(w[0].Grounded&&w[1].Grounded&&w[2].Grounded&&w[3].Grounded){
+                    float l=w[0].Load,r=w[1].Load,a=w[2].Load,b=w[3].Load;
+                    float total=Mathf.Max(2f,l+r+a+b);
+                    side=(r+b-l-a)/total;
+                    axle=(l+r-a-b)/total;
+                }
+            }
+            float alpha=1-Mathf.Exp(-dt*15f);
+            WeightShift=Mathf.Lerp(WeightShift,side,alpha);
+            AxleTransfer=Mathf.Lerp(AxleTransfer,axle,alpha);
+        }
+
         // BEGIN motion
         // Degrees at full pedal, rear tyre multiplier, lateral acceleration
         // budget (m/s²), steering response, rear recovery time, power sensitivity.
@@ -51,12 +79,14 @@ namespace VRRacing.Desktop
         };
         internal struct Motion {
             internal int dir,entries,catches,transfers;
-            internal bool settling;
+            internal bool settling,keyed;
+            internal float offBrake,carry,assist;
             internal float target,grip,throttle,peak,counter,lastSettle,steer,angleCap;
             internal float turnRate,yawAccel,lateral,drag,blend;
             internal float reverse,life,release,caught,steady,lockout,unload;
             internal void Reset(){
-                dir=0;settling=false;target=turnRate=yawAccel=lateral=drag=blend=0;
+                dir=0;settling=keyed=false;target=turnRate=yawAccel=lateral=drag=blend=0;
+                offBrake=carry=assist=0;
                 grip=1;reverse=life=release=caught=steady=lockout=unload=0;
             }
             internal bool Step(Tune p,float dt,float speed,float beta,float yaw,float courseYaw,
@@ -68,6 +98,7 @@ namespace VRRacing.Desktop
                     if(wall||brake>.15f||(!held&&!keyStart)||
                         (Mathf.Abs(wheel)<.085f&&!keyStart&&abs<6))return false;
                     dir=keyStart?(keyTurn>0?1:-1):Mathf.Abs(wheel)>=.085f?(wheel>0?1:-1):(beta>0?-1:1);
+                    keyed=keyStart;
                     throttle=gas;steer=wheel;lastSettle=-1;entries++;
                     turnRate=courseYaw;
                 }
@@ -78,39 +109,69 @@ namespace VRRacing.Desktop
                 peak=Mathf.Max(peak,abs);
                 float slip=-beta*dir;
                 float inside=steer*dir;
-                bool opposing=wheel*dir<-.105f;
+                bool digitalOpposite=keyed&&keyTurn*dir<-.5f;
+                bool opposing=wheel*dir<-.105f || (digitalOpposite&&inside<.15f);
                 bool correct=opposing&&slip>3.2f;
                 if(correct){counter+=dt;caught+=dt;}
-                // A tap still has enough time to load the front axle; braking,
-                // lifting the steering key or grazing a wall always cancels the kick.
-                bool flick=life<.188f&&inside>.09f&&!opposing;
+                // An input frame may be shorter than the steering ramp. A
+                // recognised tap stays live while the same key is held even
+                // if the first analogue sample is < 0.09 at 120/144/240 Hz.
+                bool intoKey=keyed&&keyTurn*dir>.5f;
+                bool command=keyed?intoKey:inside>.09f;
+                float kick=soft?.205f:Mathf.Lerp(.208f,.268f,p.power);
+                bool flick=life<kick&&command&&!opposing;
                 bool stop=brake>.14f||wall||abs>51f||speed<3.4f;
-                if(stop||(!held&&!flick))settling=true;
+                offBrake=held?0:offBrake+dt;
+                // Throttle carries a loaded axle after the handbrake opens.
+                // Stop carrying on opposite lock, throttle lift, or if no
+                // steering input remains. Never start a slide on gas alone.
+                float power=throttle*(.82f+.18f*throttle);
+                float sustainLoad=Mathf.InverseLerp(6,22,slip);
+                float coast=(.075f+(.32f+.13f*sustainLoad)*p.power*power)*(soft?.58f:1);
+                bool sustain=command&&!opposing&&throttle>.22f&&gas>.04f&&
+                    offBrake<coast&&(keyed||tyre>.09f||slip>2);
+                carry=held?1f:Mathf.Clamp01(1-offBrake/coast);
+                if(stop||(!held&&!flick&&!sustain))settling=true;
                 else if(settling&&held&&Mathf.Abs(wheel)>.15f){
                     settling=false;steady=release=0;
                 }
                 reverse=opposing&&held&&!settling&&lockout<=0 ? reverse+dt : 0;
-                // A brief countersteer catches a slide. Sustained opposite lock
-                // with the brake still held requests the next bend near neutral.
-                if(reverse>p.reverseHold&&slip<(p.yawLimit<2.4f?10f:7.2f)&&abs<11&&Mathf.Abs(yaw)<1.45f){
-                    dir=-dir;transfers++;lockout=.235f;
+                // Flip only on sustained reverse input, once the original
+                // corner unloads. The measured yaw must already have turned
+                // back for the wider entry gate. A tap remains a rescue.
+                bool light=p.yawLimit<2.4f;
+                bool utility=p.reverseHold>.24f;
+                float turnBack=dir*yaw;
+                bool crossing=turnBack<-.12f && !soft && !utility;
+                float corridor=soft?8.5f:utility?9.5f:light?11.5f:13f;
+                float limitAngle=crossing?corridor:(light?10f:7.2f);
+                float wait=p.reverseHold*(utility?.83f:light?.98f:1f);
+                if(reverse>wait&&slip<limitAngle&&abs<corridor&&Mathf.Abs(yaw)<(crossing?1.78f:1.45f)){
+                    dir=-dir;transfers++;lockout=utility?.27f:.235f;
                     reverse=caught=target=0;life=.1f;inside=-inside;slip=-slip;
+                    opposing=correct=false;
+                    turnRate=Mathf.Lerp(turnRate,courseYaw,.35f);
                 }
                 // R14.29. On the two sensitive racks keep the tyres loaded
                 // across a rapid reversal. React to driver input only, with
                 // no knowledge of the lane or scripted manoeuvre.
-                bool light=p.yawLimit<2.4f;
-                bool utility=p.reverseHold>.24f;
                 bool reversal=(light||utility)&&held&&(reverse>.052f||lockout>.09f);
                 unload=Mathf.MoveTowards(unload,reversal?1f:0f,dt*(reversal?14f:4f));
                 float fast=Mathf.InverseLerp(20,49,speed);
                 float low=.58f+.42f*Mathf.InverseLerp(3.4f,12.8f,speed);
-                float power=throttle*(.82f+.18f*throttle);
                 angleCap=p.angle*(1-.45f*fast)*low*(soft?.68f:1);
-                float drive=.46f+.54f*power;
+                // The heavy and high-torque cars retain distinct responses.
+                float drive=.42f+.58f*power;
+                if(!held&&!flick)drive*=.68f+.32f*carry;
                 float into=Mathf.Clamp01(inside);
                 float requested=angleCap*drive*(.62f+.38f*into);
                 if(opposing)requested=0;
+                // Unwind depends on measured slip and throttle, avoiding a
+                // fixed 250 ms snap to full grip in every vehicle and bend.
+                float load=Mathf.InverseLerp(3f,31f,abs);
+                float releaseScale=.82f+.26f*power+.20f*load;
+                if(light)releaseScale=Mathf.Min(1,releaseScale);
+                if(utility)releaseScale=Mathf.Min(.98f,releaseScale);
                 if(settling){
                     release+=dt;
                     requested=0;
@@ -121,14 +182,18 @@ namespace VRRacing.Desktop
                         Reset();return false;
                     }
                 }
-                float fall=p.returnTime*(soft?.8f:1);
+                float fall=p.returnTime*(soft?.8f:releaseScale);
+                if(stop)fall=Mathf.Min(fall,.24f);
                 float unwind=Mathf.Clamp01(release/fall);
-                blend=settling?Mathf.MoveTowards(blend,0,dt*(1+1.14f*(correct?1:0))/fall):
+                float catchRate=soft?1.12f:(light||utility)?.96f:.64f;
+                blend=settling?Mathf.MoveTowards(blend,0,dt*(1+(correct?catchRate:0))/fall):
                     Mathf.MoveTowards(blend,1,dt*9.5f);
-                target=Mathf.MoveTowards(target,requested,dt*(opposing||settling?165:120)*(soft?.72f:1));
+                float unwindRate=opposing||stop?165f:Mathf.Lerp(153f,105f,power*load);
+                target=Mathf.MoveTowards(target,requested,dt*(opposing||settling?unwindRate:120f)*(soft?.72f:1));
                 float pressure=p.rear+.115f*(1-power)+.06f*fast+(soft?.10f:0);
                 pressure-=.043f*tyre*power*p.power;
-                if(correct)pressure+=.108f;
+                assist=Mathf.MoveTowards(assist,correct?1:0,dt*(correct?16f:10f));
+                pressure+=assist*(light?.13f:.108f);
                 grip=Mathf.Lerp(1,Mathf.Clamp(pressure,.25f,.68f),blend);
                 // Limit curvature by vehicle speed. Feed the measured heading
                 // rate back to the lateral controller; yaw tracks body slip.
@@ -240,6 +305,7 @@ namespace VRRacing.Desktop
 
         void OnDisable(){
             catchWindow=0;
+            WeightShift=AxleTransfer=0;ComfortLimited=false;
             if(Current==this)Current=null;
             if(m.dir!=0&&owner&&driver){RestoreTyres();driver.Steer.TCS=owner.normalGripTCS;}
             m.Reset();
@@ -266,19 +332,25 @@ namespace VRRacing.Desktop
             }
             var race=R164Race.Current;
             var flight=R161Flight.Current;
-            bool soft=(race&&race.ContactProtected)||(flight&&flight.Mode!=0)||UnityEngine.XR.XRSettings.isDeviceActive;
+            bool soft=ProtectedView(race);
+            ComfortLimited=soft;
             var up=transform.up;
             float yaw=Vector3.Dot(body.angularVelocity,up);
             bool safe=moving&&contacts>=3&&!body.isKinematic&&!driver.FlightHold&&
-                !R164Course.Relocated&&(!flight||!flight.LockVehicle)&&(!race||!race.Finished);
+                !R164Course.Relocated&&(!flight||(!flight.InAir&&!flight.LockVehicle))&&(!race||!race.Finished);
             bool entry=speed*3.6f>=owner.minDriftSpeedKmh||keyboardStart;
             bool was=m.dir!=0;
             SlipDeg=beta;YawDeg=yaw*Mathf.Rad2Deg;RearTyreSlip=slip;
             if(!m.Step(profiles[Slot],dt,speed,beta,yaw,courseYaw,Mathf.Clamp(steer,-1,1),
                 Mathf.Clamp01(gas),brake,hb,keyboardStart,request,safe&&(was||entry),wall,soft,slip)){
                 if(was)RestoreTyres();
+                WeightShift=AxleTransfer=0;
                 return false;
             }
+            SampleLoads(dt);
+            float lateralTransfer=Mathf.Min(1f,Mathf.Abs(WeightShift)*2.3f);
+            float axial=Mathf.Clamp(AxleTransfer,-.45f,.45f);
+            float sensitivity=soft?.5f:1;
             // Use actual axle positions even on AWD cars. Set absolute values
             // from ground material rather than multiplying last step's grip.
             for(int i=0;i<4;i++){
@@ -291,6 +363,10 @@ namespace VRRacing.Desktop
                 float norm=w.HandBrakeWheel||w.DriveWheel?owner.normalRearSideStiffness:owner.normalFrontSideStiffness;
                 var sf=wc.sidewaysFriction;
                 float mul=i<2?Mathf.Lerp(1,.59f+.07f*(1-m.throttle),m.blend):m.grip;
+                // Shift marginal grip towards the more heavily loaded axle.
+                // Limit the reduction under cross-load, especially in VR.
+                float scale=(i<2?axial:-axial)*.109f-lateralTransfer*.026f;
+                mul*=1+scale*m.blend*sensitivity;
                 sf.stiffness=g*norm*mul;
                 if(i>=2)sf.asymptoteSlip=Mathf.Lerp(asym[i],owner.driftRearAsymptoteSlip,m.blend);
                 wc.sidewaysFriction=sf;

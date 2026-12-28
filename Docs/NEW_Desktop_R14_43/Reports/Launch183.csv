@@ -1,0 +1,9 @@
+case,version,focus,window,min_m,max_m,frames,mean,p99,peak,gpu,over11
+Screen183Visual1OldQHDNightNative,Old,111,350-410,14,28,61,4.5527,5.2632,5.2744,4.4784,0
+Screen183Visual2NewQHDNightNative,New,111,350-410,14,28,61,4.551,5.1998,5.2186,4.4741,0
+Screen183Visual3NewQHDNightNative,New,111,350-410,14,28,61,4.5436,5.1968,5.3645,4.4641,0
+Screen183Visual4OldQHDNightNative,Old,111,350-410,14,28,61,4.551,5.1422,5.2701,4.4822,0
+Screen183Visual5NewQHDNightNative,New,111,350-410,14,28,61,4.5773,5.3808,5.4212,4.4867,0
+Screen183Visual6OldQHDNightNative,Old,111,350-410,14,28,61,4.5438,5.0959,5.1279,4.4729,0
+Screen183Visual7OldQHDNightNative,Old,111,350-410,14,28,61,4.529,5.0833,5.1268,4.4616,0
+Screen183Visual8NewQHDNightNative,New,000,350-410,14,28,61,4.2867,5.5811,5.7853,4.238,0

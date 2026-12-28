@@ -32,8 +32,13 @@ Shader "VRRacing/R169/Smoke" {
     float range=distance(_WorldSpaceCameraPos,p);
     if(t>=1 || range>135 || (i.uv.w==0 && i.uv.z==0)){o.pos=float4(-3,-3,0,1);return o;}
     o.uv=float4(i.uv.xy,t,i.move.w);
-    p+=i.move.xyz*((1-exp(-5.4*age))*.185);
-    p.y+=age*(.26+.35*t);
+    // NEW R14.43. The first part of the plume travels with the contact.
+    // The rising wake rolls sideways in a single shared world-space frame.
+    float3 gust=float3(i.move.z,0,-i.move.x);
+    gust*=rsqrt(dot(gust,gust)+.12);
+    float tumble=i.move.w*t*(1.36-.64*t);
+    p+=i.move.xyz*((1-exp(-5.4*age))*.185)+gust*tumble*.48;
+    p.y+=age*(.25+.43*t+.12*tumble);
     float s,c;
     sincos(i.move.w*(3.2+t*1.46),s,c);
     float2 q=i.uv.xy;
@@ -46,8 +51,8 @@ Shader "VRRacing/R169/Smoke" {
     flow*=rsqrt(dot(flow,flow)+.04);
     float2 travel=float2(dot(flow,right),dot(flow,up));
     float2 axis=travel*rsqrt(dot(travel,travel)+.015);
-    float2 trail=q*(.218+.041*i.move.w+.68*t);
-    p+=right*trail.x+up*trail.y+flow*dot(q,axis)*(.92-.46*t);
+    float2 trail=q*(.172+.029*i.move.w+t*(.86-.16*t));
+    p+=right*trail.x+up*trail.y+flow*dot(q,axis)*(.75-.29*t);
     o.shade.y=p.y-i.pos.y;
     o.shade.x=i.uv.z*smoothstep(.7,2.7,range)*saturate((78-range)*.06)*
         saturate(age*17)*(1-t)*(1-t);
@@ -63,10 +68,15 @@ Shader "VRRacing/R169/Smoke" {
  half4 frag(Out i):SV_Target {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float2 q=i.uv.xy;
-    float2 p=q*2.1+i.uv.w*8+i.uv.z;
-    float billow=.66*grain(p)+.34*grain(p*2.73-.58*i.uv.z);
+    // Two continuous octaves. Filter the smallest curl before it becomes
+    // sub-pixel, without another texture or per-eye simulation.
+    float2 p=q*1.74+i.uv.w*8+i.uv.z*float2(.29,.91);
+    float fine=saturate(1-5.1*max(fwidth(q.x),fwidth(q.y)));
+    float macro=grain(p);
+    float billow=lerp(macro,grain(p*2.82-.64*i.uv.z),.32*fine);
     float rim=saturate(1-dot(q,q));
-    float a=i.shade.x*smoothstep(-.106,.088,i.shade.y)*rim*saturate((rim+billow-.49)*2.1)*(.36+billow*.96);
+    float a=i.shade.x*smoothstep(-.103,.064,i.shade.y)*rim*
+        smoothstep(.38,.94,rim+billow)*(.46+billow*.95);
     float3 light=clamp(float3(unity_SHAr.w,unity_SHAg.w,unity_SHAb.w),.065,.55);
     return half4((.068+.89*light)*a,a);
  }

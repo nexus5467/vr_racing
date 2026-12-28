@@ -1,0 +1,4 @@
+KEYS RIDE modeBefore=1 mode=0 protect=False xr=False
+KEYS CHECK same=True dev=True down=True state=1
+KEYS ROUTE same=True down=True adapter=True throttle=1 drive=False
+KEYS DONE FlickRaw120 slot=9 driver=True source=Keyboard entries=1 catches=0 transfers=1 peak=28.401 speed=44.54 previous=-1.000

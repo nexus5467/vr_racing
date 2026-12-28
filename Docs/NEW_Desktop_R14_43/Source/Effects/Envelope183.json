@@ -1,0 +1,85 @@
+{
+  "constantDemand": {
+    "20": {
+      "0.1": 0.45988,
+      "0.2": 0.74018,
+      "0.3": 0.88225,
+      "0.5": 0.97795
+    },
+    "60": {
+      "0.1": 0.42465,
+      "0.2": 0.71524,
+      "0.3": 0.86891,
+      "0.5": 0.97507
+    },
+    "90": {
+      "0.1": 0.41795,
+      "0.2": 0.7105,
+      "0.3": 0.86638,
+      "0.5": 0.97452
+    },
+    "120": {
+      "0.1": 0.4145,
+      "0.2": 0.70806,
+      "0.3": 0.86508,
+      "0.5": 0.97424
+    },
+    "144": {
+      "0.1": 0.40232,
+      "0.2": 0.70983,
+      "0.3": 0.86291,
+      "0.5": 0.97409
+    }
+  },
+  "torqueCombinations": 55815,
+  "priorTelemetry": {
+    "Perf182ReelSkidKeys812": {
+      "samples": 511,
+      "oldPeak": 1.0,
+      "newCurvePeak": 0.98923,
+      "oldFramesAbove90": 44,
+      "newCurveFramesAbove90": 11,
+      "minRackWeight": 0.87172
+    },
+    "Perf182SkidKeysCoast812": {
+      "samples": 516,
+      "oldPeak": 1.0,
+      "newCurvePeak": 0.97361,
+      "oldFramesAbove90": 25,
+      "newCurveFramesAbove90": 5,
+      "minRackWeight": 0.86489
+    },
+    "Perf182SkidKeysNight812": {
+      "samples": 512,
+      "oldPeak": 1.0,
+      "newCurvePeak": 0.99455,
+      "oldFramesAbove90": 55,
+      "newCurveFramesAbove90": 17,
+      "minRackWeight": 0.8681
+    },
+    "Perf182SkidKeysPG86": {
+      "samples": 524,
+      "oldPeak": 1.0,
+      "newCurvePeak": 0.99938,
+      "oldFramesAbove90": 85,
+      "newCurveFramesAbove90": 50,
+      "minRackWeight": 0.88338
+    },
+    "Perf182SkidKeysS34": {
+      "samples": 502,
+      "oldPeak": 1.0,
+      "newCurvePeak": 0.99287,
+      "oldFramesAbove90": 71,
+      "newCurveFramesAbove90": 31,
+      "minRackWeight": 0.87886
+    },
+    "Perf182SkidKeysGMS": {
+      "samples": 581,
+      "oldPeak": 1.0,
+      "newCurvePeak": 0.9854,
+      "oldFramesAbove90": 42,
+      "newCurveFramesAbove90": 12,
+      "minRackWeight": 0.90766
+    }
+  }
+}

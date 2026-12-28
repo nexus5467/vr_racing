@@ -126,6 +126,15 @@ namespace VRRacing.Desktop
             dir=(dir.normalized+t.up*.53f).normalized;
             bool jump=!LocalReady||(pos-last).sqrMagnitude>100||Vector3.Dot(dir,axis)<.92f;
             if(!jump&&(Time.frameCount-frame<3||Time.unscaledTime-clock<.047f))return;
+            // NEW R14.43. In either weather leave the mirror its own
+            // submission on a gentle launch. The survey never waits for
+            // another camera after 96 ms or a 3 m move. Lamps are independent.
+            if(!jump&&view.DesktopCockpit&&R164Course.Ready&&R164Course.PlayerStage==0&&
+               R164Course.PlayerMetres<310f&&Time.unscaledTime-clock<.096f&&
+               (pos-last).sqrMagnitude<9f&&Vector3.Dot(dir,axis)>.995f){
+                var gridFleet=R10Fleet.Instance;
+                if(gridFleet&&gridFleet.RearUpdated)return;
+            }
             // In a wet city the cockpit sees only a narrow part of the hood.
             // Decouple the low-frequency environment from per-frame light
             // glints. Update immediately on a sharp turn or any teleport.

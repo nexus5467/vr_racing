@@ -90,6 +90,7 @@ namespace VRRacing.Desktop
             public bool challenged,passed,slipped,contest,duel;
             public int number;
             public float lateral,hold,battle,rest;
+            public CornerSlide corner;
             public float weatherRisk;
             public bool portal,alternate,joining,passing;
             public float draft,shield,scuff,lift;
@@ -253,6 +254,8 @@ namespace VRRacing.Desktop
             gridAt=at;mainLine=-3.65f;entrySpeed=turnLoss=0;
             released=!approach&&speed>1;seedBridge=false;RequestBridge=false;
             Position=3;DriverFinishPlace=LeadChanges=Passes=0;
+            DriftEntries=DriftExits=DriftDrivers=DriftStageMask=0;DriftPeak=0;
+            foreach(var car in cars)car.corner=default;
             ClearImpacts();
             FollowingCount=BlockCount=RivalRubCount=LiftOffCount=CourseTouchCount=0;
             courseRub=false;rubCooldown=0;LastTouchDriver=-1;LastTouchStation=0;LastTouchSide=0;

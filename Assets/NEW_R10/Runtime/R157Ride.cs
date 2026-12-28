@@ -76,8 +76,10 @@ namespace VRRacing.Desktop
                 corner.wheel.AntiRollBar=i<2?ride.setup.frontBar:ride.setup.rearBar;
             }
             R167Grip.Install(car,index,contacts);
+            ride.motion=car.GetComponent<R168Drift>();
         }
         PG.CarController driver;
+        R168Drift motion;
         void FixedUpdate(){
             if(driver)driver.SetGridTorque(Slot);
             // These are wheel-local travel fractions. Never difference world
@@ -87,6 +89,12 @@ namespace VRRacing.Desktop
             var jump=R161Flight.Current;
             float valve=jump?jump.LandingValve:0;
             if(Slot==1||Slot==4||Slot==5)valve*=1.34f;
+            // NEW R14.43. Wheel loads already include the body's inertia.
+            // Adjust only damping, not the driver's view or centre of mass.
+            bool loaded=motion&&(motion.Active||motion.Settling)&&valve<.001f;
+            float pitch=loaded?motion.AxleTransfer:0;
+            float roll=loaded?motion.WeightShift:0;
+            float gain=loaded?(motion.ComfortLimited?.13f:.225f):0;
             for(int i=0;i<4;i++){
                 ref var c=ref wheels[i];
                 var w=c.collider;
@@ -106,6 +114,13 @@ namespace VRRacing.Desktop
                     else{
                         scale-=setup.relief*Mathf.SmoothStep(0,1,(speed-.07f)*2.6f);
                         scale+=.24f*Mathf.SmoothStep(0,1,(travel-.80f)*6);
+                    }
+                    if(loaded){
+                        // Resist compression of the outside shoulder. Control
+                        // rebound on the unloaded side as the car changes lock.
+                        float bias=(i<2?pitch:-pitch)+((i&1)==0?-roll:roll);
+                        float resistance=Mathf.Clamp(velocity<0?-bias:bias,-.14f,.40f);
+                        scale*=1+gain*resistance*Mathf.Clamp01(speed*7f);
                     }
                 }
                 // Engage a progressive bump stop over the landing and the

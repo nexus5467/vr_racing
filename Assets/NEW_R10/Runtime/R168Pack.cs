@@ -73,8 +73,8 @@ namespace VRRacing.Desktop
                 float dir=Mathf.Sign(a.lateral-b.lateral);
                 if(Mathf.Abs(a.lateral-b.lateral)<1.6f||Mathf.Abs(Strip(i)-Strip(j))<1)continue;
                 if(!ApproachPair(a,b)&&s<Cloud+120&&Mathf.Abs(a.lateral-b.lateral)>2.75f)continue;
-                float yaw=Mathf.Abs(a.curveYaw+a.slip)*a.model.HalfLength+
-                          Mathf.Abs(b.curveYaw+b.slip)*b.model.HalfLength;
+                float yaw=(Mathf.Abs(a.curveYaw+a.slip)+Mathf.Abs(a.corner.yaw))*a.model.HalfLength+
+                          (Mathf.Abs(b.curveYaw+b.slip)+Mathf.Abs(b.corner.yaw))*b.model.HalfLength;
                 // Extra reserve on a bank or during an oblique slide, with
                 // a narrower shoulder for a deliberate side challenge.
                 float extra=ApproachPair(a,b)&&!ComfortProtected&&Level>0?.072f:.62f;

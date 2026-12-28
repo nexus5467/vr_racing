@@ -1,0 +1,34 @@
+R181 overlap matched=31 inactive=31 checked=216
+R181 shops atlas=1024 rows=14,8,10,7,6,10,9,4 signs=68 parcels=26 addedTriangles=1312
+R167 CAR 9 expected=9 name=Player Car
+R160 BENCH name=Perf182ReelSkidKeysFlickPG86 tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=False vsync=0 timings=True
+R172 ACTIVE tick=175 tier=1 mode=0 valid=False input=1440x810 output=1440x810 size=1440x810 msaa=2 local=0 mirrors=0 wet=0 cars=0
+R172 ACTIVE tick=385 tier=1 mode=0 valid=False input=1440x810 output=1440x810 size=1440x810 msaa=2 local=0 mirrors=0 wet=0 cars=0
+R166 ENDTAKE 360
+R169 TYRE slot=9 startT=46.86 startD=31.97 maxT=91.84 maxD=53.64 slip=1.000 grip=0.9839 fade=1.0000 glow=0.0000 stops=0
+R169 FX marks=386 smoke=206 cuts=43 sound=1.0000 longest=1.2312 voices=2 draw=2 air=0 broken=0
+R168 SKID slot=9 m=326 turns=3 peak=28.268 edge=4.491 measures=3,1,1.0000,0.000,2
+ROUND BENCH done=True turns=3 m=326
+R178 ROAD first=91 last=529 baseline=512 target=400 runs=2 city=426 mountain=0 forest=0 peakPopulation=9261 peakPending=0 stops=0 external=0 restored=512
+R161 EVENT exit.skyReady f=0 real=2.611131 ms=0.124 count=0
+R161 EVENT bridge.request f=1 real=4.261051 ms=0.203 count=0
+R161 EVENT bridge.ready f=3 real=4.369598 ms=108.750 count=0
+R161 EVENT ocean.request f=3 real=4.371765 ms=0.027 count=1
+R161 EVENT ocean.ready f=6 real=6.961327 ms=2589.588 count=0
+R161 EVENT ocean.restore f=6 real=6.961404 ms=0.002 count=2
+R161 EVENT ocean.roots f=6 real=6.963154 ms=1.428 count=5
+R161 EVENT ocean.companion f=7 real=6.978009 ms=1.865 count=0
+R161 EVENT ocean.voices f=8 real=7.003697 ms=19.054 count=0
+R161 EVENT ocean.skins f=9 real=7.012864 ms=2.379 count=0
+R161 EVENT ocean.detailFinished f=27 real=7.123841 ms=165.899 count=9101
+R161 EVENT bridge.lods f=37 real=7.265273 ms=2897.633 count=612
+R161 EVENT bridge.core f=37 real=7.267201 ms=0.002 count=8
+R161 EVENT ocean.exitIndex f=38 real=7.272881 ms=0.001 count=946
+R161 EVENT ocean.primed f=48 real=7.323017 ms=0.001 count=25
+R161 EVENT ocean.rearSubmitted f=48 real=7.323018 ms=0.001 count=0
+R161 EVENT bridge.primed f=53 real=7.343160 ms=0.001 count=7
+R161 EVENT bridge.detailFinished f=53 real=7.343188 ms=2976.543 count=10037
+R161 EVENT bridge.prepared f=58 real=7.366338 ms=43.537 count=10
+STAGE City t=0 kmh=0.1 real=0.13
+R174 TIER drive tick=115 slot=9 k=1 body=2904 wheels=30624 draw=30624 cabin=False near=3 mid=4 far=0 limit=3 swaps=3 ai=117930
+R174 TIER drive tick=330 slot=9 k=1 body=2904 wheels=30624 draw=30624 cabin=False near=3 mid=4 far=0 limit=3 swaps=15 ai=148236

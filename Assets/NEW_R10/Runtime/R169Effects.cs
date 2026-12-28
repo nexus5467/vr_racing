@@ -11,6 +11,19 @@ namespace VRRacing.Desktop
         public static R169Effects Current {get;private set;}
         public int Segments {get;private set;}
         public int Puffs {get;private set;}
+        // NEW R14.43. Local contact telemetry stays separate from the field.
+        public int RivalPuffs {get;private set;}
+        public float RackWeight {get;private set;}=1;
+        float rollingPitch,film,releaseGrain;
+        Vector3 soundPoint;
+        bool contactSound;
+        int smokingRival=-1;
+        float wakeBudget;
+        uint wakeSeed=183;
+        public static float SteeringLoad(PG.CarController vehicle){
+            var fx=Current;
+            return fx&&vehicle&&fx.gameObject==vehicle.gameObject?fx.RackWeight:1;
+        }
         public int Breaks {get;private set;}
         public int Voices {get;private set;}
         public int DrawCalls {get;private set;}
@@ -102,7 +115,7 @@ namespace VRRacing.Desktop
         }
         struct WheelTrace {
             public Vector3 at,axis,normal;
-            public float opacity,length,cloudBudget,stamp,half;
+            public float opacity,length,cloudBudget,stamp,half,pressure;
             public bool touching;
         }
         readonly WheelTrace[] history=new WheelTrace[4];
@@ -169,7 +182,8 @@ namespace VRRacing.Desktop
             if(!s.isPlaying&&!AudioListener.pause)s.Play();
             if(s.isPlaying)Voices++;
         }
-        static V Strip(Vector3 p,float x,float run,float weight,float now)=>new V(p,x,run,weight,now,Vector4.zero);
+        static V Strip(Vector3 p,float x,float run,float weight,float now,float pressure)=>
+            new V(p,x,run,weight,now,new Vector4(0,0,0,pressure));
         static V Puff(Vector3 p,float x,float y,float opacity,float now,Vector4 v)=>new V(p,x,y,opacity,now,v);
         void Cut(ref WheelTrace w){
             if(w.touching)Breaks++;
@@ -187,12 +201,16 @@ namespace VRRacing.Desktop
             float travel=(q-w.at).magnitude;
             if(w.touching&&!Connected(travel,time-w.stamp,speed,Vector3.Dot(w.normal,n)))Cut(ref w);
             float hot=Mathf.InverseLerp(34,112,p.TyreC);
-            float opacity=(1-.86f*R170Weather.Wet)*Mathf.InverseLerp(.12f,.83f,slip)*Mathf.Lerp(.53f,.86f,hot);
-            float half=Mathf.Clamp(p.Width*.46f,.072f,.176f);
+            // Pressure changes how much rubber transfers. Preserve the previous
+            // edge and pressure so adjacent strips meet exactly under load.
+            float pressure=Mathf.Clamp01(p.Load*.72f);
+            float intensity=Mathf.InverseLerp(.12f,.91f,slip);
+            float opacity=(1-.86f*R170Weather.Wet)*intensity*Mathf.Lerp(.53f,.86f,hot)*(.62f+.46f*pressure);
+            float half=Mathf.Clamp(p.Width*(.428f+.048f*pressure),.072f,.176f);
             Vector3 across=Vector3.Cross(n,p.Forward).normalized;
             if(!w.touching){
                 if(opacity<.02f || across.sqrMagnitude<.6f)return;
-                w.touching=true;w.at=q;w.normal=n;w.stamp=time;w.axis=across;w.half=half;
+                w.touching=true;w.at=q;w.normal=n;w.stamp=time;w.axis=across;w.half=half;w.pressure=pressure;
                 return;
             }
             if(travel<(low?.235f:.135f)){if(opacity<=0)Cut(ref w);return;}
@@ -202,32 +220,80 @@ namespace VRRacing.Desktop
             if(Vector3.Dot(w.axis,axis)<.50f)w.axis=axis;
             float next=w.length+travel;
             marks.Append(time,
-                Strip(w.at-w.axis*w.half,-1,w.length,w.opacity,time),
-                Strip(w.at+w.axis*w.half, 1,w.length,w.opacity,time),
-                Strip(q+axis*half,1,next,opacity,time),
-                Strip(q-axis*half,-1,next,opacity,time));
+                Strip(w.at-w.axis*w.half,-1,w.length,w.opacity,time,w.pressure),
+                Strip(w.at+w.axis*w.half, 1,w.length,w.opacity,time,w.pressure),
+                Strip(q+axis*half,1,next,opacity,time,pressure),
+                Strip(q-axis*half,-1,next,opacity,time,pressure));
             Segments++;LongestSegment=Mathf.Max(LongestSegment,travel);
-            float smoke=(1-R170Weather.Wet)*Mathf.InverseLerp(.245f,.87f,slip);
-            float density=smoke*(low?.67f:vr?1.02f:1.68f)*Mathf.Lerp(.76f,1.3f,hot);
+            // Work at the patch separates a loaded slide from a skating wheel.
+            // Water jets are owned by R170Rain. Do not overlay a dry plume.
+            float dry=1-Mathf.Clamp01(R170Weather.Wet*1.52f);
+            float work=Mathf.InverseLerp(1250,23000,p.TreadWatts);
+            float smoke=dry*dry*Mathf.InverseLerp(.235f,.89f,slip)*(.68f+.32f*work);
+            float density=smoke*(low?.67f:vr?.92f:1.62f)*Mathf.Lerp(.76f,1.3f,hot);
             w.cloudBudget=Mathf.Min(w.cloudBudget+travel*density,low?1.75f:3.75f);
             int spawn=(int)w.cloudBudget;w.cloudBudget-=spawn;
             for(int j=0;j<spawn;j++){
                 float t=(j+.5f+.18f*Rand())/spawn;
-                Vector3 origin=Vector3.Lerp(w.at,q,t)+n*.165f+axis*Rand()*.055f;
-                Vector3 v=p.Velocity*.13f+n*(.31f+.18f*hot)+axis*(Rand()*.37f+p.Side*.45f);
-                var aux=new Vector4(v.x,v.y,v.z,Rand());
-                float alpha=smoke*(vr?.126f:.202f)*(.87f+.13f*Rand());
+                float eddy=Rand();
+                Vector3 origin=Vector3.Lerp(w.at,q,t)+n*(.124f+.018f*eddy)+axis*Rand()*.055f;
+                Vector3 v=p.Velocity*(.096f+.018f*eddy)+n*(.29f+.27f*hot+.16f*work)+axis*(eddy*.54f+p.Side*.58f);
+                var aux=new Vector4(v.x,v.y,v.z,eddy);
+                float alpha=smoke*(vr?.114f:.23f)*(.83f+.17f*Rand())*(.8f+.2f*pressure);
                 clouds.Append(time,Puff(origin,-1,-1,alpha,time,aux),Puff(origin,1,-1,alpha,time,aux),
                     Puff(origin,1,1,alpha,time,aux),Puff(origin,-1,1,alpha,time,aux));
                 Puffs++;
             }
             w.at=q;w.axis=axis;w.normal=n;w.half=half;w.stamp=time;
-            w.opacity=opacity;w.length=next;
+            w.opacity=opacity;w.length=next;w.pressure=pressure;
             if(opacity<=0)Cut(ref w);
+        }
+        // One nearest, visibly sliding rival. Reuse the player's 128-quad
+        // pool with reserved headroom. No extra scene objects or raycasts.
+        void RivalWake(float dt,float time,bool reduced,bool vr){
+            var race=R162Rivals.Current;
+            float dry=1-Mathf.Clamp01(R170Weather.Wet*1.52f);
+            if(clouds==null||!race||dry<.12f||R164Course.Relocated||clouds.count>=88){
+                smokingRival=-1;wakeBudget=0;return;
+            }
+            float maxSq=reduced?400:1225;
+            float best=maxSq;
+            int id=-1;
+            Vector3 player=transform.position;
+            for(int j=0;j<race.Count;j++){
+                if(race.DriftAmount(j)<.16f||!race.Visible(j)||race.Airborne(j))continue;
+                var root=race.DriverRoot(j);
+                if(!root)continue;
+                float sq=(root.position-player).sqrMagnitude;
+                if(sq>maxSq || sq<(vr?36:12))continue;
+                float score=j==smokingRival?.82f*sq:sq;
+                if(score<best){best=score;id=j;}
+            }
+            if(id!=smokingRival){smokingRival=id;wakeBudget=0;}
+            if(id<0)return;
+            var actor=race.DriverRoot(id);
+            float speed=race.Speed(id);
+            float fade=1-Mathf.InverseLerp(.48f*maxSq,maxSq,(actor.position-player).sqrMagnitude);
+            float a=dry*dry*fade*Mathf.InverseLerp(.12f,.92f,race.DriftAmount(id))*Mathf.InverseLerp(5,17,speed);
+            wakeBudget=Mathf.Min(1.9f,wakeBudget+dt*(reduced?6:12)*a);
+            if(wakeBudget<1)return;
+            wakeBudget-=1;
+            for(int side=-1;side<=1;side+=2){
+                Vector3 origin=race.RearPatch(id,side)+actor.up*.13f;
+                float spin=Next(ref wakeSeed);
+                Vector3 v=actor.forward*(speed*.084f)+actor.up*.52f+actor.right*(.33f*spin+side*.19f);
+                var aux=new Vector4(v.x,v.y,v.z,spin);
+                float alpha=a*(vr?.055f:.14f);
+                clouds.Append(time,Puff(origin,-1,-1,alpha,time,aux),Puff(origin,1,-1,alpha,time,aux),
+                    Puff(origin,1,1,alpha,time,aux),Puff(origin,-1,1,alpha,time,aux));
+                RivalPuffs++;
+            }
         }
         void ResetEffects(){
             for(int k=0;k<history.Length;k++)Cut(ref history[k]);
             marks?.Reset();clouds?.Reset();Scrub=Squeal=0;Voices=DrawCalls=0;
+            rollingPitch=film=releaseGrain=wakeBudget=0;
+            smokingRival=-1;contactSound=false;RackWeight=1;
             if(shear){shear.Stop();shear.volume=0;}
             if(grit){grit.Stop();grit.volume=0;}
         }
@@ -237,7 +303,8 @@ namespace VRRacing.Desktop
             float time=Time.time,dt=Time.deltaTime;
             if(dt<=0)return;
             bool low=R160Quality.Tier==0,vr=view&&view.XrActive;
-            float squeal=0,scrub=0,weight=0,velocity=0;
+            float squeal=0,scrub=0,weight=0,velocity=0,frontLoss=0;
+            vr|=R164Race.Current&&R164Race.Current.ContactProtected;
             int down=0;
             Vector3 centre=Vector3.zero;
             for(int i=0;i<4;i++){
@@ -249,21 +316,42 @@ namespace VRRacing.Desktop
                 PeakSlip=Mathf.Max(PeakSlip,slip);
                 if(slip<.022f&&!w.touching)continue;
                 float lat=Mathf.Abs(p.Side);
-                float texture=Mathf.InverseLerp(.026f,.80f,slip);
-                squeal=Mathf.Max(squeal,texture*(.23f+.77f*lat));
-                scrub=Mathf.Max(scrub,texture*(.54f+.46f*Mathf.Abs(p.Longitudinal)));
+                float texture=Mathf.InverseLerp(.026f,.94f,slip);
+                float load=Mathf.Clamp01(p.Load*.78f);
+                if(i<2)frontLoss+=texture*lat*load;
+                float work=Mathf.InverseLerp(1450,20000,p.TreadWatts);
+                float glaze=.63f+.18f*load+.19f*work;
+                squeal=Mathf.Max(squeal,texture*(.23f+.77f*lat)*glaze);
+                scrub=Mathf.Max(scrub,texture*(.59f+.41f*Mathf.Abs(p.Longitudinal))*(.72f+.28f*load));
                 centre+=p.Point*texture;weight+=texture;velocity+=speed*texture;
                 Deposit(ref w,p,slip,speed,time,low,vr);
             }
-            Scrub=down>0?Mathf.MoveTowards(Scrub,scrub,dt*(scrub>Scrub?13:6)):0;
-            Squeal=down>0?Mathf.MoveTowards(Squeal,squeal,dt*(squeal>Squeal?10:5)):0;
+            // Grit comes first. Squeal builds with sustained shear and dies
+            // as the patch reconnects, leaving a brief lower tread sound.
+            float old=Squeal;
+            float wet=R170Weather.Wet;
+            float grip=1-.14f*Mathf.Clamp01(frontLoss*.66f);
+            RackWeight=down>0?Mathf.Lerp(RackWeight,grip,1-Mathf.Exp(-dt*14)):1;
+            film=down>0?Mathf.Lerp(film,squeal,1-Mathf.Exp(-dt*(squeal>film?9:15))):0;
+            float sustain=squeal*(.30f+.70f*film);
+            Squeal=down>0?Mathf.Lerp(old,sustain,1-Mathf.Exp(-dt*(sustain>old?12:10))):0;
+            releaseGrain=down>0?Mathf.Max(releaseGrain*Mathf.Exp(-dt*14),Mathf.Max(0,old-squeal)*.45f):0;
+            float tread=Mathf.Max(scrub,releaseGrain);
+            Scrub=down>0?Mathf.Lerp(Scrub,tread,1-Mathf.Exp(-dt*(tread>Scrub?31:15))):0;
             PeakSqueal=Mathf.Max(PeakSqueal,Squeal);
-            centre=weight>.001f?centre/weight:transform.position;
-            float pitch=Mathf.InverseLerp(5,58,velocity/Mathf.Max(weight,.001f));
-            float level=(mix?mix.FXLevel:.55f)*(vr?.80f:1f);
+            if(weight>.001f){
+                Vector3 local=transform.InverseTransformPoint(centre/weight);
+                soundPoint=contactSound?Vector3.Lerp(soundPoint,local,1-Mathf.Exp(-dt*16)):local;
+                float pitch=Mathf.InverseLerp(5,58,velocity/weight);
+                rollingPitch=contactSound?Mathf.Lerp(rollingPitch,pitch,1-Mathf.Exp(-dt*14)):pitch;
+                contactSound=true;
+            }else if(Scrub<.001f&&Squeal<.001f)contactSound=false;
+            centre=contactSound?transform.TransformPoint(soundPoint):transform.position;
+            float level=(mix?mix.FXLevel:.55f)*(vr?.78f:1f);
             Voices=0;
-            Sound(grit,level*(.28f-.13f*R170Weather.Wet)*Scrub,.81f+.40f*pitch,centre);
-            Sound(shear,level*(.235f-.182f*R170Weather.Wet)*Squeal,.84f-.124f*R170Weather.Wet+.23f*pitch+.105f*Squeal,centre);
+            Sound(grit,level*(.286f-.13f*wet)*Scrub,.79f+.39f*rollingPitch-.064f*releaseGrain,centre);
+            Sound(shear,level*(.224f-.174f*wet)*Squeal,.82f-.124f*wet+.205f*rollingPitch+.101f*film,centre);
+            RivalWake(dt,time,low||vr,vr);
             DrawCalls=marks==null?0:marks.Submit(time,transform.position)+clouds.Submit(time,transform.position);
         }
         void OnDisable(){if(Current==this)Current=null;ResetEffects();}

@@ -41,6 +41,160 @@ namespace VRRacing.Desktop
         };
         static float Strip(int i)=>i==0||i==5?3.85f:i==1||i==4?-6.82f:i==3?7.05f:-3.42f;
 
+        // NEW R14.43. A deliberate corner slide is independent of the
+        // collision kick. The route still owns longitudinal progress, and
+        // the same chassis transform feeds the pose, cameras and pair SAT.
+        struct CornerSlide {
+            public int direction,sample;
+            public float yaw,curve,age,rest,drive;
+            public bool shown;
+        }
+        public int DriftEntries {get;private set;}
+        public int DriftExits {get;private set;}
+        public int DriftDrivers {get;private set;}
+        public int DriftStageMask {get;private set;}
+        public float DriftPeak {get;private set;}
+        public float DriftDegrees(int i)=>i>=0&&i<Count?cars[i].corner.yaw*Mathf.Rad2Deg:0;
+        public float DriftAmount(int i)=>i>=0&&i<Count?
+            Ramp(.028f,.23f,Mathf.Abs(cars[i].corner.yaw))*(.68f+.32f*cars[i].corner.drive):0;
+        public Vector3 RearPatch(int i,int side){
+            if(i<0||i>=Count)return Vector3.zero;
+            var a=cars[i];
+            if(!a.model||!a.root)return Vector3.zero;
+            var axle=a.model.RearAxle;
+            return a.root.TransformPoint(new Vector3(side<0?-axle.x:axle.x,0,axle.y));
+        }
+
+        // Two eight-metre chords centered a fraction of a second ahead.
+        // Cache by distance, not by frame: seven racers also share this
+        // path at high refresh rates. Never sample across a portal.
+        static float CornerBend(Pace a,float s){
+            int cell=(int)((s+Mathf.Min(a.speed*.22f,6f))*.5f);
+            ref var c=ref a.corner;
+            if(cell!=c.sample){
+                c.sample=cell;
+                float at=cell*2f;
+                Vector3 center=R164Course.Point(at);
+                Vector3 incoming=center-R164Course.Point(at-8);
+                Vector3 outgoing=R164Course.Point(at+8)-center;
+                float turn=incoming.z*outgoing.x-incoming.x*outgoing.z;
+                float along=incoming.x*outgoing.x+incoming.z*outgoing.z;
+                c.curve=along>0?Mathf.Atan2(turn,along)*.125f:0;
+            }
+            return c.curve;
+        }
+
+        // The longitudinal gap can close before the next steering change.
+        // Reserve each neighbour's yawed silhouette and lateral motion.
+        static float SweepRoom(Pace a,float dx,float gap,float dv,float width,float reach,float pad){
+            float after=gap+dv*.50f;
+            float closest=gap*after>0?Mathf.Min(Mathf.Abs(gap),Mathf.Abs(after)):0;
+            if(closest>=reach+4)return 5;
+            float opening=Mathf.Max(0,Mathf.Abs(dx)-a.model.HalfWidth-width-pad);
+            return Mathf.Lerp(opening,5,Ramp(reach,reach+4,closest));
+        }
+        float DriftClearance(Pace a,float s,float side,float playerSpeed,Vector3 right,float dt,bool comfort){
+            float wall=s<1224?9.45f:s<R164Course.End(1)?9.30f:8.76f;
+            float extra=wall-Mathf.Abs(a.lateral)-a.model.HalfWidth-.31f;
+            float lead=a.s-PlayerProgress;
+            if(Mathf.Abs(lead)<41){
+                float travel=Vector3.Dot(body.velocity,right);
+                float skew=Mathf.Abs(Vector3.Dot(driver.transform.forward,right));
+                float lateral=SideGap(a)-a.model.HalfWidth+skew*PlayerHalfLength;
+                float length=PlayerHalfLength+a.model.HalfLength+2.6f;
+                float pad=(comfort?1.05f:.59f)+Mathf.Min(1.6f,Mathf.Abs(travel)*.27f);
+                float free=SweepRoom(a,side,lead+a.speed*dt,a.speed-playerSpeed,lateral,length,pad);
+                extra=Mathf.Min(extra,free);
+            }
+            for(int j=0;j<field&&extra>0;j++){
+                var b=cars[j];
+                if(a==b||b.portal||b.air)continue;
+                float gap=b.s-a.s;
+                if(Mathf.Abs(gap)>36)continue;
+                // Earlier slots have already advanced this simulation step.
+                if(j<a.number)gap-=b.speed*dt;
+                float width=b.model.HalfWidth+b.model.HalfLength*
+                    (Mathf.Abs(b.curveYaw)+Mathf.Abs(b.slip)+Mathf.Abs(b.corner.yaw));
+                float reach=a.model.HalfLength+b.model.HalfLength+2.15f;
+                float free=SweepRoom(a,a.lateral-b.lateral,gap,b.speed-a.speed,width,reach,
+                                     (comfort?.76f:.43f)+Mathf.Min(.62f,Mathf.Abs(b.curveYaw)*b.speed*.35f));
+                // Split unused space with a neighbour who might also turn in.
+                extra=Mathf.Min(extra,free*.67f);
+            }
+            return Mathf.Max(0,extra/a.model.HalfLength-Mathf.Abs(a.curveYaw)-.025f);
+        }
+
+        void CornerAttack(Pace a,float s,int stage,float side,float playerSpeed,Vector3 right,
+                          bool occupied,float dt,ref float rate,ref float aim){
+            ref var c=ref a.corner;
+            c.rest=Mathf.Max(0,c.rest-dt);
+            // No manoeuvre on the grid, around gates, on the bridge, in
+            // the forked tunnel, during flight, or while recovering a hit.
+            bool clear=stage<=2&&s>R164Course.Start(stage)+(stage==0?39:stage==1?165:60)&&
+                       s<R164Course.End(stage)-74;
+            if(!clear||a.portal||a.air||a.impactLock>0||a.skidTime>0){
+                if(c.shown)DriftExits++;
+                c=default;return;
+            }
+            if(c.direction==0&&c.yaw==0&&(c.rest>0||a.speed<10f||s>R164Course.End(stage)-94))return;
+            float bend=CornerBend(a,s);
+            // Offset lanes at the inside of a city hairpin travel less
+            // distance than the centre-line station speed would suggest.
+            float load=a.speed*a.speed*Mathf.Abs(bend)*Mathf.Clamp(1-bend*a.lateral,.60f,1.38f);
+            float risk=a.weatherRisk;
+            float threshold=(a.style==0?9.2f:a.style==1?6.15f:6.95f)+
+                            (a.number==5?-.92f:a.number==6?-.46f:0)+risk*.72f-challenge*.32f;
+            if(c.direction==0&&c.yaw==0&&load<threshold)return;
+            bool comfort=driftComfort;
+            bool safe=!occupied&&a.battle<=0&&a.shield<=0&&a.scuff<=0&&
+                       a.tow.state==0&&a.speed>9&&risk<(a.style==0?.54f:.87f)&&
+                       (!comfort||Mathf.Abs(a.s-PlayerProgress)>17);
+            if(!safe&&c.direction==0&&c.yaw==0){c.rest=.14f;return;}
+            float room=DriftClearance(a,s,side,playerSpeed,right,dt,comfort);
+            if(room<=.092f&&c.direction==0&&c.yaw==0){c.rest=.12f;return;}
+            if(c.direction==0&&c.yaw==0){
+                c.direction=bend<0?-1:1;
+                c.age=0;c.drive=0;
+            }
+            float wanted=0;
+            if(c.direction!=0){
+                c.age+=dt;
+                float time=a.number==5?1.55f:a.style==1?1.30f:1.08f;
+                if(!safe||room<.055f||c.age>time||bend*c.direction<=0||load<threshold*.63f||
+                    s>R164Course.End(stage)-94){
+                    c.direction=0;
+                    c.rest=(a.style==0?7.3f:a.style==1?3.35f:4.55f)+risk*2.4f;
+                }else{
+                    float push=Ramp(.01f,.38f,c.age)*(1-Ramp(time-.34f,time,c.age));
+                    c.drive=Mathf.MoveTowards(c.drive,push,dt*4.8f);
+                    float angle=a.number==5?.345f:a.number==6?.277f:a.model.Slot==5?.194f:
+                                a.model.Slot==1?.256f:.235f;
+                    float limit=angle*(comfort?.46f:1)*(1-.54f*risk)*(1+.075f*challenge);
+                    float force=.52f+.48f*Ramp(threshold*.84f,threshold+3.3f,load);
+                    wanted=c.direction*limit*force*(.48f+.52f*c.drive);
+                }
+            }else c.drive=Mathf.MoveTowards(c.drive,0,dt*3.4f);
+            float response=wanted==0?(safe?1.04f:1.62f):a.number==5?.96f:.78f;
+            c.yaw=Mathf.Clamp(Mathf.MoveTowards(c.yaw,wanted,dt*response),-room,room);
+            float amount=Mathf.Abs(c.yaw);
+            if(!c.shown&&amount>=.035f){
+                c.shown=true;DriftEntries++;
+                DriftDrivers|=1<<a.number;DriftStageMask|=1<<stage;
+            }
+            if(amount==0){
+                if(c.shown){c.shown=false;DriftExits++;}
+                return;
+            }
+            DriftPeak=Mathf.Max(DriftPeak,amount*Mathf.Rad2Deg);
+            // A small loss of road speed during the lift followed by power
+            // pickup. Traffic braking and lane reservations still win.
+            float weight=Ramp(.01f,.24f,amount);
+            rate=Mathf.Max(0,rate-weight*(.40f-.29f*c.drive));
+            if(safe&&room>.19f&&Mathf.Abs(aim-a.lateral)<.32f)
+                aim-=c.yaw*Mathf.Min(.62f,room)*(1-.58f*c.drive);
+        }
+        bool driftComfort;
+
         void SetGrid(float metres,Vector3 local){
             ThroughRace=true;
             grid=true;PortalCount=StageMask=CoursePasses=0;
@@ -99,6 +253,8 @@ namespace VRRacing.Desktop
                 RequestBridge=ride.Mode==2||(finale&&(speed*3.6f<R161Flight.MinSpeed+1||speed*3.6f>R161Flight.MaxSpeed-2));
                 R161Isles.SetBypass(RequestBridge);seedBridge=true;
             }
+            driftComfort=!view||view.XrActive||UnityEngine.XR.XRSettings.isDeviceActive||
+                         (R164Race.Current&&R164Race.Current.ContactProtected);
             int place=1;bool reveal=false;
             for(int i=0;i<field;i++){
                 var a=cars[i];float before=a.p.z;
@@ -304,6 +460,7 @@ namespace VRRacing.Desktop
                 Tactics(a,s,lead,contactSide,playerSpeed,occupied,dt,ref rate,ref aim,ref shiftRate);
                 RecoverTraction(a,dt);
                 AdjustTraffic(a,s,lead,contactSide,playerSpeed,dt,ref aim,ref rate,ref shiftRate);
+                CornerAttack(a,s,stage,contactSide,playerSpeed,right,occupied,dt,ref rate,ref aim);
                 ReserveCorners(a,s,dt,ref aim,ref shiftRate);
                 ReserveLines(a,s,ref aim,ref rate);
             }
@@ -358,6 +515,7 @@ namespace VRRacing.Desktop
             float angle=Mathf.Clamp((a.lateral-oldX)/Mathf.Max(.12f,ds),-.12f,.12f);
             a.curveYaw=Mathf.MoveTowards(a.curveYaw,angle,dt*.55f);
             var yaw=Quaternion.LookRotation(f+x*(a.curveYaw+a.slip),up);
+            if(a.corner.yaw!=0)yaw*=Quaternion.AngleAxis(a.corner.yaw*Mathf.Rad2Deg,Vector3.up);
             a.root.SetPositionAndRotation(pos,yaw);
             a.p=frame.InverseTransformPoint(pos);
             if(dt>0)ResolveDuel(a,next,x,f,playerSpeed,dt);
@@ -371,7 +529,11 @@ namespace VRRacing.Desktop
             float sq=(a.p-local).sqrMagnitude;
             if(sq<330*330){
                 float steer=Vector3.SignedAngle(f,Direction(a,next+5),up)*.5f*Mathf.Deg2Rad;
-                a.model.Pose(a.spin,steer+a.curveYaw*.55f-a.slip*.7f,a.brake,0,sq);
+                // Counter-lock increases as the rear steps out. The contact patch
+                // stays on the road as only the sprung shell compresses.
+                float counter=a.corner.yaw*(1.11f-.23f*a.corner.drive);
+                a.model.Pose(a.spin,steer+a.curveYaw*.55f-a.slip*.7f-counter,a.brake,
+                             -.032f*Mathf.Abs(a.corner.yaw),sq);
                 a.contact.enabled=sq<(i<3?125*125:36*36);
             }
         }

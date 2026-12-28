@@ -42,6 +42,7 @@ namespace VRRacing.Desktop
         public float HalfLength=>Envelopes[id].y;
         public float FrontZ=>Front[id].y;
         public float RearZ=>Rear[id].y;
+        internal Vector4 RearAxle=>Rear[id];
         public bool Near=>Detail==0;
         public int Detail{get;private set;}=1;
         internal int MountedFaces=>R174Detail.Faces(filter);

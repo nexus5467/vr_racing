@@ -1,0 +1,27 @@
+R181 overlap matched=31 inactive=31 checked=216
+R181 shops atlas=1024 rows=14,8,10,7,6,10,9,4 signs=68 parcels=26 addedTriangles=1312
+KEYS RIDE modeBefore=1 mode=1 protect=False xr=False
+KEYS CHECK same=True dev=True down=True state=1
+KEYS ROUTE same=True down=True adapter=True throttle=1 drive=False
+KEYS DONE EarlyKeys60 slot=0 driver=True source=Keyboard entries=1 catches=1 transfers=0 peak=14.898 speed=69.71 previous=0.583
+ROUND BENCH done=True keys
+R178 ROAD first=212 last=441 baseline=512 target=400 runs=1 city=229 mountain=0 forest=0 peakPopulation=9243 peakPending=0 stops=0 external=0 restored=512
+R161 EVENT exit.skyReady f=0 real=2.524533 ms=0.109 count=0
+R161 EVENT bridge.request f=1 real=4.138622 ms=0.157 count=0
+R161 EVENT bridge.ready f=3 real=4.226834 ms=88.369 count=0
+R161 EVENT ocean.request f=3 real=4.228782 ms=0.022 count=1
+R161 EVENT bridge.lods f=36 real=4.303460 ms=78.353 count=612
+R161 EVENT bridge.core f=36 real=4.305303 ms=0.001 count=8
+R161 EVENT bridge.primed f=52 real=4.338168 ms=0.001 count=7
+R161 EVENT bridge.detailFinished f=52 real=4.338188 ms=113.782 count=8141
+R161 EVENT bridge.prepared f=58 real=4.352683 ms=24.621 count=10
+R161 EVENT ocean.ready f=150 real=4.541080 ms=312.320 count=0
+R161 EVENT ocean.restore f=150 real=4.541158 ms=0.002 count=2
+R161 EVENT ocean.roots f=150 real=4.542981 ms=1.485 count=5
+R161 EVENT ocean.companion f=151 real=4.550799 ms=1.590 count=0
+R161 EVENT ocean.voices f=152 real=4.570348 ms=18.028 count=0
+R161 EVENT ocean.skins f=153 real=4.574009 ms=2.149 count=0
+R161 EVENT ocean.exitIndex f=158 real=4.579100 ms=0.001 count=946
+R161 EVENT ocean.detailFinished f=171 real=4.590461 ms=51.386 count=10037
+R161 EVENT ocean.primed f=192 real=4.609996 ms=0.001 count=25
+R161 EVENT ocean.rearSubmitted f=192 real=4.609998 ms=0.001 count=0

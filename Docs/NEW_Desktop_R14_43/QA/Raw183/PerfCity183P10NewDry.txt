@@ -1,0 +1,32 @@
+R181 overlap matched=31 inactive=31 checked=216
+R181 shops atlas=1024 rows=14,8,10,7,6,10,9,4 signs=68 parcels=26 addedTriangles=1312
+R167 CAR 0 expected=0 name=Player Car
+R160 BENCH name=PerfCity183P10NewDry tier=1 target=1 dimensions=640x360 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R172 ACTIVE tick=175 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=24 wet=0 cars=0
+R172 ACTIVE tick=385 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=42 wet=0 cars=0
+R183 AI entries=24 exits=23 drivers=123 stages=1 peak=19.767 puffs=114
+STAGE City t=0 kmh=0.1 real=0.15
+R174 TIER drive tick=115 slot=0 k=1 body=153178 wheels=25856 draw=0 cabin=True near=3 mid=4 far=0 limit=3 swaps=3 ai=116358
+R174 TIER drive tick=330 slot=0 k=1 body=153178 wheels=25856 draw=0 cabin=True near=3 mid=4 far=0 limit=3 swaps=15 ai=148236
+ROUND BENCH done=True stage=0 metres=436 ticks=650 entrants=8
+R178 ROAD first=91 last=651 baseline=512 target=400 runs=1 city=560 mountain=0 forest=0 peakPopulation=9254 peakPending=0 stops=0 external=0 restored=512
+R161 EVENT exit.skyReady f=0 real=2.595197 ms=0.139 count=0
+R161 EVENT bridge.request f=1 real=4.268540 ms=0.161 count=0
+R161 EVENT bridge.ready f=3 real=4.381051 ms=112.672 count=0
+R161 EVENT ocean.request f=3 real=4.382955 ms=0.026 count=1
+R161 EVENT ocean.ready f=6 real=7.013364 ms=2630.435 count=0
+R161 EVENT ocean.restore f=6 real=7.013442 ms=0.002 count=2
+R161 EVENT ocean.roots f=6 real=7.015134 ms=1.355 count=5
+R161 EVENT ocean.companion f=7 real=7.028118 ms=1.779 count=0
+R161 EVENT ocean.voices f=8 real=7.060424 ms=18.721 count=0
+R161 EVENT ocean.skins f=9 real=7.070211 ms=2.684 count=0
+R161 EVENT ocean.mirrorGrid f=21 real=7.146005 ms=0.001 count=25
+R161 EVENT ocean.detailFinished f=27 real=7.182578 ms=175.678 count=9101
+R161 EVENT bridge.lods f=37 real=7.260079 ms=2880.939 count=612
+R161 EVENT bridge.core f=37 real=7.262017 ms=0.001 count=8
+R161 EVENT ocean.exitIndex f=38 real=7.289280 ms=0.001 count=946
+R161 EVENT ocean.primed f=48 real=7.354222 ms=0.001 count=25
+R161 EVENT ocean.rearSubmitted f=48 real=7.354223 ms=0.001 count=25
+R161 EVENT bridge.primed f=53 real=7.375824 ms=0.001 count=7
+R161 EVENT bridge.detailFinished f=53 real=7.375856 ms=2997.876 count=10037
+R161 EVENT bridge.prepared f=58 real=7.397719 ms=43.691 count=10

@@ -308,6 +308,12 @@ namespace VRRacing.Desktop
                 // The view is at most 1152 x 384, not a second full-width eye.
                 // Preserve remote cars below, including cars approaching on a bend.
                 float cap=Mode==0?80:Mode==1?96:Mode==2?124:154;
+                // NEW R14.43. The first two blocks are enclosed. Trim only
+                // small layer-zero objects while the road bends away behind us.
+                // Keep the full view on a drift and extend for every following car.
+                var slide=R168Drift.Current;
+                if(R164Course.PlayerMetres<310f&&(!slide||(!slide.Active&&!slide.Settling)))
+                    cap-=Mode==0?6:Mode==1?12:14;
                 var race=R162Rivals.Current;
                 if(race)for(int i=0;i<race.Count;i++){
                     var rival=race.DriverRoot(i);
@@ -610,7 +616,7 @@ namespace VRRacing.Desktop
             lastRearFrame=Time.frameCount;
             // A following car gets priority. A distant empty road retains its old cadence.
             bool near=!view.XrActive&&Mode>0&&R172Reflections.Following(anchor);
-            bool grid=!view.XrActive&&R164Course.Ready&&R164Course.PlayerStage==0&&R164Course.PlayerMetres<193;
+            bool grid=!view.XrActive&&R164Course.Ready&&R164Course.PlayerStage==0&&R164Course.PlayerMetres<310;
             float hz=ultra?(near?60:40):near?(Mode==1?30:44):(Mode==0?12:Mode==1?24:36);
             if(ultra && R171Event.City>.5f && R170Weather.Wet>.1f){
                 // NEW R14.41. Prioritise close passes and rapid rotation. On a
@@ -621,8 +627,12 @@ namespace VRRacing.Desktop
                 if(!pass&&!near&&turn>.991f&&rearCamera&&
                    (anchor.position-rearCamera.transform.position).sqrMagnitude<10)hz=22;
             }
-            if(grid&&!ultra&&Mode>0&&!Overtaking178(anchor))
-                hz=Mathf.Min(hz,near?25:19);
+            if(grid&&!ultra&&Mode>0&&!Overtaking178(anchor)){
+                var drift=R168Drift.Current;
+                bool slipping=drift&&(drift.Active||drift.Settling);
+                if(!slipping&&rearCamera&&Vector3.Dot(-rearCamera.transform.forward,anchor.forward)>.982f)
+                    hz=Mathf.Min(hz,near?25:19);
+            }
             next=Time.unscaledTime+1f/hz;
             if(!rearCamera){
                 var g=new GameObject("R10 rear camera");g.transform.SetParent(transform,false);

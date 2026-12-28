@@ -351,6 +351,11 @@ namespace VRRacing
             bumpKick = Mathf.MoveTowards(bumpKick, 0f, bumpKickDecay * dt);
 
             float kf = (spring + damper + aligning) * gain + impactKick + bumpKick + surfaceRumble;
+            // NEW R14.43. Soften aligning torque as the front contact patch
+            // saturates. Never reverse the combined torque or increase magnitude.
+            float rack = Desktop.R169Effects.SteeringLoad(car);
+            if (rack < 1f && kf * aligning * gain > 0f)
+                kf = Mathf.MoveTowards(kf, 0f, (1f - rack) * Mathf.Min(Mathf.Abs(kf), Mathf.Abs(aligning * gain)));
             if (invertTorque)
                 kf = -kf;
 

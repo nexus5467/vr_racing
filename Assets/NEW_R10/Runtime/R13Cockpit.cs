@@ -272,6 +272,10 @@ namespace VRRacing.Desktop
         Transform wheelVisual;
         public float RoadPulse {get;set;}
         public float WheelOffsetDegrees {get;private set;}
+        public float CounterDegrees {get;private set;}
+        float rackSpeed;
+        G923DriverInput device;
+        DriverInputRouter router;
         public int Variant=>id;
         public int Gear {get;private set;}
         public int ChannelMask {get;private set;}
@@ -310,6 +314,9 @@ namespace VRRacing.Desktop
             ChannelMask=channels;
             chassis=car.GetComponent<Rigidbody>();
             adapter=car.GetComponent<UvcpDriverAdapter>();
+            device=car.GetComponent<G923DriverInput>();
+            router=car.GetComponent<DriverInputRouter>();
+            CounterDegrees=rackSpeed=0;
             Gear=lastGear=car.CurrentGear;
             throttle=brake=hand=sign=0;rotary=Mathf.Clamp(Gear,-1,1);
             startGate=gate=PositionFor(Gear);pulse=1;duration=.2f;
@@ -340,17 +347,38 @@ namespace VRRacing.Desktop
                 float observed=Mathf.Atan2((q*Vector3.up).x,(q*Vector3.right).x)*Mathf.Rad2Deg;
                 SteeringDegrees=expected+Mathf.DeltaAngle(expected,observed);
             }
-            // The adapter restores the shaft from raw input every LateUpdate.
-            // Apply the road impulse only to its visual pivot, before the
-            // shear-free R12 wheel inherits that pose. Never integrate the angle.
+            // NEW R14.43. A keyboard steering rack can unload through the
+            // hands. Blend a small trail response on the visual shaft only.
+            // Keep the wheel peripheral one-to-one and leave driving inputs alone.
             WheelOffsetDegrees=0;
             if(wheelVisual&&adapter&&adapter.isActiveAndEnabled&&
                (director.DesktopCockpit||director.XrActive)&&!R148Drive.Starting){
-                float offset=.35f*Mathf.Clamp(RoadPulse,-1,1);
-                WheelOffsetDegrees=offset;
-                if(Mathf.Abs(offset)>.0001f)
+                bool physical=router&&router.Mode==DriverInputRouter.SourceMode.Wheel ||
+                    device&&device.IsAvailable&&device.IsActive;
+                bool vr=director.XrActive || (R164Race.Current&&R164Race.Current.ContactProtected);
+                var cue=R168Drift.Current;
+                bool loaded=live&&cue&&cue.gameObject==car.gameObject&&
+                    (cue.Active||cue.Settling)&&!R164Course.Relocated;
+                if(physical||R164Course.Relocated){
+                    CounterDegrees=rackSpeed=0;
+                }else if(loaded||Mathf.Abs(CounterDegrees)>.003f||Mathf.Abs(rackSpeed)>.05f){
+                    float slip=loaded?cue.SlipDeg:0;
+                    float assist=Ease(2,19,Mathf.Abs(slip));
+                    // Give the grip back immediately as the driver takes up lock.
+                    float inputFade=1-Ease(.07f,.91f,Mathf.Abs(expected)/Mathf.Max(1,limit));
+                    float span=vr?1.4f:Mathf.Min(12,limit*.065f);
+                    float goal=span*assist*inputFade*Mathf.Sign(slip);
+                    CounterDegrees=Follow(CounterDegrees,goal,ref rackSpeed,vr?16:26,dt);
+                    CounterDegrees=Mathf.Clamp(CounterDegrees,-span,span);
+                }else CounterDegrees=rackSpeed=0;
+                float road=physical?0:(vr?.072f:.35f)*Mathf.Clamp(RoadPulse,-1,1);
+                float offset=Mathf.Clamp(CounterDegrees+road,-limit-expected,limit-expected);
+                WheelOffsetDegrees=road;
+                if(Mathf.Abs(offset)>.0001f){
                     wheelVisual.localRotation*=Quaternion.AngleAxis(offset,Vector3.back);
-            }
+                    SteeringDegrees+=offset;
+                }
+            }else CounterDegrees=rackSpeed=0;
             SpeedKph=chassis?chassis.velocity.magnitude*3.6f:car.CurrentSpeed*3.6f;
             RevFraction=Electric?0:Mathf.Clamp01(car.EngineRPM/Mathf.Max(1,car.MaxRPM));
             SpeedNeedle=Follow(SpeedNeedle,SpeedKph,ref needleSpeed,25,dt);
