@@ -31,17 +31,7 @@ Shader "Custom/URP/HollowTeleportVR"
             "IgnoreProjector" = "True"
         }
 
-        Pass
-        {
-            Blend SrcAlpha OneMinusSrcAlpha
-            ZWrite Off
-            ZTest Always
-            Cull Off
-
-            HLSLPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            #pragma multi_compile_instancing
+        HLSLINCLUDE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             struct Attributes
@@ -72,7 +62,10 @@ Shader "Custom/URP/HollowTeleportVR"
                 float4 _VioletRim;
                 float4 _RushGlow;
                 float _Intensity;
+                float4 _R189Window;
             CBUFFER_END
+            TEXTURE2D(_R189Field);
+            SAMPLER(sampler_R189Field);
 
             float hash11(float p)
             {
@@ -210,50 +203,58 @@ Shader "Custom/URP/HollowTeleportVR"
                                  + 0.045 * cos(ang * 13.0 - t * 10.0);
                 float d = -boxDist + wallWobble * smoothstep(0.0, 0.2, t);
 
-                for (int i = 0; i < 16; i++)
+                // Inside the saturated ink field, additional unions
+                // cannot change the cloud body, glow, coverage or rim.
+                [branch] if (d > -0.046)
                 {
-                    float fi = (float)i;
-                    float s1 = hash11(fi * 17.31 + 1.7);
-                    float s2 = hash11(fi * 43.17 + 5.3);
-                    float s3 = hash11(fi * 71.93 + 2.9);
+                    for (int i = 0; i < 16; i++)
+                    {
+                        float fi = (float)i;
+                        float s1 = hash11(fi * 17.31 + 1.7);
+                        float s2 = hash11(fi * 43.17 + 5.3);
+                        float s3 = hash11(fi * 71.93 + 2.9);
 
-                    float bAng = (fi / 16.0) * 6.283185 + (s1 - 0.5) * 0.30;
-                    float2 dir = float2(cos(bAng) * max(aspect * 0.62, 0.85), sin(bAng) * 0.62);
-                    float distScale = lerp(1.18 + 0.18 * s2, 0.12 + 0.16 * s2, pow(t, 1.15));
-                    float2 c1 = dir * distScale;
-                    float2 c2 = c1 + float2(cos(bAng + 1.1), sin(bAng + 1.1)) * (0.11 + 0.05 * s3);
+                        float bAng = (fi / 16.0) * 6.283185 + (s1 - 0.5) * 0.30;
+                        float2 dir = float2(cos(bAng) * max(aspect * 0.62, 0.85), sin(bAng) * 0.62);
+                        float distScale = lerp(1.18 + 0.18 * s2, 0.12 + 0.16 * s2, pow(t, 1.15));
+                        float2 c1 = dir * distScale;
+                        float2 c2 = c1 + float2(cos(bAng + 1.1), sin(bAng + 1.1)) * (0.11 + 0.05 * s3);
 
-                    float grow = smoothstep(0.0, 0.18, t);
-                    float r1 = lerp(0.08, 0.28 + 0.14 * s3, pow(t, 0.85)) * grow;
-                    float r2 = r1 * (0.68 + 0.18 * s1);
+                        float grow = smoothstep(0.0, 0.18, t);
+                        float r1 = lerp(0.08, 0.28 + 0.14 * s3, pow(t, 0.85)) * grow;
+                        float r2 = r1 * (0.68 + 0.18 * s1);
 
-                    float cloud = smin(length(p - c1) - r1, length(p - c2) - r2, 0.04);
-                    d = smin(d, cloud, 0.035);
+                        float cloud = smin(length(p - c1) - r1, length(p - c2) - r2, 0.04);
+                        d = smin(d, cloud, 0.035);
+                    }
                 }
 
-                for (int j = 0; j < 12; j++)
+                [branch] if (d > -0.046)
                 {
-                    float fj = (float)j;
-                    float sA = hash11(fj * 29.7 + 3.1);
-                    float sB = hash11(fj * 59.1 + 8.7);
-                    float sC = hash11(fj * 83.3 + 4.9);
+                    for (int j = 0; j < 12; j++)
+                    {
+                        float fj = (float)j;
+                        float sA = hash11(fj * 29.7 + 3.1);
+                        float sB = hash11(fj * 59.1 + 8.7);
+                        float sC = hash11(fj * 83.3 + 4.9);
 
-                    float bAng = (fj / 12.0) * 6.283185 + sA * 0.55 - t * 0.35;
-                    float startDelay = sB * 0.25;
-                    float localT = saturate((t - startDelay) / (1.0 - startDelay));
-                    if (localT <= 0.001) continue;
+                        float bAng = (fj / 12.0) * 6.283185 + sA * 0.55 - t * 0.35;
+                        float startDelay = sB * 0.25;
+                        float localT = saturate((t - startDelay) / (1.0 - startDelay));
+                        if (localT <= 0.001) continue;
 
-                    float2 dir = float2(cos(bAng) * max(aspect * 0.55, 0.75), sin(bAng) * 0.55);
-                    float2 center = dir * lerp(0.95 + 0.20 * sC, 0.04 + 0.10 * sC, pow(localT, 1.3));
-                    float radius = lerp(0.02, 0.14 + 0.10 * sA, pow(localT, 0.75));
+                        float2 dir = float2(cos(bAng) * max(aspect * 0.55, 0.75), sin(bAng) * 0.55);
+                        float2 center = dir * lerp(0.95 + 0.20 * sC, 0.04 + 0.10 * sC, pow(localT, 1.3));
+                        float radius = lerp(0.02, 0.14 + 0.10 * sA, pow(localT, 0.75));
 
-                    float bubble = length(p - center) - radius;
-                    d = smin(d, bubble, 0.022);
+                        float bubble = length(p - center) - radius;
+                        d = smin(d, bubble, 0.022);
+                    }
                 }
 
                 if (t > 0.62)
                 {
-                    float closeT = (t - 0.62) / 0.38;
+                    float closeT = saturate((t - 0.62) / 0.38);
                     float centerSeal = length(p) - lerp(0.0, max(aspect, 1.0) * 0.85, pow(closeT, 1.4));
                     d = smin(d, centerSeal, 0.045);
                 }
@@ -455,7 +456,7 @@ Shader "Custom/URP/HollowTeleportVR"
                         float2 tUV = RotateCW(q - tapePos[i], tapeAng[i]);
                         float2 dotGrid = frac(tUV * 155.0) - 0.5;
                         float dotMask = smoothstep(0.34, 0.16, length(dotGrid));
-                        float3 tapeCol = (i % 3 == 0) ? float3(0.88, 0.96, 1.18) : ((i % 3 == 1) ? float3(0.22, 0.85, 1.28) : float3(0.75, 0.32, 1.15));
+                        float3 tapeCol = ((uint)i % 3u == 0u) ? float3(0.88, 0.96, 1.18) : (((uint)i % 3u == 1u) ? float3(0.22, 0.85, 1.28) : float3(0.75, 0.32, 1.15));
                         col = lerp(col, tapeCol, dotMask * mTape * 0.75);
                     }
                 }
@@ -476,7 +477,7 @@ Shader "Custom/URP/HollowTeleportVR"
                 return col;
             }
 
-            half4 frag(Varyings input) : SV_Target
+            half4 FieldValue(Varyings input)
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
@@ -495,8 +496,9 @@ Shader "Custom/URP/HollowTeleportVR"
                     return half4(ink*.42, ink*.73, ink, max(fade,saturate(_Blackout)));
                 }
 
+                [branch] if (prog >= 0.96) return half4(0,0,0,1);
                 float2 uv = input.screenPos.xy / max(input.screenPos.w, 0.0001);
-                float aspect = _ScreenParams.x / max(_ScreenParams.y, 1.0);
+                float aspect = _R189Window.w > .5 ? _R189Window.z : _ScreenParams.x / max(_ScreenParams.y, 1.0);
                 float2 p = uv - 0.5;
                 p.x *= aspect;
 
@@ -511,7 +513,7 @@ Shader "Custom/URP/HollowTeleportVR"
                 // =========================================================
                 if (prog < 0.74)
                 {
-                    float t = prog / 0.74;
+                    float t = saturate(prog / 0.74);
                     float fadeIn = smoothstep(0.0, 0.10, t);
 
                     float flow1 = sin(ang * 16.0 + r * 12.0 + t * 18.0) * 0.5 + 0.5;
@@ -581,6 +583,60 @@ Shader "Custom/URP/HollowTeleportVR"
 
                 return half4(finalCol, saturate(finalAlpha));
             }
+
+            // Evaluate the original field once in its own coordinates. Hardware
+            // stereo, the comfort cover and the distance view retain the direct path.
+            Varyings fieldVertex(uint id : SV_VertexID)
+            {
+                Varyings output = (Varyings)0;
+                output.positionCS = GetFullScreenTriangleVertexPosition(id);
+                float2 uv = GetFullScreenTriangleTexCoord(id);
+                output.screenPos = float4(uv,0,1);
+                return output;
+            }
+
+            half4 fieldFragment(Varyings input) : SV_Target
+            {
+                return FieldValue(input);
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                [branch] if (_R189Window.w > .5)
+                {
+                    float2 uv = input.screenPos.xy / max(input.screenPos.w, .0001);
+                    return SAMPLE_TEXTURE2D_LOD(_R189Field, sampler_R189Field, uv, 0);
+                }
+                return FieldValue(input);
+            }
+        ENDHLSL
+
+        Pass
+        {
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            ZTest Always
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "R189Field"
+            Tags { "LightMode" = "R189Field" }
+            Blend Off
+            ZWrite Off
+            ZTest Always
+            Cull Off
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex fieldVertex
+            #pragma fragment fieldFragment
             ENDHLSL
         }
     }

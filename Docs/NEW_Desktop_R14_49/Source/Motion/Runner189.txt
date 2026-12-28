@@ -1,0 +1,39 @@
+        // R14.49. Replay the same rising tyre moment against the original
+        // and current correction. A unit-load check, not a tyre simulation.
+        foreach(int hz189 in new[]{60,72,90,120,144}){
+            float dt189=1f/hz189;
+            float Trim189(float speed,float slip,float steer,float request,float rate=0f){
+                var test189=new R168Drift.YawDamper();
+                float start189=slip<0f?1f:-1f;
+                test189.WithSteer(dt189,speed,start189,slip,true,true,steer,request);
+                return test189.WithSteer(dt189,speed,start189+rate*dt189,slip,true,true,steer,request);
+            }
+            float right189=Trim189(36f,-8f,.7f,-1f);
+            Check(right189<0f&&Mathf.Abs(right189+Trim189(36f,8f,-.7f,1f))<.0001f&&
+                  Mathf.Abs(right189-Trim189(36f,-8f,-.7f,0f))<.0001f&&
+                  Trim189(36f,-8f,0f,0f)==0f&&Trim189(36f,-8f,.7f,1f)==0f,
+                  "189 early opposite lock and wheel "+hz189+" Hz");
+            Check(Trim189(36f,-8f,-1f,-1f,-22f)==0f&&Trim189(36f,-16f,-1f,-1f)==0f&&
+                  Trim189(22f,-8f,-1f,-1f)==0f,
+                  "189 impact skid low speed bypass "+hz189+" Hz");
+            var old189=new R168Drift.YawDamper();
+            var new189=new R168Drift.YawDamper();
+            float prev189=1f,yaw189=1f,oldPeak189=0f,peak189=0f;
+            int oldCross189=0,cross189=0;
+            for(int n189=0;n189*dt189<.34f;n189++){
+                float elapsed189=n189*dt189;
+                float tyre189=-Mathf.Lerp(1f,10.4f,elapsed189/.17f);
+                float rack189=Mathf.Lerp(1f,-1f,elapsed189/.17f);
+                float oldRate189=tyre189+old189.Next(dt189,36f,prev189,-8f,true,true);
+                float rate189=tyre189+new189.WithSteer(dt189,36f,yaw189,-8f,true,true,rack189,-1f);
+                prev189+=oldRate189*dt189;
+                yaw189+=rate189*dt189;
+                oldPeak189=Mathf.Max(oldPeak189,Mathf.Abs(oldRate189));
+                peak189=Mathf.Max(peak189,Mathf.Abs(rate189));
+                if(prev189<=0f&&oldCross189==0)oldCross189=n189+1;
+                if(yaw189<=0f&&cross189==0)cross189=n189+1;
+            }
+            Check(cross189>0&&cross189<oldCross189&&peak189<oldPeak189,
+                  "189 rising torque "+hz189+" Hz zeroStep="+oldCross189+" to "+cross189+
+                  " peakRad="+oldPeak189+" to "+peak189);
+        }

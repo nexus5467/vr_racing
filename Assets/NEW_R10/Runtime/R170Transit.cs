@@ -13,7 +13,9 @@ namespace VRRacing.Desktop
         static ResourceRequest[] pages;
         static float began,maskStart;
         static bool handoff;
-        public static bool HoldCover=>handoff&&Time.realtimeSinceStartup-maskStart<2.6f;
+        // Let distant ocean preparation overlap the ignition sequence.
+        // XR tracking remains independently gated in R148Drive.
+        public static bool HoldCover=>handoff && Time.realtimeSinceStartup-maskStart<2.6f;
         static ReadAhead work;
         sealed class ReadAhead
         {
@@ -86,6 +88,10 @@ namespace VRRacing.Desktop
             if(scene.name!=Bridge&&scene.name!=Ocean)return;
             Debug.Log($"R170 STREAM scene={scene.name} ignition={R148Drive.Starting} clock={R148Drive.Clock:F3} sinceBoard={Time.realtimeSinceStartup-began:F3}");
             if(scene.name==Bridge){
+                if(handoff){
+                    handoff=false;
+                    Debug.Log($"R189 COVER bridge ready wait={Time.realtimeSinceStartup-maskStart:F3}");
+                }
                 // Queue exactly once. The regular streamers still own the scene
                 // setup and the upload budget. No alternate scene hierarchy.
                 if(Application.CanStreamedLevelBeLoaded(Ocean)&&!SceneManager.GetSceneByName(Ocean).isLoaded)

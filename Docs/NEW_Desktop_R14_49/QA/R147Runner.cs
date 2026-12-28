@@ -1,0 +1,597 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using System;
+using System.Collections;
+using System.Reflection;
+using System.IO;
+using VRRacing;
+using VRRacing.Desktop;
+using Stage=VRRacing.Desktop.R149Visitor.Stage;
+
+public class R147Runner:MonoBehaviour
+{
+    const int ID=11;
+    static readonly string folder=System.IO.Path.Combine(System.Environment.GetEnvironmentVariable("VR168_WORK"),"Seat189_11")+"/";
+    const bool film=false;
+    Camera cam;R149Visitor vr;R147Showroom hall;
+    int failures,frame;float start;
+    bool recording;FileStream audio;
+    R149Visitor.Frame sample;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run(){
+        if(!SessionState.GetBool("R147QA",false))return;
+        SessionState.EraseBool("R147QA");
+        var g=new GameObject("VR pose checks");DontDestroyOnLoad(g);g.AddComponent<R147Runner>();
+    }
+    void Check(bool ok,string what){if(!ok)failures++;Debug.Log("XRTEST "+what+" "+ok);}
+    void Update(){if(Time.realtimeSinceStartup-start>181){Debug.LogError("XR timeout");EditorApplication.Exit(4);}}
+    void Shot(string name){
+        var rt=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var prev=cam.targetTexture;var active=RenderTexture.active;
+        cam.targetTexture=rt;Canvas.ForceUpdateCanvases();cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
+        File.WriteAllBytes(folder+name+".jpg",tex.EncodeToJPG(94));Destroy(tex);
+        cam.targetTexture=prev;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+    }
+    // R14.49 isolated editor inspection. Never shipped.
+    void ShopLens(string label){
+        if(ID!=0)return;
+        var oldCamera=cam;
+        var obj=new GameObject("Street eye diagnostics");
+        try{
+            cam=obj.AddComponent<Camera>();
+            cam.CopyFrom(oldCamera);cam.enabled=false;cam.stereoTargetEye=StereoTargetEyeMask.None;
+            cam.targetTexture=null;cam.cullingMask&=~(1<<5);cam.ResetProjectionMatrix();cam.ResetWorldToCameraMatrix();cam.fieldOfView=45;
+            Vector3[] centres={new Vector3(1566.2f,4.12f,268.05f),new Vector3(1500.4f,4.12f,271.83f),new Vector3(1524.2f,4.12f,319.4f)};
+            Vector3[] from={new Vector3(-2, .28f,-4.6f),new Vector3(4.85f,.46f,-1.71f),new Vector3(4.34f,-.32f,-2.85f)};
+            for(int i=0;i<centres.Length;i++){
+                cam.transform.SetPositionAndRotation(centres[i]+from[i],Quaternion.LookRotation(-from[i]));
+                Shot("Shop"+label+i);
+            }
+        }finally{cam=oldCamera;Destroy(obj);}
+    }
+    void Capture(){
+        if(!film||!recording)return;
+        Shot("Take"+frame.ToString("D4"));
+        if(recording){
+            int samples=AudioRenderer.GetSampleCountForCaptureFrame();
+            if(samples>0)using(var a=new Unity.Collections.NativeArray<float>(samples*2,Unity.Collections.Allocator.Temp)){
+                AudioRenderer.Render(a);
+                byte[] raw=new byte[samples*8];Buffer.BlockCopy(a.ToArray(),0,raw,0,raw.Length);audio.Write(raw,0,raw.Length);
+            }
+        }
+        frame++;
+    }
+    IEnumerator Wait(int n){
+        for(int i=0;i<n;i++){if(vr)vr.Sample=sample;yield return null;Capture();}
+    }
+    void Eyes(string name){
+        var tr=cam.transform;var p=tr.position;var shift=tr.right*.032f;
+        tr.position=p-shift;Shot(name+"L");
+        tr.position=p+shift;Shot(name+"R");tr.position=p;
+    }
+    void CheckSeat(Vector3 raw,Quaternion q){
+        var go=new GameObject("Synthetic rig");
+        var seat=new GameObject("Synthetic seat");
+        var test=go.AddComponent<VrCockpitRig>();test.enabled=false;
+        var camera=new GameObject("Synthetic eyes").AddComponent<Camera>();camera.enabled=false;
+        camera.transform.SetParent(go.transform,false);
+        seat.transform.SetPositionAndRotation(new Vector3(35,3,90),Quaternion.Euler(0,-38,0));
+        test.RigRoot=go.transform;test.PlayerTarget=seat.transform;test.ViewCamera=camera;
+        Vector3 delta=new Vector3(.072f,-.028f,.048f);
+        camera.transform.localPosition=raw+delta+Vector3.up*1.36f;
+        camera.transform.localRotation=q*Quaternion.Euler(0,14,0);
+        var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        typeof(VrCockpitRig).GetMethod("TryCalibrateHeadOffset",flags).Invoke(test,new object[]{true,raw+delta});
+        typeof(VrCockpitRig).GetMethod("ApplyRigTransform",flags).Invoke(test,null);
+        var expected=seat.transform.position+seat.transform.rotation*Quaternion.Euler(0,-q.eulerAngles.y,0)*delta;
+        float err=Vector3.Distance(camera.transform.position,expected);
+        Check(test.EyeReady&&err<.0001f,"retained lean at grid err="+err);
+        var desired=seat.transform.rotation*Quaternion.Euler(0,-q.eulerAngles.y,0)*camera.transform.localRotation;
+        Check(Quaternion.Angle(camera.transform.rotation,desired)<.1f,"retained yaw at grid");
+        // R14.47. Pose stability, no head filtering, and stopped-mask behavior.
+        var rigtype=typeof(VrCockpitRig);
+        var apply=rigtype.GetMethod("ApplyRigTransform",flags);
+        rigtype.GetField("rollAssist",flags).SetValue(test,1f);
+        rigtype.GetField("tiltWeight",flags).SetValue(test,.5f);
+        seat.transform.rotation=Quaternion.Euler(0,36,12);
+        apply.Invoke(test,null);
+        // Undo the physical calibration yaw before reading vehicle bank.
+        float baseline=(float)rigtype.GetField("headYawOffsetDeg",flags).GetValue(test);
+        float bank=Mathf.DeltaAngle(0,(go.transform.rotation*Quaternion.Euler(0,baseline,0)).eulerAngles.z);
+        Check(Mathf.Abs(bank-1.2f)<.02f,"soft bank 12 to "+bank);
+        rigtype.GetField("stableDeck",flags).SetValue(test,1f);
+        apply.Invoke(test,null);
+        float deckBank=Mathf.DeltaAngle(0,(go.transform.rotation*Quaternion.Euler(0,baseline,0)).eulerAngles.z);
+        Check(Mathf.Abs(deckBank-.30f)<.025f,"bridge assist 12 to "+deckBank);
+        rigtype.GetField("stableDeck",flags).SetValue(test,0f);
+        apply.Invoke(test,null);
+        // Test the production scoring state at controlled forward distances.
+        var run186=new R164Race.DriftRun();
+        float at186=0;
+        void Leg186(int side, bool hit=false,bool soft=false){
+            for(int k=0;k<8;k++)run186.Sample(.05f,at186+=.8f,16f,side*(soft?4f:15f),true,hit&&k>=5,soft);
+            for(int k=0;k<5;k++)run186.Sample(.05f,at186+=.8f,16f,0,false,false,soft);
+        }
+        Leg186(1);int single=run186.points;
+        Leg186(-1);Leg186(1);Leg186(-1);Leg186(1);
+        Check(single>0&&run186.best==4&&run186.completed==5&&Mathf.Abs(run186.points-14*single)<8,"style 1 2 3 4 4 "+run186.points);
+        int mark186=run186.points;
+        Leg186(-1,true);Check(run186.points==mark186&&run186.combo==0,"collision cancels provisional style");
+        for(int k=0;k<60;k++)run186.Sample(.05f,at186,12f,15f,true,false,false);
+        Check(run186.points==mark186&&run186.preview==0,"no points without new road");
+        Leg186(1,false,true);Check(run186.points>mark186&&run186.combo==1,"soft angle earns");
+        for(int k=0;k<120;k++)run186.Sample(.05f,at186+=.8f,16,0,false,false,false);
+        Leg186(-1);Check(run186.combo==1,"combo expiry");
+        for(int k=0;k<7;k++)run186.Sample(.05f,at186+=.8f,16,15,true,false,false);
+        run186.Sample(.05f,at186+=54,16,15,true,false,false);
+        Check(run186.preview==0&&run186.combo==0,"warp cancels style");
+        int noSpin186=run186.points;
+        for(int k=0;k<9;k++)run186.Sample(.05f,at186+=.8f,16,55,true,false,false);
+        for(int k=0;k<9;k++)run186.Sample(.05f,at186-=.8f,-16,17,true,false,false);
+        Check(run186.points==noSpin186&&run186.preview==0,"no spin or reverse points");
+        var centre=camera.transform.position;
+        var before=camera.transform.rotation;
+        camera.transform.localRotation*=Quaternion.Euler(0,31,0);
+        apply.Invoke(test,null);
+        Check(Mathf.Abs(Quaternion.Angle(camera.transform.rotation,before)-31)<.06f&&Vector3.Distance(camera.transform.position,centre)<.0001f,"turn head immediate 31 deg");
+        camera.transform.localPosition+=Vector3.right*.085f;
+        apply.Invoke(test,null);
+        Check(Mathf.Abs(Vector3.Distance(camera.transform.position,centre)-.085f)<.0001f,"lean 85mm");
+        var demand=rigtype.GetMethod("TurnDemand",BindingFlags.Static|BindingFlags.NonPublic);
+        float D(float speed,float yaw,float slide)=>(float)demand.Invoke(null,new object[]{speed,yaw,slide});
+        Check(D(0,2,0)==0&&D(35,0,0)==0&&D(20,1.11f,0)>.99f&&D(20,0,-4)>.8f,"peripheral demand");
+        // NEW R14.47. Keep the original neutral-bank tests above.
+        Check(D(45,.4f,0)>D(20,.4f,0)+.4f&&D(65,.06f,.1f)==0f,"187 fast bend and straight");
+        Check(Mathf.Abs(D(45,-.4f,-2f)-D(45,.4f,2f))<.0001f,"187 symmetric turn load");
+        rigtype.GetField("edge",flags).SetValue(test,1f);
+        apply.Invoke(test,null);
+        var cornerPose187=go.transform.rotation*Quaternion.Euler(0,baseline,0);
+        float bank187=Mathf.DeltaAngle(0,cornerPose187.eulerAngles.z);
+        Check(Mathf.Abs(bank187-.54f)<.02f&&Mathf.Abs(Mathf.DeltaAngle(36,cornerPose187.eulerAngles.y))<.02f,"187 loaded bank 12 to "+bank187+" yaw retained");
+        rigtype.GetField("stableDeck",flags).SetValue(test,1f);
+        apply.Invoke(test,null);
+        float deck187=Mathf.DeltaAngle(0,(go.transform.rotation*Quaternion.Euler(0,baseline,0)).eulerAngles.z);
+        Check(Mathf.Abs(deck187-.135f)<.02f,"187 loaded deck 12 to "+deck187);
+        rigtype.GetField("edge",flags).SetValue(test,0f);
+        rigtype.GetField("stableDeck",flags).SetValue(test,0f);
+        apply.Invoke(test,null);
+
+
+        var view=R149Comfort.Create(camera);view.gameObject.layer=5;
+        var draw=view.GetComponent<MeshRenderer>();
+        view.Turn(0);Check(!draw.enabled,"no straight draw");
+        view.Turn(1);Check(draw.enabled&&draw.sharedMaterial.shader.isSupported,"turn shader");
+        camera.transform.position=new Vector3(-5000,3000,-2500);
+        camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.white;camera.cullingMask=1<<5;
+        camera.fieldOfView=90;camera.nearClipPlane=.05f;camera.farClipPlane=4;
+        camera.stereoTargetEye=StereoTargetEyeMask.None;
+        var tex=RenderTexture.GetTemporary(256,256,24,RenderTextureFormat.ARGB32);
+        var old=RenderTexture.active;
+        camera.targetTexture=tex;camera.Render();RenderTexture.active=tex;
+        var image=new Texture2D(256,256,TextureFormat.RGB24,false);
+        image.ReadPixels(new Rect(0,0,256,256),0,0);image.Apply();
+        var white=image.GetPixel(128,128).r;
+        var corner=image.GetPixel(6,6).r;
+        Check(white>.93f&&corner<white-.12f&&corner>.25f,"mask raster center="+white+" corner="+corner);
+        File.WriteAllBytes(folder+"Periphery.png",image.EncodeToPNG());
+        RenderTexture.active=old;camera.targetTexture=null;RenderTexture.ReleaseTemporary(tex);Destroy(image);
+        view.Turn(0);Check(!draw.enabled,"mask clear");
+        var nested=rigtype.GetNestedType("RoadResponse",BindingFlags.NonPublic);
+        var next=nested.GetMethod("Next");
+        var relief=nested.GetProperty("PitchRelief");
+        using(var samples=new StreamWriter(folder+"Response.csv")){
+            samples.WriteLine("hz,sec,pitch,correction,mask,speed");
+            foreach(int hz in new[]{60,72,90,120,144}){
+                var instance=Activator.CreateInstance(nested);
+                float edge=0,brakePeak=0,gradeErr=0,mid=1,peak=0,accelPeak=0;
+                for(int i=0;i<=hz*6;i++){
+                    float t=i/(float)hz;
+                    float turn=t>=1.2f&&t<1.85f||t>=1.95f&&t<2.5f?.82f:0f;
+                    float speed=14+7*Mathf.Min(t,1f)-9*Mathf.Clamp01(t-3.4f);
+                    float pitch=t<.4f?0:t<1.1f?-3f:t<3f?0f:6f;
+                    edge=(float)next.Invoke(instance,new object[]{speed,pitch,turn,t,1f/hz,edge});
+                    float correction=(float)relief.GetValue(instance);
+                    samples.WriteLine(FormattableString.Invariant($"{hz},{t:F4},{pitch:F3},{correction:F5},{edge:F4},{speed:F3}"));
+                    peak=Mathf.Max(peak,Mathf.Abs(correction));
+                    if(t>1.86f&&t<1.95f)mid=Mathf.Min(mid,edge);
+                    if(t<1)accelPeak=Mathf.Max(accelPeak,edge);
+                    if(t>3.55f&&t<4.4f)brakePeak=Mathf.Max(brakePeak,edge);
+                    if(t>5.5f)gradeErr=Mathf.Max(gradeErr,Mathf.Abs(correction));
+                }
+                Check(mid>.74f&&peak<1.45f&&peak>1.1f&&brakePeak>.22f&&accelPeak>.12f&&gradeErr<.002f&&edge<.001f,"rollout "+hz+" Hz held="+mid+" brake="+brakePeak+" steady="+gradeErr);
+            }
+        }
+        // R14.48. Test the production damper directly, including the zero
+        // crossing of chassis yaw during countersteer. No XR pose as input.
+        foreach(int hz188 in new[]{60,72,90,120,144}){
+            float dt188=1f/hz188;
+            float Trim188(float speed,float accel,float slip,bool slide,bool unwind){
+                var damper188=new R168Drift.YawDamper();
+                float half=.5f*accel*dt188;
+                damper188.Next(dt188,speed,-half,slip,slide,unwind);
+                return damper188.Next(dt188,speed,half,slip,slide,unwind);
+            }
+            float road188=Trim188(40f,-8f,5f,false,false);
+            float catch188=Trim188(40f,-9f,10f,true,true);
+            float start188=Trim188(40f,-9f,10f,true,false);
+            Check(road188>2f&&road188<=2.6f&&catch188>2f&&catch188<=2.35f&&start188>0f&&start188<catch188&&
+                Mathf.Abs(catch188+Trim188(40f,9f,-10f,true,true))<.0001f,
+                "188 yaw zero crossing "+hz188+" Hz road="+road188+" catch="+catch188+" entry="+start188);
+            Check(Trim188(40,0,0,false,false)==0f&&Trim188(40,3,0,true,false)==0f&&
+                Trim188(40,25,0,true,true)==0f&&Trim188(40,-9,16,true,true)==0f,
+                "188 steady entry impact skid bypass "+hz188+" Hz");
+            float Mask188(float speed,float duration){
+                object response188=Activator.CreateInstance(nested);
+                float e188=0;
+                for(int j=0;j<Mathf.RoundToInt(duration*hz188);j++){
+                    float steer188=j*dt188<.5f?.95f:0f;
+                    e188=(float)next.Invoke(response188,new object[]{speed,0f,steer188,j*dt188,dt188,e188});
+                }
+                return e188;
+            }
+            float early188=Mask188(40f,.1f),gap188=Mask188(40f,.76f);
+            Check(early188>Mask188(20f,.1f)+.1f&&early188<.62f&&gap188>.90f&&Mask188(40f,2f)==0f,
+                "188 fast turn mask "+hz188+" Hz attack="+early188+" gap="+gap188);
+        }
+
+
+        // R14.49. Replay the same rising tyre moment against the original
+        // and current correction. A unit-load check, not a tyre simulation.
+        foreach(int hz189 in new[]{60,72,90,120,144}){
+            float dt189=1f/hz189;
+            float Trim189(float speed,float slip,float steer,float request,float rate=0f){
+                var test189=new R168Drift.YawDamper();
+                float start189=slip<0f?1f:-1f;
+                test189.WithSteer(dt189,speed,start189,slip,true,true,steer,request);
+                return test189.WithSteer(dt189,speed,start189+rate*dt189,slip,true,true,steer,request);
+            }
+            float right189=Trim189(36f,-8f,.7f,-1f);
+            Check(right189<0f&&Mathf.Abs(right189+Trim189(36f,8f,-.7f,1f))<.0001f&&
+                  Mathf.Abs(right189-Trim189(36f,-8f,-.7f,0f))<.0001f&&
+                  Trim189(36f,-8f,0f,0f)==0f&&Trim189(36f,-8f,.7f,1f)==0f,
+                  "189 early opposite lock and wheel "+hz189+" Hz");
+            Check(Trim189(36f,-8f,-1f,-1f,-22f)==0f&&Trim189(36f,-16f,-1f,-1f)==0f&&
+                  Trim189(22f,-8f,-1f,-1f)==0f,
+                  "189 impact skid low speed bypass "+hz189+" Hz");
+            var old189=new R168Drift.YawDamper();
+            var new189=new R168Drift.YawDamper();
+            float prev189=1f,yaw189=1f,oldPeak189=0f,peak189=0f;
+            int oldCross189=0,cross189=0;
+            for(int n189=0;n189*dt189<.34f;n189++){
+                float elapsed189=n189*dt189;
+                float tyre189=-Mathf.Lerp(1f,10.4f,elapsed189/.17f);
+                float rack189=Mathf.Lerp(1f,-1f,elapsed189/.17f);
+                float oldRate189=tyre189+old189.Next(dt189,36f,prev189,-8f,true,true);
+                float rate189=tyre189+new189.WithSteer(dt189,36f,yaw189,-8f,true,true,rack189,-1f);
+                prev189+=oldRate189*dt189;
+                yaw189+=rate189*dt189;
+                oldPeak189=Mathf.Max(oldPeak189,Mathf.Abs(oldRate189));
+                peak189=Mathf.Max(peak189,Mathf.Abs(rate189));
+                if(prev189<=0f&&oldCross189==0)oldCross189=n189+1;
+                if(yaw189<=0f&&cross189==0)cross189=n189+1;
+            }
+            Check(cross189>0&&cross189<oldCross189&&peak189<oldPeak189,
+                  "189 rising torque "+hz189+" Hz zeroStep="+oldCross189+" to "+cross189+
+                  " peakRad="+oldPeak189+" to "+peak189);
+        }
+
+
+        var carry=typeof(HollowRiftTeleportVR).GetMethod("EntryCarry",BindingFlags.Static|BindingFlags.NonPublic);
+        float C(float road,float car,bool soft)=>(float)carry.Invoke(null,new object[]{road,car,soft});
+        Check(C(30,30,true)==9&&C(30,30,false)==12&&C(-3,30,false)==0&&C(20,0,false)==0&&Mathf.Abs(C(5,12,false)-3.25f)<.001f,"gate carry and reverse");
+        var overlay=Shader.Find("Custom/URP/HollowTeleportVR");
+        Check(overlay&&overlay.isSupported,"portal overlay");
+        if(overlay){
+            var curtain=GameObject.CreatePrimitive(PrimitiveType.Quad);
+            curtain.transform.SetParent(camera.transform,false);
+            curtain.layer=5;curtain.transform.localPosition=Vector3.forward*1.1f;
+            var mat=new Material(overlay);
+            curtain.GetComponent<MeshRenderer>().sharedMaterial=mat;
+            mat.SetFloat("_ComfortPass",1);
+            var buf=RenderTexture.GetTemporary(256,256,24,RenderTextureFormat.ARGB32);
+            var prev=RenderTexture.active;camera.targetTexture=buf;
+            var sampleTex=new Texture2D(256,256,TextureFormat.RGB24,false);
+            float prior=2;
+            foreach(float progress in new[]{.0f,.18f,.38f,.56f,.88f,1f}){
+                mat.SetFloat("_Progress",progress);
+                camera.Render();RenderTexture.active=buf;
+                sampleTex.ReadPixels(new Rect(0,0,256,256),0,0);sampleTex.Apply();
+                float c=sampleTex.GetPixel(128,128).r;
+                Check(c<=prior+.005f&&Mathf.Abs(c-sampleTex.GetPixel(2,2).r)<.02f&&(progress<.56f||c<.02f),"portal cover "+progress+" luminance="+c);
+                prior=c;
+            }
+            camera.targetTexture=null;RenderTexture.active=prev;RenderTexture.ReleaseTemporary(buf);
+            Destroy(mat);Destroy(sampleTex);Destroy(curtain);
+        }
+        Destroy(go);Destroy(seat);
+    }
+    IEnumerator Start(){
+        start=Time.realtimeSinceStartup;
+        Time.captureDeltaTime=1f/30;QualitySettings.vSyncCount=0;
+        Directory.CreateDirectory(folder);
+        yield return null;yield return null;
+        hall=FindObjectOfType<R147Showroom>();cam=hall.Eye;vr=hall.Visitor;
+        int desktopCount=0;
+        if(ID==0){
+            var init=hall.GetComponent<R176Studio>();
+            var fi=typeof(R147Showroom).GetField("feet", BindingFlags.NonPublic|BindingFlags.Instance);
+            var pos=fi.GetValue(hall);
+            fi.SetValue(hall,new Vector3(-3.36f,0,-2.95f));
+            for(int t=0;t<32;t++)yield return null;
+            desktopCount=init.Updates;
+            Check(desktopCount>0&&init.NeighbourMask==0xffe&&init.Refracting,"desktop neighbours before VR "+init.NeighbourMask.ToString("X"));
+            Shot("DesktopBeforeVR");
+            fi.SetValue(hall,pos);
+            yield return null;yield return null;
+        }
+        // Include both desktop return frames before the switch.
+        var tracker=hall.GetComponent<R176Studio>();
+        desktopCount=tracker.Updates;
+        int desktopFaces=tracker.Submitted;
+        Debug.Log($"XRTEST switch desktop updates={desktopCount} faces={desktopFaces} glass={tracker.Refracting}");
+        vr.Preview=true;
+        sample=new R149Visitor.Frame{tracked=true,position=new Vector3(.19f,1.62f,.13f),rotation=Quaternion.identity};
+        var zero=sample.position;
+        yield return Wait(18);
+        Check(vr.Opacity<.01f&&vr.Near<0,"initial");
+        Shot("Entrance");var glow=FindObjectOfType<R147Hall>();
+        Check(glow&&glow.ReflectedCars==12,"12 hall dyes"); int rev=glow.DyeRevisions;
+        sample.confirm=true;yield return Wait(3);sample.confirm=false;
+        Check(vr.Phase==Stage.Browse,"far confirmation ignored");
+        sample.turn=.96f;yield return Wait(14);sample.turn=0;yield return Wait(3);
+        Check(Mathf.Abs(Mathf.DeltaAngle(cam.transform.eulerAngles.y,30))<.1f,"single 30 degree snap");
+        sample.turn=-.96f;yield return Wait(4);sample.turn=0;yield return Wait(4);
+        if(ID>1){
+            var car=hall.Book.cars[ID];
+            int side=(ID%2==0?-1:1);
+            sample.position+=car.root.position-new Vector3(side*2.5f,0,3.35f)+Vector3.forward*5.55f;
+            sample.rotation=Quaternion.Euler(10,side*35,0);
+            yield return Wait(32);
+        }else{
+            sample.walk=new Vector2(ID==0?-1:1,1).normalized;
+            yield return Wait(92);
+            sample.walk=Vector2.zero;
+            for(int j=1;j<=20;j++){sample.rotation=Quaternion.Euler(10f*j/20,(ID==0?-1:1)*40f*j/20,0);yield return Wait(1);}
+            yield return Wait(30);
+        }
+        Debug.Log($"XRTEST near {vr.Near} eye={cam.transform.position} unlock={hall.Arrival.Unlocked}");
+        Check(vr.Near==ID&&hall.Arrival.Unlocked==ID,"physical approach");
+        if(ID==9){
+            var body=Array.Find(hall.Book.cars[9].root.GetComponentsInChildren<MeshRenderer>(),x=>x.name=="PG86_Body");
+            var mat=body.sharedMaterials[0];
+            Check(mat.IsKeywordEnabled("_R147_NORMAL_MAP")&&mat.GetTexture("_BumpMap")&&mat.GetTexture("_BaseMap"),"PG86 normal active "+mat.GetTexture("_BumpMap")?.name);
+            Check(GameObject.Find("PG86 cabin 3")!=null,"PG86 new seat present");
+        }
+        Shot("Near");Eyes("Pair");
+        var shop=hall.Garage;
+        var still=cam.transform.position;
+        sample.workshop=true;yield return Wait(4);sample.workshop=false;yield return Wait(3);
+        Check(shop.Active==ID&&shop.InVR,"open workshop");
+        var survey=hall.GetComponent<R176Studio>();Debug.Log($"XRTEST after switch updates={survey.Updates} faces={survey.Submitted} glass={survey.Refracting}");
+        Check(survey&&survey.Submitted==desktopFaces&&survey.Updates==desktopCount&&!survey.Refracting,"VR survey disabled");
+        Check(R174Detail.GalleryXR&&R174Detail.ExhibitLevel(ID)==0,"pinned VR showroom");
+        if(ID==0)Check(R174Detail.ExhibitBodyFaces==202316,"VR near geometry");
+        Check(Vector3.Distance(still,cam.transform.position)<.0002f,"no forced VR movement");
+        sample.walk=Vector2.right;yield return Wait(7);sample.walk=Vector2.zero;yield return Wait(3);
+        Check(shop.Preview.paint==1,"thumbstick hold one step");
+        sample.rack=true;yield return Wait(3);sample.rack=false;yield return Wait(3);
+        Check(shop.Preview.paint==0&&shop.Preview.rim==ID,"reset preview");
+        sample.walk=Vector2.right;yield return Wait(2);sample.walk=Vector2.zero;yield return Wait(2);
+        sample.cancel=true;yield return Wait(3);sample.cancel=false;yield return Wait(3);
+        Check(shop.Active<0&&shop.Coats[ID].Index==0&&vr.Phase==Stage.Browse,"cancel preview");
+        if(ID==5){
+            var unit=R154Rally.Current;
+            Check(unit&&!unit.Pod.Mounted,"rally stand without rack");
+            sample.rack=true;yield return Wait(6);
+            Check(unit.Pod.Mounted&&unit.Pod.Hardware.enabled&&unit.Pod.Emitters.enabled,"VR held Y single mount");
+            Shot("StandOn");sample.rack=false;yield return Wait(3);
+            sample.rack=true;yield return Wait(2);sample.rack=false;yield return Wait(2);
+            Check(!unit.Pod.Mounted,"VR unmount");Shot("StandOff");
+            sample.rack=true;yield return Wait(3);sample.rack=false;yield return Wait(3);
+            Check(R154Rally.Mode==R154Rally.Choice.Auto,"VR reset auto");
+        }
+        var previous=cam.transform.position;
+        sample.confirm=true;yield return Wait(55);
+        Check(vr.Phase==Stage.Wait&&hall.Arrival.Door.Angle>53,"open and hold");
+        Shot("Door");
+        sample.confirm=false;yield return Wait(5);
+        sample.position+=new Vector3(.08f,-.11f,.09f);
+        yield return Wait(3);
+        var lean=cam.transform.position;
+        sample.tracked=false;yield return Wait(1);sample.tracked=true;yield return Wait(1);
+        Check(vr.Opacity<.01f,"one dropped sample has no blackout");
+        sample.tracked=false;yield return Wait(15);
+        Check(vr.Opacity>.99f&&vr.Phase==Stage.Wait,"tracking loss");
+        sample.position+=Vector3.right*.5f;
+        sample.tracked=true;yield return Wait(19);
+        Check(Vector3.Distance(cam.transform.position,lean)<.001f&&vr.Opacity<.01f,"tracking recovery without jump");
+        sample.cancel=true;yield return Wait(1);sample.cancel=false;yield return Wait(36);
+        Check(vr.Phase==Stage.Browse&&hall.Selected==-1&&Vector3.Distance(cam.transform.position,previous)<.002f,"cancel and return");
+        yield return Wait(26);
+        Check(hall.Book.cars[ID].root.GetComponent<R148Door>()==null,"released cancelled rig");
+        if(film){
+            sample.walk=Vector2.down;yield return Wait(44);
+            sample.walk=Vector2.zero;yield return Wait(56);
+            recording=AudioRenderer.Start();audio=File.Create(folder+"native.f32");
+            Debug.Log("EXPO AUDIO "+recording+" "+AudioSettings.outputSampleRate+" "+AudioSettings.speakerMode);
+        }
+        if(film){
+            sample.walk=Vector2.up;yield return Wait(44);
+            sample.walk=Vector2.zero;yield return Wait(35);
+            Check(hall.Arrival.Unlocked==ID,"reapproach");
+            if(ID==5){
+                sample.rack=true;yield return Wait(4);sample.rack=false;yield return Wait(24);
+                Check(R154Rally.Current.Pod.Mounted,"second mount");
+            }
+        }
+        if(ID==5&&!film){
+            sample.rack=true;yield return Wait(4);sample.rack=false;yield return Wait(8);
+            Check(R154Rally.Current.Pod.Mounted,"second mount");
+        }
+        yield return Wait(18);
+        sample.workshop=true;yield return Wait(4);sample.workshop=false;yield return Wait(7);
+        var holdRotation=sample.rotation;
+        for(int j=1;j<=14;j++){sample.rotation=holdRotation*Quaternion.Euler(0,13*Mathf.SmoothStep(0,1,j/14f),0);yield return Wait(1);}
+        int show=film?10:3;
+        foreach(var axis in new[]{Vector2.right,Vector2.down,Vector2.right,Vector2.down,Vector2.left,Vector2.down,Vector2.right}){
+            sample.walk=axis;yield return Wait(3);sample.walk=Vector2.zero;yield return Wait(show);
+            if(shop.Row==1)Shot("WheelChoice");
+        }
+        Shot("Menu");Eyes("Panel");
+        var config=shop.Preview;
+        Check(config.paint==1&&config.rim==(ID+1)%12&&config.finish==3&&config.brake==(R155Garage.Spec.Factory(ID).brake+1)%4,"four selections");
+        sample.confirm=true;yield return Wait(5);sample.confirm=false;yield return Wait(3);
+        Check(shop.Active<0&&vr.Phase==Stage.Browse,"confirm without boarding");
+        for(int j=1;j<=14;j++){sample.rotation=holdRotation*Quaternion.Euler(0,13*Mathf.SmoothStep(1,0,j/14f),0);yield return Wait(1);}
+        Shot("Tuned");yield return Wait(10);Check(glow.DyeRevisions>rev,"paint revision reflected");
+        Debug.Log($"XRTEST R165 hall sources={glow.ReflectedCars} updates={glow.DyeRevisions}");
+        sample.confirm=true;yield return Wait(3);sample.confirm=false;yield return Wait(51);
+        Check(vr.Phase==Stage.Wait,"second visit");Shot("Wait");
+        Check(hall.Arrival.LightBay==ID&&hall.Arrival.Footwell>.9f&&hall.Arrival.SillLight>.9f,"open courtesy lights in wait");
+        if(ID==9){
+            var liner=GameObject.Find("PG86_Door_F_R trim");
+            Check(liner&&liner.transform.IsChildOf(hall.Arrival.Door.Hinge),"door trim linked");
+        }
+        var from=sample.rotation;
+        var basePos=cam.transform.position;
+        for(int k=1;k<=44;k++){
+            float ease=Mathf.Sin(k*Mathf.PI/44);
+            sample.rotation=from*Quaternion.Euler(10*ease,13*ease,0);sample.position+=Vector3.up*(k<23?-.004f:.004f);
+            yield return Wait(1);
+            if(k==22){Shot("Inspect");Check(Mathf.Abs(cam.transform.position.y-basePos.y+.088f)<.002f,"physical lean");}
+        }
+        sample.confirm=true;yield return Wait(2);sample.confirm=false;yield return Wait(18);
+        var calibratedHead=sample.position;
+        var door=hall.Arrival.Door;
+        Check(vr.Phase==Stage.Seated&&Vector3.Distance(cam.transform.position,door.Seat)<.002f,"seat centre");
+        Shot("Seat");Eyes("SeatPair");
+        for(int j=1;j<=64;j++){
+            sample.rotation=from*Quaternion.Euler(0,door.Side*56*Mathf.SmoothStep(0,1,j/31f),0);
+            yield return Wait(1);
+            if(j==34)Shot("Open");
+            if(j==59)Shot("Close");
+        }
+        Check(door.Angle<1,"door shut");
+        Check(hall.Arrival.SillLight<.01f&&hall.Arrival.DoorLight<.01f,"door lamp cutoff");
+        for(int j=1;j<=16;j++){sample.rotation=from*Quaternion.Euler(0,door.Side*56*(1-Mathf.SmoothStep(0,1,j/16f)),0);yield return Wait(1);}
+        while(vr&&vr.Phase!=Stage.Depart)yield return null;
+        for(int j=0;j<9&&vr;j++){yield return null;if(vr)Capture();}
+        Debug.Log("EXPO cut frame="+frame);
+        while(!FindObjectOfType<R10Fleet>())yield return null;
+        yield return null;yield return null;
+        var director=FindObjectOfType<XrViewDirector>();cam=director.ActiveCamera;
+        var driver=FindObjectOfType<PlayerVehicleSwitcher>();
+        var radio=FindObjectOfType<R09Soundscape>();
+        var fitted=driver.CurrentCar.GetComponent<R155Wheels>();
+        var pigment=driver.CurrentCar.GetComponent<R155Paint>();
+        Check(driver.CurrentIndex==ID&&pigment.Index==config.paint&&fitted.Style==config.rim&&fitted.Finish==config.finish&&fitted.Brake==config.brake,"configuration carried to grid "+config);
+        if(ID==5)Check(driver.CurrentIndex==5&&R154Rally.Current&&R154Rally.Current.Pod.Mounted&&R154Rally.Mode==R154Rally.Choice.Mounted,"rack selection persists");
+        Debug.Log("XRTEST race "+radio.Timbre);CheckSeat(calibratedHead,from);
+        while(R148Drive.Starting&&R148Drive.Clock==0)yield return null;
+        Vector3 grid=Vector3.zero;
+        for(int j=0;j<153;j++){
+            if(j==14){grid=driver.CurrentCar.transform.position;Check(R148Drive.Starting&&AudioListener.pause,"startup lock");}
+            if(j==65){Shot("Sweep");Check(R148Drive.Sweep>.87f,"dash");}
+            if(j==146){
+                Vector3 change=driver.CurrentCar.transform.position-grid;change.y=0;
+                Check(!R148Drive.Starting&&!AudioListener.pause&&driver.CurrentCar.EngineIsOn,"drive ready");
+                Debug.Log("XRTEST grid drift="+change.magnitude);
+                Check(change.magnitude<.25f,"no late reset");
+                var ride=driver.CurrentCar.GetComponent<R157Ride>();
+                var motor=FindObjectOfType<R146Motor>();
+                Check(ride&&ride.enabled&&ride.Slot==ID,"suspension");
+                Check(motor&&motor.Model==ID&&motor.Sources==1&&motor.Recorded,"single powertrain");
+                var cabin=R10Fleet.Instance.GetComponent<R13Cockpit>();
+                Check(cabin&&cabin.ChannelMask!=0,"cabin channels");
+                var adaptive=driver.CurrentCar.GetComponent<R159RoadLight>();
+                Check(adaptive&&adaptive.enabled&&adaptive.Model==ID&&adaptive.Mode==0,"road lighting");
+                var kit=R10Fleet.Instance.GetComponent<R12Coach>();
+                Check(kit&&kit.Count==2,"shared cabin batches");
+                Debug.Log(motor.Describe());
+                Shot("Ready");ShopLens("Day");
+            }
+            Capture();yield return null;
+        }
+        if(recording){AudioRenderer.Stop();audio.Dispose();}
+        var contest=R164Race.Current;
+        var gridCars=R162Rivals.Current;
+        Check(contest&&R164Race.Isolated&&R164Course.Ready&&gridCars&&gridCars.Count==7&&
+            gridCars.ThroughRace&&!contest.Started&&contest.Elapsed==0,"full race grid idle");
+        if(contest){
+            int initial=R164Race.Difficulty;
+            var tier=R10Fleet.Instance.GetComponent<R160Quality>();
+            Check(tier&&R172Quality.Current&&R172Quality.Current.Selection==0,"native initial");
+            int old=R160Quality.Tier;
+            tier.Set(3,false);yield return null;yield return null;
+            Check(R172Quality.Ultra&&R160Quality.Tier==3,"desktop ultra");
+            tier.Set(old,false);yield return null;
+            Check(R160Quality.Tier==old,"quality restored");
+            contest.SimulateVR(true);
+            yield return null;yield return null;
+            Check(contest.VRHUD,"stereo score layout");
+            bool firstHold164=contest.HoldDifficulty(true,.5f);
+            bool held164=contest.HoldDifficulty(true,.55f);
+            bool twice164=contest.HoldDifficulty(true,1.5f);
+            contest.HoldDifficulty(false,0);
+            Check(!firstHold164&&held164&&!twice164&&R164Race.Difficulty==(initial+1)%3,"difficulty long press exactly once");
+            R164Race.TrySetDifficulty(initial,false);
+            Shot("StereoGrid");
+            Check(R170Weather.Mode==0,"race starts dry in isolation");
+            for(int k=0;k<5;k++){
+                int n=(k+1)%5;
+                contest.HoldWeather(true,true,.57f);
+                Check(R170Weather.Mode==k,"wait for weather chord");
+                contest.HoldWeather(true,true,.47f);
+                contest.HoldWeather(true,true,1.1f);
+                contest.HoldWeather(false,true,.2f);
+                contest.HoldWeather(false,false,0);
+                Check(R170Weather.Mode==n&&R164Race.Difficulty==initial&&R164Race.FieldSize==8,"weather chord once "+n);
+                for(int f=0;f<18;f++)yield return null;
+                Check(R170Weather.Mode==n&&contest.ContactProtected,"weather protected "+n);
+                if(n==2){Check(R170Glass.Water>.25f&&R170Weather.Wet>.9f,"glass and film");Shot("Rain");}
+                if(n==4){
+                    var lamps=R171Night.Current;var blades=R171Wipers.Current;
+                    Check(R171Event.Active&&lamps&&lamps.Strength>.99f&&lamps.Lamps>0,"rain night lit");
+                    Check(blades!=null&&blades.Triangles>0&&blades.Blades>0,"wiper rig");
+                    Check(R172City.Upper==486&&R172City.Shops==216,"night windows ready");
+                    Shot("Night");ShopLens("Night");
+                }
+            }
+            Check(SceneManager.GetSceneByName("Bridge_Standalone").isLoaded&&SceneManager.GetSceneByName("Ocean_Tunnel_Track").isLoaded,"bridge and ocean loaded before launch");
+            bool tap=contest.HoldFieldSize(true,.56f),commit=contest.HoldFieldSize(true,.49f),repeat=contest.HoldFieldSize(true,1.1f);
+            contest.HoldFieldSize(false,0);
+            yield return null;yield return null;yield return null;
+            Check(!tap&&commit&&!repeat&&R164Race.FieldSize==4&&gridCars.Count==3,"four cars switch once");
+            Shot("Four");Check(R164Race.TrySetFieldSize(6,false),"return to six");
+            yield return null;yield return null;
+            Check(R164Race.FieldSize==6&&gridCars.Count==5,"six cars after reselect");
+            Check(R164Race.TrySetFieldSize(8,false),"return to eight");
+            yield return null;yield return null;
+            Check(gridCars.Count==7&&gridCars.ModelSlot(5)==9&&gridCars.ModelSlot(6)==10,"eight grid with PG86 S34 ready");
+            Check(contest.ContactProtected&&R164Race.ContactLevel==1,"VR protected on grid");
+            for(int k=0;k<3;k++){
+                bool before=contest.HoldContactLevel(true,.6f),on=contest.HoldContactLevel(true,.45f),again=contest.HoldContactLevel(true,1.1f);
+                contest.HoldContactLevel(false,0);yield return null;yield return null;
+                Check(!before&&on&&!again&&R164Race.ContactLevel==(k+2)%3&&contest.ContactProtected,"VR single toggle and protected "+k);
+                if(k==0)Shot("Wild");
+            }
+            contest.SimulateVR(false);
+            yield return null;yield return null;
+            Check(!contest.VRHUD&&contest.HUDVisible,"desktop layout restored");
+        }
+        if(ID==5){
+            for(int q=0;q<12;q++){driver.SwitchToNext();yield return null;yield return null;}
+            fitted=driver.CurrentCar.GetComponent<R155Wheels>();
+            pigment=driver.CurrentCar.GetComponent<R155Paint>();
+            Check(FindObjectsOfType<R157Ride>().Length==1&&FindObjectsOfType<R157Powertrain>().Length==1,"one active rig and sound after twelve switches");
+            Check(driver.CurrentIndex==ID&&pigment.Index==config.paint&&fitted.Style==config.rim&&fitted.Finish==config.finish&&fitted.Brake==config.brake,"configuration retained after 12 switches");
+        }
+        Debug.Log($"XRTEST DONE errors={failures} frames={frame}");
+        EditorApplication.Exit(failures==0?0:3);
+    }
+}
+#endif

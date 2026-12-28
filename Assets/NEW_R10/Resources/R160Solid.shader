@@ -60,7 +60,13 @@ Shader "VRRacing/R160Solid" {
        float shelf=saturate(.22+.78*N.y);
        float rim=1-saturate(abs(dot(N,V)));
        float fissure=1-smoothstep(.025,.24,vein);
-       c.rgb*=1+readable*(.34*vein-.20*fissure);
+       // R14.49. Cooler mineral reflections break around fissures.
+       // Limit the wet lobe to facing ledges, with no extra map lookup.
+       float wet=smoothstep(.092,.38,vein);
+       float sky=saturate(.18+.82*reflect(-V,N).y);
+       float returnLobe=wet*sky*sky*(.19+.81*rim);
+       c.rgb*=1+readable*(.34*vein-.27*fissure);
+       c.rgb+=float3(.027,.077,.089)*returnLobe*readable;
        c.rgb+=float3(.016,.048,.053)*readable*(.28+.72*vein)*(shelf+.41*rim*rim);
      }
     #endif

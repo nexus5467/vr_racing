@@ -375,9 +375,61 @@ namespace VRRacing.Desktop
                 if(accel<=threshold)return 0f;
                 return -Mathf.Sign(change)*Mathf.Min(limit,(accel-threshold)*gain)*weight;
             }
+
+            // NEW R14.49. Use the driver's signed intent while the rack is
+            // crossing centre. Never read or rotate the headset. Accelerations
+            // are rad/s², yaw is rad/s and slip is in degrees.
+            float previousTrim, counterLoad;
+            internal float WithSteer(float dt,float speed,float yaw,float slip,
+                                     bool sliding,bool returning,float steer,float request){
+                if(dt<=0f||dt>.05f){this=default;return 0f;}
+                bool ready=sampled;
+                float measured=ready?(yaw-lastYaw)/dt:0f;
+                float baseTrim=Next(dt,speed,yaw,slip,sliding,returning);
+                float fast=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(22f,34f,speed));
+                float authority=fast*(1f-Mathf.InverseLerp(11f,16f,Mathf.Abs(slip)));
+                if(!ready||Mathf.Abs(measured)>16f||authority<=0f){
+                    counterLoad=0f;
+                    previousTrim=baseTrim;
+                    return baseTrim;
+                }
+
+                // Subtract our own previous contribution before estimating
+                // how much rotation the tyres and the regular slide aid supply.
+                // This avoids fighting the last correction on the next step.
+                float available=measured-previousTrim;
+                // Scale the correction with the actual lateral slide load.
+                // Small taps need a gentler onset. A loaded rear axle needs
+                // more of the unwind before the tyres regain lateral grip.
+                float load=sliding?Mathf.SmoothStep(0f,1f,
+                    Mathf.InverseLerp(6.3f,7.9f,Mathf.Abs(slip))):0f;
+                float ceiling=sliding?(returning?Mathf.Lerp(6.25f,6.55f,load):4.7f):5.05f;
+                float extra=Mathf.Clamp(Mathf.Abs(available)-ceiling,0f,sliding?4.65f:3.85f);
+                float trim=baseTrim;
+                if(measured*available>0f&&extra>Mathf.Abs(trim))
+                    trim=-Mathf.Sign(measured)*Mathf.Min(extra,Mathf.Abs(measured)*.86f);
+
+                // Build an early corrective moment only against existing yaw.
+                // As tyre force builds, give that moment back before zero.
+                // If the car is already rotating out of a large slide, do not
+                // oppose that recovery even when the driver changes lock.
+                float intent=Mathf.Abs(request)>.5f?request:steer;
+                float side=Mathf.Sign(yaw);
+                float opposite=Mathf.InverseLerp(.09f,.62f,-side*intent);
+                counterLoad=Mathf.Min(opposite,counterLoad+dt*Mathf.Lerp(30f,52f,load));
+                float weight=counterLoad*Mathf.InverseLerp(.09f,sliding?.36f:.58f,Mathf.Abs(yaw))*
+                             Mathf.InverseLerp(4f,.5f,side*slip);
+                float demand=sliding?Mathf.Lerp(4.18f,6.20f,load):5.05f;
+                float early=Mathf.Min(Mathf.Lerp(3.65f,4.55f,load),demand+side*available);
+                if(early>-side*trim)trim=Mathf.Lerp(trim,-side*early,weight);
+
+                previousTrim=Mathf.Lerp(baseTrim,trim,authority);
+                return previousTrim;
+            }
         }
         YawDamper damper;
-        void EaseRoadTurn(float dt,float speed,float beta,float brake,bool wall,bool moving,R164Race race){
+        void EaseRoadTurn(float dt,float speed,float beta,float brake,bool wall,bool moving,R164Race race,
+                          float steer,float request){
             var flight=R161Flight.Current;
             if(!moving||dt<=0||speed<6||wall||brake>.14f||Mathf.Abs(beta)>9f||
                body.isKinematic||driver.FlightHold||R164Course.Relocated||catchWindow>0||
@@ -388,7 +440,7 @@ namespace VRRacing.Desktop
                 if(!wheels[i]||!wheels[i].IsGrounded){damper=default;return;}
             var up=transform.up;
             float yaw=Vector3.Dot(body.angularVelocity,up);
-            float trim=damper.Next(dt,speed,yaw,beta,false,false);
+            float trim=damper.WithSteer(dt,speed,yaw,beta,false,false,steer,request);
             if(trim!=0f)body.AddTorque(up*trim,ForceMode.Acceleration);
         }
         void OnEnable(){Current=this;}
@@ -413,7 +465,7 @@ namespace VRRacing.Desktop
               bool hb,bool keyboardStart,float request,bool wall,bool moving){
             if(m.dir==0&&!hb&&!keyboardStart){
                 var ordinary=R164Race.Current;
-                if(ProtectedView(ordinary))EaseRoadTurn(dt,speed,beta,brake,wall,moving,ordinary);
+                if(ProtectedView(ordinary))EaseRoadTurn(dt,speed,beta,brake,wall,moving,ordinary,steer,request);
                 else damper=default;
                 return false;
             }
@@ -478,7 +530,7 @@ namespace VRRacing.Desktop
                (!flight||flight.LandingValve<=.01f)){
                 bool returning=m.settling||m.reverse>0f||m.lockout>0f||
                     steer*m.dir<-.105f||(m.keyed&&request*m.dir<-.5f);
-                moment+=damper.Next(dt,speed,yaw,beta,true,returning);
+                moment+=damper.WithSteer(dt,speed,yaw,beta,true,returning,steer,request);
             }else damper=default;
             body.AddTorque(up*moment,ForceMode.Acceleration);
             return true;

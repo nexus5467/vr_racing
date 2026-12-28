@@ -164,16 +164,20 @@ Shader "VRRacing/OceanTunnelGlass"
                 alpha += scatter * (1 - alpha);
                 // The imported canopy has flat facet normals. Locate the two
                 // laminate borders on the actual 2/12 and 10/12 arc seams.
+                // R14.49. The long viewing path already scatters through
+                // water. Lighten the extra pane veil at normal incidence.
                 float facing=abs(n.y);
                 float edgeDistance=abs(abs(i.arc-.5)-.33333333);
                 float arcAA=max(.00008,fwidth(i.arc));
                 float inner=1.0-smoothstep(.009,.036,edgeDistance);
-                float grazing=pow(1.0-ndotv,3.0);
+                float edgeCos=1-ndotv;
+                float grazing=edgeCos*edgeCos*edgeCos;
                 float down=saturate((.98-below)*.85+.14)*caveMask;
                 float glint=(.12+.44*grazing)*inner*down*distFade;
                 float3 tint=lerp(float3(.022,.205,.245),float3(.011,.051,.116),below);
                 col=lerp(col,tint,.32)+float3(.035,.19,.21)*glint;
-                alpha=saturate(alpha*.88+glint*.18);
+                float pane=lerp(.69,.88,smoothstep(.18,.78,grazing));
+                alpha=saturate(alpha*pane+glint*.18);
                 // NEW R14.47. A second refraction edge for the captive inner
                 // laminate. Widen the lobe at grazing incidence and let it
                 // disappear with distance instead of drawing a screen overlay.
@@ -192,7 +196,12 @@ Shader "VRRacing/OceanTunnelGlass"
                     float lip=1-smoothstep(.0004,.00135+arcAA,abs(edgeDistance-.0033));
                     col=lerp(col,float3(.009,.032,.042),clear*seat*.77);
                     col+=float3(.10,.255,.282)*lip*clear*(.51+.49*grazing)*(1-.57*below);
-                    alpha=saturate(alpha+clear*(.29*seat+.11*lip));
+                    // Reflect a broad waterline across the convex lip.
+                    // It follows the pane and the current eye's position.
+                    float roll=saturate(.42+.58*reflect(-v,n).y);
+                    float reflected=lip*roll*roll*clear*(1-.55*below);
+                    col+=float3(.11,.29,.32)*reflected;
+                    alpha=saturate(alpha+clear*(.34*seat+.12*lip)+.053*reflected);
                 }
                 float3 spill=R160Receiver(0,i.positionWS,n,float3(.21,.305,.39));
                 col+=spill*(.58/max(.20,alpha));

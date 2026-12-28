@@ -106,13 +106,17 @@ Shader "VRRacing/OceanSeabedCaustics"
                 float2 uv2 = wp * (_CausticScale * 1.37) + float2(-t * 0.72, t * 0.84);
                 float2 off = float2(0.008, 0.004);
 
-                float r1 = SAMPLE_TEXTURE2D(_CausticMap, sampler_CausticMap, uv1 + off).r;
+                // R14.49. ECO keeps the same green wave pair, omitting
+                // four lateral samples used only for colour separation.
                 float g1 = SAMPLE_TEXTURE2D(_CausticMap, sampler_CausticMap, uv1).r;
-                float b1 = SAMPLE_TEXTURE2D(_CausticMap, sampler_CausticMap, uv1 - off).r;
-
-                float r2 = SAMPLE_TEXTURE2D(_CausticMap, sampler_CausticMap, uv2 - off).r;
                 float g2 = SAMPLE_TEXTURE2D(_CausticMap, sampler_CausticMap, uv2).r;
-                float b2 = SAMPLE_TEXTURE2D(_CausticMap, sampler_CausticMap, uv2 + off).r;
+                float r1=g1,b1=g1,r2=g2,b2=g2;
+                UNITY_BRANCH if (_R160Quality>.5) {
+                    r1 = SAMPLE_TEXTURE2D(_CausticMap, sampler_CausticMap, uv1 + off).r;
+                    b1 = SAMPLE_TEXTURE2D(_CausticMap, sampler_CausticMap, uv1 - off).r;
+                    r2 = SAMPLE_TEXTURE2D(_CausticMap, sampler_CausticMap, uv2 - off).r;
+                    b2 = SAMPLE_TEXTURE2D(_CausticMap, sampler_CausticMap, uv2 + off).r;
+                }
 
                 // 相乘+叠加制造真实水波亮网尖峰
                 float3 c = float3(r1, g1, b1) * float3(r2, g2, b2) * 2.4 + (float3(r1, g1, b1) + float3(r2, g2, b2)) * 0.25;
@@ -170,6 +174,16 @@ Shader "VRRacing/OceanSeabedCaustics"
                         float returnEdge=saturate(.26+.46*rim+.29*abs(N.y));
                         steel*=1-readable*flange*(.42*cut+.13);
                         steel+=float3(.17,.26,.275)*returnEdge*readable*flange*(1-cut);
+                        // R14.49. The rib has a broad face, a narrow return
+                        // and a physical chamfer. Let the adjacent glass
+                        // and the dark roadway reflect on opposite sides.
+                        float wall=saturate(i.uv.y);
+                        float skyRoll=smoothstep(-.45,.73,reflect(-V,N).y);
+                        steel*=1-local*(.27-.21*skyRoll)*(.67+.33*wall);
+                        steel+=float3(.052,.104,.107)*skyRoll*local*(.17+.83*bevel);
+                        // Pair of machined grooves on the coupling's sides.
+                        float channel=1-smoothstep(.006,.014+aa,abs(lineDist-.123));
+                        steel*=1-.34*channel*readable;
                         // Narrow blue reflection from the adjacent pane.
                         steel+=float3(.022,.079,.09)*local*bevel*(.5+.5*rim);
                     }

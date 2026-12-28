@@ -31,6 +31,12 @@ namespace VRRacing.OceanTunnel
         OceanTunnelStreamer _owner;
         bool _allGated,_seen;
         Vector3 _lastCheck;
+        // R14.49. A short list of first visits, populated by the existing
+        // distance pass. Probe only those entries between regular 4 Hz ticks.
+        int[] _crossings;
+        int _crossingCount;
+        internal int FirstVisits { get; private set; }
+        internal int BurstPeak { get; private set; }
         internal int Deferred {get;private set;}
         internal int Reached {get;private set;}
         internal int FastChecks {get;private set;}
@@ -45,6 +51,7 @@ namespace VRRacing.OceanTunnel
             int n=entries.Count;
             _targets=new Dictionary<int,int>(n);
             _deferred=new bool[n];
+            _crossings=new int[n];_crossingCount=0;
             _allGated=n>0;
             for(int i=0;i<n;i++){
                 var g=entries[i].target;
@@ -118,7 +125,10 @@ namespace VRRacing.OceanTunnel
             if(!_player)return;
             Vector3 pPos=_player.position;
             if(_seen && Time.time<_nextCheckTime){
-                if((pPos-_lastCheck).sqrMagnitude<24f*24f)return;
+                if((pPos-_lastCheck).sqrMagnitude<24f*24f){
+                    if(_crossingCount>0) VisitOne(pPos);
+                    return;
+                }
                 FastChecks++;
             }
             Tick(pPos);
@@ -132,7 +142,34 @@ namespace VRRacing.OceanTunnel
             }
         }
 
+        // The look-ahead selects candidates only. Re-read the live position,
+        // active state and authored radius before enabling any object. Leave
+        // relocation, late arrivals, reversals and encounter timing to Tick.
+        void VisitOne(Vector3 position){
+            if(_crossings.Length!=entries.Count||!_owner||!_owner.BatchesOpen){
+                _crossingCount=0;return;
+            }
+            for(int n=_crossingCount-1;n>=0;n--){
+                int i=_crossings[n];
+                var e=entries[i];
+                if((e.anchorPos-position).sqrMagnitude>e.activateDistSq)continue;
+                _crossings[n]=_crossings[--_crossingCount];
+                if(!_deferred[i]||!e.target||e.target.activeSelf||PlanIndex(e.target)!=i)continue;
+                var parent=e.target.transform.parent;
+                if(parent&&!parent.gameObject.activeInHierarchy)continue;
+                e.target.SetActive(true);
+                if(e.target.activeSelf){_deferred[i]=false;Reached++;FirstVisits++;}
+                break;
+            }
+        }
+
         void Tick(Vector3 pPos){
+            Vector3 delta=pPos-_lastCheck;
+            _crossingCount=0;
+            bool forecast=_seen&&_owner&&_owner.BatchesOpen&&checkInterval<=.3f&&
+                          delta.sqrMagnitude>.25f&&delta.sqrMagnitude<24f*24f;
+            Vector3 next=pPos+delta*1.25f;
+            int burst=0;
             _lastCheck=pPos;_seen=true;
             _nextCheckTime=Time.time+checkInterval;
             int count=entries.Count;
@@ -146,7 +183,12 @@ namespace VRRacing.OceanTunnel
                 bool active=target.activeSelf;
                 // Avoid fetching the transform, parent and hierarchy state for
                 // the large majority whose active state is already correct.
-                if(!want&&!active){Suppressed++;continue;}
+                if(!want&&!active){
+                    Suppressed++;
+                    if(forecast&&track&&_deferred[i]&&(e.anchorPos-next).sqrMagnitude<=e.activateDistSq)
+                        _crossings[_crossingCount++]=i;
+                    continue;
+                }
                 if(want&&active){
                     if(track&&_deferred[i]){_deferred[i]=false;Reached++;}
                     continue;
@@ -154,11 +196,13 @@ namespace VRRacing.OceanTunnel
                 var parent=target.transform.parent;
                 if(parent && !parent.gameObject.activeInHierarchy)continue;
                 target.SetActive(want);
+                if(want)burst++;
                 if(want&&track&&_deferred[i]){
                     _deferred[i]=false;Reached++;
                     if(!target.activeSelf)missed++;
                 }
             }
+            BurstPeak=Mathf.Max(BurstPeak,burst);
             RemainingNear+=missed;
             HiddenChecks++;
         }

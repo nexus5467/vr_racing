@@ -1,0 +1,81 @@
+R176 Hide 512x512 linear shared
+R168 SURFACE slot=1 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=2 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=3 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=4 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=5 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=6 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=7 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=8 panels=1 verifiedOrAdjusted=1 clones=0
+R168 SURFACE slot=9 panels=8 verifiedOrAdjusted=112 clones=8
+R168 SURFACE slot=10 panels=8 verifiedOrAdjusted=132 clones=8
+R168 SURFACE slot=11 panels=3 verifiedOrAdjusted=76 clones=3
+R174 812 lock seated 231 vertices
+R175 Crystal covers=True source=330/329 windscreen=True
+R174 812 R174Studio vertices=107433 triangles=202316
+R176 Coach slot=9 gallery=True faces=5964 anchorMM=0.062
+R177 panel PG86_Body gallery=True moved=771 normals=763 anchors=791/875
+R175 Coach PG86_Bumper_B_1 moved=321 normals=310 total=848 adjustedBase=68 maxMM=4.9311 frozen=10 limited=0
+R175 Coach PG86_Bumper_F_2 moved=652 normals=538 total=2311 adjustedBase=0 maxMM=0.0005 frozen=0 limited=0
+R175 Coach PG86_Hood_2 moved=172 normals=170 total=793 adjustedBase=0 maxMM=0.0112 frozen=0 limited=0
+R177 panel PG86_Trunk gallery=True moved=456 normals=462 anchors=526/526
+R175 Coach PG86_Wing_L moved=185 normals=179 total=592 adjustedBase=20 maxMM=6.3235 frozen=6 limited=0
+R175 Coach PG86_Wing_R moved=187 normals=181 total=588 adjustedBase=20 maxMM=6.3108 frozen=6 limited=0
+R177 COACH slot=9 gallery=True panels=2 moved=1227 normals=1225 cabin=3376
+R176 Coach slot=10 gallery=True faces=3892 anchorMM=0.001
+R177 panel G34_Body gallery=True moved=751 normals=753 anchors=787/863
+R177 panel G34_Bumper_B_3 gallery=True moved=551 normals=515 anchors=607/613
+R177 panel G34_Bumper_F_2 gallery=True moved=918 normals=828 anchors=1142/1145
+R177 panel G34_Hood_2 gallery=True moved=156 normals=152 anchors=156/198
+R177 panel G34_Trunk gallery=True moved=311 normals=258 anchors=457/457
+R177 panel G34_Wing_L gallery=True moved=196 normals=187 anchors=197/216
+R177 panel G34_Wing_R gallery=True moved=196 normals=187 anchors=197/216
+R177 COACH slot=10 gallery=True panels=7 moved=3079 normals=2880 cabin=3616
+R176 Coach slot=11 gallery=True faces=4420 anchorMM=0.057
+R177 panel GMS_4x4_Body gallery=True moved=1394 normals=1371 anchors=1529/1776
+R177 panel GMS_4x4_Bumper_Front gallery=True moved=900 normals=922 anchors=924/924
+R177 panel GMS_4x4_Hood gallery=True moved=138 normals=136 anchors=138/138
+R177 panel GMS_4x4_Trunk gallery=True moved=80 normals=123 anchors=201/228
+R177 COACH slot=11 gallery=True panels=4 moved=2512 normals=2552 cabin=2408
+R177 rear ready race=False lamps=28800 aero=51574
+R170 BOARD quick=False warm=True
+R177 rear tier race=False near=True
+R170 ENTER seconds=8.587 resources=6 read=402474772
+R177 rear tier race=False near=False
+R176 Hide 512x512 linear shared
+R178 cabin id=0 controls=198 wheel=13796
+R174 812 lock seated 231 vertices
+R174 812 R174Driver vertices=82852 triangles=153178
+R181 overlap matched=31 inactive=31 checked=216
+R181 shops atlas=1024 rows=14,8,10,7,6,10,9,4 signs=68 parcels=26 addedTriangles=1312
+R179 kerbs=786 drains=33 grips=68 addedTriangles=2720
+R177 City canopy=216 blades=68 uprights=702 faces=39160
+R164 grid owned by full-course rivals
+R177 rear ready race=True lamps=28800 aero=51574
+R179 instruments cabin=0 face=VRRacing/NewR10/Cluster linkage=Paddle maxRPM=7000 nextRPM=6400
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.000 sinceBoard=9.811
+R189 COVER bridge ready wait=0.940
+R148 ignition t=0.917
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=1.126 sinceBoard=10.940
+R188 BED region=City clip=Boulevard before=Loaded async=True after=Loaded ms=0.3405 frame=624
+R148 ready slot=0 engine=True rpm=700 t=3.943
+ROUND BENCH done=True quick=False drive=True scenes=3 seconds=14.732
+R177 REEF handled=0 enabled=0 deferred=0 reached=0 checks=1 seeks=0 hidden=0 unresolved=0
+R161 EVENT bridge.request f=540 real=13.223345 ms=0.084 count=0
+R161 EVENT bridge.ready f=544 real=13.342934 ms=119.673 count=0
+R161 EVENT ocean.request f=544 real=13.345338 ms=0.009 count=1
+R161 EVENT bridge.lods f=578 real=13.903352 ms=562.379 count=612
+R161 EVENT bridge.core f=578 real=13.905590 ms=0.001 count=8
+R161 EVENT bridge.primed f=594 real=14.170115 ms=0.001 count=7
+R161 EVENT bridge.detailFinished f=594 real=14.170148 ms=829.950 count=8141
+R161 EVENT bridge.prepared f=599 real=14.253948 ms=166.456 count=10
+R161 EVENT ocean.ready f=611 real=14.469934 ms=1124.605 count=0
+R161 EVENT ocean.restore f=611 real=14.470017 ms=0.002 count=2
+R161 EVENT ocean.roots f=611 real=14.470916 ms=0.561 count=5
+R161 EVENT ocean.companion f=612 real=14.482602 ms=1.837 count=0
+R161 EVENT ocean.voices f=613 real=14.514596 ms=18.453 count=0
+R161 EVENT ocean.skins f=614 real=14.519872 ms=3.741 count=0
+R161 EVENT ocean.exitIndex f=619 real=14.599779 ms=0.001 count=946
+R161 EVENT ocean.detailFinished f=632 real=14.815909 ms=348.243 count=10037
+R161 EVENT ocean.primed f=654 real=15.182781 ms=0.001 count=26
+R161 EVENT ocean.rearSubmitted f=654 real=15.182782 ms=0.001 count=0

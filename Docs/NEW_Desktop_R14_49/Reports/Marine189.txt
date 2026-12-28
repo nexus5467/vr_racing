@@ -1,0 +1,26 @@
+PASS eye satellite 0 min(rr) 172.93148
+PASS eye satellite 1 min(rr) 172.67193
+PASS eye satellite 2 min(rr) 172.66937
+PASS eye satellite 3 min(rr) 172.76378
+PASS eye satellite 4 min(rr) 172.61976
+PASS eye satellite 5 min(rr) 172.61303
+PASS eye main 0 min(rr) 0.06318
+PASS eye main 1 min(rr) 0.06263
+PASS palate/jaw mask corners 4262 full weight 1218
+PASS tooth islands 6 selected/total corners 1416 7704
+PASS palate/jaw mask corners 6458 full weight 1717
+PASS tooth islands 10 selected/total corners 7760 35464
+PASS pupil side 1 view slope 0 visible 4 of 5 glints 5 of 5
+PASS pupil side 1 view slope 0.55 visible 4 of 5 glints 5 of 5
+PASS pupil side 1 view slope 1.1 visible 4 of 5 glints 5 of 5
+PASS pupil side -1 view slope 0 visible 4 of 5 glints 5 of 5
+PASS pupil side -1 view slope 0.55 visible 4 of 5 glints 5 of 5
+PASS pupil side -1 view slope 1.1 visible 4 of 5 glints 5 of 5
+PASS ArchRibs 44696 vertices
+PASS GlassCanopy 134928 vertices
+PASS CaveTunnel 21600 vertices
+PASS material references and keywords
+PASS stereo entry points R145Abyss.shader integrated True
+PASS stereo entry points R160Solid.shader integrated True
+PASS stereo entry points OceanTunnelGlass.shader integrated True
+PASS stereo entry points OceanSeabedCaustics.shader integrated True

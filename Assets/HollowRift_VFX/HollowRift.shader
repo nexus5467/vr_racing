@@ -46,23 +46,14 @@ Shader "Custom/URP/HollowRift"
 
     SubShader
     {
-        Tags 
-        { 
-            "RenderType" = "Transparent" 
-            "Queue" = "Transparent" 
-            "RenderPipeline" = "UniversalPipeline" 
+        Tags
+        {
+            "RenderType" = "Transparent"
+            "Queue" = "Transparent"
+            "RenderPipeline" = "UniversalPipeline"
         }
 
-        Pass
-        {
-            Blend SrcAlpha OneMinusSrcAlpha
-            ZWrite Off
-            Cull Off
-
-            HLSLPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            #pragma multi_compile_instancing
+        HLSLINCLUDE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             struct Attributes
@@ -111,7 +102,10 @@ Shader "Custom/URP/HollowRift"
                 float _OrbIntensity;
                 float _OrbSize;
                 float _EnableBillboard;
+                float4 _R189Window;
             CBUFFER_END
+            TEXTURE2D(_R189Field);
+            SAMPLER(sampler_R189Field);
 
             float hash11(float p)
             {
@@ -183,7 +177,7 @@ Shader "Custom/URP/HollowRift"
                     float fi = (float)i;
                     float s1 = hash11(fi * 17.31 + 1.3);
                     float s2 = hash11(fi * 43.17 + 7.9);
-                    float dir = (i % 2 == 0) ? 1.0 : -1.0;
+                    float dir = (((uint)i & 1u) == 0u) ? 1.0 : -1.0;
 
                     float ang = s1 * 6.283185 + dir * t * (0.35 + s2 * 0.65);
                     float surge = sin(t * (2.2 + s1 * 2.4) + fi * 2.9);
@@ -207,7 +201,7 @@ Shader "Custom/URP/HollowRift"
 
                     float spawnAng = hash11(fb * 31.1 + cycle * 17.9) * 6.283185;
                     float sizeRand = hash11(fb * 19.7 + cycle * 41.3);
-                    float drift = ((b % 2 == 0) ? 1.0 : -1.0) * life * (0.28 + sA * 0.32);
+                    float drift = ((((uint)b & 1u) == 0u) ? 1.0 : -1.0) * life * (0.28 + sA * 0.32);
                     float ang = spawnAng + drift;
 
                     float dist = lerp(_CoreRadius * 0.86, _CoreRadius * (1.10 + 0.14 * amp), pow(life, 0.55));
@@ -232,7 +226,7 @@ Shader "Custom/URP/HollowRift"
 
                     float spawnAng = hash11(fj * 13.7 + cycleIndex * 19.3) * 6.283185;
                     float sizeRand = hash11(fj * 37.3 + cycleIndex * 23.1);
-                    float drift = ((j % 2 == 0) ? 1.0 : -1.0) * life * (0.32 + seedA * 0.42);
+                    float drift = ((((uint)j & 1u) == 0u) ? 1.0 : -1.0) * life * (0.32 + seedA * 0.42);
                     float ang = spawnAng + drift;
 
                     float maxReach = (0.115 + 0.038 * seedB) * min(amp, 1.35);
@@ -399,7 +393,7 @@ Shader "Custom/URP/HollowRift"
                 return output;
             }
 
-            half4 frag(Varyings input) : SV_Target
+            half4 FieldValue(Varyings input)
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float2 p = input.uv - 0.5;
@@ -409,7 +403,11 @@ Shader "Custom/URP/HollowRift"
                 float spinAngle = _Time.y * _SpinSpeed;
                 float flowT = _Time.y * _RimFlowSpeed;
 
-                float d = RiftSDF(p, t);
+                // The smooth union can only lower this upper bound. Deep
+                // inside the disc even the ink band is identically zero.
+                float upper = r - _CoreRadius + 0.033 * abs(_BoilAmplitude);
+                float d = upper;
+                [branch] if (upper > -0.043) d = RiftSDF(p, t);
                 float insideMask = smoothstep(0.0020, -0.0020, d);
 
                 // 1. 干净均匀的深紫罗兰中心星空 + 最外沿墨黑沸腾泡
@@ -437,89 +435,150 @@ Shader "Custom/URP/HollowRift"
 
                 // 原版校准色盘离心亮片（抗过曝融合，色彩饱满不发白）
                 float centerClear = smoothstep(_CoreRadius * 0.28, _CoreRadius * 0.52, r);
-                float4 flakeData = CentrifugalFlakes(p);
+                float4 flakeData = 0;
+                [branch] if (centerClear > 0 && d < 0.002)
+                    flakeData = CentrifugalFlakes(p);
                 float flakeMask = flakeData.a * centerClear;
                 float3 flakeLit = flakeData.rgb * _OrbIntensity;
                 interior = lerp(interior, flakeLit, flakeMask * 0.90) + flakeLit * flakeMask * 0.16;
 
-                // 2. 精修主体描边
-                float2 chromaDir = float2(cos(flowT * 0.45), sin(flowT * 0.45)) * _ChromaticOffset;
-                float dCyan = RiftSDF(p - chromaDir, t);
-                float dPink = RiftSDF(p + chromaDir, t);
-
-                float2 flowUV = RotateCW(p, flowT * 0.42);
-                float rimNoise = fbm(flowUV * 6.8 + float2(flowT * 0.22, -flowT * 0.16));
-                float fineBreak = fbm(RotateCW(p, -flowT * 0.25) * 11.5);
-
-                float protrusion = smoothstep(_CoreRadius * 0.88, _CoreRadius * 1.25, r);
-
-                float sweepMain = 0.5 + 0.5 * sin(angle + flowT * 0.95 + rimNoise * 2.6);
-                float sweepSub  = 0.5 + 0.5 * sin(angle * 2.0 + flowT * 1.35 - 1.2 + fineBreak * 1.8);
-                float energyWave = saturate(sweepMain * 0.68 + sweepSub * 0.42);
-
-                float breakSignal = energyWave * 0.55 + rimNoise * 0.42 + protrusion * 0.28 - (1.0 - fineBreak) * 0.18;
-                float rimGate = smoothstep(0.46, 0.84, breakSignal);
-                float rimVisibility = lerp(1.0, rimGate, _RimBreakup);
-
-                float colorFlow = sin(angle * 1.5 + flowT * 0.7 + rimNoise * 3.2);
-                float cyanMix = smoothstep(-0.35, 0.55, colorFlow);
-                float pinkAccent = smoothstep(0.62, 0.95, sin(angle * 2.0 - flowT * 0.85 + fineBreak * 2.8));
-
-                float3 coolBaseCol = lerp(_VioletRimColor.rgb, _CyanRimColor.rgb, cyanMix);
-                float3 activeRimCol = lerp(coolBaseCol, _PinkRimColor.rgb, pinkAccent * 0.68);
-
-                float dynamicWidth = _RimWidth * lerp(0.55, 1.22, rimVisibility * (0.5 + 0.5 * protrusion));
-                float mainLine = smoothstep(dynamicWidth, dynamicWidth * 0.10, abs(d)) * smoothstep(-0.0022, 0.0008, d) * rimVisibility;
-
-                float peakMask = smoothstep(0.76, 0.97, energyWave * (0.65 + 0.55 * protrusion)) * mainLine;
-                float3 peakWhite = float3(0.88, 0.96, 1.15) * peakMask * 0.55;
-
-                float outsideOnly = smoothstep(-0.001, 0.0025, d);
-                float cyanFringe = smoothstep(_RimWidth * 1.05, 0.0, abs(dCyan)) * outsideOnly * rimVisibility * (0.45 + 0.55 * cyanMix);
-                float pinkFringe = smoothstep(_RimWidth * 1.05, 0.0, abs(dPink)) * outsideOnly * rimVisibility * (0.25 + 0.75 * pinkAccent);
-
-                float3 rimFinal = activeRimCol * mainLine * 0.95 + peakWhite;
-                rimFinal += _CyanRimColor.rgb * cyanFringe * 0.55;
-                rimFinal += _PinkRimColor.rgb * pinkFringe * 0.45;
-                rimFinal *= _RimBrightness;
-
-                float auraSweep = 0.5 + 0.5 * sin(angle + flowT * 0.58 + 1.57 + rimNoise * 1.8);
-                float auraGate = smoothstep(0.32, 0.88, auraSweep * 0.75 + protrusion * 0.35);
-                float outerAuraDist = exp(-max(d, 0.0) * 28.0) * smoothstep(-0.002, 0.005, d);
-                float outerAuraMask = outerAuraDist * auraGate * _OuterAuraIntensity;
-
-                float3 auraCol = lerp(_VioletRimColor.rgb * 0.85, _CyanRimColor.rgb * 0.9, cyanMix);
-                auraCol = lerp(auraCol, _PinkRimColor.rgb * 0.85, pinkAccent * 0.55);
-
-                // 3. 漫画网点（默认关闭）
-                float halftoneAlpha = 0.0;
-                float3 halftoneCol = 0.0;
-                if (_HalftoneIntensity > 0.001)
+                // All six rim / aura / halftone terms vanish here.
+                half4 result = half4(interior, smoothstep(0.495, 0.465, max(abs(p.x),abs(p.y))));
+                [branch] if (d > -0.003)
                 {
-                    float2 rotUV = float2(p.x * 0.707 - p.y * 0.707, p.x * 0.707 + p.y * 0.707);
-                    float2 dotGrid = frac(rotUV * _HalftoneDensity) - 0.5;
-                    float patchNoise = smoothstep(0.38, 0.72, fbm(p * 6.5 + float2(1.7, -2.3)));
-                    float halftoneBand = smoothstep(0.065, 0.004, d) * smoothstep(-0.003, 0.008, d);
-                    float dotRadius = 0.36 * halftoneBand * patchNoise;
-                    float halftoneDot = smoothstep(dotRadius + 0.06, dotRadius - 0.04, length(dotGrid));
-                    halftoneCol = lerp(_VioletRimColor.rgb * 0.65, _CyanRimColor.rgb * 0.65, cyanMix);
-                    halftoneAlpha = halftoneDot * halftoneBand * patchNoise * _HalftoneIntensity;
+                    // 2. 精修主体描边
+                    float2 chromaDir = float2(cos(flowT * 0.45), sin(flowT * 0.45)) * _ChromaticOffset;
+                    float dCyan = RiftSDF(p - chromaDir, t);
+                    float dPink = RiftSDF(p + chromaDir, t);
+
+                    float2 flowUV = RotateCW(p, flowT * 0.42);
+                    float rimNoise = fbm(flowUV * 6.8 + float2(flowT * 0.22, -flowT * 0.16));
+                    float fineBreak = fbm(RotateCW(p, -flowT * 0.25) * 11.5);
+
+                    float protrusion = smoothstep(_CoreRadius * 0.88, _CoreRadius * 1.25, r);
+
+                    float sweepMain = 0.5 + 0.5 * sin(angle + flowT * 0.95 + rimNoise * 2.6);
+                    float sweepSub  = 0.5 + 0.5 * sin(angle * 2.0 + flowT * 1.35 - 1.2 + fineBreak * 1.8);
+                    float energyWave = saturate(sweepMain * 0.68 + sweepSub * 0.42);
+
+                    float breakSignal = energyWave * 0.55 + rimNoise * 0.42 + protrusion * 0.28 - (1.0 - fineBreak) * 0.18;
+                    float rimGate = smoothstep(0.46, 0.84, breakSignal);
+                    float rimVisibility = lerp(1.0, rimGate, _RimBreakup);
+
+                    float colorFlow = sin(angle * 1.5 + flowT * 0.7 + rimNoise * 3.2);
+                    float cyanMix = smoothstep(-0.35, 0.55, colorFlow);
+                    float pinkAccent = smoothstep(0.62, 0.95, sin(angle * 2.0 - flowT * 0.85 + fineBreak * 2.8));
+
+                    float3 coolBaseCol = lerp(_VioletRimColor.rgb, _CyanRimColor.rgb, cyanMix);
+                    float3 activeRimCol = lerp(coolBaseCol, _PinkRimColor.rgb, pinkAccent * 0.68);
+
+                    float dynamicWidth = _RimWidth * lerp(0.55, 1.22, rimVisibility * (0.5 + 0.5 * protrusion));
+                    float mainLine = smoothstep(dynamicWidth, dynamicWidth * 0.10, abs(d)) * smoothstep(-0.0022, 0.0008, d) * rimVisibility;
+
+                    float peakMask = smoothstep(0.76, 0.97, energyWave * (0.65 + 0.55 * protrusion)) * mainLine;
+                    float3 peakWhite = float3(0.88, 0.96, 1.15) * peakMask * 0.55;
+
+                    float outsideOnly = smoothstep(-0.001, 0.0025, d);
+                    float cyanFringe = smoothstep(_RimWidth * 1.05, 0.0, abs(dCyan)) * outsideOnly * rimVisibility * (0.45 + 0.55 * cyanMix);
+                    float pinkFringe = smoothstep(_RimWidth * 1.05, 0.0, abs(dPink)) * outsideOnly * rimVisibility * (0.25 + 0.75 * pinkAccent);
+
+                    float3 rimFinal = activeRimCol * mainLine * 0.95 + peakWhite;
+                    rimFinal += _CyanRimColor.rgb * cyanFringe * 0.55;
+                    rimFinal += _PinkRimColor.rgb * pinkFringe * 0.45;
+                    rimFinal *= _RimBrightness;
+
+                    float auraSweep = 0.5 + 0.5 * sin(angle + flowT * 0.58 + 1.57 + rimNoise * 1.8);
+                    float auraGate = smoothstep(0.32, 0.88, auraSweep * 0.75 + protrusion * 0.35);
+                    float outerAuraDist = exp(-max(d, 0.0) * 28.0) * smoothstep(-0.002, 0.005, d);
+                    float outerAuraMask = outerAuraDist * auraGate * _OuterAuraIntensity;
+
+                    float3 auraCol = lerp(_VioletRimColor.rgb * 0.85, _CyanRimColor.rgb * 0.9, cyanMix);
+                    auraCol = lerp(auraCol, _PinkRimColor.rgb * 0.85, pinkAccent * 0.55);
+
+                    // 3. 漫画网点（默认关闭）
+                    float halftoneAlpha = 0.0;
+                    float3 halftoneCol = 0.0;
+                    if (_HalftoneIntensity > 0.001)
+                    {
+                        float2 rotUV = float2(p.x * 0.707 - p.y * 0.707, p.x * 0.707 + p.y * 0.707);
+                        float2 dotGrid = frac(rotUV * _HalftoneDensity) - 0.5;
+                        float patchNoise = smoothstep(0.38, 0.72, fbm(p * 6.5 + float2(1.7, -2.3)));
+                        float halftoneBand = smoothstep(0.065, 0.004, d) * smoothstep(-0.003, 0.008, d);
+                        float dotRadius = 0.36 * halftoneBand * patchNoise;
+                        float halftoneDot = smoothstep(dotRadius + 0.06, dotRadius - 0.04, length(dotGrid));
+                        halftoneCol = lerp(_VioletRimColor.rgb * 0.65, _CyanRimColor.rgb * 0.65, cyanMix);
+                        halftoneAlpha = halftoneDot * halftoneBand * patchNoise * _HalftoneIntensity;
+                    }
+
+                    // 4. 最终合成
+                    float3 finalCol = interior * insideMask;
+                    finalCol += halftoneCol * halftoneAlpha * (1.0 - insideMask * 0.7);
+                    finalCol += auraCol * outerAuraMask * (1.0 - insideMask);
+                    finalCol += rimFinal;
+
+                    float rimAlpha = saturate(mainLine + cyanFringe * 0.6 + pinkFringe * 0.5);
+                    float finalAlpha = saturate(insideMask + rimAlpha + halftoneAlpha * 0.8 + outerAuraMask * 0.68);
+
+                    float quadFade = smoothstep(0.495, 0.465, max(abs(p.x), abs(p.y)));
+                    finalAlpha *= quadFade;
+                    result = half4(finalCol, finalAlpha);
                 }
-
-                // 4. 最终合成
-                float3 finalCol = interior * insideMask;
-                finalCol += halftoneCol * halftoneAlpha * (1.0 - insideMask * 0.7);
-                finalCol += auraCol * outerAuraMask * (1.0 - insideMask);
-                finalCol += rimFinal;
-
-                float rimAlpha = saturate(mainLine + cyanFringe * 0.6 + pinkFringe * 0.5);
-                float finalAlpha = saturate(insideMask + rimAlpha + halftoneAlpha * 0.8 + outerAuraMask * 0.68);
-
-                float quadFade = smoothstep(0.495, 0.465, max(abs(p.x), abs(p.y)));
-                finalAlpha *= quadFade;
-
-                return half4(finalCol, finalAlpha);
+                return result;
             }
+
+            // Evaluate the original field once in its own coordinates. Hardware
+            // stereo, the comfort cover and the distance view retain the direct path.
+            Varyings fieldVertex(uint id : SV_VertexID)
+            {
+                Varyings output = (Varyings)0;
+                output.positionCS = GetFullScreenTriangleVertexPosition(id);
+                float2 uv = GetFullScreenTriangleTexCoord(id);
+                output.uv = uv;
+                output.parallaxOffset = _R189Window.xy * _ParallaxStrength;
+                return output;
+            }
+
+            half4 fieldFragment(Varyings input) : SV_Target
+            {
+                return FieldValue(input);
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                [branch] if (_R189Window.w > .5)
+                {
+                    float2 uv = input.uv;
+                    return SAMPLE_TEXTURE2D_LOD(_R189Field, sampler_R189Field, uv, 0);
+                }
+                return FieldValue(input);
+            }
+        ENDHLSL
+
+        Pass
+        {
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "R189Field"
+            Tags { "LightMode" = "R189Field" }
+            Blend Off
+            ZWrite Off
+            ZTest Always
+            Cull Off
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex fieldVertex
+            #pragma fragment fieldFragment
             ENDHLSL
         }
     }

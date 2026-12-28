@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Rendering;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
@@ -79,6 +80,113 @@ public class HollowRiftTeleportVR : MonoBehaviour
                (!ride || ride.Mode != 0);
     }
 
+    // NEW R14.49. During the short expansion the same translucent
+    // portal can cover millions of desktop pixels. Limit only its procedural
+    // field and the cloud overlay. Geometry, motion and the scene stay native.
+    static readonly int FieldId = Shader.PropertyToID("_R189Field");
+    static readonly int WindowId = Shader.PropertyToID("_R189Window");
+    Transform fieldOrigin;
+    RenderTexture coreField, skyField;
+    bool fieldBound;
+    int fieldFrames;
+    static RenderTexture MakeField(int w, int h)
+    {
+        var tex = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGBHalf,
+                                             RenderTextureReadWrite.Linear, 1);
+        if (!tex.IsCreated()) tex.Create();
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        return tex;
+    }
+
+    static void UnbindField(Material mat, ref RenderTexture texture)
+    {
+        if (texture == null) return;
+        if (mat)
+        {
+            mat.SetVector(WindowId, Vector4.zero);
+            mat.SetTexture(FieldId, null);
+        }
+        RenderTexture.ReleaseTemporary(texture);
+        texture = null;
+    }
+
+    void EndFields()
+    {
+        if (fieldBound) RenderPipelineManager.beginCameraRendering -= PrepareFields;
+        fieldBound = false;
+        UnbindField(_riftCoreMat, ref coreField);
+        UnbindField(_overlayMat, ref skyField);
+        if (fieldFrames > 0)
+        {
+            VRRacing.Desktop.R161Trace.End("gate.fields", VRRacing.Desktop.R161Trace.Now, fieldFrames);
+            fieldFrames = 0;
+        }
+    }
+
+    void StartFields()
+    {
+        EndFields();
+        if (!coverCamera || softCover || coverCamera.stereoEnabled || (_viewDirector && _viewDirector.XrActive))
+            return;
+        int paths = (!_riftCoreMat || !fieldOrigin ? 1 : _riftCoreMat.passCount<2 ? 2 : 0)
+                    | (_overlayMat.passCount<2 ? 4 : 0)
+                    | (!SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBHalf) ? 8 : 0);
+        VRRacing.Desktop.R161Trace.End("gate.paths", VRRacing.Desktop.R161Trace.Now, paths);
+        if (paths != 0) return;
+        RenderPipelineManager.beginCameraRendering += PrepareFields;
+        fieldBound = true;
+    }
+
+    static void WriteField(CommandBuffer cmd, Material mat, RenderTexture target, Vector4 state)
+    {
+        mat.SetVector(WindowId, state);
+        cmd.SetRenderTarget(target, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store);
+        cmd.DrawProcedural(Matrix4x4.identity, mat, 1, MeshTopology.Triangles, 3);
+    }
+
+    void PrepareFields(ScriptableRenderContext context, Camera camera)
+    {
+        if (camera != coverCamera) return;
+        if (softCover || camera.stereoEnabled || (_viewDirector && _viewDirector.XrActive) ||
+            !fieldOrigin || !_riftCoreMat || !_overlayMat)
+        {
+            EndFields();
+            return;
+        }
+        if (camera.pixelHeight < 1000)
+        {
+            if (coreField) EndFields();
+            return;
+        }
+        float aspect = (float)camera.pixelWidth / Mathf.Max(1,camera.pixelHeight);
+        if (!coreField) coreField = MakeField(896,896);
+        if (!skyField) skyField = MakeField(Mathf.Clamp(Mathf.RoundToInt(aspect*720),640,1920),720);
+        if (!coreField || !skyField || !coreField.IsCreated() || !skyField.IsCreated())
+        {
+            EndFields();
+            return;
+        }
+        var dir = (fieldOrigin.position - camera.transform.position).normalized;
+        var state = new Vector4(Mathf.Atan2(dir.x,dir.z)*.25f, dir.y*.35f, aspect, 1f);
+        var cmd = CommandBufferPool.Get("R189 Portal fields");
+        var previous = RenderTexture.active;
+        try
+        {
+            WriteField(cmd, _riftCoreMat, coreField, state);
+            WriteField(cmd, _overlayMat, skyField, state);
+            Graphics.ExecuteCommandBuffer(cmd);
+            _riftCoreMat.SetTexture(FieldId, coreField);
+            _overlayMat.SetTexture(FieldId, skyField);
+            fieldFrames++;
+        }
+        finally
+        {
+            RenderTexture.active = previous;
+            CommandBufferPool.Release(cmd);
+        }
+    }
+
     static float EntryCarry(float roadForward, float carForward, bool soft)
     {
         float travel = Mathf.Max(0f, Mathf.Min(roadForward, carForward));
@@ -98,7 +206,13 @@ public class HollowRiftTeleportVR : MonoBehaviour
         if (!_isPlaying || !_overlayQuad || !_overlayQuad.activeSelf) return;
         // A desktop/XR switch during the fade can disable the old camera.
         var cam = ResolveActiveCamera();
-        if (cam && (cam != coverCamera || softCover != SoftView())) EnsureVROverlay();
+        if (cam && (cam != coverCamera || softCover != SoftView()))
+        {
+            EndFields();
+            EnsureVROverlay();
+            if (_overlayMat && _overlayMat.GetFloat(PropProgress)>0f && _overlayMat.GetFloat(PropBlackout)<=0f)
+                StartFields();
+        }
     }
     // Limit forward and lateral drift only inside this already committed gate.
     // The wall beyond the deck would otherwise dent the car before blackout.
@@ -137,6 +251,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
 
     private void OnDisable()
     {
+        EndFields();
         if (_isPlaying)
         {
             StopAllCoroutines();
@@ -172,6 +287,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
             var r = core.GetComponent<Renderer>();
             if (r != null)
             {
+                fieldOrigin = core;
                 _riftCoreMat = r.material;
                 if (_riftCoreMat.HasProperty(PropSpeed)) _initialBoilSpeed = _riftCoreMat.GetFloat(PropSpeed);
                 if (_riftCoreMat.HasProperty(PropBoilAmp)) _initialBoilAmp = _riftCoreMat.GetFloat(PropBoilAmp);
@@ -273,6 +389,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
         _overlayQuad.transform.localRotation = Quaternion.identity;
         _overlayQuad.transform.localScale = new Vector3(2.8f, 2.8f, 1f);
         _overlayQuad.SetActive(true);
+
     }
 
     private IEnumerator TeleportSequence()
@@ -305,6 +422,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
         _overlayMat.SetFloat(PropProgress, 0f);
         _overlayMat.SetFloat(PropBlackout, 0f);
 
+        StartFields();
         float elapsed = 0f;
         while (elapsed < transitionDuration)
         {
@@ -340,6 +458,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
         }
 
         // 硬切纯黑并执行传送
+        EndFields();
         _overlayMat.SetFloat(PropProgress, 1f);
         _overlayMat.SetFloat(PropBlackout, 1f);
         if (cityArrival)
@@ -406,6 +525,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
 
     private void OnDestroy()
     {
+        EndFields();
         VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
         if (_overlayQuad != null) Destroy(_overlayQuad);
         if (_overlayMat != null) Destroy(_overlayMat);
