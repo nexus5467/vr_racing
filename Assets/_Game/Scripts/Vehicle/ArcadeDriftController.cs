@@ -93,6 +93,7 @@ namespace VRRacing
 
         float   _airborneTimer;
         float   _wallContactTimer;
+        internal bool ScoreGrounded=>_wallContactTimer<=0 && _airborneTimer<=0 && isActiveAndEnabled;
         float   _releaseHelpTimer;
         float   _smoothedTargetTurnRate;
         float   _corrTurnRate;

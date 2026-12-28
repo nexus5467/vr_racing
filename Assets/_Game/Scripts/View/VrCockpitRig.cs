@@ -28,7 +28,8 @@ namespace VRRacing
         PG.CarController car;
         Rigidbody seatBody;
         Desktop.R149Comfort bendShade;
-        float rollAssist, edge;
+        float rollAssist, edge, stableDeck;
+        float BankLimit => Mathf.Lerp(RoadRoll, .025f, stableDeck);
         const float RoadRoll = .10f;
 
         // NEW R14.44. Only the car drives the peripheral mask. Never sample
@@ -87,6 +88,9 @@ namespace VRRacing
         {
             var mode = Desktop.R161Flight.Current;
             bool soft = !mode || mode.Mode != 0;
+            // The bridge option is the most stable seat. Blend the change over
+            // half a second; do not rotate or smooth the tracked head transform.
+            stableDeck = Mathf.MoveTowards(stableDeck, mode && mode.Mode == 2 ? 1 : 0, dt*2f);
             rollAssist = Mathf.MoveTowards(rollAssist, soft ? 1f : 0f, dt * 3f);
             float demand;
             if (soft && seatBody && !seatBody.isKinematic && !Desktop.R164Course.Relocated)
@@ -102,7 +106,7 @@ namespace VRRacing
                 response = default;
                 edge = Mathf.MoveTowards(edge,0f,dt*2.2f);
             }
-            if (bendShade) bendShade.Turn(edge);
+            if (bendShade) bendShade.Turn(Mathf.Clamp01(edge * (1f + .14f * stableDeck)));
         }
 
         void OnDestroy()
@@ -247,6 +251,7 @@ namespace VRRacing
                 rigActiveTime = Time.unscaledTime;
                 edge = 0f;
                 response = default;
+                stableDeck = Desktop.R161Flight.Current && Desktop.R161Flight.Current.Mode == 2 ? 1f : 0f;
                 rollAssist = Desktop.R161Flight.Current && Desktop.R161Flight.Current.Mode == 0 ? 0f : 1f;
                 if (!bendShade && viewCamera)
                 {
@@ -300,7 +305,7 @@ namespace VRRacing
                 seatRotation = heading * Quaternion.Slerp(Quaternion.identity, tilt, transfer);
             }
 
-            if (rollAssist > 0f && transfer > RoadRoll)
+            if (rollAssist > 0f && transfer > BankLimit)
             {
                 Vector3 nose = seatRotation * Vector3.forward;
                 // Keep the original pose near vertical where world-up is ambiguous.
@@ -308,7 +313,7 @@ namespace VRRacing
                 if (level > 0f)
                 {
                     var upright = Quaternion.LookRotation(nose, Vector3.up);
-                    float amount = rollAssist * level * (1f - RoadRoll / transfer);
+                    float amount = rollAssist * level * (1f - BankLimit / transfer);
                     seatRotation = Quaternion.Slerp(seatRotation, upright, amount);
                 }
             }

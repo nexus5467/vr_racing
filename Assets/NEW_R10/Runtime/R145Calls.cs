@@ -9,7 +9,7 @@ namespace VRRacing.Desktop
         sealed class Voice
         {
             public AudioSource source;
-            public float left, logAt, baseSpread, range, rate, nominal;
+            public float left, logAt, baseSpread, range, rate, nominal, age, body, weight;
             public string name;
         }
 
@@ -42,6 +42,7 @@ namespace VRRacing.Desktop
         public float CabinMix {get;private set;}
         public float CallBearing {get;private set;}
         public float CallLevel {get;private set;}
+        public float Envelope {get;private set;}
         public float CallDistance {get;private set;}
         float enclosure;
         Vector3 earRight,earPoint;
@@ -50,7 +51,7 @@ namespace VRRacing.Desktop
             var source=v.source;
             if(!source||v.left<=0||source.volume<=CallLevel)return;
             var ray=source.transform.position-earPoint;
-            CallLevel=source.volume;
+            CallLevel=source.volume;Envelope=v.weight;
             CallDistance=ray.magnitude;
             CallBearing=Vector3.Dot(earRight,ray)/Mathf.Max(CallDistance,.01f);
         }
@@ -124,7 +125,7 @@ namespace VRRacing.Desktop
                 Log(v,false);
                 v.source.Stop();
             }
-            v.left=0;
+            v.left=v.age=v.body=v.weight=0;
         }
 
         void Trigger(int index,Voice v,float pitch,float gain)
@@ -136,9 +137,13 @@ namespace VRRacing.Desktop
             v.name=names[index];
             var s=v.source;
             s.clip=clip;
+            // NEW R14.46. Keep the five existing waveforms. A restrained
+            // throat descent develops as the call unfolds. The wash has
+            // its own transient and keeps its original pitch.
+            pitch*=v==trench?.967f:v==escort?.981f:1f;
             s.pitch=pitch;v.nominal=pitch;v.range=-1;v.rate=0;
-            // Gentle onset, including a repeated pass after a route reset.
-            s.volume=gain*.21f;
+            v.age=v.weight=0;v.body=gain;
+            s.volume=0;
             s.spread=v.baseSpread;
             v.left=clip.length/pitch;
             v.logAt=Time.time+.10f;
@@ -164,16 +169,25 @@ namespace VRRacing.Desktop
             // occupies more of the field than the throat of either animal.
             float width=v.baseSpread-10f+close*(v==wake?51f:23f)+enclosure*11f;
             if(Mathf.Abs(width-v.source.spread)>.42f)v.source.spread=width;
-            float shift=1+Mathf.Clamp(v.rate/1490f,-.026f,.026f);
+            v.age+=dt;
+            float descent=v==wake?0:Ease(.12f,1.24f,v.age)*(v==trench?.023f:.013f);
+            float breath=v==wake?0:Mathf.Sin(v.age*(v==trench?2.16f:2.57f));
+            float shift=1+Mathf.Clamp(v.rate/1490f,-.026f,.026f)-descent+.003f*breath;
             if(Mathf.Abs(v.nominal*shift-v.source.pitch)>.0005f)v.source.pitch=v.nominal*shift;
             v.left-=dt*shift;
             var s=v.source;
-            float release=Ease(0,.16f,v.left);
+            float attack=Ease(0,v==wake?.23f:v==trench?.49f:.35f,v.age);
+            float release=Ease(0,v==wake?.34f:.53f,v.left);
+            v.weight=attack*release*(v==wake?1:.956f+.044f*breath);
             // Body transmission favours the low pressure wash. Leave the
             // spatial path on the animal even when listening from the cabin.
             gain*=1-enclosure*(v==wake?.08f:v==trench?.17f:.24f);
             gain*=.80f+.20f*close;
-            s.volume=Mathf.Lerp(s.volume,gain,1-Mathf.Exp(-dt*13f))*release;
+            // Filter the gain before the envelope. A long frame cannot
+            // turn a single sample of a quiet voice into a full-level peak.
+            v.body=Mathf.Lerp(v.body,gain,1-Mathf.Exp(-dt*9f));
+            float goal=v.body*v.weight;
+            s.volume=Mathf.Min(goal,s.volume+Mathf.Min(.077f,dt*1.55f));
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(Time.time>=v.logAt){
                 v.logAt+=.10f;
@@ -238,7 +252,7 @@ namespace VRRacing.Desktop
             if(Window(2,7180-70*proximityA,7360))Trigger(2,escort,.99f,a);
             if(Window(3,7820-65*proximityB,8120))Trigger(3,trench,.981f,b);
             if(Window(4,8485-55*proximityB,8540))Trigger(4,wake,1.02f,c);
-            CallLevel=CallBearing=CallDistance=0;
+            Envelope=CallLevel=CallBearing=CallDistance=0;
             Measure(escort);Measure(trench);Measure(wake);
         }
 
@@ -247,7 +261,7 @@ namespace VRRacing.Desktop
             End(escort);End(trench);End(wake);
             entered=false;
             Count=fired=0;
-            CabinMix=enclosure=CallLevel=CallBearing=CallDistance=0;
+            CabinMix=enclosure=Envelope=CallLevel=CallBearing=CallDistance=0;
             route=previous=speed=proximityA=proximityB=0;
         }
 

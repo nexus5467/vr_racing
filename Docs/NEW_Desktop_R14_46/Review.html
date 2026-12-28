@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>潮汐隧道 · NEW R14.46</title><style>
+*{box-sizing:border-box}body{background:#081820;color:#f7fafb;font:16px/1.65 "Microsoft YaHei UI",sans-serif;margin:auto;width:min(1100px,92%);padding:5vh 0 10vh}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between;letter-spacing:1px;padding-bottom:16px;border-bottom:1px solid #30404b;font:600 14px/1.7 system-ui}
+h1{font-size:clamp(26px,4vw,54px);letter-spacing:1px;margin:26px 0 0}h2{font-size:24px;margin:36px 0 12px}header,b,a{color:#76e2ed}p{color:#bacbd3;max-width:850px;font-size:15px;margin:10px 0 18px}button,select{color:#e5f1f3;border:1px solid #415460;background:#182631;font:inherit;border-radius:6px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#78e5ce;border-color:#78e5ce;color:#092824}nav{gap:7px;margin:16px 0}details{border-top:1px solid #415460}summary{cursor:pointer;padding-top:12px}img,svg{width:100%;display:block}img{aspect-ratio:16/9;object-fit:contain;border-radius:6px}svg{margin:8px 0;background:#152229;border-radius:6px}.box{position:relative}.flag{position:absolute;left:14px;top:14px;background:#0b161dd9;padding:3px 14px;border-left:3px solid #73e4cb}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:15px;white-space:nowrap}th,td{padding:10px 7px;border-bottom:1px solid #31414b;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#a4b8c4}td:nth-child(3){color:#69e6cd}.scroll{overflow:auto}.links{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px}
+header{font-size:13px}h1{font-size:clamp(25px,4vw,43px)}header span:last-child{color:#98afbb}.box{isolation:isolate;overflow:hidden;border-radius:9px;aspect-ratio:16/9;background:#06131c}#after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}#rule{position:absolute;height:100%;width:2px;background:#a4ffe2;left:50%;top:0;pointer-events:none}#rule:after{content:"↔";position:absolute;top:50%;margin:-16px;background:#e5fff6;color:#12323e;width:34px;height:34px;border-radius:50%;text-align:center;line-height:32px;font-weight:bold}#compare{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:.001;margin:0}#compare:focus-visible+.flag{outline:2px solid white}#box span{pointer-events:none}.flag{font-size:13px;top:auto;bottom:10px;left:10px}#latest{left:auto;right:10px;color:#7df1dc}button,select{font-size:15px}button:focus-visible{outline:2px solid #fff}button:disabled{opacity:.45}.row{display:grid;align-items:center;gap:14px;grid-template-columns:auto 1fr auto}.row input{width:100%;margin:0;accent-color:#61dcca}.line{justify-content:space-between}#info{font-size:14px;letter-spacing:.04em}.tab{margin:8px 0 16px}.note{font-size:14px;color:#a8bccc}fieldset{padding:0;border:0;margin:0}.scroll{overflow:auto}#timing{min-width:585px}.flex{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.flex div{background:#14272f;border-radius:8px;padding:16px}.flex b{font-size:25px;display:block}.flex span{font-size:14px;color:#b6cdd7}
+@media(max-width:650px){.flex{grid-template-columns:1fr}.flag{font-size:11px;bottom:4px;left:4px;padding:3px 6px}#latest{right:4px}nav{gap:6px}select,button{font-size:14px}#info{font-size:13px}}
+</style>
+<header><span>VR RACING　 /　 NEW R14.46</span><span>驾驶位画面对比</span></header>
+<h1>从海面到深渊</h1>
+<div class="line"><nav id="routes"></nav><b id="info"></b></div>
+<div class="box" id="box"><img id="before" alt="R14.45 同路段实拍"><img id="after" alt="R14.46 实拍"><div id="rule"></div><input id="compare" type="range" min="0" max="100" value="40" aria-label="左右对比，移向左侧显示新版"><span class="flag" id="early">R14.45</span><span class="flag" id="latest">R14.46</span></div>
+<nav id="tools"><button id="old">看原版</button><button id="both">分屏对比</button><button id="new">看新版</button><select id="place" aria-label="分段"></select></nav>
+<div class="row"><button id="prev">上一处</button><input id="step" type="range" min="0" max="11" aria-label="选择实拍机位"><button id="next">下一处</button></div>
+<p id="caption"></p>
+<p class="note">主相机连续绘制，后视镜随车刷新。两次实拍按路线里程或帧号匹配，车群、光线和生物姿态会有微小时间差。低画质和均衡档使用不同车型与支路，请在同一组内比较。</p>
+<h2>三连弯，怎样拿分？</h2><div class="flex"><div><b>23 分</b><span>第一弯收车</span></div><div><b>47 分</b><span>反向接弯，倍率 ×2</span></div><div><b>108 分</b><span>第三弯结算，最佳连漂 ×2</span></div></div>
+<p>参考 812 在城市 326 米脚本回放中的实测。漂移时保持前进，收回车尾后结算。前一弯结算后，在 5.5 秒内完成下一次反向漂移，倍率最高 ×4。撞墙、倒车或过门会中断连段。ABS、积水与比赛提示优先。<a href="Reports/Perf186SkidKeys.txt">查看逐帧记录</a></p>
+<h2>车群和声音</h2><div class="flex" id="counts"></div>
+<p id="group"></p><p>两只利维坦分别使用眼膜高光、近景鳞纹和错相鳍部动作。五个发声窗口沿用已有录音。驾驶位中可听到负荷变化、换挡和风噪。测试只采样声音控制量，静态评审页不播放音频。</p>
+<h2>出城后，对手在哪里？</h2>
+<p>六车雨夜开启舒适辅助后，进入盘山的前 1.2 秒周围没有近车。随后对手从车后追上，约 16 秒后出现在前方 80 米内。四车休闲场里，玩家以第一名进山，前方最长 47.2 秒没有近车。想一直看到前车，可以先试八车标准干地或八车挑战雨夜。</p>
+<p class="note">每 0.2 秒核对一次。对手需处于激活状态，沿路和空间距离都在 80 米内。前车还需领先超过 2.5 米。此项不检查镜头遮挡。<a href="Reports/Mountain186.csv">查看 11 场的山路车距</a></p>
+<h2>同一路线的帧耗</h2>
+<div class="scroll"><table id="timing"><thead><tr><th>车型与路段</th><th>每版样本</th><th>原版 P99</th><th>新版 P99</th><th>新版中位数</th></tr></thead><tbody id="times"></tbody></table></div>
+<p class="note">单机 RTX 4060 Laptop，D3D11，1600 × 900，2× MSAA，八车。每组每版跑一次。表内为加速回放的主循环间隔，单位毫秒，包含同步截图。四趟海底各有 12 个超过 16.67 毫秒的样本，均靠近截图点。无法直接换算成正常游玩帧率或头显帧率。<a href="Reports/Captures186.csv">查看截图时刻</a></p>
+<h2>头显设置</h2><p>按 F10 或长按左手柄 Y 约 1.2 秒。Soft VR 减少侧倾。Bridge assist 进一步稳定座舱并优先走平桥。只验证了模拟姿态及代码逻辑，真实头显的舒适度和双眼帧率还需实测。如有不适请停止体验。</p>
+<div class="links"><a href="快速上手.txt">键位说明</a><a href="Reports/Perf186.csv">帧耗明细</a><a href="Reports/Duels186.csv">攻防及声音</a><a href="Reports/Ocean186.csv">海底车距</a><a href="Reports/Race.csv">比赛结果</a></div>
+<script src="data.js"></script><script>
+const el=x=>document.getElementById(x),drag=el('compare'),range=el('step'),place=el('place'),route=el('routes');
+const panels=['PG86 · 右路 · 均衡','812 · 主路 · 低画质'],sea=[13600,14000,14400,14800,15100,15400,15800,16150,16500,16900,17350,17700],road=[114,550,1093,7088,11999];
+let side=0,mode=0;
+['海底 12 处','沿途 5 处','三连弯 6 帧','完赛成绩'].forEach((s,i)=>place.add(new Option(s,i)));
+function reveal(n){
+ drag.value=n;el('after').style.clipPath='inset(0 0 0 '+n+'%)';el('rule').style.left=n+'%';
+ el('rule').hidden=n==100||n==0;el('early').hidden=n<15;el('latest').hidden=n>85;
+}
+function show(){
+ let i=Number(range.value),a=side?'Low':'Alt',alone=mode>=2,fn;
+ if(mode==0)fn='Park_Sea'+sea[i];if(mode==1)fn='Park_Drive'+road[i];
+ if(!alone){el('before').src='Frames/Old'+a+fn+'.jpg';el('after').src='Frames/New'+a+fn+'.jpg'}
+ else el('after').src='Frames/'+(mode==3?'New'+a+'Park_Result':'SkidKeys_Skill'+(1+Math.floor(i/2))+'_'+(i%2?20:9))+'.jpg';
+ el('before').style.visibility=alone?'hidden':'visible';drag.disabled=alone;drag.hidden=alone;
+ for(const b of ['old','both','new'])el(b).hidden=alone;
+ route.hidden=mode==2;route.style.display=mode==2?'none':'flex';
+ el('info').textContent=mode==0?(sea[i]/1000).toFixed(2)+' km':mode==1?'第 '+road[i]+' 帧':mode==2?'812  第 '+(1+Math.floor(i/2))+' 弯'+(i%2?' · 收车':' · 入漂'):'赛后结算';
+ el('caption').textContent=mode==0?'拖动画面中的竖线，对照玻璃、拱架、礁石和生物轮廓。':mode==1?'两版按相同帧号选取，观察驾驶位光线、机械细节和玻璃。':mode==2?'同一段三连弯的主相机实拍。注意左上方状态栏的优先提示。':'该场使用自动驾驶，未主动漂移，分数为零。观察七段成绩、驾驶评价和排名。';
+ el('prev').disabled=i==0;el('next').disabled=i==Number(range.max);
+ if(alone)reveal(0);
+}
+function change(){mode=place.selectedIndex;range.max=[11,4,5,0][mode];range.value=mode===0?4:0;reveal(mode>=2?0:45);show()}
+panels.forEach((label,k)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{side=k;[...route.children].forEach((v,i)=>v.setAttribute('aria-pressed',k==i));show()};route.append(b)});
+range.oninput=show;drag.oninput=()=>reveal(+drag.value);place.onchange=change;el('old').onclick=()=>reveal(100);el('new').onclick=()=>reveal(0);el('both').onclick=()=>reveal(50);el('prev').onclick=()=>{range.stepDown();show()};el('next').onclick=()=>{range.stepUp();show()};
+change();route.children[0].click();
+el('counts').innerHTML=data.kpis.map(([a,b])=>'<div><b>'+a+'</b><span>'+b+'</span></div>').join('');
+el('group').textContent=data.text;el('times').innerHTML=data.table.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+</script></html>

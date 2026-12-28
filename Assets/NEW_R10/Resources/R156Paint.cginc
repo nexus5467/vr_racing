@@ -122,7 +122,10 @@ float3 R182Polish(float3 spec,float2 uv,float2 dx,float2 dy,float resolve,
     return spec;
 }
 float3 R156Shoulder(float3 spec){
-    return spec/(1+.43*max(spec.x,max(spec.y,spec.z)));
+    // NEW R14.46. Shared race/gallery highlight response. Retain colour
+    // below the knee, compress the core by the same factor on all channels.
+    float hot=max(0,max(spec.x,max(spec.y,spec.z)));
+    return spec/(1+.315*hot+.282*max(0,hot-.44));
 }
 // A finite light source lobe. Roughness changes width continuously,
 // and subpixel normal variation broadens the lobe without adding energy.
@@ -130,18 +133,18 @@ float3 R168Varnish(float3 light,float3 dye,float facing,float key,float coat,
                    float metal,float clear,float variance,float coach){
     float off=max(0,1-facing);
     float blur=1-coat;
-    float alpha2=.0044+.0022*(1-coach)+blur*blur*.085+min(.135,variance);
+    float alpha2=.0051+.0024*(1-coach)+blur*blur*.085+min(.135,variance);
     float q=alpha2+2*off;
     float gloss=.0118*alpha2/(q*q);
     float broad=.075/(.075+2*off);
     // Keep a single continuous highlight over adjoining panels. A broad
     // base and a narrower film share the energy of the original lobe.
     if(coach>.5){
-        float a2=.00375+blur*blur*.080+min(.11,variance);
+        float a2=.00436+blur*blur*.080+min(.11,variance);
         float q2=a2+2*off;
-        float body=.032+min(.12,variance);
+        float body=.038+min(.12,variance);
         float w=body+2*off;
-        gloss=.00665*a2/(q2*q2)+.00515*body/(w*w);
+        gloss=.00630*a2/(q2*q2)+.00550*body/(w*w);
     }
     float3 flake=lerp(float3(.084,.084,.084),dye*.38,saturate(metal));
     return light*(clear*key)*(gloss+(.085+flake)*broad*broad);

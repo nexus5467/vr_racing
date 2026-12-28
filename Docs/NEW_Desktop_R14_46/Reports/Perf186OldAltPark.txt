@@ -1,0 +1,82 @@
+R164 grid owned by full-course rivals
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R164 PORTAL tick=1751 prev=1218.91 now=1235.999 valid=True
+R185 GATE tick=1751 speed=12.000 direction=12.000 protection=False
+R186 SHADER VRRacing/NewR08/MoonLit 716
+R186 SHADER VRRacing/NewR146/Facade 585
+R186 SHADER Davis3D/OceanEnviroment/Shader_SolidPlant 211
+R186 SHADER Davis3D/OceanEnviroment/Shader_Seaweed 191
+R186 SHADER Universal Render Pipeline/Lit 185
+R186 SHADER Davis3D/OceanEnviroment/Shader_Jellyfish 56
+R186 SHADER Shader Graphs/S_Simple_Asset 42
+R186 SHADER Davis3D/OceanEnviroment/Shader_Rock 36
+R186 SHADER Universal Render Pipeline/Particles/Simple Lit 14
+R186 SHADER VRRacing/NewR10/Enamel 11
+R186 SHADER Davis3D/OceanEnviroment/ParticlesBubbles 11
+R186 SHADER VRRacing/TrackSurface 10
+R186 SHADER Shader Graphs/S_Corals 10
+R186 SHADER VRRacing/R155/Rims 8
+R186 SHADER VRRacing/R153/Reflector backing 8
+R186 SHADER VRRacing/OceanGodRay 8
+R186 SHADER VRRacing/R162/Rival 6
+R186 SHADER VRRacing/R156/Laminated shell 6
+R186 SHADER Custom/URP/HollowBubble 6
+R186 SHADER Universal Render Pipeline/Particles/Unlit 5
+R186 SHADER VRRacing/NEW_R145/Leviathan 5
+R186 SHADER VRRacing/NewR09/Contact 3
+R186 SHADER VRRacing/R12/CabinFinish 3
+R186 SHADER Custom/URP/HollowRift 3
+R186 SHADER Universal Render Pipeline/Unlit 3
+R186 SHADER VRRacing/NewR11/OpticalCover 2
+R186 SHADER VRRacing/NewR08/Clouds 2
+R186 SHADER VRRacing/R160Mist 1
+R186 SHADER VRRacing/R152/Rear optics 1
+R186 SHADER VRRacing/R152/Front optics 1
+R186 SHADER VRRacing/R11/Heritage 1
+R186 SHADER VRRacing/R171/Blade 1
+R186 SHADER VRRacing/R13/Windscreen 1
+R186 SHADER VRRacing/R13/Rear glass 1
+R186 SHADER VRRacing/R177/Dial 1
+R186 SHADER VRRacing/NewR08/Halos 1
+R186 SHADER VRRacing/StonePBR 1
+R186 SHADER VRRacing/NewR08/NightSky 1
+R186 SHADER VRRacing/NewR08/Glass 1
+R186 SHADER VRRacing/OceanSeabedCaustics 1
+R186 SHADER VRRacing/OceanTunnelGlass 1
+R164 PORTAL tick=10993 prev=18064.76 now=18186 valid=True
+R164 DOCK initial speed=145.97 active=True position=8
+R183 AI entries=84 exits=84 drivers=127 stages=5 peak=19.767 puffs=302
+R185 RACE gates=7 last=11.00 challenges=5 passes=0 defense=6 chase=0
+R164 RESULT Perf186OldAltPark stageMask=127 gates=14 launches=1 finished=True elapsed=643.388 slot=9 level=1 P=8 gap=11.815 pass=12 loss=16 chimes=26 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=83.5649 drawn=1662/1655/1708
+R164 SPLIT 1 time=169.5262 drawn=3390/3390/3390
+R164 SPLIT 2 time=83.9919 drawn=1680/1680/1680
+R164 SPLIT 3 time=31.2893 drawn=626/626/626
+R164 SPLIT 4 time=54.1229 drawn=1082/1082/1082
+R164 SPLIT 5 time=123.1653 drawn=2441/2436/2442
+R164 SPLIT 6 time=97.7271 drawn=2575/2575/2575
+R164 DOCK time=31.05 stable=0.000000 P=8/8 parked=True gap=0.79 side=0.00 AI=True/True/True
+R162 TRIP Perf186OldAltPark frames=13567 lanes=7 merge=7 finish=7 minRival=2.58 minPlayer=1.70 both=0.000 takeoffs=1 touchdown=1 position=8 split=11.815 travel=85.0 district=69546
+R166 HIT mode=1 attack=10 blocks=7 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=13565 mirrors=887 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=50 blocks=7 rubs=0 lift=195 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+R165 TABLE place=1 id=3 slot=1 time=631.5721 delta=0.0000
+R165 TABLE place=2 id=1 slot=1 time=640.0279 delta=8.4558
+R165 TABLE place=3 id=2 slot=5 time=640.0637 delta=8.4916
+R165 TABLE place=4 id=6 slot=10 time=640.4052 delta=8.8330
+R165 TABLE place=5 id=4 slot=5 time=640.5522 delta=8.9801
+R165 TABLE place=6 id=0 slot=0 time=641.2018 delta=9.6296
+R165 TABLE place=7 id=5 slot=9 time=641.4230 delta=9.8508
+R165 TABLE place=8 id=-1 slot=9 time=643.3875 delta=11.8154
+STAGE City t=0 kmh=0.1 real=0.14
+STAGE Spiral t=1751 kmh=43.2 real=9.08
+STAGE Stone t=5141 kmh=121.8 real=17.56
+STAGE Exit t=6821 kmh=108.1 real=22.09
+STAGE Bridge t=7447 kmh=153.1 real=23.68
+STAGE Ocean t=8529 kmh=173.6 real=25.96
+STAGE Finale t=10993 kmh=138.9 real=32.57
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.01 chimes=1 ticks=13568 wall=39.06

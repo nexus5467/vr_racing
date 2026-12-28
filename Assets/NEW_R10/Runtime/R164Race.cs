@@ -157,6 +157,79 @@ namespace VRRacing.Desktop
         PlayerVehicleSwitcher roster;
         XrViewDirector view;
         PG.CarController driver;
+        // NEW R14.46. A scored slide must cover new road under control.
+        // Timing and the finishing order remain independent of style points.
+        internal struct DriftRun {
+            public int points,completed,best,combo,preview;
+            public float high,grace,notice;
+            float work,held,length,quiet;
+            int sign,previous;
+            public void Break(){
+                work=held=length=quiet=grace=notice=0;
+                sign=preview=previous=combo=0;
+            }
+            void Bank(){
+                if(held>=.125f && length>=1.2f && work>0){
+                    combo=previous==-sign&&grace>0?Mathf.Min(combo+1,4):1;
+                    points+=Mathf.RoundToInt(work*combo);
+                    completed++;best=Mathf.Max(best,combo);
+                    grace=5.5f;notice=1.6f;previous=sign;
+                }
+                sign=preview=0;work=held=length=quiet=0;
+            }
+            public void Sample(float dt,float at,float forward,float slip,bool active,bool invalid,bool soft){
+                if(dt<=0)return;
+                float ds=Mathf.Max(0,at-high);
+                high=Mathf.Max(high,at);
+                grace=Mathf.Max(0,grace-dt);
+                notice=Mathf.Max(0,notice-dt);
+                if(invalid||dt>.2f||ds>Mathf.Max(6,forward*dt+4)||forward<2||Mathf.Abs(slip)>48){
+                    Break();return;
+                }
+                float angle=Mathf.Abs(slip);
+                float minimum=soft?2.4f:6f;
+                int side=slip>0?1:-1;
+                if(active&&forward>7&&angle>=minimum&&ds>0){
+                    if(sign!=0&&sign!=side)Bank();
+                    sign=side;
+                    float metres=Mathf.Min(ds,forward*dt*1.25f+.04f);
+                    // Cap both speed and angle, so a spin is never the fastest way to score.
+                    held+=Mathf.Min(dt,metres/7f);
+                    length+=metres;quiet=0;
+                    work+=Mathf.Min(metres,dt*37f)*Mathf.Lerp(5,14,Mathf.InverseLerp(minimum,soft?8:26,angle));
+                    preview=Mathf.RoundToInt(work)*(previous==-sign&&grace>0?Mathf.Min(4,combo+1):1);
+                }else if(sign!=0){
+                    quiet+=dt;
+                    if(quiet>.14f&&angle<minimum)Bank();
+                    else if(quiet>.65f)Break();
+                }
+            }
+        }
+        DriftRun run;
+        R168Drift slide;
+        Rigidbody chassis;
+        int priorContacts;
+        public int DriftScore=>run.points;
+        public int CleanDrifts=>run.completed;
+        public int DriftChain=>run.best;
+        public int DriftPending=>run.preview;
+        public int DriftMultiplier=>run.grace>0?run.combo:0;
+        public bool ShowDrift=>run.notice>0||run.preview>0;
+        public string DrivingGrade=>Practising?"练习":run.best>=3?"连弯高手":run.completed>=3?"漂移好手":Passes>=4?"善于超越":run.completed>0?"弯道新秀":"稳健";
+        void ScoreRoad(float dt,float progress,bool relocated,R161Flight flight,bool xr){
+            var grip=R167Grip.Current;
+            int hits=grip?grip.Contacts:0;
+            bool reset=hits!=priorContacts||relocated||!R164Course.ValidRun||
+                (flight&&(flight.LockVehicle||flight.InAir))||!slide||!chassis||!slide.CanScore;
+            priorContacts=hits;
+            if(reset){run.Break();run.high=relocated?progress:Mathf.Max(run.high,progress);return;}
+            if(run.preview!=0||slide.Active){
+                Vector3 v=driver.transform.InverseTransformDirection(chassis.velocity);
+                float angle=Mathf.Atan2(v.x,Mathf.Max(1,v.z))*Mathf.Rad2Deg;
+                run.Sample(dt,progress,v.z,angle,slide.Active,false,xr);
+            }else run.Sample(dt,progress,Vector3.Dot(chassis.velocity,driver.transform.forward),0,false,false,xr);
+        }
+
         R164RaceHud hud;
         R164RaceCues cues;
         R165StartGate gate;
@@ -281,6 +354,9 @@ namespace VRRacing.Desktop
                 Notify("车辆已更换    踩油门重新准备",1.5f);
             }
             driver=current;
+            slide=driver.GetComponent<R168Drift>();
+            chassis=driver.GetComponent<Rigidbody>();
+            if(!Finished){run=default;run.high=R164Course.PlayerMetres;}
             Slot=roster.CurrentIndex;
             if(!Finished)RefreshBest();
         }
@@ -327,6 +403,7 @@ namespace VRRacing.Desktop
         }
         void Go(){
             if(gate)gate.Release();
+            run=default;run.high=R164Course.PlayerMetres;
             Started=true;remaining=Countdown=0;
             startedAt=Time.time;
             justLaunched=true;
@@ -453,6 +530,7 @@ namespace VRRacing.Desktop
             // unfreeze a result from a complete, validated run in this way.
             if(Finished&&Practising&&R164Course.Relocated&&(stage<6||p.z<Line-30)){
                 Finished=false;Elapsed=lastSplit=0;clock=0;
+                run=default;run.high=progress;
                 CompletedStages=Passes=Passed=0;
                 Stage=stage;Progress=lastProgress=progress;lastZ=p.z;
                 FinalGap=0;quiet=.65f;Finishers=0;startedAt=Time.time;
@@ -484,6 +562,8 @@ namespace VRRacing.Desktop
                 }else if(Practising&&relocated&&stage<Stage){
                     Stage=stage;lastSplit=Elapsed;
                 }
+                if(!slide&&R168Drift.Current&&R168Drift.Current.transform==driver.transform)slide=R168Drift.Current;
+                ScoreRoad(dt,progress,relocated,flight,xr);
                 Standings(dt,relocated);
                 if(stage==6&&lastZ<Line&&p.z>=Line&&p.z-lastZ<8&&Mathf.Abs(p.x-529.534f)<15&&Mathf.Abs(p.y-126)<7){
                     float overrun=dt*(p.z-Line)/(p.z-lastZ);

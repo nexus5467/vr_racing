@@ -1,0 +1,12 @@
+run,samples,seconds_per_sample,station80_pct,world80_pct,longestEmpty_seconds,leftNear_pct,rightNear_pct,wrongForkMax_metres,stable0_seconds,stable1_seconds,challenges,passes,defense,chase,powered,aborted,gains,chaseGain_m
+Tour186AltDryPark_track.csv,616,0.2,99.5,99.5,0.6,,99.5,538.2,20.4,33.8,6,0,6,3,6,6,1,3.11
+Tour186AltNightProWildParkRight_track.csv,608,0.2,98.5,98.5,1.8,,97.4,537.0,12.2,19.0,0,0,0,0,0,0,0,0.00
+Tour186HeavyWildPark_track.csv,613,0.2,99.3,99.3,0.8,98.0,,534.5,9.0,32.0,0,0,0,0,0,0,0,0.00
+Tour186NightFourEasyCalmPark_track.csv,613,0.2,100.0,100.0,0,99.0,,534.3,9.8,27.2,0,0,0,0,0,0,0,0.00
+Tour186NightProWildParkLeft_track.csv,613,0.2,98.5,98.5,1.8,96.5,,534.7,11.4,19.0,0,0,0,0,0,0,0,0.00
+Tour186NightSixParkRight_track.csv,613,0.2,99.3,99.3,0.8,98.0,,534.5,9.0,31.6,0,0,0,0,0,0,0,0.00
+Tour186ProDryWildPark_track.csv,614,0.2,98.9,98.9,1.4,98.0,,534.7,15.2,23.2,4,0,8,3,3,4,1,6.52
+Tour186Slow184ProWildPark_track.csv,613,0.2,99.0,99.0,1.2,98.0,,534.7,19.0,16.4,4,1,6,2,4,3,1,3.46
+Tour186Slow184WildPark_track.csv,614,0.2,99.8,99.8,0.2,100.0,,534.5,17.2,35.4,8,0,5,7,7,8,2,4.92
+Tour186SoftShield185NightSixPark_track.csv,612,0.2,99.5,99.5,0.6,97.5,,534.5,11.0,30.8,0,0,0,0,0,0,0,0.00
+Tour186WildRearPark_track.csv,613,0.2,100.0,100.0,0,99.5,,538.3,25.6,63.4,8,0,9,9,8,8,3,3.73

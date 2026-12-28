@@ -82,6 +82,9 @@ namespace VRRacing.Desktop
         internal volatile int Blocks;
         internal volatile R158Samples Bank;
         internal volatile float IdleRms,AirRms,PipeRms,CoastRms;
+        internal volatile float WindRms,ShiftRms,LoadRise,DriveCompression;
+        internal volatile float ShiftStrength,RoadSpeed;
+        float airBody,pipeBody,overrun,airSpeed,windBase,windTop,knock,detent,throwPhase;
         R158Samples.Heads heads;
         float heldLoad,airEnvelope,releaseEnvelope;
 
@@ -108,6 +111,9 @@ namespace VRRacing.Desktop
         void Reset(int token){
             heads=default;
             heldLoad=Load;airEnvelope=releaseEnvelope=0;
+            airBody=pipeBody=overrun=windBase=windTop=knock=detent=throwPhase=0;
+            airSpeed=RoadSpeed;
+            WindRms=ShiftRms=LoadRise=DriveCompression=0;
             lower=upper=run=track=impact=width=texture=roadLow=roadBand=roadBass=bodyRattle=bed=0;
             epoch=token;lastShift=Shift;lastPop=Pop;
             speed=Speed;rpm=Rpm;load=Load;gain=0;cabin=Cabin;pan=Pan;wet=0;
@@ -125,7 +131,13 @@ namespace VRRacing.Desktop
             bool ev=id==2;
             Voice profile=Voices[id];
             int shift=Shift,pop=Pop;
-            if(shift!=lastShift){lastShift=shift;clutch=1;shiftPhase=0;release=profile.turbo*.66f;}
+            if(shift!=lastShift){
+                lastShift=shift;
+                if(!ev){
+                    clutch=1;shiftPhase=throwPhase=0;release=profile.turbo*.66f;
+                    knock=detent=ShiftStrength;
+                }
+            }
             if(pop!=lastPop){lastPop=pop;crackle=1;release=profile.turbo;}
             int frames=samples.Length/channels;
             float step=N/(float)hz;
@@ -150,6 +162,12 @@ namespace VRRacing.Desktop
             float tow=Track,strike=Impact,balance=Width,grain=Material;
             float samplePower=0,roadPower=0;
             float idlePower=0,airPower=0,pipePower=0,coastPower=0;
+            float windPower=0,shiftPower=0,riseMax=0,compression=0;
+            float roadSpeed=RoadSpeed,velocitySlew=Low(2.4f,hz);
+            float wind1=Low(91,hz),wind2=Low(783-257*cabin,hz);
+            float ram=Low(2940-1240*cabin-385*rev,hz),can=Low(540+250*rev,hz);
+            float runOff=Low(1490-411*cabin,hz);
+            float knockFall=(float)Math.Exp(-17.5/hz);
             float keep=Low(1.82f,hz),breathe=Low(4.5f,hz),lift=Low(2.6f,hz);
             float intakeTrim=.147f+.080f*profile.breath;
             float pipeTrim=.238f+.146f*profile.growl;
@@ -168,7 +186,7 @@ namespace VRRacing.Desktop
                 whiteSlow+=low*(noise-whiteSlow);broad+=mid*(noise-broad);hiss+=high*(noise-hiss);
                 flutter+=damp*(noise-flutter);
                 float wind=broad-whiteSlow;
-                float exhaust,intake;
+                float exhaust,intake,gearHit=0;
                 if(ev){
                     // Continuous shaft speed. No UVCP gear resets, combustion
                     // pulses, starter coughs or fake gear changes on Electric GT.
@@ -196,7 +214,7 @@ namespace VRRacing.Desktop
                     exhaust=(pulse*(.37f+.62f*load)+whiteSlow*(.25f+.43f*load))*(1-.47f*clutch);
                     intake=air*(.426f*draw+wind*(.49f+.19f*pressure));
                     intake+=profile.turbo*boost*(.028f*Read(sine,fan)+.126f*wind);
-                    intake+=release*(hiss-broad)*.37f;
+                    intake+=release*(hiss-broad)*.259f;
                     meshGain+=cLoad*(gearTarget-meshGain);
                     whine=Wrap(whine+step*(93+Math.Min(849,speed*17)));
                     intake+=meshGain*Read(sine,whine)*Math.Min(1,speed*.25f)*(.66f+.34f*load);
@@ -205,10 +223,18 @@ namespace VRRacing.Desktop
                     shiftPhase=Wrap(shiftPhase+step*(75+112*clutch));
                     rebound+=trail*(crackle-rebound);
                     ring+=low*(noise*(crackle+.55f*rebound)-ring);
-                    intake+=clutch*(.32f*Read(sine,shiftPhase)+.72f*wind);
+                    // A short filtered selector click precedes the lower
+                    // driveline return. Subtract the two envelopes so the
+                    // second hit builds continuously from silence.
+                    throwPhase=Wrap(throwPhase+step*(58+23*clutch+profile.growl*8));
+                    gearHit=detent*(.274f*Read(sine,shiftPhase)+.405f*wind)
+                        +(knock-detent)*(.80f+.17f*cabin)*Read(sine,throwPhase);
+                    intake+=gearHit;
+                    knock*=knockFall;detent*=thud;
                     exhaust+=profile.pop*(2.26f*ring+(crackle+.72f*rebound)*broad*1.49f);
                     clutch*=thud;crackle*=spit;release*=hissFall;
                 }
+                shiftPower+=gearHit*gearHit;
                 body+=lowExhaust*(exhaust-body);
                 head+=lowIntake*(intake-head);
                 float tail=body*(1-.26f*cabin),nose=head*(.89f+.09f*cabin);
@@ -230,12 +256,26 @@ namespace VRRacing.Desktop
                     float idleGate=ev?turning*(1-band):turning*Math.Max(0,1-band*3.94f)*(1-.82f*load);
                     float idle=i0*idleGate*(ev?.078f:.29f);
                     float pull=turning*airEnvelope*(1-.55f*clutch);
-                    float gulp=ev?pull*.089f:pull*(.56f+.44f*rev)*intakeTrim;
+                    float opening=Math.Min(1,Math.Max(0,load-heldLoad)*2.3f);
+                    riseMax=Math.Max(riseMax,opening);
+                    // The small plenum leads the collector on throttle tip-in.
+                    // Preserve the PCM phases. Bank 2 has motor and regen
+                    // recordings rather than combustion or overrun impulses.
+                    if(!ev){
+                        airBody+=ram*(i1-airBody);
+                        pipeBody+=can*(i2-pipeBody);
+                        overrun+=runOff*(i3-overrun);
+                        i1=airBody+.22f*(i1-airBody);
+                        i2+=.39f*(pipeBody-i2);
+                        i3+=.52f*(overrun-i3);
+                    }
+                    float gulp=ev?pull*.089f:pull*(.52f+.48f*rev+.40f*opening)*intakeTrim;
                     float air=i1*gulp*(1-.29f*cabin);
-                    float pipe=i2*pull*(ev?.106f:pipeTrim)*(1-.21f*cabin);
+                    float tailLoad=ev?pull:turning*(.76f*airEnvelope+.24f*heldLoad)*(1-.61f*clutch);
+                    float pipe=i2*tailLoad*(ev?.106f:pipeTrim*(1+.16f*profile.growl*load))*(1-.21f*cabin);
                     float coast=i3*releaseEnvelope*turning*(ev?.14f:.108f+.196f*rev)*(1-.14f*cabin);
                     idlePower+=idle*idle;airPower+=air*air;pipePower+=pipe*pipe;coastPower+=coast*coast;
-                    float weight=ev?.11f+.121f*load:.25f+.296f*load;
+                    float weight=ev?.11f+.121f*load:.242f+.267f*load;
                     float bedGain=turning*weight*(1-.48f*clutch)*(1-.16f*cabin);
                     bed+=lowExhaust*(raw-bed);
                     live=bed*bedGain+idle+air+pipe+coast;
@@ -255,9 +295,18 @@ namespace VRRacing.Desktop
                 ground+=impact*(.121f*Read(sine,bodyRattle)+.52f*(roadLow-roadBass)+.22f*(roadBand-roadLow));
                 ground*=1-.16f*cabin;
                 roadPower+=ground*ground;
-                float dry=tail+nose+live+ground;
+                // A broad pressure band at the seals. Rotate the existing
+                // noise word to decorrelate it from the mechanical bed.
+                airSpeed+=velocitySlew*(roadSpeed-airSpeed);
+                float flow=Math.Min(1,Math.Max(0,(airSpeed-10f)*.01852f));
+                float rush=((int)((seed<<16)|(seed>>16)))*(1f/2147483648f);
+                windBase+=wind1*(rush-windBase);windTop+=wind2*(rush-windTop);
+                float exposure=flow*flow*(3-2*flow)*(1-.49f*wet)*(1-cabin*(id==0?.23f:.49f));
+                float stream=(windTop-windBase)*exposure*.246f;
+                windPower+=stream*stream;
+                float dry=tail+nose+live+ground+stream;
                 float side=(tail-nose)*pan*.53f+wind*(.018f+.025f*load);
-                side+=ground*width*.5f-nearField*pan;
+                side+=ground*width*.5f-nearField*pan+wind*exposure*.034f;
                 // Short body reflections retain width straight ahead and
                 // cancel in a mono fold-down. The tunnel path stays separate.
                 side+=(left[(cursor-closeL)&DelayMask]-right[(cursor-closeR)&DelayMask])*(.078f+.027f*cabin);
@@ -271,6 +320,15 @@ namespace VRRacing.Desktop
                 airR+=pass*(dry-side+wet*.53f*echoR-airR);
                 float drive=gain*(1-.12f*wet);
                 float outL=Soft(airL*drive),outR=Soft(airR*drive);
+                // A linked 0.82 ceiling preserves stereo balance. The low
+                // level response is unchanged. Only this source is limited.
+                float peak=Math.Max(Math.Abs(outL),Math.Abs(outR));
+                if(peak>.54f){
+                    float excess=peak-.54f;
+                    float trim=(.54f+.28f*excess/(.28f+excess))/peak;
+                    outL*=trim;outR*=trim;
+                    compression=Math.Max(compression,1-trim);
+                }
                 int at=frame*channels;
                 if(channels==1)samples[at]=.5f*(outL+outR);
                 else{
@@ -280,11 +338,16 @@ namespace VRRacing.Desktop
                 energy+=outL*outL+outR*outR;
                 maximum=Math.Max(maximum,Math.Max(Math.Abs(outL),Math.Abs(outR)));
             }
+            if(knock<1e-12f)knock=0;
+            if(detent<1e-12f)detent=0;
             if(clutch<1e-12f)clutch=0;
             if(crackle<1e-12f)crackle=0;
             if(release<1e-12f)release=0;
             if(rebound<1e-12f)rebound=0;
             if(Math.Abs(ring)<1e-15f)ring=0;
+            WindRms=(float)Math.Sqrt(windPower/frames);
+            ShiftRms=(float)Math.Sqrt(shiftPower/frames);
+            LoadRise=riseMax;DriveCompression=compression;
             Peak=maximum;Rms=(float)Math.Sqrt(energy/(frames*2));Blocks++;
             IdleRms=(float)Math.Sqrt(idlePower/frames);AirRms=(float)Math.Sqrt(airPower/frames);
             PipeRms=(float)Math.Sqrt(pipePower/frames);CoastRms=(float)Math.Sqrt(coastPower/frames);

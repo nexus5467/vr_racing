@@ -1,0 +1,48 @@
+{
+  "bones_and_meshes": [
+    "shld_tent_L",
+    "shld_tent_R",
+    "joint2_L",
+    "joint2_R",
+    "tail3",
+    "tail5",
+    "Eyes_small_low",
+    "Eyes_big_low"
+  ],
+  "shoulder_peak_bound_deg": 1.0694,
+  "sample_count": 4,
+  "voices": 3,
+  "cases": 105,
+  "shapes": {
+    "Reef": {
+      "wav_seconds": 6.8,
+      "nominal_pitch": 0.99375,
+      "max_positive_gain_step": 0.077,
+      "peak_envelope": 1.0
+    },
+    "Answer": {
+      "wav_seconds": 5.9,
+      "nominal_pitch": 0.95157,
+      "max_positive_gain_step": 0.077,
+      "peak_envelope": 1.0
+    },
+    "Arc": {
+      "wav_seconds": 6.6,
+      "nominal_pitch": 0.97119,
+      "max_positive_gain_step": 0.077,
+      "peak_envelope": 1.0
+    },
+    "Trench": {
+      "wav_seconds": 9.25,
+      "nominal_pitch": 0.94863,
+      "max_positive_gain_step": 0.077,
+      "peak_envelope": 1.0
+    },
+    "Wake": {
+      "wav_seconds": 4.8,
+      "nominal_pitch": 1.02,
+      "max_positive_gain_step": 0.077,
+      "peak_envelope": 1
+    }
+  }
+}

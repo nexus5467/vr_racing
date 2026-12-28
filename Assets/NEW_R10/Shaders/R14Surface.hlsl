@@ -63,10 +63,15 @@ float3 R14Soft(float3 base,float3 n,float3 v,float nap,float3 light){
     float nv=saturate(abs(dot(n,v)));
     float rim=(1-nv)*(1-nv);
     float window=saturate(n.y*.58+.33+.18*dot(GetMainLight().direction,n));
-    float sky=saturate(.5+.5*reflect(-v,n).y);
-    float sheen=(.009+.026*nap)*rim*(.22+.78*window);
+    // NEW R14.46. Broad leather shoulder with a smaller, feathered
+    // return from the window. The softer cloth keeps its grazing nap.
+    float elevation=reflect(-v,n).y;
+    float sky=saturate(.5+.5*elevation);
+    float band=saturate(1-abs(elevation-.38)*1.68);
+    float sheen=(.008+.025*nap)*rim*(.19+.81*window);
     // Broad sky reflection across the roll of padded leather, softer on cloth.
-    float roll=(1-.81*nap)*(.003+.011*rim)*sky*sky;
+    float roll=(1-.86*nap)*(.003+.010*rim)*sky*sky;
+    roll+=band*band*(.0041+.0087*rim)*window*(1-.94*nap);
     return base+float3(.86,.92,1)*(sheen+roll)*light;
 }
 #endif

@@ -22,6 +22,7 @@ namespace VRRacing.Desktop
         public float Throttle=>m.throttle;
         public float RestoreSeconds=>m.lastSettle;
         public float CounterSeconds=>m.counter;
+        internal bool CanScore=>owner&&owner.ScoreGrounded&&isActiveAndEnabled;
         public float RearTyreSlip {get;private set;}
 
         // NEW R14.43. Protect actual and simulated headsets on the road.

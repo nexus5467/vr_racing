@@ -19,33 +19,109 @@ namespace VRRacing.Desktop
             public Material[] old;
         }
 
+        // NEW R14.46. Small post-animation hinge offsets on the supplied
+        // skeleton. Only undo the previous offset if the animator did not
+        // replace it. Never accumulate rotations on stationary or culled rigs.
+        struct Hinge
+        {
+            public Transform bone;
+            public Vector3 axis;
+            Quaternion rest,written;
+            bool applied;
+            public void Set(float degrees)
+            {
+                if(!bone)return;
+                Quaternion current=bone.localRotation;
+                if(applied&&Mathf.Abs(Quaternion.Dot(current,written))>.9999998f)
+                    current=rest;
+                else if(degrees==0){applied=false;return;}
+                rest=current;
+                written=degrees==0?rest:rest*Quaternion.AngleAxis(degrees,axis);
+                bone.localRotation=written;
+                applied=degrees!=0;
+            }
+        }
+
         sealed class Animal
         {
             public Transform root;
             public readonly List<Binding> bound=new List<Binding>();
             public readonly Dictionary<Material,Material> films=new Dictionary<Material,Material>();
             public float distance;
+            public float fin;
+            public int eyes;
+            static readonly string[] nodes={
+                "shld_tent_L","shld_tent_R","joint2_L","joint2_R","tail3","tail5"
+            };
+            readonly Hinge[] hinges=new Hinge[nodes.Length];
+            int hingeCount;
+            bool waved;
+            void BindFins(Transform owner)
+            {
+                foreach(var child in owner.GetComponentsInChildren<Transform>(true)){
+                    if(child.childCount==0)continue;
+                    int index=System.Array.IndexOf(nodes,child.name);
+                    if(index<0||hinges[index].bone)continue;
+                    // Reconstruct the hinge from the authored child segment.
+                    // Shoulder lobes flex up/down; the tail sweeps laterally.
+                    Vector3 ray=child.GetChild(0).localPosition.normalized;
+                    Vector3 axis=Vector3.Cross(ray,child.InverseTransformDirection(index<4?owner.up:owner.right));
+                    if(axis.sqrMagnitude<.001f)continue;
+                    hinges[index]=new Hinge{bone=child,axis=axis.normalized};
+                    hingeCount++;
+                }
+            }
+            void Rest()
+            {
+                if(!waved)return;
+                for(int i=0;i<hinges.Length;i++)hinges[i].Set(0);
+                waved=false;fin=0;
+            }
+            void Stroke(float time,float companion,float proximity,bool eco)
+            {
+                if(proximity<=.0001f){Rest();return;}
+                waved=true;
+                float beat=time*(companion>.5f?1.43f:1.07f)+companion*1.25f;
+                float pull=proximity*(eco?.74f:1);
+                float swing=pull*(.83f*Mathf.Sin(beat)+.22f*Mathf.Sin(2*beat-.56f));
+                fin=hinges[0].bone?swing:0;
+                hinges[0].Set(swing);
+                hinges[1].Set(swing+.09f*pull*Mathf.Sin(beat-.38f));
+                hinges[2].Set(eco?0:.72f*pull*Mathf.Sin(beat-.57f));
+                hinges[3].Set(eco?0:.72f*pull*Mathf.Sin(beat-.68f));
+                hinges[4].Set(.26f*pull*Mathf.Sin(beat-1.07f));
+                hinges[5].Set(.43f*pull*Mathf.Sin(beat-1.63f));
+            }
+            // Eyes and plates share their original texture atlas but need
+            // distinct optical responses. Reuse one film per original and type.
+            readonly Dictionary<Material,Material> lenses=new Dictionary<Material,Material>();
+            public int Hinges=>hingeCount;
 
             public void Attach(Transform target,Shader shader)
             {
                 root=target;
                 if(!target||!shader||!shader.isSupported)return;
+                BindFins(target);
                 foreach(var skin in target.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
+                    bool eye=skin.sharedMesh&&skin.sharedMesh.name.StartsWith("Eyes_");
+                    var library=eye?lenses:films;
                     var original=skin.sharedMaterials;
                     Material[] next=null;
                     for(int k=0;k<original.Length;k++){
                         var source=original[k];
                         if(!source||!source.HasProperty("_BaseMap")||!source.HasProperty("_EmissionMap")||
                            !source.GetTexture("_BaseMap")||!source.GetTexture("_EmissionMap"))continue;
-                        if(!films.TryGetValue(source,out var film)){
+                        if(!library.TryGetValue(source,out var film)){
                             film=new Material(shader){name="R145 "+source.name,hideFlags=HideFlags.DontSave};
                             film.CopyPropertiesFromMaterial(source);
-                            films.Add(source,film);
+                            film.SetFloat("_Lens186",eye?1f:0f);
+                            library.Add(source,film);
                         }
                         if(next==null)next=(Material[])original.Clone();
                         next[k]=film;
                     }
                     if(next==null)continue;
+                    if(eye)eyes++;
                     bound.Add(new Binding{skin=skin,old=original});
                     skin.sharedMaterials=next;
                 }
@@ -54,7 +130,7 @@ namespace VRRacing.Desktop
             public float Update(Vector3 driver,float time,float depth,float near,float companion,bool eco,Vector4 fog)
             {
                 distance=float.PositiveInfinity;
-                if(!root||!root.gameObject.activeInHierarchy||bound.Count==0)return 0;
+                if(!root||!root.gameObject.activeInHierarchy||bound.Count==0){Rest();return 0;}
                 var p=root.position;
                 var forward=root.forward;
                 distance=Vector3.Distance(driver,p);
@@ -62,6 +138,11 @@ namespace VRRacing.Desktop
                 var water=new Vector4(time,depth,Mathf.Clamp01(near),eco?1:0);
                 var body=new Vector4(p.x,p.y,p.z,companion);
                 var axis=new Vector4(forward.x,forward.y,forward.z,maps);
+                Stroke(time,companion,water.z*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(170,280,distance))),eco);
+                foreach(var film in lenses.Values){
+                    film.SetVector(Water,water);film.SetVector(Body,body);
+                    film.SetVector(Axis,axis);film.SetVector(Fog,fog);
+                }
                 foreach(var film in films.Values){
                     film.SetVector(Water,water);film.SetVector(Body,body);
                     film.SetVector(Axis,axis);film.SetVector(Fog,fog);
@@ -73,11 +154,17 @@ namespace VRRacing.Desktop
             {
                 foreach(var b in bound)if(b.skin)b.skin.sharedMaterials=b.old;
                 foreach(var film in films.Values)if(film)Object.Destroy(film);
+                Rest();
+                foreach(var film in lenses.Values)if(film)Object.Destroy(film);
+                lenses.Clear();eyes=hingeCount=0;
+                System.Array.Clear(hinges,0,hinges.Length);
                 films.Clear();bound.Clear();root=null;
             }
         }
 
         readonly Animal escort=new Animal(),hero=new Animal();
+        public float EscortFinDegrees=>escort.fin;
+        public float PrimaryFinDegrees=>hero.fin;
         Mesh motes;
         Material light;
         GameObject school;
@@ -89,6 +176,7 @@ namespace VRRacing.Desktop
             escort.Attach(companion,shader);
             hero.Attach(primary,shader);
             Debug.Log($"R145 abyss skins escort={escort.bound.Count} hero={hero.bound.Count}");
+            Debug.Log($"R186 anatomy hinges={escort.Hinges}/{hero.Hinges} eyes={escort.eyes}/{hero.eyes}");
             var plume=Resources.Load<Shader>("R145Motes");
             if(!plume||!plume.isSupported||(!companion&&!primary))return;
             // A single small patch of drifting spores. No geometry around the camera or dashboard.

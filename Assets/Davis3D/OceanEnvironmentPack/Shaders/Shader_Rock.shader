@@ -1,5 +1,5 @@
 // Made with Amplify Shader Editor v1.9.7.1
-// Available at the Unity Asset Store - http://u3d.as/y3X 
+// Available at the Unity Asset Store - http://u3d.as/y3X
 Shader "Davis3D/OceanEnviroment/Shader_Rock"
 {
 	Properties
@@ -67,7 +67,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 	{
 		LOD 0
 
-		
+
 
 		Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" "UniversalMaterialType"="Lit" }
 
@@ -77,7 +77,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 		Offset 0 , 0
 		AlphaToMask Off
 
-		
+
 
 		HLSLINCLUDE
 		#pragma target 4.5
@@ -190,10 +190,10 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 		#endif //ASE_TESS_FUNCS
 		ENDHLSL
 
-		
+
 		Pass
 		{
-			
+
 			Name "Forward"
 			Tags { "LightMode"="UniversalForward" }
 
@@ -203,7 +203,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			Offset 0 , 0
 			ColorMask RGBA
 
-			
+
 
 			HLSLPROGRAM
 
@@ -298,7 +298,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float4 texcoord : TEXCOORD0;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -316,7 +316,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				#endif
 				#if defined(DYNAMICLIGHTMAP_ON)
 					float2 dynamicLightmapUV : TEXCOORD7;
-				#endif	
+				#endif
 				#if defined(USE_APV_PROBE_OCCLUSION)
 					float4 probeOcclusion : TEXCOORD8;
 				#endif
@@ -397,7 +397,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				zNorm = tex2D( topTexMap, tiling * worldPos.xy * float2( -nsign.z, 1.0 ) );
 				return xNorm * projNormal.x + yNorm * projNormal.y + zNorm * projNormal.z;
 			}
-			
+
 
 			PackedVaryings VertexFunction( Attributes input  )
 			{
@@ -407,7 +407,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
 				output.ase_texcoord9.xy = input.texcoord.xy;
-				
+
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord9.zw = 0;
 
@@ -477,7 +477,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float4 texcoord : TEXCOORD0;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -498,7 +498,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				output.texcoord = input.texcoord;
 				output.texcoord1 = input.texcoord1;
 				output.texcoord2 = input.texcoord2;
-				
+
 				return output;
 			}
 
@@ -541,7 +541,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				output.texcoord = patch[0].texcoord * bary.x + patch[1].texcoord * bary.y + patch[2].texcoord * bary.z;
 				output.texcoord1 = patch[0].texcoord1 * bary.x + patch[1].texcoord1 * bary.y + patch[2].texcoord1 * bary.z;
 				output.texcoord2 = patch[0].texcoord2 * bary.x + patch[1].texcoord2 * bary.y + patch[2].texcoord2 * bary.z;
-				
+
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -620,7 +620,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float lerpResult51 = lerp( 1.0 , tex2D( _SandMask, texCoord49 ).g , _SandMaskAmount);
 				float temp_output_44_0 = ( clampResult43 * lerpResult51 );
 				float4 lerpResult36 = lerp( ( lerpResult74 * ( tex2DNode2 * _DiffuseMultiply * _DiffuseBrightness ) ) , temp_output_250_0 , temp_output_44_0);
-				
+
 				float2 temp_cast_3 = (_NormalDetailScale).xx;
 				float2 texCoord50 = input.ase_texcoord9.xy * temp_cast_3 + float2( 0,0 );
 				float3 unpack99 = UnpackNormalScale( tex2D( _NormalDetail, texCoord50 ), _NormalDetailIntensity );
@@ -630,15 +630,15 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float2 temp_cast_5 = (( _Sand_MASTER_UV_Scale * _SandNormalScale2 )).xx;
 				float2 texCoord59 = input.ase_texcoord9.xy * temp_cast_5 + float2( 0,0 );
 				float3 lerpResult6 = lerp( BlendNormal( tex2DNode98 , unpack99 ) , BlendNormal( UnpackNormalScale( tex2D( _SandNormal, texCoord55 ), 1.0f ) , UnpackNormalScale( tex2D( _SandNormal, texCoord59 ), 1.0f ) ) , temp_output_44_0);
-				
+
 				float lerpResult77 = lerp( _SpecularA , _SpecularB , tex2DNode2.a);
 				float clampResult249 = clamp( lerpResult77 , 0.1 , 1.0 );
 				float lerpResult78 = lerp( clampResult249 , _SpecularSand , temp_output_44_0);
 				float3 temp_cast_6 = (lerpResult78).xxx;
-				
+
 				float lerpResult89 = lerp( _SmoothnessA , _SmoothnessB , tex2DNode2.a);
 				float lerpResult87 = lerp( lerpResult89 , _SandSmoothness , temp_output_44_0);
-				
+
 
 				float3 BaseColor = lerpResult36.rgb;
 				float3 Normal = lerpResult6;
@@ -889,16 +889,35 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 					outRenderingLayers = float4( EncodeMeshRenderingLayer( renderingLayers ), 0, 0, 0 );
 				#endif
 
+                // NEW R14.46. Match the reef to the surrounding water.
+                // Use existing normals and albedo. No screen texture or extra pass.
+                float water186=smoothstep(0,18,-WorldPosition.y)*smoothstep(4250,4550,-WorldPosition.x);
+                UNITY_BRANCH if(water186>.001)
+                {
+                    float depth186=smoothstep(4,102,-WorldPosition.y);
+                    float dist186=distance(_WorldSpaceCameraPos,WorldPosition);
+                    float3 scatter186=lerp(float3(.034,.171,.212),float3(.008,.045,.089),depth186);
+                    float3 N186=normalize(inputData.normalWS);
+                    float up186=saturate(N186.y*.8+.2);
+                    float vein186=sin(dot(WorldPosition,float3(.43,1.77,.29))+N186.x*1.6);
+                    float cover186=up186*(.65+.24*vein186);
+                    float3 attenuation186=lerp(float3(.36,.59,.70),float3(.19,.35,.46),depth186);
+                    float3 mineral186=max(0,color.rgb)*attenuation186*(.64+.36*up186);
+                    mineral186=lerp(mineral186,mineral186*float3(.53,.89,.78)+float3(.012,.052,.036),cover186);
+                    mineral186+=float3(.025,.12,.126)*cover186*(1-depth186);
+                    float fog186=.075+.85*smoothstep(18,196,dist186);
+                    color.rgb=lerp(color.rgb,lerp(mineral186,scatter186,fog186),water186);
+                }
 				return color;
 			}
 
 			ENDHLSL
 		}
 
-		
+
 		Pass
 		{
-			
+
 			Name "ShadowCaster"
 			Tags { "LightMode"="ShadowCaster" }
 
@@ -948,7 +967,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
             #endif
 
-			
+
 
 			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
@@ -962,7 +981,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			{
 				float4 positionOS : POSITION;
 				float3 normalOS : NORMAL;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -975,8 +994,8 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				#endif
 				#if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR) && defined(ASE_NEEDS_FRAG_SHADOWCOORDS)
 					float4 shadowCoord : TEXCOORD2;
-				#endif				
-				
+				#endif
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
@@ -1034,9 +1053,9 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				int _PassValue;
 			#endif
 
-			
 
-			
+
+
 			float3 _LightDirection;
 			float3 _LightPosition;
 
@@ -1047,7 +1066,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO( output );
 
-				
+
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
@@ -1104,7 +1123,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			{
 				float4 vertex : INTERNALTESSPOS;
 				float3 normalOS : NORMAL;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -1121,7 +1140,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				output.vertex = input.positionOS;
 				output.normalOS = input.normalOS;
-				
+
 				return output;
 			}
 
@@ -1160,7 +1179,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				Attributes output = (Attributes) 0;
 				output.positionOS = patch[0].vertex * bary.x + patch[1].vertex * bary.y + patch[2].vertex * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
-				
+
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -1203,7 +1222,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 					#endif
 				#endif
 
-				
+
 
 				float Alpha = 1;
 				float AlphaClipThreshold = 0.5;
@@ -1234,10 +1253,10 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			ENDHLSL
 		}
 
-		
+
 		Pass
 		{
-			
+
 			Name "DepthOnly"
 			Tags { "LightMode"="DepthOnly" }
 
@@ -1283,7 +1302,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
             #endif
 
-			
+
 
 			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
@@ -1297,7 +1316,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			{
 				float4 positionOS : POSITION;
 				float3 normalOS : NORMAL;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -1311,7 +1330,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				#if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR) && defined(ASE_NEEDS_FRAG_SHADOWCOORDS)
 				float4 shadowCoord : TEXCOORD2;
 				#endif
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
@@ -1369,9 +1388,9 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				int _PassValue;
 			#endif
 
-			
 
-			
+
+
 			PackedVaryings VertexFunction( Attributes input  )
 			{
 				PackedVaryings output = (PackedVaryings)0;
@@ -1379,7 +1398,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				
+
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
@@ -1417,7 +1436,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			{
 				float4 vertex : INTERNALTESSPOS;
 				float3 normalOS : NORMAL;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -1434,7 +1453,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				output.vertex = input.positionOS;
 				output.normalOS = input.normalOS;
-				
+
 				return output;
 			}
 
@@ -1473,7 +1492,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				Attributes output = (Attributes) 0;
 				output.positionOS = patch[0].vertex * bary.x + patch[1].vertex * bary.y + patch[2].vertex * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
-				
+
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -1516,7 +1535,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 					#endif
 				#endif
 
-				
+
 
 				float Alpha = 1;
 				float AlphaClipThreshold = 0.5;
@@ -1542,10 +1561,10 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			ENDHLSL
 		}
 
-		
+
 		Pass
 		{
-			
+
 			Name "Meta"
 			Tags { "LightMode"="Meta" }
 
@@ -1595,7 +1614,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float4 texcoord0 : TEXCOORD0;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -1688,7 +1707,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				zNorm = tex2D( topTexMap, tiling * worldPos.xy * float2( -nsign.z, 1.0 ) );
 				return xNorm * projNormal.x + yNorm * projNormal.y + zNorm * projNormal.z;
 			}
-			
+
 
 			PackedVaryings VertexFunction( Attributes input  )
 			{
@@ -1699,9 +1718,9 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 
 				float3 ase_worldNormal = TransformObjectToWorldNormal(input.normalOS);
 				output.ase_texcoord4.xyz = ase_worldNormal;
-				
+
 				output.ase_texcoord5.xy = input.texcoord0.xy;
-				
+
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord4.w = 0;
 				output.ase_texcoord5.zw = 0;
@@ -1756,7 +1775,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float4 texcoord0 : TEXCOORD0;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -1776,7 +1795,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				output.texcoord0 = input.texcoord0;
 				output.texcoord1 = input.texcoord1;
 				output.texcoord2 = input.texcoord2;
-				
+
 				return output;
 			}
 
@@ -1818,7 +1837,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				output.texcoord0 = patch[0].texcoord0 * bary.x + patch[1].texcoord0 * bary.y + patch[2].texcoord0 * bary.z;
 				output.texcoord1 = patch[0].texcoord1 * bary.x + patch[1].texcoord1 * bary.y + patch[2].texcoord1 * bary.z;
 				output.texcoord2 = patch[0].texcoord2 * bary.x + patch[1].texcoord2 * bary.y + patch[2].texcoord2 * bary.z;
-				
+
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -1873,7 +1892,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float lerpResult51 = lerp( 1.0 , tex2D( _SandMask, texCoord49 ).g , _SandMaskAmount);
 				float temp_output_44_0 = ( clampResult43 * lerpResult51 );
 				float4 lerpResult36 = lerp( ( lerpResult74 * ( tex2DNode2 * _DiffuseMultiply * _DiffuseBrightness ) ) , temp_output_250_0 , temp_output_44_0);
-				
+
 
 				float3 BaseColor = lerpResult36.rgb;
 				float3 Emission = 0;
@@ -1897,10 +1916,10 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			ENDHLSL
 		}
 
-		
+
 		Pass
 		{
-			
+
 			Name "Universal2D"
 			Tags { "LightMode"="Universal2D" }
 
@@ -2039,7 +2058,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				zNorm = tex2D( topTexMap, tiling * worldPos.xy * float2( -nsign.z, 1.0 ) );
 				return xNorm * projNormal.x + yNorm * projNormal.y + zNorm * projNormal.z;
 			}
-			
+
 
 			PackedVaryings VertexFunction( Attributes input  )
 			{
@@ -2050,9 +2069,9 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 
 				float3 ase_worldNormal = TransformObjectToWorldNormal(input.normalOS);
 				output.ase_texcoord2.xyz = ase_worldNormal;
-				
+
 				output.ase_texcoord3.xy = input.ase_texcoord.xy;
-				
+
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord2.w = 0;
 				output.ase_texcoord3.zw = 0;
@@ -2205,7 +2224,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float lerpResult51 = lerp( 1.0 , tex2D( _SandMask, texCoord49 ).g , _SandMaskAmount);
 				float temp_output_44_0 = ( clampResult43 * lerpResult51 );
 				float4 lerpResult36 = lerp( ( lerpResult74 * ( tex2DNode2 * _DiffuseMultiply * _DiffuseBrightness ) ) , temp_output_250_0 , temp_output_44_0);
-				
+
 
 				float3 BaseColor = lerpResult36.rgb;
 				float Alpha = 1;
@@ -2222,10 +2241,10 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			ENDHLSL
 		}
 
-		
+
 		Pass
 		{
-			
+
 			Name "DepthNormals"
 			Tags { "LightMode"="DepthNormals" }
 
@@ -2275,7 +2294,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
             #endif
 
-			
+
 
 			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
@@ -2290,7 +2309,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float4 positionOS : POSITION;
 				float3 normalOS : NORMAL;
 				float4 tangentOS : TANGENT;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -2306,7 +2325,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				#if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR) && defined(ASE_NEEDS_FRAG_SHADOWCOORDS)
 					float4 shadowCoord : TEXCOORD4;
 				#endif
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
@@ -2364,9 +2383,9 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				int _PassValue;
 			#endif
 
-			
 
-			
+
+
 			PackedVaryings VertexFunction( Attributes input  )
 			{
 				PackedVaryings output = (PackedVaryings)0;
@@ -2374,7 +2393,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				
+
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
 				#else
@@ -2419,7 +2438,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float4 vertex : INTERNALTESSPOS;
 				float3 normalOS : NORMAL;
 				float4 tangentOS : TANGENT;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -2437,7 +2456,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				output.vertex = input.positionOS;
 				output.normalOS = input.normalOS;
 				output.tangentOS = input.tangentOS;
-				
+
 				return output;
 			}
 
@@ -2477,7 +2496,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				output.positionOS = patch[0].vertex * bary.x + patch[1].vertex * bary.y + patch[2].vertex * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
 				output.tangentOS = patch[0].tangentOS * bary.x + patch[1].tangentOS * bary.y + patch[2].tangentOS * bary.z;
-				
+
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -2527,7 +2546,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 					#endif
 				#endif
 
-				
+
 
 				float3 Normal = float3(0, 0, 1);
 				float Alpha = 1;
@@ -2579,10 +2598,10 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			ENDHLSL
 		}
 
-		
+
 		Pass
 		{
-			
+
 			Name "GBuffer"
 			Tags { "LightMode"="UniversalGBuffer" }
 
@@ -2591,7 +2610,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			ZTest LEqual
 			Offset 0 , 0
 			ColorMask RGBA
-			
+
 
 			HLSLPROGRAM
 
@@ -2657,12 +2676,12 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			#if defined(LOD_FADE_CROSSFADE)
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
             #endif
-			
+
 			#if defined(UNITY_INSTANCING_ENABLED) && defined(_TERRAIN_INSTANCED_PERPIXEL_NORMAL)
 				#define ENABLE_TERRAIN_PERPIXEL_NORMAL
 			#endif
 
-			
+
 
 			#if defined(ASE_EARLY_Z_DEPTH_OPTIMIZE) && (SHADER_TARGET >= 45)
 				#define ASE_SV_DEPTH SV_DepthLessEqual
@@ -2680,7 +2699,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float4 texcoord : TEXCOORD0;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -2702,7 +2721,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				#if defined(USE_APV_PROBE_OCCLUSION)
 					float4 probeOcclusion : TEXCOORD8;
 				#endif
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
@@ -2760,11 +2779,11 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				int _PassValue;
 			#endif
 
-			
+
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityGBuffer.hlsl"
 
-			
+
 			PackedVaryings VertexFunction( Attributes input  )
 			{
 				PackedVaryings output = (PackedVaryings)0;
@@ -2772,7 +2791,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				
+
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
 				#else
@@ -2834,7 +2853,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float4 texcoord : TEXCOORD0;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -2855,7 +2874,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				output.texcoord = input.texcoord;
 				output.texcoord1 = input.texcoord1;
 				output.texcoord2 = input.texcoord2;
-				
+
 				return output;
 			}
 
@@ -2898,7 +2917,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				output.texcoord = patch[0].texcoord * bary.x + patch[1].texcoord * bary.y + patch[2].texcoord * bary.z;
 				output.texcoord1 = patch[0].texcoord1 * bary.x + patch[1].texcoord1 * bary.y + patch[2].texcoord1 * bary.z;
 				output.texcoord2 = patch[0].texcoord2 * bary.x + patch[1].texcoord2 * bary.y + patch[2].texcoord2 * bary.z;
-				
+
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -2959,7 +2978,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 
 				WorldViewDirection = SafeNormalize( WorldViewDirection );
 
-				
+
 
 				float3 BaseColor = float3(0.5, 0.5, 0.5);
 				float3 Normal = float3(0, 0, 1);
@@ -3082,10 +3101,10 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			ENDHLSL
 		}
 
-		
+
 		Pass
 		{
-			
+
 			Name "SceneSelectionPass"
 			Tags { "LightMode"="SceneSelectionPass" }
 
@@ -3129,20 +3148,20 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/Includes/ShaderPass.hlsl"
 
-			
+
 
 			struct Attributes
 			{
 				float4 positionOS : POSITION;
 				float3 normalOS : NORMAL;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
 			struct PackedVaryings
 			{
 				float4 positionCS : SV_POSITION;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
@@ -3200,9 +3219,9 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				int _PassValue;
 			#endif
 
-			
 
-			
+
+
 			struct SurfaceDescription
 			{
 				float Alpha;
@@ -3218,7 +3237,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				
+
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
@@ -3248,7 +3267,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			{
 				float4 vertex : INTERNALTESSPOS;
 				float3 normalOS : NORMAL;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -3265,7 +3284,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				output.vertex = input.positionOS;
 				output.normalOS = input.normalOS;
-				
+
 				return output;
 			}
 
@@ -3304,7 +3323,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				Attributes output = (Attributes) 0;
 				output.positionOS = patch[0].vertex * bary.x + patch[1].vertex * bary.y + patch[2].vertex * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
-				
+
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -3326,7 +3345,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			{
 				SurfaceDescription surfaceDescription = (SurfaceDescription)0;
 
-				
+
 
 				surfaceDescription.Alpha = 1;
 				surfaceDescription.AlphaClipThreshold = 0.5;
@@ -3353,10 +3372,10 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			ENDHLSL
 		}
 
-		
+
 		Pass
 		{
-			
+
 			Name "ScenePickingPass"
 			Tags { "LightMode"="Picking" }
 
@@ -3399,20 +3418,20 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/Includes/ShaderPass.hlsl"
 
-			
+
 
 			struct Attributes
 			{
 				float4 positionOS : POSITION;
 				float3 normalOS : NORMAL;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
 			struct PackedVaryings
 			{
 				float4 positionCS : SV_POSITION;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
@@ -3470,9 +3489,9 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				int _PassValue;
 			#endif
 
-			
 
-			
+
+
 			struct SurfaceDescription
 			{
 				float Alpha;
@@ -3488,7 +3507,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				
+
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
@@ -3517,7 +3536,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			{
 				float4 vertex : INTERNALTESSPOS;
 				float3 normalOS : NORMAL;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -3534,7 +3553,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				output.vertex = input.positionOS;
 				output.normalOS = input.normalOS;
-				
+
 				return output;
 			}
 
@@ -3573,7 +3592,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				Attributes output = (Attributes) 0;
 				output.positionOS = patch[0].vertex * bary.x + patch[1].vertex * bary.y + patch[2].vertex * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
-				
+
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -3595,7 +3614,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			{
 				SurfaceDescription surfaceDescription = (SurfaceDescription)0;
 
-				
+
 
 				surfaceDescription.Alpha = 1;
 				surfaceDescription.AlphaClipThreshold = 0.5;
@@ -3622,10 +3641,10 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			ENDHLSL
 		}
 
-		
+
 		Pass
 		{
-			
+
 			Name "MotionVectors"
 			Tags { "LightMode"="MotionVectors" }
 
@@ -3650,7 +3669,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 			#if defined(_SPECULAR_SETUP) && defined(_ASE_LIGHTING_SIMPLE)
 				#define _SPECULAR_COLOR 1
 			#endif
-	
+
             #define SHADERPASS SHADERPASS_MOTION_VECTORS
 
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
@@ -3673,7 +3692,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/MotionVectorsCommon.hlsl"
 
-			
+
 
 			struct Attributes
 			{
@@ -3682,7 +3701,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				#if _ADD_PRECOMPUTED_VELOCITY
 					float3 alembicMotionVector : TEXCOORD5;
 				#endif
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -3691,7 +3710,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				float4 positionCS : SV_POSITION;
 				float4 positionCSNoJitter : TEXCOORD0;
 				float4 previousPositionCSNoJitter : TEXCOORD1;
-				
+
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
@@ -3749,9 +3768,9 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				int _PassValue;
 			#endif
 
-			
 
-			
+
+
 			PackedVaryings VertexFunction( Attributes input  )
 			{
 				PackedVaryings output = (PackedVaryings)0;
@@ -3759,7 +3778,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				
+
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					float3 defaultVertexValue = input.positionOS.xyz;
@@ -3809,7 +3828,7 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				UNITY_SETUP_INSTANCE_ID(input);
 				UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX( input );
 
-				
+
 
 				float Alpha = 1;
 				float AlphaClipThreshold = 0.5;
@@ -3827,15 +3846,15 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
 				#else
 					return float4( CalcNdcMotionVectorFromCsPositions( input.positionCSNoJitter, input.previousPositionCSNoJitter ), 0, 0 );
 				#endif
-			}		
+			}
 			ENDHLSL
 		}
-		
+
 	}
-	
+
 	CustomEditor "UnityEditor.ShaderGraphLitGUI"
 	FallBack "Hidden/Shader Graph/FallbackError"
-	
+
 	Fallback "Hidden/InternalErrorShader"
 }
 /*ASEBEGIN

@@ -127,12 +127,12 @@ Shader "VRRacing/OceanTunnelGlass"
                     // At the vertical sides the mask is exactly zero. Keep the
                     // star reflection outside this branch, including at grazing.
                     UNITY_BRANCH if(topMask>0.0){
-                        float second = causticPattern(cp * 1.65 + 4.2,-t * 0.82)*0.55;
-                        float3 first = float3(
-                            causticPattern(cp + float2(0.05,0.02),t),
-                            causticPattern(cp,t),
-                            causticPattern(cp - float2(0.05,0.03),t));
-                        caustRGB=(first + second)*topMask*caustMask;
+                        // One shared wavefront, independent of eye and refresh rate.
+                        float front = causticPattern(cp,t);
+                        float secondary=0;
+                        UNITY_BRANCH if(_R160Quality>.5)
+                            secondary=causticPattern(cp*1.46+4.2,-t*.64)*.46;
+                        caustRGB=float3(.68,.99,1.04)*(front+secondary)*topMask*caustMask;
                     }
 
                     // 浅层顶部星月透射微弱高光（同样在岩洞前归零）
@@ -158,6 +158,15 @@ Shader "VRRacing/OceanTunnelGlass"
                 float scatter = (.046 + .089 * path) * smoothstep(0, 21, -i.positionWS.y);
                 col = (col * alpha + haze * scatter * (1 - alpha)) / max(.001, alpha + scatter * (1 - alpha));
                 alpha += scatter * (1 - alpha);
+                // A laminated edge follows the curve, not the centre of the eye.
+                float facing=abs(n.y);
+                float inner=1.0-smoothstep(.07,.095,abs(facing-.50));
+                float grazing=pow(1.0-ndotv,3.0);
+                float down=saturate((.98-below)*.85+.14)*caveMask;
+                float glint=(.12+.44*grazing)*inner*down*distFade;
+                float3 tint=lerp(float3(.022,.205,.245),float3(.011,.051,.116),below);
+                col=lerp(col,tint,.32)+float3(.035,.19,.21)*glint;
+                alpha=saturate(alpha*.88+glint*.18);
                 float3 spill=R160Receiver(0,i.positionWS,n,float3(.21,.305,.39));
                 col+=spill*(.58/max(.20,alpha));
                 return half4(col, alpha);

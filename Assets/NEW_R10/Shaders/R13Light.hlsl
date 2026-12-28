@@ -88,7 +88,15 @@ float3 R13Cabin(float3 ws,float3 n,float3 v,float surfaceAO){
  float visibility=occ*(1-contact*(.53+.23*contact));
  // Keep a small amount of indirect fill in tight corners.
  panel+=night*(.042+.068*_R13Glow.x)*float3(.76,.27,.12);
- float3 reflected=.036*facing*facing*lerp(1.0.xxx,_R144Sky.rgb,_R144Edges.w*.68);
+ // NEW R14.46. A local broad window reflection rides over the curved
+ // trim. Use the same sky and door bounce as the diffuse illumination.
+ // Occlusion remains downstream so seams cannot emit a bright border.
+ float3 ray186=mul((float3x3)_R13Local,reflect(-v,n));
+ float overhead=saturate(.25+.77*ray186.y+.23*max(0,ray186.z));
+ float pane=saturate(.73*abs(ray186.x)+.28*side+.32*overhead);
+ float3 tint=lerp(1.0.xxx,_R144Sky.rgb,_R144Edges.w*.72);
+ float3 reflected=tint*(.018+.025*pane)*facing*facing;
+ reflected+=_R144Bounce.rgb*(.027*side*foot*pane*_R144Edges.w);
  return (light+panel*pool+reflected)*max(.16,visibility);
 }
 #endif

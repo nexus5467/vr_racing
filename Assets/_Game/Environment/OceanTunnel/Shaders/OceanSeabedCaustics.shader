@@ -5,6 +5,7 @@ Shader "VRRacing/OceanSeabedCaustics"
 {
     Properties
     {
+        [HideInInspector] _R186Frame ("Steel support", Float) = 0
         _BaseMap ("Sand Albedo", 2D) = "white" {}
         _BaseColor ("Sand Tint", Color) = (0.26, 0.36, 0.46, 1)
         _BumpMap ("Sand Normal", 2D) = "bump" {}
@@ -52,6 +53,7 @@ Shader "VRRacing/OceanSeabedCaustics"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
+                float _R186Frame;
                 half4 _BaseColor;
                 float _BumpScale;
                 half4 _CausticColor;
@@ -126,6 +128,31 @@ Shader "VRRacing/OceanSeabedCaustics"
                     UNITY_BRANCH if (IsFogEnabled() && (float)i.fogFactor >= 13.0)
                         return half4(unity_FogColor.rgb, 1.0);
                 #endif
+                // NEW R14.46. Same pass and geometry for the pressure ribs.
+                // Lathed bands wrap around the arch; analytic antialiasing
+                // attenuates machining marks before they fall below one pixel.
+                UNITY_BRANCH if(_R186Frame>.5) {
+                    float3 N=normalize(i.normalWS);
+                    float3 V=_WorldSpaceCameraPos-i.positionWS;
+                    float range=length(V);
+                    V/=max(.01,range);
+                    float rim=1.0-abs(dot(N,V));
+                    float deep=smoothstep(6,90,-i.positionWS.y);
+                    float seamCoord=i.positionWS.y*.30;
+                    float lineDist=abs(frac(seamCoord+.5)-.5);
+                    float aa=max(.002,fwidth(seamCoord));
+                    float strip=(1-smoothstep(.025,.025+aa,lineDist))*(1-smoothstep(.02,.15,aa));
+                    float3 light=normalize(float3(-.23,.91,.37));
+                    float sheen=pow(saturate(dot(N,normalize(V+light))),22);
+                    float3 steel=lerp(float3(.026,.071,.103),float3(.225,.345,.374),.49+.49*N.y);
+                    steel*=.76+.24*abs(N.x);
+                    steel+=float3(.10,.28,.32)*rim*rim+float3(.33,.54,.62)*sheen;
+                    steel*=1-.61*strip;
+                    float band=smoothstep(.074,.132,lineDist)*(1-smoothstep(.15,.20,lineDist));
+                    steel+=float3(.026,.10,.12)*band*(1-smoothstep(.02,.10,aa));
+                    float3 fog=lerp(float3(.046,.20,.25),float3(.01,.042,.087),deep);
+                    return half4(lerp(steel*(1-.41*deep),fog,smoothstep(26,265,range)*.87),1);
+                }
                 float2 sandUV = i.positionWS.xz * 0.065;
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, sandUV).rgb * _BaseColor.rgb;
                 half3 tsNorm = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, sandUV), _BumpScale);
@@ -172,7 +199,13 @@ Shader "VRRacing/OceanSeabedCaustics"
                     lit += albedo * caust * _CausticColor.rgb * _CausticStrength * upMask * caustMask * (0.35 + 0.65 * atten);
                 }
 
-                lit = MixFog(lit, i.fogFactor);
+                // Sediment deposits and distance extinction share the water palette.
+                float3 pathToEye=i.positionWS-_WorldSpaceCameraPos;
+                float waterDepth=smoothstep(0,102,-i.positionWS.y);
+                float3 ambientWater=lerp(float3(.027,.174,.20),float3(.009,.036,.082),waterDepth);
+                float optical=smoothstep(14,235,length(pathToEye));
+                lit=MixFog(lit,i.fogFactor);
+                lit=lerp(lit*float3(.60,.84,.87),ambientWater,.13+.76*optical);
                 return half4(lit, 1.0);
             }
             ENDHLSL

@@ -1,0 +1,44 @@
+R164 grid owned by full-course rivals
+STAGE City t=0 kmh=0.1 real=0.14
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R186 anatomy hinges=6/6 eyes=2/2
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R164 PORTAL tick=1701 prev=1218.913 now=1235.999 valid=True
+R185 GATE tick=1701 speed=11.960 direction=11.960 protection=False
+STAGE Spiral t=1701 kmh=43.1 real=2.69
+STAGE Stone t=5037 kmh=123.2 real=9.30
+STAGE Exit t=6703 kmh=109.0 real=11.60
+STAGE Bridge t=7319 kmh=154.7 real=12.55
+STAGE Ocean t=8389 kmh=175.6 real=13.84
+R164 PORTAL tick=10842 prev=18065.58 now=18186 valid=True
+STAGE Finale t=10842 kmh=140.3 real=17.03
+R164 DOCK initial speed=147.27 active=True position=3
+R183 AI entries=67 exits=67 drivers=123 stages=7 peak=13.900 puffs=0
+R186 SUMMARY style=0 slides=0 combo=0 powered=0 aborted=0 gains=0 chaseGain=0.00 peak=0.2039 shift=0.13574 wind=0.01429 rise=1.000 escort=0.994 lead=0.912 call=1.000
+R185 RACE gates=7 last=9.61 challenges=0 passes=0 defense=0 chase=0
+R170 DATA slot=0 mode=4 checks=59200 yields=12 sprays=49753 ai=28757 wipes=526 long=0.5320 water=1.000 drainage=1.0000 practice=False
+R164 RESULT Tour186NightProWildParkLeft stageMask=127 gates=14 launches=1 finished=True elapsed=634.498 slot=0 level=2 P=3 gap=5.542 pass=6 loss=4 chimes=11 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=81.0649 drawn=1700/1673/1700
+R164 SPLIT 1 time=166.8347 drawn=3283/3336/1639
+R164 SPLIT 2 time=83.2832 drawn=1666/1666/0
+R164 SPLIT 3 time=30.8040 drawn=616/616/0
+R164 SPLIT 4 time=53.5079 drawn=1070/1070/0
+R164 SPLIT 5 time=122.6155 drawn=2418/2409/0
+R164 SPLIT 6 time=96.3877 drawn=2731/2731/399
+R164 DOCK time=40.20 stable=0.000000 P=3/3 parked=True gap=0.78 side=0.00 AI=True/True/True
+R162 TRIP Tour186NightProWildParkLeft frames=13572 lanes=7 merge=7 finish=7 minRival=2.55 minPlayer=3.38 both=0.000 takeoffs=1 touchdown=1 position=3 split=5.542 travel=85.0 district=69546
+R166 HIT mode=2 attack=11 blocks=1 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=58 blocks=1 rubs=0 lift=164 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+R165 TABLE place=1 id=1 slot=1 time=628.9559 delta=0.0000
+R165 TABLE place=2 id=0 slot=0 time=630.4616 delta=1.5057
+R165 TABLE place=3 id=-1 slot=0 time=634.4979 delta=5.5419
+R165 TABLE place=4 id=3 slot=1 time=645.8220 delta=16.8660
+R165 TABLE place=5 id=4 slot=5 time=646.0203 delta=17.0644
+R165 TABLE place=6 id=5 slot=9 time=647.3217 delta=18.3658
+R165 TABLE place=7 id=2 slot=5 time=650.0778 delta=21.1218
+R165 TABLE place=8 id=6 slot=10 time=650.4119 delta=21.4559
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13573 wall=20.05

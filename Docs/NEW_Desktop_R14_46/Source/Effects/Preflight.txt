@@ -1,0 +1,4 @@
+OK R145Abyss.shader swim base bytes 9140 warnings 0
+OK R145Abyss.shader shade base bytes 14676 warnings 0
+OK R145Abyss.shader swim STEREO_INSTANCING_ON bytes 6448 warnings 0
+OK R145Abyss.shader shade STEREO_INSTANCING_ON bytes 15152 warnings 0

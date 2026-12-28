@@ -59,6 +59,14 @@ half4 Submerged173(float3 d,float depth)
     float horizBlend = exp(-y * y * 24.0);
     col = lerp(col, midC, horizBlend * 0.60);
 
+    // Scattered moonlight follows a broad direction in world space.
+    // Low-contrast bands remain steady across the stereo pair.
+    float shaft=pow(saturate(dot(d,normalize(float3(-.82,.54,.19)))),5.0);
+    float sunken=1-smoothstep(.68,.99,dep);
+    float lobe=sin(d.z*16-d.y*5+t*.063)*.5+.5;
+    float3 medium=lerp(float3(.014,.128,.173),float3(.005,.022,.063),dep);
+    col=lerp(col,medium,.29+.22*horizBlend);
+    col+=float3(.033,.185,.197)*shaft*(.69+.31*lobe)*sunken;
     return half4(col, 1.0);
 }
 #endif

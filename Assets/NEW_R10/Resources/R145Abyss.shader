@@ -2,6 +2,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
 {
  Properties{
   [HideInInspector] _Water145("Water",Vector)=(0,0,0,0)
+  [HideInInspector] _Lens186("Eye mesh",Float)=0
   [HideInInspector] _Body145("Actor",Vector)=(0,0,0,0)
   [HideInInspector] _Forward145("Forward",Vector)=(0,0,1,1)
   [HideInInspector] _Fog145("Water extinction",Vector)=(.003,.009,.019,.008)
@@ -31,7 +32,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
    TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
    CBUFFER_START(UnityPerMaterial)
    float4 _BaseMap_ST,_BaseColor,_EmissionColor;
-   float _BumpScale,_Smoothness;
+   float _BumpScale,_Smoothness,_Lens186;
    float4 _Water145; // seconds, submergence, encounter proximity, economy
    float4 _Body145;  // root position, companion
    float4 _Forward145;
@@ -98,6 +99,15 @@ Shader "VRRacing/NEW_R145/Leviathan"
      float pocket=detail185*saturate((1-fine.z)*2.6)*(.43+.57*(1-finish.a));
      pigment*=1-.28*pocket;
      gloss=saturate(gloss+.104*relief185-.20*pocket);
+     // Derive overlap direction and edge wear from the baked tangent
+     // normals, so the plate grain remains attached to the animated skin.
+     float lip186=saturate(.4+fine.y*.91-.22*fine.x);
+     float scute186=detail185*(1-_Lens186);
+     float edge186=scute186*saturate(2.45*dot(fine.xy,fine.xy));
+     float seam186=edge186*(1-lip186);
+     pigment*=1+.17*edge186*lip186-.25*seam186;
+     gloss=saturate(gloss+.105*edge186*lip186-.13*seam186);
+     normal=SafeNormalize(lerp(normal,facing185,_Lens186*.82*detail185));
 
     }
     float3 sun=normalize(float3(-.34,.91,.23));
@@ -143,6 +153,21 @@ Shader "VRRacing/NEW_R145/Leviathan"
     glow+=gill*(.21*halo185*detail185*(.6+.4*i.bands.y));
     glow*=1-.092*relief185;
     glow+=warm*phosphor.r*(.84+.35*i.bands.y);
+    // NEW R14.46. Only the two authored eye meshes receive a transparent
+    // corneal lobe. Keep the pupil and limbus from the original atlas.
+    [branch] if(_Lens186>.5){
+     float iris186=saturate(phosphor.r-.36*markings);
+     float fresnel186=.035+.45*skinEdge185*skinEdge185;
+     float eye186=1-smoothstep(84,186,metres);
+     float glint186=highlight*highlight;
+     glint186*=glint186;
+     glint186*=glint186;
+     glint186*=glint186;
+     glint186*=glint186;
+     float3 cornea186=key*(.16*fresnel186+.29*glint186);
+     plate=plate*(1-.16*iris186*eye186)+cornea186*eye186;
+     glow=glow*(1-.19*iris186*eye186)+warm*(.11*iris186*eye186);
+    }
     // Only the water between this surface and the eye contributes. Extinction increases
     // with dive depth, with longer blue transmission than red and a softer emissive falloff.
     float d=max(0,metres-8)*max(.0038,_Fog145.w);

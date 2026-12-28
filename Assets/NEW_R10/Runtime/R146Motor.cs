@@ -29,6 +29,12 @@ namespace VRRacing.Desktop
         // and regeneration respectively. Read only for diagnostics.
         public Vector4 LayerRms=>synth==null?Vector4.zero:new Vector4(synth.IdleRms,synth.AirRms,synth.PipeRms,synth.CoastRms);
         public float GroundRms=>synth==null?0:synth.GroundRms;
+        // NEW R14.46. Wind and shift are pre-fader RMS for the last
+        // audio block. Compression is the greatest stereo gain reduction.
+        public float WindRms=>synth==null?0:synth.WindRms;
+        public float ShiftRms=>synth==null?0:synth.ShiftRms;
+        public float LoadRise=>synth==null?0:synth.LoadRise;
+        public float DriveCompression=>synth==null?0:synth.DriveCompression;
         R157Ride road;
         CarController driver;
         CarSFX factory;
@@ -123,6 +129,7 @@ namespace VRRacing.Desktop
             last=driver.transform.position;Tunnel=Enclosure(last);
             synth.Model=id;synth.Rpm=driver.EngineRPM;synth.Speed=driver.CurrentSpeed;
             synth.Shift=synth.Pop=0;synth.Gain=0;synth.Tunnel=Tunnel;
+            synth.ShiftStrength=0;synth.RoadSpeed=Mathf.Clamp(Mathf.Abs(driver.CurrentSpeed),0,155);
             synth.Load=synth.Rev=synth.Boost=synth.Brake=0;
             synth.Epoch++;
             Play();
@@ -186,6 +193,10 @@ namespace VRRacing.Desktop
             bool change=Gear>0&&previous>0&&Gear!=previous;
             if(!Electric&&live&&speed>3){
                 if(change&&Time.time>=nextShift){
+                    // Publish intensity before incrementing the event counter.
+                    // Gear engagements at a crawl never sound like hard launches.
+                    float impact=.35f+.39f*Load+.15f*rev+(Gear<previous?.10f:0);
+                    synth.ShiftStrength=impact*Mathf.SmoothStep(.33f,1,Mathf.InverseLerp(3,12,speed));
                     synth.Shift=++Shifts;
                     nextShift=Time.time+.115f;
                 }
@@ -211,6 +222,8 @@ namespace VRRacing.Desktop
                 synth.Width=road.Balance;synth.Material=road.Texture;
             }
             synth.Tunnel=Tunnel;synth.Load=Load;synth.Rpm=Rpm;synth.Rev=rev;
+            // Airspeed follows chassis motion, even on an unloaded axle.
+            synth.RoadSpeed=Mathf.Clamp(speed,0,155);
             synth.Speed=Mathf.Clamp(Electric?Mathf.Lerp(speed,driver.ShaftSpeed,coast):speed,0,155);
             synth.Brake=Mathf.Clamp01(driver.CurrentBrake);
             synth.Boost=(1-.86f*coast)*Mathf.Clamp01(Mathf.Max(driver.CurrentTurbo,rev*Load)+(driver.InBoost?.2f:0));

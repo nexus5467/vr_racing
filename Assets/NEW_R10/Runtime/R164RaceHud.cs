@@ -22,7 +22,7 @@ namespace VRRacing.Desktop
         readonly int[] lastDrivers={-2,-2,-2,-2,-2,-2,-2,-2};
         readonly int[] lastValues={-1,-1,-1,-1,-1,-1,-1,-1};
         readonly RectTransform lights,board,playerRow;
-        readonly Text go,completed,choices,safety;
+        readonly Text go,completed,choices,safety,driftSummary;
         readonly string[] drivers=new string[7];
         static readonly string[] Labels={"812 GTS","V8 FASTBACK","ELECTRIC GT","HYPERCAR","POCKET ROCKET","RALLY HATCH",
             "TARGA","TRACK DAY","WIDEBODY","PG86","S34","GMS 4×4"};
@@ -43,8 +43,8 @@ namespace VRRacing.Desktop
             if(!font||!font.dynamic)return;
             font.RequestCharactersInTexture("P12345678",39);
             font.RequestCharactersInTexture("0123456789:.",26);
-            font.RequestCharactersInTexture("0123456789:.mPk/ 领先距前分段全程发车完成超越被锁定位已准备倒计时保持油门积水滑平稳收调节制动ABS·",17);
-            font.RequestCharactersInTexture("0123456789 ·普通标准轻松休闲激烈对抗城市雨夜八车",16);
+            font.RequestCharactersInTexture("0123456789:.mPk/ 领先距前分段全程发车完成超越被锁定位已准备倒计时保持油门积水滑平稳收调节制动ABS·漂移分连×+",17);
+            font.RequestCharactersInTexture("0123456789 ·普通标准轻松休闲激烈对抗城市雨夜八车稳健练习高手善于超越弯道新秀漂移最佳连×分",16);
         }
         int place,level=-1;
         public bool Visible=>canvas&&canvas.enabled;
@@ -105,7 +105,10 @@ namespace VRRacing.Desktop
                 signals[i]=Label("Lens",16+51*i,0,51,63,41,Muted,false,lights);
             go=Label("Launch",164,0,185,65,24,White,true,lights);
             lights.gameObject.SetActive(false);
-            board=Block("Race classification",panel,0,241,368,200,new Color32(4,17,27,135));
+            driftSummary=Label("Drive",16,232,336,28,16,Aqua);
+            driftSummary.resizeTextForBestFit=true;driftSummary.resizeTextMinSize=12;driftSummary.resizeTextMaxSize=16;
+            driftSummary.gameObject.SetActive(false);
+            board=Block("Race classification",panel,0,264,368,200,new Color32(4,17,27,135));
             Block("Rule",board,16,0,336,2,new Color32(87,143,168,144));
             completed=Label("Finishers",16,4,196,30,16,Muted,false,board);
             Label("Leader gap",216,4,136,30,15,Muted,true,board).text="用时 / 距榜首";
@@ -204,7 +207,9 @@ namespace VRRacing.Desktop
             }
             board.sizeDelta=new Vector2(368,45+22*size);
             board.gameObject.SetActive(true);
-            panel.sizeDelta=new Vector2(368,286+22*size);
+            panel.sizeDelta=new Vector2(368,309+22*size);
+            driftSummary.gameObject.SetActive(true);
+            driftSummary.text=race.DrivingGrade+"    漂移 "+race.DriftScore+" 分    最佳连漂 ×"+race.DriftChain;
             float delta=race.PreviousBest-race.Elapsed;
             string personal=race.PreviousBest<0?"首次完赛    "+Stamp(race.Elapsed):
                 Mathf.Abs(delta)<.0005f?"追平个人纪录":(race.NewBest?"新纪录    快 ":"距最佳    慢 ")+Mathf.Abs(delta).ToString("F3",CultureInfo.InvariantCulture)+" s";
@@ -259,7 +264,7 @@ namespace VRRacing.Desktop
             level=R164Race.Difficulty;contact=R164Race.ContactLevel;
             if(race.Finished&&!result)Result(race);
             if(!race.Finished&&result){
-                result=false;summary.text=details.text="";board.gameObject.SetActive(false);
+                result=false;driftSummary.gameObject.SetActive(false);summary.text=details.text="";board.gameObject.SetActive(false);
             }
             if(result)RefreshRows(race);
             bool waiting=!race.Started&&!race.CountingDown;
@@ -298,7 +303,11 @@ namespace VRRacing.Desktop
                 message??(race.CountingDown?(xr?"VR 保护开启    可保持油门":"已锁定发车位    可保持油门"):!race.Started?
                     (!xr&&!R171Event.Active?"N 雨夜八车  ·  踩油门发车":"踩油门开始倒计时")+(race.PreviousBest>0?"    最佳 "+Stamp(race.PreviousBest):!xr&&R171Event.Active?"    I 雨刮":"    准备 3 秒"):
                     "分段    "+(race.StageTime==race.Elapsed?elapsed:Stamp(race.StageTime))+"       全程    "+(race.Progress*.001f).ToString("F2")+" km");
-            line.color=message!=null?Gold:White;
+            // Safety and race messages always have priority. No new headset panels.
+            bool driftLine=message==null&&!race.Finished&&race.Started&&race.ShowDrift;
+            if(driftLine)line.text=race.DriftPending>0?"漂移    "+race.DriftScore+"   +"+race.DriftPending:
+                "漂移    "+race.DriftScore+" 分      连漂 ×"+race.DriftMultiplier;
+            line.color=message!=null?Gold:driftLine?Aqua:White;
         }
     }
 }

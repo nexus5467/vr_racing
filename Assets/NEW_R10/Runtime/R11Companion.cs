@@ -14,6 +14,9 @@ namespace VRRacing.Desktop
         public int Calls=>voices.Count;
         // NEW R14.45. Listener-relative diagnostics. Bearing is a signed
         // projection on the right axis, not a second stereo pan control.
+        public float EscortFinDegrees=>abyss.EscortFinDegrees;
+        public float PrimaryFinDegrees=>abyss.PrimaryFinDegrees;
+        public float CallEnvelope=>voices.Envelope;
         public float CabinMix=>voices.CabinMix;
         public float CallBearing=>voices.CallBearing;
         public float CallLevel=>voices.CallLevel;
