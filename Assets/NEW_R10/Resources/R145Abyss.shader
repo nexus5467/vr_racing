@@ -45,7 +45,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
    };
    struct Wave {
     float4 p:SV_POSITION;float3 pos:TEXCOORD0;float2 uv:TEXCOORD1;
-    float3 n:TEXCOORD2;float4 t:TEXCOORD3;float3 bands:TEXCOORD4;
+    float3 n:TEXCOORD2;float4 t:TEXCOORD3;float4 bands:TEXCOORD4;
     UNITY_VERTEX_OUTPUT_STEREO
    };
    Wave swim(Skin s){
@@ -62,7 +62,16 @@ Shader "VRRacing/NEW_R145/Leviathan"
     float swell=.5+.5*sin(lengthwise*.097+rhythm);
     float2 water=o.pos.xz+o.pos.y*float2(-.28,.39);
     float ripple=sin(.287*water.x+.135*water.y+time*.73)+sin(.371*water.y-.071*water.x-time*.54);
-    o.bands=float3(swell*swell,.5+.5*sin(.59*rhythm+lengthwise*.021),ripple);
+    // Atlas islands from MoonHarvest_Leviathan.fbx, before material tiling.
+    // All four corners of each polygon agree. No extra varying register.
+    float tooth188=0;
+    [branch] if(_Head187>.5){
+     float u=s.uv.x,v=s.uv.y;
+     bool lower=u<.28 && v<.806;
+     bool upper=(u>.488 && u<.628 && v<.650) || (u>.523 && u<.595 && v<.691);
+     tooth188=(lower || upper)?1:0;
+    }
+    o.bands=float4(swell*swell,.5+.5*sin(.59*rhythm+lengthwise*.021),ripple,tooth188);
     return o;
    }
    half4 shade(Wave i):SV_Target{
@@ -116,6 +125,13 @@ Shader "VRRacing/NEW_R145/Leviathan"
      float fold=overlap*overlap*(.48+.52*(1-finish.a));
      pigment*=1-fold*float3(.32,.26,.22)*(1+.32*_Head187);
      gloss=saturate(gloss+.17*detail187*lip186*(1-finish.a)-.11*fold);
+     // R14.48. Directional wet facets on the crests and occlusion in the folds.
+     // Use the normal map's actual slope, including each fin's tangent frame.
+     float slope188=dot(normal-facing185,float3(-.34,.91,.23));
+     float wet188=detail187*(1-i.bands.w)*saturate(.32+1.75*slope188);
+     pigment*=1+detail187*clamp(.84*slope188,-.26,.33);
+     gloss=saturate(gloss+.13*wet188);
+     relief185+=wet188*(.22+.52*micro179);
      normal=SafeNormalize(lerp(normal,facing185,_Lens186*.82*detail185));
 
     }
@@ -162,12 +178,17 @@ Shader "VRRacing/NEW_R145/Leviathan"
     glow+=gill*(.21*halo185*detail185*(.6+.4*i.bands.y));
     glow*=1-.092*relief185;
     glow+=warm*phosphor.r*(.84+.35*i.bands.y);
-    // Keep the mouth interior recessed on downward facing jaw plates.
-    // The ventral teeth remain pale in the original atlas.
-    float jaw187=_Head187*close*saturate(.48-.69*facing185.y);
-    float enamel187=smoothstep(.22,.66,dot(pigment,float3(.21,.68,.11)));
-    plate*=1-.24*jaw187*(1-enamel187);
-    plate+=float3(.095,.154,.161)*enamel187*jaw187*(.42+reflected);
+    // Separate all six lower and ten upper teeth from the dark palate.
+    // Retain the original pulse on the gum line, attenuate it on enamel.
+    [branch] if(_Head187>.5){
+     float tooth=saturate(i.bands.w);
+     float jaw=close*saturate(.48-.69*facing185.y);
+     float recessed=(1-tooth)*jaw*(1-saturate(markings));
+     plate*=1-float3(.29,.44,.43)*recessed;
+     float3 ivory=float3(.102,.161,.175)*(.38+.62*up+.34*skinEdge185);
+     plate=lerp(plate,.47*plate+ivory+key*(.26*reflected),tooth*close);
+     glow*=1-.52*tooth*close;
+    }
     // NEW R14.46. Only the two authored eye meshes receive a transparent
     // corneal lobe. Keep the pupil and limbus from the original atlas.
     [branch] if(_Lens186>.5){
@@ -190,6 +211,23 @@ Shader "VRRacing/NEW_R145/Leviathan"
      plate*=1-eye186*(.26*pupil187+.31*limbus187);
      plate+=eye186*(float3(.052,.177,.205)*sky187*(.37+limbus187)+float3(.23,.44,.46)*glint186*glint186);
      glow=glow*(1-.27*iris186*eye186)+warm*(aperture187*iris186*eye186);
+     // The supplied eye atlas is solid copper. The two large front
+     // hemispheres are mirrored. Leave the six satellite eyes luminous.
+     [branch] if(_Water145.w<.5){
+      float2 disc=float2(abs(i.uv.x-.29425)-.03046,i.uv.y-.66937)*float2(88,79);
+      float rr=dot(disc,disc);
+      float aa=min(.46,fwidth(rr));
+      float focus=(1-smoothstep(43,124,metres))*(1-smoothstep(.16,.46,aa));
+      float iris=1-smoothstep(.67-aa,.91+aa,rr);
+      float pupil=1-smoothstep(.074-.28*aa,.146+.28*aa,rr);
+      float rimLight=iris*smoothstep(.29,.65,rr);
+      float film=focus*iris;
+      float3 copper=lerp(warm,float3(1,.58,.18),.34+.46*rimLight);
+      glow=lerp(glow,copper*(.57+.27*rimLight+.10*i.bands.y)*(1-.98*pupil),film);
+      // A broad specular crescent is reflected above the dark pupil.
+      float horizon=1-smoothstep(.05,.31,abs(reflect(-view,facing185).y-.32));
+      plate=lerp(plate,plate*(.53-.47*pupil)+cornea186+float3(.08,.22,.25)*(.57*horizon+.6*sky187),film);
+     }
     }
     // Only the water between this surface and the eye contributes. Extinction increases
     // with dive depth, with longer blue transmission than red and a softer emissive falloff.

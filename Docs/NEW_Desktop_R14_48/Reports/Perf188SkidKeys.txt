@@ -1,0 +1,53 @@
+R164 grid owned by full-course rivals
+R188 BED region=City clip=Boulevard before=Unloaded async=False after=Loaded ms=0.5782 frame=1
+R160 BENCH name=Perf188SkidKeys tier=1 target=1 dimensions=1600x900 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R186 anatomy hinges=6/6 eyes=2/2
+R187 anatomy jaw=1/1 body=2/2 head=2/2
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R172 ACTIVE tick=175 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=23 wet=0 cars=0
+R186 PTS frame=179 age=6 live=4 style=0 combo=0
+R186 PTS frame=180 age=7 live=9 style=0 combo=0
+R186 PTS frame=181 age=8 live=15 style=0 combo=0
+R186 PTS frame=182 age=9 live=23 style=0 combo=0
+R186 PTS frame=183 age=10 live=23 style=0 combo=0
+R186 PTS frame=184 age=11 live=23 style=0 combo=0
+R186 PTS frame=185 age=12 live=23 style=0 combo=0
+R186 PTS frame=186 age=13 live=23 style=0 combo=0
+R186 PTS frame=187 age=14 live=23 style=0 combo=0
+R186 PTS frame=188 age=15 live=23 style=0 combo=0
+R186 PTS frame=193 age=20 live=0 style=23 combo=1
+R186 PTS frame=265 age=7 live=6 style=23 combo=1
+R186 PTS frame=266 age=8 live=14 style=23 combo=1
+R186 PTS frame=267 age=9 live=24 style=23 combo=1
+R186 PTS frame=268 age=10 live=24 style=23 combo=1
+R186 PTS frame=269 age=11 live=24 style=23 combo=1
+R186 PTS frame=270 age=12 live=24 style=23 combo=1
+R186 PTS frame=271 age=13 live=24 style=23 combo=1
+R186 PTS frame=272 age=14 live=24 style=23 combo=1
+R186 PTS frame=273 age=15 live=24 style=23 combo=1
+R186 PTS frame=274 age=16 live=24 style=23 combo=1
+R186 PTS frame=278 age=20 live=0 style=47 combo=2
+R172 ACTIVE tick=385 tier=1 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=0 mirrors=40 wet=0 cars=0
+R186 PTS frame=408 age=4 live=6 style=47 combo=2
+R186 PTS frame=409 age=5 live=13 style=47 combo=2
+R186 PTS frame=410 age=6 live=22 style=47 combo=2
+R186 PTS frame=411 age=7 live=33 style=47 combo=2
+R186 PTS frame=412 age=8 live=46 style=47 combo=2
+R186 PTS frame=413 age=9 live=61 style=47 combo=2
+R186 PTS frame=414 age=10 live=61 style=47 combo=2
+R186 PTS frame=415 age=11 live=61 style=47 combo=2
+R186 PTS frame=416 age=12 live=61 style=47 combo=2
+R186 PTS frame=417 age=13 live=61 style=47 combo=2
+R186 PTS frame=418 age=14 live=61 style=47 combo=2
+R186 PTS frame=419 age=15 live=61 style=47 combo=2
+R186 PTS frame=424 age=20 live=0 style=108 combo=2
+R186 STYLE total=108 slides=3 chain=2 grade=漂移好手
+R183 AI entries=19 exits=17 drivers=127 stages=1 peak=19.767 puffs=100
+R168 SKID slot=0 m=326 turns=3 peak=28.853 edge=5.352 measures=3,3,1.0000,0.000,0
+ROUND BENCH done=True turns=3 m=326
+STAGE City t=0 kmh=0.1 real=0.14

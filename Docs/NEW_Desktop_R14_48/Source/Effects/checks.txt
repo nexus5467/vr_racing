@@ -1,0 +1,26 @@
+PASS eye satellite 0 min(rr) 35.69639
+PASS eye satellite 1 min(rr) 35.75369
+PASS eye satellite 2 min(rr) 35.75478
+PASS eye satellite 3 min(rr) 35.72029
+PASS eye satellite 4 min(rr) 35.76254
+PASS eye satellite 5 min(rr) 35.76286
+PASS eye main 0 min(rr) 0.0
+PASS eye main 1 min(rr) 0.0
+PASS tooth islands 6 selected/total corners 1416 7704
+PASS tooth islands 10 selected/total corners 7760 35464
+PASS ArchRibs 44696 vertices
+PASS GlassCanopy 134928 vertices
+PASS CaveTunnel 21600 vertices
+PASS material references and keywords
+PASS stereo entry points R145Abyss.shader integrated True
+PASS stereo entry points R160Solid.shader integrated True
+PASS stereo entry points OceanTunnelGlass.shader integrated True
+PASS stereo entry points OceanSeabedCaustics.shader integrated True
+PASS R145Abyss swim vs_5_0
+PASS R145Abyss shade ps_5_0
+PASS OceanTunnelGlass vert vs_5_0
+PASS OceanTunnelGlass frag ps_5_0
+PASS OceanSeabedCaustics vert vs_5_0
+PASS OceanSeabedCaustics frag ps_5_0
+PASS R160Solid_base frag ps_5_0
+PASS R160Solid frag ps_5_0

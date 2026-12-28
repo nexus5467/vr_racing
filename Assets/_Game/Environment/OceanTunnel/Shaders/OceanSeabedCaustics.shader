@@ -159,6 +159,20 @@ Shader "VRRacing/OceanSeabedCaustics"
                     float recess=(1-smoothstep(.005,.011+aa,lineDist))*(1-smoothstep(.01,.05,aa));
                     steel*=1-.59*recess;
                     steel+=float3(.065,.134,.145)*bevel*local*(.28+.68*rim);
+                    // R14.48. Two inset shoulders clamp each of the nine
+                    // sections. Use a signed arc coordinate for the lit
+                    // and recessed sides of the same shoulder.
+                    UNITY_BRANCH if(_R160Quality>.5 && range<104){
+                        float readable=local*(1-smoothstep(.018,.116,aa));
+                        float shoulder=lineDist-.061;
+                        float flange=1-smoothstep(.009,.021+aa,abs(shoulder));
+                        float cut=smoothstep(.0001,.014+aa,shoulder);
+                        float returnEdge=saturate(.26+.46*rim+.29*abs(N.y));
+                        steel*=1-readable*flange*(.42*cut+.13);
+                        steel+=float3(.17,.26,.275)*returnEdge*readable*flange*(1-cut);
+                        // Narrow blue reflection from the adjacent pane.
+                        steel+=float3(.022,.079,.09)*local*bevel*(.5+.5*rim);
+                    }
                     steel*=1-.26*deep-.13*rim;
                     UNITY_BRANCH if(range<92 && _R160Quality>.5)
                         steel=R160Receiver(steel,i.positionWS,N,float3(.12,.245,.286));

@@ -1,0 +1,13 @@
+version,event,centre_m,sampleCount,worst_ms,over16_67,priorState,play_ms
+Pilot,Exit,1236,224,53.512,1,Unloaded,37.9594
+Pilot,Karst,6414,105,11.909,0,Loaded,0.2641
+Pilot,Bridge,10670,84,12.008,0,Loaded,0.2209
+Pilot,Slab,10734,77,50.434,1,,
+Pilot,Ocean,13604,88,49.447,1,Unloaded,37.9884
+Pilot,Reef,13993,89,51.634,1,,
+Release,Exit,1236,226,14.932,0,Loaded,0.2389
+Release,Karst,6414,105,11.87,0,Loaded,0.2435
+Release,Bridge,10670,84,11.975,0,Loaded,0.2410
+Release,Slab,10734,79,12.339,0,,
+Release,Ocean,13604,92,14.87,0,Loaded,0.2432
+Release,Reef,13993,92,12.589,0,,

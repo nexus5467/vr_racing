@@ -341,42 +341,60 @@ namespace VRRacing.Desktop
             var side=Vector3.Cross(up,v.normalized);
             body.AddForce((-Mathf.Sign(slip)*side*(5.075f)-v.normalized*1.75f)*x,ForceMode.Acceleration);
         }
-        // Keep the entry point for ordinary steering free of input filtering.
-        // Use only excess yaw acceleration during a grounded road turn.
-        // The next physics step sees the tyre response to this small torque.
-        bool haveRoadYaw;
-        float lastRoadYaw;
+        // NEW R14.48. One signed body-yaw sample per grounded physics
+        // step. The tyre moment often peaks as yaw crosses zero on a fast
+        // reversal. Damping that excess must not depend on a large yaw angle.
+        internal struct YawDamper {
+            bool sampled;
+            float lastYaw;
+            // Return an additional acceleration in rad/s². No stored torque:
+            // a steady turn, a hit or a change of direction cannot replay it.
+            internal float Next(float dt,float speed,float yaw,float slip,bool sliding,bool returning){
+                float change=sampled?(yaw-lastYaw)/dt:0f;
+                sampled=true;
+                lastYaw=yaw;
+                float accel=Mathf.Abs(change);
+                if(accel>16f)return 0f;
+                float fast=Mathf.InverseLerp(14f,42f,speed);
+                float threshold,limit,gain,weight;
+                if(sliding){
+                    // Keep initial breakaway. During catch the recovering
+                    // rear axle can supply more yaw than the assist itself.
+                    threshold=returning?Mathf.Lerp(4.6f,3.15f,fast):Mathf.Lerp(5.8f,4.05f,fast);
+                    limit=returning?Mathf.Lerp(1.05f,2.35f,fast):Mathf.Lerp(.42f,1.05f,fast);
+                    gain=returning?.62f:.43f;
+                    // Let the existing skid recovery take full authority.
+                    weight=1f-Mathf.InverseLerp(11f,16f,Mathf.Abs(slip));
+                }else{
+                    threshold=Mathf.Lerp(2.8f,1.65f,fast);
+                    limit=Mathf.Lerp(1.75f,2.6f,fast);
+                    gain=Mathf.Lerp(.39f,.72f,fast);
+                    float loaded=Mathf.InverseLerp(.02f,.25f,Mathf.Abs(yaw));
+                    weight=Mathf.Lerp(loaded,1f,Mathf.InverseLerp(17f,33f,speed));
+                }
+                if(accel<=threshold)return 0f;
+                return -Mathf.Sign(change)*Mathf.Min(limit,(accel-threshold)*gain)*weight;
+            }
+        }
+        YawDamper damper;
         void EaseRoadTurn(float dt,float speed,float beta,float brake,bool wall,bool moving,R164Race race){
             var flight=R161Flight.Current;
             if(!moving||dt<=0||speed<6||wall||brake>.14f||Mathf.Abs(beta)>9f||
                body.isKinematic||driver.FlightHold||R164Course.Relocated||catchWindow>0||
                (race&&race.Finished)||(flight&&(flight.LockVehicle||flight.InAir||flight.LandingValve>.01f))){
-                haveRoadYaw=false;return;
+                damper=default;return;
             }
+            for(int i=0;i<4;i++)
+                if(!wheels[i]||!wheels[i].IsGrounded){damper=default;return;}
             var up=transform.up;
             float yaw=Vector3.Dot(body.angularVelocity,up);
-            float change=haveRoadYaw?(yaw-lastRoadYaw)/dt:0;
-            lastRoadYaw=yaw;
-            haveRoadYaw=true;
-            // Grounded VR cars only. Moderate sharp angular acceleration
-            // on the initial lock and on release without touching steering.
-            float fast=Mathf.InverseLerp(14f,42f,speed);
-            float excess=Mathf.Abs(change)-Mathf.Lerp(2.8f,1.8f,fast);
-            // A contact spike, a steady bend or the onset of wheel lock
-            // must not generate an extra controller impulse.
-            if(excess<=0||Mathf.Abs(change)>16f)return;
-            for(int i=0;i<4;i++)
-                if(!wheels[i]||!wheels[i].IsGrounded){haveRoadYaw=false;return;}
-            // A bounded derivative term leaves constant-radius steering
-            // alone. Fade near the centre to avoid resisting a reversal.
-            float trim=Mathf.Min(1.75f,excess*Mathf.Lerp(.39f,.48f,fast))*
-                       Mathf.InverseLerp(.02f,.25f,Mathf.Abs(yaw));
-            body.AddTorque(-up*(Mathf.Sign(change)*trim),ForceMode.Acceleration);
+            float trim=damper.Next(dt,speed,yaw,beta,false,false);
+            if(trim!=0f)body.AddTorque(up*trim,ForceMode.Acceleration);
         }
         void OnEnable(){Current=this;}
 
         void OnDisable(){
-            catchWindow=0;haveRoadYaw=false;
+            catchWindow=0;damper=default;
             WeightShift=AxleTransfer=0;ComfortLimited=false;
             if(Current==this)Current=null;
             if(m.dir!=0&&owner&&driver){RestoreTyres();driver.Steer.TCS=owner.normalGripTCS;}
@@ -396,10 +414,9 @@ namespace VRRacing.Desktop
             if(m.dir==0&&!hb&&!keyboardStart){
                 var ordinary=R164Race.Current;
                 if(ProtectedView(ordinary))EaseRoadTurn(dt,speed,beta,brake,wall,moving,ordinary);
-                else haveRoadYaw=false;
+                else damper=default;
                 return false;
             }
-            haveRoadYaw=false;
             int contacts=0;float slip=0;
             for(int i=0;i<4;i++){
                 var w=wheels[i];
@@ -421,6 +438,7 @@ namespace VRRacing.Desktop
             SlipDeg=beta;YawDeg=yaw*Mathf.Rad2Deg;RearTyreSlip=slip;
             if(!m.Step(profiles[Slot],dt,speed,beta,yaw,courseYaw,Mathf.Clamp(steer,-1,1),
                 Mathf.Clamp01(gas),brake,hb,keyboardStart,request,safe&&(was||entry),wall,soft,slip)){
+                damper=default;
                 if(was)RestoreTyres();
                 WeightShift=AxleTransfer=0;
                 return false;
@@ -455,7 +473,14 @@ namespace VRRacing.Desktop
             // Only additional acceleration across the road and dissipative
             // drag. No speed floor, no velocity replacement, no camera roll.
             body.AddForce(Vector3.Cross(up,direction)*m.lateral-direction*m.drag,ForceMode.Acceleration);
-            body.AddTorque(up*m.yawAccel,ForceMode.Acceleration);
+            float moment=m.yawAccel;
+            if(soft&&contacts==4&&speed>=6f&&!wall&&brake<=.14f&&catchWindow<=0f&&
+               (!flight||flight.LandingValve<=.01f)){
+                bool returning=m.settling||m.reverse>0f||m.lockout>0f||
+                    steer*m.dir<-.105f||(m.keyed&&request*m.dir<-.5f);
+                moment+=damper.Next(dt,speed,yaw,beta,true,returning);
+            }else damper=default;
+            body.AddTorque(up*moment,ForceMode.Acceleration);
             return true;
         }
     }

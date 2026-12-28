@@ -1,0 +1,57 @@
+R164 grid owned by full-course rivals
+R188 BED region=City clip=Boulevard before=Unloaded async=False after=Loaded ms=0.5799 frame=1
+STAGE City t=0 kmh=0.1 real=0.15
+R160 BENCH name=Tour188AltDryPark tier=1 target=1 dimensions=640x360 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R186 anatomy hinges=6/6 eyes=2/2
+R187 anatomy jaw=1/1 body=2/2 head=2/2
+R188 BED region=Ridge clip=Canopy before=Unloaded async=False after=Loaded ms=0.4779 frame=1752
+R164 PORTAL tick=1751 prev=1218.91 now=1235.999 valid=True
+R185 GATE tick=1751 speed=12.000 direction=12.000 protection=False
+STAGE Spiral t=1751 kmh=43.2 real=3.71
+R188 BED region=Karst clip=Narrows before=Loaded async=True after=Loaded ms=0.2497 frame=4862
+STAGE Stone t=5141 kmh=121.8 real=10.90
+STAGE Exit t=6821 kmh=108.1 real=13.46
+R188 BED region=Bridge clip=Suspension before=Loaded async=True after=Loaded ms=0.2399 frame=7437
+STAGE Bridge t=7447 kmh=153.1 real=14.44
+STAGE Ocean t=8529 kmh=173.6 real=15.94
+R188 BED region=Ocean clip=Thermocline before=Unloaded async=False after=Loaded ms=0.5495 frame=8687
+R188 BED region=Summit clip=Plateau before=Unloaded async=False after=Loaded ms=0.5508 frame=10994
+R164 PORTAL tick=10993 prev=18064.76 now=18186 valid=True
+STAGE Finale t=10993 kmh=138.9 real=19.54
+R164 DOCK initial speed=145.97 active=True position=8
+R188 BED region=Harbour clip=Concourse before=Unloaded async=False after=Loaded ms=0.7520 frame=13012
+R183 AI entries=86 exits=86 drivers=127 stages=7 peak=19.767 puffs=326
+R186 SUMMARY style=0 slides=0 combo=0 powered=6 aborted=4 gains=0 chaseGain=0.00 peak=0.1261 shift=0.14061 wind=0.00913 rise=1.000 escort=0.962 lead=0.950 call=1.000
+R187 BIO escortJaw=1.7275 primaryJaw=1.6987
+R188 CRAFT alongside=5 timeouts=1 missed=2 returns=0 exit=66.681 push=0.000
+R187 DUEL entries=2 pairs=2 passes=0 covers=0
+R185 RACE gates=7 last=11.00 challenges=6 passes=2 defense=9 chase=2
+R167 ROAD slot=9 mass=1200 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=4.085 wide=0 settled=-1.0000
+R170 DATA slot=9 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+R164 RESULT Tour188AltDryPark stageMask=127 gates=14 launches=1 finished=True elapsed=643.388 slot=9 level=1 P=8 gap=11.850 pass=11 loss=15 chimes=24 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=83.5649 drawn=1662/1655/1708
+R164 SPLIT 1 time=169.5262 drawn=3390/3390/3390
+R164 SPLIT 2 time=83.9919 drawn=1680/1680/1680
+R164 SPLIT 3 time=31.2893 drawn=626/626/626
+R164 SPLIT 4 time=54.1229 drawn=1082/1082/1082
+R164 SPLIT 5 time=123.1653 drawn=2443/2438/2438
+R164 SPLIT 6 time=97.7271 drawn=2575/2575/2575
+R164 DOCK time=31.05 stable=0.000000 P=8/8 parked=True gap=0.79 side=0.00 AI=True/True/True
+R162 TRIP Tour188AltDryPark frames=13567 lanes=7 merge=7 finish=7 minRival=2.61 minPlayer=1.70 both=0.000 takeoffs=1 touchdown=1 position=8 split=11.850 travel=85.0 district=69546
+R166 HIT mode=1 attack=9 blocks=9 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=47 blocks=9 rubs=0 lift=195 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+R165 TABLE place=1 id=3 slot=1 time=631.5377 delta=0.0000
+R165 TABLE place=2 id=2 slot=5 time=639.8474 delta=8.3097
+R165 TABLE place=3 id=1 slot=1 time=640.1403 delta=8.6026
+R165 TABLE place=4 id=6 slot=10 time=640.2218 delta=8.6841
+R165 TABLE place=5 id=4 slot=5 time=640.6632 delta=9.1255
+R165 TABLE place=6 id=0 slot=0 time=641.2845 delta=9.7468
+R165 TABLE place=7 id=5 slot=9 time=641.5056 delta=9.9679
+R165 TABLE place=8 id=-1 slot=9 time=643.3875 delta=11.8498
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.01 chimes=1 ticks=13568 wall=23.14

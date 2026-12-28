@@ -89,10 +89,16 @@ namespace VRRacing
                 float target = Mathf.Max(steer,longitudinal);
                 // Keep the peripheral anchor through the brief zero crossing
                 // of an S-bend. Decay gently, then clear the pass on exit.
+                // NEW R14.48. Start the peripheral anchor a little earlier
+                // for a loaded, fast bend. Retain it during the short gap
+                // between locks. Speed on its own never raises the mask.
+                float fastBend = Mathf.InverseLerp(22f,40f,speed) *
+                                 Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.12f,.68f,steer));
                 if (target >= previous && target > .1f)
-                    hold = Mathf.Lerp(.115f,.21f,Mathf.InverseLerp(.2f,.8f,steer));
+                    hold = Mathf.Lerp(.115f,.21f,Mathf.InverseLerp(.2f,.8f,steer)) + .08f*fastBend;
                 else hold = Mathf.Max(0f,hold-dt);
-                float rateLimit = target > previous ? 4.4f : hold > 0f ? .12f : Mathf.Lerp(.64f,1.6f,Mathf.InverseLerp(0f,.22f,previous));
+                float attack = 4.4f + 1.2f*fastBend;
+                float rateLimit = target > previous ? attack : hold > 0f ? .12f : Mathf.Lerp(.64f,1.6f,Mathf.InverseLerp(0f,.22f,previous));
                 return Mathf.MoveTowards(previous,target,dt*rateLimit);
             }
         }

@@ -1,0 +1,25 @@
+PASS peripheral demand
+PASS 187 fast bend and straight
+PASS 187 symmetric turn load
+PASS rollout 60 Hz held=0.80800015 brake=0.32151052 steady=1.3732911E-06
+PASS rollout 72 Hz held=0.80833334 brake=0.3215117 steady=1.7166138E-06
+PASS rollout 90 Hz held=0.8079998 brake=0.32151175 steady=2.4032593E-06
+PASS rollout 120 Hz held=0.80800015 brake=0.3215125 steady=3.089905E-06
+PASS rollout 144 Hz held=0.80833334 brake=0.32151347 steady=3.7765503E-06
+PASS 188 yaw zero crossing 60 Hz road=2.5392857 catch=2.2571428 entry=1.005
+PASS 188 steady entry impact skid bypass 60 Hz
+PASS 188 fast turn mask 60 Hz attack=0.56000006 gap=0.9180004
+PASS 188 yaw zero crossing 72 Hz road=2.5392857 catch=2.2571428 entry=1.005
+PASS 188 steady entry impact skid bypass 72 Hz
+PASS 188 fast turn mask 72 Hz attack=0.54444444 gap=0.91833335
+PASS 188 yaw zero crossing 90 Hz road=2.5392857 catch=2.2571428 entry=1.005
+PASS 188 steady entry impact skid bypass 90 Hz
+PASS 188 fast turn mask 90 Hz attack=0.5600001 gap=0.9193328
+PASS 188 yaw zero crossing 120 Hz road=2.5392857 catch=2.2571428 entry=1.005
+PASS 188 steady entry impact skid bypass 120 Hz
+PASS 188 fast turn mask 120 Hz attack=0.5600001 gap=0.9190004
+PASS 188 yaw zero crossing 144 Hz road=2.5392857 catch=2.2571428 entry=1.005
+PASS 188 steady entry impact skid bypass 144 Hz
+PASS 188 fast turn mask 144 Hz attack=0.5444445 gap=0.9191667
+PASS 188 signed damping sweep, no residual moment 162540
+PASS 188 entry/hold/reset, 12 profiles x 5 rates x 2 directions x 2 inputs x 2 modes 480

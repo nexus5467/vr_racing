@@ -1,0 +1,12 @@
+checks=20 passed, strictLead=5.3, attackWindow=4.4, impactReturns=1
+Tour187AltDryPark_track cityLag=80.1 lead1400=148.0 noFront100=0.0 drift=0/2 bends=42/43 alongside=43 aborted=2 driftPair=2 timeout=1 push=0.0 exit=66.7
+Tour187AltNightProWildParkRight_track cityLag=-0.4 lead1400=16.7 noFront100=0.0 drift=0/0 bends=0/1 alongside=0 aborted=0 driftPair=0 timeout=0 push=0.0 exit=6.9
+Tour187HeavyWildPark_track cityLag=-19.2 lead1400=-25.0 noFront100=14.8 drift=0/0 bends=0/0 alongside=0 aborted=0 driftPair=0 timeout=0 push=0.0 exit=-0.9
+Tour187NightFourEasyCalmPark_track cityLag=-14.2 lead1400=-17.8 noFront100=12.1 drift=0/0 bends=0/0 alongside=0 aborted=0 driftPair=0 timeout=0 push=44.4 exit=-0.9
+Tour187NightProWildParkLeft_track cityLag=-0.4 lead1400=16.7 noFront100=0.0 drift=0/0 bends=0/1 alongside=0 aborted=0 driftPair=0 timeout=0 push=0.0 exit=6.9
+Tour187NightSixParkRight_track cityLag=-21.9 lead1400=-28.8 noFront100=15.7 drift=0/0 bends=0/0 alongside=0 aborted=0 driftPair=0 timeout=0 push=0.0 exit=-10.3
+Tour187ProDryWildPark_track cityLag=56.6 lead1400=111.5 noFront100=0.0 drift=0/0 bends=25/28 alongside=28 aborted=0 driftPair=0 timeout=0 push=0.0 exit=59.1
+Tour187Slow184ProWildPark_track cityLag=405.7 lead1400=418.8 noFront100=0.0 drift=2/2 bends=21/21 alongside=21 aborted=0 driftPair=2 timeout=0 push=0.0 exit=192.4
+Tour187Slow184WildPark_track cityLag=366.8 lead1400=379.9 noFront100=0.0 drift=0/3 bends=31/33 alongside=31 aborted=3 driftPair=1 timeout=0 push=0.0 exit=175.9
+Tour187SoftShield185NightSixPark_track cityLag=-20.9 lead1400=-21.9 noFront100=14.1 drift=0/0 bends=0/0 alongside=0 aborted=0 driftPair=0 timeout=0 push=0.0 exit=-5.5
+Tour187WildRearPark_track cityLag=18.7 lead1400=42.6 noFront100=0.0 drift=0/0 bends=5/12 alongside=12 aborted=0 driftPair=0 timeout=0 push=0.0 exit=20.0

@@ -1,0 +1,32 @@
+        // R14.48. Test the production damper directly, including the zero
+        // crossing of chassis yaw during countersteer. No XR pose as input.
+        foreach(int hz188 in new[]{60,72,90,120,144}){
+            float dt188=1f/hz188;
+            float Trim188(float speed,float accel,float slip,bool slide,bool unwind){
+                var damper188=new R168Drift.YawDamper();
+                float half=.5f*accel*dt188;
+                damper188.Next(dt188,speed,-half,slip,slide,unwind);
+                return damper188.Next(dt188,speed,half,slip,slide,unwind);
+            }
+            float road188=Trim188(40f,-8f,5f,false,false);
+            float catch188=Trim188(40f,-9f,10f,true,true);
+            float start188=Trim188(40f,-9f,10f,true,false);
+            Check(road188>2f&&road188<=2.6f&&catch188>2f&&catch188<=2.35f&&start188>0f&&start188<catch188&&
+                Mathf.Abs(catch188+Trim188(40f,9f,-10f,true,true))<.0001f,
+                "188 yaw zero crossing "+hz188+" Hz road="+road188+" catch="+catch188+" entry="+start188);
+            Check(Trim188(40,0,0,false,false)==0f&&Trim188(40,3,0,true,false)==0f&&
+                Trim188(40,25,0,true,true)==0f&&Trim188(40,-9,16,true,true)==0f,
+                "188 steady entry impact skid bypass "+hz188+" Hz");
+            float Mask188(float speed,float duration){
+                object response188=Activator.CreateInstance(nested);
+                float e188=0;
+                for(int j=0;j<Mathf.RoundToInt(duration*hz188);j++){
+                    float steer188=j*dt188<.5f?.95f:0f;
+                    e188=(float)next.Invoke(response188,new object[]{speed,0f,steer188,j*dt188,dt188,e188});
+                }
+                return e188;
+            }
+            float early188=Mask188(40f,.1f),gap188=Mask188(40f,.76f);
+            Check(early188>Mask188(20f,.1f)+.1f&&early188<.62f&&gap188>.90f&&Mask188(40f,2f)==0f,
+                "188 fast turn mask "+hz188+" Hz attack="+early188+" gap="+gap188);
+        }

@@ -66,6 +66,7 @@ Shader "VRRacing/OceanTunnelGlass"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
+                float2 uv         : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -74,6 +75,7 @@ Shader "VRRacing/OceanTunnelGlass"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS   : TEXCOORD1;
+                float arc         : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -85,6 +87,7 @@ Shader "VRRacing/OceanTunnelGlass"
                 VertexPositionInputs pos = GetVertexPositionInputs(v.positionOS.xyz);
                 o.positionCS = pos.positionCS;
                 o.positionWS = pos.positionWS;
+                o.arc = v.uv.x; // Continuous across the twelve canopy facets.
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 return o;
             }
@@ -103,7 +106,9 @@ Shader "VRRacing/OceanTunnelGlass"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
                 float3 n = normalize(i.normalWS);
-                float3 v = normalize(_WorldSpaceCameraPos - i.positionWS);
+                float3 eyeRay = GetCameraPositionWS() - i.positionWS;
+                float dist = max(length(eyeRay),.001);
+                float3 v = eyeRay / dist;
                 // 翻转法线使其朝向视线一侧，保证内壁高光和菲涅尔物理正确
                 if (dot(n, v) < 0.0) n = -n;
 
@@ -145,7 +150,6 @@ Shader "VRRacing/OceanTunnelGlass"
                 col += caustRGB * _CausticColor.rgb * _CausticStrength;
                 col += _CausticColor.rgb * spec;
 
-                float dist = length(_WorldSpaceCameraPos - i.positionWS);
                 float distFade = 1.0 - smoothstep(170.0, 420.0, dist);
 
                 float caustLuma = dot(caustRGB, float3(0.3, 0.5, 0.2));
@@ -158,9 +162,12 @@ Shader "VRRacing/OceanTunnelGlass"
                 float scatter = (.046 + .089 * path) * smoothstep(0, 21, -i.positionWS.y);
                 col = (col * alpha + haze * scatter * (1 - alpha)) / max(.001, alpha + scatter * (1 - alpha));
                 alpha += scatter * (1 - alpha);
-                // A laminated edge follows the curve, not the centre of the eye.
+                // The imported canopy has flat facet normals. Locate the two
+                // laminate borders on the actual 2/12 and 10/12 arc seams.
                 float facing=abs(n.y);
-                float inner=1.0-smoothstep(.07,.095,abs(facing-.50));
+                float edgeDistance=abs(abs(i.arc-.5)-.33333333);
+                float arcAA=max(.00008,fwidth(i.arc));
+                float inner=1.0-smoothstep(.009,.036,edgeDistance);
                 float grazing=pow(1.0-ndotv,3.0);
                 float down=saturate((.98-below)*.85+.14)*caveMask;
                 float glint=(.12+.44*grazing)*inner*down*distFade;
@@ -172,12 +179,21 @@ Shader "VRRacing/OceanTunnelGlass"
                 // disappear with distance instead of drawing a screen overlay.
                 float shell=(1-smoothstep(22,83,dist))*smoothstep(.025,.31,grazing);
                 float sidewall=1-smoothstep(.27,.79,facing);
-                float edgeDistance=abs(facing-(.394+.031*ndotv));
-                float bond=1-smoothstep(.005,.023,edgeDistance);
+                float bond=1-smoothstep(.0008,.0036+arcAA,edgeDistance);
                 float tintDepth=shell*(.10+.17*sidewall);
                 col=lerp(col,float3(.014,.15,.178),tintDepth*(1-.60*below));
                 col+=float3(.056,.16,.177)*bond*shell*(1-.58*below);
                 alpha=saturate(alpha+shell*(.011+.041*bond)*sidewall);
+                // R14.48. Rubber seat between two polished pressure lips.
+                // Fade both borders before they become narrower than a pixel.
+                UNITY_BRANCH if(_R160Quality>.5 && edgeDistance<.019 && dist<78){
+                    float clear=(1-smoothstep(.0009,.0042,arcAA))*(1-smoothstep(32,78,dist));
+                    float seat=1-smoothstep(.00085,.00185+arcAA,edgeDistance);
+                    float lip=1-smoothstep(.0004,.00135+arcAA,abs(edgeDistance-.0033));
+                    col=lerp(col,float3(.009,.032,.042),clear*seat*.77);
+                    col+=float3(.10,.255,.282)*lip*clear*(.51+.49*grazing)*(1-.57*below);
+                    alpha=saturate(alpha+clear*(.29*seat+.11*lip));
+                }
                 float3 spill=R160Receiver(0,i.positionWS,n,float3(.21,.305,.39));
                 col+=spill*(.58/max(.20,alpha));
                 return half4(col, alpha);

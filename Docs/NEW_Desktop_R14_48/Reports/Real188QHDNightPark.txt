@@ -1,0 +1,61 @@
+R164 grid owned by full-course rivals
+R188 BED region=City clip=Boulevard before=Loading async=True after=Loading ms=0.0831 frame=1
+R188 CONFIG frame=0 sector=0 requested=0 selected=0 valid=False ngx=False src=1920x1080 dst=1920x1080 updates=0
+R188 LIVE frame=0 section=0 t=0.147 sim=0.000 m=8 kmh=0.1 draws=0 mirrors=0 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R160 BENCH name=Real188QHDNightPark tier=1 target=1 dimensions=1920x1080 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.02 elapsed=0.000 cars=7
+R188 OFFSCREEN 2560x1440 samples=2
+R186 anatomy hinges=6/6 eyes=2/2
+R187 anatomy jaw=1/1 body=2/2 head=2/2
+R165 START ticks=19 signal=3 held=True t=0.33 elapsed=0.000 cars=7
+R165 START ticks=109 signal=2 held=True t=1.33 elapsed=0.000 cars=7
+R172 ACTIVE tick=175 tier=1 mode=0 valid=False input=2560x1440 output=2560x1440 size=2560x1440 msaa=2 local=0 mirrors=59 wet=173 cars=3
+R188 CONFIG frame=180 sector=0 requested=0 selected=0 valid=True ngx=False src=2560x1440 dst=2560x1440 updates=0
+R188 LIVE frame=190 section=0 t=5.153 sim=2.230 m=8 kmh=0.0 draws=188 mirrors=64 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R165 START ticks=199 signal=1 held=True t=2.33 elapsed=0.000 cars=7
+R165 START ticks=289 signal=4 held=False t=3.33 elapsed=0.000 cars=7
+R165 START ticks=371 signal=0 held=False t=4.24 elapsed=0.914 cars=7
+R172 ACTIVE tick=385 tier=1 mode=0 valid=False input=2560x1440 output=2560x1440 size=2560x1440 msaa=2 local=0 mirrors=127 wet=383 cars=4
+R188 CONFIG frame=1100 sector=0 requested=0 selected=0 valid=True ngx=False src=2560x1440 dst=2560x1440 updates=0
+R188 LIVE frame=2890 section=0 t=35.164 sim=32.240 m=440 kmh=48.1 draws=2888 mirrors=863 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=5590 section=0 t=65.174 sim=62.250 m=896 kmh=71.4 draws=5588 mirrors=1759 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R172 ACTIVE tick=7450 tier=1 mode=0 valid=False input=2560x1440 output=2560x1440 size=2560x1440 msaa=2 local=0 mirrors=2378 wet=4149 cars=0
+R188 BED region=Ridge clip=Canopy before=Loaded async=True after=Loaded ms=0.2389 frame=7566
+R188 CONFIG frame=7565 sector=1 requested=0 selected=0 valid=True ngx=False src=2560x1440 dst=2560x1440 updates=0
+R188 LIVE frame=7565 section=1 t=87.125 sim=84.200 m=12 kmh=43.0 draws=7563 mirrors=2416 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=10265 section=1 t=117.130 sim=114.207 m=990 kmh=123.5 draws=10263 mirrors=3169 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R172 ACTIVE tick=12000 tier=1 mode=0 valid=False input=2560x1440 output=2560x1440 size=2560x1440 msaa=2 local=0 mirrors=3634 wet=6697 cars=1
+R188 LIVE frame=12965 section=1 t=147.141 sim=144.218 m=2018 kmh=123.5 draws=12963 mirrors=3898 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=15665 section=1 t=177.149 sim=174.226 m=3044 kmh=123.5 draws=15663 mirrors=4663 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=18365 section=1 t=207.158 sim=204.235 m=4066 kmh=123.4 draws=18363 mirrors=5429 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=21064 section=1 t=237.159 sim=234.235 m=5090 kmh=123.5 draws=21062 mirrors=6194 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 BED region=Karst clip=Narrows before=Loaded async=True after=Loaded ms=0.2435 frame=21328
+R188 CONFIG frame=22571 sector=2 requested=0 selected=0 valid=True ngx=False src=2560x1440 dst=2560x1440 updates=0
+R188 LIVE frame=22571 section=2 t=253.911 sim=250.988 m=0 kmh=123.3 draws=22569 mirrors=6635 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=25271 section=2 t=283.921 sim=280.998 m=908 kmh=108.8 draws=25269 mirrors=7414 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=27971 section=2 t=313.930 sim=311.007 m=1804 kmh=107.9 draws=27969 mirrors=8240 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 CONFIG frame=30062 sector=3 requested=0 selected=0 valid=True ngx=False src=2560x1440 dst=2560x1440 updates=0
+R188 LIVE frame=30062 section=3 t=337.175 sim=334.252 m=0 kmh=109.0 draws=30060 mirrors=8886 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=32762 section=3 t=367.182 sim=364.259 m=1266 kmh=154.7 draws=32760 mirrors=9735 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 BED region=Bridge clip=Suspension before=Loaded async=True after=Loaded ms=0.2410 frame=32787
+R188 CONFIG frame=32834 sector=4 requested=0 selected=0 valid=True ngx=False src=2560x1440 dst=2560x1440 updates=0
+R188 LIVE frame=32834 section=4 t=367.983 sim=365.060 m=0 kmh=154.7 draws=32832 mirrors=9759 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=35534 section=4 t=397.988 sim=395.066 m=1452 kmh=175.6 draws=35532 mirrors=10582 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 CONFIG frame=37648 sector=5 requested=0 selected=0 valid=True ngx=False src=2560x1440 dst=2560x1440 updates=0
+R188 LIVE frame=37648 section=5 t=421.484 sim=418.560 m=0 kmh=175.6 draws=37646 mirrors=11249 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 BED region=Ocean clip=Thermocline before=Loaded async=True after=Loaded ms=0.2432 frame=38344
+R188 LIVE frame=40348 section=5 t=451.491 sim=448.568 m=1184 kmh=141.2 draws=40346 mirrors=12013 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=43048 section=5 t=481.501 sim=478.578 m=2352 kmh=140.3 draws=43046 mirrors=12688 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=45748 section=5 t=511.510 sim=508.587 m=3502 kmh=141.2 draws=45746 mirrors=13363 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=48448 section=5 t=541.519 sim=538.596 m=4670 kmh=140.3 draws=48446 mirrors=14038 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 BED region=Summit clip=Plateau before=Loaded async=True after=Loaded ms=0.1946 frame=48682
+R188 CONFIG frame=48681 sector=6 requested=0 selected=0 valid=True ngx=False src=2560x1440 dst=2560x1440 updates=0
+R188 LIVE frame=48681 section=6 t=544.127 sim=541.201 m=96 kmh=140.3 draws=48679 mirrors=14096 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=51381 section=6 t=574.133 sim=571.210 m=1314 kmh=146.2 draws=51379 mirrors=14771 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=54081 section=6 t=604.138 sim=601.215 m=2536 kmh=146.5 draws=54079 mirrors=15446 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=56781 section=6 t=634.142 sim=631.220 m=3752 kmh=147.5 draws=56779 mirrors=16121 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 BED region=Harbour clip=Concourse before=Loaded async=True after=Loaded ms=0.3047 frame=57621
+R188 LIVE frame=59481 section=6 t=664.147 sim=661.224 m=4504 kmh=4.4 draws=59479 mirrors=16796 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 LIVE frame=62181 section=6 t=694.151 sim=691.228 m=4504 kmh=0.0 draws=62179 mirrors=17500 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R188 COMPLETE renders=62944 duplicates=0 sizeMismatch=0 km=22.59 splits=7 finished=8 park=True elapsed=634.071 totalSim=699.729 totalReal=702.651 count=62947 manualDraws=62944 firstValid=3 confirmed=62944 mismatch=0 updates=0 src=2560x1440 dst=2560x1440
+ROUND BENCH done=True driver=real-time

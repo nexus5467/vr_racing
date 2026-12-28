@@ -1,0 +1,9 @@
+resolution,mode,build,zone,clip,before,start_ms,frame,metres,interval_ms,next_ms
+1440p,Native,R14.48,Karst,Narrows,Loaded,0.2435,21328,6414.16,11.869600,10.592100
+1440p,Native,R14.48,Bridge,Suspension,Loaded,0.2410,32787,10669.84,11.056500,10.550700
+1440p,Quality,R14.48,Karst,Narrows,Loaded,0.2367,21328,6414.27,11.870000,10.639200
+1440p,Quality,R14.48,Bridge,Suspension,Loaded,0.2982,32786,10669.51,11.295700,10.925000
+4K,Native,R14.48,Karst,Narrows,Loaded,0.2245,21323,6414.35,11.961100,10.339000
+4K,Native,R14.48,Bridge,Suspension,Loaded,0.2467,32783,10669.91,12.080000,10.471900
+4K,Quality,R14.48,Karst,Narrows,Loaded,0.2421,21329,6414.18,11.398300,10.998600
+4K,Quality,R14.48,Bridge,Suspension,Loaded,0.2409,32786,10669.61,11.399300,11.203400

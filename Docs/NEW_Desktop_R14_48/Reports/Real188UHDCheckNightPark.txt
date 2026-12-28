@@ -1,0 +1,15 @@
+R164 grid owned by full-course rivals
+R188 BED region=City clip=Boulevard before=Unloaded async=False after=Loaded ms=0.7009 frame=1
+R188 CONFIG frame=0 sector=0 requested=0 selected=0 valid=False ngx=False src=1920x1080 dst=1920x1080 updates=0
+R188 LIVE frame=0 section=0 t=0.212 sim=0.000 m=8 kmh=0.1 draws=0 mirrors=0 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R160 BENCH name=Real188UHDCheckNightPark tier=1 target=1 dimensions=1920x1080 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.02 elapsed=0.000 cars=7
+R188 OFFSCREEN 3840x2160 samples=2
+R186 anatomy hinges=6/6 eyes=2/2
+R187 anatomy jaw=1/1 body=2/2 head=2/2
+R165 START ticks=19 signal=3 held=True t=0.35 elapsed=0.000 cars=7
+R165 START ticks=109 signal=2 held=True t=1.35 elapsed=0.000 cars=7
+R188 LIVE frame=134 section=0 t=5.222 sim=1.628 m=8 kmh=0.0 draws=132 mirrors=45 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R172 ACTIVE tick=175 tier=1 mode=0 valid=False input=3840x2160 output=3840x2160 size=3840x2160 msaa=2 local=0 mirrors=59 wet=173 cars=3
+R188 CONFIG frame=180 sector=0 requested=0 selected=0 valid=True ngx=False src=3840x2160 dst=3840x2160 updates=0
+ROUND BENCH done=True check=True frames=183 input=3840x2160 dst=3840x2160 updates=0

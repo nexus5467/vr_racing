@@ -308,6 +308,17 @@ namespace VRRacing.Desktop
                 var a=Beds[i];
                 float weight=i==(int)Zone?1:0;
                 float vol=weight*ambience*(Cabin?.64f:1)*(1-.52f*Duck)*(end||peak?.66f:.91f);
+                // NEW R14.48. The two long beds are imported with async preload.
+                // Don't force a synchronous first play if a scene is entered out of order.
+                if(weight>0 && (i==(int)R09Zone.Karst||i==(int)R09Zone.Bridge) && a.clip && !a.isPlaying){
+                    var state=a.clip.loadState;
+                    if(state==AudioDataLoadState.Loading)continue;
+                    if(state==AudioDataLoadState.Unloaded&&a.clip.loadInBackground){
+                        a.clip.LoadAudioData();
+                        continue;
+                    }
+                    if(state==AudioDataLoadState.Failed)continue;
+                }
                 Level(a,vol,dt,.96f);
                 if(a.volume>.001f)filters[i].cutoffFrequency=Mathf.Lerp(filters[i].cutoffFrequency,Cabin?(deep?1100:2350):14500,1-Mathf.Exp(-dt*7));
             }
