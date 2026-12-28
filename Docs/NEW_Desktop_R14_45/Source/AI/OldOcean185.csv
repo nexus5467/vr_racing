@@ -1,0 +1,6 @@
+run,samples,seconds_per_sample,station80_pct,world80_pct,longestEmpty_seconds,leftNear_pct,rightNear_pct,wrongForkMax_metres
+Tour184HeavyWildPark_track.csv,614,0.2,99.0,99.0,1.2,97.5,,0
+Tour184NightFourEasyCalmPark_track.csv,614,0.2,99.8,99.8,0.2,99.0,,0
+Tour184NightProWildParkLeft_track.csv,614,0.2,45.8,45.3,67.2,46.3,,0
+Tour184NightSixParkRight_track.csv,614,0.2,99.0,99.0,1.2,97.5,,0
+Tour184WildRearPark_track.csv,613,0.2,99.8,99.8,0.2,99.5,,538.1

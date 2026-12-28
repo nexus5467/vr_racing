@@ -28,12 +28,21 @@ Shader "VRRacing/NEW_R145/Wake"
     float age=frac(dot(s.p,float3(.137,.356,.142))+_Flow145.x*.168);
     float phase=s.p.z*.3+_Flow145.x*.69;
     float3 pos=TransformObjectToWorld(s.p);
-    pos+=float3((age-.5)*6.5,age*2.3-.5,1.5*sin(phase));
+    // Two broad currents through one fixed mesh. No view-space oscillation.
+    float plane=saturate(.5+s.p.y*.045);
+    float breeze=sin(phase+.21*s.p.y);
+    pos+=float3((age-.5)*(4.8+2.2*plane)+.59*breeze,
+                age*(1.8+1.05*plane)-.5,1.43*breeze);
     float d=length(GetCameraPositionWS()-pos);
     float fade=smoothstep(.015,.27,age)*(1-smoothstep(.66,.99,age));
     fade*=smoothstep(14,28,d)*(1-smoothstep(91,173,d))*smoothstep(12,21,pos.y-_Flow145.w);
     float2 q=s.uv*2-1;
-    float extent=.081+.062*(.5+.5*cos(s.p.x));
+    float extent=(.081+.062*(.5+.5*cos(s.p.x)))*(.94+.25*plane);
+    // Retain a low-contrast footprint on the distant layer rather than
+    // concentrate a bright sub-pixel dot in either eye.
+    float far185=smoothstep(74,161,d);
+    extent*=1+.35*far185;
+    fade*=1-.42*far185;
     pos+=extent*(UNITY_MATRIX_V[0].xyz*q.x+UNITY_MATRIX_V[1].xyz*q.y);
     o.clip=TransformWorldToHClip(pos);
     o.wakeData=float3(q,fade*_Flow145.y);
@@ -43,7 +52,7 @@ Shader "VRRacing/NEW_R145/Wake"
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
     float r=dot(i.wakeData.xy,i.wakeData.xy);
     float haze=saturate(1-r);
-    float intensity=.12*haze*haze+.51*exp2(-10*r);
+    float intensity=.17*haze*haze+.35*exp2(-8*r);
     return half4(lerp(float3(.043,.57,.68),float3(.12,.33,.77),_Flow145.z),intensity*i.wakeData.z);
    }
    ENDHLSL

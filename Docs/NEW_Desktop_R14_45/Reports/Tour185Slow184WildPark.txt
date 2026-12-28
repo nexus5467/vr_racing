@@ -1,0 +1,42 @@
+R164 grid owned by full-course rivals
+STAGE City t=0 kmh=0.1 real=0.14
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R164 PORTAL tick=1939 prev=1218.914 now=1235.999 valid=True
+R185 GATE tick=1939 speed=11.951 direction=11.951 protection=False
+STAGE Spiral t=1939 kmh=43.0 real=2.98
+STAGE Stone t=5880 kmh=103.7 real=11.03
+STAGE Exit t=7547 kmh=108.9 real=13.67
+STAGE Bridge t=8162 kmh=154.7 real=14.61
+STAGE Ocean t=9228 kmh=176.1 real=16.10
+R164 PORTAL tick=11681 prev=18065.88 now=18186 valid=True
+STAGE Finale t=11681 kmh=140.3 real=19.59
+R164 DOCK initial speed=147.49 active=True position=8
+R183 AI entries=74 exits=74 drivers=127 stages=5 peak=19.767 puffs=216
+R185 RACE gates=7 last=11.00 challenges=7 passes=0 defense=5 chase=0
+R170 DATA slot=0 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+R164 RESULT Tour185Slow184WildPark stageMask=127 gates=14 launches=1 finished=True elapsed=676.293 slot=0 level=1 P=8 gap=44.337 pass=6 loss=8 chimes=16 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=92.9649 drawn=1662/1658/1841
+R164 SPLIT 1 time=197.1045 drawn=3346/3280/3941
+R164 SPLIT 2 time=83.3161 drawn=1667/1667/1667
+R164 SPLIT 3 time=30.7401 drawn=615/615/615
+R164 SPLIT 4 time=53.3073 drawn=1066/1066/1066
+R164 SPLIT 5 time=122.6271 drawn=2437/2431/2441
+R164 SPLIT 6 time=96.2333 drawn=2539/2539/2539
+R164 DOCK time=30.75 stable=0.000000 P=8/8 parked=True gap=0.78 side=0.00 AI=True/True/True
+R162 TRIP Tour185Slow184WildPark frames=14219 lanes=7 merge=7 finish=7 minRival=2.21 minPlayer=3.24 both=0.000 takeoffs=1 touchdown=1 position=8 split=44.337 travel=85.0 district=69546
+R166 HIT mode=2 attack=3 blocks=18 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=55 blocks=18 rubs=0 lift=186 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+R165 TABLE place=1 id=3 slot=1 time=631.9566 delta=0.0000
+R165 TABLE place=2 id=1 slot=1 time=674.6760 delta=42.7194
+R165 TABLE place=3 id=2 slot=5 time=674.9122 delta=42.9556
+R165 TABLE place=4 id=4 slot=5 time=675.2116 delta=43.2550
+R165 TABLE place=5 id=6 slot=10 time=675.2472 delta=43.2906
+R165 TABLE place=6 id=0 slot=0 time=675.9597 delta=44.0031
+R165 TABLE place=7 id=5 slot=9 time=676.1808 delta=44.2242
+R165 TABLE place=8 id=-1 slot=0 time=676.2934 delta=44.3368
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=14220 wall=22.63

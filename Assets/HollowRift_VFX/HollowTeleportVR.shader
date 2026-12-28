@@ -3,6 +3,7 @@ Shader "Custom/URP/HollowTeleportVR"
     Properties
     {
         _Progress ("Transition Progress", Range(0, 1)) = 0.0
+        _ComfortPass ("Seated transition", Float) = 0
         _Blackout ("Blackout Fade", Range(0, 1)) = 0.0
 
         [Header(Matched Rift Starry Purple Interior)]
@@ -60,6 +61,7 @@ Shader "Custom/URP/HollowTeleportVR"
             CBUFFER_START(UnityPerMaterial)
                 float _Progress;
                 float _Blackout;
+                float _ComfortPass;
                 float4 _CoreDarkColor;
                 float4 _EdgeDarkColor;
                 float4 _NebulaColorA;
@@ -185,6 +187,10 @@ Shader "Custom/URP/HollowTeleportVR"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
                 output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                // The overlay is a unit quad. Cover each eye at the same
+                // clip-space extent, including asymmetric and very wide FOV.
+                if (_ComfortPass > .5)
+                    output.positionCS = float4(input.positionOS.xy*2.01, UNITY_NEAR_CLIP_VALUE, 1.0);
                 output.screenPos = ComputeScreenPos(output.positionCS);
                 return output;
             }
@@ -478,6 +484,15 @@ Shader "Custom/URP/HollowTeleportVR"
                 if (prog <= 0.0001)
                 {
                     return half4(0.0, 0.0, 0.0, saturate(_Blackout));
+                }
+
+                // Avoid the accelerating spin and flash on a seated display.
+                // Once black, the existing post-teleport blackout controls release.
+                if (_ComfortPass > .5)
+                {
+                    float fade = smoothstep(.015, .54, prog);
+                    float ink = .012 * (1.0 - smoothstep(.18,.54,prog));
+                    return half4(ink*.42, ink*.73, ink, max(fade,saturate(_Blackout)));
                 }
 
                 float2 uv = input.screenPos.xy / max(input.screenPos.w, 0.0001);

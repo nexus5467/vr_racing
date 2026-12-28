@@ -1,0 +1,8 @@
+OK R145Abyss.shader swim base bytes 9088 warnings 0
+OK R145Abyss.shader shade base bytes 13156 warnings 0
+OK R145Abyss.shader swim STEREO_INSTANCING_ON bytes 6400 warnings 0
+OK R145Abyss.shader shade STEREO_INSTANCING_ON bytes 13632 warnings 0
+OK R145Motes.shader drift base bytes 9256 warnings 0
+OK R145Motes.shader glint base bytes 1016 warnings 0
+OK R145Motes.shader drift STEREO_INSTANCING_ON bytes 6600 warnings 0
+OK R145Motes.shader glint STEREO_INSTANCING_ON bytes 1064 warnings 0

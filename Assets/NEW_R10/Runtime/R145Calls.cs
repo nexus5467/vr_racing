@@ -39,6 +39,21 @@ namespace VRRacing.Desktop
         float route, previous, speed, proximityA, proximityB;
         bool entered;
         public int Count {get;private set;}
+        public float CabinMix {get;private set;}
+        public float CallBearing {get;private set;}
+        public float CallLevel {get;private set;}
+        public float CallDistance {get;private set;}
+        float enclosure;
+        Vector3 earRight,earPoint;
+        void Measure(Voice v)
+        {
+            var source=v.source;
+            if(!source||v.left<=0||source.volume<=CallLevel)return;
+            var ray=source.transform.position-earPoint;
+            CallLevel=source.volume;
+            CallDistance=ray.magnitude;
+            CallBearing=Vector3.Dot(earRight,ray)/Mathf.Max(CallDistance,.01f);
+        }
 
         static void Place(Voice voice,Transform host,float spread,int priority)
         {
@@ -122,7 +137,9 @@ namespace VRRacing.Desktop
             var s=v.source;
             s.clip=clip;
             s.pitch=pitch;v.nominal=pitch;v.range=-1;v.rate=0;
-            s.volume=gain;
+            // Gentle onset, including a repeated pass after a route reset.
+            s.volume=gain*.21f;
+            s.spread=v.baseSpread;
             v.left=clip.length/pitch;
             v.logAt=Time.time+.10f;
             s.Play();
@@ -143,13 +160,19 @@ namespace VRRacing.Desktop
             v.range=range;
             v.rate=Mathf.Lerp(v.rate,rate,1-Mathf.Exp(-dt*4.2f));
             float close=1-Ease(36,216,range);
-            float width=v.baseSpread+close*(v==wake?35f:19f);
+            // A distant call has a narrow bearing. Near the roof the rush
+            // occupies more of the field than the throat of either animal.
+            float width=v.baseSpread-10f+close*(v==wake?51f:23f)+enclosure*11f;
             if(Mathf.Abs(width-v.source.spread)>.42f)v.source.spread=width;
             float shift=1+Mathf.Clamp(v.rate/1490f,-.026f,.026f);
             if(Mathf.Abs(v.nominal*shift-v.source.pitch)>.0005f)v.source.pitch=v.nominal*shift;
             v.left-=dt*shift;
             var s=v.source;
             float release=Ease(0,.16f,v.left);
+            // Body transmission favours the low pressure wash. Leave the
+            // spatial path on the animal even when listening from the cabin.
+            gain*=1-enclosure*(v==wake?.08f:v==trench?.17f:.24f);
+            gain*=.80f+.20f*close;
             s.volume=Mathf.Lerp(s.volume,gain,1-Mathf.Exp(-dt*13f))*release;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(Time.time>=v.logAt){
@@ -179,7 +202,8 @@ namespace VRRacing.Desktop
             return v.source?1-Ease(240,820,Vector3.Distance(v.source.transform.position,driver)):0;
         }
 
-        public void Tick(Vector3 driver,float dt,float nearA,float nearB,float mix)
+        public void Tick(Vector3 driver,float dt,float nearA,float nearB,float mix,
+                         Transform ear,bool inside,bool open)
         {
             if(dt<=0)return;
             float x=-driver.x;
@@ -189,6 +213,9 @@ namespace VRRacing.Desktop
             }
             if(entered&&Mathf.Abs(x-previous)>395)ResetRun();
             route=x;
+            earPoint=ear.position;earRight=ear.right;
+            CabinMix=Mathf.Lerp(CabinMix,inside?1:0,entered?1-Mathf.Exp(-dt*7):1);
+            enclosure=CabinMix*(open?.48f:1f);
             float blend=1-Mathf.Exp(-dt*5f);
             speed=entered?Mathf.Lerp(speed,Mathf.Clamp((x-previous)/dt,-90,150),blend):0;
             previous=x;
@@ -196,21 +223,23 @@ namespace VRRacing.Desktop
             proximityA=Mathf.Lerp(proximityA,Mathf.Clamp01(nearA),blend);
             proximityB=Mathf.Lerp(proximityB,Mathf.Clamp01(nearB),blend);
             float gate=Mathf.Clamp01(mix)*(1-Ease(8520,8680,x));
-            float farA=Range(escort,driver),farB=Range(trench,driver);
+            float farA=Range(escort,earPoint),farB=Range(trench,earPoint);
             float a=gate*(.29f+.24f*proximityA)*farA*(1-Ease(7490,7660,x));
             float b=gate*(.39f+.24f*proximityB)*farB;
             float c=gate*(.18f+.19f*proximityB)*farB;
             // Leave headroom for the engine and ease the bellow under the rush.
             if(wake.left>0)b*=.68f;
-            Follow(escort,a,dt,driver);
-            Follow(trench,b,dt,driver);
-            Follow(wake,c,dt,driver);
+            Follow(escort,a,dt,earPoint);
+            Follow(trench,b,dt,earPoint);
+            Follow(wake,c,dt,earPoint);
             if(x>=7660)End(escort);
             if(Window(0,5340-60*proximityA,5620))Trigger(0,escort,1.013f,a);
             if(Window(1,6290-70*proximityA,6560))Trigger(1,escort,.97f,a);
             if(Window(2,7180-70*proximityA,7360))Trigger(2,escort,.99f,a);
             if(Window(3,7820-65*proximityB,8120))Trigger(3,trench,.981f,b);
             if(Window(4,8485-55*proximityB,8540))Trigger(4,wake,1.02f,c);
+            CallLevel=CallBearing=CallDistance=0;
+            Measure(escort);Measure(trench);Measure(wake);
         }
 
         public void ResetRun()
@@ -218,6 +247,7 @@ namespace VRRacing.Desktop
             End(escort);End(trench);End(wake);
             entered=false;
             Count=fired=0;
+            CabinMix=enclosure=CallLevel=CallBearing=CallDistance=0;
             route=previous=speed=proximityA=proximityB=0;
         }
 

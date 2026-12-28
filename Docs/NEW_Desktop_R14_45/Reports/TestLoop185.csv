@@ -1,0 +1,12 @@
+run,samples,median_ms,p99_ms
+Tour185AltDryPark,13568,1.640,3.696
+Tour185AltNightProWildParkRight,13573,1.550,3.366
+Tour185HeavyWildPark,13995,1.389,2.587
+Tour185NightFourEasyCalmPark,14465,1.463,2.407
+Tour185NightProWildParkLeft,13573,1.674,3.962
+Tour185NightSixParkRight,14000,1.572,2.711
+Tour185ProDryWildPark,13361,1.514,3.112
+Tour185Slow184ProWildPark,14205,1.500,4.180
+Tour185Slow184WildPark,14220,1.343,2.485
+Tour185SoftShield185NightSixPark,14005,1.688,3.327
+Tour185WildRearPark,13359,1.480,3.029

@@ -149,10 +149,16 @@ namespace VRRacing.Desktop
                 }
                 if(sea){
                     float deep=Ramp(2,102,-pos.y);
-                    var waterFill=Vector3.Lerp(new Vector3(.235f,.51f,.70f),new Vector3(.08f,.265f,.43f),deep);
+                    // NEW R14.45. Share one filtered underwater key across
+                    // paint, windows, rivals and dashboard, independent of head pose.
+                    var waterFill=Vector3.Lerp(new Vector3(.235f,.51f,.70f),new Vector3(.069f,.243f,.401f),deep);
+                    var fog=RenderSettings.fogColor;
+                    float fogWeight=RenderSettings.fog?deep*.16f:0;
+                    var veil=new Vector3(Mathf.Min(fog.r,.082f),Mathf.Min(fog.g,.215f),Mathf.Min(fog.b,.39f));
+                    waterFill=Vector3.Lerp(waterFill,veil+new Vector3(.025f,.081f,.115f),fogWeight);
                     fill=Vector3.Lerp(fill,waterFill,dive);
                     local=Vector3.Lerp(local,new Vector3(.003f,.046f,.062f)*(1-.39f*deep),dive);
-                    direction=Vector3.Lerp(direction,Vector3.up,dive);
+                    direction=Vector3.Lerp(direction,new Vector3(-.34f,.91f,.23f),dive);
                     direct=Vector3.Lerp(direct,new Vector3(.025f,.145f,.209f)*(1-.62f*deep),dive);
                     dark=Mathf.Lerp(dark,1,dive);
                     visible=Mathf.Lerp(visible,.27f-.2f*deep,dive);
@@ -171,7 +177,14 @@ namespace VRRacing.Desktop
                 direct*=1-.83f*shade;
                 visible*=1-.71f*shade;
                 caustic*=1-.88f*shade;
-                local=local*(1-.7f*shade)+glow*.155f;
+                // The occluding body suppresses the sun. The lateral blue
+                // spill still reaches the shadowed flank and the nearer window.
+                float strength=Mathf.Clamp01((glow.y+glow.z)*3.4f);
+                float side=Mathf.Clamp(shadow.x,-1,1)*strength;
+                left=Mathf.Clamp01(left-.20f*side);
+                right=Mathf.Clamp01(right+.20f*side);
+                fill+=glow*(.096f+.048f*shade);
+                local=local*(1-.7f*shade)+glow*(open?.18f:.134f);
             }
             float night=R171Event.City;
             if(night>0){

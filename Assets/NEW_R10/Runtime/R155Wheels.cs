@@ -44,6 +44,7 @@ namespace VRRacing.Desktop
         static readonly float[] Flanges={253,227,247,259,217,235,251,246,239,207,243,196};
         static readonly float[] Discs={193,156,179,196,148,172,187,190,168,137,181,132};
         static readonly int Patch=Shader.PropertyToID("_R156Patch");
+        static readonly int Shear=Shader.PropertyToID("_R185Shear");
         static readonly int Rotor=Shader.PropertyToID("_R156Rotor");
         const float Nominal=.325f;
         MaterialPropertyBlock wheelState;
@@ -60,7 +61,7 @@ namespace VRRacing.Desktop
             public float load,compression,width,heat,power,wear=.095f;
             public Vector3 normal,contact;
             public WheelCollider hub;
-            public float radius,rotation,lateral;
+            public float radius,rotation,lateral,shear;
         }
         readonly Corner[] corners=new Corner[4];
         Material surface;
@@ -99,6 +100,7 @@ namespace VRRacing.Desktop
         public bool Grounded(int i)=>corners[i].grounded;
         public float Compression(int i)=>corners[i].compression; // metres
         public float LoadRatio(int i)=>corners[i].load;
+        public float SideDeflection(int i)=>corners[i].shear; // metres toward local +X
         public Vector3 GroundNormal(int i)=>corners[i].normal;
         public float BrakeHeat(int i)=>corners[i].heat; // normalized visual heat, not degrees
         public float BrakePower(int i)=>corners[i].power; // torque times angular speed, W
@@ -273,11 +275,19 @@ namespace VRRacing.Desktop
             Vector3 up=transform.up;
             float compress=1-Mathf.Exp(-dt*38);
             float release=1-Mathf.Exp(-dt*22);
+            // NEW R14.45. Read the existing contact velocities, even when
+            // cycling camera modes. Never write the collider or suspension.
+            var thermal=R169Thermal.Current;
+            bool ready=thermal&&thermal.gameObject==gameObject&&!R164Course.Relocated;
+            Vector3 right=transform.right;
+            float bind=1-Mathf.Exp(-dt*24f);
+            float relax=1-Mathf.Exp(-dt*15f);
+            float capacity=Mathf.Lerp(.0055f,.008f,Mathf.InverseLerp(.03f,.045f,deflection));
             for(int i=0;i<4;i++){
                 var c=corners[i];var w=c.hub;
                 if(!w.enabled||!w.GetGroundHit(out var hit)||Vector3.Dot(hit.normal,up)<.55f){
                     c.grounded=false;
-                    c.load=c.compression=0;
+                    c.load=c.compression=c.shear=0;
                     c.normal=up;
                     continue;
                 }
@@ -286,6 +296,21 @@ namespace VRRacing.Desktop
                 c.load=c.grounded?Mathf.Lerp(c.load,load,load>c.load?compress:release):load;
                 c.normal=hit.normal;c.contact=hit.point;c.grounded=true;
                 c.compression=deflection*c.radius*Mathf.Min(1.56f,Mathf.Sqrt(c.load));
+                if(!ready||!thermal.Wheels[i].Grounded){
+                    c.shear=0;
+                    continue;
+                }
+                // The contact patch lags centre motion in the *steered*
+                // tyre frame. Mirror handedness changes the mesh, not +X.
+                var velocity=thermal.Wheels[i].Velocity;
+                var axis=hit.sidewaysDir;
+                float slip=Vector3.Dot(axis,velocity)*(Vector3.Dot(axis,right)<0?-1:1);
+                float direction=-Mathf.Sign(slip)*Mathf.InverseLerp(.045f,2.65f,Mathf.Abs(slip));
+                float force=Mathf.Clamp01(c.load*.78f);
+                float goal=direction*capacity*force*Mathf.InverseLerp(1,16,velocity.sqrMagnitude);
+                bool building=Mathf.Abs(goal)>Mathf.Abs(c.shear)||goal*c.shear<0;
+                c.shear=Mathf.Lerp(c.shear,goal,building?bind:relax);
+                if(Mathf.Abs(c.shear)<.000002f)c.shear=0;
             }
         }
         void LateUpdate(){
@@ -317,6 +342,7 @@ namespace VRRacing.Desktop
                 Vector3 n=c.rim.transform.InverseTransformDirection(c.normal);
                 n.x*=c.width*Nominal/(.125f*c.radius);
                 wheelState.SetVector(Patch,new Vector4(n.x,n.y,n.z,c.compression*Nominal/c.radius));
+                wheelState.SetFloat(Shear,c.shear*.125f/Mathf.Max(.04f,c.width));
                 rotor.x=c.heat;
                 rotor.w=Mathf.SmoothStep(0,1,Mathf.InverseLerp(75,510,Mathf.Abs(rpm)));
                 wheelState.SetVector(Rotor,rotor);

@@ -43,19 +43,65 @@ namespace VRRacing
             return moving * amount * amount * (3f - 2f * amount);
         }
 
+        // NEW R14.45. One sample per new physics time. Drop discontinuous
+        // samples (including re-seating / portals). Never use eye velocity.
+        struct RoadResponse
+        {
+            bool sampled;
+            float previousSpeed, stamp, acceleration, grade, hold;
+            public float PitchRelief { get; private set; }
+            public float Next(float speed, float pitch, float steer, float time, float dt, float previous)
+            {
+                float elapsed = time - stamp;
+                if (!sampled || elapsed < 0f || elapsed > .12f)
+                {
+                    sampled = true;
+                    grade = pitch;
+                    previousSpeed = speed;
+                    stamp = time;
+                    acceleration = hold = 0f;
+                }
+                else if (elapsed > .0001f)
+                {
+                    float rate = (speed - previousSpeed) / elapsed;
+                    previousSpeed = speed;
+                    stamp = time;
+                    if (Mathf.Abs(rate) > 24f) rate = 0f;
+                    acceleration += (rate - acceleration) * (1f - Mathf.Exp(-elapsed * 10f));
+                }
+                // Pass sustained grades, attenuate only sharp pitch transients.
+                grade += Mathf.DeltaAngle(grade, pitch) * (1f - Mathf.Exp(-dt * 6.5f));
+                float moving = Mathf.InverseLerp(2f,9f,speed);
+                PitchRelief = Mathf.Clamp(Mathf.DeltaAngle(pitch,grade),-2f,2f) * .72f * moving;
+                float longitudinal = Mathf.InverseLerp(3.5f,10f,Mathf.Abs(acceleration)) * moving * .38f;
+                float target = Mathf.Max(steer,longitudinal);
+                if (target >= previous && target > .1f) hold = .115f;
+                else hold = Mathf.Max(0f,hold-dt);
+                float rateLimit = target > previous ? 4.4f : hold > 0f ? .32f : 1.6f;
+                return Mathf.MoveTowards(previous,target,dt*rateLimit);
+            }
+        }
+        RoadResponse response;
+
         void UpdateRoadComfort(float dt)
         {
             var mode = Desktop.R161Flight.Current;
             bool soft = !mode || mode.Mode != 0;
             rollAssist = Mathf.MoveTowards(rollAssist, soft ? 1f : 0f, dt * 3f);
-            float demand = 0f;
+            float demand;
             if (soft && seatBody && !seatBody.isKinematic && !Desktop.R164Course.Relocated)
             {
                 Vector3 v = seatBody.velocity;
                 demand = TurnDemand(v.magnitude, Vector3.Dot(seatBody.angularVelocity, seatBody.transform.up),
                                     Vector3.Dot(v, seatBody.transform.right));
+                float pitch = -Mathf.Asin(Mathf.Clamp(playerTarget.forward.y,-1f,1f)) * Mathf.Rad2Deg;
+                edge = response.Next(v.magnitude,pitch,demand,Time.fixedTime,dt,edge);
             }
-            edge = Mathf.MoveTowards(edge, demand, dt * (demand > edge ? 4.8f : 1.85f));
+            else
+            {
+                response = default;
+                edge = Mathf.MoveTowards(edge,0f,dt*2.2f);
+            }
             if (bendShade) bendShade.Turn(edge);
         }
 
@@ -174,7 +220,7 @@ namespace VRRacing
                 targetRb = playerTarget.GetComponentInParent<Rigidbody>();
             if (targetRb == null && car != null)
                 targetRb = car.RB;
-            if (targetRb != seatBody) edge = 0f;
+            if (targetRb != seatBody) { edge = 0f; response = default; }
             seatBody = targetRb;
             if (targetRb != null && targetRb.interpolation != RigidbodyInterpolation.Interpolate)
                 targetRb.interpolation = RigidbodyInterpolation.Interpolate;
@@ -200,6 +246,7 @@ namespace VRRacing
                 trackingGap=0;
                 rigActiveTime = Time.unscaledTime;
                 edge = 0f;
+                response = default;
                 rollAssist = Desktop.R161Flight.Current && Desktop.R161Flight.Current.Mode == 0 ? 0f : 1f;
                 if (!bendShade && viewCamera)
                 {
@@ -264,6 +311,15 @@ namespace VRRacing
                     float amount = rollAssist * level * (1f - RoadRoll / transfer);
                     seatRotation = Quaternion.Slerp(seatRotation, upright, amount);
                 }
+            }
+
+            if (rollAssist > 0f && response.PitchRelief != 0f)
+            {
+                // Use the horizontal pitch axis. Do not add a yaw lag or
+                // damp the player's own head pitch, even in late rendering.
+                Vector3 axis = Vector3.Cross(Vector3.up, seatRotation * Vector3.forward);
+                if (axis.sqrMagnitude > .25f)
+                    seatRotation = Quaternion.AngleAxis(response.PitchRelief * transfer * rollAssist,axis) * seatRotation;
             }
 
             Quaternion yawCorrection = hasHeadOffset

@@ -63,7 +63,43 @@ public class HollowRiftTeleportVR : MonoBehaviour
 
     private Rigidbody cityArrival;
     internal bool CityGate { get; private set; }
-    // The city gate holds its original 1.35 s effect, then exits from rest.
+    // NEW R14.45. The short city approach ends against a safety wall.
+    // Preserve only forward travel observed on entry. Brakes keep authority
+    // through the cover, and the generic deep gate keeps its existing policy.
+    float rollingExit;
+    PG.CarController gateDriver;
+    Camera coverCamera;
+    bool softCover;
+    static readonly int PropComfort = Shader.PropertyToID("_ComfortPass");
+    bool SoftView()
+    {
+        var ride = VRRacing.Desktop.R161Flight.Current;
+        var race = VRRacing.Desktop.R164Race.Current;
+        return ((_viewDirector && _viewDirector.XrActive) || (race && race.ContactProtected)) &&
+               (!ride || ride.Mode != 0);
+    }
+
+    static float EntryCarry(float roadForward, float carForward, bool soft)
+    {
+        float travel = Mathf.Max(0f, Mathf.Min(roadForward, carForward));
+        return Mathf.Min(soft ? 9f : 12f, .65f * travel);
+    }
+
+    void RestoreGate()
+    {
+        if (_initialScale != Vector3.zero) transform.localScale = _initialScale;
+        if (!_riftCoreMat) return;
+        if (_riftCoreMat.HasProperty(PropSpeed)) _riftCoreMat.SetFloat(PropSpeed, _initialBoilSpeed);
+        if (_riftCoreMat.HasProperty(PropBoilAmp)) _riftCoreMat.SetFloat(PropBoilAmp, _initialBoilAmp);
+    }
+
+    void LateUpdate()
+    {
+        if (!_isPlaying || !_overlayQuad || !_overlayQuad.activeSelf) return;
+        // A desktop/XR switch during the fade can disable the old camera.
+        var cam = ResolveActiveCamera();
+        if (cam && (cam != coverCamera || softCover != SoftView())) EnsureVROverlay();
+    }
     // Limit forward and lateral drift only inside this already committed gate.
     // The wall beyond the deck would otherwise dent the car before blackout.
     private void FixedUpdate()
@@ -73,6 +109,12 @@ public class HollowRiftTeleportVR : MonoBehaviour
         {
             cityArrival = null;
             return;
+        }
+        var input = gateDriver ? gateDriver.CarControl : null;
+        if (input != null)
+        {
+            float braking = input.HandBrake ? 1f : Mathf.Clamp01(input.BrakeReverse);
+            rollingExit = Mathf.MoveTowards(rollingExit, 0f, braking * 14f * Time.fixedDeltaTime);
         }
         Vector3 axis = transform.forward;
         float left = 5f - Vector3.Dot(cityArrival.position - transform.position, axis);
@@ -95,7 +137,16 @@ public class HollowRiftTeleportVR : MonoBehaviour
 
     private void OnDisable()
     {
+        if (_isPlaying)
+        {
+            StopAllCoroutines();
+            if (_overlayQuad) _overlayQuad.SetActive(false);
+            RestoreGate();
+            _isPlaying = false;
+        }
         cityArrival = null;
+        gateDriver = null;
+        rollingExit = 0f;
         VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
     }
 
@@ -210,6 +261,13 @@ public class HollowRiftTeleportVR : MonoBehaviour
             renderer.allowOcclusionWhenDynamic = false;
         }
 
+        coverCamera = cam;
+        softCover = SoftView();
+        _overlayMat.SetFloat(PropComfort, softCover ? 1f : 0f);
+        // Cover the world-space timing board during the cut as well.
+        _overlayMat.renderQueue = softCover ? 4999 : -1;
+        _overlayQuad.GetComponent<MeshRenderer>().sortingOrder = softCover ? 32760 : 0;
+        _overlayQuad.layer = (cam.cullingMask & (1 << 5)) != 0 ? 5 : 0;
         _overlayQuad.transform.SetParent(cam.transform, false);
         _overlayQuad.transform.localPosition = new Vector3(0f, 0f, Mathf.Max(cam.nearClipPlane + 0.25f, 0.35f));
         _overlayQuad.transform.localRotation = Quaternion.identity;
@@ -222,8 +280,9 @@ public class HollowRiftTeleportVR : MonoBehaviour
         _isPlaying = true;
         Transform enteringPlayer = playerTransform;
         EnsureVROverlay();
-        if (_overlayMat == null)
+        if (!_overlayQuad || !_overlayQuad.activeInHierarchy || !_overlayMat)
         {
+            if (_overlayQuad) _overlayQuad.SetActive(false);
             _isPlaying = false;
             yield break;
         }
@@ -231,6 +290,14 @@ public class HollowRiftTeleportVR : MonoBehaviour
         if (CityGate && enteringPlayer)
         {
             cityArrival = enteringPlayer.GetComponent<Rigidbody>();
+            gateDriver = enteringPlayer.GetComponent<PG.CarController>();
+            rollingExit = 0f;
+            if (cityArrival && !cityArrival.isKinematic)
+            {
+                Vector3 v = cityArrival.velocity;
+                rollingExit = EntryCarry(Vector3.Dot(v,transform.forward),
+                    Vector3.Dot(v,enteringPlayer.forward),softCover);
+            }
             if (teleportDestination)
                 VRRacing.Desktop.R09Detail.PrepareArrival(teleportDestination.position,transitionDuration);
             VRRacing.Desktop.R161Trace.End("city.enter",VRRacing.Desktop.R161Trace.Now);
@@ -290,7 +357,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
             yield break;
         }
         else if (teleportDestination != null && playerTransform != null &&
-                 (!preserveRoadSpeed || enteringPlayer == playerTransform))
+                 (!(preserveRoadSpeed || CityGate) || enteringPlayer == playerTransform))
         {
             var rb = playerTransform.GetComponent<Rigidbody>();
             if (rb != null)
@@ -299,7 +366,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
                 // A slide is straightened at the exit. Do not convert a fall into a boost.
                 float speed = preserveRoadSpeed
                     ? Vector3.ProjectOnPlane(rb.velocity, transform.up).magnitude
-                    : 0f;
+                    : CityGate ? Mathf.Min(rollingExit, softCover ? 9f : 12f) : 0f;
                 rb.position = teleportDestination.position;
                 rb.rotation = teleportDestination.rotation;
                 rb.angularVelocity = Vector3.zero;
@@ -313,23 +380,19 @@ public class HollowRiftTeleportVR : MonoBehaviour
                 playerTransform.SetPositionAndRotation(teleportDestination.position, teleportDestination.rotation);
         }
 
-        // 恢复裂隙状态
-        transform.localScale = _initialScale;
-        if (_riftCoreMat != null)
-        {
-            if (_riftCoreMat.HasProperty(PropSpeed)) _riftCoreMat.SetFloat(PropSpeed, _initialBoilSpeed);
-            if (_riftCoreMat.HasProperty(PropBoilAmp)) _riftCoreMat.SetFloat(PropBoilAmp, _initialBoilAmp);
-        }
-
+        RestoreGate();
+        rollingExit = 0f;
+        gateDriver = null;
         yield return new WaitForSeconds(blackHoldDuration);
 
         // 黑屏平滑淡出恢复视野（SmoothStep 缓动曲线，VR 视野更柔和）
         _overlayMat.SetFloat(PropProgress, 0f);
         float fadeT = 0f;
-        while (fadeT < fadeOutDuration)
+        float reveal = softCover ? Mathf.Max(.68f, fadeOutDuration) : fadeOutDuration;
+        while (fadeT < reveal)
         {
             fadeT += Time.deltaTime;
-            float t = Mathf.Clamp01(fadeT / Mathf.Max(fadeOutDuration, 0.01f));
+            float t = Mathf.Clamp01(fadeT / Mathf.Max(reveal, 0.01f));
             _overlayMat.SetFloat(PropBlackout, Mathf.SmoothStep(1f, 0f, t));
             yield return null;
         }

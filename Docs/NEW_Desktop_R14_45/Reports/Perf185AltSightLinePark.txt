@@ -1,0 +1,14 @@
+R183 AI entries=84 exits=84 drivers=127 stages=5 peak=19.767 puffs=302
+R185 RACE gates=7 last=11.00 challenges=5 passes=0 defense=6 chase=0
+R167 TOW drafts=36 pulls=6 passes=4 brake=3 abort=32 block=3 clear=2 peak=2.440
+R164 RESULT Perf185AltSightLinePark stageMask=127 gates=14 launches=1 finished=True elapsed=643.388 slot=9 level=1 P=8 gap=11.815 pass=12 loss=16 chimes=26 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R166 HIT mode=1 attack=10 blocks=7 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=13565 mirrors=883 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=50 blocks=7 rubs=0 lift=195 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+STAGE City t=0 kmh=0.1 real=0.13
+STAGE Spiral t=1751 kmh=43.2 real=8.30
+STAGE Stone t=5141 kmh=121.8 real=16.39
+STAGE Exit t=6821 kmh=108.1 real=21.26
+STAGE Bridge t=7447 kmh=153.1 real=22.77
+STAGE Ocean t=8529 kmh=173.6 real=25.40
+STAGE Finale t=10993 kmh=138.9 real=32.47
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.01 chimes=1 ticks=13568 wall=38.69

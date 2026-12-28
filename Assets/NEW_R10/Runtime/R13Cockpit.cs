@@ -274,6 +274,9 @@ namespace VRRacing.Desktop
         public float WheelOffsetDegrees {get;private set;}
         public float CounterDegrees {get;private set;}
         float rackSpeed;
+        // NEW R14.45. Visual column compliance, never sent to a device.
+        public float RackDegrees {get;private set;}
+        float loadSpeed;
         G923DriverInput device;
         DriverInputRouter router;
         public int Variant=>id;
@@ -317,6 +320,7 @@ namespace VRRacing.Desktop
             device=car.GetComponent<G923DriverInput>();
             router=car.GetComponent<DriverInputRouter>();
             CounterDegrees=rackSpeed=0;
+            RackDegrees=loadSpeed=0;
             Gear=lastGear=car.CurrentGear;
             throttle=brake=hand=sign=0;rotary=Mathf.Clamp(Gear,-1,1);
             startGate=gate=PositionFor(Gear);pulse=1;duration=.2f;
@@ -371,14 +375,30 @@ namespace VRRacing.Desktop
                     CounterDegrees=Follow(CounterDegrees,goal,ref rackSpeed,vr?16:26,dt);
                     CounterDegrees=Mathf.Clamp(CounterDegrees,-span,span);
                 }else CounterDegrees=rackSpeed=0;
+                // The front contact patches unload progressively under slip.
+                // As front grip recovers, trail pulls the rim toward centre.
+                // Leave XR and physical wheels on their existing presentation.
+                if(!live||vr||physical||R164Course.Relocated||!chassis||chassis.isKinematic||
+                    (R161Flight.Current&&R161Flight.Current.LockVehicle)){
+                    RackDegrees=loadSpeed=0;
+                }else{
+                    float turn=Mathf.Clamp(input.Horizontal,-1,1);
+                    float weight=R169Effects.SteeringLoad(car);
+                    float load=Ease(.86f,1f,weight);
+                    float rolling=Ease(5f,42f,SpeedKph);
+                    float compliance=Mathf.Min(3.4f,limit*.021f);
+                    float force=-turn*rolling*compliance*(.24f+.76f*load);
+                    RackDegrees=Follow(RackDegrees,force,ref loadSpeed,25f,dt);
+                    RackDegrees=Mathf.Clamp(RackDegrees,-compliance,compliance);
+                }
                 float road=physical?0:(vr?.072f:.35f)*Mathf.Clamp(RoadPulse,-1,1);
-                float offset=Mathf.Clamp(CounterDegrees+road,-limit-expected,limit-expected);
+                float offset=Mathf.Clamp(CounterDegrees+RackDegrees+road,-limit-expected,limit-expected);
                 WheelOffsetDegrees=road;
                 if(Mathf.Abs(offset)>.0001f){
                     wheelVisual.localRotation*=Quaternion.AngleAxis(offset,Vector3.back);
                     SteeringDegrees+=offset;
                 }
-            }else CounterDegrees=rackSpeed=0;
+            }else CounterDegrees=rackSpeed=RackDegrees=loadSpeed=0;
             SpeedKph=chassis?chassis.velocity.magnitude*3.6f:car.CurrentSpeed*3.6f;
             RevFraction=Electric?0:Mathf.Clamp01(car.EngineRPM/Mathf.Max(1,car.MaxRPM));
             SpeedNeedle=Follow(SpeedNeedle,SpeedKph,ref needleSpeed,25,dt);

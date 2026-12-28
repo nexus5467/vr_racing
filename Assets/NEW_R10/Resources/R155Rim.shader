@@ -8,6 +8,7 @@ Shader "VRRacing/R155/Rims"
   _Finish("Stock / silver / carbon / bronze",Float)=0
   _Caliper("Red / yellow / blue / orange",Float)=0
   [HideInInspector] _R156Patch("Local ground plane and squeeze",Vector)=(0,1,0,0)
+  [HideInInspector] _R185Shear("Lateral tread deformation",Float)=0
   [HideInInspector] _R156Rotor("Disc heat, radius, flange, speed fade",Vector)=(0,.18,.235,0)
  }
  SubShader {
@@ -26,6 +27,7 @@ Shader "VRRacing/R155/Rims"
    CBUFFER_START(UnityPerMaterial)
     float _Gallery,_Bay,_Finish,_Caliper;
     float4 _R156Patch,_R156Rotor,_R175Use;
+    float _R185Shear;
    CBUFFER_END
 
    struct A {
@@ -60,11 +62,22 @@ Shader "VRRacing/R155/Rims"
      p.x+=sign(p.x)*min(.0085,.38*d)*bulge;
      // Preserve the three recessed water channels even along the flat patch.
      float channel=abs(p.x)<.071 && radius>.319 ? max(0,.325-radius):0;
+     // NEW R14.45. Keep the bead fixed. Shear along the ground tangent
+     // so the leaning tyre still touches the same plane. Preserve channel
+     // membership and local UVs as the tread translates under side load.
+     float invPlane=rcp(max(.22,dot(plane.yz,plane.yz)));
+     float invWall=rcp(max(.04,.316-_R156Rotor.z));
+     float radial=saturate((radius-_R156Rotor.z-.002)*invWall);
+     float amplitude=_R185Shear*patch;
+     float dx=amplitude*radial*radial*(3-2*radial);
+     normal.yz-=p.yz*(normal.x*amplitude*6*radial*(1-radial)*invWall/max(.1,radius));
+     p.x+=dx;
+     p.yz-=plane.yz*(dx*plane.x*invPlane);
      float overlap=d-.325-dot(p,plane)+channel;
      float softness=.0012+.00068*load;
      float ease=max(0,softness-abs(overlap));
      float lift=max(0,overlap)+ease*ease/(4*softness);
-     p.yz+=plane.yz*(max(lift,.13*d*bulge)/max(.22,dot(plane.yz,plane.yz)));
+     p.yz+=plane.yz*(max(lift,.13*d*bulge)*invPlane);
      float flatten=smoothstep(-softness,.0047,overlap)*smoothstep(.299,.323,radius);
      normal=lerp(normal,-plane,flatten*.95);
      normal.yz+=plane.yz*bulge*clamp((radius-crown)*16,-.24,.3)*d/.012;

@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>穿门与深海追逐 · NEW R14.45</title><style>
+*{box-sizing:border-box}body{background:#10191e;color:#f7fafb;font:16px/1.65 "Microsoft YaHei UI",sans-serif;margin:auto;width:min(1100px,92%);padding:5vh 0 10vh}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between;letter-spacing:1px;padding-bottom:16px;border-bottom:1px solid #30404b;font:600 14px/1.7 system-ui}
+h1{font-size:clamp(26px,4vw,54px);letter-spacing:1px;margin:26px 0 0}h2{font-size:24px;margin:36px 0 12px}header,b,a{color:#76e2ed}p{color:#bacbd3;max-width:850px;font-size:15px;margin:10px 0 18px}button,select{color:#e5f1f3;border:1px solid #415460;background:#182631;font:inherit;border-radius:6px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#78e5ce;border-color:#78e5ce;color:#092824}nav{gap:7px;margin:16px 0}details{border-top:1px solid #415460}summary{cursor:pointer;padding-top:12px}img,svg{width:100%;display:block}img{aspect-ratio:16/9;object-fit:contain;border-radius:6px}svg{margin:8px 0;background:#152229;border-radius:6px}.box{position:relative}.flag{position:absolute;left:14px;top:14px;background:#0b161dd9;padding:3px 14px;border-left:3px solid #73e4cb}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:15px;white-space:nowrap}th,td{padding:10px 7px;border-bottom:1px solid #31414b;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#a4b8c4}td:nth-child(3){color:#69e6cd}.scroll{overflow:auto}.links{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px}
+input{accent-color:#70e7dc;width:100%;margin:12px 0;cursor:pointer}header{font-size:13px}h1{font-size:clamp(25px,4vw,46px)}.rail{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}.rail span,output{font-variant-numeric:tabular-nums}.read{min-height:1.5em;color:#b9d0da}button:focus-visible{outline:3px solid #d6fff4}footer{border-top:1px solid #364751;margin:34px 0}#race{min-width:500px}nav button{font-size:15px}
+</style><header><span>VR RACING　 /　 NEW R14.45</span><span>驾驶位复测　·　团结引擎</span></header>
+<h1>穿过城市，追进深海</h1>
+<p>选择路线或过门方式，拖动滑块查看单目实拍。812 的两条海底路线均为挑战难度八车，PG86 另跑干地右路。舒适辅助组使用模拟 VR 保护。抽帧时镜面可能保留上一场景，可查看<a href="Frames/Mirror5.jpg">主相机连续渲染对照</a>。</p>
+<nav id="views"></nav>
+<div class="box"><img id="shot" alt="实拍驾驶位，选择场景可切换"><div class="flag" id="tag"></div></div>
+<div class="rail"><button id="prev" aria-label="上一帧">←</button><input type="range" id="pos" min="0" max="11" aria-label="画面位置"><button id="next" aria-label="下一帧">→</button></div>
+<output id="note" class="read"></output>
+<h2>海底附近还有对手吗？</h2>
+<p>按真实空间距离判定，剔除已隐藏的车辆和明确位于另一条支路的车辆。地形、座舱遮挡与视线方向仍会影响实际可见性。深色区域是 80 米范围以外。曲线最高显示 200 米。</p>
+<div class="line"><span style="color:#ffb977">━ R14.44 主路</span><b>━ R14.45 主路</b><span style="color:#aeacff">━ R14.45 支路</span></div>
+<svg id="chart" viewBox="0 0 850 254" role="img" aria-label="最近同路对手的实际空间距离"></svg>
+<div class="scroll"><table id="race"><thead><tr><th>场次</th><th>采样数</th><th>80 米内有车</th><th>最长空窗</th></tr></thead><tbody id="stats"></tbody></table></div>
+<h2>在转弯与刹车之间</h2>
+<p>F10 或长按左手柄 Y 约 1.2 秒切换模式。Soft VR 在连续弯之间逐渐释放边缘遮罩，急加速和重刹也会轻微渐暗。Bridge assist 还可走平桥。Standard 保留原来的座舱倾斜设置。个人转头与探身不加延时。</p>
+<p>过城市门时，入口前向速度按比例保留。可踩刹车继续减速。普通模式出口速度上限约 43 km/h，舒适辅助约 32 km/h。体验不适请停止使用头显。未验证实体头显双眼画面、佩戴感受及持续帧率。</p>
+<footer><div class="links"><a href="快速上手.txt">操作说明</a><a href="Reports/Ocean185.csv">海底车距</a><a href="Reports/Motion185.csv">惯性与声音</a><a href="Reports/Duels185.csv">攻防及过门</a><a href="Reports/Race.csv">全程赛果</a></div></footer>
+<script src="data.js"></script>
+<script>
+const el=id=>document.getElementById(id),rail=el('pos');
+const names=['海底 A · 左','海底 B · 右','海底 A · 舒适辅助','PG86 · 干地右路','穿门 · 普通','穿门 · 舒适辅助'];
+let active=0;
+const show=()=>{
+ const seat=['Left','Right','Shield','PG86','Left','Shield'][active],gate=active>=4,where=(gate?result.gate:result.sea)[+rail.value];
+ el('shot').src='Frames/'+seat+(gate?'Gate':'Sea')+where+'.jpg';
+ el('tag').textContent=names[active]+'　/　'+(gate?((where-1701)/20).toFixed(2)+' s':(where/1000).toFixed(2)+' km');
+ el('note').textContent=gate?'以车辆抵达出口为 0 秒。相邻画面取自不同渲染帧。':'该里程附近的同路最近车距约 '+result.readout[active][+rail.value]+'。数据按 0.2 秒采样。';
+ el('prev').disabled=rail.value==0;el('next').disabled=rail.value==rail.max;
+}
+names.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;el('views').append(b);
+ b.onclick=()=>{if((active>=4)!=(i>=4)){rail.max=(i>=4?result.gate:result.sea).length-1;rail.value=i>=4?3:5}
+ active=i;[...el('views').children].forEach((c,j)=>c.setAttribute('aria-pressed',j==i));show()}});
+rail.oninput=show;el('next').onclick=()=>{rail.stepUp();show()};el('prev').onclick=()=>{rail.stepDown();show()};
+rail.value=4;el('views').children[3].click();
+let svg='<rect x="58" y="141" width="766" height="80" fill="#1e4148"/>';
+for(const y of [0,40,80,120,160,200])svg+='<path d="M58 '+(221-y)+' H824" stroke="#455860"/><text fill="#bed0d9" x="10" y="'+(226-y)+'">'+y+'</text>';
+for(let j=14;j<=18;j++)svg+='<text fill="#bed0d9" x="'+(58+(j-13.3)*159.5-26)+'" y="245">'+j+' km</text>';
+result.chart.forEach((r,j)=>{svg+='<polyline stroke="'+['#ffb977','#69e6cd','#aeacff'][j]+'" stroke-width="2.6" fill="none" points="'+r.map(([s,v])=>(58+(s-13300)*.1595)+','+(221-Math.min(200,v))).join(' ')+'"/>'});
+el('chart').innerHTML=svg;
+el('stats').innerHTML=result.table.map(x=>'<tr>'+x.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+</script></html>

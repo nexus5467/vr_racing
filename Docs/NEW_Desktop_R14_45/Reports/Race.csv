@@ -1,0 +1,12 @@
+case,field,level,contact,weather,rank,seconds,finished,sides,rears,rubs,aiHits,slides,recovered,entries,exits,drivers,stages,peak,puffs
+Tour185NightFourEasyCalmPark,4,0,0,4,1,634.344,4,0,0,0,0,0,0,14,14,3,1,7.853,0
+Tour185NightSixParkRight,6,1,1,4,3,634.495,6,0,0,0,0,0,0,33,33,27,5,8.490,0
+Tour185NightProWildParkLeft,8,2,2,4,3,634.498,8,0,0,0,0,0,0,67,67,123,7,13.900,0
+Tour185WildRearPark,8,1,2,0,6,633.257,8,0,0,0,0,0,0,102,102,127,5,19.767,338
+Tour185HeavyWildPark,8,1,2,2,3,634.344,8,0,0,0,0,0,0,55,55,123,5,10.722,0
+Tour185AltNightProWildParkRight,8,2,2,4,3,633.445,8,0,0,0,0,0,0,67,67,123,7,13.900,0
+Tour185SoftShield185NightSixPark,6,1,1,4,3,634.394,6,0,0,0,0,0,0,19,19,27,1,3.905,0
+Tour185AltDryPark,8,1,1,0,8,643.388,8,0,0,0,0,0,0,84,84,127,5,19.767,302
+Tour185Slow184WildPark,8,1,2,0,8,676.293,8,0,0,0,0,0,0,74,74,127,5,19.767,216
+Tour185ProDryWildPark,8,2,2,0,8,633.344,8,0,0,0,0,0,0,99,99,127,7,21.250,336
+Tour185Slow184ProWildPark,8,2,2,0,8,675.564,8,0,0,0,0,0,0,83,83,127,5,21.250,224

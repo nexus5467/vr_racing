@@ -73,6 +73,8 @@ Shader "VRRacing/NEW_R145/Leviathan"
     half3 phosphor=SAMPLE_TEXTURE2D(_EmissionMap,sampler_EmissionMap,i.uv).rgb;
     float3 normal=normalize(i.n);
     float gloss=.35,metal=.14; float ridge179=0;
+    float3 facing185=normal;
+    float detail185=0,relief185=0;
     // The lowest tier and distant silhouettes use two samples and the original animated normals.
     [branch] if(_Water145.w<.5 && _Forward145.w>.001){
      float3 tangent=i.t.xyz-normal*dot(i.t.xyz,normal);
@@ -89,6 +91,14 @@ Shader "VRRacing/NEW_R145/Leviathan"
             pigment*=1+(.17*ridge179-.042*_Forward145.w);
             gloss=lerp(gloss,finish.a*_Smoothness,_Forward145.w)*(1-.23*ridge179);
      metal=lerp(metal,finish.r,_Forward145.w);
+     // The original tangent field separates the raised plates, their damp
+     // margins and the recessed pores. Preserve UV registration while swimming.
+     detail185=_Forward145.w*(1-smoothstep(55,146,metres));
+     relief185=detail185*saturate(.62*micro179+.54*abs(fine.y));
+     float pocket=detail185*saturate((1-fine.z)*2.6)*(.43+.57*(1-finish.a));
+     pigment*=1-.28*pocket;
+     gloss=saturate(gloss+.104*relief185-.20*pocket);
+
     }
     float3 sun=normalize(float3(-.34,.91,.23));
     float up=saturate(dot(normal,sun)*.67+.38);
@@ -105,6 +115,13 @@ Shader "VRRacing/NEW_R145/Leviathan"
     plate+=pigment*float3(.72,.98,1.14)*(.56+1.12*up);
     plate+=key*(.16*up*caustic*caustic*(1-.32*depth)+reflected*(.24+.56*metal));
     plate+=flank*(.091+.074*up+.07*encounter)*rim;
+    // Subsurface fill on the grazing side. Separate plate width from
+    // normal-map glints so an unlit edge does not turn into a bright outline.
+    float skinEdge185=1-saturate(dot(view,facing185));
+    float wrap185=saturate(.45-.55*dot(sun,facing185));
+    float shape185=skinEdge185*skinEdge185*wrap185;
+    plate+=flank*(.116*shape185*detail185+.055*relief185*(.40+.60*up));
+    plate+=key*(.119*relief185*highlight*highlight);
     // Cyan ridges and copper eye markings are separate channels of the source texture.
     float pulse=.51+.32*i.bands.x+.17*i.bands.y;
     float markings=max(phosphor.g,phosphor.b);
@@ -120,6 +137,11 @@ Shader "VRRacing/NEW_R145/Leviathan"
     float close=1-smoothstep(61,158,metres);
     float membrane=.64+.23*up+.21*rim+.08*metal+.068*caustic;
     glow*=lerp(1,membrane,close*smoothstep(.38,.93,markings));
+    // Film remains translucent around a recessed photophore. All terms
+    // use existing low-frequency bands and linear eye distance.
+    float halo185=markings*(1-saturate(markings));
+    glow+=gill*(.21*halo185*detail185*(.6+.4*i.bands.y));
+    glow*=1-.092*relief185;
     glow+=warm*phosphor.r*(.84+.35*i.bands.y);
     // Only the water between this surface and the eye contributes. Extinction increases
     // with dive depth, with longer blue transmission than red and a softer emissive falloff.
@@ -129,6 +151,8 @@ Shader "VRRacing/NEW_R145/Leviathan"
     float3 lightPath=exp2(-float3(1.73,.88,.78)*extinction);
     float upward=saturate(.42-view.y*.54);
     float3 water=_Fog145.rgb+lerp(float3(.003,.014,.028),float3(.011,.046,.092),upward)*(1-.32*depth);
+    float veil185=saturate(1-transmittance.b);
+    water+=key*(.024*upward*veil185*(.55+.45*depth));
     float3 colour=lerp(water,plate,transmittance)+glow*lightPath;
     return half4(colour,1);
    }

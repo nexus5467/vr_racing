@@ -12,6 +12,13 @@ namespace VRRacing.Desktop
         public OceanCreaturePatrol Companion {get;private set;}
         public OceanLeviathanEncounter Primary {get;private set;}
         public int Calls=>voices.Count;
+        // NEW R14.45. Listener-relative diagnostics. Bearing is a signed
+        // projection on the right axis, not a second stereo pan control.
+        public float CabinMix=>voices.CabinMix;
+        public float CallBearing=>voices.CallBearing;
+        public float CallLevel=>voices.CallLevel;
+        public float CallDistance=>voices.CallDistance;
+        XrViewDirector acousticView;
         public float Channel {get;private set;}
         public bool InWater=>moving&&Companion&&Primary;
         public float NearA {get;private set;}
@@ -84,6 +91,7 @@ namespace VRRacing.Desktop
         }
         void Start(){
             mix=FindObjectOfType<R09Soundscape>();
+            acousticView=FindObjectOfType<XrViewDirector>();
             if(!driver){var sw=FindObjectOfType<PlayerVehicleSwitcher>();if(sw)Bind(sw.CurrentCar);}
         }
         void OnDisable(){
@@ -243,7 +251,12 @@ namespace VRRacing.Desktop
             Wake=Vector4.Lerp(Wake,new Vector4(local.x,local.y,local.z,shade),smooth);
             Scatter=Vector3.Lerp(Scatter,glint,smooth);
             abyss.Tick(p,Time.time,Ease(0,90,-p.y),NearA,NearB);
-            voices.Tick(p,dt,NearA,NearB,mix?mix.FXLevel:.53f);
+            // Actor progression uses the car centre. Distance and spatial
+            // diagnostics use the current camera, including seated head turns.
+            var ear=acousticView?acousticView.ActiveCamera:null;
+            bool inside=acousticView&&(acousticView.XrActive||acousticView.DesktopCockpit);
+            voices.Tick(p,dt,NearA,NearB,mix?mix.FXLevel:.53f,
+                ear?ear.transform:driver.transform,inside,R174Detail.PlayerSlot==0);
         }
     }
 }

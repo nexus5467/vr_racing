@@ -1,0 +1,24 @@
+{
+  "run": "Perf185AltSightLinePark",
+  "hardware": "i7-12650H, RTX 4060 Laptop GPU, D3D11",
+  "size": [
+    1600,
+    900
+  ],
+  "samples": 13568,
+  "seaSamples": 2464,
+  "seaMedianMs": 2.771,
+  "seaP99Ms": 5.249,
+  "mirrorUpdates": 169,
+  "mirrorByEighth": [
+    18,
+    23,
+    23,
+    21,
+    23,
+    22,
+    20,
+    19
+  ],
+  "over200": false
+}

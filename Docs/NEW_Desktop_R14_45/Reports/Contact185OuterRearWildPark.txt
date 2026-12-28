@@ -1,0 +1,14 @@
+STAGE City t=0 kmh=0.1 real=0.15
+STAGE Spiral t=1689 kmh=43.1 real=2.82
+STAGE Stone t=5023 kmh=123.4 real=7.84
+STAGE Exit t=6688 kmh=108.9 real=10.25
+STAGE Bridge t=7302 kmh=154.6 real=11.07
+STAGE Ocean t=8368 kmh=176.1 real=12.57
+STAGE Finale t=10822 kmh=140.3 real=16.07
+R183 AI entries=102 exits=102 drivers=127 stages=5 peak=19.767 puffs=338
+R185 RACE gates=7 last=11.00 challenges=6 passes=0 defense=9 chase=0
+R167 TOW drafts=15 pulls=7 passes=1 brake=12 abort=14 block=20 clear=5 peak=2.280
+R164 RESULT Contact185OuterRearWildPark stageMask=127 gates=14 launches=1 finished=True elapsed=633.349 slot=0 level=1 P=6 gap=2.266 pass=6 loss=6 chimes=14 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R166 HIT mode=2 attack=11 blocks=37 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=33 blocks=37 rubs=0 lift=193 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13361 wall=19.38
