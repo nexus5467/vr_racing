@@ -276,6 +276,11 @@ Shader "VRRacing/NewR10/Enamel" {
        lit+=clear*R178Mica(paint,mica178,micro,facing,edge,metal,
           .56*(fill+direct*key)+min(env,2)*.33)*(1-lip);
     }
+    [branch] if(!wheel&&fine>0&&_R10Capture.w==0){
+       float shell182=(_R155Layer>1.5&&_R155Layer<3.5)?step(410.0/2048.0,frac(i.uv.y)):1;
+       spec=R182Polish(spec,uv,dx,dy,fine*clear*(1-lip)*shell182,
+                       .62*(fill+direct*key)+.38*min(env,2),facing,edge,footprint);
+    }
     lit+=wheel?spec/(1+.42*max(spec.x,max(spec.y,spec.z))):R156Shoulder(spec);
     lit*=ao*lerp(1,.55+.45*smoothstep(.06,.53,body.y),active);
     if(_Finish.w>.5)lit=R156DoorFold(lit,i.local);

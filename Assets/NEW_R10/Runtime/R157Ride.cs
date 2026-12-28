@@ -34,7 +34,7 @@ namespace VRRacing.Desktop
         struct Corner {
             public PG.Wheel wheel;
             public WheelCollider collider;
-            public float damper,current,previous,baseRate,rate;
+            public float damper,current,previous,baseRate,rate,stroke;
             public bool loaded;
         }
         readonly Corner[] wheels=new Corner[4];
@@ -91,8 +91,11 @@ namespace VRRacing.Desktop
                 ref var c=ref wheels[i];
                 var w=c.collider;
                 bool contact=w.enabled&&w.isGrounded;
+                // Share the exact current stroke with the matching road sample.
+                // Re-read every physics step, including changes after a reset.
+                if(contact)c.stroke=w.suspensionDistance;
                 float travel=c.wheel.SuspensionPos;
-                float velocity=contact&&c.loaded?(travel-c.previous)*w.suspensionDistance/dt:0;
+                float velocity=contact&&c.loaded?(travel-c.previous)*c.stroke/dt:0;
                 c.previous=travel;c.loaded=contact;
                 float speed=Mathf.Abs(velocity);
                 float scale=1;

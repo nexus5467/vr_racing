@@ -1,0 +1,24 @@
+R176 Hide 512x512 linear shared
+R178 cabin id=0 controls=198 wheel=13796
+R174 812 lock seated 231 vertices
+R174 812 R174Driver vertices=82852 triangles=153178
+R181 overlap matched=31 inactive=31 checked=216
+R181 shops atlas=1024 rows=14,8,10,7,6,10,9,4 signs=68 parcels=26 addedTriangles=1312
+R180 planters=26 benches=26 leafBlades=364 furnishingTriangles=2028
+R179 kerbs=786 drains=33 grips=68 addedTriangles=2720
+R177 City canopy=216 blades=68 uprights=702 faces=39160
+R172 city upper=486 shops=216 trim=39160 ridges=10752
+R177 rear ready race=True lamps=28800 aero=51574
+R177 rear tier race=True near=True
+R174 TIER drive tick=115 slot=0 k=1 body=153178 wheels=25856 draw=25856 cabin=False near=6 mid=1 far=0 limit=6 swaps=6 ai=192162
+R173 WAKE tick=151 width=512 segments=238 mask=FFFFFFFF frames=58 bodies=6
+R172 ACTIVE tick=175 tier=3 mode=0 valid=False input=1600x900 output=1600x900 size=1600x900 msaa=2 local=17 mirrors=0 wet=173 cars=4
+R173 WAKE tick=222 width=512 segments=190 mask=FFFFFFFF frames=129 bodies=4
+R173 WAKE tick=300 width=512 segments=178 mask=FFFFFFFF frames=207 bodies=2
+R174 TIER drive tick=330 slot=0 k=1 body=153178 wheels=25856 draw=25856 cabin=False near=6 mid=1 far=0 limit=6 swaps=10 ai=209264
+R175 DISC tick=330 slot=0 texture=True wear=0.110216,0.110643,0.109562,0.110164
+R170 DATA slot=0 mode=4 checks=2072 yields=0 sprays=1119 ai=2184 wipes=23 long=0.7228 water=1.000 drainage=0.5890 practice=False
+ROUND BENCH done=True
+R178 ROAD first=91 last=377 baseline=512 target=400 runs=6 city=160 mountain=0 forest=0 peakPopulation=9250 peakPending=2 stops=1 external=0 restored=512
+R177 REEF handled=0 enabled=0 deferred=0 reached=0 checks=1 seeks=0 hidden=0 unresolved=0
+R177 rear tier race=True near=False

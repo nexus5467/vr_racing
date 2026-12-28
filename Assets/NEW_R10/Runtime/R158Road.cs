@@ -56,8 +56,9 @@ namespace VRRacing.Desktop
         void RoadUpdate(float dt){
             if(!chassis)chassis=GetComponent<Rigidbody>();
             float speed=chassis.velocity.magnitude;
-            bool skip=(chassis.position-previousCenter).sqrMagnitude>36||Mathf.Abs(speed-previousSpeed)>12;
-            previousCenter=chassis.position;previousSpeed=speed;
+            var center=chassis.position;
+            bool skip=(center-previousCenter).sqrMagnitude>36||Mathf.Abs(speed-previousSpeed)>12;
+            previousCenter=center;previousSpeed=speed;
             float moving=Mathf.Clamp01((speed-.58f)*.22f);
             float run=Mathf.Min(1,speed/34);
             int mask=0,hits=0;
@@ -66,18 +67,19 @@ namespace VRRacing.Desktop
                 ref var tr=ref tracks[i];
                 var wh=wheels[i].wheel;
                 var contact=wh.GetHit;
-                if(skip||!wheels[i].loaded||!contact.collider){
+                var ground=contact.collider;
+                if(skip||!wheels[i].loaded||!ground){
                     tr.valid=false;continue;
                 }
-                if(tr.ground!=contact.collider){
-                    tr.source=Classify(contact.collider);
-                    tr.ground=contact.collider;tr.valid=false;
+                if(tr.ground!=ground){
+                    tr.source=Classify(ground);
+                    tr.ground=ground;tr.valid=false;
                 }
                 if(mask==0)Road=tr.source;
                 mask|=1<<i;
                 float g=Grain[(int)tr.source];
                 float cell=JointCell(tr.source,contact.point);
-                float rate=wh.SuspensionPosDiff*wheels[i].collider.suspensionDistance/dt;
+                float rate=wh.SuspensionPosDiff*wheels[i].stroke/dt;
                 float force=Mathf.Clamp(contact.force/(9.81f*Mathf.Max(10,wheels[i].collider.sprungMass)),0,2);
                 float edge=0;
                 if(tr.valid&&moving>0){

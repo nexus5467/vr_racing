@@ -1,0 +1,245 @@
+[BuildTools] result=Succeeded, scenes=4, size=1923MB, errors=0, time=00:00:33.1394144
+Build log time UTC 2026-12-28T06:14:29.218354+00:00
+R162 reef export total=493 replacements=493 copies=493 verts=5794267 already=0 skipped=0
+R163 shared ocean textures 110
+R177Rear present in player assembly
+R177Parked present in player assembly
+R177Fair present in player assembly
+R177Dial present in player assembly
+R176Coach present in player assembly
+R176Studio present in player assembly
+R175Coach present in player assembly
+R175Crystal present in player assembly
+R174Body present in player assembly
+R174Detail present in player assembly
+R173Gallery present in player assembly
+R173Wake present in player assembly
+R172Quality present in player assembly
+R172Reflections present in player assembly
+R172Optics present in player assembly
+R172City present in player assembly
+R171Event present in player assembly
+R171Night present in player assembly
+R171ABS present in player assembly
+R171Wipers present in player assembly
+R170Transit present in player assembly
+R170Glass present in player assembly
+R170Weather present in player assembly
+R170Rain present in player assembly
+R169Thermal present in player assembly
+R169Effects present in player assembly
+R168Drift present in player assembly
+R168Polish present in player assembly
+R167Grip present in player assembly
+R167BodyDamage present in player assembly
+R166Impact present in player assembly
+R165StartGate present in player assembly
+R164Race present in player assembly
+R164RaceHud present in player assembly
+R164RaceCues present in player assembly
+R164Span present in player assembly
+R164Finish present in player assembly
+R164Navigator present in player assembly
+R163ReefPages present in player assembly
+R163Models present in player assembly
+R162Rivals present in player assembly
+R162Sprint present in player assembly
+R161Flight present in player assembly
+R161FlightAudio present in player assembly
+R161Harbor present in player assembly
+R161Isles present in player assembly
+R161Trace present in player assembly
+R160Quality present in player assembly
+R160Scatter present in player assembly
+R159RoadLight present in player assembly
+R12Coach present in player assembly
+R158Samples present in player assembly
+R13Cockpit present in player assembly
+R157Synth present in player assembly
+R157Powertrain present in player assembly
+R157Ride present in player assembly
+R146Motor present in player assembly
+R148Door present in player assembly
+R156Profiles present in player assembly
+R155Garage present in player assembly
+R10Fleet present in player assembly
+R155Aero present in player assembly
+R155Wheels present in player assembly
+R155Paint present in player assembly
+R164 buffered span visuals 612
+get_PeakTyreC present in player assembly
+get_PeakDiscC present in player assembly
+get_PeakSqueal present in player assembly
+get_ParallelRuns present in player assembly
+get_SweepCorrections present in player assembly
+get_RepeatContacts present in player assembly
+get_DraftPassCount present in player assembly
+get_PlayerDents present in player assembly
+get_CounterInput present in player assembly
+RivalStrike present in player assembly
+CheckContact present in player assembly
+Unsettle present in player assembly
+get_ContactLevel present in player assembly
+get_SideHitCount present in player assembly
+get_RearCount present in player assembly
+get_PeakSlip present in player assembly
+SetGridTorque present in player assembly
+ResolveDuel present in player assembly
+get_StartSignal present in player assembly
+get_Finishers present in player assembly
+get_FieldSize present in player assembly
+get_ArrivalBays present in player assembly
+R165 shared reef materials 151
+QA runner names absent from player assembly
+R177Outlet.bytes included
+R177Ruby.bytes included
+R177ParkedData.bytes included
+R177Parked.shader included
+R177Dial.bytes included
+R177Fair.bytes included
+R177DialFinish.shader included
+R176Hide.bytes included
+R176CoachData.bytes included
+R176CoachTrim.shader included
+R175CoachData.bytes included
+R175Mould.bytes included
+R175Crystal.shader included
+R175CrystalData.bytes included
+R174Studio.bytes included
+R174Driver.bytes included
+R174Rims.bytes included
+R174Horizon0.bytes included
+R174Horizon4.bytes included
+R173Wake.shader included
+R172Ridge.shader included
+R171Wiper.shader included
+R171Glow.shader included
+R170Mist.shader included
+R11Rain.shader included
+R11Cloud.shader included
+R169Rubber.shader included
+R169Smoke.shader included
+R168Polish.bytes included
+R166PG86.bytes included
+R166S34.bytes included
+R166Impact.shader included
+R164FinishPier.bytes included
+R164Finish.shader included
+R164Line.bytes included
+R163Rally.bytes included
+R163Fastback.bytes included
+R163HarborMist.shader included
+R163HarborVeil.bytes included
+R162Rival.shader included
+R162Pack.bytes included
+R161Waymark.bytes included
+R161Cliffs.bytes included
+R161Waymark.shader included
+R161Harbor.shader included
+R160Highlands.bytes included
+R160Mist.shader included
+R160Solid.shader included
+Highland.shader included
+R146Facade.shader included
+R10Street.shader included
+TrackSurface.shader included
+NEW_R08/Shaders/Surface.shader included
+R152Front.shader included
+R152Tail.shader included
+R152FrontOptics.bytes included
+R152TailFit.bytes included
+R147Hall.shader included
+R11Lens.shader included
+R12Finish.shader included
+R12Cabins.bytes included
+R155Rim.shader included
+R10Kit.bytes included
+R156Glass.shader included
+R13Screen.shader included
+R10Mirror.shader included
+R13Mirror.shader included
+R151Mirror.shader included
+R08Windscreen.shader included
+R155Aero.shader included
+R155AeroData.bytes included
+R147Finish.shader included
+R10Enamel.shader included
+R158Voice00.bytes included
+R158Voice01.bytes included
+R158Voice02.bytes included
+R158Voice03.bytes included
+R158Voice04.bytes included
+R158Voice05.bytes included
+R158Voice06.bytes included
+R158Voice07.bytes included
+R158Voice08.bytes included
+R158Voice09.bytes included
+R158Voice10.bytes included
+R158Voice11.bytes included
+VRRacing_Data/Plugins/x86_64/GalleryRT173.dll SHA256 052cee856e3a275739ba0c3b8dccfc885937b719a7863cc3ea231f9efefe4f5a
+nvngx_dlss.dll SHA256 6a12400beedef26ad8a3baca8dde2c6a5859942ce9ae14f78a07f7a87f883321
+NVTuanjiePlugin.dll SHA256 966860043c4dfbdb9eb61940a7c8e7412d3cef90de949bc575d3619a19bc6d8b
+VRRacing_Data/Managed/UnityEngine.NVIDIAModule.dll SHA256 c6e7110e68d1b96d40dadbc3993b636854e798f3253ce4d7eed8599b52511df6
+Entry smoke: room capture idle outside 6.63 m (start distance 7.77 m); localized RT active.
+Near gallery check in instrumented game: environment survey active at display 0; glass active; shared grain 512x512.
+Assembly-CSharp.dll SHA256 f49e6aa184e441c08607de29552bc6168e6d7c48645b8597448d064c79dce17e
+R176 Hide 512x512 linear shared
+R158 812 retired donor projectors
+R156 812 retired four donor pipes
+R159 fitted inner floor
+R175 Crystal covers=True source=330/329 windscreen=True
+R155 rally guards fitted
+R176 Coach slot=9 gallery=True faces=5964 anchorMM=0.062
+R177 panel PG86_Body gallery=True moved=771 normals=763 anchors=791/875
+R175 Coach PG86_Bumper_B_1 moved=321 normals=310 total=848 adjustedBase=68 maxMM=4.9311 frozen=10 limited=0
+R175 Coach PG86_Bumper_F_2 moved=652 normals=538 total=2311 adjustedBase=0 maxMM=0.0005 frozen=0 limited=0
+R175 Coach PG86_Hood_2 moved=172 normals=170 total=793 adjustedBase=0 maxMM=0.0112 frozen=0 limited=0
+R177 panel PG86_Trunk gallery=True moved=456 normals=462 anchors=526/526
+R175 Coach PG86_Wing_L moved=185 normals=179 total=592 adjustedBase=20 maxMM=6.3235 frozen=6 limited=0
+R175 Coach PG86_Wing_R moved=187 normals=181 total=588 adjustedBase=20 maxMM=6.3108 frozen=6 limited=0
+R177 COACH slot=9 gallery=True panels=2 moved=1227 normals=1225 cabin=3376
+R176 Coach slot=10 gallery=True faces=3892 anchorMM=0.001
+R177 panel G34_Body gallery=True moved=751 normals=753 anchors=787/863
+R177 panel G34_Bumper_B_3 gallery=True moved=551 normals=515 anchors=607/613
+R177 panel G34_Bumper_F_2 gallery=True moved=918 normals=828 anchors=1142/1145
+R177 panel G34_Hood_2 gallery=True moved=156 normals=152 anchors=156/198
+R177 panel G34_Trunk gallery=True moved=311 normals=258 anchors=457/457
+R177 panel G34_Wing_L gallery=True moved=196 normals=187 anchors=197/216
+R177 panel G34_Wing_R gallery=True moved=196 normals=187 anchors=197/216
+R177 COACH slot=10 gallery=True panels=7 moved=3079 normals=2880 cabin=3616
+R176 Coach slot=11 gallery=True faces=4420 anchorMM=0.057
+R177 panel GMS_4x4_Body gallery=True moved=1394 normals=1371 anchors=1529/1776
+R177 panel GMS_4x4_Bumper_Front gallery=True moved=900 normals=922 anchors=924/924
+R177 panel GMS_4x4_Hood gallery=True moved=138 normals=136 anchors=138/138
+R177 panel GMS_4x4_Trunk gallery=True moved=80 normals=123 anchors=201/228
+R177 COACH slot=11 gallery=True panels=4 moved=2512 normals=2552 cabin=2408
+R155 812 aero fitted, vertices=34720 race=False
+R155 fitted 0 hall=True rim=0 hidden=12 front=0.360 rear=0.369
+R155 stand 0 paint=1 wheels=True spec=0/0/0/1
+R155 fitted 1 hall=True rim=1 hidden=4 front=0.350 rear=0.360
+R155 stand 1 paint=1 wheels=True spec=0/1/0/0
+R155 fitted 2 hall=True rim=2 hidden=4 front=0.345 rear=0.345
+R155 stand 2 paint=1 wheels=True spec=0/2/0/2
+R155 fitted 3 hall=True rim=3 hidden=4 front=0.330 rear=0.355
+R155 stand 3 paint=1 wheels=True spec=0/3/0/0
+R155 fitted 4 hall=True rim=4 hidden=4 front=0.290 rear=0.290
+R155 stand 4 paint=1 wheels=True spec=0/4/0/1
+R155 fitted 5 hall=True rim=5 hidden=4 front=0.325 rear=0.325
+R155 stand 5 paint=1 wheels=True spec=0/5/0/3
+R155 fitted 6 hall=True rim=6 hidden=4 front=0.335 rear=0.350
+R155 stand 6 paint=1 wheels=True spec=0/6/0/0
+R155 fitted 7 hall=True rim=7 hidden=4 front=0.330 rear=0.355
+R155 stand 7 paint=1 wheels=True spec=0/7/0/0
+R155 fitted 8 hall=True rim=8 hidden=4 front=0.335 rear=0.350
+R155 stand 8 paint=1 wheels=True spec=0/8/0/0
+R155 fitted 9 hall=True rim=9 hidden=12 front=0.320 rear=0.320
+R155 stand 9 paint=1 wheels=True spec=0/9/0/0
+R155 fitted 10 hall=True rim=10 hidden=12 front=0.340 rear=0.340
+R155 stand 10 paint=1 wheels=True spec=0/10/0/2
+R155 fitted 11 hall=True rim=11 hidden=8 front=0.400 rear=0.400
+R155 stand 11 paint=1 wheels=True spec=0/11/0/0
+R147 showroom ready exhibits=12
+R177 rear ready race=False lamps=28800 aero=51574
+R150 display ready CAB3 1
+R150 display ready CAB3 0
+xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE

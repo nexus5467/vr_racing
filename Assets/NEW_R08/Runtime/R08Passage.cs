@@ -101,8 +101,18 @@ namespace VRRacing.Finale
         // the renderer is disabled. Restore on a reverse seek as well as on exit.
         Sector stagedBridge;
         int stageCursor;
+        // NEW R14.42. Only retire remote, static bridge meshes on the deep
+        // approach. Leave active exceptions, moving renderers and audio for
+        // the exact gate frame. A seek back discards both the cursor and list.
+        readonly List<Renderer> bridgeCheck=new List<Renderer>(512);
+        Vector3 deepEye,firstEye;
+        int skipped;
+        bool CanUseBridgeIndex(Sector sector,Vector3 entry){
+            return sector==stagedBridge && stageCursor>0 &&
+                   (entry-deepEye).sqrMagnitude<512f*512f;
+        }
         void Coast(Vector3 at){
-            if(!hideEarlierScenery||at.x>-8020 || at.y>-38){
+            if(!hideEarlierScenery||at.x>-8020 || at.y>-38 || at.x< -8920 || Mathf.Abs(at.z+760)>400 || at.y< -280){
                 if(stagedBridge!=null)ReleaseStaged();
                 return;
             }
@@ -110,23 +120,41 @@ namespace VRRacing.Finale
                 var bridge=SceneManager.GetSceneByName("Bridge_Standalone");
                 if(!bridge.IsValid()||!sectors.TryGetValue(bridge.handle,out var target)||!target.ready)return;
                 stagedBridge=target;
-                stageCursor=0;
+                stageCursor=0;firstEye=at;
             }
+            if((firstEye-at).sqrMagnitude>1100f*1100f){ReleaseStaged();return;}
             var list=stagedBridge.render;
-            int end=Mathf.Min(list.Count,stageCursor+40);
+            deepEye=at;
+            int end=Mathf.Min(list.Count,stageCursor+52);
             for(;stageCursor<end;stageCursor++){
                 var r=list[stageCursor];
-                if(!r||r.enabled||r.forceRenderingOff)continue;
-                r.forceRenderingOff=true;
-                hidden.Add(r);
+                if(!r)continue;
+                if(!r.enabled&&!r.forceRenderingOff){
+                    r.forceRenderingOff=true;
+                    hidden.Add(r);
+                    continue;
+                }
+                // R09Detail cannot unhide a static piece beyond its largest
+                // 1.1 * (1050 + 138 + 25) m range. Allow the rest of the
+                // approach, including the portal displacement, before skipping.
+                if(r is MeshRenderer && r.forceRenderingOff &&
+                   r.bounds.SqrDistance(firstEye)>3100f*3100f){
+                    skipped++;
+                    continue;
+                }
+                bridgeCheck.Add(r);
             }
         }
         void ReleaseStaged(){
-            stagedBridge=null;stageCursor=0;
+            stagedBridge=null;stageCursor=skipped=0;bridgeCheck.Clear();
             foreach(var r in hidden)if(r)r.forceRenderingOff=false;
             hidden.Clear();
         }
-        void Hide(Scene s)
+        void Mask(Renderer r){
+            if(!r||r.forceRenderingOff)return;
+            r.forceRenderingOff=true;hidden.Add(r);
+        }
+        void Hide(Scene s,Vector3 entry=default)
         {
             if(!Earlier(s))return;
             if(!sectors.TryGetValue(s.handle,out var sector))
@@ -140,10 +168,12 @@ namespace VRRacing.Finale
                 sector.ready=true;
             }
             // Keep the check for enabled exceptions and late arrivals.
-            foreach(var r in sector.render){
-                if(!r||r.forceRenderingOff)continue;
-                r.forceRenderingOff=true;hidden.Add(r);
+            bool staged=CanUseBridgeIndex(sector,entry);
+            if(staged){
+                foreach(var r in bridgeCheck)Mask(r);
+                VRRacing.Desktop.R161Trace.End("finale.prechecked",VRRacing.Desktop.R161Trace.Now,skipped);
             }
+            for(int i=staged?stageCursor:0;i<sector.render.Count;i++)Mask(sector.render[i]);
             foreach(var a in sector.sound){
                 if(!a||a.mute)continue;
                 a.mute=true;muted.Add(a);
@@ -193,7 +223,7 @@ namespace VRRacing.Finale
                 if(!Inside){Restore();return;}
                 VRRacing.Desktop.R161Trace.End("finale.prepared",t0,hidden.Count);
                 last=q;
-                if(hideEarlierScenery)for(int i=0;i<SceneManager.sceneCount;i++)Hide(SceneManager.GetSceneAt(i));
+                if(hideEarlierScenery)for(int i=0;i<SceneManager.sceneCount;i++)Hide(SceneManager.GetSceneAt(i),t.position);
                 VRRacing.Desktop.R161Trace.End("finale.switch",t0,hidden.Count);
             }
             if(!Inside)return;

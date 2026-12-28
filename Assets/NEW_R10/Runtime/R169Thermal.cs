@@ -172,8 +172,9 @@ namespace VRRacing.Desktop
                 else{
                     p.Grounded=true;p.Point=hit.point;p.Normal=hit.normal;
                     p.Forward=hit.forwardDir;p.Velocity=body.GetPointVelocity(p.Point);
-                    float force=Mathf.Clamp(hit.force,0,Mathf.Max(1,wc.sprungMass)*22.6f);
-                    p.Load=force/Mathf.Max(1,wc.sprungMass*9.81f);
+                    float sprung=wc.sprungMass;
+                    float force=Mathf.Clamp(hit.force,0,Mathf.Max(1,sprung)*22.6f);
+                    p.Load=force/Mathf.Max(1,sprung*9.81f);
                     R170Weather.Contact(i,Slot,p.Point,speed,p.Load,soft,dt);
                     float across=Vector3.Dot(hit.sidewaysDir,p.Velocity);
                     float rolling=Mathf.Abs(Vector3.Dot(p.Forward,p.Velocity));

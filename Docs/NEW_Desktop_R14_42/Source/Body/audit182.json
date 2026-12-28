@@ -1,0 +1,64 @@
+{
+  "R174Studio": {
+    "prior_vertex": 29690,
+    "prior_face": 2376,
+    "vertex_both": 0,
+    "face_index_both": 0
+  },
+  "R174Driver": {
+    "prior_vertex": 15267,
+    "prior_face": 1490,
+    "vertex_both": 0,
+    "face_index_both": 0
+  },
+  "lip": {
+    "0.15": {
+      "peak_slope": 0.3844545819773042,
+      "area_mm": 2.2933333333210153,
+      "old_centre_step": 0.0,
+      "new_centre_step": 0.0
+    },
+    "0.5": {
+      "peak_slope": 0.37906691927739866,
+      "area_mm": 2.2933333333522645,
+      "old_centre_step": 0.0,
+      "new_centre_step": 0.0
+    },
+    "1": {
+      "peak_slope": 0.36278895738052264,
+      "area_mm": 2.293333333347919,
+      "old_centre_step": 0.03614794262295087,
+      "new_centre_step": 0.0
+    },
+    "2": {
+      "peak_slope": 0.3138517869497618,
+      "area_mm": 2.29333333332525,
+      "old_centre_step": 0.1662194275618375,
+      "new_centre_step": 0.0
+    },
+    "4": {
+      "peak_slope": 0.22157527770537297,
+      "area_mm": 2.293333333338493,
+      "old_centre_step": 0.24798634639889197,
+      "new_centre_step": 3.151255519452667e-07
+    },
+    "8": {
+      "peak_slope": 0.12444077384368296,
+      "area_mm": 2.2933333333325487,
+      "old_centre_step": 0.19377279598646036,
+      "new_centre_step": 1.1052421074853048e-07
+    },
+    "16": {
+      "peak_slope": 0.0426024913701981,
+      "area_mm": 2.293333333333445,
+      "old_centre_step": 0.127272940606152,
+      "new_centre_step": 1.830637913258215e-08
+    },
+    "32": {
+      "peak_slope": 0.011545149579166247,
+      "area_mm": 2.293333333333352,
+      "old_centre_step": 0.07444847479783206,
+      "new_centre_step": 2.4609630583372066e-09
+    }
+  }
+}

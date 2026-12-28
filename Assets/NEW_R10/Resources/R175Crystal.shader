@@ -74,13 +74,21 @@ Shader "VRRacing/Showroom/812 optical shells" {
     }
     float s=saturate((i.local.y-.874)/.394);
     float margin=min(.76*(.802-.209*s-abs(i.local.x-.002)),min(i.local.y-.876,1.276-.062*i.local.x*i.local.x-i.local.y));
-    float band=screen*(1-smoothstep(.007,.031+max(.0006,fwidth(margin)),margin));
+    float edgePixel182=max(.0006,fwidth(margin));
+    float band=screen*(1-smoothstep(.007,.031+edgePixel182,margin));
+    // NEW R14.42. Thin bevel at the frit edge. Reflected brightness
+    // follows the existing bay capture rather than a painted border.
+    float width182=.0016+.68*edgePixel182;
+    float bevel182=screen*saturate(1-abs(margin-.028)/width182)*(.0016/width182);
+    float glint182=(.045+.11*fresnel)*(bevel182+.64*rim*screen)*(1-.71*inside);
     float absorption=1-exp2(-lerp(.026,.092,screen)*path);
     float alpha=saturate(lerp(absorption+fresnel*(1-absorption),.62,rim));
     alpha=lerp(alpha,.83,band);
     float3 tint=lerp(float3(.019,.038,.050),float3(.015,.059,.067),screen);
     float3 c=lerp(tint*absorption+env*fresnel*(1-inside*.54),float3(.022,.077,.083)+env*(.25+.22*fresnel),rim);
     c=lerp(c,float3(.007,.013,.019)+env*fresnel*.34,band);
+    c+=env*float3(.81,.972,1)*glint182;
+    alpha+=glint182*(1-alpha);
     // Trace a ray through the finite slab. Project its lateral
     // displacement onto the camera plane; never pull from offscreen.
     // The opaque input excludes the shell itself. The ordinary premultiplied

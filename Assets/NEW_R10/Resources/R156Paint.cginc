@@ -89,6 +89,38 @@ float3 R178Mica(float3 pigment,float2 flakes,float resolve,float alignment,
  float3 tint=lerp(sqrt(saturate(pigment)),float3(1,.953,.893),colour);
  return radiance*tint*(film*film)*(.0037*colour+.146*small*angular*angular);
 }
+// NEW R14.42. Short buffing trails in the top film, in closed mesh metres.
+// Jitter the centres and vary arc length within each 84 mm patch. The
+// filtered second trace and its ends lie inside the cell even at max width.
+// The scratch redistributes the specular return only, never the base colour.
+float3 R182Polish(float3 spec,float2 uv,float2 dx,float2 dy,float resolve,
+                 float3 incident,float facing,float edge,float angularFootprint){
+    float pixelSq=max(dot(dx,dx),dot(dy,dy));
+    float fade=resolve*(1-smoothstep(.00000025,.00000256,pixelSq))*
+                       (1-smoothstep(.00012,.0025,angularFootprint));
+    [branch] if(fade>.002){
+        float2 tile=uv*(1/.084);
+        float2 cell=floor(tile);
+        float3 hash=frac(cell.xyx*float3(.1031,.11369,.13787)+float3(.43,.19,.81));
+        hash+=dot(hash,hash.yzx+19.19);
+        float3 seed=frac((hash.xxy+hash.yzz)*hash.zyx);
+        float2 q=(frac(tile)-.5)*.084+(seed.xy-.5)*.017;
+        float r=length(q);
+        float path=r-(.018+.009*seed.z);
+        float2 axis=seed.yz-.5;
+        axis*=rsqrt(max(.0001,dot(axis,axis)));
+        float taper=smoothstep(.69+.16*seed.x,.986,dot(q,axis)/max(.001,r));
+        float width=.00018+.76*sqrt(pixelSq);
+        float2 dist=abs(float2(path,path-.00088-.0019*seed.x));
+        float2 trail=saturate(1-dist/width)*(.00018/width);
+        float amount=(trail.x+.58*seed.y*trail.y)*fade*taper*(1-edge*edge);
+        // Reflect broad off-axis light into the polished track. Remove
+        // intensity from a narrow specular core instead of drawing white lines.
+        float spread=saturate(.16+.84*facing*facing);
+        spec+=amount*(min(incident,1.8)*(.087*spread)-spec*.29);
+    }
+    return spec;
+}
 float3 R156Shoulder(float3 spec){
     return spec/(1+.43*max(spec.x,max(spec.y,spec.z)));
 }

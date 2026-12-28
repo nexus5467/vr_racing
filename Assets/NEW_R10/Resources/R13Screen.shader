@@ -67,7 +67,11 @@ Shader "VRRacing/R13/Windscreen"
     float3 sky=_R144Sky.rgb;
     float light=saturate(_R144Bounce.w)*(1-saturate(_R144Sky.w));
     float spread=min(1.6,19*length(fwidth(ray)));
-    float3 reflected=R10Env(ray,(door?1.19:2.36)+spread);
+    // NEW R14.42. The bonded edge resolves a thin, clearer sky return.
+    // Fade the band by its true aperture footprint. Reuse the existing route lookup
+    // and leave the centre of the windscreen and the economy path unchanged.
+    float reveal182=(economy?0:1)*border*(1-seal);
+    float3 reflected=R10Env(ray,(door?1.19:2.36)+spread-reveal182*(door?.26:.71));
     // Captures already contain dusk and the submarine tunnel. Do not
     // tint them twice. Limit contrast on the front viewing axis.
     float mask=door?1:saturate(.12+.69*outer+.48*top+.34*border);
@@ -79,6 +83,8 @@ Shader "VRRacing/R13/Windscreen"
     // driver's sight line attenuate the outside probe (it contains no cabin).
     float fres=door?.31*pair:.005+mask*.123*pair;
     fres+=.041*top+.026*outer+.02*border;
+    float edge182=(.024+.073*pair)*reveal182;
+    fres+=edge182*(.58+.42*lamina);
     float tint=(bike?.23:door?.032:.01)*path+.052*top+.039*border;
     // A restrained interior return above the lower edge, fading before the road.
     float low=door?0:1-smoothstep(.022,.15,fraction.y);
@@ -101,6 +107,7 @@ Shader "VRRacing/R13/Windscreen"
     alpha=lerp(alpha,.91,seal);
     alpha+=polish*.059+lamina*.099;
     col+=lamina*float3(.021,.078,.072)*(.44+.56*light);
+    col+=reflected*(reveal182*polish*.19);
     if(door)p=float2(i.body.z,i.body.y);
     [branch] if(_R170Film.x>.001||_R170Film.w>.5){
      float water=_R170Film.x,blade=0,glint=0,residue=0;

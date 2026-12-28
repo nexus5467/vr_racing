@@ -115,16 +115,23 @@ Shader "VRRacing/R155/Rims"
      float2 radial=i.local.yz/max(.01,radius);
      float hand=sign(i.local.x);
      float3 tangentWS=TransformObjectToWorldDir(float3(0,-radial.y,radial.x)*hand);
-     float3 radialWS=TransformObjectToWorldDir(float3(0,radial));
+     // Radial relief lies in the sidewall plane. Across the crown use
+     // the axle instead, since its radial direction is already the normal.
+     float3 radialWS=TransformObjectToWorldDir(type<3.5?float3(0,radial):float3(1,0,0));
      float2 distortion=0;
      [branch] if(fine*detailed*motion*_R175Use.z>.002){
       // Continuous at the angle wrap: eleven repetitions per revolution.
-      float2 uv=float2(angle*11,(radius+.22*width)*3.8);
+      // NEW R14.42. The tread crosses the crown, so radial projection
+      // would stretch one grain row over the full width of a flat block.
+      float mould182=type<3.5?(radius+.22*width):i.local.x*.86+radius*.14;
+      float2 uv=float2(angle*11,mould182*3.8);
       float level=clamp(log2(pixel*1830),0,4);
       float grit=SAMPLE_TEXTURE2D_LOD(_R175Mould,sampler_R175Mould,uv,level).a-.5;
       float nib=SAMPLE_TEXTURE2D_LOD(_R175Mould,sampler_R175Mould,uv.yx*float2(1.93,2),level+.72).a-.5;
       float fineWeight=fine*detailed*motion;
-      pigment*=1+fineWeight*(.48*grit+.31*nib);
+      float pore182=smoothstep(.12,.34,-grit-.53*nib);
+      pigment*=1+fineWeight*(.55*grit+.36*nib-.18*pore182);
+      gloss-=.049*pore182*fineWeight;
       gloss+=fineWeight*(.16*grit-.1*nib);
       distortion=float2(grit,nib)*(.18*fineWeight);
      }
@@ -154,7 +161,20 @@ Shader "VRRacing/R155/Rims"
       float divider=abs(abs(phase-quarter*.25)-.097);
       float marker=(1-smoothstep(.0006,.00158+pixel/radius,divider))*
                    (1-smoothstep(.03,.14,abs(wall-.55)))*motion;
-      pigment*=1+nearby*(.23*bead+.45*marker)-fine*.13*rib;
+      // A bead tucked below the flange, a low satin shoulder, and
+      // 72 small vent witnesses around the mould. Pitch closes at +/- pi.
+      float clamped182=1-smoothstep(.001,.008,radius-_R156Rotor.z);
+      float satin182=smoothstep(.67,.84,wall)*(1-smoothstep(.91,1.08,wall));
+      pigment*=1+nearby*(.23*bead+.45*marker-.39*clamped182+.075*satin182)-fine*.13*rib;
+      gloss+=nearby*(.032*satin182-.04*clamped182);
+      float fineWeight182=fine*detailed*motion;
+      [branch] if(fineWeight182>.002){
+       float2 dot182=float2((frac(phase*72+.5)-.5)*radius*.08726646,radius-.300);
+       float vent182=1-smoothstep(.00038,.00097+pixel*.51,length(dot182));
+       float pit182=vent182*fineWeight182*(.001/(.001+pixel*.51));
+       pigment*=1-.41*pit182;
+       distortion+=dot182*(pit182*129);
+      }
       pigment+=float3(.026,.027,.028)*relief;
       gloss+=nearby*.066*bead+.105*relief;
      }else{
@@ -165,7 +185,13 @@ Shader "VRRacing/R155/Rims"
       float cut=1-smoothstep(.042,.083+pixel*10,block);
       float crossCut=abs(frac(angle*92-width*6.9)-.5);
       float sipe=1-smoothstep(.025,.083+pixel*21,crossCut);
-      pigment*=1+nearby*lerp(-.032,.06-.65*cut,motion)-motion*fine*sipe*.28;
+      // Rubber burnishes on the high lands and stays matte down in the
+      // three recessed drains. Preserve that separation at high RPM.
+      float land182=smoothstep(.320,.3248,radius)*(1-shoulder);
+      float scrub182=land182*saturate(.40+.36*_R175Use.y);
+      pigment*=1+nearby*lerp(-.032,.06-.65*cut,motion)-motion*fine*sipe*.28
+                +detailed*(.13*scrub182-.09*(1-land182));
+      gloss+=detailed*.064*scrub182;
       gloss*=1-.67*cut*nearby*motion;
       // The centre grooves are in the mesh. Only add the mould cut
       // normal to the blocks, leaving their water channels intact.
@@ -180,7 +206,10 @@ Shader "VRRacing/R155/Rims"
     }
     [branch] if(type>4.5 && type<5.5){
      float outer=_R156Rotor.y;
-     float track=saturate((radius/outer-.59)/.395);
+     // R155RimData and both R174Rims LODs all stop 3 mm inside the
+     // nominal disc radius. Fit both limits of the actual annular face.
+     float sweep182=outer*.41-.003;
+     float track=saturate((radius-outer*.59)/sweep182);
      float edge=1-smoothstep(.0,.115,min(track,1-track));
      float heat=_R156Rotor.x;
      // The outer swept band warms first. A narrow bronze temper line spreads
@@ -205,9 +234,15 @@ Shader "VRRacing/R155/Rims"
       // A polished pad path, scoring and a cooler unwiped peripheral lip.
       // The bedding parameter integrates each rotor's own brake work.
       float pad=smoothstep(.018,.135,track)*(1-smoothstep(.88,.986,track));
-      float scoring=sin(radius*2698+sin(radius*423)*1.8)*(1-smoothstep(.00046,.00135,pixel));
-      float finePass=sin(radius*5960+scoring*.34)*(1-smoothstep(.00018,.00068,pixel));
-      float trackWear=sin(radius*735+sin(radius*73));
+      // NEW R14.42. Two grooves on the swept face, each referenced to
+      // the actual pad width. Fade before they pass the spatial Nyquist
+      // limit. These are rings and stay put even as the drilled holes spin.
+      float band182=min(abs(track-.367),abs(track-.752))*sweep182;
+      float width182=.00057+pixel*.58;
+      float groove182=saturate(1-band182/width182)*(.00057/width182)*fine*(.53+.47*use);
+      float scoring=sin(radius*2698+sin(radius*423)*1.8)*(1-smoothstep(.00041,.00113,pixel));
+      float finePass=sin(radius*5960+scoring*.34)*(1-smoothstep(.00017,.00052,pixel));
+      float trackWear=sin(radius*735+sin(radius*73))*(1-smoothstep(.0016,.00385,pixel));
       float scratches=(.122*scoring+.067*finePass)*(.73+use);
       float runout=sin(angle*18.8495559+track*3)*motion;
       float wear=pad*use;
@@ -215,7 +250,14 @@ Shader "VRRacing/R155/Rims"
                detailed*(scratches+.122*wear+.076*runout*wear);
       pigment*=lerp(float3(1,1,1),float3(.84,.70,.57),use*(1-pad)*.79);
       gloss+=detailed*(.11*pad+scratches*.49+.097*wear-.074*(1-pad));
-      satin=pad*specMask*nearby;
+      // Dark transfer film accumulates unevenly inside the swept track.
+      // The two corroded lips meet the brighter metal along a fine ridge.
+      float lip182=min(abs(track-.075),abs(track-.942))*sweep182;
+      float rim182=saturate(1-lip182/(.0013+pixel*.48))*fine;
+      float deposit182=saturate(.46-.48*trackWear+.18*runout)*wear;
+      pigment*=1+detailed*(.19*rim182-.30*groove182-.17*deposit182);
+      gloss+=detailed*(.057*rim182-.141*groove182-.082*deposit182);
+      satin=pad*specMask*nearby*(1-.49*groove182);
      }
      pigment*=1-.32*edge;
      pigment*=lerp(half3(1,1,1),half3(1.19,.81,.52),smoothstep(.045,.30,warm));

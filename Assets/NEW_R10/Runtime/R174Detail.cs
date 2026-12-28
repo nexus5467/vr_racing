@@ -158,7 +158,12 @@ namespace VRRacing.Desktop
                 var rival=grid[i];var pos=rival.transform.position;
                 float d=Mathf.Min((eye-pos).sqrMagnitude,(origin-pos).sqrMagnitude);
                 distances[i]=d;
-                float score=rival.Near?.74f*d:d;
+                // NEW R14.42. Prevent a pair following side by side on
+                // the grid from exchanging detailed meshes every few frames.
+                // A car inside six metres retains raw proximity priority.
+                bool gridClose=R164Course.Ready && R164Course.PlayerStage==0 &&
+                    R164Course.PlayerMetres<193 && d>36;
+                float score=rival.Near?(gridClose?.64f:.74f)*d:d;
                 int j=count++;
                 while(j>0&&priority[j-1]>score){
                     priority[j]=priority[j-1];sorted[j]=sorted[j-1];j--;

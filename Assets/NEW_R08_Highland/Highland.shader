@@ -168,20 +168,30 @@ Shader "VRRacing/NewR08/Highland"
        strataAO*=1-.23*fern-.16*seam*(1-chips);
        rimStone*=.56+.91*chips;
        [branch] if(_R160Quality>.5 && d<224 && _R171Night.x<.98){
-         // Subordinate calcite seams are restrained to exposed rock.
-         // Fade by projected footprint as well as view range.
+         // NEW R14.42. Broken bedding has a dark foot and a chalk lip.
+         // Use the existing mineral and wash fields for correlated breaks.
+         float rangeFade=(1-smoothstep(86,224,d))*(1-smoothstep(.64,.98,_R171Night.x));
+         float faceFade=rangeFade*readable;
          float fracture=bed*3.21+.57*drain+.142*streak+.08*fleck;
          float width=max(.002,fwidth(fracture));
-         float close=readable*(1-smoothstep(86,224,d))*(1-smoothstep(.04,.29,width));
-         close*=1-smoothstep(.64,.98,_R171Night.x);
+         float close=faceFade*(1-smoothstep(.04,.29,width));
          float lip=frac(fracture)-.5;
          float crack=1-smoothstep(.014,.048+width,abs(lip));
          float vein=1-smoothstep(.008,.032+width,abs(lip-.068));
          float level=close*smoothstep(.19,.74,streak+.19*fleck);
-         rock*=1+level*(.31*vein-.37*crack);
-         strataAO*=1-.14*level*crack;
-         // An offset highlight on one edge reads as relief when passing.
+         float scarp=level*(.37*vein-.49*crack);
+         rock*=1+scarp;
+         strataAO*=1-.18*level*crack;
          rimStone+=.49*level*vein;
+         // Fines collect on flatter ledges; wet joints retain cooler mineral colour.
+         // Use the opposite side of the same strike to lift the normal in daylight.
+         float sill=rangeFade*saturate(shoulder+.67*shelf)*(.41+.59*gully);
+         float fines=sill*smoothstep(.16,.79,.71*patch+.53*dapple-.23*chips);
+         float3 earth=lerp(float3(.195,.123,.069),float3(.068,.067,.054),saturate(_R146Atlas.w+.48*water));
+         rock=lerp(rock,earth*(.58+.66*fleck),fines*.81);
+         green=saturate(green*(1-.48*fines)+sill*.23*moss*chips);
+         strataAO*=1-.17*fines-.13*faceFade*runoff;
+         n=normalize(n+(lift-surface*dot(surface,lift))*(.54*scarp));
        }
       }
       base=lerp(rock,plant,green*(_Mode>1.5?.39:1));

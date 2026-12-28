@@ -29,7 +29,10 @@ Shader "VRRacing/R156/Laminated shell"
     float path=rsqrt(.567+.433*nv*nv);
     float3 r=reflect(-v,n);
     float spread=dot(fwidth(r),float3(1,1,1));
-    float3 site=R10Env(r,1.04+min(2.07,spread*17));
+    // NEW R14.42. The outside glass uses the angular silhouette because
+    // donor UV atlases do not contain the measured R13 aperture distances.
+    float bevel182=smoothstep(.42,.86,1-nv)*(1-smoothstep(.026,.125,spread));
+    float3 site=R10Env(r,1.04+min(2.07,spread*17)-.29*bevel182);
     float3 sky=max(_R144Sky.rgb,.035);
     float day=saturate(_R144Bounce.w)*(1-saturate(_R144Sky.w));
     float3 horizon=sky*(.11+.26*smoothstep(-.19,.64,r.y));
@@ -37,7 +40,7 @@ Shader "VRRacing/R156/Laminated shell"
     // Absorption acts on transmitted light only. A neutral reflected
     // sky is visible at grazing angles, with a cooler transmitted cabin.
     float absorption=1-exp2(-.253*path);
-    float ratio=min(.78,pair);
+    float ratio=min(.78,pair+.056*bevel182*(1-pair));
     float alpha=ratio+(1-ratio)*absorption;
     float3 green=float3(.006,.031,.04)*(.3+.68*sky);
     float3 c=green*((1-ratio)*absorption)+reflected*ratio*float3(.89,.98,1.015);

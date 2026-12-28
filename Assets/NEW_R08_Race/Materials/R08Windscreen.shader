@@ -96,13 +96,17 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     alpha=saturate(alpha+.56*absorb+.15*reveal);
     float glossMip=.88+min(1.95,length(fwidth(ray))*19);
     if(_R10Capture.x+_R10Capture.y>.5){
-     float3 reflected=R10Env(TransformObjectToWorldDir(ray),glossMip+cabinSide*.86);
+     // NEW R14.42. Catch the environment along the exposed laminate
+     // behind the black frit using the existing route lookup.
+     float polish182=(1-smoothstep(.048,.109,edge))*step(_R10Capture.w,.001);
+     float3 reflected=R10Env(TransformObjectToWorldDir(ray),glossMip+cabinSide*.86-.43*polish182);
      reflected=reflected*(.44+.59*light)+.44*_R144Bounce.rgb;
      // Two interface reflections, combined before alpha blending.
      float outer=min(.78,2*fres/(1+fres))+.054*topTint;
      reflected*=float3(.92,.99,1.035)*1.08;
      float inner=.004+(.014+.11*fres)*fringe+.03*topTint+.013*abs(u);
-     float amount=lerp(outer,inner,cabinSide)*saturate(1-seal);
+     float light182=(.021+.074*fres+.041*reveal)*polish182;
+     float amount=(lerp(outer,inner,cabinSide)+light182)*saturate(1-seal);
      alpha*=1-amount;
      tint=(tint*alpha+reflected*amount)/max(.012,alpha+amount);
      alpha=saturate(alpha+amount);

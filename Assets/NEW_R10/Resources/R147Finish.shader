@@ -472,6 +472,10 @@ Shader "VRRacing/R147/Showroom enamel"{
      float broad=exp2(-7*abs(filmRay.y-.29))*smoothstep(.08,.68,bodyHeight);
          spec+=float3(.012,.016,.023)*broad*(.56+.44*edge);
      }
+     // Protect non-painted hardware on the two shared rally atlases.
+     float shell182=(_R155Layer>1.5&&_R155Layer<3.5)?step(410.0/2048.0,frac(i.uv.y)):1;
+     spec=R182Polish(spec,uv,dx,dy,fine*clear*shell182,
+                      irradiance*.62+min(env,2)*.38,facing,edge,footprint);
      lit+=R156Shoulder(spec);
     }else if(rubber||hide){
      // Diffuse rubber and fabric have a broad grazing response. They do not
@@ -531,8 +535,19 @@ Shader "VRRacing/R147/Showroom enamel"{
       float frame=1-smoothstep(.012,width,abs(frac((pane.y+8.95)/1.5+.5)-.5));
       float sky=span*(1-frame*.035/width)*(.43+.57*saturate(pane.x*.29));
       float3 wall=float3(.23,.44,.71)*sky;
+      // NEW R14.42. The active bay already has a parallax-correct hall
+      // capture. Only its nearby windows resolve the reflected vehicles.
+      // Leave the fallback analytical wall available on every other stand.
+      float grazing182=1-saturate(abs(dot(geometric,view)));
+      float window182=R176Weight(bayData.xz)*closeUp*step(.14,_Tint.a);
+      float spread182=length(fwidth(ray));
+      [branch] if(window182>.001){
+       float3 room182=R176Room(i.p,ray,.67+min(2.45,spread182*75));
+       float view182=window182*(.54+.37*grazing182);
+       wall=lerp(wall,room182*1.13+wall*.26,view182);
+      }
       // Account for source-alpha blending so the lamps survive at normal incidence.
-      float slope=1-saturate(abs(dot(geometric,view)));
+      float slope=grazing182;
       float glint=Pow4(slope);
       spec+=closeUp*(wall*(.35+.31*slope)+env*(.122+.19*glint));
       spec+=float3(.014,.041,.047)*glint*closeUp;

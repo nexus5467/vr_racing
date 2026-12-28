@@ -112,6 +112,10 @@ namespace VRRacing.Desktop
             if(kind==11)return tier==0?674:tier==1?890:1120;
             return tier==0?93:tier==1?147:214;
         }
+        // NEW R14.42. Long storefronts and upper window strips wrap corners.
+        // A sphere pays for their diagonal again at the short end. Use the
+        // actual box for the short-range trims, never the road or skyline.
+        static bool MeasureBox(int kind)=>kind==0||kind==5||(kind>=9&&kind<=12);
         void RefreshTiles(Vector3 pos,int tier,bool inside){
             searchPoint=pos;searchTier=tier;searchHarbour=inside;nearbyCount=0;
             foreach(var b in blocks){
@@ -122,9 +126,9 @@ namespace VRRacing.Desktop
                     if(b.shown||boat)nearby[nearbyCount++]=b;
                     continue;
                 }
-                bool box=b.kind>=9&&b.kind<=12;
+                bool box=MeasureBox(b.kind);
                 float far=b.kind==8?930:b.kind==5?181:b.kind==6?298:b.kind==7?234:b.kind==0?212:520;
-                b.range=box?Cutoff(b.kind,tier):b.reach+far*(tier==0?.72f:1);
+                b.range=b.kind>=9&&b.kind<=12?Cutoff(b.kind,tier):(box?0:b.reach)+far*(tier==0?.72f:1);
                 // Enclose the box in its existing bounding sphere. The extra
                 // metre covers floating-point roundoff at world-scale offsets.
                 float span=b.range+(box?b.reach:0)+SearchStep+1;
@@ -160,7 +164,7 @@ namespace VRRacing.Desktop
                 else if(inside)show=false;
                 else{
                     float radius=b.range+(b.kind>=5&&b.shown?16:0);
-                    float distance=b.kind>=9&&b.kind<=12?b.box.SqrDistance(pos):(pos-b.center).sqrMagnitude;
+                    float distance=MeasureBox(b.kind)?b.box.SqrDistance(pos):(pos-b.center).sqrMagnitude;
                     show=distance<radius*radius;
                 }
                 if(show!=b.shown){

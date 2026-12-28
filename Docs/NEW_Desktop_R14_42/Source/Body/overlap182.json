@@ -1,0 +1,188 @@
+{
+  "R174Studio": {
+    "tested_faces": 14444,
+    "checks": {
+      "paint": {
+        "AABB_pairs": 56586,
+        "contacts_now": 2485,
+        "new": 0
+      },
+      "R10-1": {
+        "AABB_pairs": 787,
+        "contacts_now": 75,
+        "new": 0
+      },
+      "R10-4": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-6": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-7": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-8": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-9": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R155": {
+        "AABB_pairs": 62,
+        "contacts_now": 11,
+        "new": 0
+      },
+      "R152front": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R152TailFit": {
+        "AABB_pairs": 6,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R177Ruby": {
+        "AABB_pairs": 7,
+        "contacts_now": 0,
+        "new": 0
+      }
+    },
+    "door": {
+      "moving_changed": 2632,
+      "static_changed": 11812,
+      "yaw_deg": {
+        "0": {
+          "AABB_pairs": 484,
+          "contacts_now": 311,
+          "new": 0
+        },
+        "0.5": {
+          "AABB_pairs": 210,
+          "contacts_now": 1,
+          "new": 0
+        },
+        "1": {
+          "AABB_pairs": 149,
+          "contacts_now": 1,
+          "new": 0
+        },
+        "3": {
+          "AABB_pairs": 76,
+          "contacts_now": 0,
+          "new": 0
+        },
+        "6": {
+          "AABB_pairs": 4,
+          "contacts_now": 0,
+          "new": 0
+        },
+        "11": {
+          "AABB_pairs": 0,
+          "contacts_now": 0,
+          "new": 0
+        },
+        "18": {
+          "AABB_pairs": 0,
+          "contacts_now": 0,
+          "new": 0
+        },
+        "26": {
+          "AABB_pairs": 0,
+          "contacts_now": 0,
+          "new": 0
+        },
+        "36": {
+          "AABB_pairs": 0,
+          "contacts_now": 0,
+          "new": 0
+        },
+        "46": {
+          "AABB_pairs": 0,
+          "contacts_now": 0,
+          "new": 0
+        },
+        "55": {
+          "AABB_pairs": 0,
+          "contacts_now": 0,
+          "new": 0
+        },
+        "63": {
+          "AABB_pairs": 0,
+          "contacts_now": 0,
+          "new": 0
+        }
+      }
+    }
+  },
+  "R174Driver": {
+    "tested_faces": 8250,
+    "checks": {
+      "paint": {
+        "AABB_pairs": 40461,
+        "contacts_now": 2018,
+        "new": 0
+      },
+      "R10-1": {
+        "AABB_pairs": 787,
+        "contacts_now": 75,
+        "new": 0
+      },
+      "R10-4": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-6": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-7": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-8": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R10-9": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R155": {
+        "AABB_pairs": 27,
+        "contacts_now": 5,
+        "new": 0
+      },
+      "R152front": {
+        "AABB_pairs": 0,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R152TailFit": {
+        "AABB_pairs": 6,
+        "contacts_now": 0,
+        "new": 0
+      },
+      "R177Ruby": {
+        "AABB_pairs": 7,
+        "contacts_now": 0,
+        "new": 0
+      }
+    }
+  }
+}

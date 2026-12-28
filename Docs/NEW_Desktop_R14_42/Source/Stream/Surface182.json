@@ -1,0 +1,635 @@
+{
+  "units": "mm",
+  "rims": [
+    {
+      "style": 0,
+      "lod": 0,
+      "radiusNominal": 193,
+      "innerMeasured": 113.86608,
+      "outerMeasured": 190.00429,
+      "maxError": 0.004287,
+      "radii182": [
+        119.57975,
+        141.80971,
+        171.11976,
+        185.58446
+      ]
+    },
+    {
+      "style": 0,
+      "lod": 1,
+      "radiusNominal": 193,
+      "innerMeasured": 113.86552,
+      "outerMeasured": 190.00391,
+      "maxError": 0.004475,
+      "radii182": [
+        119.57975,
+        141.80971,
+        171.11976,
+        185.58446
+      ]
+    },
+    {
+      "style": 0,
+      "lod": 2,
+      "radiusNominal": 193,
+      "innerMeasured": 113.86711,
+      "outerMeasured": 190.0,
+      "maxError": 0.002888,
+      "radii182": [
+        119.57975,
+        141.80971,
+        171.11976,
+        185.58446
+      ]
+    },
+    {
+      "style": 1,
+      "lod": 0,
+      "radiusNominal": 156,
+      "innerMeasured": 92.03702,
+      "outerMeasured": 153.00377,
+      "maxError": 0.003765,
+      "radii182": [
+        96.612,
+        114.41232,
+        137.88192,
+        149.46432
+      ]
+    },
+    {
+      "style": 1,
+      "lod": 1,
+      "radiusNominal": 156,
+      "innerMeasured": 92.03706,
+      "outerMeasured": 153.0,
+      "maxError": 0.002942,
+      "radii182": [
+        96.612,
+        114.41232,
+        137.88192,
+        149.46432
+      ]
+    },
+    {
+      "style": 1,
+      "lod": 2,
+      "radiusNominal": 156,
+      "innerMeasured": 92.03859,
+      "outerMeasured": 153.0,
+      "maxError": 0.001412,
+      "radii182": [
+        96.612,
+        114.41232,
+        137.88192,
+        149.46432
+      ]
+    },
+    {
+      "style": 2,
+      "lod": 0,
+      "radiusNominal": 179,
+      "innerMeasured": 105.60642,
+      "outerMeasured": 176.0018,
+      "maxError": 0.003576,
+      "radii182": [
+        110.88925,
+        131.44313,
+        158.54328,
+        171.91738
+      ]
+    },
+    {
+      "style": 2,
+      "lod": 1,
+      "radiusNominal": 179,
+      "innerMeasured": 105.60654,
+      "outerMeasured": 176.00178,
+      "maxError": 0.003458,
+      "radii182": [
+        110.88925,
+        131.44313,
+        158.54328,
+        171.91738
+      ]
+    },
+    {
+      "style": 2,
+      "lod": 2,
+      "radiusNominal": 179,
+      "innerMeasured": 105.61,
+      "outerMeasured": 176.00231,
+      "maxError": 0.002314,
+      "radii182": [
+        110.88925,
+        131.44313,
+        158.54328,
+        171.91738
+      ]
+    },
+    {
+      "style": 3,
+      "lod": 0,
+      "radiusNominal": 196,
+      "innerMeasured": 115.63741,
+      "outerMeasured": 193.00362,
+      "maxError": 0.003617,
+      "radii182": [
+        121.442,
+        144.03112,
+        173.81472,
+        188.51312
+      ]
+    },
+    {
+      "style": 3,
+      "lod": 1,
+      "radiusNominal": 196,
+      "innerMeasured": 115.63459,
+      "outerMeasured": 193.00488,
+      "maxError": 0.005408,
+      "radii182": [
+        121.442,
+        144.03112,
+        173.81472,
+        188.51312
+      ]
+    },
+    {
+      "style": 3,
+      "lod": 2,
+      "radiusNominal": 196,
+      "innerMeasured": 115.6353,
+      "outerMeasured": 193.0,
+      "maxError": 0.004697,
+      "radii182": [
+        121.442,
+        144.03112,
+        173.81472,
+        188.51312
+      ]
+    },
+    {
+      "style": 4,
+      "lod": 0,
+      "radiusNominal": 148,
+      "innerMeasured": 87.31355,
+      "outerMeasured": 145.00595,
+      "maxError": 0.006455,
+      "radii182": [
+        91.646,
+        108.48856,
+        130.69536,
+        141.65456
+      ]
+    },
+    {
+      "style": 4,
+      "lod": 1,
+      "radiusNominal": 148,
+      "innerMeasured": 87.31685,
+      "outerMeasured": 145.00506,
+      "maxError": 0.005061,
+      "radii182": [
+        91.646,
+        108.48856,
+        130.69536,
+        141.65456
+      ]
+    },
+    {
+      "style": 4,
+      "lod": 2,
+      "radiusNominal": 148,
+      "innerMeasured": 87.31998,
+      "outerMeasured": 145.00272,
+      "maxError": 0.002721,
+      "radii182": [
+        91.646,
+        108.48856,
+        130.69536,
+        141.65456
+      ]
+    },
+    {
+      "style": 5,
+      "lod": 0,
+      "radiusNominal": 172,
+      "innerMeasured": 101.47786,
+      "outerMeasured": 169.00445,
+      "maxError": 0.004446,
+      "radii182": [
+        106.544,
+        126.25984,
+        152.25504,
+        165.08384
+      ]
+    },
+    {
+      "style": 5,
+      "lod": 1,
+      "radiusNominal": 172,
+      "innerMeasured": 101.48,
+      "outerMeasured": 169.00467,
+      "maxError": 0.004668,
+      "radii182": [
+        106.544,
+        126.25984,
+        152.25504,
+        165.08384
+      ]
+    },
+    {
+      "style": 5,
+      "lod": 2,
+      "radiusNominal": 172,
+      "innerMeasured": 101.48,
+      "outerMeasured": 169.00018,
+      "maxError": 0.000181,
+      "radii182": [
+        106.544,
+        126.25984,
+        152.25504,
+        165.08384
+      ]
+    },
+    {
+      "style": 6,
+      "lod": 0,
+      "radiusNominal": 187,
+      "innerMeasured": 110.32614,
+      "outerMeasured": 184.00333,
+      "maxError": 0.003865,
+      "radii182": [
+        115.85525,
+        137.36689,
+        165.72984,
+        179.72714
+      ]
+    },
+    {
+      "style": 6,
+      "lod": 1,
+      "radiusNominal": 187,
+      "innerMeasured": 110.32809,
+      "outerMeasured": 184.0035,
+      "maxError": 0.0035,
+      "radii182": [
+        115.85525,
+        137.36689,
+        165.72984,
+        179.72714
+      ]
+    },
+    {
+      "style": 6,
+      "lod": 2,
+      "radiusNominal": 187,
+      "innerMeasured": 110.32875,
+      "outerMeasured": 184.0,
+      "maxError": 0.00125,
+      "radii182": [
+        115.85525,
+        137.36689,
+        165.72984,
+        179.72714
+      ]
+    },
+    {
+      "style": 7,
+      "lod": 0,
+      "radiusNominal": 190,
+      "innerMeasured": 112.09541,
+      "outerMeasured": 187.00288,
+      "maxError": 0.004587,
+      "radii182": [
+        117.7175,
+        139.5883,
+        168.4248,
+        182.6558
+      ]
+    },
+    {
+      "style": 7,
+      "lod": 1,
+      "radiusNominal": 190,
+      "innerMeasured": 112.1,
+      "outerMeasured": 187.00433,
+      "maxError": 0.004333,
+      "radii182": [
+        117.7175,
+        139.5883,
+        168.4248,
+        182.6558
+      ]
+    },
+    {
+      "style": 7,
+      "lod": 2,
+      "radiusNominal": 190,
+      "innerMeasured": 112.09648,
+      "outerMeasured": 187.00554,
+      "maxError": 0.005536,
+      "radii182": [
+        117.7175,
+        139.5883,
+        168.4248,
+        182.6558
+      ]
+    },
+    {
+      "style": 8,
+      "lod": 0,
+      "radiusNominal": 168,
+      "innerMeasured": 99.1161,
+      "outerMeasured": 165.00293,
+      "maxError": 0.003904,
+      "radii182": [
+        104.061,
+        123.29796,
+        148.66176,
+        161.17896
+      ]
+    },
+    {
+      "style": 8,
+      "lod": 1,
+      "radiusNominal": 168,
+      "innerMeasured": 99.11921,
+      "outerMeasured": 165.00497,
+      "maxError": 0.00497,
+      "radii182": [
+        104.061,
+        123.29796,
+        148.66176,
+        161.17896
+      ]
+    },
+    {
+      "style": 8,
+      "lod": 2,
+      "radiusNominal": 168,
+      "innerMeasured": 99.11944,
+      "outerMeasured": 165.0,
+      "maxError": 0.000558,
+      "radii182": [
+        104.061,
+        123.29796,
+        148.66176,
+        161.17896
+      ]
+    },
+    {
+      "style": 9,
+      "lod": 0,
+      "radiusNominal": 137,
+      "innerMeasured": 80.82718,
+      "outerMeasured": 134.00506,
+      "maxError": 0.005057,
+      "radii182": [
+        84.81775,
+        100.34339,
+        120.81384,
+        130.91614
+      ]
+    },
+    {
+      "style": 9,
+      "lod": 1,
+      "radiusNominal": 137,
+      "innerMeasured": 80.83,
+      "outerMeasured": 134.00394,
+      "maxError": 0.003938,
+      "radii182": [
+        84.81775,
+        100.34339,
+        120.81384,
+        130.91614
+      ]
+    },
+    {
+      "style": 9,
+      "lod": 2,
+      "radiusNominal": 137,
+      "innerMeasured": 80.82696,
+      "outerMeasured": 134.0,
+      "maxError": 0.003041,
+      "radii182": [
+        84.81775,
+        100.34339,
+        120.81384,
+        130.91614
+      ]
+    },
+    {
+      "style": 10,
+      "lod": 0,
+      "radiusNominal": 181,
+      "innerMeasured": 106.78405,
+      "outerMeasured": 178.00706,
+      "maxError": 0.007061,
+      "radii182": [
+        112.13075,
+        132.92407,
+        160.33992,
+        173.86982
+      ]
+    },
+    {
+      "style": 10,
+      "lod": 1,
+      "radiusNominal": 181,
+      "innerMeasured": 106.78698,
+      "outerMeasured": 178.0034,
+      "maxError": 0.003399,
+      "radii182": [
+        112.13075,
+        132.92407,
+        160.33992,
+        173.86982
+      ]
+    },
+    {
+      "style": 10,
+      "lod": 2,
+      "radiusNominal": 181,
+      "innerMeasured": 106.78626,
+      "outerMeasured": 178.00651,
+      "maxError": 0.006508,
+      "radii182": [
+        112.13075,
+        132.92407,
+        160.33992,
+        173.86982
+      ]
+    },
+    {
+      "style": 11,
+      "lod": 0,
+      "radiusNominal": 132,
+      "innerMeasured": 77.87508,
+      "outerMeasured": 129.00526,
+      "maxError": 0.00526,
+      "radii182": [
+        81.714,
+        96.64104,
+        116.32224,
+        126.03504
+      ]
+    },
+    {
+      "style": 11,
+      "lod": 1,
+      "radiusNominal": 132,
+      "innerMeasured": 77.87701,
+      "outerMeasured": 129.0042,
+      "maxError": 0.004201,
+      "radii182": [
+        81.714,
+        96.64104,
+        116.32224,
+        126.03504
+      ]
+    },
+    {
+      "style": 11,
+      "lod": 2,
+      "radiusNominal": 132,
+      "innerMeasured": 77.88,
+      "outerMeasured": 129.00254,
+      "maxError": 0.002541,
+      "radii182": [
+        81.714,
+        96.64104,
+        116.32224,
+        126.03504
+      ]
+    }
+  ],
+  "maxRadialError": 0.007061,
+  "sideWindscreenSide": {
+    "1": [
+      915,
+      2087,
+      915
+    ],
+    "3": [
+      811,
+      2691,
+      811
+    ],
+    "4": [
+      943,
+      2687,
+      943
+    ],
+    "6": [
+      817,
+      1853,
+      817
+    ],
+    "7": [
+      1267,
+      2643,
+      1267
+    ],
+    "9": [
+      963,
+      1883,
+      963
+    ],
+    "10": [
+      943,
+      2687,
+      943
+    ],
+    "12": [
+      977,
+      1883,
+      977
+    ],
+    "13": [
+      161,
+      313,
+      161
+    ],
+    "15": [
+      181,
+      465,
+      181
+    ],
+    "17": [
+      125,
+      127,
+      125
+    ]
+  },
+  "minCellClearance": 2.324,
+  "trailPeakProfile": {
+    "0": 1.0,
+    "0.18": 0.568182,
+    "0.5": 0.321429,
+    "0.8": 0.211092,
+    "1.2": 0.078672,
+    "1.6": 0.0,
+    "2.4": 0.0
+  },
+  "files": {
+    "R10Enamel.shader": {
+      "normalizedSHA256": "b6475b1164a3fc0e20aa4515b9b69fb488fbf3ff26e1a4cca2c61e86d08964d0",
+      "routeHelpers": 1,
+      "galleryHelpers": 0,
+      "directSamples": 5,
+      "programs": 2
+    },
+    "R147Finish.shader": {
+      "normalizedSHA256": "aed42dc228f918e743a5c311b45728a11b1619abcd6c0efec08d68dc55f9f621",
+      "routeHelpers": 0,
+      "galleryHelpers": 2,
+      "directSamples": 4,
+      "programs": 1
+    },
+    "R156Paint.cginc": {
+      "normalizedSHA256": "53bdbe6874bbb10b7c7ea509c9e75d652a38325937f4a57539b0a182656faa25",
+      "routeHelpers": 0,
+      "galleryHelpers": 0,
+      "directSamples": 0,
+      "programs": 0
+    },
+    "R155Rim.shader": {
+      "normalizedSHA256": "c66d9f4df2c4a0dc505fa716ec4ada755eb006b1cbe9e1c97473f7421d3fe956",
+      "routeHelpers": 1,
+      "galleryHelpers": 0,
+      "directSamples": 3,
+      "programs": 1
+    },
+    "R13Screen.shader": {
+      "normalizedSHA256": "3eb15cbc13f1c5b181c08084488188742368c3b48b8328e6d14d6209004b2ebe",
+      "routeHelpers": 1,
+      "galleryHelpers": 0,
+      "directSamples": 0,
+      "programs": 1
+    },
+    "R156Glass.shader": {
+      "normalizedSHA256": "bfdaec47e4765302ceebe4ad02e918fd87d46f07fb5e5014f8c17342b18a9d43",
+      "routeHelpers": 1,
+      "galleryHelpers": 0,
+      "directSamples": 0,
+      "programs": 1
+    },
+    "R175Crystal.shader": {
+      "normalizedSHA256": "eddc361706e8a8b0a01e3c784cfb88f5e2eea2c6584e7ae57a30c92c0def3d79",
+      "routeHelpers": 0,
+      "galleryHelpers": 1,
+      "directSamples": 0,
+      "programs": 1
+    },
+    "R08Windscreen.shader": {
+      "normalizedSHA256": "e3bd22dd1e775cd4132a901f63e26327292130872c3ed28a12cc6dc8bb870555",
+      "routeHelpers": 1,
+      "galleryHelpers": 0,
+      "directSamples": 0,
+      "programs": 1
+    }
+  }
+}

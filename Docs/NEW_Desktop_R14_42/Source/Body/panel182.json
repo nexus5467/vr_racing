@@ -1,0 +1,104 @@
+{
+  "R174Studio": {
+    "vertices": 107433,
+    "faces": 202316,
+    "joint_anchors": 12156,
+    "max_face_turn_deg": 5.911847510525892,
+    "door": {
+      "edge_swaps": 24,
+      "vertices_moved": 1929,
+      "median_mm": 0.07566908874836376,
+      "max_mm": 0.6000287870495061,
+      "normal_count_001": 1856,
+      "quality_p10_swapped": [
+        0.2698792038906413,
+        0.40227461588635144
+      ]
+    },
+    "quarter": {
+      "edge_swaps": 48,
+      "vertices_moved": 1644,
+      "median_mm": 0.1251783300485576,
+      "max_mm": 0.7400376836184714,
+      "normal_count_001": 1579,
+      "quality_p10_swapped": [
+        0.23108456826709023,
+        0.49562528682705664
+      ]
+    },
+    "rocker": {
+      "edge_swaps": 7,
+      "vertices_moved": 320,
+      "median_mm": 0.1689273986707323,
+      "max_mm": 0.480032811023673,
+      "normal_count_001": 307,
+      "quality_p10_swapped": [
+        0.361232049226121,
+        0.5457544829043827
+      ]
+    },
+    "rear_apron": {
+      "edge_swaps": 70,
+      "vertices_moved": 2377,
+      "median_mm": 0.05411137515195329,
+      "max_mm": 0.6100261444012332,
+      "normal_count_001": 2227,
+      "quality_p10_swapped": [
+        0.370940275140404,
+        0.45169323288094165
+      ]
+    },
+    "sha256": "61011c98c40b428e26d6e60093cbe9502d4ddae882bfc07031a577829dc51037"
+  },
+  "R174Driver": {
+    "vertices": 82852,
+    "faces": 153178,
+    "joint_anchors": 12116,
+    "max_face_turn_deg": 4.821016857018763,
+    "door": {
+      "edge_swaps": 11,
+      "vertices_moved": 1113,
+      "median_mm": 0.10274604926868272,
+      "max_mm": 0.6000278212010371,
+      "normal_count_001": 1046,
+      "quality_p10_swapped": [
+        0.24961931384053324,
+        0.35745638403309304
+      ]
+    },
+    "quarter": {
+      "edge_swaps": 37,
+      "vertices_moved": 976,
+      "median_mm": 0.14780382495708705,
+      "max_mm": 0.7400393086603937,
+      "normal_count_001": 909,
+      "quality_p10_swapped": [
+        0.33944927448596973,
+        0.5579360879484226
+      ]
+    },
+    "rocker": {
+      "edge_swaps": 3,
+      "vertices_moved": 220,
+      "median_mm": 0.14513651598046118,
+      "max_mm": 0.48002858805163673,
+      "normal_count_001": 211,
+      "quality_p10_swapped": [
+        0.3447829821071255,
+        0.6101469754056901
+      ]
+    },
+    "rear_apron": {
+      "edge_swaps": 22,
+      "vertices_moved": 1041,
+      "median_mm": 0.11027576126820336,
+      "max_mm": 0.6100476108126923,
+      "normal_count_001": 955,
+      "quality_p10_swapped": [
+        0.38723485937054525,
+        0.48775629609145615
+      ]
+    },
+    "sha256": "381f3d8d73cd8e77d94069aa36305a632d1c9692ce5e340c826ae95ab74de4b8"
+  }
+}

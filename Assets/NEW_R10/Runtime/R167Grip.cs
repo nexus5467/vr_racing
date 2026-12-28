@@ -199,10 +199,10 @@ namespace VRRacing.Desktop
             var vel=body.velocity;
             float forward=Vector3.Dot(vel,transform.forward);
             if(forward<6f){Cancel();return;}
-            int contact=0;
+            int contact=0,grounded=0;
             for(int i=0;i<4;i++){
                 var w=patches[i].wheel;
-                if(w&&w.isActiveAndEnabled&&w.IsGrounded)contact++;
+                if(w&&w.isActiveAndEnabled&&w.IsGrounded){grounded|=1<<i;contact++;}
             }
             if(contact<3){Cancel();return;}
             SlipDeg=Mathf.Atan2(Vector3.Dot(vel,transform.right),forward)*Mathf.Rad2Deg;
@@ -213,7 +213,7 @@ namespace VRRacing.Desktop
             for(int i=0;i<4;i++){
                 ref var c=ref patches[i];
                 var w=c.wheel;var wc=c.hub;
-                if(!wc||!wc.enabled||!w||!w.isActiveAndEnabled||!w.IsGrounded){
+                if((grounded&(1<<i))==0||!wc||!wc.enabled){
                     c.filteredLoad=c.factor=c.speedFactor=1;continue;
                 }
                 float nominal=Mathf.Max(1,wc.sprungMass*9.81f);
