@@ -47,6 +47,7 @@ Shader "VRRacing/OceanSeabedCaustics"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
+            #include "../../../../NEW_R10/Shaders/R160Light.hlsl"
             TEXTURE2D(_BaseMap);    SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap);    SAMPLER(sampler_BumpMap);
             TEXTURE2D(_CausticMap); SAMPLER(sampler_CausticMap);
@@ -128,7 +129,8 @@ Shader "VRRacing/OceanSeabedCaustics"
                     UNITY_BRANCH if (IsFogEnabled() && (float)i.fogFactor >= 13.0)
                         return half4(unity_FogColor.rgb, 1.0);
                 #endif
-                // NEW R14.46. Same pass and geometry for the pressure ribs.
+                // NEW R14.47. Baked arc parameter and edge-roll coordinate.
+                // All frames share one submesh. No runtime tessellation.
                 // Lathed bands wrap around the arch; analytic antialiasing
                 // attenuates machining marks before they fall below one pixel.
                 UNITY_BRANCH if(_R186Frame>.5) {
@@ -138,7 +140,7 @@ Shader "VRRacing/OceanSeabedCaustics"
                     V/=max(.01,range);
                     float rim=1.0-abs(dot(N,V));
                     float deep=smoothstep(6,90,-i.positionWS.y);
-                    float seamCoord=i.positionWS.y*.30;
+                    float seamCoord=i.uv.x*9.0;
                     float lineDist=abs(frac(seamCoord+.5)-.5);
                     float aa=max(.002,fwidth(seamCoord));
                     float strip=(1-smoothstep(.025,.025+aa,lineDist))*(1-smoothstep(.02,.15,aa));
@@ -150,6 +152,16 @@ Shader "VRRacing/OceanSeabedCaustics"
                     steel*=1-.61*strip;
                     float band=smoothstep(.074,.132,lineDist)*(1-smoothstep(.15,.20,lineDist));
                     steel+=float3(.026,.10,.12)*band*(1-smoothstep(.02,.10,aa));
+                    // Rolled lips catch a soft highlight on the inside edge.
+                    // A recessed gasket at each coupling follows arc length.
+                    float bevel=saturate(4*i.uv.y*(1-i.uv.y));
+                    float local=1-smoothstep(28,104,range);
+                    float recess=(1-smoothstep(.005,.011+aa,lineDist))*(1-smoothstep(.01,.05,aa));
+                    steel*=1-.59*recess;
+                    steel+=float3(.065,.134,.145)*bevel*local*(.28+.68*rim);
+                    steel*=1-.26*deep-.13*rim;
+                    UNITY_BRANCH if(range<92 && _R160Quality>.5)
+                        steel=R160Receiver(steel,i.positionWS,N,float3(.12,.245,.286));
                     float3 fog=lerp(float3(.046,.20,.25),float3(.01,.042,.087),deep);
                     return half4(lerp(steel*(1-.41*deep),fog,smoothstep(26,265,range)*.87),1);
                 }

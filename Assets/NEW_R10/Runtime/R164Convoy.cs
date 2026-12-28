@@ -274,6 +274,34 @@ namespace VRRacing.Desktop
             return Mathf.Lerp(rate,higher,opportunity*fade);
         }
 
+        // NEW R14.47. Shape the approach while the two groups are still on the same
+        // road. The rear guard conserves tyres before an empty crest rather than
+        // trying to repair a 100 m gap after both cars have already crossed.
+        float CrestPace(Pace a,float s,float lead,float road,float rate,float risk,int stage){
+            if(stage>1||s<175||s>5100||!R164Course.ValidRun||R164Course.Relocated||
+                a.impactLock>0||a.skidTime>0||a.scuff>0||a.air||a.portal)return rate;
+            if(a.number==(field==7?6:2)&&s>740&&lead>14&&roadPace<.975f){
+                float save=Ramp(740,980,s)*(1-Ramp(3500,5100,s))*
+                    Ramp(14,39,lead)*(1-Ramp(.925f,.975f,roadPace));
+                // Keep a free-running minimum even if the player comes to a halt.
+                float economy=road*Mathf.Clamp(roadPace-.054f,.755f,.944f);
+                return Mathf.Lerp(rate,Mathf.Min(rate,economy),save);
+            }
+            if(a.number!=1||a.battle>0||a.shield>0||a.tow.state!=0||lead>12||s>2570)return rate;
+            float urge=Ramp(175,360,s)*(1-Ramp(2050,2570,s))*(1-Ramp(-12,12,lead));
+            if(urge<=0)return rate;
+            // Preserve wet grip and check the actual next apex, not just the
+            // road limit on the fast strip beyond it. Don't sample through a rift.
+            float bend=s>1200&&s<Arrival?0:Mathf.Abs(CornerBend(a,s));
+            float lat=Mathf.Sqrt((9.56f-1.65f*risk)/Mathf.Max(.001f,bend*(1+bend*Mathf.Abs(a.lateral))));
+            float dist=Mathf.Clamp(a.speed*.64f,9,22);
+            float next=R164Course.SpeedLimit(stage==0?Mathf.Min(Gate,s+dist):s+dist);
+            float brake=Mathf.Sqrt(next*next+(15-4*risk)*dist);
+            float reach=stage==0?road*(1.163f-.066f*risk):road*(1.164f-.075f*risk);
+            float cap=Mathf.Min(lat,Mathf.Min(reach,brake));
+            return Mathf.Lerp(rate,Mathf.Max(rate,cap),urge);
+        }
+
         // NEW R14.45. Keep overtakes, mistakes and gate carry separate
         // from contact slides. All distances are along integrated progress.
         struct Racecraft {
@@ -282,6 +310,9 @@ namespace VRRacing.Desktop
             public float pursuit,startGap,spent;
             public float attack,recover,carry;
             public bool defending,drifting;
+            public bool bend,paired,covered;
+            public int threat;
+            public float guard,cover,line,pause,station;
         }
         readonly Racecraft[] craft=new Racecraft[7];
         public int DriftChallenges {get;private set;}
@@ -329,7 +360,12 @@ namespace VRRacing.Desktop
             var b=id<0?null:cars[id];
             if(b!=null&&(b.portal||b.air||b.skidTime>0))return rate;
             float span=Mathf.Abs(id<0?side:a.lateral-b.lateral);
-            float use=Ramp(3.32f,4.36f,span);
+            // Most of the staggered city strips are 3.4 m apart. Check actual
+            // swept widths, so a narrow car can still accelerate on a clear exit.
+            float width=b==null?SideGap(a):a.model.HalfWidth+b.model.HalfWidth+
+                b.model.HalfLength*(Mathf.Abs(b.curveYaw+b.slip)+Mathf.Abs(b.corner.yaw));
+            width+=a.model.HalfLength*(Mathf.Abs(a.curveYaw+a.slip)+Mathf.Abs(a.corner.yaw));
+            float use=Ramp(Mathf.Max(2.96f,width+.43f),Mathf.Max(3.42f,width+.93f),span);
             if(use<=0)return rate;
             // Only spend traction that the current bend does not need. A
             // short in-field check catches another car on the exit strip.
@@ -346,15 +382,20 @@ namespace VRRacing.Desktop
             float traction=(1-.50f*a.weatherRisk)*(1-.40f*Ramp(.12f,.31f,Mathf.Abs(a.corner.yaw)));
             float window=chase?Ramp(0,.5f,m.pursuit)*Ramp(0,.72f,3.3f-m.pursuit):
                 Ramp(0,.45f,m.attack)*Ramp(0,.28f,4.4f-m.attack);
-            float room=chase?1.48f:(a.style==1?4.05f:a.style==2?3.75f:3.32f);
+            float room=chase?1.86f:(a.style==1?4.63f:a.style==2?4.31f:3.78f);
             return rate+Mathf.Min(room*traction,cap-rate)*use*window;
         }
 
         void FinishAttempt(Pace a,ref Racecraft m,bool aborted,float gap){
             if(m.attack<=0)return;
             m.attack=0;
-            if(!aborted){DriftPasses++;return;}
-            DriftAborts++;
+            bool bend=m.bend;
+            m.bend=false;
+            if(!aborted){
+                if(bend)BendPasses++;else DriftPasses++;
+                return;
+            }
+            if(!bend)DriftAborts++;
             // Only try again after a genuine lost opportunity. A driver on
             // another road or already ahead is no longer a chase target.
             if(gap< -4f&&gap> -25f&&!driftComfort&&a.weatherRisk<.57f&&
@@ -363,6 +404,102 @@ namespace VRRacing.Desktop
                 m.recover=Mathf.Max(m.recover,2.4f);
                 m.retry=true;
             }
+        }
+
+        // NEW R14.47. Distinguish clean linked-corner passes from deliberate
+        // drifts. One challenger at a time may claim a given exit. The same
+        // 4.4 second clock and 5.3 m clearance apply to either manoeuvre.
+        public int BendChallenges {get;private set;}
+        public int BendAlongside {get;private set;}
+        public int BendPasses {get;private set;}
+        public int BendCovers {get;private set;}
+        void ReadBends(Pace a,float s,int stage,float side,float humanSpeed,float dt,
+                       bool clear,ref float aim){
+            ref var m=ref craft[a.number];
+            m.pause=Mathf.Max(0,m.pause-dt);
+            m.cover=Mathf.Max(0,m.cover-dt);
+            if(!clear||ComfortProtected||stage<1||stage>2||s<1510||a.speed<15||
+               s<R164Course.Start(stage)+42||s>R164Course.End(stage)-150||
+               a.tow.state!=0||a.tow.cover>0||a.yieldTime>0||m.recover>0||
+               m.pursuit>0||!R164Course.ValidRun||R164Course.Relocated){
+                m.cover=0;return;
+            }
+            float playerGap=a.s-PlayerProgress;
+            if(m.cover>0){
+                var chaser=cars[m.threat];
+                float distance=a.s-chaser.s;
+                if(distance<5.9f||distance>15||craft[m.threat].attack<=0||
+                   !Corridor(a,-2,m.guard,playerGap,side,humanSpeed,.78f))m.cover=0;
+                else if(Mathf.Abs(aim-a.lateral)<.65f){
+                    aim=m.guard;
+                    if(!m.covered){m.covered=true;BendCovers++;}
+                }
+                return;
+            }
+            if(m.attack>0){
+                if(!m.bend||m.rival<0)return;
+                var ahead=cars[m.rival];
+                float d=ahead.s-a.s;
+                float lateral=a.lateral-ahead.lateral;
+                // Hold the chosen line while alongside. The usual reservation
+                // and avoidance constraints still run after this decision.
+                if(Mathf.Abs(d)<3.7f&&Mathf.Abs(lateral)>a.model.HalfWidth+ahead.model.HalfWidth+.28f){
+                    if(!m.paired){m.paired=true;BendAlongside++;}
+                }
+                if(Mathf.Abs(aim-Strip(a.number))>.1f)return;
+                float line=Strip(a.number)+m.line*Ramp(0,.55f,m.attack);
+                if((line-ahead.lateral)*Mathf.Sign(lateral)>3.35f&&
+                   Corridor(a,-2,line,playerGap,side,humanSpeed,.68f))aim=line;
+                return;
+            }
+            if(m.pause>0||a.corner.shown||a.lift>0||a.draft>0||Level==0||a.rest>0)return;
+            // Check every 0.22 s. Use two chords ahead to see the next turn,
+            // including a switchback, while still judging the present bend.
+            m.pause=.22f;
+            float k=CornerBend(a,s);
+            float look=Mathf.Clamp(a.speed*1.35f,23,52);
+            Vector3 here=Axis(a,s),entry=Axis(a,s+look),exit=Axis(a,s+look*2);
+            Vector3 first=entry-here,second=exit-entry;
+            float k2=(first.z*second.x-first.x*second.z)/(look*look*look);
+            if(Mathf.Max(Mathf.Abs(k),Mathf.Abs(k2))*a.speed*a.speed<2.05f)return;
+            int choice=-1;
+            float best=100;
+            for(int j=0;j<field;j++){
+                var b=cars[j];
+                if(b==a||b.portal||b.air||b.skidTime>0||b.impactLock>0||b.scuff>0||
+                   b.tow.state!=0||craft[j].attack>0||a.rank>=4&&IsLeader(a,b))continue;
+                float gap=craft[j].station-a.s;
+                float span=Mathf.Abs(a.lateral-b.lateral);
+                if(gap<2.75f||gap>11.3f||span<3.49f||span>8.5f)continue;
+                float dv=a.speed-b.speed;
+                if(dv<-.32f||dv>6.6f||gap+5.3f>(dv+3.35f)*3.80f)continue;
+                bool taken=false;
+                for(int n=0;n<field;n++)
+                    if(craft[n].attack>0&&craft[n].rival==j){taken=true;break;}
+                if(taken)continue;
+                float cost=gap-dv*1.15f+(k2*(a.lateral-b.lateral)<0?.7f:0);
+                if(cost<best){best=cost;choice=j;}
+            }
+            if(choice<0||!Corridor(a,-2,a.lateral,playerGap,side,humanSpeed,.88f))return;
+            var rival=cars[choice];
+            m.rival=choice;m.attack=4.4f;m.driven=false;m.bend=true;m.paired=false;
+            m.line=Mathf.Sign(k2)*(k*k2<0?.40f:.27f);
+            m.pause=8.2f+a.style*.82f;
+            a.rest=Mathf.Max(a.rest,m.attack);a.tow.lockout=Mathf.Max(a.tow.lockout,m.attack);
+            BendChallenges++;
+            // Commit once, before overlap. Do not track an approaching car
+            // laterally once the gap closes, or intrude on a third car.
+            ref var front=ref craft[choice];
+            float delta=a.lateral-rival.lateral;
+            if(rival.s-a.s<=6.45f||Mathf.Abs(delta)<4.05f||front.cover>0||front.pause>.23f||
+               front.pursuit>0||front.recover>0||rival.shield>0||rival.battle>0||
+               rival.tow.cover>0||rival.weatherRisk>=.57f||rival.corner.shown)return;
+            float guard=Strip(choice)+Mathf.Sign(delta)*(Level==2?.47f:.34f);
+            if(Mathf.Abs(guard-rival.lateral)>.65f||Mathf.Abs(guard-a.lateral)<3.53f||
+               !Corridor(rival,-2,guard,rival.s-PlayerProgress,side-delta,humanSpeed,.91f))return;
+            front.threat=a.number;front.guard=guard;front.cover=.92f;front.pause=4.8f;
+            rival.tow.lockout=Mathf.Max(rival.tow.lockout,1.05f);
+            front.covered=false;
         }
 
         void CornerDuel(Pace a,float s,int stage,float side,float playerSpeed,bool occupied,float dt,
@@ -381,7 +518,7 @@ namespace VRRacing.Desktop
                 if(m.recover==0){
                     ChaseReturns++;
                     if(m.retry&&clear&&stage<=2&&s<R164Course.End(stage)-100){
-                        float ahead=(m.chaseTarget<0?PlayerProgress:cars[m.chaseTarget].s)-a.s;
+                        float ahead=(m.chaseTarget<0?PlayerProgress:craft[m.chaseTarget].station)-a.s;
                         if(ahead>5&&ahead<26){
                             m.startGap=ahead;m.pursuit=3.3f;m.closed=false;
                         }
@@ -391,7 +528,7 @@ namespace VRRacing.Desktop
                 rate=Mathf.Max(0,rate-.52f*Ramp(1.5f,2.4f,m.recover));
             }
             if(m.pursuit>0){
-                float ahead=(m.chaseTarget<0?PlayerProgress:cars[m.chaseTarget].s)-a.s;
+                float ahead=(m.chaseTarget<0?PlayerProgress:craft[m.chaseTarget].station)-a.s;
                 if(!clear||R164Course.Relocated||stage>2||s>R164Course.End(stage)-65||
                    (m.chaseTarget>=0&&cars[m.chaseTarget].portal))m.pursuit=0;
                 else{
@@ -402,13 +539,17 @@ namespace VRRacing.Desktop
                 }
             }
             if(m.attack>0){
-                float gap=m.rival<0?a.s-PlayerProgress:a.s-cars[m.rival].s;
+                // Rivals earlier in the step have already integrated. Compare
+                // both drivers at the start of the step, including at timeout.
+                float gap=m.rival<0?a.s-PlayerProgress:a.s-craft[m.rival].station;
                 bool blocked=(m.rival<0?R164Course.Relocated:cars[m.rival].portal)||!clear||gap< -24;
+                if(m.bend&&(ComfortProtected||a.tow.state!=0||stage>2||s>R164Course.End(stage)-62||
+                   cars[m.rival].skidTime>0||cars[m.rival].impactLock>0))blocked=true;
                 if(blocked||gap>5.3f||m.attack<=dt)
                     FinishAttempt(a,ref m,blocked||gap<=5.3f,gap);
                 else m.attack-=dt;
             }
-            if(a.corner.shown&&!m.drifting&&clear&&m.attack<=0&&m.recover<=0&&m.pursuit<=0&&
+            if(a.corner.shown&&!m.drifting&&clear&&m.attack<=0&&m.cover<=0&&m.recover<=0&&m.pursuit<=0&&
                s<R164Course.End(stage)-80){
                 float best=100;
                 int target=-2;
@@ -419,7 +560,7 @@ namespace VRRacing.Desktop
                     if(j<0?R164Course.Relocated:b.portal||b.air||b.skidTime>0)continue;
                     float span=Mathf.Abs(j<0?side:a.lateral-b.lateral);
                     if(span<3.42f||span>9.8f)continue;
-                    float lead=a.s-(j<0?PlayerProgress:b.s);
+                    float lead=a.s-(j<0?PlayerProgress:craft[j].station);
                     float ahead=Mathf.Abs(lead);
                     if(ahead<2.65f||ahead>=20)continue;
                     float dv=a.speed-(j<0?playerSpeed:b.speed);
@@ -434,16 +575,17 @@ namespace VRRacing.Desktop
                 m.defending=target!=-2&&defend;
                 if(m.defending)DriftDefenses++;
                 else if(target!=-2){
-                    m.rival=target;m.attack=4.4f;m.driven=false;DriftChallenges++;
+                    m.rival=target;m.attack=4.4f;m.driven=false;m.bend=false;DriftChallenges++;
                     // Do not replace a chosen exit with the generic
                     // overtaking or tow plan halfway through the corner.
                     a.rest=Mathf.Max(a.rest,m.attack);
                     a.tow.lockout=Mathf.Max(a.tow.lockout,m.attack);
                 }
             }
+            ReadBends(a,s,stage,side,playerSpeed,dt,clear,ref aim);
             m.drifting=a.corner.shown;
             if(!m.drifting)m.defending=false;
-            if(!clear||!m.drifting||m.recover>0||Mathf.Abs(aim-a.lateral)>.24f)return;
+            if(!clear||!m.drifting||m.bend||m.cover>0||m.recover>0||Mathf.Abs(aim-a.lateral)>.24f)return;
             float bite=Mathf.Clamp(a.corner.yaw,-.24f,.24f);
             if(m.defending)aim+=bite*.59f;
             else if(m.attack>0)aim+=bite*.88f;
@@ -453,6 +595,7 @@ namespace VRRacing.Desktop
         void SetGrid(float metres,Vector3 local){
             System.Array.Clear(craft,0,craft.Length);
             DriftExitsDriven=DriftAborts=ChaseGains=0;PeakChaseGain=0;
+            BendChallenges=BendAlongside=BendPasses=BendCovers=0;
             DriftChallenges=DriftPasses=DriftDefenses=ChaseReturns=GateCarries=0;LastGateSpeed=0;
             roadPace=1;
             ThroughRace=true;
@@ -516,6 +659,7 @@ namespace VRRacing.Desktop
             driftComfort=!view||view.XrActive||UnityEngine.XR.XRSettings.isDeviceActive||
                          (R164Race.Current&&R164Race.Current.ContactProtected);
             int place=1;bool reveal=false;
+            for(int j=0;j<field;j++)craft[j].station=cars[j].s;
             for(int i=0;i<field;i++){
                 var a=cars[i];float before=a.p.z;
                 if(!a.joining&&a.s>=0&&Road(a.s).z>=2470){
@@ -645,6 +789,7 @@ namespace VRRacing.Desktop
                 previewCap=Mathf.Min(previewCap,Mathf.Sqrt(corner*corner+look*(14-4.7f*risk)));
                 rate=Mathf.Min(rate,previewCap);
             }
+            if(stage<=1)rate=Mathf.Min(previewCap,CrestPace(a,s,lead,road,rate,risk,stage));
             float line=TrackLine(a,s);
             float contactSide=Vector3.Dot(centre+right*a.lateral-driver.transform.position,right);
             float roadRequest=rate;
@@ -773,7 +918,7 @@ namespace VRRacing.Desktop
             acceleration=Reapply(a,s,rate,dt,acceleration);
             a.speed=Mathf.MoveTowards(old,rate,dt*(rate<old?11-2.2f*risk:acceleration*(1-.14f*risk)));
             craft[i].spent=Mathf.Clamp(a.speed-roadRequest,0f,requestedExtra);
-            if(committed&&craft[i].attack>0&&!craft[i].driven&&a.speed>old+.001f&&a.speed>roadRequest+.001f){
+            if(committed&&craft[i].attack>0&&!craft[i].bend&&!craft[i].driven&&a.speed>old+.001f&&a.speed>roadRequest+.001f){
                 craft[i].driven=true;DriftExitsDriven++;
             }
             float ds=a.speed*dt;

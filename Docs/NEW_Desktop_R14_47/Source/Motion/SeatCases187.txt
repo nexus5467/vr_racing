@@ -1,0 +1,15 @@
+        // NEW R14.47. Keep the original neutral-bank tests above.
+        Check(D(45,.4f,0)>D(20,.4f,0)+.4f&&D(65,.06f,.1f)==0f,"187 fast bend and straight");
+        Check(Mathf.Abs(D(45,-.4f,-2f)-D(45,.4f,2f))<.0001f,"187 symmetric turn load");
+        rigtype.GetField("edge",flags).SetValue(test,1f);
+        apply.Invoke(test,null);
+        var cornerPose187=go.transform.rotation*Quaternion.Euler(0,baseline,0);
+        float bank187=Mathf.DeltaAngle(0,cornerPose187.eulerAngles.z);
+        Check(Mathf.Abs(bank187-.54f)<.02f&&Mathf.Abs(Mathf.DeltaAngle(36,cornerPose187.eulerAngles.y))<.02f,"187 loaded bank 12 to "+bank187+" yaw retained");
+        rigtype.GetField("stableDeck",flags).SetValue(test,1f);
+        apply.Invoke(test,null);
+        float deck187=Mathf.DeltaAngle(0,(go.transform.rotation*Quaternion.Euler(0,baseline,0)).eulerAngles.z);
+        Check(Mathf.Abs(deck187-.135f)<.02f,"187 loaded deck 12 to "+deck187);
+        rigtype.GetField("edge",flags).SetValue(test,0f);
+        rigtype.GetField("stableDeck",flags).SetValue(test,0f);
+        apply.Invoke(test,null);

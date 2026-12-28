@@ -1,0 +1,48 @@
+R164 grid owned by full-course rivals
+STAGE City t=0 kmh=0.1 real=0.14
+R160 BENCH name=Tour187Slow184WildPark tier=1 target=1 dimensions=640x360 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R186 anatomy hinges=6/6 eyes=2/2
+R187 anatomy jaw=1/1 body=2/2 head=2/2
+R164 PORTAL tick=1939 prev=1218.914 now=1235.999 valid=True
+R185 GATE tick=1939 speed=11.951 direction=11.951 protection=False
+STAGE Spiral t=1939 kmh=43.0 real=2.85
+STAGE Stone t=5880 kmh=103.7 real=10.66
+STAGE Exit t=7547 kmh=108.9 real=13.03
+STAGE Bridge t=8162 kmh=154.7 real=13.96
+STAGE Ocean t=9228 kmh=176.1 real=15.28
+R164 PORTAL tick=11681 prev=18065.88 now=18186 valid=True
+STAGE Finale t=11681 kmh=140.3 real=18.69
+R164 DOCK initial speed=147.49 active=True position=8
+R183 AI entries=76 exits=76 drivers=127 stages=5 peak=19.767 puffs=230
+R186 SUMMARY style=0 slides=0 combo=0 powered=8 aborted=9 gains=1 chaseGain=5.01 peak=0.1599 shift=0.13365 wind=0.01442 rise=1.000 escort=0.961 lead=0.822 call=1.000
+R187 BIO escortJaw=1.6644 primaryJaw=1.7788
+R187 DUEL entries=5 pairs=5 passes=4 covers=1
+R185 RACE gates=7 last=11.00 challenges=9 passes=0 defense=5 chase=8
+R170 DATA slot=0 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+R164 RESULT Tour187Slow184WildPark stageMask=127 gates=14 launches=1 finished=True elapsed=676.293 slot=0 level=1 P=8 gap=44.337 pass=7 loss=9 chimes=17 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=92.9649 drawn=1662/1658/1841
+R164 SPLIT 1 time=197.1045 drawn=3346/3280/3941
+R164 SPLIT 2 time=83.3161 drawn=1667/1667/1667
+R164 SPLIT 3 time=30.7401 drawn=615/615/615
+R164 SPLIT 4 time=53.3073 drawn=1066/1066/1066
+R164 SPLIT 5 time=122.6271 drawn=2439/2433/2442
+R164 SPLIT 6 time=96.2333 drawn=2539/2539/2539
+R164 DOCK time=30.75 stable=0.000000 P=8/8 parked=True gap=0.78 side=0.00 AI=True/True/True
+R162 TRIP Tour187Slow184WildPark frames=14219 lanes=7 merge=7 finish=7 minRival=2.21 minPlayer=3.26 both=0.000 takeoffs=1 touchdown=1 position=8 split=44.337 travel=85.0 district=69546
+R166 HIT mode=2 attack=3 blocks=21 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=64 blocks=21 rubs=0 lift=186 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+R165 TABLE place=1 id=3 slot=1 time=631.9566 delta=0.0000
+R165 TABLE place=2 id=1 slot=1 time=674.8378 delta=42.8812
+R165 TABLE place=3 id=2 slot=5 time=674.9837 delta=43.0271
+R165 TABLE place=4 id=6 slot=10 time=675.3184 delta=43.3618
+R165 TABLE place=5 id=4 slot=5 time=675.3212 delta=43.3646
+R165 TABLE place=6 id=0 slot=0 time=676.0354 delta=44.0788
+R165 TABLE place=7 id=5 slot=9 time=676.2566 delta=44.3000
+R165 TABLE place=8 id=-1 slot=0 time=676.2934 delta=44.3368
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=14220 wall=21.89

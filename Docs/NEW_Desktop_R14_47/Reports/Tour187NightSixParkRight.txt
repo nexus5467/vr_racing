@@ -1,0 +1,46 @@
+R164 grid owned by full-course rivals
+STAGE City t=0 kmh=0.1 real=0.15
+R160 BENCH name=Tour187NightSixParkRight tier=1 target=1 dimensions=640x360 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R186 anatomy hinges=6/6 eyes=2/2
+R187 anatomy jaw=1/1 body=2/2 head=2/2
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=5
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=5
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=5
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=5
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=5
+R164 PORTAL tick=1701 prev=1218.913 now=1235.999 valid=True
+R185 GATE tick=1701 speed=11.960 direction=11.960 protection=False
+STAGE Spiral t=1701 kmh=43.1 real=3.44
+STAGE Stone t=5037 kmh=123.2 real=10.55
+STAGE Exit t=6703 kmh=109.0 real=13.08
+STAGE Bridge t=7319 kmh=154.7 real=13.97
+STAGE Ocean t=8389 kmh=175.6 real=15.44
+R164 PORTAL tick=10842 prev=18065.58 now=18186 valid=True
+STAGE Finale t=10842 kmh=140.3 real=19.28
+R164 DOCK initial speed=147.23 active=True position=3
+R183 AI entries=34 exits=34 drivers=27 stages=5 peak=8.490 puffs=0
+R186 SUMMARY style=0 slides=0 combo=0 powered=0 aborted=0 gains=0 chaseGain=0.00 peak=0.1807 shift=0.13588 wind=0.01433 rise=1.000 escort=0.994 lead=0.912 call=1.000
+R187 BIO escortJaw=1.7649 primaryJaw=1.6891
+R187 DUEL entries=0 pairs=0 passes=0 covers=0
+R185 RACE gates=5 last=9.63 challenges=0 passes=0 defense=0 chase=0
+R170 DATA slot=0 mode=4 checks=42826 yields=2 sprays=49753 ai=27194 wipes=526 long=0.5320 water=1.000 drainage=1.0000 practice=False
+R164 RESULT Tour187NightSixParkRight stageMask=127 gates=10 launches=1 finished=True elapsed=634.495 slot=0 level=1 P=3 gap=1.650 pass=6 loss=6 chimes=12 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=81.0649 drawn=1700/1700/1700
+R164 SPLIT 1 time=166.8347 drawn=3263/3313/171
+R164 SPLIT 2 time=83.2832 drawn=1666/1666/0
+R164 SPLIT 3 time=30.8040 drawn=616/616/0
+R164 SPLIT 4 time=53.5079 drawn=1070/1070/0
+R164 SPLIT 5 time=122.6155 drawn=2439/2433/0
+R164 SPLIT 6 time=96.3851 drawn=3158/3158/399
+R164 DOCK time=61.55 stable=0.000000 P=3/3 parked=True gap=0.78 side=0.00 AI=True/True/True
+R162 TRIP Tour187NightSixParkRight frames=13999 lanes=7 merge=5 finish=5 minRival=3.40 minPlayer=3.60 both=0.350 takeoffs=1 touchdown=1 position=3 split=1.650 travel=85.0 district=69546
+R166 HIT mode=1 attack=6 blocks=13 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=6 active=5 parked=True end=6 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=25 blocks=13 rubs=0 lift=124 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=5 light=1.00 safe=False
+R165 TABLE place=1 id=1 slot=1 time=632.8456 delta=0.0000
+R165 TABLE place=2 id=0 slot=0 time=634.1082 delta=1.2626
+R165 TABLE place=3 id=-1 slot=0 time=634.4953 delta=1.6497
+R165 TABLE place=4 id=3 slot=1 time=666.0827 delta=33.2371
+R165 TABLE place=5 id=4 slot=5 time=667.1410 delta=34.2954
+R165 TABLE place=6 id=2 slot=5 time=671.3066 delta=38.4609
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=14000 wall=23.46

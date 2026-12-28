@@ -1,0 +1,16 @@
+OK R145Abyss.shader swim base bytes 9188 warnings 0
+OK R145Abyss.shader shade base bytes 16900 warnings 0
+OK R145Abyss.shader swim STEREO_INSTANCING_ON bytes 6500 warnings 0
+OK R145Abyss.shader shade STEREO_INSTANCING_ON bytes 17376 warnings 0
+OK OceanTunnelGlass.shader vert base bytes 7676 warnings 0
+OK OceanTunnelGlass.shader frag base bytes 17456 warnings 0
+OK OceanTunnelGlass.shader vert STEREO_INSTANCING_ON bytes 4640 warnings 0
+OK OceanTunnelGlass.shader frag STEREO_INSTANCING_ON bytes 17928 warnings 0
+OK OceanSeabedCaustics.shader vert base bytes 8772 warnings 0
+OK OceanSeabedCaustics.shader frag base bytes 20700 warnings 0
+OK OceanSeabedCaustics.shader vert STEREO_INSTANCING_ON bytes 5628 warnings 0
+OK OceanSeabedCaustics.shader frag STEREO_INSTANCING_ON bytes 21212 warnings 0
+OK Shader_Rock.shader vert base bytes 8480 warnings 5
+OK Shader_Rock.shader frag base bytes 17656 warnings 5
+OK Shader_Rock.shader vert STEREO_INSTANCING_ON bytes 5672 warnings 5
+OK Shader_Rock.shader frag STEREO_INSTANCING_ON bytes 18172 warnings 5

@@ -207,10 +207,12 @@ namespace VRRacing.Desktop
                 turnRate=Mathf.MoveTowards(turnRate,goal,dt*(soft?3.1f:5.6f));
                 float gain=p.response*(soft?.78f:1);
                 float err=(beta+dir*target)*Mathf.Deg2Rad;
-                // NEW R14.44. Trim the upper end of the headset yaw assist.
-                // The tyre angles, steering curve and path-rate goal above
-                // are unchanged, including the first steering response.
-                float cap=soft?Mathf.Lerp(1.31f,1.21f,fast):p.yawLimit;
+                // NEW R14.47. Shape the extra yaw moment at the tyres, not
+                // the camera heading. Back off progressively at high speed.
+                // Keep the existing recovery authority once slip gets large.
+                float protection=soft?1f-Mathf.InverseLerp(8f,14f,abs):0f;
+                float cap=soft?Mathf.Lerp(Mathf.Lerp(1.31f,1.21f,fast),
+                    Mathf.Lerp(1.13f,.87f,fast),protection):p.yawLimit;
                 // If the chassis still yaws into the old bend after release,
                 // don't follow that stale heading rate against the driver's
                 // correction. Roll out once the lateral velocity has caught up.
@@ -249,6 +251,15 @@ namespace VRRacing.Desktop
                         else if(opposing&&held&&!settling)limit=4.25f;
                         else if(settling||opposing)limit=5.65f;
                         else if(turnBack>.48f)limit=6.85f;
+                        // Most reversal torque already comes from the tyres.
+                        // Reserve extra moment for an actual skid, rather than
+                        // adding a second step when the steering rack crosses.
+                        float turnLimit=Mathf.Lerp(4.7f,3.75f,fast);
+                        float returnLimit=Mathf.Lerp(3.32f,2.8f,fast);
+                        float unwindWeight=settling||opposing||digitalOpposite?1f:
+                            Mathf.InverseLerp(.01f,.14f,lockout);
+                        float comfortLimit=Mathf.Lerp(turnLimit,returnLimit,unwindWeight);
+                        limit=Mathf.Lerp(limit,Mathf.Min(limit,comfortLimit),protection);
                     }
                 }
                 yawAccel=Mathf.Clamp((desired-yaw)*(correct?17:13),-limit,limit);
@@ -347,13 +358,19 @@ namespace VRRacing.Desktop
             float change=haveRoadYaw?(yaw-lastRoadYaw)/dt:0;
             lastRoadYaw=yaw;
             haveRoadYaw=true;
-            float excess=Mathf.Abs(change)-3.25f;
+            // Grounded VR cars only. Moderate sharp angular acceleration
+            // on the initial lock and on release without touching steering.
+            float fast=Mathf.InverseLerp(14f,42f,speed);
+            float excess=Mathf.Abs(change)-Mathf.Lerp(2.8f,1.8f,fast);
             // A contact spike, a steady bend or the onset of wheel lock
             // must not generate an extra controller impulse.
-            if(excess<=0||excess>13f||Mathf.Abs(yaw)<.18f)return;
+            if(excess<=0||Mathf.Abs(change)>16f)return;
             for(int i=0;i<4;i++)
                 if(!wheels[i]||!wheels[i].IsGrounded){haveRoadYaw=false;return;}
-            float trim=Mathf.Min(1.28f,excess*.30f)*Mathf.InverseLerp(.18f,.53f,Mathf.Abs(yaw));
+            // A bounded derivative term leaves constant-radius steering
+            // alone. Fade near the centre to avoid resisting a reversal.
+            float trim=Mathf.Min(1.75f,excess*Mathf.Lerp(.39f,.48f,fast))*
+                       Mathf.InverseLerp(.02f,.25f,Mathf.Abs(yaw));
             body.AddTorque(-up*(Mathf.Sign(change)*trim),ForceMode.Acceleration);
         }
         void OnEnable(){Current=this;}

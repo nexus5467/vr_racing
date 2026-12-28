@@ -1,0 +1,20 @@
+{
+  "arches": 151,
+  "segments": 36,
+  "vertices": 44696,
+  "triangles": 86976,
+  "min_dot": 0.69834,
+  "bad_winding": 0,
+  "open_foot_edges": 2416,
+  "jaw_cases": 20,
+  "jaw_rate_constant_envelope_deg_s": 1.17364,
+  "anatomy": [
+    "chest",
+    "hips",
+    "jaw_top",
+    "Head_top_low",
+    "Head_bottom_low",
+    "Eyes_big_low",
+    "Eyes_small_low"
+  ]
+}

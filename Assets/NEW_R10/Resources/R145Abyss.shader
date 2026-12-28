@@ -2,6 +2,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
 {
  Properties{
   [HideInInspector] _Water145("Water",Vector)=(0,0,0,0)
+  [HideInInspector] _Head187("Head and jaw",Float)=0
   [HideInInspector] _Lens186("Eye mesh",Float)=0
   [HideInInspector] _Body145("Actor",Vector)=(0,0,0,0)
   [HideInInspector] _Forward145("Forward",Vector)=(0,0,1,1)
@@ -32,7 +33,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
    TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
    CBUFFER_START(UnityPerMaterial)
    float4 _BaseMap_ST,_BaseColor,_EmissionColor;
-   float _BumpScale,_Smoothness,_Lens186;
+   float _BumpScale,_Smoothness,_Lens186,_Head187;
    float4 _Water145; // seconds, submergence, encounter proximity, economy
    float4 _Body145;  // root position, companion
    float4 _Forward145;
@@ -107,6 +108,14 @@ Shader "VRRacing/NEW_R145/Leviathan"
      float seam186=edge186*(1-lip186);
      pigment*=1+.17*edge186*lip186-.25*seam186;
      gloss=saturate(gloss+.105*edge186*lip186-.13*seam186);
+     // The near field uses the authored pore and ridge directions. Fade
+     // the narrow wet lip before a pixel covers multiple atlas ridges.
+     float footprint=max(length(ddx(i.uv)),length(ddy(i.uv)));
+     float detail187=scute186*(1-smoothstep(.0015,.0075,footprint));
+     float overlap=detail187*saturate((-fine.y+.42*fine.x)*2.35);
+     float fold=overlap*overlap*(.48+.52*(1-finish.a));
+     pigment*=1-fold*float3(.32,.26,.22)*(1+.32*_Head187);
+     gloss=saturate(gloss+.17*detail187*lip186*(1-finish.a)-.11*fold);
      normal=SafeNormalize(lerp(normal,facing185,_Lens186*.82*detail185));
 
     }
@@ -153,6 +162,12 @@ Shader "VRRacing/NEW_R145/Leviathan"
     glow+=gill*(.21*halo185*detail185*(.6+.4*i.bands.y));
     glow*=1-.092*relief185;
     glow+=warm*phosphor.r*(.84+.35*i.bands.y);
+    // Keep the mouth interior recessed on downward facing jaw plates.
+    // The ventral teeth remain pale in the original atlas.
+    float jaw187=_Head187*close*saturate(.48-.69*facing185.y);
+    float enamel187=smoothstep(.22,.66,dot(pigment,float3(.21,.68,.11)));
+    plate*=1-.24*jaw187*(1-enamel187);
+    plate+=float3(.095,.154,.161)*enamel187*jaw187*(.42+reflected);
     // NEW R14.46. Only the two authored eye meshes receive a transparent
     // corneal lobe. Keep the pupil and limbus from the original atlas.
     [branch] if(_Lens186>.5){
@@ -166,7 +181,15 @@ Shader "VRRacing/NEW_R145/Leviathan"
      glint186*=glint186;
      float3 cornea186=key*(.16*fresnel186+.29*glint186);
      plate=plate*(1-.16*iris186*eye186)+cornea186*eye186;
-     glow=glow*(1-.19*iris186*eye186)+warm*(.11*iris186*eye186);
+     // Copper iris under a waterline reflected by the rounded cornea.
+     // A second highlight is deliberately broad to avoid binocular sparkle.
+     float sky187=smoothstep(.15,.83,reflect(-view,facing185).y);
+     float limbus187=skinEdge185*skinEdge185;
+     float pupil187=saturate(1-iris186*2.8);
+     float aperture187=(.125+.035*i.bands.y)*(1-limbus187);
+     plate*=1-eye186*(.26*pupil187+.31*limbus187);
+     plate+=eye186*(float3(.052,.177,.205)*sky187*(.37+limbus187)+float3(.23,.44,.46)*glint186*glint186);
+     glow=glow*(1-.27*iris186*eye186)+warm*(aperture187*iris186*eye186);
     }
     // Only the water between this surface and the eye contributes. Extinction increases
     // with dive depth, with longer blue transmission than red and a softer emissive falloff.

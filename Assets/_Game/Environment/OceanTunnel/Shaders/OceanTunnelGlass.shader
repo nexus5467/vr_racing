@@ -167,6 +167,17 @@ Shader "VRRacing/OceanTunnelGlass"
                 float3 tint=lerp(float3(.022,.205,.245),float3(.011,.051,.116),below);
                 col=lerp(col,tint,.32)+float3(.035,.19,.21)*glint;
                 alpha=saturate(alpha*.88+glint*.18);
+                // NEW R14.47. A second refraction edge for the captive inner
+                // laminate. Widen the lobe at grazing incidence and let it
+                // disappear with distance instead of drawing a screen overlay.
+                float shell=(1-smoothstep(22,83,dist))*smoothstep(.025,.31,grazing);
+                float sidewall=1-smoothstep(.27,.79,facing);
+                float edgeDistance=abs(facing-(.394+.031*ndotv));
+                float bond=1-smoothstep(.005,.023,edgeDistance);
+                float tintDepth=shell*(.10+.17*sidewall);
+                col=lerp(col,float3(.014,.15,.178),tintDepth*(1-.60*below));
+                col+=float3(.056,.16,.177)*bond*shell*(1-.58*below);
+                alpha=saturate(alpha+shell*(.011+.041*bond)*sidewall);
                 float3 spill=R160Receiver(0,i.positionWS,n,float3(.21,.305,.39));
                 col+=spill*(.58/max(.20,alpha));
                 return half4(col, alpha);

@@ -29,7 +29,11 @@ namespace VRRacing
         Rigidbody seatBody;
         Desktop.R149Comfort bendShade;
         float rollAssist, edge, stableDeck;
-        float BankLimit => Mathf.Lerp(RoadRoll, .025f, stableDeck);
+        // NEW R14.47. The same gradual load envelope suppresses the last
+        // bit of chassis bank only in hard turns. A straight grade or brake
+        // cannot cross this threshold. Never blend the tracked head pose.
+        float BankLimit => Mathf.Lerp(RoadRoll, .025f, stableDeck) *
+            (1f - .55f * Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.38f,.95f,edge)));
         const float RoadRoll = .10f;
 
         // NEW R14.44. Only the car drives the peripheral mask. Never sample
@@ -40,7 +44,14 @@ namespace VRRacing
             float moving = Mathf.InverseLerp(3f, 10f, speed);
             float turn = Mathf.InverseLerp(.19f, 1.08f, Mathf.Abs(yaw));
             float slip = Mathf.InverseLerp(.85f, 3.2f, Mathf.Abs(sideways));
-            float amount = Mathf.Max(turn, slip * .82f);
+            // A moderate turn at 160 km/h produces a very different field
+            // of optic flow from a slow hairpin. Speed * yaw is a proxy for
+            // lateral load, not the VR user's acceleration. Gate it against
+            // small tracking noise and don't trigger on straight-line speed.
+            float load = Mathf.InverseLerp(5.5f, 21f, speed * Mathf.Abs(yaw)) *
+                         Mathf.InverseLerp(.07f,.24f,Mathf.Abs(yaw));
+            float slide = slip * Mathf.Lerp(.82f,.97f,Mathf.InverseLerp(15f,38f,speed));
+            float amount = Mathf.Max(Mathf.Max(turn,slide),load*.93f);
             return moving * amount * amount * (3f - 2f * amount);
         }
 
@@ -76,9 +87,12 @@ namespace VRRacing
                 PitchRelief = Mathf.Clamp(Mathf.DeltaAngle(pitch,grade),-2f,2f) * .72f * moving;
                 float longitudinal = Mathf.InverseLerp(3.5f,10f,Mathf.Abs(acceleration)) * moving * .38f;
                 float target = Mathf.Max(steer,longitudinal);
-                if (target >= previous && target > .1f) hold = .115f;
+                // Keep the peripheral anchor through the brief zero crossing
+                // of an S-bend. Decay gently, then clear the pass on exit.
+                if (target >= previous && target > .1f)
+                    hold = Mathf.Lerp(.115f,.21f,Mathf.InverseLerp(.2f,.8f,steer));
                 else hold = Mathf.Max(0f,hold-dt);
-                float rateLimit = target > previous ? 4.4f : hold > 0f ? .32f : 1.6f;
+                float rateLimit = target > previous ? 4.4f : hold > 0f ? .12f : Mathf.Lerp(.64f,1.6f,Mathf.InverseLerp(0f,.22f,previous));
                 return Mathf.MoveTowards(previous,target,dt*rateLimit);
             }
         }

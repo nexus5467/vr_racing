@@ -49,9 +49,12 @@ namespace VRRacing.Desktop
             public readonly Dictionary<Material,Material> films=new Dictionary<Material,Material>();
             public float distance;
             public float fin;
-            public int eyes;
+            public int eyes,heads;
+            public float jaw;
+            public int JawBones=>hinges[6].bone?1:0;
+            public int BodyBones=>(hinges[7].bone?1:0)+(hinges[8].bone?1:0);
             static readonly string[] nodes={
-                "shld_tent_L","shld_tent_R","joint2_L","joint2_R","tail3","tail5"
+                "shld_tent_L","shld_tent_R","joint2_L","joint2_R","tail3","tail5","jaw_top","chest","hips"
             };
             readonly Hinge[] hinges=new Hinge[nodes.Length];
             int hingeCount;
@@ -59,9 +62,16 @@ namespace VRRacing.Desktop
             void BindFins(Transform owner)
             {
                 foreach(var child in owner.GetComponentsInChildren<Transform>(true)){
-                    if(child.childCount==0)continue;
                     int index=System.Array.IndexOf(nodes,child.name);
                     if(index<0||hinges[index].bone)continue;
+                    // NEW R14.47. jaw_top is terminal. Use the actor basis
+                    // from the original patrol, transformed into each local rest frame.
+                    if(index>=6){
+                        Vector3 direction=index==6?-owner.right:owner.up;
+                        hinges[index]=new Hinge{bone=child,axis=child.InverseTransformDirection(direction).normalized};
+                        continue;
+                    }
+                    if(child.childCount==0)continue;
                     // Reconstruct the hinge from the authored child segment.
                     // Shoulder lobes flex up/down; the tail sweeps laterally.
                     Vector3 ray=child.GetChild(0).localPosition.normalized;
@@ -75,7 +85,7 @@ namespace VRRacing.Desktop
             {
                 if(!waved)return;
                 for(int i=0;i<hinges.Length;i++)hinges[i].Set(0);
-                waved=false;fin=0;
+                waved=false;fin=jaw=0;
             }
             void Stroke(float time,float companion,float proximity,bool eco)
             {
@@ -91,10 +101,18 @@ namespace VRRacing.Desktop
                 hinges[3].Set(eco?0:.72f*pull*Mathf.Sin(beat-.68f));
                 hinges[4].Set(.26f*pull*Mathf.Sin(beat-1.07f));
                 hinges[5].Set(.43f*pull*Mathf.Sin(beat-1.63f));
+                // The existing animation owns the broad motion. A smaller
+                // phase offset travels through the chest, pelvis and tail.
+                float breathe=.5f+.5f*Mathf.Sin(beat*.78f+.35f);
+                jaw=hinges[6].bone?pull*(.16f+1.62f*breathe*breathe):0;
+                hinges[6].Set(jaw);
+                hinges[7].Set(eco?0:.23f*pull*Mathf.Sin(beat+.29f));
+                hinges[8].Set(eco?0:.34f*pull*Mathf.Sin(beat-.48f));
             }
             // Eyes and plates share their original texture atlas but need
             // distinct optical responses. Reuse one film per original and type.
             readonly Dictionary<Material,Material> lenses=new Dictionary<Material,Material>();
+            readonly Dictionary<Material,Material> masks=new Dictionary<Material,Material>();
             public int Hinges=>hingeCount;
 
             public void Attach(Transform target,Shader shader)
@@ -104,7 +122,8 @@ namespace VRRacing.Desktop
                 BindFins(target);
                 foreach(var skin in target.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
                     bool eye=skin.sharedMesh&&skin.sharedMesh.name.StartsWith("Eyes_");
-                    var library=eye?lenses:films;
+                    bool head=skin.sharedMesh&&skin.sharedMesh.name.StartsWith("Head_");
+                    var library=eye?lenses:head?masks:films;
                     var original=skin.sharedMaterials;
                     Material[] next=null;
                     for(int k=0;k<original.Length;k++){
@@ -115,6 +134,7 @@ namespace VRRacing.Desktop
                             film=new Material(shader){name="R145 "+source.name,hideFlags=HideFlags.DontSave};
                             film.CopyPropertiesFromMaterial(source);
                             film.SetFloat("_Lens186",eye?1f:0f);
+                            film.SetFloat("_Head187",head?1f:0f);
                             library.Add(source,film);
                         }
                         if(next==null)next=(Material[])original.Clone();
@@ -122,6 +142,7 @@ namespace VRRacing.Desktop
                     }
                     if(next==null)continue;
                     if(eye)eyes++;
+                    if(head)heads++;
                     bound.Add(new Binding{skin=skin,old=original});
                     skin.sharedMaterials=next;
                 }
@@ -139,6 +160,10 @@ namespace VRRacing.Desktop
                 var body=new Vector4(p.x,p.y,p.z,companion);
                 var axis=new Vector4(forward.x,forward.y,forward.z,maps);
                 Stroke(time,companion,water.z*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(170,280,distance))),eco);
+                foreach(var film in masks.Values){
+                    film.SetVector(Water,water);film.SetVector(Body,body);
+                    film.SetVector(Axis,axis);film.SetVector(Fog,fog);
+                }
                 foreach(var film in lenses.Values){
                     film.SetVector(Water,water);film.SetVector(Body,body);
                     film.SetVector(Axis,axis);film.SetVector(Fog,fog);
@@ -156,13 +181,16 @@ namespace VRRacing.Desktop
                 foreach(var film in films.Values)if(film)Object.Destroy(film);
                 Rest();
                 foreach(var film in lenses.Values)if(film)Object.Destroy(film);
-                lenses.Clear();eyes=hingeCount=0;
+                foreach(var film in masks.Values)if(film)Object.Destroy(film);
+                masks.Clear();lenses.Clear();heads=eyes=hingeCount=0;
                 System.Array.Clear(hinges,0,hinges.Length);
                 films.Clear();bound.Clear();root=null;
             }
         }
 
         readonly Animal escort=new Animal(),hero=new Animal();
+        public float EscortJawDegrees=>escort.jaw;
+        public float PrimaryJawDegrees=>hero.jaw;
         public float EscortFinDegrees=>escort.fin;
         public float PrimaryFinDegrees=>hero.fin;
         Mesh motes;
@@ -177,6 +205,7 @@ namespace VRRacing.Desktop
             hero.Attach(primary,shader);
             Debug.Log($"R145 abyss skins escort={escort.bound.Count} hero={hero.bound.Count}");
             Debug.Log($"R186 anatomy hinges={escort.Hinges}/{hero.Hinges} eyes={escort.eyes}/{hero.eyes}");
+            Debug.Log($"R187 anatomy jaw={escort.JawBones}/{hero.JawBones} body={escort.BodyBones}/{hero.BodyBones} head={escort.heads}/{hero.heads}");
             var plume=Resources.Load<Shader>("R145Motes");
             if(!plume||!plume.isSupported||(!companion&&!primary))return;
             // A single small patch of drifting spores. No geometry around the camera or dashboard.

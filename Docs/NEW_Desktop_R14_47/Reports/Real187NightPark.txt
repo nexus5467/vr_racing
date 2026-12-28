@@ -1,0 +1,41 @@
+R164 grid owned by full-course rivals
+R187 LIVE frame=0 section=0 t=0.152 sim=0.000 m=8 kmh=0.1 draws=0 mirrors=0 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R160 BENCH name=Real187NightPark tier=1 target=1 dimensions=1920x1080 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.02 elapsed=0.000 cars=7
+R187 OFFSCREEN 1920x1080 samples=2
+R186 anatomy hinges=6/6 eyes=2/2
+R187 anatomy jaw=1/1 body=2/2 head=2/2
+R165 START ticks=19 signal=3 held=True t=0.33 elapsed=0.000 cars=7
+R165 START ticks=109 signal=2 held=True t=1.33 elapsed=0.000 cars=7
+R165 START ticks=199 signal=1 held=True t=2.33 elapsed=0.000 cars=7
+R187 LIVE frame=204 section=0 t=5.159 sim=2.387 m=8 kmh=0.0 draws=202 mirrors=67 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R165 START ticks=289 signal=4 held=False t=3.33 elapsed=0.000 cars=7
+R165 START ticks=371 signal=0 held=False t=4.25 elapsed=0.915 cars=7
+R187 LIVE frame=2903 section=0 t=35.166 sim=32.393 m=442 kmh=44.2 draws=2901 mirrors=870 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=5603 section=0 t=65.171 sim=62.399 m=900 kmh=69.0 draws=5601 mirrors=1770 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=7563 section=1 t=86.971 sim=84.188 m=12 kmh=43.0 draws=7561 mirrors=2422 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=10264 section=1 t=116.981 sim=114.209 m=990 kmh=123.5 draws=10262 mirrors=3176 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=12964 section=1 t=146.987 sim=144.216 m=2018 kmh=123.5 draws=12962 mirrors=3905 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=15664 section=1 t=176.993 sim=174.222 m=3044 kmh=123.5 draws=15662 mirrors=4678 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=18364 section=1 t=207.002 sim=204.231 m=4066 kmh=123.4 draws=18362 mirrors=5456 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=21063 section=1 t=237.004 sim=234.232 m=5090 kmh=123.5 draws=21061 mirrors=6225 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=22567 section=2 t=253.756 sim=250.984 m=0 kmh=123.3 draws=22565 mirrors=6666 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=25266 section=2 t=283.760 sim=280.988 m=908 kmh=108.8 draws=25264 mirrors=7444 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=27965 section=2 t=313.763 sim=310.991 m=1804 kmh=107.9 draws=27963 mirrors=8270 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=30055 section=3 t=337.005 sim=334.233 m=0 kmh=109.0 draws=30053 mirrors=8915 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=32754 section=3 t=367.006 sim=364.234 m=1266 kmh=154.6 draws=32752 mirrors=9764 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=32824 section=4 t=367.813 sim=365.042 m=0 kmh=154.7 draws=32822 mirrors=9787 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=35524 section=4 t=397.824 sim=395.052 m=1452 kmh=175.6 draws=35522 mirrors=10611 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=37638 section=5 t=421.324 sim=418.551 m=0 kmh=175.6 draws=37636 mirrors=11278 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=40337 section=5 t=451.327 sim=448.556 m=1184 kmh=141.2 draws=40335 mirrors=12042 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=43036 section=5 t=481.331 sim=478.560 m=2352 kmh=140.3 draws=43034 mirrors=12717 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=45735 section=5 t=511.336 sim=508.565 m=3502 kmh=141.2 draws=45733 mirrors=13391 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=48435 section=5 t=541.345 sim=538.574 m=4668 kmh=140.3 draws=48433 mirrors=14066 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=48669 section=6 t=543.971 sim=541.189 m=96 kmh=140.3 draws=48667 mirrors=14125 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=51369 section=6 t=573.975 sim=571.203 m=1314 kmh=146.2 draws=51367 mirrors=14800 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=54069 section=6 t=603.981 sim=601.210 m=2536 kmh=146.6 draws=54067 mirrors=15475 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=56769 section=6 t=633.988 sim=631.216 m=3752 kmh=147.5 draws=56767 mirrors=16150 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=59463 section=6 t=663.994 sim=661.222 m=4504 kmh=4.2 draws=59461 mirrors=16824 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 LIVE frame=62162 section=6 t=694.001 sim=691.230 m=4504 kmh=0.0 draws=62160 mirrors=17528 capture=0 speed=1 cap=90 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R187 COMPLETE renders=62924 duplicates=0 sizeMismatch=0 km=22.59 splits=7 finished=8 park=True elapsed=634.053 totalSim=699.722 totalReal=702.494 count=62927 manualDraws=62924
+ROUND BENCH done=True driver=real-time

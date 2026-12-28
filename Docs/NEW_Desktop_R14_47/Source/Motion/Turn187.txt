@@ -1,0 +1,7 @@
+60 Hz S turn min old 0.0840 new 0.9640 straight 0.0000
+72 Hz S turn min old 0.1027 new 0.9643 straight 0.0000
+90 Hz S turn min old 0.0893 new 0.9633 straight 0.0000
+120 Hz S turn min old 0.0947 new 0.9640 straight 0.0000
+144 Hz S turn min old 0.1027 new 0.9643 straight 0.0000
+VR cases 300, steps 58320 per profile set, equal desktop samples. Neutral bank 1.200/0.300 loaded 0.540/0.135
+Demand 45 m/s @0.4 rad/s 0.1408 -> 0.8438. Road trim @4 rad/s2, 0.5 rad/s, 45 m/s 0.206 -> 1.056

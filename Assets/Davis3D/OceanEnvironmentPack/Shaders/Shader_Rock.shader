@@ -905,6 +905,18 @@ Shader "Davis3D/OceanEnviroment/Shader_Rock"
                     float3 mineral186=max(0,color.rgb)*attenuation186*(.64+.36*up186);
                     mineral186=lerp(mineral186,mineral186*float3(.53,.89,.78)+float3(.012,.052,.036),cover186);
                     mineral186+=float3(.025,.12,.126)*cover186*(1-depth186);
+                    // NEW R14.47. Broken mineral seams follow the same source
+                    // rock normal as the sediment. No extra map or screen grab.
+                    UNITY_BRANCH if(dist186<88){
+                        float close187=1-smoothstep(32,88,dist186);
+                        float strata187=dot(WorldPosition,float3(.073,.821,-.165))+.17*vein186+.048*N186.z;
+                        float v187=abs(frac(strata187+.5)-.5);
+                        float silt187=1-smoothstep(.021,.095,v187);
+                        float ledge187=up186*up186*(.62+.38*vein186);
+                        float cavity187=saturate(-N186.y+.16);
+                        mineral186*=1-close187*(.27*cavity187+.17*silt187);
+                        mineral186+=close187*ledge187*float3(.009,.023,.019)*(1-.55*depth186);
+                    }
                     float fog186=.075+.85*smoothstep(18,196,dist186);
                     color.rgb=lerp(color.rgb,lerp(mineral186,scatter186,fog186),water186);
                 }
