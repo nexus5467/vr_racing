@@ -50,10 +50,14 @@ float3 R172Clear(float3 env,float3 dye,float metal,float clear,float edge,float 
     float transmission=1-F;
     // Two transits through the film, with a longer coloured path on
     // the shoulders. No additional probe tap on either camera path.
-    float3 under=(.018+.115*metal)*dye*transmission*transmission;
-    under*=lerp(float3(1,1,1),.84+.16*dye,1-cosine*cosine);
-    float aa=rsqrt(1+min(4.2,185*footprint));
-    float3 varnish=env*(F*(.53+.50*aa)+under*(.91+.09*aa));
+    // NEW R14.51. A resolved red or blue base can tint the buried flake
+    // response. Keep the air interface neutral, including grazing ribbons.
+    float3 pigment=saturate(dye);
+    float saturation=max(pigment.r,max(pigment.g,pigment.b))-min(pigment.r,min(pigment.g,pigment.b));
+    float3 under=(.016+.126*metal)*pigment*transmission*transmission;
+    under*=1-(1-cosine*cosine)*(.17+.15*saturation)*(1-pigment);
+    float aa=rsqrt(1+min(5.6,268*footprint));
+    float3 varnish=env*(F*(.37+.63*aa)+under*(.92+.08*aa));
     return lerp(env*.026,varnish,clear);
 }
 // Colourless top film and a sparse pigment layer. Reuse the filtered,
@@ -68,12 +72,15 @@ float3 R174Coat(float3 reflection,float3 paint,float grain,float grazing,float n
     // twice. The broad substrate lobe fades before the clear reflection.
     float f=.0413+.9587*edge2*edge2*grazing;
     float pass2=(1-f)*(1-f);
+    // Compress only the peaks of reflected emitters. Hue is preserved,
+    // and a pixel-wide glint on a crown receives a wider shoulder in VR.
     float microRough=weight*abs(grain);
-    float3 tinted=reflection*(1-.029*weight-.093*microRough+.038*edge2);
-    float3 dye=lerp(float3(1,1,1),sqrt(saturate(paint)),.064*pass2);
+    float peak=max(reflection.r,max(reflection.g,reflection.b));
+    float shoulder=max(0,peak-.39)*(.096+.13*saturate(footprint*620));
+    float gain=(1-.052*microRough)/(1+shoulder);
     float strength=saturate(dot(reflection,float3(.20,.65,.15))*3.0);
-    float flakes=sparkle*mica*(.101+.175*strength)*pass2;
-    return tinted*dye+substrate*flakes;
+    float flakes=sparkle*mica*(.034+.223*strength)*pass2;
+    return reflection*gain+substrate*flakes;
 }
 // NEW R14.38. Resolved aluminium chips in the tinted basecoat. A broad
 // response survives minification, individual flashes disappear when the

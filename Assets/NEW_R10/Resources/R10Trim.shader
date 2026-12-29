@@ -42,6 +42,10 @@ Shader "VRRacing/NewR10/Trim" {
        base*=1+g.r*.37+skin.grain*.64;
        if(suede)base*=1+.21*g.a+.092*R14Weave(uv);
        float3 c=base*light+env*(button?.009:suede?.006:.013)*(1+1.57*grazing)*(1-.49*skin.rough);
+       // The switch rim and suede bolster have different broad returns.
+       // Their fibres remain locked to the existing object-space atlas.
+       if(suede) c+=field*float3(.018,.017,.016)*grazing*(.71+.35*g.a)*(.47+.53*key);
+       if(button) c+=field*float3(.008,.009,.011)*grazing*(.63+.37*key);
        c=R14Soft(c,normal,v,suede?1:.22,field);
        if(metal){
           float brush=exp2(-abs(ray.y-.27+g.g*.164)*11);
@@ -66,6 +70,10 @@ Shader "VRRacing/NewR10/Trim" {
     n=detail.normal;
     nv=saturate(abs(dot(n,v)));fr=pow(1-nv,3);
     float3 refl=R10Env(reflect(-v,n),4.46+.95*detail.rough);
+    // NEW R14.51. Continue the 812's existing curved top-pad groove.
+    // Filter the thread pitch and groove separately in both eyes.
+    float across191=max(.00028,fwidth(seam));
+    float along191=max(.00028,fwidth(q.x));
     float groove=smoothstep(-.174,-.168,seam)*(1-smoothstep(-.157,-.151,seam))*(1-pillar)*height;
     float3 leather=lerp(float3(.016,.016,.018),float3(.03,.029,.030),height);
     leather=lerp(leather,float3(.053,.051,.049),pillar*.57);
@@ -75,6 +83,19 @@ Shader "VRRacing/NewR10/Trim" {
     leather+=float3(.012,.011,.010)*rollHighlight*(1+.13*grain-.48*detail.rough);
     float3 coat=leather*(.22+.78*field)*(.82+.18*direction);
     coat+=refl*(.009+.016*fr)*(1+.28*grain-.34*detail.rough);
+    if(_MaterialKind>.5){
+      // The lip catches diffuse daylight. Thread is dyed, not emissive.
+      float pad191=height*(1-pillar)*smoothstep(.28,.76,n.y);
+      float fold191=seam+.152;
+      float lip191=saturate(.5+(.0017-abs(fold191))/across191)*saturate(.0034/across191);
+      float thread191=saturate(.5+(.00067-abs(fold191-.0061))/across191)*saturate(.00134/across191);
+      float pitch191=abs(frac((q.x+.033*q.x*q.x*q.x)*158)-.5);
+      float gaps191=lerp(.65,1-smoothstep(.23,.42,pitch191),1-smoothstep(.0012,.0031,along191));
+      float3 soft191=field*(.38+.42*direction);
+      coat*=1-pad191*(.12+.14*groove);
+      coat+=soft191*pad191*(float3(.012,.011,.010)*lip191+
+             float3(.138,.032,.018)*thread191*gaps191);
+    }
 
     if(_MaterialKind<.5){
       float originalPillar=saturate((abs(q.x-.01)-.51)*8);

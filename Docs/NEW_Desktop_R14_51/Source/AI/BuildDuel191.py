@@ -1,0 +1,310 @@
+"""Build the offline NEW R14.51 diagnostics page. Python 3 standard library.
+python BuildDuel191.py <QA folder> [output.html]
+Pass the local QA folder or the review bundle root (Reports + QA/Raw191).
+Requires 11 completed engine logs and matching track files.
+Uses full-race counters, never infers manoeuvres from longitudinal tracks.
+"""
+import json,sys,re,csv,gzip
+from pathlib import Path
+root=Path(sys.argv[1])
+source=Path(__file__).resolve().parent
+out=Path(sys.argv[2]) if len(sys.argv)>2 and sys.argv[2]!='--preview' else source/('Preview191.html' if '--preview' in sys.argv else 'Duel191.html')
+if not __debug__:raise RuntimeError('Run without -O so that validation remains active')
+bundled=(root/'Reports').is_dir() and (root/'QA/Raw191').is_dir()
+def source_names(title):
+    return ((root/'Reports'/(title+'.txt'),root/'QA/Raw191'/(title+'_track.csv.gz')) if bundled
+            else (root/(title+'.log'),root/(title+'_track.csv')))
+order=['NightFourEasyCalmPark','SoftShield185NightSixPark','NightSixParkRight','AltDryPark','ProDryWildPark','NightProWildParkLeft','AltNightProWildParkRight','HeavyWildPark','WildRearPark','Slow184ProWildPark','Slow184WildPark']
+zones=[('城市',65,340),('盘山',5320,5990),('出弯',5990,6600),('石林',7750,8460),('林区出口',8500,9390),('大桥',9480,10530),('海底',10950,12860)]
+def parse_line(t,key):
+    candidates=[s for s in t.splitlines() if s.startswith(key+' ')]
+    assert len(candidates)==1,(key,len(candidates))
+    return dict(it.split('=',1) for it in candidates[0].split() if '=' in it)
+def num(row,*keys):return [int(row[k]) for k in keys]
+def read(n):
+    title='Tour191'+n
+    location,track=source_names(title)
+    log=location.read_text(encoding='utf8',errors='replace')
+    assert 'ROUND BENCH done=True' in log and not re.search(r'^FAIL |^BLOCK |Exception:|Shader error',log,re.M)
+    data=parse_line(log,'R164 RESULT')
+    field=parse_line(log,'R165 DATA')
+    assert data['finished']==data['valid']==data['park']==field['parked']=='True'
+    assert data['splits']=='7' and data['stageMask']=='127' and field['end']==field['field']
+    count=int(field['field'])
+    assert count in (4,6,8)
+    drive=parse_line(log,'R185 RACE')
+    detail=parse_line(log,'R186 SUMMARY')
+    curves=parse_line(log,'R187 DUEL')
+    impact=parse_line(log,'R166 HIT')
+    pack=parse_line(log,'R188 CRAFT')
+    chase=parse_line(log,'R190 PURSUIT')
+    tactic=parse_line(log,'R191 TACTIC')
+    traps,paired,breaks,repass,wins,retry,retryWins=num(tactic,'traps','paired','breaks','returns','wins','missed','missedWins')
+    assert 0<=paired<=paired+breaks<=traps,(title,tactic)
+    assert 0<=retryWins<=retry<=repass and 0<=wins-retryWins<=repass-retry,(title,tactic)
+    if count<6 or int(impact['mode'])!=2 or 'Shield' in n:assert traps==0,(title,tactic)
+    if int(impact['mode'])==0 or 'Shield' in n:assert repass==0,(title,tactic)
+    weather=parse_line(log,'R170 DATA')
+    starts,drives,lost,gains,missed,linked,stops,holds,lifts,cut=num(chase,'starts','drives','lost','gained','missedChase','linked','impacts','holds','lift','stops')
+    close=int(detail['gains'])
+    assert 0<=gains<=lost<=starts and 0<=close-gains<=starts-lost and 0<=missed<=starts-lost
+    assert 0<=drives<=starts and 0<=close<=starts
+    contact=['休闲','标准','激烈']
+    sky={0:'干地',1:'微雨',2:'大雨',3:'动态',4:'雨夜'}
+    v=sky.get(int(weather['mode']),'天气 '+weather['mode'])
+    road='左路' if n.endswith('Left') else '右路' if n.endswith('Right') else ('慢车' if 'Slow184' in n else ('保护' if 'Shield' in n else '常规'))
+    label=f"{count} 车 · {v} · {road} · {contact[int(impact['mode'])]}"
+    stats=dict(start=starts,gain=close,drives=drives,miss=starts-lost,missGain=close-gains,missPower=missed,lost=lost,lostGain=gains,linked=linked,
+               traps=traps,paired=paired,breaks=breaks,repass=repass,wins=wins,retry=retry,retryWins=retryWins,
+               guard=holds,lift=lifts,cut=cut,slides=int(impact['slides']),recoveries=int(impact['recoveries']),hits=stops,returns=int(pack['returns']),
+               side=int(impact['sides']),rear=int(impact['rears']),touch=int(impact['carhits']),drift=int(drive['challenges']),driftPass=int(drive['passes']),bends=int(curves['entries']),bendPass=int(curves['passes']))
+    assert 0<=stats['driftPass']<=stats['drift'] and 0<=stats['bendPass']<=stats['bends']
+    tracks=[[] for _ in zones]
+    with (gzip.open if bundled else open)(track,'rt',encoding='utf-8-sig',newline='') as f:
+        rows=list(csv.DictReader(f))
+        for k,row in enumerate(rows):
+            p=float(row['p'])
+            for i,(_,begin,end) in enumerate(zones):
+                if not begin<=p<=end:continue
+                mask=int(row['visible'])
+                gaps=[round(float(row['s'+str(j)])-p,2) if mask&(1<<j) else None for j in range(count-1)]
+                # Use neighbouring world positions to infer travel direction.
+                # Do not treat spatial proximity as an AI tactic or collision.
+                near=None
+                if 0<k<len(rows)-1:
+                    left,right=rows[k-1],rows[k+1]
+                    dx=float(right['x'])-float(left['x'])
+                    dz=float(right['z'])-float(left['z'])
+                    mag=(dx*dx+dz*dz)**.5
+                    if left['segment']==row['segment']==right['segment'] and 1.2<mag<30:
+                        near=[]
+                        for j,g in enumerate(gaps):
+                            if g is None or abs(g)>20:continue
+                            ax=float(row['x'+str(j)])-float(row['x'])
+                            az=float(row['z'+str(j)])-float(row['z'])
+                            lat=(ax*dz-az*dx)/mag
+                            along=(ax*dx+az*dz)/mag
+                            if abs(lat)<13 and abs(along)<13:near.append([j,round(lat,2),round(along,2)])
+                tracks[i].append([p,float(row['seconds']),int(row['rank']),*gaps,near])
+    assert all(len(t)>30 and all(h[0]<=z[0]+.01 for h,z in zip(t,t[1:])) for t in tracks),title
+    return dict(title=title,label=label,field=count,level=int(data['level']),rank=int(data['P']),stats=stats,tracks=tracks)
+if '--preview' in sys.argv:
+    order=[n for n in order if (root/('Tour191'+n+'_track.csv')).is_file() and 'ROUND BENCH done=True' in (root/('Tour191'+n+'.log')).read_text(encoding='utf8',errors='replace')]
+    if not order:raise SystemExit('No completed Tour191 runs for preview')
+else:
+    assert len(order)==11 and all(all(k.is_file() for k in source_names('Tour191'+n)) for n in order)
+runs=[read(n) for n in order]
+total={k:sum(r['stats'][k] for r in runs) for k in runs[0]['stats']}
+# Fixed-step engine totals and trajectory excerpts share the same validated runs.
+
+
+def independent():
+    cases={}
+    with (source/'Case191.csv').open(encoding='utf8',newline='') as f:
+        for row in csv.DictReader(f):
+            assert row['car']=='0' and row['rival']=='2'
+            cases.setdefault(float(row['step_s']),[]).append([row['event'],float(row['elapsed_s']),float(row['station_m']),float(row['lead_m']),float(row['lateral_m'])])
+    assert sorted(cases)==[.0125,.02,.0333333,.05,.08]
+    for step,events in cases.items():
+        assert [e[0] for e in events]==['attempt','short','retry','won']
+        assert all(h[1]<z[1] and h[2]<z[2] for h,z in zip(events,events[1:]))
+        assert events[0][3]<0 and events[1][3]<=5.3 and events[2][3]<0 and events[3][3]>5.3
+        assert events[3][1]-events[2][1]<=4.4+step and min(t[4] for t in events)>=3.6
+    return [dict(step=k,events=cases[k]) for k in sorted(cases)]
+data=dict(cases=independent(),runs=runs,total=total,zones=zones,finished=sum(r['field'] for r in runs),preview='--preview' in sys.argv)
+print('runs',len(runs),'entrants',data['finished'],total)
+page=r'''<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夹击与失误反超 · VR Racing · NEW R14.51</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--ink:#ebf4f3;--muted:#9aafb5;--mint:#6de8ce;--amber:#ffb980;--panel:#0d222e;--line:#24414c;background:#071720;color:var(--ink);font:15px/1.75 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}body{max-width:1120px;width:91%;margin:auto;padding:28px 0 54px}header,.flex,.legend,.meta,.species{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{font-size:12px;letter-spacing:.12em;font-weight:600;color:var(--mint);border-bottom:1px solid var(--line);padding-bottom:18px}h1{font-size:clamp(31px,5.3vw,56px);line-height:1.1;letter-spacing:.02em;margin:36px 0 15px}h2{font-size:clamp(20px,3vw,27px);letter-spacing:.025em;margin:8px 0 0}p{color:var(--muted);max-width:74ch;margin:10px 0}section{margin-top:31px;padding-top:20px;border-top:1px solid var(--line)}small,.badge{font-size:12px;color:var(--mint);letter-spacing:.08em}strong,.value{color:var(--mint)}em{font-style:normal;color:var(--amber)}.badge{border:1px solid #34615f;border-radius:4px;padding:3px 9px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0 0}.stats>div{border:1px solid var(--line);background:linear-gradient(150deg,#102e38,#0d212b);padding:14px 18px;border-radius:10px}.stats span{display:block;font-size:13px;color:#bdd0d6}.stats b{display:block;color:var(--mint);font-size:clamp(23px,3.4vw,35px);line-height:1.35;font-weight:610}.stats i{font-size:14px;color:var(--muted);font-style:normal}.tabwrap{overflow-x:auto;border:1px solid var(--line);background:#0b1d28;border-radius:9px;margin:14px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th{font-size:12px;color:#b1c6cc;font-weight:500;background:#0f2936}th,td{text-align:right;padding:9px 12px;border-bottom:1px solid #203b47}td:nth-child(1),th:nth-child(1){text-align:left}td:nth-child(2),td:nth-child(4),td:nth-child(5){color:var(--mint)}td:first-child{padding:0}td button{background:none;text-align:left;border:0;padding:9px 12px;font-size:13px;white-space:nowrap;display:block;width:100%;border-radius:0}tr.active{background:#153540}tr.active button{color:var(--mint);box-shadow:inset 3px 0 var(--mint)}tr:last-child td{border:0}tbody tr:hover{background:#193844}
+button,select{font:inherit;font-size:14px;cursor:pointer;border-radius:6px;border:1px solid #31515d;color:var(--ink);background:#112c39;padding:6px 11px;max-width:100%}button[aria-pressed=true],button:hover{color:#0e232a;background:var(--mint);border-color:var(--mint)}button:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}nav{display:flex;gap:5px;flex-wrap:wrap}select{min-width:0}
+.panel{background:var(--panel);border-radius:10px;border:1px solid var(--line);padding:16px;margin-top:18px;overflow:hidden}#name{font-family:Consolas,monospace;color:var(--muted);font-size:12px;overflow-wrap:anywhere}#summary{max-width:100%;color:#c5d7da}.legend{justify-content:flex-start;font-size:13px}.legend span{padding:0 5px;color:#abc3cb}.legend i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%}svg{display:block;width:100%;height:auto;overflow:visible}#paths{touch-action:pan-y;cursor:crosshair}#cursor{width:100%;accent-color:var(--mint);margin:8px 0}#focus{min-height:33px;font-weight:600;color:#d3e8eb}.note{font-size:13px;color:var(--muted);max-width:92ch}.stats .alt b{color:var(--amber)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}.illustration{background:#102632;padding:20px;border-radius:10px}.illustration header{color:#efbc88;letter-spacing:0}.illustration .distance{display:grid;grid-template-columns:6em auto 4.1em;gap:10px;font-size:13px;align-items:center;padding-top:15px}.distance div{height:8px;border-radius:9px;background:#233e49}.distance i{display:block;height:100%;border-radius:8px}.distance b{text-align:right}footer{color:var(--muted);margin-top:28px;border-top:1px solid var(--line);padding-top:15px;font-size:12px}
+@media(max-width:740px){body{width:93%;padding-top:18px}.stats{grid-template-columns:repeat(2,1fr)}.stats>div{padding:11px}.stats span{font-size:12px}.compare{grid-template-columns:100%}.panel{padding:12px}select{width:100%}nav button{font-size:13px}.legend{gap:5px}#focus{font-size:14px}.illustration{padding:12px}.illustration .distance{grid-template-columns:5em auto 4.2em}}
+.live{display:grid;grid-template-columns:1fr minmax(198px,255px);align-items:center;gap:20px;border-top:1px solid var(--line);margin-top:14px;padding-top:16px}.live small{display:block}.live p{font-size:13px;max-width:52ch;margin:8px 0 12px}.live button:disabled{opacity:.65;cursor:default;pointer-events:none}#near{max-width:255px;justify-self:center;overflow:hidden;border-radius:8px;background:#081a26}.live button{font-size:13px}@media(max-width:600px){.live{grid-template-columns:1fr;gap:4px}}
+</style>
+<header><span>VR RACING　 /　 NEW R14.51</span><span>AI　·　赛后复核</span></header>
+<h1>两侧夹击，失误后再超车</h1>
+<p id="intro"></p>
+<div id="overview" class="stats"></div>
+<p class="note">各项均为全场累计的完成次数与发起次数。横线表示没有发起。主动失误和被反超分属两类机会，都计入再次进攻。</p>
+<section>
+<div class="flex"><h2>01　同场车群的距离变化</h2><span class="badge">引擎轨迹　/　5 Hz</span></div>
+<p>选择场次和路段，拖动滑块查看每辆 AI 与玩家的纵向距离。上方为领先，下方为落后。可切换纵轴范围查看更远的对手。</p>
+<div class="panel">
+<div class="flex"><select id="race" aria-label="选择比赛"></select><nav id="zones" aria-label="选择路段"></nav><select id="span" aria-label="纵轴距离范围"><option value="40">± 40 米</option><option value="100">± 100 米</option><option value="250">± 250 米</option><option value="500">± 500 米</option></select></div>
+<p id="name"></p>
+<div id="legend" class="legend"></div>
+<svg id="paths" role="img" aria-label="各车相对玩家的沿赛道距离，横轴为玩家里程"></svg>
+<input id="cursor" type="range" min="0" value="0" aria-label="沿赛程移动">
+<div class="meta"><div id="focus"></div><small>横轴为玩家里程 · 米</small></div>
+<div class="live">
+<div><small>临近车辆 · 俯视投影</small>
+<p id="nearNote"></p>
+<button id="beside" type="button">跳到本段两侧来车的时刻</button>
+<p class="note">玩家在图中央。用相邻采样位置估算前进方向，箭头朝前，格距 5 米。车辆符号表示位置，方向和尺寸仅作示意。左右有车不能单独证明 AI 发起夹击。</p></div>
+<svg viewBox="-16 -16 32 32" role="img" id="near" aria-label="根据实测世界坐标绘制的附近车辆相对位置"></svg>
+</div>
+<p id="summary"></p>
+</div>
+<p class="note">只连接相邻的激活记录。曲线表示累计里程差，不能凭曲线交叉、接近或分离判定进攻、回追或碰撞。下方事件次数取自游戏对手控制器与完赛日志。</p>
+</section>
+<section>
+<div class="flex"><h2>02　夹击、反超与回追</h2><span class="badge">引擎事件计数</span></div>
+<p>点选场次查看轨迹。夹击须两车同时到位，反超须超过原对手 5.3 米。回追只要求缩短至少 2 米。部分车在追近后放弃进攻，这两组次数分别统计。</p>
+<div class="tabwrap">
+<table><thead><tr><th>比赛 · 天气 · 工况 · 对抗</th><th>夹击到位</th><th>提前解散</th><th>失误反超</th><th>失位反超</th><th>漂移</th><th>连续弯</th><th>失误回追</th><th>失位回追</th><th>换对手</th><th>撞后恢复 / 受撞</th><th>止滑 / 失稳</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<p id="impact"></p><p id="specific"></p>
+<p class="note">漂移与连续弯也按「完成超越 / 尝试」统计。换对手记录相邻挑战中同一参与者改与另一辆车交锋。撞后恢复须完成止滑、解除碰撞锁并度过 2.4 秒恢复期。止滑只看滑移是否结束。两项可能来自同一次接触。</p>
+</section>
+<section>
+<div class="flex"><h2>03　什么时候让出空间？</h2><span class="badge">本轮 AI 决策规则</span></div>
+<div class="compare"><div><p>只有六车或八车的激烈对抗才会安排夹击。两名对手沿左右空道前进，保持各自一侧。两车与玩家的纵向距离同时小于 3.65 米，才计一次到位。</p>
+<p>玩家横移过快、赛道变窄或有其他车辆占道时，AI 会取消配合。保护模式下不发起夹击，也不发起反超。全程记录区分到位、提前解散和其余情况。</p></div>
+<div class="illustration"><header><span>夹击配合</span><span>全部场次 · 次</span></header><div id="outcomes"></div>
+<p class="note">提前解散只计两车到位前因安全检查取消的尝试。其余包含计时结束或比赛结束时未到位的尝试。</p></div></div>
+<p>错过进攻或丢掉位置后，AI 会记住原对手。在同一赛段等到下一处机会，前后距离为 2.8 至 10.5 米、侧面留有空间，才可能再次进攻。4.4 秒内领先原对手超过 5.3 米才计一次反超。车辆失稳、进入保护状态或赛段切换会打断这一计划。</p></section>
+
+
+
+
+
+<section>
+<div class="flex"><h2>04　同一对手，第二次再攻</h2><span class="badge">独立离线复演 · 不计入上方比赛</span></div>
+<p>干地盘山段，0 号车从 2,670 米起步，2 号车在前方 4 米。两次进攻均由驾驶代码自行决策。切换模拟步长，查看四个关键时刻的车辆位置。</p>
+<div class="panel">
+<div class="flex"><label for="step">每次更新的模拟时长</label><select id="step" aria-label="选择离线复演时间步长"></select></div>
+<div class="tabwrap"><table><thead><tr><th>0 号车动作</th><th>时间 / 秒</th><th>0 号车里程 / 米</th><th>领先 2 号车 / 米</th><th>横向间距 / 米</th></tr></thead><tbody id="caseRows"></tbody></table></div>
+<p id="caseNote" aria-live="polite"></p></div>
+<p class="note">负数代表落后。表中距离取自相应模拟步结束时的观测值。该场景读取原赛道数据和 AI 运动代码，用固定的玩家速度策略对照五种模拟步长。数据取自 Case191.csv，仅复核行为，不能据此估算实际比赛发生率。</p>
+</section>
+<footer>数据取自各场次 R164 RESULT、R165 DATA、R166 HIT、R185 RACE、R186 SUMMARY、R187 DUEL、R188 CRAFT、R190 PURSUIT 和 R191 TACTIC。横轴为赛程距离，轨迹采用模拟时间。固定步长测试不用于评估帧率或头显舒适度。</footer>
+<script>
+const src=__DATA__;
+const $=k=>document.getElementById(k), races=src.runs, total=src.total;
+const colours=['#60e7ce','#ffb36b','#90adff','#e69cc6','#f5e589','#9ee286','#b698ff'];
+let current=0, segment=0;
+const ratio=(a,b)=>b?a+' / '+b:'—';
+const levels=['轻松','标准','挑战'];
+$('intro').textContent=(src.preview?'预览 · ':'')+races.length+' 场固定步长测试，共 '+src.finished+' 个车位完赛。选一场比赛，看看前后车距怎样变化，再对照对手控制器记录的全场数据。';
+$('overview').innerHTML=[[total.paired,total.traps,'两侧同时到位'],[total.wins,total.repass,'再次进攻后超越'],[total.retryWins,total.retry,'主动失误后反超'],[total.wins-total.retryWins,total.repass-total.retry,'被超越后夺回位置']].map(([a,b,c],i)=>'<div class="'+(i==2?'alt':'')+'"><span>'+c+'</span><b>'+(b?a+' <i>/ '+b+'</i>':'—')+'</b></div>').join('');
+$('outcomes').innerHTML=[['同时到位',total.paired,'#6de8ce'],['提前解散',total.breaks,'#ffb980'],['其余',total.traps-total.paired-total.breaks,'#94adbe']].map(([key,n,col])=>'<div class="distance"><span>'+key+'</span><div><i style="width:'+100*n/Math.max(1,total.traps)+'%;background:'+col+'"></i></div><b>'+n+'</b></div>').join('');
+$('impact').textContent='本轮记录 '+total.linked+' 次换对手连续交锋，主动失误后有 '+total.missPower+' 次实际提速超过基础目标，'+total.lift+' 次收油留出跟车距离。侧向保护介入 '+total.guard+' 个连续片段。全程有 '+total.hits+' 次进入撞后恢复，'+total.returns+' 次完成。';
+const label=(r,i)=>String(i+1).padStart(2,'0')+'　'+r.label;
+$('race').innerHTML=races.map((r,i)=>'<option value="'+i+'">'+label(r,i)+'</option>').join('');
+$('zones').innerHTML=src.zones.map((z,i)=>'<button type="button" data-zone="'+i+'">'+z[0]+'</button>').join('');
+$('rows').innerHTML=races.map((r,i)=>{
+ const s=r.stats, values=[ratio(s.paired,s.traps),s.traps?s.breaks:"—",ratio(s.retryWins,s.retry),ratio(s.wins-s.retryWins,s.repass-s.retry),ratio(s.driftPass,s.drift),ratio(s.bendPass,s.bends),ratio(s.missGain,s.miss),ratio(s.lostGain,s.lost),s.linked,ratio(s.returns,s.hits),ratio(s.recoveries,s.slides)];
+ return '<tr><td><button type="button" data-run="'+i+'">'+label(r,i)+'</button></td>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+}).join('');
+const misses=races.filter(r=>r.stats.missGain>0);
+const touched=races.filter(r=>r.stats.hits>0);
+$('specific').textContent=(misses.length?misses.map(r=>label(r,races.indexOf(r))+' 记录 '+r.stats.missGain+' 次主动失误后追回至少 2 米。').join(' '):'本批次没有记录到主动失误后追回 2 米的案例。')+(touched.length?' '+touched.map(r=>label(r,races.indexOf(r))+' 记录 '+r.stats.returns+' 次撞后恢复，'+r.stats.recoveries+' 次完成止滑。').join(' '):'')+' 事件日志只提供整场汇总，不能将它们与图上某一处接近或超越直接对应。';
+$('specific').textContent+=' '+(total.retry?'主动失误后发起 '+total.retry+' 次再次进攻，其中 '+total.retryWins+' 次完成反超。':'本批次未记录到主动失误后再次进攻，尚无这类反超的引擎样本。');
+function drawNear(row){
+ const local=row.at(-1);
+ let view='<g stroke="#254750" stroke-width=".07">';
+ for(let j=-15;j<=15;j+=5)view+='<path d="M'+j+' -15V15 M-15 '+j+'H15"/>';
+ view+='</g><path d="M-.55 -12.8L0 -14L.55 -12.8" stroke="#fff" stroke-width=".22" fill="none"/>';
+ function car(n,x,y,col,label){
+  return '<g transform="translate('+x+' '+(-y)+')"><rect x="-1.04" y="-2" rx=".48" width="2.08" height="4" fill="'+col+'" stroke="#06141c" stroke-width=".13"/><rect x="-.72" y="-1.35" width="1.44" height=".41" rx=".11" fill="#14313c"/><text x="0" y=".74" font-size="1.57" font-weight="700" fill="#081923" text-anchor="middle">'+label+'</text></g>'
+ }
+ if(local)for(const [id,lat,ahead] of local)view+=car(id,lat,ahead,colours[id],id);
+ $('near').innerHTML=view+car(-1,0,0,'#f7fbff','P');
+ $('nearNote').textContent=local?local.length?'此刻附近 '+local.length+' 辆车。'+local.map(([id,lat,d])=>id+' 号在'+(lat<0?'左':'右')+'侧 '+Math.abs(lat).toFixed(1)+' 米').join('，')+'。':'附近没有捕获到其他车。':'当前采样的行驶方向不稳定，暂不显示相邻车辆。';
+}
+function flank(row){
+ const near=row.at(-1)||[];
+ return near.some(([id,x,z])=>x<=-3&&Math.abs(z)<3.65)&&near.some(([id,x,z])=>x>=3&&Math.abs(z)<3.65);
+}
+function draw(){
+ const r=races[current],t=r.tracks[segment],c=$('paths'),width=Math.max(270,Math.floor(c.getBoundingClientRect().width)),height=width>550?280:205;
+ const [name,a,b]=src.zones[segment],span=+$('span').value,pad=42,wide=width-pad-15;
+ const x=m=>pad+wide*(m-a)/(b-a), y=d=>18+(height-45)*(.5-.5*d/span);
+ c.setAttribute('viewBox','0 0 '+width+' '+height);
+ let content='<defs><clipPath id="inside"><rect x="'+pad+'" y="18" width="'+wide+'" height="'+(height-45)+'"/></clipPath></defs>';
+ const text=(u,v,title,anchor='end')=>'<text x="'+u+'" y="'+v+'" fill="#a6bec6" font-size="11" text-anchor="'+anchor+'">'+title+'</text>';
+ let yt=width>460?4:2;
+ for(let j=0;j<=yt;j++){
+  const v=span*(1-2*j/yt);
+  content+='<path stroke="'+(v?'#274652':'#95aeb6')+'" '+(!v?'stroke-dasharray="4 3"':'')+' d="M'+pad+' '+y(v)+'h'+wide+'"/>'+text(pad-6,y(v)+4,v?(v>0?'+':'')+v:'玩家')
+ }
+ let xt=width>600?6:3;
+ for(let j=0;j<=xt;j++){
+  const v=a+j*(b-a)/xt;
+  content+=text(x(v),height-6,Math.round(v),'middle')
+ }
+ content+='<g clip-path="url(#inside)">';
+ for(let k=0;k<r.field-1;k++){
+  let path='',begin=true;
+  for(const z of t){
+   const v=z[3+k];
+   if(v==null){begin=true;continue}
+   path+=(begin?'M':'L')+x(z[0]).toFixed(2)+' '+y(v).toFixed(2)+' ';begin=false
+  }
+  if(path)content+='<path d="'+path+'" stroke="'+colours[k]+'" fill="none" stroke-width="2.3" stroke-linejoin="round"/>';
+ }
+ c.innerHTML=content+'</g><g id="pin"></g>';
+ const focus=()=>{
+  const row=t[+$('cursor').value],xx=x(row[0]);let pin='<path stroke="#d7e2e9" stroke-dasharray="2 3" d="M'+xx+' 15 V'+(height-23)+'"/>';
+  $('legend').innerHTML=row.slice(3,-1).map((v,k)=>{
+    if(v!=null&&Math.abs(v)<=span)pin+='<circle cx="'+xx+'" cy="'+y(v)+'" r="3.8" fill="'+colours[k]+'" stroke="#0b202b"/>';
+    return '<span><i style="background:'+colours[k]+'"></i>'+k+' 号 '+(v==null?'—':(v>0?'+':'')+v.toFixed(1)+' m')+'</span>'
+  }).join('');
+  $('pin').innerHTML=pin;drawNear(row);
+  $('focus').textContent=name+'　'+row[0].toFixed(1)+' 米　'+row[1].toFixed(1)+' 秒　P'+row[2]+' / '+r.field;
+ };
+ $('cursor').oninput=focus;
+ const hit=t.findIndex(flank);
+ $('beside').disabled=hit<0;
+ $('beside').textContent=hit<0?'本段未采到双侧近车':'跳到本段两侧来车的时刻';
+ $('beside').onclick=()=>{$('cursor').value=hit;focus()};
+ c.onpointermove=c.onclick=ev=>{
+  const m=a+(b-a)*(ev.clientX-c.getBoundingClientRect().left-pad)/wide;
+  $('cursor').value=t.reduce((best,z,i)=>Math.abs(z[0]-m)<Math.abs(t[best][0]-m)?i:best,0);focus()
+ };
+ focus()
+}
+function select(i,z){
+ current=i;segment=z;
+ const r=races[i],t=r.tracks[z],s=r.stats;
+ $('race').value=i;
+ [...$('zones').children].forEach((q,n)=>q.setAttribute('aria-pressed',n==z));
+ [...$('rows').children].forEach((q,n)=>{q.classList.toggle('active',i==n);q.querySelector('button').setAttribute('aria-current',i==n)});
+ $('name').textContent=r.title+'　/　'+levels[r.level]+'难度　/　玩家完赛 P'+r.rank;
+ $('summary').textContent='整场累计　'+s.traps+' 次夹击尝试，'+s.paired+' 次同时到位。'+s.repass+' 次再次进攻，'+s.wins+' 次超越。'+s.start+' 次回追，'+s.gain+' 次追回至少 2 米，'+s.linked+' 次连续交锋，'+s.recoveries+' 次完成止滑，侧碰 '+s.side+' 次、追尾 '+s.rear+' 次。';
+ $('cursor').max=t.length-1;$('cursor').value=t.some(flank)?t.findIndex(flank):Math.floor(t.length/2);
+ let near=t.flatMap(k=>k.slice(3,-1).filter(v=>v!=null).map(Math.abs));
+ $('span').value=[40,100,250,500].find(v=>near.some(d=>d<v*.9))||500;
+ draw()
+}
+$('race').onchange=()=>select(+$('race').value,segment);
+$('zones').onclick=e=>{if(e.target.dataset.zone!=null)select(current,+e.target.dataset.zone)};
+$('rows').onclick=e=>{if(e.target.dataset.run!=null){select(+e.target.dataset.run,segment);$('race').scrollIntoView({block:'start'})}};
+$('span').onchange=draw;
+window.onresize=draw;
+const cases=src.cases;
+$('step').innerHTML=cases.map((c,i)=>'<option value="'+i+'">'+Number((1000*c.step).toFixed(2))+' 毫秒</option>').join('');
+$('step').value=cases.findIndex(c=>c.step===.05);
+function showCase(){
+ const e=cases[+$('step').value].events;
+ const names=['首次进攻','未拉开距离','等待后再攻','完成反超'];
+ $('caseRows').innerHTML=e.map((v,i)=>'<tr><td style="padding:9px 12px">'+names[i]+'</td><td>'+v[1].toFixed(2)+'</td><td>'+v[2].toFixed(1)+'</td><td>'+(v[3]>0?'+':'')+v[3].toFixed(2)+'</td><td>'+v[4].toFixed(2)+'</td></tr>').join('');
+ $('caseNote').textContent='第一次进攻结束时，只领先 '+e[1][3].toFixed(2)+' 米。等到落后 '+Math.abs(e[2][3]).toFixed(2)+' 米，0 号车再攻，经过 '+(e[3][1]-e[2][1]).toFixed(2)+' 秒超过对手，领先 '+e[3][3].toFixed(2)+' 米。';
+}
+$('step').onchange=showCase;showCase();
+const choice=races.find(r=>r.stats.paired)||races.find(r=>r.stats.retryWins)||races.find(r=>r.stats.wins)||races.find(r=>r.stats.traps)||races[0];
+select(races.indexOf(choice),0);
+</script>
+</html>
+'''
+content=page.replace('__DATA__',json.dumps(data,separators=(',',':'),ensure_ascii=False)).encode('utf8')
+assert len(content)<1_000_000,len(content)
+out.write_bytes(content)
+print('bytes',len(content))

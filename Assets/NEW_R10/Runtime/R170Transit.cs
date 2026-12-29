@@ -35,7 +35,7 @@ namespace VRRacing.Desktop
         static byte[] kit;
         static ResourceRequest reflections;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ClearKit(){kit=null;reflections=null;}
+        static void ClearKit(){kit=null;reflections=null;primed=false;}
         internal static byte[] Kit(bool consume=false){
             if(kit==null){
                 var source=Resources.Load<TextAsset>("R10Kit");
@@ -85,6 +85,57 @@ namespace VRRacing.Desktop
             handoff=false;work=null;pages=null;bridge=sea=null;
             SceneManager.sceneLoaded-=Observe;
         }
+        // Prime the desktop pipeline once at the first gallery, while the
+        // showroom kit and shaders are being read. The target never presents
+        // and never renders a scene or hijacks a tracked camera.
+        static bool primed;
+        internal static void PrepareDisplay(){
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(primed || UnityEngine.XR.XRSettings.isDeviceActive ||
+               UnityEngine.Rendering.RenderPipelineManager.currentPipeline!=null ||
+               SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Direct3D11 ||
+               !UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline)return;
+            primed=true;
+            double start=Time.realtimeSinceStartupAsDouble;
+            Resources.LoadAsync<TextAsset>("R10Kit");
+            Resources.LoadAsync<TextAsset>("R174Studio");
+            Resources.LoadAsync<Shader>("R10Enamel");
+            Resources.LoadAsync<Shader>("R10Trim");
+            Resources.LoadAsync<Shader>("R11Cabins");
+            var prior=RenderTexture.active;
+            var card=new GameObject("Initial render pipeline") {hideFlags=HideFlags.HideAndDontSave};
+            RenderTexture tile=null;
+            try{
+                var camera=card.AddComponent<Camera>();
+                camera.enabled=false;
+                camera.cullingMask=0;
+                camera.clearFlags=CameraClearFlags.SolidColor;
+                camera.backgroundColor=Color.black;
+                camera.allowHDR=false;
+                camera.allowMSAA=false;
+                camera.allowDynamicResolution=false;
+                camera.useOcclusionCulling=false;
+                camera.stereoTargetEye=StereoTargetEyeMask.None;
+                var extra=card.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                extra.allowXRRendering=false;
+                extra.allowDeepLearningSuperSampling=false;
+                extra.renderPostProcessing=false;
+                extra.renderShadows=false;
+                extra.volumeLayerMask=0;
+                tile=RenderTexture.GetTemporary(64,64,16,RenderTextureFormat.ARGB32);
+                camera.targetTexture=tile;
+                camera.Render();
+                camera.targetTexture=null;
+            }finally{
+                RenderTexture.active=prior;
+                card.SetActive(false);
+                Object.Destroy(card);
+                if(tile)RenderTexture.ReleaseTemporary(tile);
+            }
+            Debug.Log($"R191 DISPLAY start={start:F4} seconds={Time.realtimeSinceStartupAsDouble-start:F4}");
+#endif
+        }
+
         public static void Board(bool quick){
             Reset();
             began=Time.realtimeSinceStartup;

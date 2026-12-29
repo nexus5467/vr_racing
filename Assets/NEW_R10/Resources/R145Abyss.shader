@@ -1,6 +1,7 @@
 Shader "VRRacing/NEW_R145/Leviathan"
 {
  Properties{
+  [HideInInspector] _Response191("Gaze, respiration and attention",Vector)=(0,0,0,0)
   [HideInInspector] _Water145("Water",Vector)=(0,0,0,0)
   [HideInInspector] _Head187("Head and jaw",Float)=0
   [HideInInspector] _Lens186("Eye mesh",Float)=0
@@ -34,6 +35,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
    CBUFFER_START(UnityPerMaterial)
    float4 _BaseMap_ST,_BaseColor,_EmissionColor;
    float _BumpScale,_Smoothness,_Lens186,_Head187;
+   float4 _Response191;
    float4 _Water145; // seconds, submergence, encounter proximity, economy
    float4 _Body145;  // root position, companion
    float4 _Forward145;
@@ -51,13 +53,19 @@ Shader "VRRacing/NEW_R145/Leviathan"
    Wave swim(Skin s){
     Wave o;UNITY_SETUP_INSTANCE_ID(s);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
     o.pos=TransformObjectToWorld(s.p.xyz);
-    o.p=TransformWorldToHClip(o.pos);
     o.uv=TRANSFORM_TEX(s.uv,_BaseMap);
     o.n=TransformObjectToWorldNormal(s.n);
     o.t=float4(TransformObjectToWorldDir(s.t.xyz,false),s.t.w*GetOddNegativeScale());
     // The travelling pulse follows the animal, while the surface caustics stay in the water.
     float time=_Water145.x,other=_Body145.w;
     float lengthwise=dot(o.pos-_Body145.xyz,_Forward145.xyz);
+    // Chest expansion uses the existing normal and fades before the jaw,
+    // so the mouth and corneas stay attached to their animated joints.
+    [branch] if(_Lens186<.5 && _Head187<.5 && _Water145.w<.5){
+     float torso=saturate(1-abs(lengthwise-4)*.041);
+     o.pos+=o.n*(torso*torso*_Response191.z*lerp(.105,.082,other));
+    }
+    o.p=TransformWorldToHClip(o.pos);
     float rhythm=time*lerp(.94,1.24,other)+other*2.07;
     float swell=.5+.5*sin(lengthwise*.097+rhythm);
     float2 water=o.pos.xz+o.pos.y*float2(-.28,.39);
@@ -196,6 +204,8 @@ Shader "VRRacing/NEW_R145/Leviathan"
     plate+=key*(.119*relief185*highlight*highlight);
     // Cyan ridges and copper eye markings are separate channels of the source texture.
     float pulse=.51+.32*i.bands.x+.17*i.bands.y;
+    // A slow travelling reply on the same light organs, never a screen flash.
+    float answer191=_Response191.w*(.075+.12*i.bands.x)+.11*_Response191.z;
     float markings=max(phosphor.g,phosphor.b);
     float channel179=saturate((i.bands.x-.38)*1.62);
         float3 glow=gill*markings*(.42+.52*pulse+.22*channel179)*(.86+.16*encounter);
@@ -213,7 +223,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
     // use existing low-frequency bands and linear eye distance.
     float halo185=markings*(1-saturate(markings));
     glow+=gill*(.21*halo185*detail185*(.6+.4*i.bands.y));
-    glow*=1-.092*relief185;
+    glow*=(1-.092*relief185)*(1+answer191);
     glow+=warm*phosphor.r*(.84+.35*i.bands.y);
     // R14.49. Keep the source light organs legible on the shadow side.
     // The directional slope is already filtered by atlas footprint.
@@ -258,11 +268,16 @@ Shader "VRRacing/NEW_R145/Leviathan"
                       float3(.044,.112,.14)*sky*(.44+lensEdge);
      plate=lerp(plate,plate*(.43-.24*lensEdge)+filmLight,nearEye);
      glow*=lerp(1,(.41+.31*up)*(1-.76*lensEdge),nearEye);
-     [branch] if(_Water145.w<.5){
+     {
       // Visible cornea is displaced from the atlas pole by the brow.
       // Mirror across U=.29425. Tilt the iris along the exposed aperture.
       float2 q=float2(abs(i.uv.x-.29425)-.03305,i.uv.y-.66770);
       float2 disc=float2(q.x+.38*q.y,q.y-.38*q.x)*float2(149,174);
+      // Tangents of the exposed UV aperture were sampled on the supplied
+      // FBX. Both eyes aim toward the same target, regardless of view matrix.
+      float2 fixedLens=disc;
+      float2 gaze=_Response191.xy;
+      disc-=float2(-.224*gaze.x+.072*gaze.y,.067*gaze.x+.152*gaze.y);
       float rr=dot(disc,disc);
       float pixel=max(length(ddx(disc)),length(ddy(disc)));
       float aa=clamp(pixel,.005,.47);
@@ -271,14 +286,14 @@ Shader "VRRacing/NEW_R145/Leviathan"
        float r=sqrt(rr);
        float iris=1-smoothstep(.76-aa,.995+aa,rr);
        // A breathing aperture stays anchored to the mesh for both eyes.
-       float width=.277+.067*i.bands.y-.035*encounter;
+       float width=.277+.067*i.bands.y-.035*encounter-.022*_Response191.w;
        float pupil=1-smoothstep(width-.012-aa*.55,width+.012+aa*.55,
                                length(disc*float2(1.24,.91)));
        float ring=1-smoothstep(.018,.078+aa,abs(r-width-.069));
        float fibers=0;
        // The two harmonic frequencies are integer cycles, including the
        // atan2 seam. Fade by angular footprint before the Nyquist limit.
-       [branch] if(aa<.070 && r>.16){
+       [branch] if(_Water145.w<.5 && aa<.070 && r>.16){
         float a=atan2(disc.y,disc.x);
         fibers=(sin(31*a+3*r)+.6*sin(49*a-4*r))*(1-smoothstep(.018,.059,aa/r));
        }
@@ -289,13 +304,13 @@ Shader "VRRacing/NEW_R145/Leviathan"
        glow=lerp(glow,copper*(fabric*(1-.67*limbus)*(1-.995*pupil)),focus*iris);
        // Slender reflected light on the convex surface. Its broad moving
        // lobe follows the per-eye reflection, never the pupil aperture.
-       float2 specUV=disc-float2(.128+.20*dot(ray,_Forward145.xyz),
+       float2 specUV=fixedLens-float2(.128+.20*dot(ray,_Forward145.xyz),
                                   .14+.09*ray.y+.052*(i.bands.y-.5));
        specUV*=float2(6.8,12);
        float glint=saturate(1-dot(specUV,specUV))*(1-smoothstep(.04,.15,aa));
        float3 shield=filmLight+float3(.58,.76,.79)*glint*glint;
        // A narrow, irregular contact edge behind the raised corneal dome.
-       float meniscus=1-smoothstep(.028,.114+aa,abs(r-.894));
+       float meniscus=1-smoothstep(.028,.114+aa,abs(length(fixedLens)-.894));
        shield+=float3(.046,.087,.109)*meniscus*saturate(ray.y+.28);
        glow*=1-.34*meniscus*focus;
        float arc=1-smoothstep(.034,.15+aa,abs(r-.71));

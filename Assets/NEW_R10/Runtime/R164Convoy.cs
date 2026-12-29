@@ -362,6 +362,9 @@ namespace VRRacing.Desktop
             public bool assessedExit,loser,powered,following,guarding;
             public float waitClear,linkUntil,defendAfter,coast,release;
             public int previousOpponent;
+            public bool counter;
+            public int original,section;
+            public float rememberUntil;
         }
         readonly Racecraft[] craft=new Racecraft[7];
         public int DriftChallenges {get;private set;}
@@ -404,6 +407,117 @@ namespace VRRacing.Desktop
         public int RecoveryLifts {get;private set;}
         public float PeakChaseGain {get;private set;}
         public int DriftOpponent(int i)=>i>=0&&i<Count&&craft[i].attack>0?craft[i].rival:-2;
+
+        // NEW R14.51. Look for two clear outside strips around the player.
+        // Evaluate once per pack step, never open a shared contact/shove plan.
+        public int PincerStarts {get;private set;}
+        public int PincerOverlaps {get;private set;}
+        public int PincerBreaks {get;private set;}
+        public int RepassStarts {get;private set;}
+        public int MissRepassWins {get;private set;}
+        public int MissRepassStarts {get;private set;}
+        public int RepassWins {get;private set;}
+        int wingL=-1,wingR=-1;
+        float pairClock,pairRest;
+        bool met;
+        bool FreeWing(int id,float s,float px,float v,bool open){
+            if(id<0||id>=field)return false;
+            var a=cars[id];
+            ref var m=ref craft[id];
+            float lead=m.station-PlayerProgress;
+            if(a.air||a.portal||a.skidTime>0||a.impactLock>0||a.scuff>0||
+               m.attack>0||m.retry||m.pursuit>0||m.recover>0||m.impact||a.tow.state!=0||
+               a.tow.cover>0||a.shield>0||a.yieldTime>0||a.weatherRisk>=.50f||
+               a.speed<11||lead< -19||lead>(open?2.4f:6.6f))return false;
+            float span=Mathf.Abs(a.lateral-px);
+            float yaw=(Mathf.Abs(a.curveYaw+a.slip)+Mathf.Abs(a.corner.yaw))*a.model.HalfLength;
+            if(span<Mathf.Max(3.02f,SideGap(a)+yaw+.59f)||span>7.8f)return false;
+            if(open&&(a.speed<v-1.7f||lead+(a.speed-v+1.85f)*3.5f< -3.4f))return false;
+            return Corridor(a,-2,a.lateral,lead,a.lateral-px,v,.56f);
+        }
+        void ScanWings(float speed,float dt){
+            if(dt<=0)return;
+            pairRest=Mathf.Max(0,pairRest-dt);
+            if(pairClock<=0&&pairRest>0)return;
+            float s=PlayerProgress+Cloud;
+            bool section=(s>128&&s<1100)||(s>1600&&s<9480)||(s>10950&&s<12860);
+            bool safe=section&&Level==2&&field>=5&&!driftComfort&&!ComfortProtected&&
+                      R164Course.ValidRun&&!R164Course.Relocated&&speed>11;
+            float x=0;
+            if(safe){
+                var right=R164Course.Right(s);
+                x=Vector3.Dot(body.position-R164Course.Point(s),right);
+                safe=Mathf.Abs(Vector3.Dot(body.velocity,right))<2.15f&&Mathf.Abs(x)<2.25f;
+            }
+            if(pairClock>0){
+                bool overlap=safe&&FreeWing(wingL,s,x,speed,false)&&FreeWing(wingR,s,x,speed,false)&&
+                             cars[wingL].lateral<x&&cars[wingR].lateral>x;
+                if(overlap&&!met&&Mathf.Abs(craft[wingL].station-PlayerProgress)<3.65f&&
+                   Mathf.Abs(craft[wingR].station-PlayerProgress)<3.65f){
+                    met=true;PincerOverlaps++;
+                }
+                pairClock=Mathf.Max(0,pairClock-dt);
+                if(overlap&&pairClock>0)return;
+                if(!overlap&&pairClock>0&&!met)PincerBreaks++;
+                wingL=wingR=-1;pairClock=0;pairRest=7.5f;return;
+            }
+            pairRest=.21f;
+            if(!safe)return;
+            int left=-1,rightId=-1;
+            for(int i=0;i<field;i++){
+                if(!FreeWing(i,s,x,speed,true))continue;
+                if(cars[i].lateral<x){
+                    if(left<0||craft[i].station>craft[left].station)left=i;
+                }else if(rightId<0||craft[i].station>craft[rightId].station)rightId=i;
+            }
+            if(left<0||rightId<0||Mathf.Abs(craft[left].station-craft[rightId].station)>9||
+               Mathf.Min(craft[left].station,craft[rightId].station)>PlayerProgress-2.8f)return;
+            wingL=left;wingR=rightId;met=false;pairClock=3.75f;PincerStarts++;
+        }
+        void HoldWings(Pace a,float side,float lead,float road,float cap,bool occupied,
+                       float baseRequest,ref float rate,ref float aim){
+            if(pairClock<=0||a.number!=wingL&&a.number!=wingR||occupied||driftComfort||ComfortProtected||
+               a.skidTime>0||a.impactLock>0||a.weatherRisk>=.5f||a.tow.state!=0||a.shield>0)return;
+            float dir=a.number==wingL?-1:1;
+            if(dir*side<3.0f)return;
+            // Stop closing sideways when the player is between both cars.
+            aim=dir<0?Mathf.Min(aim,a.lateral):Mathf.Max(aim,a.lateral);
+            if(met||lead> -1.3f||rate<baseRequest-.01f||rate<a.speed-.45f||a.battle>0||
+               a.corner.shown||a.yieldTime>0||a.draft>0||a.lift>0||a.scuff>0)return;
+            float t=Ramp(0,.6f,3.75f-pairClock)*Ramp(0,.48f,pairClock);
+            float room=1.94f*(1-a.weatherRisk)*Ramp(1.3f,5,-lead)*t;
+            float limit=Mathf.Min(cap,road*1.087f);
+            rate+=Mathf.Max(0,Mathf.Min(limit-rate,room));
+        }
+
+        // Remember the original opponent, including losses caused by a
+        // missed pass. A new road section is required before committing.
+        void CounterRun(Pace a,float s,int stage,float side,float playerSpeed,bool clear,float dt){
+            ref var m=ref craft[a.number];
+            if(m.rememberUntil<=0||m.counter||m.attack>0)return;
+            int id=m.original;
+            if(!R164Course.ValidRun||R164Course.Relocated||driftComfort||ComfortProtected||
+               s>m.rememberUntil||a.portal||a.air||a.skidTime>0||a.impactLock>0||
+               stage!=m.section||id>=0&&(cars[id].portal||cars[id].air||cars[id].skidTime>0||cars[id].impactLock>0)){
+                m.rememberUntil=0;return;
+            }
+            float d=(id<0?PlayerProgress:craft[id].station)-a.s;
+            if(d< -5.3f||d>36){m.rememberUntil=0;return;}
+            if(!clear||Level==0||m.recover>0||m.retry||m.pursuit>0||m.coast>0||
+               m.defending||m.cover>0||a.rest>0||a.yieldTime>0||a.lift>0||a.draft>0||
+               a.speed<12||a.tow.state!=0||a.tow.cover>0||!FreshCorner(a,id,s)||ExitClaimed(id)||
+               s>=R164Course.End(stage)-95||d<2.8f||d>10.5f||a.weatherRisk>=.48f)return;
+            if(id>=0&&(craft[id].attack>0||cars[id].tow.state!=0||cars[id].scuff>0))return;
+            float span=Mathf.Abs(id<0?side:a.lateral-cars[id].lateral);
+            float dv=a.speed-(id<0?playerSpeed:cars[id].speed);
+            if(span<3.62f||span>11||dv<-.45f||dv>6.5f||
+               d+5.3f>(Mathf.Min(dv,3)+(stage==0?2.10f:3.54f))*3.9f||
+               !Corridor(a,-2,a.lateral,a.s-PlayerProgress,side,playerSpeed,.84f))return;
+            m.rival=id;m.counter=true;m.rememberUntil=0;m.bend=m.paired=m.driven=false;
+            m.attack=4.4f;m.assessedExit=true;
+            a.rest=Mathf.Max(a.rest,m.attack);a.tow.lockout=Mathf.Max(a.tow.lockout,m.attack);
+            ReserveExit(a,id,s);RepassStarts++;if(!m.loser)MissRepassStarts++;
+        }
 
         float PassingLine(Pace a,float s,int stage,float side,float road,float rate,float previewCap,float playerSpeed){
             ref var m=ref craft[a.number];
@@ -472,6 +586,7 @@ namespace VRRacing.Desktop
                a.skidTime>0||a.impactLock>0||a.weatherRisk>=.57f||a.tow.state!=0||
                a.battle>0||a.shield>0||driftComfort||ComfortProtected||
                !R164Course.ValidRun||R164Course.Relocated)return;
+            m.rememberUntil=a.s+Cloud+1350f;m.original=target;m.section=R164Course.Stage(a.s+Cloud);
             m.chaseTarget=target;m.loser=lost;m.retry=true;m.following=false;
             m.coast=0;m.recover=2.4f;m.waitClear=2.2f;
             m.defending=false;m.cover=0;
@@ -516,9 +631,15 @@ namespace VRRacing.Desktop
         void FinishAttempt(Pace a,ref Racecraft m,bool aborted,float gap){
             if(m.attack<=0)return;
             m.attack=0;
+            if(m.counter){
+                m.counter=false;m.spent=m.coast=0;
+                if(!aborted&&gap>5.3f){RepassWins++;if(!m.loser)MissRepassWins++;}
+                return;
+            }
             bool bend=m.bend;
             m.bend=false;
             if(!aborted){
+                if(m.original==m.rival)m.rememberUntil=0;
                 if(bend)BendPasses++;else DriftPasses++;
                 if(m.rival>=0){
                     m.coast=Mathf.Min(3.8f,m.spent);
@@ -529,6 +650,14 @@ namespace VRRacing.Desktop
                 return;
             }
             if(bend)BendAborts++;else DriftAborts++;
+            // A failed attempt can end side-by-side. Retain the rival
+            // through the next turn even if the pair is too close to draft.
+            if(!m.impact&&Mathf.Abs(gap)<24f&&a.skidTime<=0&&a.impactLock<=0&&
+               !a.air&&!a.portal&&!driftComfort&&!ComfortProtected&&!R164Course.Relocated&&
+               R164Course.ValidRun&&(m.rival<0||!cars[m.rival].portal&&cars[m.rival].impactLock<=0)){
+                m.original=m.rival;m.rememberUntil=a.s+Cloud+1350f;
+                m.section=R164Course.Stage(a.s+Cloud);m.loser=false;
+            }
             // Only try again after a genuine lost opportunity. A driver on
             // another road or already ahead is no longer a chase target.
             if(!m.impact&&(m.rival<0||cars[m.rival].skidTime<=0&&cars[m.rival].impactLock<=0)&&
@@ -590,7 +719,7 @@ namespace VRRacing.Desktop
                 return;
             }
             if(m.attack>0){
-                if(!m.bend||m.rival<0)return;
+                if(!m.bend||m.rival<0||m.counter)return;
                 var ahead=cars[m.rival];
                 float d=ahead.s-a.s;
                 float lateral=a.lateral-ahead.lateral;
@@ -715,7 +844,7 @@ namespace VRRacing.Desktop
                 bool blocked=(m.rival<0?R164Course.Relocated:cars[m.rival].portal)||!clear||gap< -24;
                 if(a.tow.state!=0||stage>2||s>R164Course.End(stage)-62||
                    m.rival>=0&&(cars[m.rival].skidTime>0||cars[m.rival].impactLock>0))blocked=true;
-                if(!blocked&&!m.bend){
+                if(!blocked&&!m.bend&&!m.counter){
                     if(!m.paired&&Mathf.Abs(gap)<3.7f){
                         float x=m.rival<0?side:a.lateral-cars[m.rival].lateral;
                         float w=m.rival<0?SideGap(a):a.model.HalfWidth+cars[m.rival].model.HalfWidth;
@@ -727,6 +856,7 @@ namespace VRRacing.Desktop
                     FinishAttempt(a,ref m,blocked||gap<=5.3f,gap);
                 else m.attack-=dt;
             }
+            CounterRun(a,s,stage,side,playerSpeed,clear,dt);
             // Re-assess once as the slide unwinds. A clear exit can
             // appear after turn-in without starting a second timed attempt.
             if(!a.corner.shown)m.assessedExit=false;
@@ -807,6 +937,8 @@ namespace VRRacing.Desktop
         void SetGrid(float metres,Vector3 local){
             System.Array.Clear(craft,0,craft.Length);
             System.Array.Clear(nextCorner,0,nextCorner.Length);
+            wingL=wingR=-1;pairClock=pairRest=0;met=false;
+            PincerStarts=PincerOverlaps=PincerBreaks=RepassStarts=RepassWins=MissRepassStarts=MissRepassWins=0;
             MissedChaseDrives=PairHolds=RecoveryLifts=0;
             ChaseStarts=ChaseStops=ChaseDrives=LostLeadStarts=LostLeadGains=LinkedChallenges=ImpactStops=0;
             DriftExitsDriven=DriftAborts=ChaseGains=0;PeakChaseGain=0;
@@ -994,6 +1126,7 @@ namespace VRRacing.Desktop
         void Travel(Pace a,Vector3 local,float playerSpeed,float dt){
             float s=a.s+Cloud;
             int i=a.number,stage=R164Course.Stage(s);
+            if(i==0)ScanWings(playerSpeed,dt);
             if(a.portal){
                 a.hold-=dt;
                 if(a.hold>0||!GateClear(a)||!ArrivalClear(a))return;
@@ -1166,6 +1299,7 @@ namespace VRRacing.Desktop
                 if(stage<=2||craft[i].retry||craft[i].recover>0||craft[i].attack>0||craft[i].pursuit>0||a.skidTime>0)
                     CornerDuel(a,s,stage,contactSide,playerSpeed,occupied,dt,ref aim,ref rate);
                 ReserveCorners(a,s,dt,ref aim,ref shiftRate);
+                HoldWings(a,contactSide,lead,road,previewCap,occupied,roadRequest,ref rate,ref aim);
                 HoldFlank(a,s,ref aim,ref rate);
                 ReserveLines(a,s,ref aim,ref rate);
             }
@@ -1215,7 +1349,7 @@ namespace VRRacing.Desktop
                a.speed>old+.001f&&a.speed>roadRequest+.001f){
                 ChaseDrives++;if(!craft[i].loser)MissedChaseDrives++;craft[i].powered=true;
             }
-            if(committed&&craft[i].attack>0&&!craft[i].bend&&!craft[i].driven&&a.speed>old+.001f&&a.speed>roadRequest+.001f){
+            if(committed&&craft[i].attack>0&&!craft[i].counter&&!craft[i].bend&&!craft[i].driven&&a.speed>old+.001f&&a.speed>roadRequest+.001f){
                 craft[i].driven=true;DriftExitsDriven++;
             }
             float ds=a.speed*dt;

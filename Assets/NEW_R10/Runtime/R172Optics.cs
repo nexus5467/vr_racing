@@ -162,6 +162,10 @@ namespace VRRacing.Desktop
                 var fleet=R10Fleet.Instance;
                 if(fleet&&fleet.RearUpdated)return;
             }
+            if(!jump && view.DesktopCockpit && R164Course.PlayerStage==5 &&
+               OceanTunnel.OceanProximityCuller.ChangeFrame==Time.frameCount &&
+               Time.unscaledTime-clock<.071f && (pos-last).sqrMagnitude<7.84f &&
+               Vector3.Dot(dir,axis)>.996f)return;
             reuse=!jump&&Vector3.Dot(dir,axis)>.978f&&(pos-last).sqrMagnitude<9f&&Time.unscaledTime-clock<.18f;
             frame=Time.frameCount;clock=Time.unscaledTime;
             busy=true;

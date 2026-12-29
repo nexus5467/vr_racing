@@ -1,0 +1,16 @@
+PASS OceanGodRay vert vs_5_0 sample instructions 0
+PASS OceanGodRay frag ps_5_0 sample instructions 0
+PASS R145Abyss swim vs_5_0 sample instructions 0
+PASS R145Abyss shade ps_5_0 sample instructions 4
+PASS abyss_eyes shade ps_5_0 sample instructions 2
+PASS abyss_eco shade ps_5_0 sample instructions 2
+PASS abyss_skin shade ps_5_0 sample instructions 4
+PASS OceanTunnelGlass vert vs_5_0 sample instructions 0
+PASS OceanTunnelGlass frag ps_5_0 sample instructions 0
+PASS OceanSeabedCaustics vert vs_5_0 sample instructions 0
+PASS OceanSeabedCaustics frag ps_5_0 sample instructions 8
+PASS frame frag ps_5_0 sample instructions 0
+PASS sand_eco frag ps_5_0 sample instructions 4
+PASS sand frag ps_5_0 sample instructions 8
+PASS R160Solid_base frag ps_5_0 sample instructions 0
+PASS R160Solid frag ps_5_0 sample instructions 1

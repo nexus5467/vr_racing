@@ -28,6 +28,10 @@ namespace VRRacing.Desktop
         // NEW R14.43. Protect actual and simulated headsets on the road.
         // The F10 flight choice remains local to the islands and jump safety.
         public bool ComfortLimited {get;private set;}
+        // Read-only cues for the seated comfort rig. Never feed back into input.
+        internal float LastContact191 {get;private set;}=-100f;
+        internal float LastBrake191 {get;private set;}=-100f;
+        internal float ServiceBrake191 {get;private set;}
         public float WeightShift {get;private set;}   // positive right
         public float AxleTransfer {get;private set;}  // positive front
         internal static bool ProtectedView(R164Race race){
@@ -496,6 +500,7 @@ namespace VRRacing.Desktop
         void OnEnable(){Current=this;}
 
         void OnDisable(){
+            LastContact191=LastBrake191=-100f;ServiceBrake191=0;
             catchWindow=0;damper=default;afterWall=default;
             WeightShift=AxleTransfer=0;ComfortLimited=false;
             if(Current==this)Current=null;
@@ -515,6 +520,8 @@ namespace VRRacing.Desktop
               bool hb,bool keyboardStart,float request,bool wall,bool moving){
             var race=R164Race.Current;
             bool soft=ProtectedView(race);
+            if(wall)LastContact191=Time.fixedTime;
+            LastBrake191=Time.fixedTime;ServiceBrake191=Mathf.Clamp01(brake);
             float assist=Recover(dt,speed,beta,courseYaw,steer,request,wall,moving,hb||keyboardStart,brake,soft);
             if(m.dir==0&&!hb&&!keyboardStart){
                 if(soft)EaseRoadTurn(dt,speed,beta,brake,wall,moving,race,steer,request,assist);

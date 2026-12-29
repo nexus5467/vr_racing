@@ -49,6 +49,10 @@ Shader "VRRacing/OceanGodRay"
                 float _FadeZeroX;
             CBUFFER_END
 
+            // R14.51. One shared undersea direction for both eyes.
+            float _R160Quality;
+            float4 _R190Plume, _R145Scatter;
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -63,6 +67,7 @@ Shader "VRRacing/OceanGodRay"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS   : TEXCOORD1;
                 float2 uv         : TEXCOORD2;
+                float2 water : TEXCOORD3;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -76,6 +81,11 @@ Shader "VRRacing/OceanGodRay"
                 o.positionWS = pos.positionWS;
                 o.normalWS   = TransformObjectToWorldNormal(v.normalOS);
                 o.uv         = v.uv;
+                // Waves stay in the water as the car or headset turns.
+                float2 lane=pos.positionWS.xz+float2(-.28,.39)*pos.positionWS.y;
+                float t=_Time.y*_Speed;
+                o.water=float2(dot(lane,float2(.098,.054))+t*.77,
+                               dot(lane,float2(-.057,.129))-t*.56);
                 return o;
             }
 
@@ -92,7 +102,7 @@ Shader "VRRacing/OceanGodRay"
 
                 // R14.37. The exposure is exactly zero outside the original
                 // smoothstep support. Resolve the eye before this early out.
-                float3 delta = _WorldSpaceCameraPos - i.positionWS;
+                float3 delta = GetCameraPositionWS() - i.positionWS;
                 float dist2 = dot(delta,delta);
                 UNITY_BRANCH if(dist2 <= 196.0 || dist2 >= 144400.0)
                     return half4(0.0,0.0,0.0,0.0);
@@ -114,8 +124,20 @@ Shader "VRRacing/OceanGodRay"
                 float nearFade = smoothstep(14.0, 38.0, dist);
                 float farFade  = 1.0 - smoothstep(160.0, 380.0, dist);
 
+                // Break up the broad even cone with soft world-space shafts.
+                // The original depth cutoff remains authoritative.
+                float3 hue=_Color.rgb;
+                UNITY_BRANCH if(_R160Quality>.5)
+                {
+                    float shafts=.5+.25*sin(i.water.x)+.25*sin(i.water.y);
+                    streak*=.69+.64*shafts*shafts;
+                    float toward=saturate(dot(-v,_R190Plume.xyz));
+                    float scatter=toward*toward*_R190Plume.w;
+                    hue*=lerp(float3(.52,.88,1.01),float3(1,.99,.98),depthFade);
+                    hue+=_R145Scatter.rgb*(.63*scatter);
+                }
                 float alpha = saturate(facing * vertFade * streak * nearFade * farFade * envMask * _Intensity);
-                return half4(_Color.rgb, alpha);
+                return half4(hue, alpha);
             }
             ENDHLSL
         }

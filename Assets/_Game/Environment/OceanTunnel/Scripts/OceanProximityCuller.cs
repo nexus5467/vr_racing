@@ -36,7 +36,7 @@ namespace VRRacing.OceanTunnel
         int[] _crossings;
         int _crossingCount;
         // Entries moving out of range can otherwise stop as a single large
-        // batch. Only visual particle groups are eligible. One scan of grace
+        // batch. Only streamer-owned scenery groups are eligible. One scan of grace
         // is a hard bound; recheck position on every retirement.
         int[] _leaving;
         bool[] _grace;
@@ -45,9 +45,14 @@ namespace VRRacing.OceanTunnel
         internal int Rescinded {get;private set;}
         internal int DropPeak {get;private set;}
         internal int LastChangeFrame {get;private set;}
+        // Read by the secondary camera on this frame only. Never hold a
+        // scene object across restarts or postpone a mandatory activation.
+        internal static int ChangeFrame {get;private set;}=-1;
+        internal int RetiredScenery {get;private set;}
         internal int RecentStarts {get;private set;}
         internal int RecentStops {get;private set;}
         void Changed(bool start){
+            ChangeFrame=Time.frameCount;
             if(LastChangeFrame!=Time.frameCount){
                 LastChangeFrame=Time.frameCount;RecentStarts=RecentStops=0;
             }
@@ -60,10 +65,11 @@ namespace VRRacing.OceanTunnel
                 int i=_leaving[--_leaveCount];
                 var e=entries[i];
                 _grace[i]=false;
-                if(!e.target||!e.target.activeSelf||!e.isParticle||PlanIndex(e.target)!=i)continue;
+                if(!e.target||!e.target.activeSelf||PlanIndex(e.target)!=i)continue;
                 if((e.anchorPos-point).sqrMagnitude<=e.activateDistSq){Rescinded++;continue;}
                 if(!e.target.activeInHierarchy)continue;
                 e.target.SetActive(false);Changed(false);Retired++;
+                if(!e.isParticle)RetiredScenery++;
                 break;
             }
         }
@@ -231,7 +237,7 @@ namespace VRRacing.OceanTunnel
                 }
                 var parent=target.transform.parent;
                 if(parent && !parent.gameObject.activeInHierarchy)continue;
-                if(!want&&forecast&&track&&!due&&e.isParticle&&PlanIndex(target)==i){
+                if(!want&&forecast&&track&&!due&&PlanIndex(target)==i){
                     _leaving[_leaveCount++]=i;_grace[i]=true;
                     continue;
                 }

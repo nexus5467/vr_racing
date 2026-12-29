@@ -1,0 +1,20 @@
+TACTIC Tour190AltDryPark_track event=retry player=494.61 station=491.77 id=3 target=-1 lead=-2.83 lost=False wins=0
+TACTIC Tour190AltDryPark_track event=end player=516.77 station=517.72 id=3 target=-1 lead=0.95 lost=False wins=0
+TACTIC Tour190AltDryPark_track event=retry player=6103.46 station=6138.78 id=1 target=0 lead=-6.61 lost=True wins=0
+TACTIC Tour190AltDryPark_track event=end player=6220.62 station=6264.88 id=1 target=0 lead=5.36 lost=True wins=1
+TACTIC Tour190Slow184ProWildPark_track event=start player=171.15 wings=4/5 lead=-17.73/-15.91 formed=0 released=0
+TACTIC Tour190Slow184ProWildPark_track event=release player=172.26 wings=4/5 lead=-17.18/-15.26 formed=0 released=1
+TACTIC Tour190Slow184ProWildPark_track event=retry player=6423.21 station=6471.98 id=0 target=2 lead=-10.49 lost=True wins=0
+TACTIC Tour190Slow184ProWildPark_track event=end player=6529.96 station=6594.42 id=0 target=2 lead=5.40 lost=True wins=1
+TACTIC Tour190Slow184WildPark_track event=retry player=6312.79 station=6355.79 id=0 target=2 lead=-5.35 lost=True wins=0
+TACTIC Tour190Slow184WildPark_track event=end player=6402.25 station=6456.00 id=0 target=2 lead=5.45 lost=True wins=1
+TACTIC Tour190WildRearPark_track event=start player=179.16 wings=2/3 lead=-2.91/-0.56 formed=0 released=0
+TACTIC Tour190WildRearPark_track event=paired player=179.77 wings=2/3 lead=-2.96/-0.55 formed=1 released=0
+TACTIC Tour190WildRearPark_track event=start player=381.55 wings=2/3 lead=-7.57/-6.20 formed=1 released=0
+TACTIC Tour190WildRearPark_track event=release player=397.61 wings=2/3 lead=-7.39/-6.76 formed=1 released=1
+TACTIC Tour190WildRearPark_track event=start player=541.22 wings=2/3 lead=-10.47/-14.63 formed=1 released=1
+TACTIC Tour190WildRearPark_track event=release player=544.16 wings=2/3 lead=-9.79/-13.65 formed=1 released=2
+TACTIC Tour190WildRearPark_track event=start player=716.74 wings=2/3 lead=-17.22/-17.68 formed=1 released=2
+TACTIC Tour190WildRearPark_track event=release player=718.46 wings=2/3 lead=-16.52/-16.86 formed=1 released=3
+TACTIC Tour190WildRearPark_track event=retry player=8656.88 station=8578.31 id=5 target=4 lead=-3.96 lost=True wins=0
+TACTIC Tour190WildRearPark_track event=end player=8749.24 station=8680.27 id=5 target=4 lead=5.43 lost=True wins=1

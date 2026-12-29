@@ -11,6 +11,7 @@ namespace VRRacing.Desktop
         static readonly int Body = Shader.PropertyToID("_Body145");
         static readonly int Axis = Shader.PropertyToID("_Forward145");
         static readonly int Fog = Shader.PropertyToID("_Fog145");
+        static readonly int Response = Shader.PropertyToID("_Response191");
         static readonly int Flow = Shader.PropertyToID("_Flow145");
 
         sealed class Binding
@@ -51,10 +52,16 @@ namespace VRRacing.Desktop
             public float fin;
             public int eyes,heads;
             public float jaw;
+            public int looks;
+            public Vector4 response;
+            Vector4 state;
+            Vector3 pitchAxis,yawAxis;
+            float attention,heading,nod,age,whipDir,follow,down;
+            bool aware;
             public int JawBones=>hinges[6].bone?1:0;
             public int BodyBones=>(hinges[7].bone?1:0)+(hinges[8].bone?1:0);
             static readonly string[] nodes={
-                "shld_tent_L","shld_tent_R","joint2_L","joint2_R","tail3","tail5","jaw_top","chest","hips"
+                "shld_tent_L","shld_tent_R","joint2_L","joint2_R","tail3","tail5","jaw_top","chest","hips","head","tail7"
             };
             readonly Hinge[] hinges=new Hinge[nodes.Length];
             int hingeCount;
@@ -66,6 +73,16 @@ namespace VRRacing.Desktop
                     if(index<0||hinges[index].bone)continue;
                     // NEW R14.47. jaw_top is terminal. Use the actor basis
                     // from the original patrol, transformed into each local rest frame.
+                    if(index==9){
+                        pitchAxis=child.InverseTransformDirection(owner.right).normalized;
+                        yawAxis=child.InverseTransformDirection(owner.up).normalized;
+                        hinges[index]=new Hinge{bone=child,axis=yawAxis};
+                        continue;
+                    }
+                    if(index==10){
+                        hinges[index]=new Hinge{bone=child,axis=child.InverseTransformDirection(owner.up).normalized};
+                        continue;
+                    }
                     if(index>=6){
                         Vector3 direction=index==6?-owner.right:owner.up;
                         hinges[index]=new Hinge{bone=child,axis=child.InverseTransformDirection(direction).normalized};
@@ -83,11 +100,19 @@ namespace VRRacing.Desktop
             }
             void Rest()
             {
+                aware=false;
+                attention=heading=nod=age=follow=down=0;
+                state=response=Vector4.zero;
                 if(!waved)return;
                 for(int i=0;i<hinges.Length;i++)hinges[i].Set(0);
                 waved=false;fin=jaw=0;
             }
-            void Stroke(float time,float companion,float proximity,bool eco)
+            public void ResetLook(){ Rest();looks=0; }
+
+            // The car, never either eye camera, is the target. Use the animated
+            // jaw pivot as a head landmark so the existing banking clip still leads.
+            static float Ease(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
+            void Stroke(float time,float companion,float proximity,bool eco,Vector3 target,float dt,float speed,float call)
             {
                 if(proximity<=.0001f){Rest();return;}
                 waved=true;
@@ -99,15 +124,54 @@ namespace VRRacing.Desktop
                 hinges[1].Set(swing+.09f*pull*Mathf.Sin(beat-.38f));
                 hinges[2].Set(eco?0:.72f*pull*Mathf.Sin(beat-.57f));
                 hinges[3].Set(eco?0:.72f*pull*Mathf.Sin(beat-.68f));
-                hinges[4].Set(.26f*pull*Mathf.Sin(beat-1.07f));
-                hinges[5].Set(.43f*pull*Mathf.Sin(beat-1.63f));
+                // Acquire once per pass. A gap between thresholds prevents
+                // re-triggering the tail impulse when parked on the boundary.
+                Vector3 head=hinges[6].bone?hinges[6].bone.position:root.position;
+                Vector3 ray=root.InverseTransformDirection((target-head).normalized);
+                if(!aware&&proximity>.16f){
+                    aware=true;looks++;age=0;
+                    whipDir=ray.x<0?1f:-1f;
+                }
+                if(proximity<.056f)aware=false;
+                float surge=Ease(4,46,speed);
+                float alert=Ease(.05f,.48f,proximity)*(.84f+.16f*surge);
+                float rate=companion>.5f?3.9f:2.55f;
+                attention=Mathf.Lerp(attention,alert,1-Mathf.Exp(-dt*rate));
+                float iris=1-Mathf.Exp(-dt*7.5f);
+                follow=Mathf.Lerp(follow,ray.z*attention,iris);
+                down=Mathf.Lerp(down,ray.y*attention,iris);
+                // The eye tracks before the head. Bounded local yaw and pitch
+                // ride on the supplied head joint without rotating the patrol.
+                float lag=1-Mathf.Exp(-dt*rate*.55f);
+                heading=Mathf.Lerp(heading,ray.x*attention*(companion>.5f?5.8f:4.9f),lag);
+                nod=Mathf.Lerp(nod,-ray.y*attention*2.4f,lag);
+                Vector3 turn=yawAxis*heading+pitchAxis*nod;
+                float angle=turn.magnitude;
+                if(angle>.0001f) hinges[9].axis=turn/angle;
+                hinges[9].Set(angle>.0001f?angle:0);
+                age+=dt*(companion>.5f?1f:.83f);
+                float sweep=whipDir*attention*(.74f+.26f*surge);
+                float a=Ease(.55f,1.34f,age)*(1-Ease(1.34f,3.25f,age));
+                float b=Ease(1.42f,2.26f,age)*(1-Ease(2.26f,4.1f,age));
+                float c=Ease(2.35f,3.15f,age)*(1-Ease(3.15f,4.65f,age));
+                float whip=sweep*(a-.69f*b+.27f*c);
+                float tip=sweep*(b-.58f*c);
+                hinges[4].Set(.26f*pull*Mathf.Sin(beat-1.07f)+1.5f*whip);
+                hinges[5].Set(.43f*pull*Mathf.Sin(beat-1.63f)+2.45f*tip);
+                hinges[10].Set(1.12f*sweep*c);
                 // The existing animation owns the broad motion. A smaller
                 // phase offset travels through the chest, pelvis and tail.
                 float breathe=.5f+.5f*Mathf.Sin(beat*.78f+.35f);
-                jaw=hinges[6].bone?pull*(.16f+1.62f*breathe*breathe):0;
+                float inhale=breathe*attention;
+                float gape=Ease(.18f,.87f,age)*(1-Ease(.87f,2.7f,age));
+                jaw=hinges[6].bone?pull*(.16f+1.62f*breathe*breathe)+
+                    attention*(.75f*breathe+1.55f*Mathf.Max(gape,call)):0;
                 hinges[6].Set(jaw);
-                hinges[7].Set(eco?0:.23f*pull*Mathf.Sin(beat+.29f));
-                hinges[8].Set(eco?0:.34f*pull*Mathf.Sin(beat-.48f));
+                hinges[7].Set(eco?0:.23f*pull*Mathf.Sin(beat+.29f)+.46f*whip);
+                hinges[8].Set(eco?0:.34f*pull*Mathf.Sin(beat-.48f)-.62f*whip);
+                state=new Vector4(follow,down,inhale,attention);
+                response=new Vector4(attention,Mathf.Sqrt(follow*follow+down*down),inhale,
+                    hinges[5].bone?2.45f*tip:0);
             }
             // Eyes and plates share their original texture atlas but need
             // distinct optical responses. Reuse one film per original and type.
@@ -148,7 +212,7 @@ namespace VRRacing.Desktop
                 }
             }
 
-            public float Update(Vector3 driver,float time,float depth,float near,float companion,bool eco,Vector4 fog)
+            public float Update(Vector3 driver,float time,float depth,float near,float companion,bool eco,Vector4 fog,Vector3 target,float dt,float speed,float call)
             {
                 distance=float.PositiveInfinity;
                 if(!root||!root.gameObject.activeInHierarchy||bound.Count==0){Rest();return 0;}
@@ -159,16 +223,19 @@ namespace VRRacing.Desktop
                 var water=new Vector4(time,depth,Mathf.Clamp01(near),eco?1:0);
                 var body=new Vector4(p.x,p.y,p.z,companion);
                 var axis=new Vector4(forward.x,forward.y,forward.z,maps);
-                Stroke(time,companion,water.z*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(170,280,distance))),eco);
+                Stroke(time,companion,water.z*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(170,280,distance))),eco,target,dt,speed,call);
                 foreach(var film in masks.Values){
+                    film.SetVector(Response,state);
                     film.SetVector(Water,water);film.SetVector(Body,body);
                     film.SetVector(Axis,axis);film.SetVector(Fog,fog);
                 }
                 foreach(var film in lenses.Values){
+                    film.SetVector(Response,state);
                     film.SetVector(Water,water);film.SetVector(Body,body);
                     film.SetVector(Axis,axis);film.SetVector(Fog,fog);
                 }
                 foreach(var film in films.Values){
+                    film.SetVector(Response,state);
                     film.SetVector(Water,water);film.SetVector(Body,body);
                     film.SetVector(Axis,axis);film.SetVector(Fog,fog);
                 }
@@ -189,6 +256,16 @@ namespace VRRacing.Desktop
         }
 
         readonly Animal escort=new Animal(),hero=new Animal();
+        public Vector4 EscortResponse=>escort.response;
+        public Vector4 PrimaryResponse=>hero.response;
+        public int EscortLooks=>escort.looks;
+        public int PrimaryLooks=>hero.looks;
+        Vector3 previous,velocity;
+        bool tracking;
+        public void ResetLook(){
+            escort.ResetLook();hero.ResetLook();
+            tracking=false;velocity=Vector3.zero;
+        }
         public float EscortJawDegrees=>escort.jaw;
         public float PrimaryJawDegrees=>hero.jaw;
         public float EscortFinDegrees=>escort.fin;
@@ -201,6 +278,7 @@ namespace VRRacing.Desktop
         {
             Clear();
             var shader=Resources.Load<Shader>("R145Abyss");
+            ResetLook();
             escort.Attach(companion,shader);
             hero.Attach(primary,shader);
             Debug.Log($"R145 abyss skins escort={escort.bound.Count} hero={hero.bound.Count}");
@@ -233,15 +311,22 @@ namespace VRRacing.Desktop
             r.reflectionProbeUsage=ReflectionProbeUsage.Off;r.lightProbeUsage=LightProbeUsage.Off;
         }
 
-        public void Tick(Vector3 driver,float time,float depth,float nearA,float nearB)
+        public void Tick(Vector3 driver,float time,float depth,float nearA,float nearB,float voice=0)
         {
             depth=Mathf.Clamp01(depth);
             bool eco=R10Fleet.Instance&&R10Fleet.Instance.Mode==0;
             Color c=RenderSettings.fogColor;
             float d=Mathf.Clamp(RenderSettings.fogDensity,.0052f,.012f);
             var fog=new Vector4(c.r,c.g,c.b,d);
-            float a=escort.Update(driver,time,depth,nearA,1,eco,fog);
-            float b=hero.Update(driver,time,depth,nearB,0,eco,fog);
+            float dt=Mathf.Min(Time.deltaTime,.125f);
+            if(!tracking||depth<=0||(driver-previous).sqrMagnitude>225) velocity=Vector3.zero;
+            else if(dt>.0001f) velocity=Vector3.Lerp(velocity,Vector3.ClampMagnitude((driver-previous)/dt,76),
+                1-Mathf.Exp(-dt*4.6f));
+            tracking=depth>0;previous=driver;
+            float speed=velocity.magnitude;
+            Vector3 target=driver+velocity*.23f+Vector3.up;
+            float a=escort.Update(driver,time,depth,nearA,1,eco,fog,target,dt,speed,nearA>nearB?voice:0);
+            float b=hero.Update(driver,time,depth,nearB,0,eco,fog,target,dt,speed,nearB>=nearA?voice:0);
             if(!school)return;
             float visibility=Mathf.Max(a,b)*Mathf.SmoothStep(0,1,depth*2);
             bool show=!eco&&visibility>.012f;

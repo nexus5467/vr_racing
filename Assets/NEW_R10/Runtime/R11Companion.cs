@@ -14,6 +14,11 @@ namespace VRRacing.Desktop
         public int Calls=>voices.Count;
         // NEW R14.45. Listener-relative diagnostics. Bearing is a signed
         // projection on the right axis, not a second stereo pan control.
+        // x attention, y projected eye motion, z inhale, w tail5 response in degrees.
+        public Vector4 EscortResponse=>abyss.EscortResponse;
+        public Vector4 PrimaryResponse=>abyss.PrimaryResponse;
+        public int EscortLooks=>abyss.EscortLooks;
+        public int PrimaryLooks=>abyss.PrimaryLooks;
         public float EscortJawDegrees=>abyss.EscortJawDegrees;
         public float PrimaryJawDegrees=>abyss.PrimaryJawDegrees;
         public float EscortFinDegrees=>abyss.EscortFinDegrees;
@@ -209,7 +214,7 @@ namespace VRRacing.Desktop
             bool snap=!moving;
             float middle=-492-Mathf.Clamp01((x-5500)/1200)*117;
             if(snap){
-                lead.Bind(Primary);moving=true;previous=travel=x;
+                abyss.ResetLook();lead.Bind(Primary);moving=true;previous=travel=x;
                 if(x>=5520&&x<6750)Channel=decision=p.z<middle?1:0;
                 Companion.gameObject.SetActive(true);
             }
@@ -252,10 +257,12 @@ namespace VRRacing.Desktop
             // Match the dominant animal's travelling light, including the slower lead.
             float pulse=Mathf.Lerp(.81f+.19f*Mathf.Sin(Time.time*1.24f+2.07f),
                 .81f+.19f*Mathf.Sin(Time.time*.94f),Ease(-.14f,.14f,NearB-NearA));
+            abyss.Tick(p,Time.time,Ease(0,90,-p.y),NearA,NearB,voices.Envelope);
+            float inhale=Mathf.Max(EscortResponse.z,PrimaryResponse.z);
+            pulse*=1+.17f*inhale;
             var glint=(new Vector3(.004f,.098f,.16f)*NearA+new Vector3(.016f,.165f,.127f)*NearB)*pulse;
             Wake=Vector4.Lerp(Wake,new Vector4(local.x,local.y,local.z,shade),smooth);
             Scatter=Vector3.Lerp(Scatter,glint,smooth);
-            abyss.Tick(p,Time.time,Ease(0,90,-p.y),NearA,NearB);
             // Actor progression uses the car centre. Distance and spatial
             // diagnostics use the current camera, including seated head turns.
             var ear=acousticView?acousticView.ActiveCamera:null;

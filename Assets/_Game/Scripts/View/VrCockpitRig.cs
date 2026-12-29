@@ -63,6 +63,7 @@ namespace VRRacing
             float previousSpeed, stamp, acceleration, grade, hold;
             float reliefRate;
             public float PitchRelief { get; private set; }
+            public float transient;
             public float Next(float speed, float pitch, float steer, float time, float dt, float previous)
             {
                 float elapsed = time - stamp;
@@ -90,19 +91,20 @@ namespace VRRacing
                 // a contact or a quick reversal. The actual head pose is
                 // never a filter input. Do not coast through zero on recovery.
                 float fast = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(22f,34f,speed));
-                if (fast > 0f && dt > 0f)
+                float pitchWeight=Mathf.Max(fast,Mathf.Clamp01(transient*2.4f));
+                if (pitchWeight > 0f && dt > 0f)
                 {
                     float delta = desired - PitchRelief;
                     float rate = Mathf.Clamp(delta/dt,-22f,22f);
                     if (reliefRate*delta <= 0f) reliefRate = 0f;
-                    reliefRate = Mathf.MoveTowards(reliefRate,rate,dt*350f);
+                    reliefRate = Mathf.MoveTowards(reliefRate,rate,Mathf.Min(dt,.024f)*350f);
                     float step = Mathf.MoveTowards(PitchRelief,desired,Mathf.Abs(reliefRate)*dt);
-                    PitchRelief = Mathf.Lerp(desired,step,fast);
+                    PitchRelief = Mathf.Lerp(desired,step,pitchWeight);
                     if (PitchRelief == desired) reliefRate = 0f;
                 }
                 else { PitchRelief = desired; reliefRate = 0f; }
                 float longitudinal = Mathf.InverseLerp(3.5f,10f,Mathf.Abs(acceleration)) * moving * .38f;
-                float target = Mathf.Max(steer,longitudinal);
+                float target = Mathf.Max(transient,Mathf.Max(steer,longitudinal));
                 // Keep the peripheral anchor through the brief zero crossing
                 // of an S-bend. Decay gently, then clear the pass on exit.
                 // NEW R14.48. Start the peripheral anchor a little earlier
@@ -123,11 +125,44 @@ namespace VRRacing
                 float attack = 4.4f + 1.2f*fastBend;
                 float rateLimit = target > previous ? attack : hold > 0f ? .12f : Mathf.Lerp(.64f,1.6f,Mathf.InverseLerp(0f,.22f,previous));
                 // A single long render frame should not cause a mask jump.
-                float stepTime = Mathf.Min(dt,Mathf.Lerp(.05f,.022f,fast));
+                float stepTime = Mathf.Min(dt,Mathf.Lerp(.05f,.022f,pitchWeight));
                 return Mathf.MoveTowards(previous,target,stepTime*rateLimit);
             }
         }
         RoadResponse response;
+
+        // Seat-only envelope. Brake input can pre-empt the initial pitch pulse.
+        // A wall cue must clear before it can re-arm. No head pose, steering
+        // force, translation or yaw offset is added by this filter.
+        internal struct Transients191
+        {
+            float stop, hit, chain, carry;
+            bool touching;
+            internal float Support {get;private set;}
+            internal float Step(float dt,float speed,float brake,bool contact,bool drift,float turn)
+            {
+                if(dt<=0f)return Support;
+                if(dt>.12f){this=default;return 0f;}
+                float t=Mathf.Min(dt,.024f);
+                float moving=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(3f,15f,speed));
+                float pressure=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.38f,.92f,brake));
+                stop=Mathf.MoveTowards(stop,.46f*pressure*moving,t*(pressure>.5f?2.8f:1.18f));
+                if(contact&&!touching&&speed>4f)hit=.6f*Mathf.Max(.45f,moving);
+                else hit=Mathf.Max(0f,hit-dt*.98f);
+                touching=contact;
+                if(drift && turn>.33f && speed>9f) {
+                    chain=.32f;
+                    carry=Mathf.Clamp(turn*.84f,.32f,.63f);
+                }
+                else chain=Mathf.Max(0f,chain-dt);
+                float link=carry*Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(0f,.2f,chain));
+                float goal=Mathf.Max(hit,Mathf.Max(stop,link*moving));
+                Support=Mathf.MoveTowards(Support,goal,t*(goal>Support?3.6f:1.45f));
+                return Support;
+            }
+        }
+        Transients191 transients;
+        Desktop.R168Drift localDrift;
 
         void UpdateRoadComfort(float dt)
         {
@@ -144,11 +179,23 @@ namespace VRRacing
                 demand = TurnDemand(v.magnitude, Vector3.Dot(seatBody.angularVelocity, seatBody.transform.up),
                                     Vector3.Dot(v, seatBody.transform.right));
                 float pitch = -Mathf.Asin(Mathf.Clamp(playerTarget.forward.y,-1f,1f)) * Mathf.Rad2Deg;
+                if(!localDrift && Desktop.R168Drift.Current && Desktop.R168Drift.Current.transform==seatBody.transform)
+                    localDrift=Desktop.R168Drift.Current;
+                var grip=localDrift;
+                float clock=Time.fixedTime;
+                bool inFlight=mode&&mode.InAir;
+                bool wall=grip&&clock>=grip.LastContact191&&clock-grip.LastContact191<.045f;
+                float brake=grip&&clock>=grip.LastBrake191&&clock-grip.LastBrake191<.06f?grip.ServiceBrake191:0;
+                bool sliding=grip&&(grip.Active||grip.Settling);
+                var impact=Desktop.R166Impact.Current;
+                bool struck=impact&&impact.LastCar==seatBody.transform&&Time.time-impact.LastStrike<.12f;
+                if(inFlight || Time.unscaledDeltaTime>.12f)transients=default;
+                response.transient=inFlight?0:transients.Step(dt,v.magnitude,brake,wall||struck,sliding,demand);
                 edge = response.Next(v.magnitude,pitch,demand,Time.fixedTime,dt,edge);
             }
             else
             {
-                response = default;
+                response = default; transients=default;
                 edge = Mathf.MoveTowards(edge,0f,dt*2.2f);
             }
             if (bendShade) bendShade.Turn(Mathf.Clamp01(edge * (1f + .14f * stableDeck)));
@@ -269,7 +316,10 @@ namespace VRRacing
                 targetRb = playerTarget.GetComponentInParent<Rigidbody>();
             if (targetRb == null && car != null)
                 targetRb = car.RB;
-            if (targetRb != seatBody) { edge = 0f; response = default; }
+            if (targetRb != seatBody) {
+                edge=0f; response=default; transients=default;
+                localDrift=targetRb?targetRb.GetComponent<Desktop.R168Drift>():null;
+            }
             seatBody = targetRb;
             if (targetRb != null && targetRb.interpolation != RigidbodyInterpolation.Interpolate)
                 targetRb.interpolation = RigidbodyInterpolation.Interpolate;
@@ -295,7 +345,7 @@ namespace VRRacing
                 trackingGap=0;
                 rigActiveTime = Time.unscaledTime;
                 edge = 0f;
-                response = default;
+                response = default; transients=default;
                 stableDeck = Desktop.R161Flight.Current && Desktop.R161Flight.Current.Mode == 2 ? 1f : 0f;
                 rollAssist = Desktop.R161Flight.Current && Desktop.R161Flight.Current.Mode == 0 ? 0f : 1f;
                 if (!bendShade && viewCamera)

@@ -1,0 +1,14 @@
+Perf191NewAltPark 616 samples; response counters 3 1 peak gaze, breath, tail, jaw 0.9865 0.9876 2.3603 3.78 0.9865 0.986 2.3527 3.7108
+Tour191AltDryPark 616 samples; response counters 3 1 peak gaze, breath, tail, jaw 0.9865 0.9876 2.3603 3.78 0.9865 0.986 2.3527 3.7108
+Tour191AltNightProWildParkRight 608 samples; response counters 3 1 peak gaze, breath, tail, jaw 0.9881 0.9889 2.3667 3.9835 0.9878 0.9878 2.3584 4.0383
+Tour191HeavyWildPark 613 samples; response counters 2 1 peak gaze, breath, tail, jaw 0.9878 0.9889 2.3554 3.891 0.9878 0.9877 2.3407 3.6024
+Tour191NightFourEasyCalmPark 613 samples; response counters 2 1 peak gaze, breath, tail, jaw 0.9878 0.9889 2.3554 3.891 0.9878 0.9877 2.3407 3.6024
+Tour191NightProWildParkLeft 613 samples; response counters 2 1 peak gaze, breath, tail, jaw 0.9878 0.9889 2.3554 3.891 0.9878 0.9877 2.3407 3.6024
+Tour191NightSixParkRight 613 samples; response counters 2 1 peak gaze, breath, tail, jaw 0.9878 0.9889 2.3554 3.891 0.9878 0.9877 2.3407 3.6024
+Tour191ProDryWildPark 614 samples; response counters 2 1 peak gaze, breath, tail, jaw 0.9878 0.9889 2.3555 3.9882 0.9878 0.9878 2.3408 4.0367
+Tour191Slow184ProWildPark 613 samples; response counters 2 1 peak gaze, breath, tail, jaw 0.9878 0.9886 2.3679 3.8112 0.9877 0.9879 2.3541 3.8953
+Tour191Slow184WildPark 614 samples; response counters 2 1 peak gaze, breath, tail, jaw 0.9878 0.9886 2.3356 3.9334 0.9878 0.988 2.3585 4.0482
+Tour191SoftShield185NightSixPark 612 samples; response counters 2 1 peak gaze, breath, tail, jaw 0.9879 0.9889 2.3701 3.888 0.9878 0.9877 2.3622 3.5989
+Tour191WildRearPark 614 samples; response counters 2 1 peak gaze, breath, tail, jaw 0.9877 0.9888 2.3355 3.8418 0.9878 0.9878 2.3584 4.0516
+39 response events across 12 recordings
+Response191.html 12 runs 7359 samples 456658 bytes

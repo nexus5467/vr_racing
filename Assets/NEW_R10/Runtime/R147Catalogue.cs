@@ -13,7 +13,10 @@ namespace VRRacing.Desktop
             public Vector3 half;
         }
         public Entry[] cars;
-        void Awake(){gameObject.AddComponent<R147Showroom>();}
+        void Awake(){
+            R170Transit.PrepareDisplay();
+            gameObject.AddComponent<R147Showroom>();
+        }
         public static int Requested { get; private set; }=-1;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetSelection(){Requested=-1;}

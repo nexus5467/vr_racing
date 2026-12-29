@@ -19,6 +19,7 @@ namespace VRRacing.Desktop
         static CommandBuffer buffer;
         static XrViewDirector view;
         static int last=-1,visible,near;
+        public static int WakeReuses=>R173Wake.Reuses;
         public static int WakeSegments=>R173Wake.Live;
         public static int WakeFrames=>R173Wake.Frames;
         public static int WakeWriterMask=>R173Wake.Writers;
@@ -121,7 +122,14 @@ namespace VRRacing.Desktop
                 if(!car||car.transform!=root)car=sources[i]=root.GetComponent<R163Models>();
                 if(!car||!car.Body||!car.Body.enabled||car.Body.forceRenderingOff||!car.Finish||!car.RoadMesh)continue;
                 int id=1<<i;
-                if(high&&sq<((detail&id)!=0?256:196))near|=id;
+                // At a wet urban start retain the dense reflected mesh only
+                // for cars close enough to show it in the puddle buffer.
+                if(high){
+                    bool crowded=R171Event.City>.5f&&R170Weather.Wet>.25f&&race.Count>=5;
+                    float enter=crowded?121f:196f;
+                    float leave=crowded?169f:256f;
+                    if(sq<((detail&id)!=0?leave:enter))near|=id;
+                }
                 if((held&id)!=0)sq*=.78f;
                 if(offset>Mathf.Max(0,forward)*tan+1.7f)sq*=2;
                 int j=count++;

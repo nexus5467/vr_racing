@@ -39,7 +39,10 @@ namespace VRRacing.Desktop
         static CommandBuffer command;
         static int count,head,changed,step,last=-1;
         static bool reduced;
-        static Vector3 centre;
+        static Vector3 centre, previousOrigin;
+        static float fieldTime=-1;
+        static int sampleFrame=-1;
+        internal static int Reuses {get;private set;}
         internal static int Frames{get;private set;}
         internal static int Writers{get;private set;}
         internal static int Live=>count;
@@ -47,6 +50,7 @@ namespace VRRacing.Desktop
 
         internal static void Bind(){
             if(mat)return;
+            fieldTime=-1;sampleFrame=-1;Reuses=0;
             var shader=Resources.Load<Shader>("R173Wake");
             if(!shader||!shader.isSupported)return;
             mat=new Material(shader){name="R173 displaced surface film"};
@@ -130,8 +134,18 @@ namespace VRRacing.Desktop
             last=Time.frameCount;
             float now=Time.time;
             while(count>0&&expiry[(head-count+Limit)%Limit]<=now)--count;
-            if(!mat||count==0){Shader.SetGlobalVector(Frame,Vector4.zero);return;}
+            if(!mat||count==0){fieldTime=-1;Shader.SetGlobalVector(Frame,Vector4.zero);return;}
             int res=eco?192:ultra?512:384;
+            // A world-space wake can survive a single refresh at low speed.
+            // Leave the original transform and timestamp bound together.
+            if(!eco&&fieldTime>=0 && sampleFrame==Time.frameCount-1 &&
+               now>=fieldTime && now-fieldTime<.016f &&
+               R171Event.City>.5f && R164Course.PlayerStage==0 && !R164Course.Relocated &&
+               target&&target.width==res&&target.IsCreated()&&changed<Limit/8 &&
+               (centre-previousOrigin).sqrMagnitude<.0361f){
+                Reuses++;
+                return;
+            }
             if(!target||target.width!=res){
                 if(target){target.Release();Object.Destroy(target);}
                 target=new RenderTexture(res,res,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear){
@@ -155,6 +169,7 @@ namespace VRRacing.Desktop
             command.DrawMesh(strips,Matrix4x4.identity,mat,0,0);
             command.SetGlobalTexture(Image,target);
             context.ExecuteCommandBuffer(command);
+            previousOrigin=centre;fieldTime=now;sampleFrame=Time.frameCount;
             ++Frames;
         }
     }

@@ -32,7 +32,9 @@ namespace VRRacing.Desktop
         Camera rearCamera;
         bool capturing,ready,live;
         float next;
-        int lastRearFrame=-1;
+        int lastRearFrame=-1, delayedFrame191=-3;
+        internal int DelayedMirrors {get;private set;}
+        float lastLensTime;
         internal bool RearUpdated=>lastRearFrame==Time.frameCount;
         // Rain-night secondary camera. Prioritise a car about to pass, including
         // alongside the driver. A distant illuminated street needs fewer surveys.
@@ -619,6 +621,18 @@ namespace VRRacing.Desktop
                 glass.SetVector(ReferenceEye,new Vector4(home.x,home.y,home.z,1));
                 calibrated=true;
             }
+            // Skip at most one due refresh. A close race, large camera
+            // motion, a changed view, or an old sample overrides the budget.
+            if(!resize && live && !view.XrActive && rearCamera && R164Course.Ready &&
+               !R164Course.Relocated && R164Course.PlayerStage==5 &&
+               OceanTunnel.OceanProximityCuller.ChangeFrame==Time.frameCount &&
+               delayedFrame191+1<Time.frameCount && Time.unscaledTime-lastLensTime<.045f &&
+               Vector3.Dot(-rearCamera.transform.forward,anchor.forward)>.992f &&
+               (anchor.position-rearCamera.transform.position).sqrMagnitude<25 &&
+               !Overtaking178(anchor)){
+                delayedFrame191=Time.frameCount;DelayedMirrors++;return;
+            }
+            lastLensTime=Time.unscaledTime;
             lastRearFrame=Time.frameCount;
             // A following car gets priority. A distant empty road retains its old cadence.
             bool near=!view.XrActive&&Mode>0&&R172Reflections.Following(anchor);
