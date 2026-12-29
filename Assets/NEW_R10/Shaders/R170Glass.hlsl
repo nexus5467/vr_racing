@@ -93,7 +93,11 @@ float R170Runoff(float2 p,float air,float clock)
 }
 
 void R170WetPane(float2 p,bool side,float water,float blade,float glint,
-                 float3 light,float3 env,bool economy,float residue,float2 pixel,float3 eyeWS,inout float3 rgb,inout float alpha)
+                 float3 light,float3 env,bool economy,float residue,float2 pixel,float3 eyeWS,
+#ifdef R193_812_PANE
+                 float3 paneOS, float3 rightOS, float3 upOS,
+#endif
+                 inout float3 rgb,inout float alpha)
 {
     float air=_R170Film.y;
     float clock=_R170Film.z;
@@ -129,6 +133,47 @@ void R170WetPane(float2 p,bool side,float water,float blade,float glint,
     [branch] if(opacity>.003){
         float2 cap=off/max(.046,radius);
         cap*=rsqrt(max(1,dot(cap,cap)*1.19));
+#ifdef R193_812_PANE
+        // NEW R14.53. Trace from the eye through two locally parallel
+        // sheets and a drop on the far surface. Parallel interfaces
+        // cancel in angle. Only the cap can steer an exiting ray.
+        float3 baseWS=TransformObjectToWorldDir(paneOS);
+        float3 toward=-eyeWS;
+        float cos0=dot(toward,baseWS);
+        baseWS*=cos0<0?-1:1;
+        cos0=saturate(abs(cos0));
+        float3 waterRay=toward*.75188+
+           baseWS*(sqrt(.43467647+.56532353*cos0*cos0)-.75188*cos0);
+        float cap2=dot(cap,cap);
+        float relief193=lerp(.22,.39,seed.y)*saturate(1.18-2.45*aa);
+        float3 slopeWS=TransformObjectToWorldDir(rightOS*cap.x+upOS*cap.y,false);
+        float3 wetNormal=normalize(baseWS+slopeWS*relief193);
+        float cos1=saturate(dot(waterRay,wetNormal));
+        float disc193=1.-1.768901*(1.-cos1*cos1);
+        float3 exitRay=1.33*waterRay+(sqrt(saturate(disc193))-1.33*cos1)*wetNormal;
+        // The transmitted sample fades smoothly into the existing reflected
+        // lobe at the critical angle. No abrupt TIR discontinuity.
+        float transmitted=smoothstep(.002,.11,disc193);
+        float3 deltaWS=exitRay-toward;
+        deltaWS*=transmitted*rsqrt(1.+22.*dot(deltaWS,deltaWS));
+        float3 through;
+        [branch] if(_R171Pane.x>.5){
+            float2 uv=GetNormalizedScreenSpaceUV(pixel);
+            float2 bend=mul((float3x3)UNITY_MATRIX_V,deltaWS).xy;
+            float2 deltaUV=bend*float2(1,-1)*min(35.,_ScaledScreenParams.y*.024)*rcp(_ScaledScreenParams.xy);
+            through=SampleSceneColor(clamp(uv+deltaUV,.001,.999));
+        }else{
+            // Each stereo eye sees a different angle, but both rays land
+            // on the same physical bead. Bound the departure for comfort.
+            through=R10Env(toward+.52*deltaWS,1.38+aa)*(.23+.74*light);
+        }
+        float rim=smoothstep(.34,.84,cap2);
+        float2 spark=cap-float2(-.26,.45);
+        float highlight=(1-smoothstep(.048,.17+aa*.4,dot(spark,spark)))*saturate(1.11-aa*3.6);
+        float3 waterLight=lerp(bead*.65+.14*env,through,transmitted);
+        bead=waterLight*(.95-.38*rim)+bead*(.17+.19*rim)+(.34*light+.032)*highlight;
+        opacity=min(.84,opacity*(1.23-.26*aa));
+#else
         float3 tangent=float3(cap,sqrt(max(.04,1-dot(cap,cap))));
         float3 bend=refract(float3(0,0,-1),tangent,.75188);
         float3 through;
@@ -144,6 +189,7 @@ void R170WetPane(float2 p,bool side,float water,float blade,float glint,
         float highlight=1-smoothstep(.048,.17,dot(cap-float2(-.26,.45),cap-float2(-.26,.45)));
         bead=through*(.94-.42*rim)+bead*(.18+.24*rim)+(.37*light+.037)*highlight;
         opacity=min(.88,opacity*1.26);
+#endif
     }
     float outA=opacity+(1-opacity)*alpha;
     rgb=(alpha*rgb*(1-opacity)+bead*opacity)/max(.001,outA);

@@ -1,0 +1,3 @@
+build,mode,stage,frames,seconds,fps,median_ms,p95_ms,p99_ms,max_ms,max_at_m,over13_89,over16_67,over22_22,over33_33,mirrors,gpu_samples,gpu_mean,gpu_median,gpu_p95,gpu_p99,gpu_max,gpu_over16,cpu_submit_median,cpu_submit_max
+R14.53 8 workers,Ultra,Full,57024,634.082,89.932,11.1105,11.7908,12.0664,44.4022,6740.59,36,22,18,9,18869,57024,9.4333,10.6107,12.759,14.3235,46.3923,73,0.8949,18.369
+R14.53 8 workers,Ultra,Ocean,11029,122.658,89.917,11.1096,11.738,12.0253,38.5292,16814.20,10,5,5,4,2915,11029,5.7968,4.8855,11.4263,13.4234,17.1887,2,0.8192,18.369

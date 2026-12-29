@@ -1,0 +1,29 @@
+PASS layout 1440
+PASS layout 1040
+PASS layout 720
+PASS layout 375
+PASS layout 320
+PASS model,side,zoom,pixels/4 0 0 near [83920, 37309, 84137, 83959]
+PASS model,side,zoom,pixels/4 0 0 aft [67938, 27700, 68289, 68257]
+PASS model,side,zoom,pixels/4 0 0 reset [37914, 12420, 37820, 37788]
+PASS model,side,zoom,pixels/4 0 1 near [83846, 37651, 83914, 83893]
+PASS model,side,zoom,pixels/4 0 1 aft [68025, 24850, 68366, 68334]
+PASS model,side,zoom,pixels/4 0 1 reset [37837, 12543, 37744, 37712]
+PASS model,side,zoom,pixels/4 1 0 near [83924, 37675, 83956, 83949]
+PASS model,side,zoom,pixels/4 1 0 aft [67939, 26961, 68290, 68258]
+PASS model,side,zoom,pixels/4 1 0 reset [37917, 12489, 37823, 37791]
+PASS model,side,zoom,pixels/4 1 1 near [83850, 37891, 84060, 83899]
+PASS model,side,zoom,pixels/4 1 1 aft [68025, 24802, 68366, 68334]
+PASS model,side,zoom,pixels/4 1 1 reset [37842, 12537, 37749, 37717]
+PASS optical angle 0° at rim -3.27
+PASS optical angle 15° at rim -3.18
+PASS optical angle 30° at rim -3.42
+PASS optical angle 45° at rim -4.0
+PASS optical angle 55° at rim -4.59
+PASS optical angle 61° at rim -5.01
+PASS optical angle 65° at rim -5.3
+PASS optical angle 70° at rim -5.66
+PASS optical angle 75° at rim -6.0
+PASS optical angle 80° at rim -6.28
+PASS optical angle 85° at rim -6.5
+PASS local resources, controls and optical responses

@@ -1,0 +1,3 @@
+PASS 2-D ray positions 2066064 negative discriminants 283098
+4K desktop maximum offset (px) 6.56578 max XR capture-vector offset in this slice (deg) 5.69831
+2-D analytic slice, central pitch plane. No real HMD or screen capture.

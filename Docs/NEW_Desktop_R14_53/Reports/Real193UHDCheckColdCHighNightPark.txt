@@ -1,0 +1,36 @@
+R164 grid owned by full-course rivals
+R188 BED region=City clip=Boulevard before=Loading async=True after=Loading ms=0.0771 frame=1
+R193 CONFIG frame=0 sector=0 requested=0 selected=0 valid=False ngx=False src=1920x1080 dst=1920x1080 updates=0
+R193 LIVE frame=0 section=0 t=0.150 sim=0.000 m=8 kmh=0.1 draws=0 mirrors=0 capture=0 speed=1 cap=90 res=1920x1080 focused=True mode=0 samples=0 tier=1
+R160 BENCH name=Real193UHDCheckColdCHighNightPark tier=2 target=2 dimensions=1920x1080 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.02 elapsed=0.000 cars=7
+R193 OFFSCREEN 3840x2160 samples=2
+R193 FIRST absolute=7.1847 render=2351.914 preContext=2251.049
+R186 anatomy hinges=6/6 eyes=2/2
+R187 anatomy jaw=1/1 body=2/2 head=2/2
+R165 START ticks=19 signal=3 held=True t=0.36 elapsed=0.000 cars=7
+R165 START ticks=109 signal=2 held=True t=1.36 elapsed=0.000 cars=7
+R172 ACTIVE tick=175 tier=2 mode=0 valid=False input=3840x2160 output=3840x2160 size=3840x2160 msaa=2 local=0 mirrors=61 wet=173 cars=3
+R193 CONFIG frame=180 sector=0 requested=0 selected=0 valid=True ngx=False src=3840x2160 dst=3840x2160 updates=0
+R193 CLOCK count=177 firstRender=2351.9144 before=2317.93 context=2251.05 main=31.27 tail=2.63 renderThread=2354.94 example=11.56813 tier=2
+ROUND BENCH done=True check=True frames=183 input=3840x2160 dst=3840x2160 updates=0
+R161 EVENT bridge.request f=1 real=4.344693 ms=0.223 count=0
+R161 EVENT bridge.ready f=3 real=4.463863 ms=119.393 count=0
+R161 EVENT ocean.request f=3 real=4.465733 ms=0.025 count=1
+R161 EVENT ocean.ready f=5 real=7.201990 ms=2736.281 count=0
+R161 EVENT ocean.restore f=5 real=7.202082 ms=0.002 count=2
+R161 EVENT ocean.roots f=5 real=7.203801 ms=1.373 count=5
+R161 EVENT ocean.companion f=6 real=7.224892 ms=1.941 count=0
+R161 EVENT ocean.voices f=7 real=7.271586 ms=19.600 count=0
+R161 EVENT ocean.skins f=8 real=7.286729 ms=4.620 count=0
+R161 EVENT ocean.mirrorGrid f=10 real=7.306515 ms=0.001 count=26
+R161 EVENT ocean.detailFinished f=26 real=7.483488 ms=285.409 count=9101
+R161 EVENT bridge.lods f=37 real=7.605417 ms=3143.081 count=612
+R161 EVENT bridge.core f=37 real=7.607253 ms=0.001 count=8
+R161 EVENT ocean.exitIndex f=38 real=7.617026 ms=0.001 count=946
+R161 EVENT ocean.particleMaterials f=51 real=7.763866 ms=0.001 count=2
+R161 EVENT ocean.primed f=51 real=7.763868 ms=0.001 count=28
+R161 EVENT ocean.rearSubmitted f=51 real=7.763869 ms=0.001 count=28
+R161 EVENT bridge.primed f=53 real=7.785802 ms=0.001 count=7
+R161 EVENT bridge.detailFinished f=53 real=7.785831 ms=3324.550 count=10037
+R161 EVENT bridge.prepared f=58 real=7.842680 ms=112.391 count=10

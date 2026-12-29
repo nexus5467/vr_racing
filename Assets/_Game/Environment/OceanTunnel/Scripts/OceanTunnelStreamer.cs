@@ -317,12 +317,13 @@ namespace VRRacing.OceanTunnel
 
         static int ScanBudget(int population,int baseline){
             if(baseline<=256 || population<=0)return baseline;
-            // At the sampled renderer population, add at most five frames
-            // per full scan. Round up in groups of 16, retaining at least half
-            // the project's existing throughput even for a small scene.
+            // NEW R14.53. Outside XR, on an empty texture queue give
+            // road tiles at most eight extra frames per scan, reefs nine.
+            // Population and backpressure are checked again every frame.
             int passes=(population+baseline-1)/baseline;
-            int required=(population+passes+4)/(passes+5);
-            int limit=Mathf.Max((baseline+1)/2,Mathf.Max(256,required));
+            int extra=population<=3500?9:8;
+            int required=(population+passes+extra-1)/(passes+extra);
+            int limit=Mathf.Max((baseline+2)/3,Mathf.Max(192,required));
             return Mathf.Min(baseline,((limit+15)/16)*16);
         }
 
@@ -384,7 +385,7 @@ namespace VRRacing.OceanTunnel
                 // A growing population is normal as more reef groups appear.
                 // Keep the budget while it still satisfies the full scan bound.
                 // An actual queue spike still returns to the baseline at once.
-                if(pressure>12){_scanLoadStops++;EndScan(5);}
+                if(pressure>4){_scanLoadStops++;EndScan(5);}
                 else if(ScanBudget(population,_scanOriginal)>_scanTarget){
                     _scanSizeStops++;EndScan(5);
                 }

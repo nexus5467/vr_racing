@@ -38,6 +38,8 @@ namespace VRRacing.Desktop
         Vector3 last,axis;
         bool valid,busy,failed;
         int frame=-1000;
+        internal int Spare193 {get;private set;}
+        float rest193;
         float clock;
         const float Plane=2.62f;
         const int Width=256,Height=144;
@@ -163,6 +165,23 @@ namespace VRRacing.Desktop
                 var fleet=R10Fleet.Instance;
                 if(fleet&&fleet.RearUpdated)return;
             }
+            // NEW R14.53. Preserve the on-screen view. The 256 by 144
+            // paint survey can wait for a gap between mirror submissions.
+            if(!jump&&view.DesktopCockpit&&R164Course.Ready&&!R164Course.Relocated &&
+               Vector3.Dot(dir,axis)>.997f){
+                var fleet193=R10Fleet.Instance;
+                var drift193=R168Drift.Current;
+                bool loaded193=(fleet193&&fleet193.RearUpdated)||Time.unscaledDeltaTime>.014f||
+                               Time.unscaledTime<rest193;
+                bool ocean193=R164Course.PlayerStage==5;
+                float age193=Time.unscaledTime-clock;
+                float travel193=(pos-last).sqrMagnitude;
+                if((!drift193||(!drift193.Active&&!drift193.Settling)) &&
+                   ((ocean193&&age193<.092f&&travel193<13.69f)||
+                    (loaded193&&age193<(ocean193 ? .136f : .105f)&&travel193<(ocean193?26.01f:17.64f)))){
+                    Spare193++;return;
+                }
+            }
             // NEW R14.52. One local paint survey can last through two
             // mirror cycles in the tunnel. Keep the light uniforms live.
             if(!jump && view.DesktopCockpit && R164Course.PlayerStage==5 &&
@@ -194,7 +213,10 @@ namespace VRRacing.Desktop
                 tr.SetPositionAndRotation(pos,Quaternion.LookRotation(dir,t.up));
                 // Never sample the texture while it is bound for writing.
                 Shader.SetGlobalTexture(Atlas,null);valid=false;Publish();
+                double start193=Time.realtimeSinceStartupAsDouble;
                 UniversalRenderPipeline.RenderSingleCamera(context,survey);
+                if(Time.realtimeSinceStartupAsDouble-start193>.002)
+                    rest193=Time.unscaledTime+.24f;
                 float span=.5f/Mathf.Tan(survey.fieldOfView*Mathf.Deg2Rad*.5f);
                 basisR=tr.right*(span/survey.aspect);basisU=tr.up*span;
                 Shader.SetGlobalVector(Right,basisR);

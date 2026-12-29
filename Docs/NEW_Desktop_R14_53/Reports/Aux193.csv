@@ -1,0 +1,13 @@
+mode,action,samples,median_ms,p99_ms,max_ms,same_frame,cruise,staggered,quiet,coast,paintSkips
+High,mirror_cpu_ms,2823,0.3738,0.6079,0.7595,0,13439,0,140,3,0
+High,paint_cpu_ms,0,0,0,0,0,13439,0,140,3,0
+High,culler_cpu_ms,11030,0.0008,0.06,0.4406,0,13439,0,140,3,0
+Ultra,mirror_cpu_ms,2910,0.3847,0.6468,4.5278,0,12670,69,140,12,3998
+Ultra,paint_cpu_ms,1178,0.3415,0.5502,2.92,0,12670,69,140,12,3998
+Ultra,culler_cpu_ms,11030,0.0009,0.0613,0.4551,0,12670,69,140,12,3998
+HighRepeat,mirror_cpu_ms,2821,0.4014,0.6614,3.3443,0,13433,0,142,11,0
+HighRepeat,paint_cpu_ms,0,0,0,0,0,13433,0,142,11,0
+HighRepeat,culler_cpu_ms,11026,0.0008,0.0626,0.4759,0,13433,0,142,11,0
+UltraRepeat,mirror_cpu_ms,2910,0.3781,0.6434,6.5125,0,12668,72,139,10,3992
+UltraRepeat,paint_cpu_ms,1177,0.3286,0.5237,3.0302,0,12668,72,139,10,3992
+UltraRepeat,culler_cpu_ms,11025,0.0008,0.0605,0.4345,0,12668,72,139,10,3992

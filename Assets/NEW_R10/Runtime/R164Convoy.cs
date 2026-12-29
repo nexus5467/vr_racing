@@ -362,6 +362,7 @@ namespace VRRacing.Desktop
             public bool assessedExit,loser,powered,following,guarding;
             public float waitClear,linkUntil,defendAfter,coast,release;
             public int previousOpponent;
+            public bool released193,relay193;
             public bool counter;
             public int original,section;
             public float rememberUntil;
@@ -401,6 +402,8 @@ namespace VRRacing.Desktop
         public int ChaseDrives {get;private set;}
         public int LostLeadStarts {get;private set;}
         public int LostLeadGains {get;private set;}
+        public int ExitReleases193 {get;private set;}
+        public int RelayHolds193 {get;private set;}
         public int LinkedChallenges {get;private set;}
         public int ImpactStops {get;private set;}
         public int MissedChaseDrives {get;private set;}
@@ -608,6 +611,23 @@ namespace VRRacing.Desktop
             float lateral=Mathf.Sqrt((10.45f-1.95f*a.weatherRisk)/Mathf.Max(.001f,g));
             float next=R164Course.SpeedLimit(s+15);
             float brake=Mathf.Sqrt(next*next+(14f-3f*a.weatherRisk)*15);
+            float normalCap193=Mathf.Min(previewCap,Mathf.Min(lateral,Mathf.Min(brake,road*1.168f)));
+            if(!chase&&!coast&&!crossing&&!m.bend&&!m.counter&&b!=null&&stage==1&&Level>0&&
+               m.attack>0&&a.weatherRisk<.20f&&use>.84f&&next>=road-.15f&&rate>=road-.3f&&
+               lateral>brake&&previewCap>brake){
+                // Dry exit on a sustained plateau. Check the whole braking
+                // sight line before using an extra four metres of clear road.
+                float distal=R164Course.SpeedLimit(s+19);
+                float end=R164Course.SpeedLimit(s+24);
+                if(distal>=next-.1f&&end>=distal-.1f){
+                    float weight=Ramp(.45f,1.30f,4.4f-m.attack)*(1-Ramp(.02f,.15f,Mathf.Abs(a.corner.yaw)));
+                    // Keep the slower limit. Even over the original 15 m,
+                    // this requires <= 8.87 m/s² against >10.5 available.
+                    float slower=Mathf.Min(distal,next);
+                    float late=Mathf.Sqrt(slower*slower+(14f-3f*a.weatherRisk)*19);
+                    brake=Mathf.Lerp(brake,late,weight);
+                }
+            }
             float cap=Mathf.Min(previewCap,Mathf.Min(lateral,Mathf.Min(brake,road*1.168f)));
             if(cap<=rate)return rate;
             // Ease out of a completed pass without requesting any new
@@ -624,7 +644,27 @@ namespace VRRacing.Desktop
             // swept width and load limits still take precedence.
             if(!chase&&!m.bend&&stage>=1)
                 room+=.63f*(1-Ramp(.03f,.15f,Mathf.Abs(a.corner.yaw)));
-            return rate+Mathf.Min(room*traction,cap-rate)*use*window;
+            float request=rate+Mathf.Min(room*traction,cap-rate)*use*window;
+            // NEW R14.53. Progressively return throttle as the rear settles.
+            // The current bend limit, 15 m brake preview, traffic reservations
+            // and the car's own acceleration still apply. No pursuit stacking.
+            if(!chase&&!m.bend&&!m.counter&&b!=null&&stage>=1&&Level>0&&
+               m.attack>0&&a.tow.cover<=0&&m.recover<=0&&a.weatherRisk<.35f){
+                float unwind=(1-Ramp(.035f,.17f,Mathf.Abs(a.corner.yaw)))*
+                    Ramp(.48f,1.06f,4.4f-m.attack)*(1-Ramp(.12f,.35f,a.weatherRisk));
+                if(unwind>0){
+                    float strength=a.style==1?1.03f:a.style==2?.94f:.78f;
+                    float available=(room+strength*unwind)*traction;
+                    float throttle=Mathf.Max(window,unwind*Ramp(0,.11f,m.attack));
+                    float candidate=rate+Mathf.Min(available,cap-rate)*use*throttle;
+                    float ordinary=rate+Mathf.Max(0,Mathf.Min(room*traction,normalCap193-rate))*use*window;
+                    if(candidate>ordinary+.001f){
+                        if(!m.released193){m.released193=true;ExitReleases193++;}
+                        request=candidate;
+                    }
+                }
+            }
+            return request;
         }
 
         // NEW R14.49. Rebuild grip before following the original rival.
@@ -737,6 +777,7 @@ namespace VRRacing.Desktop
             ref var right=ref craft[j];
             if((left.linkUntil>s&&left.previousOpponent!=j)||
                (right.linkUntil>s&&right.previousOpponent!=a.number))LinkedChallenges++;
+            left.relay193=false;
             left.previousOpponent=j;right.previousOpponent=a.number;
             left.linkUntil=right.linkUntil=s+(s<Gate?95:250);
         }
@@ -973,6 +1014,7 @@ namespace VRRacing.Desktop
                 if(m.defending){m.threat=target;m.covered=false;}
                 else if(target!=-2){
                     m.assessedExit=true;ReserveExit(a,target,s);
+                    m.released193=false;
                     m.rival=target;m.attack=4.4f;m.driven=m.bend=m.paired=false;DriftChallenges++;
                     // Do not replace a chosen exit with the generic
                     // overtaking or tow plan halfway through the corner.
@@ -1004,6 +1046,7 @@ namespace VRRacing.Desktop
             System.Array.Clear(craft,0,craft.Length);
             System.Array.Clear(nextCorner,0,nextCorner.Length);
             wingL=wingR=-1;pairClock=pairRest=0;met=waiting=false;
+            ExitReleases193=RelayHolds193=0;
             PincerWaits=ExitReads=PincerStarts=PincerOverlaps=PincerBreaks=RepassStarts=RepassWins=MissRepassStarts=MissRepassWins=0;
             MissedChaseDrives=PairHolds=RecoveryLifts=0;
             ChaseStarts=ChaseStops=ChaseDrives=LostLeadStarts=LostLeadGains=LinkedChallenges=ImpactStops=0;
@@ -1151,6 +1194,43 @@ namespace VRRacing.Desktop
                 x=Mathf.Lerp(x,i==0?7.6f:i==1||i==4?-7.6f:RightInside(a)?3.36f:-3.24f,u);
             }
             return x;
+        }
+        // NEW R14.53. A driver attempting a pass should not immediately
+        // move back across another challenger's line. Retain the occupied
+        // strip while the next car catches up on the opposite flank.
+        void Relay193(Pace a,float s,float side,float humanSpeed,ref float aim){
+            ref var m=ref craft[a.number];
+            if(m.linkUntil<=s||m.rival<0||m.rival>=field||m.previousOpponent<0||m.previousOpponent>=field||
+               m.attack<=0||m.counter||Level==0||s<1510||s>9650||driftComfort||
+               ComfortProtected||!R164Course.ValidRun||R164Course.Relocated||
+               a.portal||a.air||a.weatherRisk>=.57f||a.impactLock>0||a.skidTime>0||
+               a.tow.state!=0||a.tow.cover>0||a.shield>0||a.battle>0||
+               m.recover>0||a.yieldTime>0||a.scuff>0||Mathf.Abs(aim-a.lateral)>.48f)return;
+            var rival=cars[m.rival];
+            float offset=a.lateral-rival.lateral;
+            float gap=craft[m.rival].station-a.s;
+            if(rival.air||rival.portal||rival.impactLock>0||rival.skidTime>0)return;
+            if(!m.bend&&gap> -4f&&gap<9&&Mathf.Abs(offset)>3.10f&&Mathf.Abs(offset)<3.66f){
+                // Stay off the rival's door as both straighten out. Do
+                // not erase a wider line that is already being requested.
+                float wide=Strip(a.number)+Mathf.Sign(offset)*.31f;
+                if(Mathf.Abs(wide)<=7.23f&&(wide-aim)*offset>0&&
+                   Corridor(a,-2,wide,a.s-PlayerProgress,side,humanSpeed,.87f))aim=wide;
+            }
+            for(int j=0;j<field;j++){
+                if(j==a.number||j==m.rival)continue;
+                var next=cars[j];
+                if(next.air||next.portal||next.impactLock>0||next.skidTime>0)continue;
+                float behind=a.s-craft[j].station;
+                float span=next.lateral-a.lateral;
+                if(behind< -5.3f||behind>12f||span*(aim-a.lateral)<=0||
+                   Mathf.Abs(span)>5.5f||Mathf.Abs(span)<a.model.HalfWidth+next.model.HalfWidth+.65f||
+                   behind>6&&next.speed<a.speed-.2f)continue;
+                if(!Corridor(a,-2,a.lateral,a.s-PlayerProgress,side,humanSpeed,.56f))return;
+                aim=a.lateral;
+                if(!m.relay193){m.relay193=true;RelayHolds193++;}
+                break;
+            }
         }
         // Protect a committed outside line through the crossover. A
         // third car can still force an outward move or an earlier brake.
@@ -1364,6 +1444,7 @@ namespace VRRacing.Desktop
                 CornerAttack(a,s,stage,contactSide,playerSpeed,right,occupied,dt,ref rate,ref aim);
                 if(stage<=2||craft[i].retry||craft[i].recover>0||craft[i].attack>0||craft[i].pursuit>0||a.skidTime>0)
                     CornerDuel(a,s,stage,contactSide,playerSpeed,occupied,dt,ref aim,ref rate);
+                if(craft[i].attack>0&&craft[i].rival>=0)Relay193(a,s,contactSide,playerSpeed,ref aim);
                 ReserveCorners(a,s,dt,ref aim,ref shiftRate);
                 HoldWings(a,contactSide,lead,road,previewCap,occupied,roadRequest,ref rate,ref aim);
                 HoldFlank(a,s,ref aim,ref rate);

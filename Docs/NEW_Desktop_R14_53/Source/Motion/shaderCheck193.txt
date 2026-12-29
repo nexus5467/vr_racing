@@ -1,0 +1,11 @@
+Material build R14.53
+PASS trim all paths frag ps_5_0 sample instructions 2 slots 362
+PASS trim 0 frag ps_5_0 sample instructions 1 slots 198
+PASS trim 1 frag ps_5_0 sample instructions 1 slots 180
+PASS trim 2 frag ps_5_0 sample instructions 0 slots 28
+PASS trim 3 frag ps_5_0 sample instructions 1 slots 44
+PASS trim 4 frag ps_5_0 sample instructions 1 slots 53
+PASS trim 5 frag ps_5_0 sample instructions 1 slots 57
+PASS trim 6 frag ps_5_0 sample instructions 1 slots 48
+PASS NEW_R08_Race/Materials/R08Windscreen.shader frag ps_5_0 sample instructions 3 slots 911
+PASS Legacy side-window path frag ps_5_0 sample instructions 2 slots 202

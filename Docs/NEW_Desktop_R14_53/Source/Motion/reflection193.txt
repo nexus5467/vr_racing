@@ -1,0 +1,9 @@
+front p50 lower 20 equal 0 higher 0 of 20 median change percent -1.009
+front p90 lower 16 equal 1 higher 3 of 20 median change percent -0.205
+front p95 lower 11 equal 1 higher 8 of 20 median change percent -0.023
+front p99 lower 1 equal 19 higher 0 of 20 median change percent 0.0
+rear p50 lower 18 equal 0 higher 2 of 20 median change percent -0.229
+rear p90 lower 4 equal 16 higher 0 of 20 median change percent 0.0
+rear p95 lower 0 equal 16 higher 4 of 20 median change percent 0.0
+rear p99 lower 0 equal 20 higher 0 of 20 median change percent 0.0
+Body topology, cut, clip thresholds, edge normals verified.

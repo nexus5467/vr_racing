@@ -36,6 +36,15 @@ namespace VRRacing.Desktop
         internal int DelayedMirrors {get;private set;}
         internal int Cruise192 {get;private set;}
         float lastLensTime;
+        // NEW R14.53. The lens is mounted six degrees down. Compare
+        // car axes in world space, never the pitched camera to the car.
+        Vector3 previousForward193;
+        bool cruising193;
+        float previousCost193;
+        internal int Gaps193 {get;private set;}
+        internal static bool Stable193(Vector3 last,Vector3 now,bool close,bool sliding){
+            return !close&&!sliding&&Vector3.Dot(last,now)>.998f;
+        }
         internal bool RearUpdated=>lastRearFrame==Time.frameCount;
         // Rain-night secondary camera. Prioritise a car about to pass, including
         // alongside the driver. A distant illuminated street needs fewer surveys.
@@ -418,7 +427,8 @@ namespace VRRacing.Desktop
             exhaust.Attach(car,mix);
             corners.Clear();exterior.Clear();body=null;lastCabin=false;live=false;
             if(boundGlass)boundGlass.SetFloat(RearLive,0);
-            boundGlass=null;rearCount=0;next=0;
+            boundGlass=null;rearCount=0;next=0;cruising193=false;
+            previousForward193=Vector3.zero;previousCost193=0;
             int slot=car&&roster&&roster.CurrentCar==car?roster.CurrentIndex:-1;
             if(car)InstallVehicle(slot);
             R174Detail.Driver(car,slot);
@@ -608,7 +618,13 @@ namespace VRRacing.Desktop
             bool ultra=R172Quality.Ultra&&!view.XrActive;
             int width=ultra?1152:Mode==0?320:Mode==1?576:864;
             bool resize=!rear||rear.width!=width;
-            if(!resize&&Time.unscaledTime<next)return;
+            if(!resize&&Time.unscaledTime<next){
+                if(!cruising193)return;
+                var root193=car.transform;
+                var d193=R168Drift.Current;
+                if(!view.XrActive && !R164Course.Relocated &&
+                   Stable193(previousForward193,root193.forward,Overtaking178(root193),d193&&(d193.Active||d193.Settling)))return;
+            }
             if(!cockpitEffects)cockpitEffects=GetComponent<R13Cockpit>();
             if(!rearCoach)rearCoach=GetComponent<R12Coach>();
             if(!rearCoach||(!body&&(!cockpitEffects||cockpitEffects.Surfaces==0)))return;
@@ -622,6 +638,18 @@ namespace VRRacing.Desktop
                 glass.SetVector(ReferenceEye,new Vector4(home.x,home.y,home.z,1));
                 calibrated=true;
             }
+            bool straight193=Vector3.Dot(previousForward193,anchor.forward)>.998f;
+            var slip193=R168Drift.Current;
+            bool sliding193=slip193&&(slip193.Active||slip193.Settling);
+            // One frame of slack after a costly submit. No second deferral,
+            // no stale mirror during a cut, a slide or a passing manoeuvre.
+            if(!resize && live && !view.XrActive && straight193 && !sliding193 &&
+               R164Course.Ready && !R164Course.Relocated && delayedFrame191+1<Time.frameCount &&
+               Time.unscaledTime-lastLensTime<.039f &&
+               (Time.unscaledDeltaTime>.015f || previousCost193>2.2f) &&
+               !Overtaking178(anchor)){
+                previousCost193=0;delayedFrame191=Time.frameCount;Gaps193++;return;
+            }
             // Skip at most one due refresh. A close race, large camera
             // motion, a changed view, or an old sample overrides the budget.
             if(!resize && live && !view.XrActive && rearCamera && R164Course.Ready &&
@@ -629,7 +657,7 @@ namespace VRRacing.Desktop
                (OceanTunnel.OceanProximityCuller.ChangeFrame==Time.frameCount ||
                 Time.unscaledDeltaTime>.01667f) &&
                delayedFrame191+1<Time.frameCount && Time.unscaledTime-lastLensTime<.045f &&
-               Vector3.Dot(-rearCamera.transform.forward,anchor.forward)>.992f &&
+               !sliding193 && Vector3.Dot(previousForward193,anchor.forward)>.994f &&
                (anchor.position-rearCamera.transform.position).sqrMagnitude<25 &&
                !Overtaking178(anchor)){
                 delayedFrame191=Time.frameCount;DelayedMirrors++;return;
@@ -658,12 +686,13 @@ namespace VRRacing.Desktop
             // NEW R14.52. In mist, a distant car rarely moves by a pixel
             // between surveys. Never lower the cadence during a close pass,
             // a large turn, a relocation or stereo play.
-            if(!view.XrActive && Mode>0 && R164Course.Ready && R164Course.PlayerStage==5 &&
-               !R164Course.Relocated && live && rearCamera && !near &&
-               Vector3.Dot(-rearCamera.transform.forward,anchor.forward)>.998f &&
-               !Overtaking178(anchor)){
-                float cap=ultra?30f:Mode==1?22f:27f;
-                if(hz>cap){hz=cap;Cruise192++;}
+            cruising193=false;
+            if(!view.XrActive && Mode>0 && R164Course.Ready &&
+               !R164Course.Relocated && live && rearCamera && straight193 && !sliding193 &&
+               R164Course.PlayerStage<6 && !Overtaking178(anchor)){
+                bool sea193=R164Course.PlayerStage==5;
+                float cap=sea193 ? (near?34f:Mode==1?22f:28f) : (near?42f:ultra?35f:32f);
+                if(hz>cap){hz=cap;Cruise192++;cruising193=true;}
             }
             next=Time.unscaledTime+1f/hz;
             if(!rearCamera){
@@ -701,7 +730,10 @@ namespace VRRacing.Desktop
                 PrimeRear();
                 // Re-evaluate light direction from the lens origin before the nested URP draw.
                 R172Reflections.RearBegin(rearCamera);
+                var now193=Time.realtimeSinceStartupAsDouble;
                 UniversalRenderPipeline.RenderSingleCamera(context,rearCamera);
+                previousCost193=(float)((Time.realtimeSinceStartupAsDouble-now193)*1000);
+                previousForward193=anchor.forward;
                 if(boundGlass!=glass){
                     boundGlass=glass;
                     glass.SetTexture(RearView,rear);

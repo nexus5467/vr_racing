@@ -48,9 +48,15 @@ Shader "VRRacing/NewR10/Trim" {
        if(button) c+=field*float3(.008,.009,.011)*grazing*(.63+.37*key);
        c=R14Soft(c,normal,v,suede?1:.22,field);
        if(metal){
-          float brush=exp2(-abs(ray.y-.27+g.g*.164)*11);
+          // NEW R14.53. Retain a small, soft return on the machined
+          // bevels. Filter across the reflection footprint in either eye.
+          float dir193=ray.y-.27+g.g*.164;
+          float footprint193=min(.36,fwidth(dir193));
+          float filter193=rcp(1.+5.5*footprint193);
+          float brush=exp2(-abs(dir193)*11*filter193)*filter193;
           c=light*float3(.17,.181,.195)+env*(.19+.24*grazing)+field*(.105*brush);
           c*=1+.24*g.g+.29*skin.grain;
+          c+=env*(.043*brush)*saturate(.38+.62*grazing);
        }
        return half4(c*R13Cabin(i.ws,normal,v,0),1);
     }
@@ -134,7 +140,12 @@ Shader "VRRacing/NewR10/Trim" {
     float pore192=saturate(.61+.37*dir192.y+.21*dir192.z-.32*detail.rough);
     float lipLight192=height*roll*(1-.72*pillar)*(1-.82*cowl192)*pore192;
     float3 fill192=.17*field+.83*saturate(_R144Sky.rgb);
-    coat+=fill192*lipLight192*(.0039+.0086*fr);
+    // NEW R14.53. The dash top occludes the windscreen return under
+    // the curved binnacle. The same sampled sky softens over the seam.
+    float fall193=saturate(.71+.36*dir192.z-.48*cowl192);
+    float exposure193=saturate(.54+.46*dir192.y-joint192*.50);
+    float3 pad193=lerp(fill192,refl,.35*exposure193);
+    coat+=pad193*lipLight192*(.0039+.0086*fr)*fall193;
     coat*=lerp(1,indirect,localAO);
     float2 dial=(q.xy-float2(-.38,.87))*float2(5.3,7.8);
     coat+=float3(.041,.009,.002)*exp2(-dot(dial,dial))*exp2(-7*abs(q.z-.15))*(.25+_R13Glow.x)*(1-_R148Unlit);

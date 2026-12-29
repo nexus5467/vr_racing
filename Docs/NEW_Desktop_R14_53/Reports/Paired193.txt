@@ -1,0 +1,17 @@
+2026-12-29T22:28:19.8266865+08:00 starting 1 R14.52 Real193UHDHighNightPark
+2026-12-29T22:40:08.2832571+08:00 1 R14.52 Real193UHDHighNightPark exit=0 R193 COMPLETE renders=62923 duplicates=0 sizeMismatch=0 km=22.59 splits=7 finished=8 park=True elapsed=634.042 totalSim=699.740 totalReal=700.072 count=62926 manualDraws=62923 firstValid=3 confirmed=62923 mismatch=0 updates=0 src=3840x2160 dst=3840x2160
+2026-12-29T22:40:12.3426120+08:00 starting 2 R14.53 Real193UHDHighNightPark
+2026-12-29T22:52:01.1115018+08:00 2 R14.53 Real193UHDHighNightPark exit=0 R193 COMPLETE renders=62926 duplicates=0 sizeMismatch=0 km=22.59 splits=7 finished=8 park=True elapsed=634.069 totalSim=699.748 totalReal=700.274 count=62929 manualDraws=62926 firstValid=3 confirmed=62926 mismatch=0 updates=0 src=3840x2160 dst=3840x2160
+2026-12-29T22:52:05.1252146+08:00 starting 3 R14.52 Real193UHDUltraNightPark
+2026-12-29T23:03:53.5191431+08:00 3 R14.52 Real193UHDUltraNightPark exit=0 R193 COMPLETE renders=62900 duplicates=0 sizeMismatch=0 km=22.59 splits=7 finished=8 park=True elapsed=634.067 totalSim=699.561 totalReal=700.132 count=62903 manualDraws=62900 firstValid=3 confirmed=62900 mismatch=0 updates=0 src=3840x2160 dst=3840x2160
+2026-12-29T23:03:57.5334824+08:00 starting 4 R14.53 Real193UHDUltraNightPark
+2026-12-29T23:15:46.1695930+08:00 4 R14.53 Real193UHDUltraNightPark exit=0 R193 COMPLETE renders=62901 duplicates=0 sizeMismatch=0 km=22.59 splits=7 finished=8 park=True elapsed=634.071 totalSim=699.585 totalReal=700.107 count=62904 manualDraws=62901 firstValid=3 confirmed=62901 mismatch=0 updates=0 src=3840x2160 dst=3840x2160
+2026-12-29T23:15:50.1939047+08:00 starting 5 R14.52 Real193UHDHighRepeatNightPark
+2026-12-29T23:27:38.8758857+08:00 5 R14.52 Real193UHDHighRepeatNightPark exit=0 R193 COMPLETE renders=62907 duplicates=0 sizeMismatch=0 km=22.59 splits=7 finished=8 park=True elapsed=634.058 totalSim=699.732 totalReal=700.215 count=62910 manualDraws=62907 firstValid=3 confirmed=62907 mismatch=0 updates=0 src=3840x2160 dst=3840x2160
+2026-12-29T23:27:42.8946273+08:00 starting 6 R14.53 Real193UHDHighRepeatNightPark
+2026-12-29T23:39:31.4898745+08:00 6 R14.53 Real193UHDHighRepeatNightPark exit=0 R193 COMPLETE renders=62905 duplicates=0 sizeMismatch=0 km=22.59 splits=7 finished=8 park=True elapsed=634.058 totalSim=699.732 totalReal=700.351 count=62908 manualDraws=62905 firstValid=3 confirmed=62905 mismatch=0 updates=0 src=3840x2160 dst=3840x2160
+2026-12-29T23:39:35.5045570+08:00 starting 7 R14.52 Real193UHDUltraRepeatNightPark
+2026-12-29T23:51:24.2526601+08:00 7 R14.52 Real193UHDUltraRepeatNightPark exit=0 R193 COMPLETE renders=62917 duplicates=0 sizeMismatch=0 km=22.59 splits=7 finished=8 park=True elapsed=634.063 totalSim=699.721 totalReal=700.412 count=62920 manualDraws=62917 firstValid=3 confirmed=62917 mismatch=0 updates=0 src=3840x2160 dst=3840x2160
+2026-12-29T23:51:28.2634116+08:00 starting 8 R14.53 Real193UHDUltraRepeatNightPark
+2026-12-30T00:03:16.7323435+08:00 8 R14.53 Real193UHDUltraRepeatNightPark exit=0 R193 COMPLETE renders=62892 duplicates=0 sizeMismatch=0 km=22.59 splits=7 finished=8 park=True elapsed=634.053 totalSim=699.566 totalReal=700.096 count=62895 manualDraws=62892 firstValid=3 confirmed=62892 mismatch=0 updates=0 src=3840x2160 dst=3840x2160
+2026-12-30T00:03:20.7395726+08:00 complete

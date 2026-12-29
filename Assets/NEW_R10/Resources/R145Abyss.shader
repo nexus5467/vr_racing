@@ -1,6 +1,7 @@
 Shader "VRRacing/NEW_R145/Leviathan"
 {
  Properties{
+  [HideInInspector] _Pump193("Mouth, gill opening, outflow and wake",Vector)=(0,0,0,0)
   [HideInInspector] _PivotA192("Socket A",Vector)=(0,0,0,0)
   [HideInInspector] _PivotB192("Socket B",Vector)=(0,0,0,0)
   [HideInInspector] _RollA192("Eye rotation A",Vector)=(0,0,0,1)
@@ -41,7 +42,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
    CBUFFER_START(UnityPerMaterial)
    float4 _BaseMap_ST,_BaseColor,_EmissionColor;
    float _BumpScale,_Smoothness,_Lens186,_Head187;
-   float4 _Response191;
+   float4 _Response191,_Pump193;
    float4 _PivotA192,_PivotB192,_RollA192,_RollB192,_Upper192,_Action192;
    float4 _Water145; // seconds, submergence, encounter proximity, economy
    float4 _Body145;  // root position, companion
@@ -106,9 +107,18 @@ Shader "VRRacing/NEW_R145/Leviathan"
      float ribs=saturate(1-abs(lengthwise+13)*.028);
      float muscle=sin(time*lerp(2.12,2.83,other)+.177*lengthwise);
      float wave=ribs*ribs*muscle*_Action192.y*side*lerp(.096,.075,other);
-     o.pos+=o.n*(torso*torso*_Response191.z*lerp(.105,.082,other)+wave);
+     // Both sides of the throat live either side of U=.145451 on
+     // Body_low. Act only inside its continuous ventral UV chart.
+     float2 slit193=float2(abs(s.uv.x-.145451)-.043,s.uv.y-.428);
+     float2 scaled193=slit193*float2(62.5,40);
+     float cover193=saturate(1-dot(scaled193,scaled193));
+     // Carry the local weight to the fragment program using the unused
+     // signed mask on this submesh. The gill hinge stays on the front edge.
+     lidHeight=-cover193;
+     float lift193=cover193*cover193*saturate(.68+.45*scaled193.y)*_Pump193.y;
+     o.pos+=o.n*(torso*torso*_Response191.z*lerp(.105,.082,other)+wave+lift193*lerp(.22,.165,other));
     }
-    o.p=TransformWorldToHClip(o.pos);
+
     float rhythm=time*lerp(.94,1.24,other)+other*2.07;
     float swell=.5+.5*sin(lengthwise*.097+rhythm);
     float2 water=o.pos.xz+o.pos.y*float2(-.28,.39);
@@ -127,6 +137,8 @@ Shader "VRRacing/NEW_R145/Leviathan"
      float floorMask=(u<.28 && v>.806)?
                 smoothstep(.043,.085,abs(u-.149))*smoothstep(.809,.856,v):0;
      tooth188=(lower || upper)?1:-max(roof,floorMask);
+     // Use the actual hinge and a damped gape for movement. Never offset
+     // the duplicated vertices on the lip or between UV islands.
      // R14.50. The moulded collars share the original sixteen UV islands.
      // Reuse the existing signed varying. Values above 1 store the root.
      [branch] if((lower || upper) && _Water145.w<.5){
@@ -158,6 +170,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
       tooth188+=smoothstep(.53,1.04,length(coord-centre)*invRadius);
      }
     }
+    o.p=TransformWorldToHClip(o.pos);
     o.bands=float4(swell*swell,.5+.5*sin(.59*rhythm+lengthwise*.021),ripple,tooth188);
     return o;
    }
@@ -275,6 +288,30 @@ Shader "VRRacing/NEW_R145/Leviathan"
      glow*=lerp(1,lightShape,close);
      plate+=float3(.037,.083,.097)*max(0,crest189)*(.24+.76*highlight);
     }
+    // Three recessed folds per side under the shoulder plates.
+    // Filter both the slit and its narrow rim by UV pixel footprint.
+    // The mask is negative on the body and never shared with a tooth.
+    [branch] if(_Head187<.5 && _Lens186<.5 && _Water145.w<.5){
+     float vent193=saturate(-i.bands.w)*detail185;
+     float across193=(abs(i.uv.x-.145451)-.043)*62.5;
+     float along193=(i.uv.y-.428)*40;
+     float layer193=along193*1.77-.24*across193+.29*across193*across193;
+     float aa193=clamp(fwidth(layer193),.012,.45);
+     [branch] if(vent193>.002){
+      float gate193=_Pump193.y;
+      float dist193=frac(layer193+.5)-.5;
+      float slit193=abs(dist193);
+      float width193=.042+.129*gate193;
+      float coverage193=vent193*(1-smoothstep(.13,.45,aa193));
+      float fold193=coverage193*(1-smoothstep(width193,width193+aa193,slit193));
+      float lip193=coverage193*(1-smoothstep(.035,.09+aa193,abs(dist193-width193-.052)));
+      float glow193=.22+.52*_Pump193.z+.23*gate193;
+      plate=lerp(plate,plate*float3(.22,.12,.27)+float3(.035,.008,.024),fold193);
+      plate+=lip193*key*(.28*reflected+.17*rim+.067);
+      glow*=1-.80*fold193;
+      glow+=gill*(.12*lip193+.18*fold193*gate193)*glow193;
+     }
+    }
     [branch] if(_Head187>.5){
      float tooth=saturate(i.bands.w);
      float cavity=saturate(-i.bands.w)*close;
@@ -308,6 +345,22 @@ Shader "VRRacing/NEW_R145/Leviathan"
       float film=saturate(.38+.42*skinEdge185+.27*crest189);
       plate+=float3(.32,.47,.51)*wet*film*(reflection+.16*rim);
       plate*=1-.15*cavity*(1-_Action192.z)*detail185;
+      // Soft palate corrugations and damp tooth necks. The old tooth
+      // root mask limits staining to the gum, preserving clean tips.
+      float roof193=i.uv.x>.28?1:0;
+      float arch193=abs(i.uv.x-lerp(.149,.466,roof193));
+      float coord193=lerp(arch193+.24*i.uv.y,i.uv.y+.32*arch193,roof193)*61;
+      float footprint193=clamp(fwidth(coord193),.005,.5);
+      float wrinkle193=abs(frac(coord193+.055*_Pump193.x)-.5);
+      float curtain193=wet*(1-smoothstep(.18,.46,footprint193));
+      float ridge193=curtain193*(1-smoothstep(.096,.26+footprint193,wrinkle193));
+      float membrane193=detail185*smoothstep(.29,.86,collar);
+      float edge193=saturate(4*collar*(1-collar))*detail185;
+      float3 flesh193=lerp(float3(.076,.021,.031),float3(.102,.032,.057),other);
+      plate=lerp(plate,.52*plate+flesh193*(.35+.53*up+.22*_Pump193.x),membrane193);
+      plate+=ridge193*flesh193*(.18+.32*up);
+      plate+=float3(.12,.24,.24)*(ridge193+.76*edge193)*(reflection+.17*rim+.08*caustic);
+      plate*=1-.16*wet*(1-_Pump193.x);
      }
     }
     [branch] if(_Lens186>.5){

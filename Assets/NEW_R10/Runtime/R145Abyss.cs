@@ -18,6 +18,8 @@ namespace VRRacing.Desktop
         static readonly int RollB = Shader.PropertyToID("_RollB192");
         static readonly int Upper = Shader.PropertyToID("_Upper192");
         static readonly int Action = Shader.PropertyToID("_Action192");
+        static readonly int Pump193 = Shader.PropertyToID("_Pump193");
+        static readonly int Trail193 = Shader.PropertyToID("_Trail193");
         static readonly int Flow = Shader.PropertyToID("_Flow145");
 
         sealed class Binding
@@ -62,6 +64,10 @@ namespace VRRacing.Desktop
             public Vector4 response;
             // FBX +X and -X motor angles in degrees, lid closure, torso contraction.
             public Vector4 detail;
+            // Bucco-opercular pump: mouth, paired opercula, outflow, tail wash.
+            public Vector4 pump;
+            public Transform Tip193=>hinges[10].bone;
+            public Transform Peduncle193=>hinges[5].bone;
             Vector4 state,action,pivotA,pivotB,rollA,rollB,upper;
             Vector2 aimA,aimB;
             float unit;
@@ -112,7 +118,7 @@ namespace VRRacing.Desktop
             {
                 aware=false;
                 aimA=aimB=Vector2.zero;
-                detail=action=upper=Vector4.zero;
+                pump=detail=action=upper=Vector4.zero;
                 attention=heading=nod=age=follow=down=0;
                 state=response=Vector4.zero;
                 if(!waved)return;
@@ -181,6 +187,24 @@ namespace VRRacing.Desktop
                 float gape=Ease(.18f,.87f,age)*(1-Ease(.87f,2.7f,age));
                 jaw=hinges[6].bone?pull*(.16f+1.62f*breathe*breathe)+
                     attention*(.75f*breathe+1.55f*Mathf.Max(gape,call)):0;
+                // R14.53. The buccal volume leads the operculum. As the
+                // mouth closes, the raised cover lets water out. A second
+                // narrower jet keeps the lip and the gill slit in phase.
+                float pressure=Mathf.Clamp01(jaw*.248f);
+                float mouth=Mathf.Lerp(pump.x,pressure,1-Mathf.Exp(-dt*(companion>.5f?6.4f:4.75f)));
+                float gate=Mathf.Lerp(pump.y,mouth,1-Mathf.Exp(-dt*(companion>.5f?2.8f:1.98f)));
+                float compression=Mathf.Clamp01((gate-mouth)*4.2f);
+                float jet=Mathf.Lerp(pump.z,gate*(.28f+.72f*compression),
+                    1-Mathf.Exp(-dt*(companion>.5f?5f:3.6f)));
+                // Fin recoil follows the third travelling pulse. The far
+                // layer is off at economy quality, as in the stock wake.
+                float wash=eco||!hinges[10].bone?0:
+                    Mathf.Clamp01(.54f*pull+.46f*Mathf.Abs(tip)+.32f*attention*c);
+                float trail=eco?0:Mathf.Lerp(pump.w,wash,1-Mathf.Exp(-dt*3.1f));
+                pump=new Vector4(mouth,gate,jet,trail);
+                // A small elastic component on top of the jaw animation,
+                // bounded between its instantaneous and low-pass states.
+                jaw=.78f*jaw+.22f*(mouth*4.032f);
                 hinges[6].Set(jaw);
                 hinges[7].Set(eco?0:.23f*pull*Mathf.Sin(beat+.29f)+.46f*whip);
                 hinges[8].Set(eco?0:.34f*pull*Mathf.Sin(beat-.48f)-.62f*whip);
@@ -298,6 +322,7 @@ namespace VRRacing.Desktop
                 Stroke(time,companion,water.z*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(170,280,distance))),eco,target,dt,speed,call);
                 Focus(target,dt,companion);
                 foreach(var film in masks.Values){
+                    film.SetVector(Pump193,pump);
                     film.SetVector(Action,action);
                     film.SetVector(Response,state);
                     film.SetVector(Water,water);film.SetVector(Body,body);
@@ -313,6 +338,7 @@ namespace VRRacing.Desktop
                     film.SetVector(Axis,axis);film.SetVector(Fog,fog);
                 }
                 foreach(var film in films.Values){
+                    film.SetVector(Pump193,pump);
                     film.SetVector(Action,action);
                     film.SetVector(Response,state);
                     film.SetVector(Water,water);film.SetVector(Body,body);
@@ -339,6 +365,8 @@ namespace VRRacing.Desktop
         public Vector4 PrimaryResponse=>hero.response;
         public Vector4 EscortDetail=>escort.detail;
         public Vector4 PrimaryDetail=>hero.detail;
+        public Vector4 EscortFlow=>escort.pump;
+        public Vector4 PrimaryFlow=>hero.pump;
         public int EscortLooks=>escort.looks;
         public int PrimaryLooks=>hero.looks;
         Vector3 previous,velocity;
@@ -346,6 +374,7 @@ namespace VRRacing.Desktop
         public void ResetLook(){
             escort.ResetLook();hero.ResetLook();
             tracking=false;velocity=Vector3.zero;
+            lastActor193=null;lag193=Vector3.zero;
         }
         public float EscortJawDegrees=>escort.jaw;
         public float PrimaryJawDegrees=>hero.jaw;
@@ -354,6 +383,8 @@ namespace VRRacing.Desktop
         Mesh motes;
         Material light;
         GameObject school;
+        Animal lastActor193;
+        Vector3 previousTip193,lag193;
 
         public void Bind(Transform companion,Transform primary)
         {
@@ -376,7 +407,7 @@ namespace VRRacing.Desktop
                 float side=k%2==0?1:-1;
                 var seed=new Vector3(side*(6+19*(float)rng.NextDouble()),
                     -11+20*(float)rng.NextDouble(),48*((float)rng.NextDouble()-.5f));
-                for(int m=0;m<4;m++){p[j+m]=seed;uv[j+m]=new Vector2(m%2,m/2);}
+                for(int m=0;m<4;m++){p[j+m]=seed;uv[j+m]=new Vector2(m%2+(k<24?2:0),m/2);}
                 t[q]=j;t[q+1]=j+1;t[q+2]=j+2;t[q+3]=j+1;t[q+4]=j+3;t[q+5]=j+2;
             }
             motes=new Mesh{name="R145 side currents",vertices=p,uv=uv,triangles=t,
@@ -412,12 +443,35 @@ namespace VRRacing.Desktop
             float visibility=Mathf.Max(a,b)*Mathf.SmoothStep(0,1,depth*2);
             bool show=!eco&&visibility>.012f;
             if(school.activeSelf!=show)school.SetActive(show);
-            if(!show)return;
+            if(!show){lastActor193=null;return;}
             var animal=a>b?escort:hero;
-            var p=animal.root.position;
-            // Keep the lowest particles clear of the glazed roadway.
-            p.y=Mathf.Max(p.y,driver.y+29);
-            school.transform.position=p;
+            var tip=animal.Tip193;
+            var baseJoint=animal.Peduncle193;
+            bool linked=tip&&baseJoint;
+            Vector3 p=linked?tip.position:animal.root.position;
+            Vector3 axis=linked?p-baseJoint.position:-animal.root.forward;
+            if(axis.sqrMagnitude<.001f)axis=-animal.root.forward;
+            axis.Normalize();
+            var up=animal.root.up;
+            if(Mathf.Abs(Vector3.Dot(axis,up))>.97f)up=animal.root.right;
+            var orientation=Quaternion.LookRotation(axis,up);
+            // Centre each trail at the moving tail. Filter the old water's
+            // lateral offset in world space. Never connect separate animals
+            // with a streak, even on an abrupt switch or a seek.
+            Vector3 advance=p-previousTip193;
+            if(lastActor193!=animal||advance.sqrMagnitude>225f||dt<=0)
+                lag193=Vector3.zero;
+            else{
+                Vector3 v=-advance/dt;
+                lag193=Vector3.Lerp(lag193,Vector3.ClampMagnitude(v-axis*Vector3.Dot(v,axis),28),
+                    1-Mathf.Exp(-dt*6f));
+            }
+            lastActor193=animal;
+            previousTip193=p;
+            Vector3 back=Quaternion.Inverse(orientation)*lag193;
+            school.transform.SetPositionAndRotation(p,orientation);
+            light.SetVector(Trail193,new Vector4(.24f*back.x,.24f*back.y,
+                linked?animal.pump.w:0,Mathf.Clamp01(lag193.magnitude/18f)));
             light.SetVector(Flow,new Vector4(time,visibility,a>b?1:0,driver.y));
         }
 

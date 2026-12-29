@@ -1,0 +1,74 @@
+internal struct Transients191
+        {
+            float stop, hit, chain, carry, cooldown192, driftMemory192, blendRate192;
+            internal float Recovery192 {get;private set;}
+            bool touching;
+            internal float Support {get;private set;}
+            internal float Step(float dt,float speed,float brake,bool contact,bool drift,float turn)
+            {
+                if(dt<=0f)return Support;
+                if(dt>.12f){this=default;return 0f;}
+                float t=Mathf.Min(dt,.024f);
+                float moving=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(3f,15f,speed));
+                float pressure=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.38f,.92f,brake));
+                stop=Mathf.MoveTowards(stop,.46f*pressure*moving,t*(pressure>.5f?2.8f:1.18f));
+                // NEW R14.52. Multiple contacts with one wall are a single
+                // cue. Resume a quiet exit even if the tyres are still rubbing.
+                cooldown192=Mathf.Max(0,cooldown192-dt);
+                if(contact&&!touching&&speed>4f&&cooldown192<=0){
+                    hit=.6f*Mathf.Max(.45f,moving);
+                    cooldown192=.64f;
+                }else hit=Mathf.Max(0f,hit-dt*.98f);
+                // Release the seat pitch damper later than the impact cue.
+                // This keeps the rebound out of the second steering input.
+                Recovery192=Mathf.MoveTowards(Recovery192,hit>.12f?hit:0f,t*(hit>Recovery192?3.2f:.86f));
+                touching=contact;
+                if(drift && turn>.33f && speed>9f) {
+                    driftMemory192=Mathf.Min(.24f,driftMemory192+dt);
+                    chain=.32f+driftMemory192*.5f;
+                    carry=Mathf.Max(Mathf.Clamp(turn*.84f,.32f,.63f),carry-.75f*t);
+                }
+                else {
+                    chain=Mathf.Max(0f,chain-dt);
+                    driftMemory192=Mathf.Max(0f,driftMemory192-dt*.66f);
+                    if(chain<=0f)carry=0f;
+                }
+                float link=carry*Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(0f,.2f,chain));
+                float goal=Mathf.Max(hit,Mathf.Max(stop,link*moving));
+                // Rate-limited release at a change of lock, without delaying
+                // a new brake cue or summing consecutive impulses.
+                float delta=goal-Support;
+                if(delta*blendRate192<=0)blendRate192=0;
+                blendRate192=Mathf.MoveTowards(blendRate192,delta>0?3.6f:-1.45f,92f*t);
+                Support=Mathf.MoveTowards(Support,goal,t*Mathf.Abs(blendRate192));
+                return Support;
+            }
+        }
+        // NEW R14.53. Only the residual vehicle roll follows this envelope.
+        // The headset and the yaw of the vehicle are never filtered.
+        internal struct Bend193
+        {
+            internal float Load {get;private set;}
+            float hold,crest,settle;
+            internal float Step(float dt,float speed,float demand,bool drift,float contact,bool reset)
+            {
+                if(reset||dt>.12f||speed<1.5f){this=default;return 0;}
+                if(dt<=0)return Load;
+                float high=Mathf.SmoothStep(0,1,Mathf.InverseLerp(17,35,speed));
+                float sharp=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.51f,.90f,demand));
+                float goal=Mathf.Max(sharp*Mathf.Lerp(.48f,1f,high),drift?high*.74f:0);
+                float t=Mathf.Min(dt,.023f);
+                if(contact>.08f)settle=Mathf.Max(settle,Mathf.Min(.92f,contact*2.05f));
+                settle=Mathf.Max(0,settle-dt*1.35f);
+                if(goal>.43f){
+                    hold=Mathf.Lerp(.085f,.27f,high);
+                    crest=Mathf.Max(goal,crest-t*.95f);
+                }else hold=Mathf.Max(0,hold-dt);
+                if(hold>0)goal=Mathf.Max(goal,crest*.93f);
+                else crest=0;
+                goal=Mathf.Max(goal,settle)*Mathf.InverseLerp(1.5f,8f,speed);
+                Load=Mathf.MoveTowards(Load,goal,t*(goal>Load?3.2f:1.36f));
+                return Load;
+            }
+        }
+        Bend193 bend193;

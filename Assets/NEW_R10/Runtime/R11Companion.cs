@@ -20,6 +20,9 @@ namespace VRRacing.Desktop
         // Independent eye angles in degrees, lid closure, contraction.
         public Vector4 EscortDetail=>abyss.EscortDetail;
         public Vector4 PrimaryDetail=>abyss.PrimaryDetail;
+        // Flow controls measured on the rig, independent of camera pose.
+        public Vector4 EscortFlow=>abyss.EscortFlow;
+        public Vector4 PrimaryFlow=>abyss.PrimaryFlow;
         public int EscortLooks=>abyss.EscortLooks;
         public int PrimaryLooks=>abyss.PrimaryLooks;
         public float EscortJawDegrees=>abyss.EscortJawDegrees;

@@ -32,7 +32,7 @@ namespace VRRacing
         // NEW R14.47. The same gradual load envelope suppresses the last
         // bit of chassis bank only in hard turns. A straight grade or brake
         // cannot cross this threshold. Never blend the tracked head pose.
-        float BankLimit => Mathf.Lerp(RoadRoll, .025f, stableDeck) *
+        float BankLimit => Mathf.Lerp(RoadRoll, .025f, stableDeck) * (1f - .38f * bend193.Load) *
             (1f - .55f * Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.38f,.95f,edge)));
         const float RoadRoll = .10f;
 
@@ -181,6 +181,34 @@ namespace VRRacing
                 return Support;
             }
         }
+        // NEW R14.53. Only the residual vehicle roll follows this envelope.
+        // The headset and the yaw of the vehicle are never filtered.
+        internal struct Bend193
+        {
+            internal float Load {get;private set;}
+            float hold,crest,settle;
+            internal float Step(float dt,float speed,float demand,bool drift,float contact,bool reset)
+            {
+                if(reset||dt>.12f||speed<1.5f){this=default;return 0;}
+                if(dt<=0)return Load;
+                float high=Mathf.SmoothStep(0,1,Mathf.InverseLerp(17,35,speed));
+                float sharp=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.51f,.90f,demand));
+                float goal=Mathf.Max(sharp*Mathf.Lerp(.48f,1f,high),drift?high*.74f:0);
+                float t=Mathf.Min(dt,.023f);
+                if(contact>.08f)settle=Mathf.Max(settle,Mathf.Min(.92f,contact*2.05f));
+                settle=Mathf.Max(0,settle-dt*1.35f);
+                if(goal>.43f){
+                    hold=Mathf.Lerp(.085f,.27f,high);
+                    crest=Mathf.Max(goal,crest-t*.95f);
+                }else hold=Mathf.Max(0,hold-dt);
+                if(hold>0)goal=Mathf.Max(goal,crest*.93f);
+                else crest=0;
+                goal=Mathf.Max(goal,settle)*Mathf.InverseLerp(1.5f,8f,speed);
+                Load=Mathf.MoveTowards(Load,goal,t*(goal>Load?3.2f:1.36f));
+                return Load;
+            }
+        }
+        Bend193 bend193;
         Transients191 transients;
         Desktop.R168Drift localDrift;
 
@@ -211,12 +239,13 @@ namespace VRRacing
                 bool struck=impact&&impact.LastCar==seatBody.transform&&Time.time-impact.LastStrike<.12f;
                 if(inFlight || Time.unscaledDeltaTime>.12f)transients=default;
                 response.transient=inFlight?0:transients.Step(dt,v.magnitude,brake,wall||struck,sliding,demand);
-                response.settle192=transients.Recovery192;
+                float corner193=bend193.Step(dt,v.magnitude,demand,sliding,transients.Recovery192,inFlight||Time.unscaledDeltaTime>.12f);
+                response.settle192=Mathf.Max(transients.Recovery192,corner193*.36f);
                 edge = response.Next(v.magnitude,pitch,demand,Time.fixedTime,dt,edge);
             }
             else
             {
-                response = default; transients=default;
+                response = default; transients=default; bend193=default;
                 edge = Mathf.MoveTowards(edge,0f,dt*2.2f);
             }
             if (bendShade) bendShade.Turn(Mathf.Clamp01(edge * (1f + .14f * stableDeck)));
@@ -338,7 +367,7 @@ namespace VRRacing
             if (targetRb == null && car != null)
                 targetRb = car.RB;
             if (targetRb != seatBody) {
-                edge=0f; response=default; transients=default;
+                edge=0f; response=default; transients=default; bend193=default;
                 localDrift=targetRb?targetRb.GetComponent<Desktop.R168Drift>():null;
             }
             seatBody = targetRb;
@@ -366,7 +395,7 @@ namespace VRRacing
                 trackingGap=0;
                 rigActiveTime = Time.unscaledTime;
                 edge = 0f;
-                response = default; transients=default;
+                response = default; transients=default; bend193=default;
                 stableDeck = Desktop.R161Flight.Current && Desktop.R161Flight.Current.Mode == 2 ? 1f : 0f;
                 rollAssist = Desktop.R161Flight.Current && Desktop.R161Flight.Current.Mode == 0 ? 0f : 1f;
                 if (!bendShade && viewCamera)

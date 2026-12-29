@@ -1,0 +1,15 @@
+step_ms=50
+total=11 drift=11/19 bends=12/14 defense=24/28 gains=10/19/22 driven=17 stop=1 lost=9/18 linked=9 missedDrive=1 flank=0 lift=1 wings=2/2/0 counter=5/5 missedPass=1/1 syncWait=12 exitReads=1 peak=3.77
+total=11 drift=11/18 bends=12/14 defense=26/28 gains=11/19/22 driven=17 stop=1 lost=10/18 linked=9 missedDrive=1 flank=0 lift=1 wings=2/2/0 counter=5/5 missedPass=1/1 syncWait=12 exitReads=1 unwind=4 relay=2 peak=3.77
+step_ms=25
+total=11 drift=8/16 bends=10/12 defense=24/25 gains=5/14/19 driven=13 stop=1 lost=4/13 linked=6 missedDrive=1 flank=0 lift=1 wings=2/2/0 counter=5/5 missedPass=1/1 syncWait=9 exitReads=1 peak=3.77
+total=11 drift=8/16 bends=10/12 defense=24/25 gains=5/16/19 driven=13 stop=2 lost=4/15 linked=6 missedDrive=1 flank=0 lift=1 wings=2/2/0 counter=5/5 missedPass=1/1 syncWait=9 exitReads=1 unwind=4 relay=2 peak=3.77
+step_ms=16.6666666666667
+total=11 drift=6/11 bends=10/14 defense=22/25 gains=3/14/17 driven=12 stop=2 lost=2/13 linked=6 missedDrive=1 flank=0 lift=1 wings=2/2/0 counter=5/5 missedPass=1/1 syncWait=9 exitReads=1 peak=2.97
+total=11 drift=6/11 bends=10/14 defense=22/25 gains=3/14/17 driven=12 stop=2 lost=2/13 linked=6 missedDrive=1 flank=0 lift=1 wings=2/2/0 counter=5/5 missedPass=1/1 syncWait=9 exitReads=1 unwind=3 relay=1 peak=2.97
+step_ms=12.5
+total=11 drift=7/16 bends=12/14 defense=18/36 gains=5/16/18 driven=15 stop=1 lost=4/15 linked=5 missedDrive=1 flank=0 lift=1 wings=3/4/1 counter=3/3 missedPass=0/0 syncWait=6 exitReads=0 peak=3.77
+total=11 drift=7/15 bends=12/14 defense=18/36 gains=5/16/18 driven=15 stop=1 lost=4/15 linked=5 missedDrive=1 flank=0 lift=1 wings=3/4/1 counter=3/3 missedPass=0/0 syncWait=6 exitReads=0 unwind=2 relay=1 peak=3.77
+step_ms=8.33333333333333
+total=11 drift=8/14 bends=10/13 defense=18/34 gains=3/15/18 driven=13 stop=2 lost=2/14 linked=6 missedDrive=1 flank=0 lift=2 wings=2/3/1 counter=5/5 missedPass=0/0 syncWait=8 exitReads=0 peak=3.02
+total=11 drift=8/14 bends=10/13 defense=18/34 gains=3/15/18 driven=13 stop=2 lost=2/14 linked=6 missedDrive=1 flank=0 lift=2 wings=2/3/1 counter=5/5 missedPass=0/0 syncWait=8 exitReads=0 unwind=4 relay=1 peak=3.02

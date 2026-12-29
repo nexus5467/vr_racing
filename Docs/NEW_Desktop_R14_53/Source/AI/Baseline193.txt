@@ -1,0 +1,27 @@
+checks=462 passed, strictLead=5.3, attackWindow=4.4, impactReturns=1, missed= dt=0.0125 gain=5.84 minGap=6.23 dt=0.0200 gain=5.85 minGap=6.22 dt=0.0333 gain=5.85 minGap=6.25 dt=0.0500 gain=5.86 minGap=6.25 dt=0.0800 gain=5.87 minGap=6.23
+TACTIC Tour192AltDryPark_track event=retry player=591.54 station=590.13 id=3 target=-1 lead=-1.40 lost=False wins=0
+TACTIC Tour192AltDryPark_track event=end player=632.44 station=637.88 id=3 target=-1 lead=5.44 lost=False wins=1
+TACTIC Tour192AltDryPark_track event=retry player=6103.46 station=6138.80 id=1 target=0 lead=-6.62 lost=True wins=1
+TACTIC Tour192AltDryPark_track event=end player=6220.62 station=6264.90 id=1 target=0 lead=5.35 lost=True wins=2
+Tour192AltDryPark_track cityLag=80.1 lead1400=148.0 noFront100=0.0 drift=3/6 bends=2/3 alongside=3 aborted=3 driftPair=6 timeout=1 push=0.0 exit=66.7 defense=4/6 gains=2/3/5/2.13 driven=3 stop=0 lost=2/3 linked=2 missedDrive=0 flank=0 lift=0 wings=0/0/0 counter=2/2 missedPass=1/1 syncWait=0 exitReads=1
+Tour192AltNightProWildParkRight_track cityLag=-0.4 lead1400=16.7 noFront100=0.0 drift=0/0 bends=0/0 alongside=0 aborted=0 driftPair=0 timeout=0 push=0.0 exit=6.9 defense=0/1 gains=0/0/0/0.00 driven=0 stop=0 lost=0/0 linked=0 missedDrive=0 flank=0 lift=0 wings=0/0/0 counter=0/0 missedPass=0/0 syncWait=0 exitReads=0
+Tour192HeavyWildPark_track cityLag=-19.2 lead1400=-25.0 noFront100=14.8 drift=0/0 bends=0/0 alongside=0 aborted=0 driftPair=0 timeout=0 push=0.0 exit=-0.9 defense=0/2 gains=0/0/0/0.00 driven=0 stop=0 lost=0/0 linked=0 missedDrive=0 flank=0 lift=0 wings=0/0/0 counter=0/0 missedPass=0/0 syncWait=0 exitReads=0
+Tour192NightFourEasyCalmPark_track cityLag=-1.2 lead1400=0.7 noFront100=6.5 drift=0/0 bends=0/0 alongside=0 aborted=0 driftPair=0 timeout=0 push=53.1 exit=-0.5 defense=0/1 gains=0/0/0/0.00 driven=0 stop=0 lost=0/0 linked=0 missedDrive=0 flank=0 lift=0 wings=0/0/0 counter=0/0 missedPass=0/0 syncWait=0 exitReads=0
+Tour192NightProWildParkLeft_track cityLag=-0.4 lead1400=16.7 noFront100=0.0 drift=0/0 bends=0/0 alongside=0 aborted=0 driftPair=0 timeout=0 push=0.0 exit=6.9 defense=0/1 gains=0/0/0/0.00 driven=0 stop=0 lost=0/0 linked=0 missedDrive=0 flank=0 lift=0 wings=0/0/0 counter=0/0 missedPass=0/0 syncWait=0 exitReads=0
+Tour192NightSixParkRight_track cityLag=-21.9 lead1400=-28.8 noFront100=15.7 drift=0/0 bends=0/0 alongside=0 aborted=0 driftPair=0 timeout=0 push=0.0 exit=-10.3 defense=0/2 gains=0/0/0/0.00 driven=0 stop=0 lost=0/0 linked=0 missedDrive=0 flank=0 lift=0 wings=0/0/0 counter=0/0 missedPass=0/0 syncWait=0 exitReads=0
+Tour192ProDryWildPark_track cityLag=56.6 lead1400=111.5 noFront100=0.0 drift=2/2 bends=1/1 alongside=1 aborted=0 driftPair=2 timeout=0 push=0.0 exit=59.1 defense=3/3 gains=1/2/2/2.61 driven=1 stop=0 lost=1/2 linked=1 missedDrive=0 flank=0 lift=0 wings=0/0/0 counter=0/0 missedPass=0/0 syncWait=0 exitReads=0
+TACTIC Tour192Slow184ProWildPark_track event=start player=223.77 wings=4/5 lead=-11.99/-9.06 formed=0 released=0
+TACTIC Tour192Slow184ProWildPark_track event=paired player=261.25 wings=4/5 lead=-3.59/-0.87 formed=1 released=0
+TACTIC Tour192Slow184ProWildPark_track event=retry player=6423.21 station=6471.98 id=0 target=2 lead=-10.49 lost=True wins=0
+TACTIC Tour192Slow184ProWildPark_track event=end player=6529.96 station=6594.42 id=0 target=2 lead=5.40 lost=True wins=1
+Tour192Slow184ProWildPark_track cityLag=405.7 lead1400=418.8 noFront100=0.0 drift=1/2 bends=2/3 alongside=3 aborted=1 driftPair=2 timeout=0 push=0.0 exit=192.4 defense=5/0 gains=2/2/2/2.99 driven=2 stop=0 lost=2/2 linked=1 missedDrive=0 flank=0 lift=0 wings=1/1/0 counter=1/1 missedPass=0/0 syncWait=3 exitReads=0
+TACTIC Tour192Slow184WildPark_track event=retry player=6312.79 station=6355.79 id=0 target=2 lead=-5.35 lost=True wins=0
+TACTIC Tour192Slow184WildPark_track event=end player=6402.25 station=6456.00 id=0 target=2 lead=5.45 lost=True wins=1
+Tour192Slow184WildPark_track cityLag=366.8 lead1400=379.9 noFront100=0.0 drift=2/4 bends=7/7 alongside=7 aborted=2 driftPair=3 timeout=0 push=0.0 exit=175.9 defense=4/1 gains=4/9/10/3.77 driven=8 stop=1 lost=3/8 linked=4 missedDrive=1 flank=0 lift=1 wings=0/0/0 counter=1/1 missedPass=0/0 syncWait=0 exitReads=0
+Tour192SoftShield185NightSixPark_track cityLag=-20.9 lead1400=-21.7 noFront100=14.0 drift=0/0 bends=0/0 alongside=0 aborted=0 driftPair=0 timeout=0 push=0.0 exit=-5.5 defense=0/1 gains=0/0/0/0.00 driven=0 stop=0 lost=0/0 linked=0 missedDrive=0 flank=0 lift=0 wings=0/0/0 counter=0/0 missedPass=0/0 syncWait=0 exitReads=0
+TACTIC Tour192WildRearPark_track event=start player=179.16 wings=2/3 lead=-2.91/-0.56 formed=0 released=0
+TACTIC Tour192WildRearPark_track event=paired player=179.77 wings=2/3 lead=-2.96/-0.55 formed=1 released=0
+TACTIC Tour192WildRearPark_track event=retry player=8656.88 station=8578.31 id=5 target=4 lead=-3.96 lost=True wins=0
+TACTIC Tour192WildRearPark_track event=end player=8749.24 station=8680.27 id=5 target=4 lead=5.43 lost=True wins=1
+Tour192WildRearPark_track cityLag=18.7 lead1400=42.6 noFront100=0.0 drift=3/5 bends=0/0 alongside=0 aborted=2 driftPair=5 timeout=2 push=0.0 exit=20.0 defense=8/10 gains=1/3/3/2.78 driven=3 stop=0 lost=1/3 linked=1 missedDrive=0 flank=0 lift=0 wings=1/1/0 counter=1/1 missedPass=0/0 syncWait=9 exitReads=0
+total=11 drift=11/19 bends=12/14 defense=24/28 gains=10/19/22 driven=17 stop=1 lost=9/18 linked=9 missedDrive=1 flank=0 lift=1 wings=2/2/0 counter=5/5 missedPass=1/1 syncWait=12 exitReads=1 peak=3.77

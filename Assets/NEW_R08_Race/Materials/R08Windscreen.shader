@@ -17,6 +17,7 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
    CBUFFER_START(UnityPerMaterial)
    float _Clarity,_Glare;
    CBUFFER_END
+   #define R193_812_PANE 1
    #include "../../NEW_R10/Shaders/R170Glass.hlsl"
    float4 _R144Sky, _R144Bounce;
    struct MeshData{float4 v:POSITION;UNITY_VERTEX_INPUT_INSTANCE_ID};
@@ -63,8 +64,17 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     // R14.28. The instrument cowl reflects on the cabin side only.
     // Filter the narrow features in the reflected surface rather than
     // increasing windshield opacity over the centre of the road.
+    // NEW R14.53. Track the horizon of the curved stitched pad rather
+    // than tracing a second screen-space camera. Use the same seat-space
+    // coordinates, in metres, as the 812 instrument trim.
     float2 cone=fwidth(q.xz);
+    float fold193=q.z+.219*(q.x-.011)*(q.x-.011)+.006*q.x+.156;
+    float blur193=.009+.84*cone.y+.43*abs(q.x)*cone.x;
+    float return193=saturate(1.-abs(fold193)/blur193)*(.009/blur193);
+    float cowl193=1.-smoothstep(.69,1.08,dome);
+    float show193=(1.-smoothstep(.48,.72,abs(q.x)))*smoothstep(.02,.15,p.y-.862);
     float instrument=(.46*sheen+.24*dial)/(1+13*max(cone.x,cone.y));
+    instrument=instrument*(1.-.29*cowl193)+.094*return193*show193;
     float cabinSide=smoothstep(0,.22,-dot(n,v));
     float reflectance=(_Glare*instrument+.11*fr)*smoothstep(0,.31,-ray.y)*cabinSide;
     float light=saturate(_R144Bounce.w)*(1-saturate(_R144Sky.w));
@@ -90,6 +100,8 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     float3 side192=normalize(float3(n.z,0,-n.x));
     float3 up192=cross(n,side192);
     float2 displacement=.00525*.658*secT*float2(dot(v,side192),dot(v,up192));
+    // The glass absorbs a little energy on the path back from the
+    // second surface. Do not leave a bright detached line in the centre.
     float top192=2.15*top-displacement.y-.27*x*displacement.x;
     float base192=2.15*(p.y-.832)+displacement.y;
     float sideCut192=side-displacement.x*sign(x)-.24*abs(u)*displacement.y;
@@ -98,6 +110,7 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     // Return through the far glass sheet is attenuated by the adhesive.
     // Both highlights sit behind the original dots, outside central vision.
     float return192=saturate(.5+(.00083-abs(innerEdge-.0438))/a)*saturate(.00166/a);
+    return192*=.64+.36*mu;
     float thickness192=return192*fringe*(1-seal)*aperture;
     tint+=float3(.019,.076,.063)*thickness192;
     alpha+=.071*thickness192;
@@ -133,7 +146,7 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
       R170Sweep(glass-float2(.565,.015),.703,1.34,.11,0,i.armDir,water,blade,glint,residue);
      }
      R170WetPane(glass,false,water,blade,glint,aperture*_R144Sky.rgb+_R144Bounce.rgb,
-                 _R144Bounce.rgb,_R10Capture.w>.1,residue,i.p.xy,TransformObjectToWorldDir(v),tint,alpha);
+                 _R144Bounce.rgb,_R10Capture.w>.1,residue,i.p.xy,TransformObjectToWorldDir(v),n,side192,up192,tint,alpha);
     }
     float3 rgb=lerp(tint,float3(.004,.008,.014)+.014*fr,seal);
     return half4(rgb,lerp(alpha,.96,seal));
