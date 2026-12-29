@@ -123,7 +123,7 @@ namespace VRRacing.Desktop
                 StageMask|=1<<Stage(i);
                 // Hide competitors on the far side of a rift until both
                 // have cleared it. Simulation continues at full cadence.
-                bool show=!a.portal&&((a.s+Cloud>=1224)==(metres>=1224))&&Mathf.Abs(a.s-PlayerProgress)<(R160Quality.Tier==0?165:305)
+                bool show=!a.portal&&((a.s+Cloud>=1224)==(metres>=1224))&&Mathf.Abs(a.s-PlayerProgress)<(R160Quality.Tier==0?240:480)
                     &&(a.s>=96)==(local.z>28&&finale);
                 if(Parked(i)&&!finale)show=false;
                 if(a.root.gameObject.activeSelf!=show)a.root.gameObject.SetActive(show);
@@ -183,7 +183,7 @@ namespace VRRacing.Desktop
             if(a.portal){
                 a.hold-=dt;
                 if(a.hold>0||!GateClear(a))return;
-                s=Arrival;a.s=s-Cloud;a.portal=false;a.speed=0;
+                s=Arrival;a.s=s-Cloud;a.portal=false;
                 PortalCount++;
             }
             stage=R164Course.Stage(s);
@@ -214,6 +214,8 @@ namespace VRRacing.Desktop
             // Driver 0 protects the engine after taking the faster branch.
             // Ease off in the last tunnel and the first climbing hairpin.
             if(i==0)rate-=.78f*(Ramp(16500,16700,s)-Ramp(19100,19300,s));
+            // Gentle catch-up for trailing rivals after the first portal so later regions keep active racing.
+            if(lead<-85f&&stage>0)rate*=1f+Mathf.Clamp((-lead-85f)/380f,0f,.24f);
             float soon=R164Course.SpeedLimit(s+24)*(1+challenge*.034f);
             rate=Mathf.Min(rate,Mathf.Sqrt(soon*soon+480));
             if(risk>0){
@@ -339,7 +341,7 @@ namespace VRRacing.Desktop
             if(dt>0)AdvanceSafely(a,s,facing,right,centre,dt,oldX,ref ds);
             float next=s+ds;
             if(s<Gate&&next>=Gate){
-                a.portal=true;a.hold=1.1f;a.s=Gate-Cloud;a.speed=0;
+                a.portal=true;a.hold=.25f;a.s=Gate-Cloud;a.speed=Mathf.Max(20f,a.speed*.82f);
                 return;
             }
             if(s<DeepGate&&next>=DeepGate){next+=Cloud+96-DeepGate;PortalCount++;}

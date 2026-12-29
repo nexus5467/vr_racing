@@ -60,6 +60,7 @@ namespace VRRacing.Desktop
             gameObject.AddComponent<R173Gallery>().Bind(this);
             gameObject.AddComponent<R176Studio>().Bind(this);
             SetLook(true);
+            gameObject.AddComponent<VrGameMainMenu>().BindShowroom(this);
             Debug.Log("R147 showroom ready exhibits="+Book.cars.Length);
         }
         void SetLook(bool on){
@@ -101,6 +102,7 @@ namespace VRRacing.Desktop
             var pad=Gamepad.current;
             var mouse=Mouse.current;
             if(!Loading&&Visitor.Step(dt,ref feet))return;
+            if(!Loading&&VrGameMainMenu.IsOpen)return;
             if(!Loading&&Garage.Active>=0){
                 Garage.Control(pad!=null?pad.leftStick.ReadValue():Vector2.zero,false,false,false);
                 return;
@@ -148,6 +150,11 @@ namespace VRRacing.Desktop
             if(Nearby>=0&&R155Garage.Shortcut()&&Garage.Begin(Nearby,false))return;
             if(enter&&Nearby>=0)Board(Nearby);
             else if(key!=null&&(key.enterKey.wasPressedThisFrame||key.numpadEnterKey.wasPressedThisFrame))Board(Nearby>=0?Nearby:0,Nearby<0);
+        }
+        public void QuickBoardFromMenu()
+        {
+            if(Loading)return;
+            Board(Nearby>=0?Nearby:0,Nearby<0);
         }
         void Board(int id,bool skip=false){
             if(Loading)return;

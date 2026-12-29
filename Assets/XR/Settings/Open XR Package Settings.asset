@@ -746,14 +746,14 @@ MonoBehaviour:
   features:
   - {fileID: 4963040286616351577}
   - {fileID: -1557233674024107270}
-  - {fileID: 9096479736163431129}
-  - {fileID: -4478006660784508864}
-  - {fileID: -6081641041439107477}
-  - {fileID: 32361891232910083}
+  - {fileID: 4893829345954421791}
+  - {fileID: 5047315830286589360}
+  - {fileID: 6504682016904032715}
+  - {fileID: 5007098057516315081}
   - {fileID: 2497339995422133549}
-  - {fileID: -5941725581135416239}
+  - {fileID: 928296757526069075}
   - {fileID: -4647824206626811188}
-  - {fileID: 4025793028449617705}
+  - {fileID: -1028784285735575096}
   - {fileID: -381482547018402083}
   - {fileID: 7413458854745118488}
   - {fileID: -8316650401159007347}
@@ -766,7 +766,7 @@ MonoBehaviour:
   m_autoColorSubmissionMode: 1
   m_colorSubmissionModes:
     m_List: 00000000
-  m_depthSubmissionMode: 0
+  m_depthSubmissionMode: 1
   m_spacewarpMotionVectorTextureFormat: 0
   m_optimizeBufferDiscards: 0
   m_symmetricProjection: 0

@@ -15,6 +15,7 @@ namespace VRRacing.Desktop
         Text label;
         Font font;
         public float Opacity {get;private set;}
+        float vignette;
         public static R149Comfort Create(Camera eye){
             var go=new GameObject("R149 binocular transition");
             go.transform.SetParent(eye.transform,false);go.transform.localPosition=Vector3.forward*1.3f;
@@ -35,8 +36,16 @@ namespace VRRacing.Desktop
         }
         public void Cover(float alpha){
             Opacity=Mathf.Clamp01(alpha);
-            draw.enabled=Opacity>.0001f;
+            draw.enabled=Opacity>.0001f||vignette>.0001f;
             if(draw.enabled)mat.SetFloat("_Fade",Opacity);
+        }
+        // Dynamic tunnel vision while the virtual origin moves or snap-turns.
+        public void Vignette(float strength){
+            strength=Mathf.Clamp01(strength);
+            if(Mathf.Abs(strength-vignette)<.002f)return;
+            vignette=strength;
+            mat.SetFloat("_Vignette",vignette);
+            draw.enabled=Opacity>.0001f||vignette>.0001f;
         }
         // Fix the prompt in the room at a readable distance. No screen-space UI in the headset.
         public void Prompt(string message){

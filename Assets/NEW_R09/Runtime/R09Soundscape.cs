@@ -177,6 +177,12 @@ namespace VRRacing.Desktop
             PlayerPrefs.SetInt(Pref+"on",on?1:0);
             Revision++;
         }
+        public void SetMusicVolume(float level){
+            music=Mathf.Clamp01(level);
+            PlayerPrefs.SetFloat(Pref+"music",music);
+            PlayerPrefs.Save();
+            Revision++;
+        }
         public void SelectTrack(int index){
             int i=(index%TrackCount+TrackCount)%TrackCount;
             if(started&&!deck[i])i=0;

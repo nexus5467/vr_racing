@@ -18,6 +18,6 @@ MonoBehaviour:
   fixedTimestep: 0.008333334
   steeringRange: 360
   vrEnabled: 1
-  tiltTransfer: 1
+  tiltTransfer: 0
   ffbEnabled: 1
   ffbGain: 0.7

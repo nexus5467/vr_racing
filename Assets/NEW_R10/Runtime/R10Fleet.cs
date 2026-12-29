@@ -554,7 +554,7 @@ namespace VRRacing.Desktop
             if(!ready||capturing||!car||!view||(R164Finish.Current&&R164Finish.Current.Showing)||(!view.XrActive&&!view.DesktopCockpit)||camera!=view.ActiveCamera)return;
             if(lastRearFrame==Time.frameCount)return;
             bool ultra=R172Quality.Ultra&&!view.XrActive;
-            int width=ultra?1152:Mode==0?320:Mode==1?576:864;
+            int width=view.XrActive?(Mode==0?288:Mode==1?384:512):(ultra?1152:Mode==0?320:Mode==1?576:864);
             bool resize=!rear||rear.width!=width;
             if(!resize&&Time.unscaledTime<next)return;
             if(!cockpitEffects)cockpitEffects=GetComponent<R13Cockpit>();
@@ -573,7 +573,7 @@ namespace VRRacing.Desktop
             lastRearFrame=Time.frameCount;
             // A following car gets priority. A distant empty road retains its old cadence.
             bool near=!view.XrActive&&Mode>0&&R172Reflections.Following(anchor);
-            next=Time.unscaledTime+1f/(ultra?(near?60:40):near?(Mode==1?30:44):(Mode==0?12:Mode==1?24:36));
+            next=Time.unscaledTime+1f/(view.XrActive?(Mode==0?10:Mode==1?15:20):(ultra?(near?60:40):near?(Mode==1?30:44):(Mode==0?12:Mode==1?24:36)));
             if(!rearCamera){
                 var g=new GameObject("R10 rear camera");g.transform.SetParent(transform,false);
                 rearCamera=g.AddComponent<Camera>();rearCamera.enabled=false;
@@ -590,7 +590,7 @@ namespace VRRacing.Desktop
                     name="R10 Glass",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
                 rear.Create();rearCamera.targetTexture=rear;
                 rearCamera.aspect=(float)rear.width/rear.height;
-                rearCamera.farClipPlane=Mode==0?100:Mode==1?210:360;
+                rearCamera.farClipPlane=view.XrActive?(Mode==0?90:Mode==1?140:200):(Mode==0?100:Mode==1?210:360);
                 boundGlass=null;
             }else if(!rear.IsCreated()){
                 rear.Create();

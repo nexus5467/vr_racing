@@ -16,6 +16,7 @@ namespace VRRacing.Desktop
         public float Opacity=>cover?cover.Opacity:0;
         public struct Frame {
             public bool tracked,confirm,cancel,centre,rack,workshop;
+            public bool leftValid,rightValid;
             public Vector3 position;
             public Quaternion rotation;
             public Vector2 walk;
@@ -37,6 +38,7 @@ namespace VRRacing.Desktop
         bool live,ready,pressed,back,centred,snapArmed=true,trigger,restored;
         AsyncOperation load;
         const string intro="左摇杆移动    右摇杆转向\n靠近展车后按 A 或右扳机开门";
+        const string introNoLeft="左手柄未连接：右摇杆上下移动 / 左右转向\n靠近展车后按 A 或右扳机开门";
         const string confirmSeat="请先坐稳，面向驾驶正前方\n再按 A 或右扳机入座    B 返回";
         public void Setup(R147Showroom room,Vector3 start,R147Signs ui){
             hall=room;eye=room.Eye.transform;signs=ui;origin=start+Vector3.up*1.56f;
@@ -61,10 +63,18 @@ namespace VRRacing.Desktop
             f.tracked=ReadHead(out f.position,out f.rotation);
             var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
             var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+            f.leftValid=left.isValid;f.rightValid=right.isValid;
             left.TryGetFeatureValue(XRKeys.primary2DAxis,out f.walk);
             left.TryGetFeatureValue(XRKeys.secondaryButton,out f.rack);
             left.TryGetFeatureValue(XRKeys.primaryButton,out f.workshop);
-            if(right.TryGetFeatureValue(XRKeys.primary2DAxis,out var turn))f.turn=turn.x;
+            if(right.TryGetFeatureValue(XRKeys.primary2DAxis,out var turn)){
+                f.turn=turn.x;
+                // Left controller missing or asleep: let the right stick walk so the hall stays usable.
+                if(!f.leftValid){
+                    f.walk=new Vector2(0,turn.y);
+                    if(Mathf.Abs(turn.y)>.3f)f.turn=0;
+                }
+            }
             right.TryGetFeatureValue(XRKeys.primaryButton,out f.confirm);
             right.TryGetFeatureValue(XRKeys.secondaryButton,out f.cancel);
             right.TryGetFeatureValue(XRKeys.primary2DAxisClick,out f.centre);
@@ -103,13 +113,18 @@ namespace VRRacing.Desktop
         void OnDisable(){Application.onBeforeRender-=LatePose;}
         void Enter(Stage s){
             Phase=s;phaseAge=0;restored=false;
-            cover.Prompt(null);
+            if(cover)cover.Prompt(null);
             Debug.Log("R149 phase "+s+" car="+slot);
         }
         static float Fade(float s)=>Mathf.SmoothStep(0,1,s);
         Vector3 Floor=>new Vector3(eye.position.x,0,eye.position.z);
-        bool heldRack,heldWorkshop;
+        bool heldRack,heldWorkshop,lastLeft=true,probed;
         void Browse(Frame f,float dt,bool select,bool recenter){
+            if(VrGameMainMenu.IsOpen){
+                velocity=Vector2.zero;
+                if(cover)cover.Prompt(null);
+                return;
+            }
             if(recenter)Rebase(f,Floor+Vector3.up*1.56f,eye.forward);
             bool open=(f.workshop&&!heldWorkshop)||R155Garage.Shortcut();
             heldWorkshop=f.workshop;
@@ -144,9 +159,9 @@ namespace VRRacing.Desktop
             bool toggle=rack&&((f.rack&&!heldRack)||R154Rally.KeyPressed());
             heldRack=f.rack;
             if(toggle)R154Rally.Current.Cycle();
-            if(shown!=id||recenter||toggle){
-                shown=id;helpAge=0;
-                cover.Prompt(R156Profiles.WriteError?"改装未写入存档，仅本次有效\n左 X 重试    A 开门":rack?"灯架 "+R154Rally.Label+"    左 Y 切换\n左 X 改装    A / 右扳机开门":id<0?intro:"<color=#83F4D9>"+R147Showroom.Names[id]+"</color>\n左 X 改装    A / 右扳机开门");
+            if(shown!=id||recenter||toggle||f.leftValid!=lastLeft){
+                shown=id;helpAge=0;lastLeft=f.leftValid;
+                cover.Prompt(R156Profiles.WriteError?"改装未写入存档，仅本次有效\n左 X 重试    A 开门":rack?"灯架 "+R154Rally.Label+"    左 Y 切换\n左 X 改装    A / 右扳机开门":id<0?(f.leftValid?intro:introNoLeft):"<color=#83F4D9>"+R147Showroom.Names[id]+"</color>\n左 X 改装    A / 右扳机开门");
             }
             helpAge+=dt;
             if(helpAge>4.8f)cover.Prompt(null);
@@ -182,9 +197,13 @@ namespace VRRacing.Desktop
                 live=true;signs.DesktopVisible(false);
                 if(!cover)cover=R149Comfort.Create(hall.Eye);
                 cover.Cover(1);origin=desktopFeet+Vector3.up*1.56f;
-                phaseAge=stable=lost=0;pressed=back=centred=true;
+                phaseAge=stable=lost=0;pressed=back=centred=true;probed=false;
             }
             Frame f=Poll();
+            if(!probed){
+                probed=true;lastLeft=f.leftValid;
+                Debug.Log($"[R149] XR devices left={f.leftValid} right={f.rightValid} tracked={f.tracked} walk={f.walk} turn={f.turn} centre={f.centre}");
+            }
             bool select=f.confirm&&!pressed,abort=f.cancel&&!back,recenter=f.centre&&!centred;
             pressed=f.confirm;back=f.cancel;centred=f.centre;
             if(!f.tracked){

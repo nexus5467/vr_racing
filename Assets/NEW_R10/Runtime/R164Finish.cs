@@ -262,7 +262,7 @@ namespace VRRacing.Desktop
         }
         bool IsXR=>view&&view.XrActive;
         void Update(){
-            if(!Crossed||Loading||Time.timeScale<=0)return;
+            if(!Crossed||Loading||Time.timeScale<=0||RaceModeManager.IsFreeRoam||(RaceModeManager.Current&&RaceModeManager.Current.FinishOverlayOpen))return;
             var k=Keyboard.current;
             bool a=false,b=false;
             if(IsXR){
@@ -377,6 +377,10 @@ namespace VRRacing.Desktop
                 lastZ=p.z;known=true;return;
             }
             SpeedKph=rb.velocity.magnitude*3.6f;
+            if(RaceModeManager.IsFreeRoam){
+                if(Crossed||Showing||owned)ResetRun();
+                return;
+            }
             if(!Crossed&&known&&lastZ<Line&&p.z>=Line&&p.z-lastZ<18&&Mathf.Abs(Lateral)<15&&Mathf.Abs(p.y-126)<7){
                 Crossed=true;Crossings++;hintTime=0;
             }

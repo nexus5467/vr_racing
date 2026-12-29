@@ -290,22 +290,31 @@ namespace VRRacing.Desktop
         void Update(){
             if(!roster||!roster.CurrentCar||Time.timeScale<=0||Finished)return;
             ChooseCar(roster.CurrentCar);
+            if(RaceModeManager.IsFreeRoam){
+                if(gate)gate.Release();
+                remaining=Countdown=0;
+                return;
+            }
             bool xr=simulate||(view&&view.XrActive);
             var key=Keyboard.current;
-            if(key!=null&&key.nKey.wasPressedThisFrame)R171Event.ChooseEight(true);
-            if(key!=null&&key.f1Key.wasPressedThisFrame)Cycle();
-            if(key!=null&&key.f11Key.wasPressedThisFrame)CycleField();
-            if(key!=null&&key.f12Key.wasPressedThisFrame)CycleContact();
+            if(RaceModeManager.IsCompetitive){
+                if(key!=null&&key.nKey.wasPressedThisFrame)R171Event.ChooseEight(true);
+                if(key!=null&&key.f1Key.wasPressedThisFrame)Cycle();
+                if(key!=null&&key.f11Key.wasPressedThisFrame)CycleField();
+                if(key!=null&&key.f12Key.wasPressedThisFrame)CycleContact();
+            }
             if(xr){
                 bool hold=XRDevices.GetDeviceAtXRNode(XRNode.LeftHand).TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var x)&&x;
                 var right=XRDevices.GetDeviceAtXRNode(XRNode.RightHand);
                 bool select=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var a)&&a;
                 float holdDt=Mathf.Min(Time.unscaledDeltaTime,.1f);
                 bool weather=!DifficultyLocked&&!R148Drive.Starting&&HoldWeather(hold,select,holdDt);
-                if(!simulate||hold)HoldDifficulty(!weather&&hold,holdDt);
-                if(!simulate||select)HoldFieldSize(!weather&&select,holdDt);
-                bool change=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton,out var b)&&b;
-                if(!simulate||change)HoldContactLevel(change,Mathf.Min(Time.unscaledDeltaTime,.1f));
+                if(RaceModeManager.IsCompetitive){
+                    if(!simulate||hold)HoldDifficulty(!weather&&hold,holdDt);
+                    if(!simulate||select)HoldFieldSize(!weather&&select,holdDt);
+                    bool change=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton,out var b)&&b;
+                    if(!simulate||change)HoldContactLevel(change,Mathf.Min(Time.unscaledDeltaTime,.1f));
+                }
             }
             if(Started||R148Drive.Starting||!R164Course.Ready||!initialised||AudioListener.pause)return;
             if(R164Course.PlayerStage!=0||R164Course.PlayerMetres>65||!R164Course.ValidRun)return;
@@ -363,7 +372,7 @@ namespace VRRacing.Desktop
                 Position=place;FinalGap=Mathf.Max(0,at-leader);
             }
             if(CompletedStages!=7||Slot<0||Slot>=12)Practising=true;
-            if(!Practising){
+            if(!Practising&&RaceModeManager.IsCompetitive){
                 NewBest=PreviousBest<0||Elapsed<PreviousBest;
                 bool changed=NewBest;
                 if(NewBest)Write(Slot,Difficulty,7,Elapsed);
@@ -375,6 +384,7 @@ namespace VRRacing.Desktop
                 }
                 if(changed&&!isolated)PlayerPrefs.Save();
             }
+            RaceGhostController.Current?.OnRaceFinished(Slot,Elapsed,!Practising);
             noticeTime=0;
             // A short rush of air at the line complements R08Passage's bell.
             times[0]=Elapsed;
@@ -406,6 +416,7 @@ namespace VRRacing.Desktop
             }
         }
         void Standings(float dt,bool reset){
+            if(!RaceModeManager.IsCompetitive){Position=1;HasGap=false;return;}
             var racers=R162Rivals.Current;
             if(!racers||!racers.Running){HasGap=false;return;}
             int place=Position=Mathf.Clamp(racers.CoursePlace,1,FieldSize);
@@ -447,6 +458,13 @@ namespace VRRacing.Desktop
             noticeTime-=dt;quiet-=dt;cueDelay-=dt;green-=dt;
             float progress=R164Course.PlayerMetres;
             int stage=Mathf.Clamp(R164Course.PlayerStage,0,6);
+            if(RaceModeManager.IsFreeRoam){
+                if(gate)gate.Release();
+                Started=false;Finished=false;Practising=false;remaining=Countdown=0;
+                Stage=stage;Progress=lastProgress=progress;initialised=true;
+                if(hud!=null)hud.Tick(this,driver,xr);
+                return;
+            }
             var flight=R161Flight.Current;
             var p=flight&&flight.Frame?flight.Frame.InverseTransformPoint(driver.transform.position):Vector3.zero;
             // Direct finale test grids may restart in the same scene. Never

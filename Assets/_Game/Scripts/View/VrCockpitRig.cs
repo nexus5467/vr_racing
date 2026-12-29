@@ -24,6 +24,11 @@ namespace VRRacing
 
         [Tooltip("0 = camera only follows position, 0.5 = half body tilt, 1 = full body follow.")]
         [SerializeField, Range(0f, 1f)] float tiltWeight = 1f;
+        [Tooltip("Low-pass on the seat offset inside the car. Filters suspension bounce and road vibration that read as head shake in a headset.")]
+        [SerializeField] float seatSmoothTime = .075f;
+        Rigidbody seatBody;
+        Vector3 seatLocal;
+        bool hasSeatLocal;
 
         PG.CarController car;
         ButtonControl recenterButton;
@@ -63,6 +68,8 @@ namespace VRRacing
             set
             {
                 playerTarget = value;
+                seatBody = value != null ? value.GetComponentInParent<Rigidbody>() : null;
+                hasSeatLocal = false;
                 EnsurePlayerRigidbodyInterpolated();
             }
         }
@@ -82,6 +89,8 @@ namespace VRRacing
         void Awake()
         {
             car = GetComponent<PG.CarController>();
+            if (playerTarget != null)
+                seatBody = playerTarget.GetComponentInParent<Rigidbody>();
 
             if (settings != null)
             {
@@ -188,6 +197,17 @@ namespace VRRacing
         void ApplyRigTransform()
         {
             Vector3 seatPosition = playerTarget.position;
+            if (seatBody != null && seatSmoothTime > .0001f)
+            {
+                Vector3 rawLocal = seatBody.transform.InverseTransformPoint(playerTarget.position);
+                if (!hasSeatLocal) { seatLocal = rawLocal; hasSeatLocal = true; }
+                else
+                {
+                    float k = 1f - Mathf.Exp(-Mathf.Min(.05f, Time.deltaTime) / seatSmoothTime);
+                    seatLocal = Vector3.Lerp(seatLocal, rawLocal, k);
+                }
+                seatPosition = seatBody.transform.TransformPoint(seatLocal);
+            }
             Quaternion seatRotation = playerTarget.rotation;
 
             // Soften chassis tilt on the floating routes only. The physical

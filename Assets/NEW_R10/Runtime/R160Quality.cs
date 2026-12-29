@@ -3,6 +3,8 @@ using System.IO;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.XR;
 
 namespace VRRacing.Desktop
@@ -15,9 +17,12 @@ namespace VRRacing.Desktop
         public static string Key(bool xr) => xr ? "VRRacing.R160.VR" : "VRRacing.R10.Quality";
         static readonly int Level = Shader.PropertyToID("_R160Quality");
         static readonly string[] Names = {"ECO   12 Hz", "BALANCED   24 Hz", "HIGH   36 Hz", "ULTRA   /   PC"};
+        static readonly string[] VrNames = {"ECO   0.90x", "BALANCED   1.00x", "HIGH   1.15x"};
         XrViewDirector view;
-        bool headset, held, started, changedScale;
-        float baseBias, baseScale, pressed, until;
+        bool headset, held, started, changedScale, savedVrPipe, savedHdr;
+        float baseBias, baseScale, pressed, until, savedShadowDist;
+        int savedMsaa, savedCascades;
+        UniversalRenderPipelineAsset vrPipe;
         TextMesh label;
         string feedback;
         public void Bind(XrViewDirector cameraRig)
@@ -27,6 +32,11 @@ namespace VRRacing.Desktop
             started=true;
             ChangeDevice(view && view.XrActive);
             gameObject.AddComponent<R172Quality>().Bind(view,this);
+            gameObject.AddComponent<VrTurnComfort>().Bind(view,this);
+            gameObject.AddComponent<RaceGhostController>().Bind();
+            gameObject.AddComponent<RaceModeManager>().Bind(view,this);
+            gameObject.AddComponent<RaceMinimapHud>().Bind(view,this);
+            gameObject.AddComponent<VrGameMainMenu>().BindTrack(view,this);
         }
         void ChangeDevice(bool xr)
         {
@@ -34,10 +44,43 @@ namespace VRRacing.Desktop
             headset=xr;
             pressed=0; held=false;
             if(headset && XRSettings.enabled) baseScale=XRSettings.eyeTextureResolutionScale;
+            // PCVR uses lightweight URP settings (LDR + 2x MSAA + 2-cascade shadows) so native 1.00x holds smoothly.
             Set(PlayerPrefs.GetInt(Key(headset),1),false);
+        }
+        void ApplyVrPipeline()
+        {
+            if(!headset)return;
+            var pipe=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if(!pipe)return;
+            if(!savedVrPipe || vrPipe!=pipe)
+            {
+                RestoreVrPipeline();
+                vrPipe=pipe;
+                savedHdr=pipe.supportsHDR;
+                savedMsaa=pipe.msaaSampleCount;
+                savedShadowDist=pipe.shadowDistance;
+                savedCascades=pipe.shadowCascadeCount;
+                savedVrPipe=true;
+            }
+            if(vrPipe.supportsHDR) vrPipe.supportsHDR=false;
+            if(vrPipe.msaaSampleCount>2) vrPipe.msaaSampleCount=2;
+            if(vrPipe.shadowCascadeCount>2) vrPipe.shadowCascadeCount=2;
+            float targetShadow=Tier==0?70f:Tier==1?95f:120f;
+            if(Mathf.Abs(vrPipe.shadowDistance-targetShadow)>.5f) vrPipe.shadowDistance=targetShadow;
+        }
+        void RestoreVrPipeline()
+        {
+            if(!savedVrPipe || !vrPipe) { savedVrPipe=false; vrPipe=null; return; }
+            vrPipe.supportsHDR=savedHdr;
+            vrPipe.msaaSampleCount=savedMsaa;
+            vrPipe.shadowDistance=savedShadowDist;
+            vrPipe.shadowCascadeCount=savedCascades;
+            savedVrPipe=false;
+            vrPipe=null;
         }
         void RestoreScale()
         {
+            RestoreVrPipeline();
             if(changedScale && XRSettings.enabled) XRSettings.eyeTextureResolutionScale=baseScale;
             changedScale=false;
         }
@@ -46,10 +89,13 @@ namespace VRRacing.Desktop
             if(counting) EndCapture();
             Tier=Mathf.Clamp(tier,0,headset?2:3);
             Shader.SetGlobalFloat(Level,Tier);
-            QualitySettings.lodBias=baseBias*(Tier==0?.75f:Tier==1?1:Tier==2?1.15f:1.38f);
+            QualitySettings.lodBias=baseBias*(headset
+                ?(Tier==0?.85f:Tier==1?1f:1.15f)
+                :(Tier==0?.75f:Tier==1?1f:Tier==2?1.15f:1.38f));
+            if(headset) ApplyVrPipeline();
             if(headset && XRSettings.enabled && baseScale>0)
             {
-                float target=baseScale*(Tier==0?.82f:Tier==1?.92f:1);
+                float target=baseScale*(Tier==0?.90f:Tier==1?1.00f:1.15f);
                 if(Mathf.Abs(XRSettings.eyeTextureResolutionScale-target)>.001f)
                 {
                     XRSettings.eyeTextureResolutionScale=target;
@@ -58,7 +104,7 @@ namespace VRRacing.Desktop
             }
             if(!remember)return;
             PlayerPrefs.SetInt(Key(headset),Tier);
-            Notify((headset?"VR   /   ":"F7   /   ")+Names[Tier]);
+            Notify(headset?("VR   /   "+VrNames[Tier]):("F7   /   "+Names[Tier]));
         }
         internal void Notify(string message)
         {
@@ -93,6 +139,7 @@ namespace VRRacing.Desktop
         {
             if(!started || !view)return;
             if(headset!=view.XrActive)ChangeDevice(view.XrActive);
+            else if(headset && (!savedVrPipe || !vrPipe || vrPipe.supportsHDR || vrPipe.msaaSampleCount>2))ApplyVrPipeline();
             if(label && label.gameObject.activeSelf && (!headset || Time.unscaledTime>=until))label.gameObject.SetActive(false);
             var k=Keyboard.current;
             bool cycle=k!=null && k.f7Key.wasPressedThisFrame;

@@ -29,7 +29,7 @@ namespace VRRacing.Desktop
         static readonly Color32[] Colours={new Color32(128,194,255,255),new Color32(255,152,141,255),
             new Color32(222,232,240,255),new Color32(255,213,103,255),new Color32(103,229,200,255),
             new Color32(255,122,91,255),new Color32(190,155,255,255)};
-        int oldSize=-1,signal=-1,known=-1,contact=-1;
+        int oldSize=-1,signal=-1,known=-1,contact=-1,lastMode=-1;
         Camera camera;
         float next,absUntil,skimUntil;
         string previous;
@@ -225,25 +225,73 @@ namespace VRRacing.Desktop
                 if(now<skimUntil)message=now<absUntil?"积水滑水   ·   ABS 调节制动":"积水滑水   ·   平稳收油";
                 else if(now<absUntil)message="ABS   ·   调节制动";
             }else absUntil=skimUntil=0;
+            int curMode=(int)RaceModeManager.Mode;
             if(Time.unscaledTime<next&&previous==message&&race.Finished==result&&race.Position==place&&
-                level==R164Race.Difficulty&&contact==R164Race.ContactLevel&&oldSize==R164Race.FieldSize&&signal==race.StartSignal)return;
+                level==R164Race.Difficulty&&contact==R164Race.ContactLevel&&oldSize==R164Race.FieldSize&&
+                signal==race.StartSignal&&lastMode==curMode)return;
+            bool modeChanged=lastMode!=curMode;
+            lastMode=curMode;
             if(signal!=race.StartSignal)Signal(race.StartSignal);
-            if(oldSize!=R164Race.FieldSize){
+            if(RaceModeManager.IsFreeRoam){
+                if(signal!=0)Signal(0);
+                result=false;summary.text=details.text="";board.gameObject.SetActive(false);
+                next=Time.unscaledTime+.12f;previous=message;
+                rank.text="休闲";rank.fontSize=24;rank.color=Aqua;
+                grid.text="";
+                panel.sizeDelta=new Vector2(368,118);
+                choices.text="";safety.text="";
+                title.text="0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage)+"   ·   自由漫游";
+                timer.text=(race.Progress*.001f).ToString("F2",CultureInfo.InvariantCulture)+" km";
+                distance.text=R170Weather.Name;distance.color=Aqua;
+                bar.sizeDelta=new Vector2(336*Mathf.Clamp01(race.Progress/R164Course.Finish),3);
+                line.text=message??(xr?"左手 Y 键打开主菜单（模式 · 传送 · 音乐）":"Tab 打开主菜单（模式 · 传送 · 音量 · 切歌）");
+                line.color=message!=null?Gold:Muted;
+                return;
+            }
+            if(RaceModeManager.IsGhost){
+                if(modeChanged){rank.text="影子";rank.fontSize=24;rank.color=Aqua;grid.text="";}
+                else {rank.text="影子";rank.fontSize=24;rank.color=Aqua;grid.text="";}
+            }else if(modeChanged||place!=race.Position||oldSize!=R164Race.FieldSize){
+                place=race.Position;
+                rank.text="P"+place;rank.fontSize=39;rank.color=Gold;
                 oldSize=R164Race.FieldSize;
                 grid.text="/ "+oldSize;
             }
             next=Time.unscaledTime+.085f;
             previous=message;
-            if(place!=race.Position){place=race.Position;rank.text="P"+place;}
             level=R164Race.Difficulty;contact=R164Race.ContactLevel;
-            if(race.Finished&&!result)Result(race);
+            if(race.Finished&&!result&&RaceModeManager.IsCompetitive)Result(race);
             if(!race.Finished&&result){
                 result=false;summary.text=details.text="";board.gameObject.SetActive(false);
             }
-            if(result)RefreshRows(race);
+            if(result&&RaceModeManager.IsCompetitive)RefreshRows(race);
             bool waiting=!race.Started&&!race.CountingDown;
             if(!result)panel.sizeDelta=new Vector2(368,waiting?171:118);
-            choices.text=waiting?(xr?"长按 X 难度  A 车数  B 对抗  X+A 天气":"F1 难度  F11 车数  F12 对抗  F4 天气"):"";
+            if(RaceModeManager.IsGhost){
+                var ghost=RaceGhostController.Current;
+                choices.text=waiting?(xr?"左手 Y 键打开主菜单选模式与音乐":"Tab 打开主菜单（切换模式 · 音量 · 天气 · 切歌）"):"";
+                safety.text=waiting?(ghost&&ghost.HasGhost
+                    ?("历史最快影子  "+Stamp(ghost.GhostBestTime)+"   ·   "+R170Weather.Name)
+                    :("暂无影子纪录 · 本局将自动缓存基准   ·   "+R170Weather.Name)):"";
+                string gLeg=race.Practising?"练习":race.Finished?"完赛":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
+                title.text=gLeg+"   ·   影子对抗";
+                timer.text=Stamp(race.Elapsed);
+                if(ghost&&ghost.HasTimeDelta){
+                    float d=ghost.TimeDeltaSeconds;
+                    distance.text=(d<=0f?"领先 -":"落后 +")+Mathf.Abs(d).ToString("F2",CultureInfo.InvariantCulture)+"s";
+                    distance.color=d<=0f?new Color32(92,242,156,255):new Color32(255,118,108,255);
+                }else{
+                    distance.text=race.CountingDown?"倒计时":!race.Started?(ghost&&ghost.HasGhost?"影子就绪":"首局基准"):(ghost&&ghost.HasGhost?"影子对比":"录制基准");
+                    distance.color=Aqua;
+                }
+                bar.sizeDelta=new Vector2(336*Mathf.Clamp01(race.Finished?1:race.Progress/R164Course.Finish),3);
+                line.text=race.Finished?"冲线完成 · 请查看结算面板":
+                    message??(race.CountingDown?"已锁定发车位    可保持油门":!race.Started?"踩油门开始 3 秒倒计时":
+                        "分段    "+Stamp(race.StageTime)+"       全程    "+(race.Progress*.001f).ToString("F2")+" km");
+                line.color=message!=null?Gold:White;
+                return;
+            }
+            choices.text=waiting?(xr?"左手 Y 键打开主菜单（模式 · 难度 · 音乐）":"Tab 打开主菜单（模式 · 难度 · 音量 · 天气 · 切歌）"):"";
             string intensity=R164Race.ContactName(contact);
             if(waiting){
                 var flight=R161Flight.Current;
@@ -253,6 +301,7 @@ namespace VRRacing.Desktop
             string leg=race.Practising?"练习":race.Finished?"完赛":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
             title.text=leg+"   ·   "+R164Race.DifficultyName(level)+(waiting?"难度":"   ·   "+intensity+"对抗");
             timer.text=Stamp(race.Elapsed);
+            distance.color=Aqua;
             distance.text=race.Finished?(place==1?"冠军":"+"+race.FinalGap.ToString("F2")+" s"):
                 race.CountingDown?"发车倒计时":!race.Started?"待发车":!race.HasGap?"":(place==1?"领先 ":"距前 ")+Mathf.RoundToInt(Mathf.Abs(race.Gap))+" m";
             bar.sizeDelta=new Vector2(336*Mathf.Clamp01(race.Finished?1:race.Progress/R164Course.Finish),3);

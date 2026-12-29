@@ -110,7 +110,7 @@ namespace VRRacing.Desktop
                 revision=radio.Revision;
                 return;
             }
-            if(!radio.isActiveAndEnabled || !driver.CurrentCar || view.XrActive || !view.DesktopCockpit
+            if(!radio.isActiveAndEnabled || !driver.CurrentCar || view.XrActive
                 || (!Application.isBatchMode&&!Application.isFocused))
             {
                 if(Visible||radio.PanelOpen||ownsCursor)Dismiss();

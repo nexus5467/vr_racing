@@ -303,6 +303,7 @@ namespace VRRacing.Desktop
         }
         void LateUpdate(){
             if(!built)return;
+            if(!RaceModeManager.IsCompetitive){StopRace();return;}
             int chosen=Mathf.Clamp(R164Race.FieldSize-1,3,7);
             if(field!=chosen&&!R164Course.Active){
                 StopRace();field=chosen;

@@ -131,6 +131,8 @@ namespace VRRacing
 
             if (carObject.GetComponent<KeyboardDriverInput>() == null)
                 carObject.AddComponent<KeyboardDriverInput>();
+            if (carObject.GetComponent<XrDriverInput>() == null)
+                carObject.AddComponent<XrDriverInput>();
             if (carObject.GetComponent<DriverInputRouter>() == null)
                 carObject.AddComponent<DriverInputRouter>();
 

@@ -13,6 +13,12 @@ namespace VRRacing
         DriverInput input;
         Transform visualSteerWheel;
         float visualSteerWheelStartX;
+        // Headset comfort: keyboard steering is digital full-lock, which snaps the
+        // cockpit yaw. In VR slew-limit the steering and shrink lock at speed.
+        float vrSteer;
+        [SerializeField] float vrSteerInRate = 2.4f;
+        [SerializeField] float vrSteerReturnRate = 4.2f;
+        [SerializeField] float vrLockAtSpeed = .45f;
 
         public DriverInput LastInput => input;
         public RacingSettings Settings
@@ -68,6 +74,23 @@ namespace VRRacing
             }
             if (router != null)
                 input = router.Read();
+
+            bool headset = UnityEngine.XR.XRSettings.isDeviceActive;
+            bool keyboardSteering = router == null || string.IsNullOrEmpty(router.ActiveSourceName) ||
+                                    router.ActiveSourceName.Contains("Keyboard");
+            if (headset && keyboardSteering)
+            {
+                float speed = car != null && car.RB != null ? car.RB.velocity.magnitude * 3.6f : 0f;
+                float limit = Mathf.Lerp(1f, vrLockAtSpeed, Mathf.InverseLerp(40f, 160f, speed));
+                float target = Mathf.Clamp(input.Steer * limit, -1f, 1f);
+                float rate = Mathf.Abs(target) > Mathf.Abs(vrSteer) ? vrSteerInRate : vrSteerReturnRate;
+                vrSteer = Mathf.MoveTowards(vrSteer, target, rate * Time.deltaTime);
+                input.Steer = vrSteer;
+            }
+            else
+            {
+                vrSteer = input.Steer;
+            }
 
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
