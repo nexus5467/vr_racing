@@ -427,9 +427,58 @@ namespace VRRacing.Desktop
                 return previousTrim;
             }
         }
+        // NEW R14.50. Existing wall grace is 160 ms. Only assist after it
+        // clears, and only when body yaw is growing the slide. Keep the
+        // recovery tied to the velocity heading, never to the track or HMD.
+        internal struct WallCatch {
+            float remaining;
+            internal bool Armed=>remaining>0f;
+            internal float Step(float dt,bool wall,bool safe,float speed,float yaw,
+                                float slip,float courseYaw,float intent){
+                if(!safe||dt<=0f||dt>.05f||speed<7f){
+                    remaining=0f;return 0f;
+                }
+                if(wall){remaining=.40f;return 0f;}
+                if(remaining<=0f)return 0f;
+                remaining=Mathf.Max(0f,remaining-dt);
+                float sign=Mathf.Sign(yaw);
+                float growth=sign*(yaw-courseYaw);
+                float excess=Mathf.Min(growth,Mathf.Abs(yaw))-.14f;
+                if(excess<=0f || sign*slip>=-1.5f)return 0f;
+                float slide=Mathf.Abs(slip);
+                float weight=Mathf.InverseLerp(7f,20f,speed)*
+                             Mathf.InverseLerp(1.5f,6f,slide)*
+                             (1f-Mathf.InverseLerp(12f,16f,slide));
+                // Release authority as soon as the driver commits to turning
+                // with the car. The correction alone can never reverse yaw.
+                weight*=1f-Mathf.InverseLerp(.14f,.62f,sign*intent);
+                float ramp=Mathf.Min(Mathf.InverseLerp(.40f,.32f,remaining),
+                                     Mathf.InverseLerp(0f,.16f,remaining));
+                return -sign*Mathf.Min(1.75f,excess*4.2f)*weight*Mathf.SmoothStep(0f,1f,ramp);
+            }
+            internal static float Merge(float assist,float trim){
+                // Never stack two corrections or override a tyre recovery.
+                return trim*assist>=0f&&Mathf.Abs(assist)>Mathf.Abs(trim)?assist:trim;
+            }
+        }
+        WallCatch afterWall;
+        float Recover(float dt,float speed,float slip,float courseYaw,float steer,float request,
+                      bool wall,bool moving,bool hb,float brake,bool soft){
+            if(!soft){afterWall=default;return 0f;}
+            if(!wall&&!afterWall.Armed)return 0f;
+            var ride=R161Flight.Current;
+            bool safe=moving&&!hb&&brake<=.14f&&!driver.FlightHold&&
+                      !body.isKinematic&&!R164Course.Relocated&&catchWindow<=0f&&
+                      (!ride||(!ride.LockVehicle&&!ride.InAir&&ride.LandingValve<=.01f));
+            for(int i=0;safe&&i<4;i++)
+                safe=wheels[i]&&wheels[i].isActiveAndEnabled&&wheels[i].IsGrounded&&wheels[i].WheelCollider.enabled;
+            float yaw=Vector3.Dot(body.angularVelocity,transform.up);
+            return afterWall.Step(dt,wall,safe,speed,yaw,slip,courseYaw,
+                                  Mathf.Abs(request)>.5f?request:steer);
+        }
         YawDamper damper;
         void EaseRoadTurn(float dt,float speed,float beta,float brake,bool wall,bool moving,R164Race race,
-                          float steer,float request){
+                          float steer,float request,float assist){
             var flight=R161Flight.Current;
             if(!moving||dt<=0||speed<6||wall||brake>.14f||Mathf.Abs(beta)>9f||
                body.isKinematic||driver.FlightHold||R164Course.Relocated||catchWindow>0||
@@ -441,12 +490,13 @@ namespace VRRacing.Desktop
             var up=transform.up;
             float yaw=Vector3.Dot(body.angularVelocity,up);
             float trim=damper.WithSteer(dt,speed,yaw,beta,false,false,steer,request);
+            trim=WallCatch.Merge(assist,trim);
             if(trim!=0f)body.AddTorque(up*trim,ForceMode.Acceleration);
         }
         void OnEnable(){Current=this;}
 
         void OnDisable(){
-            catchWindow=0;damper=default;
+            catchWindow=0;damper=default;afterWall=default;
             WeightShift=AxleTransfer=0;ComfortLimited=false;
             if(Current==this)Current=null;
             if(m.dir!=0&&owner&&driver){RestoreTyres();driver.Steer.TCS=owner.normalGripTCS;}
@@ -463,9 +513,11 @@ namespace VRRacing.Desktop
         }
         internal bool Simulate(float dt,float speed,float beta,float courseYaw,float steer,float gas,float brake,
               bool hb,bool keyboardStart,float request,bool wall,bool moving){
+            var race=R164Race.Current;
+            bool soft=ProtectedView(race);
+            float assist=Recover(dt,speed,beta,courseYaw,steer,request,wall,moving,hb||keyboardStart,brake,soft);
             if(m.dir==0&&!hb&&!keyboardStart){
-                var ordinary=R164Race.Current;
-                if(ProtectedView(ordinary))EaseRoadTurn(dt,speed,beta,brake,wall,moving,ordinary,steer,request);
+                if(soft)EaseRoadTurn(dt,speed,beta,brake,wall,moving,race,steer,request,assist);
                 else damper=default;
                 return false;
             }
@@ -477,9 +529,7 @@ namespace VRRacing.Desktop
                     if(i>=2)slip+=Mathf.Clamp01(w.SidewaysSlipNormalized*.7f)*.5f;
                 }
             }
-            var race=R164Race.Current;
             var flight=R161Flight.Current;
-            bool soft=ProtectedView(race);
             ComfortLimited=soft;
             var up=transform.up;
             float yaw=Vector3.Dot(body.angularVelocity,up);
@@ -530,7 +580,8 @@ namespace VRRacing.Desktop
                (!flight||flight.LandingValve<=.01f)){
                 bool returning=m.settling||m.reverse>0f||m.lockout>0f||
                     steer*m.dir<-.105f||(m.keyed&&request*m.dir<-.5f);
-                moment+=damper.WithSteer(dt,speed,yaw,beta,true,returning,steer,request);
+                float trim=damper.WithSteer(dt,speed,yaw,beta,true,returning,steer,request);
+                moment+=WallCatch.Merge(m.settling?assist:0f,trim);
             }else damper=default;
             body.AddTorque(up*moment,ForceMode.Acceleration);
             return true;

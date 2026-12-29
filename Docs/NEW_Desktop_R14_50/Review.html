@@ -1,0 +1,178 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深海回追 · NEW R14.50</title><style>
+*{box-sizing:border-box}body{background:#081820;color:#f7fafb;font:16px/1.65 "Microsoft YaHei UI",sans-serif;margin:auto;width:min(1100px,92%);padding:5vh 0 10vh}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between;letter-spacing:1px;padding-bottom:16px;border-bottom:1px solid #30404b;font:600 14px/1.7 system-ui}
+h1{font-size:clamp(26px,4vw,54px);letter-spacing:1px;margin:26px 0 0}h2{font-size:24px;margin:36px 0 12px}header,b,a{color:#76e2ed}p{color:#bacbd3;max-width:850px;font-size:15px;margin:10px 0 18px}button,select{color:#e5f1f3;border:1px solid #415460;background:#182631;font:inherit;border-radius:6px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#78e5ce;border-color:#78e5ce;color:#092824}nav{gap:7px;margin:16px 0}details{border-top:1px solid #415460}summary{cursor:pointer;padding-top:12px}img,svg{width:100%;display:block}img{aspect-ratio:16/9;object-fit:contain;border-radius:6px}svg{margin:8px 0;background:#152229;border-radius:6px}.box{position:relative}.flag{position:absolute;left:14px;top:14px;background:#0b161dd9;padding:3px 14px;border-left:3px solid #73e4cb}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:15px;white-space:nowrap}th,td{padding:10px 7px;border-bottom:1px solid #31414b;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#a4b8c4}td:nth-child(3){color:#69e6cd}.scroll{overflow:auto}.links{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px}
+header{font-size:13px}h1{font-size:clamp(25px,4vw,43px)}header span:last-child{color:#98afbb}.box{isolation:isolate;overflow:hidden;border-radius:9px;aspect-ratio:16/9;background:#06131c}#after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}#rule{position:absolute;height:100%;width:2px;background:#a4ffe2;left:50%;top:0;pointer-events:none}#rule:after{content:"↔";position:absolute;top:50%;margin:-16px;background:#e5fff6;color:#12323e;width:34px;height:34px;border-radius:50%;text-align:center;line-height:32px;font-weight:bold}#compare{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:.001;margin:0}#compare:focus-visible+.flag{outline:2px solid white}#box span{pointer-events:none}.flag{font-size:13px;top:auto;bottom:10px;left:10px}#latest{left:auto;right:10px;color:#7df1dc}button,select{font-size:15px}button:focus-visible{outline:2px solid #fff}button:disabled{opacity:.45}.row{display:grid;align-items:center;gap:14px;grid-template-columns:auto 1fr auto}.row input{width:100%;margin:0;accent-color:#61dcca}.line{justify-content:space-between}#info{font-size:14px;letter-spacing:.04em}.tab{margin:8px 0 16px}.note{font-size:14px;color:#a8bccc}fieldset{padding:0;border:0;margin:0}.scroll{overflow:auto}#timing{min-width:585px}.flex{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.flex div{background:#14272f;border-radius:8px;padding:16px}.flex b{font-size:25px;display:block}.flex span{font-size:14px;color:#b6cdd7}
+@media(max-width:650px){.flex{grid-template-columns:1fr}.flag{font-size:11px;bottom:4px;left:4px;padding:3px 6px}#latest{right:4px}nav{gap:6px}select,button{font-size:14px}#info{font-size:13px}}
+h2{margin-top:48px;padding-top:22px;border-top:1px solid #28444c}
+.chart{position:relative;margin-top:18px;overflow:hidden;border:1px solid #273f49;background:#0c212b;border-radius:8px}.chart svg{background:none;border-radius:0;margin:0;aspect-ratio:1000/226}
+.plotkey{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:#9fb5bd;padding:14px 18px;justify-content:space-between}
+.peach{color:#ffbd86}.mint{color:#75f2ce}.chart input{width:100%;accent-color:#73dbc3;cursor:ew-resize;margin:0;display:block}
+#readout{display:block;min-height:44px;font-size:14px;color:#cfdee7;padding:12px 18px}a{text-underline-offset:4px}
+.tracknav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tracknav button{font-size:13px}
+#turnstat{font-size:clamp(20px,2.3vw,32px);line-height:1.4;font-weight:600;margin:22px 0 6px}
+@media(max-width:650px){.chart svg{min-height:130px} .plotkey{font-size:12px;padding:8px;gap:6px}h2{font-size:21px}.chart input{height:34px}header span{font-size:12px}th,td{padding:8px}}
+#samples td:nth-child(3),#windows td:nth-child(2){color:#78e5ce}
+#samples td:nth-child(5){color:#ffbd86}
+#config{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 0}
+#jump button:last-child{color:#ebcd97}
+#beast{background:#0b2332;object-fit:cover}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.pair h3{font-size:19px;letter-spacing:.02em;margin:0}
+.pair p{margin:7px 0}
+.pair .scroll{max-width:100%}
+.small{font-size:14px;color:#9eb6c0}
+#present{font-size:clamp(16px,2vw,21px);padding:14px 0 2px;letter-spacing:.03em}
+#clock{cursor:crosshair}
+#watch{margin-top:10px}
+@media(max-width:820px){.pair{grid-template-columns:minmax(0,1fr)} #config button{font-size:13px} #beastbar button{font-size:13px} .links{gap:10px}}
+.entry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 24px}.entry a{display:flex;flex-direction:column;padding:17px;border:1px solid #2c515d;border-radius:11px;text-decoration:none;background:#0e262f;gap:6px}.entry strong{font-size:18px}.entry small{font-size:14px;line-height:1.6;color:#bcd0dc}.entry a:hover,.entry a:focus-visible{background:#184255;border-color:#86e5cd}#micro{min-height:3.2em;line-height:1.65;color:#d9e7ec;font-variant-numeric:tabular-nums}.plotkey{flex-wrap:wrap}h1{letter-spacing:.02em}
+@media(max-width:730px){.entry{grid-template-columns:minmax(0,1fr);gap:5px}.entry a{padding:8px 12px}.entry strong{font-size:15px}.entry small{font-size:13px}}
+</style>
+<header><span>VR RACING　 /　 NEW R14.50</span><span><a href="#creatures">深海特写</a>　驾驶位实拍　/　<a href="#turn">转向</a>　<a href="#duel">车群</a>　<a href="#wall">帧耗</a></span></header>
+<h1>利维坦近景与弯道回追</h1>
+<div class="entry"><a href="Source/Effects/Geometry190.html"><strong>01　利维坦曲面</strong><small>查看眼睑、牙齿与鳞褶的几何变化 ↗</small></a><a href="Source/AI/Duel190.html"><strong>02　多车攻防</strong><small>查看对手回追和并排行驶的轨迹 ↗</small></a><a href="#wall"><strong>03　原生 4K</strong><small>查看帧间隔、渲染线程和 GPU 计时 ↓</small></a></div>
+<div class="line"><nav id="routes"></nav><b id="info"></b></div>
+<div class="box" id="box"><img id="before" alt="R14.49 同路段实拍"><img id="after" alt="R14.50 实拍"><div id="rule"></div><input id="compare" type="range" min="0" max="100" value="40" aria-label="左右对比，移向左侧显示新版"><span class="flag" id="early">R14.49</span><span class="flag" id="latest">R14.50</span></div>
+<nav id="tools"><button id="old">看原版</button><button id="both">分屏对比</button><button id="new">看新版</button><select id="place" aria-label="分段"></select></nav>
+<div class="row"><button id="prev">上一处</button><input id="step" type="range" min="0" max="11" aria-label="选择实拍机位"><button id="next">下一处</button></div>
+<p id="caption"></p>
+<p class="note">主相机连续绘制，后视镜随车刷新。两次实拍按路线里程或帧号匹配，车群、光线和生物姿态会有微小时间差。低画质和均衡档使用不同车型与支路，请在同一组内比较。</p>
+<h2>上车到发车</h2><p>展厅、局部反射和赛道共用已读取的 812 模型数据。常规上车约 14.71 秒，上版 14.73 秒，快捷入口约 3.68 秒。差距很小。隐藏窗口首次渲染仍有等待，三秒发车灯保留。</p>
+<h2 id="turn">01　转向、侧滑与回稳</h2>
+<div class="line"><select id="case" aria-label="选择驾驶操作"></select><b id="start"></b></div>
+<div id="turnstat"></div><p id="turntext"></p>
+<div class="chart"><div class="plotkey"><span>车身偏航角速度 · 度/秒</span><span class="peach">— R14.49</span><span class="mint">— R14.50</span></div><svg id="trace" role="img" aria-label="两版车辆偏航响应曲线" viewBox="0 0 1000 226"></svg><div class="plotkey"><span>测试开始</span><span>0.5 秒</span><span>约 1 秒</span></div></div>
+<p>812，120 Hz 脚本输入。高速用例将初速度设置为 136.8 公里/小时。图中正负值代表车辆向两侧转动，斜率越大，转动变化越快。本轮调整了周边遮罩与离墙后的回稳，保留原反打控制。常规无碰撞测试的两条曲线可能重合。<a href="Reports/ControlDelta190.csv">12 组对照</a></p>
+<h2 id="duel">02　攻防与回追</h2>
+<p>过门后每 0.2 秒检查一次。激活的对手与玩家之间，沿路和空间距离都在 80 米内，才算近车。前车还需领先超过 2.5 米。下表展示连续空窗最长时间，单位为秒。近车仍可能被弯道、车身或立柱遮挡。</p>
+<div class="scroll"><table><thead><tr><th>盘山工况</th><th>附近无车 · 旧</th><th>附近无车 · 新</th><th>前方无车 · 旧</th><th>前方无车 · 新</th><th>新版近车覆盖</th></tr></thead><tbody id="hills"></tbody></table></div>
+<p>进山时有些对手会落在侧后方。驾驶位另按投影统计 110 米内的前车，未做场景遮挡剔除。<a href="Reports/Viewport190.csv">前车投影</a>　<a href="Reports/Mountain190.csv">全部 11 对轨迹</a></p>
+<div class="flex" id="counts"></div><p id="battle"></p>
+<h2 id="wall">03　常速驾驶 · 原生 4K 高画质与极致画质</h2>
+<p>同一辆 812，八车城市雨夜，2× MSAA，D3D11，目标上限 90 帧。RTX 4060 Laptop 和 i7-12650H。以 1 倍时间逐帧绘制到离屏目标，从绿灯跑到冲线。画面与本页实拍分开采集，计时途中没有截屏。</p>
+<div class="scroll"><table id="samples"><thead><tr><th>画面输出</th><th>实际输入</th><th>平均 FPS</th><th>P99 ms</th><th>最慢 ms</th><th>&gt;16.67 ms</th><th>GPU 中位 ms</th><th>GPU P99 ms</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<p class="small">两档均限帧 90 FPS。高画质第一次在 185.24 米出现 41.58 ms 长帧，第二次该处未复现。第二次在海底 15063.50 米出现一帧 18.97 ms。独立的 GPU 计时使用有效返回的时间戳。双眼帧率和头显舒适性尚未实测。</p><div id="config" aria-label="选择实测模式"></div>
+<div id="present"></div><div class="tracknav" id="jump"></div>
+<div class="chart"><div class="plotkey"><span>帧间隔 · 毫秒</span><span class="mint">— 帧间隔中位数</span><span class="peach">— 每秒最高值</span><span style="color:#c4aeff">— GPU 中位数</span></div>
+<svg id="clock" role="img" aria-label="七段赛道帧间隔随时间变化" viewBox="0 0 1000 226" preserveAspectRatio="none"></svg>
+<input id="seek" type="range" aria-label="选择回放秒数" min="0" value="0"><div id="readout" aria-live="polite"></div></div>
+<p class="small">点选路段或拖动时间轴可以定位长帧。图上里程按每秒末尾位置显示。帧间隔按相邻循环统计，GPU 用 D3D11 异步时间戳包围驾驶相机绘制，包含随相机执行的子通道及可能的排队空隙，不含显示器呈现。未测头显。</p>
+<div class="scroll"><table><thead><tr><th>场景</th><th>样本数</th><th>平均 FPS</th><th>中位数 ms</th><th>P99 ms</th><th>最慢 ms</th><th>&gt;16.67 ms</th><th>GPU 中位 ms</th><th>GPU P99 ms</th></tr></thead><tbody id="times"></tbody></table></div>
+<h2>04　两处长帧 · 同档跨版本复测</h2>
+<div class="pair"><div><h3>海底近景与终章入口</h3><p>以问题位置为中心，分别检查前后 60 米内最慢的帧间隔。点击下方位置，逐帧核对实际里程、帧间隔与驾驶相机 GPU 耗时。</p>
+<p class="small">表中从左到右为上版和本版。本轮高画质跑了两趟，均对照上版同一趟高画质记录。极致画质各一趟，单次尖峰也会受缓存与系统调度影响。</p></div>
+<div class="scroll"><table id="windows"><thead><tr><th>实测档位</th><th>15102 米</th><th>18056 米</th></tr></thead><tbody id="peaks"></tbody></table></div></div>
+<p>先选档位与路段，再拖动滑块。默认停在区间内最慢的一帧。帧间隔为相邻主循环间的实耗时间，另外三条曲线分别为 GPU 标记间隔、渲染线程两次回调的间隔、主线程相机绘制调用时长。它们会相互重叠，不能直接相加。</p><nav id="scope"></nav><div class="chart"><div id="micro" aria-live="polite"></div><svg id="detailTime" viewBox="0 0 1000 226" aria-label="逐帧测量"></svg><input id="point" type="range" aria-label="逐帧选择" style="width:100%"><div class="plotkey"><span class="peach">— 帧间隔</span><span style="color:#c4aeff">— GPU</span><span style="color:#80d3ff">— 渲染线程</span><span style="color:#7af0c9">— 相机调用</span></div></div>
+<div class="links"><a href="Reports/Sectors190.csv">重点路段</a><a href="Reports/SlowFrames190.csv">每趟最慢的 30 帧</a><a href="Reports/Gates190.csv">两处逐帧记录</a><a href="Reports/Matched190.csv">同档前后测量</a><a href="Reports/Window190.csv">海底扩大区间与时序</a><a href="Reports/Clock190.csv">时钟与分辨率</a></div>
+<h3>从隧道驶出 · 终章入口</h3>
+<p>拖动滑块逐帧查看星门、云团合拢与过渡到黑屏的过程。使用独立的 1080p 固定步长驾驶回放，未在常速测试期间截图。星门与云团按各自的尺寸绘制，车辆和道路保留原分辨率。</p>
+<img id="gview" style="width:100%;display:block;border:1px solid #224651;box-sizing:border-box;border-radius:8px" alt="海底传送门驾驶位" src="Frames/Rift10835.jpg">
+<div style="display:flex;gap:1rem;align-items:center;margin:16px 0"><span id="phase">接近</span><input aria-label="穿门逐帧查看" style="flex:1;min-width:0" type="range" min="0" max="9" value="3" id="gstep"></div>
+<h2 id="creatures">05　利维坦 · 外部观察镜头</h2>
+<p>本轮调整了 6534 个控制点，保留骨骼与动画。两只利维坦的观测机位来自引擎内独立相机，位于隧道外。驾驶时车顶和拱架会遮住部分细节。下方镜头仅供检查材质，未改动正式版驾驶视角。</p>
+<nav id="beastbar"></nav><nav id="oldShot"></nav><img id="beast" alt="利维坦头部近景"><p class="small" id="beastnote"></p>
+<h2>06　头显设置</h2><p>按 F10 或长按左手柄 Y 约 1.2 秒。Soft VR 减少转弯侧倾。Bridge assist 进一步稳定座舱并优先走平桥。已验证模拟姿态及车辆控制逻辑，实体头显舒适度和双眼帧率仍需实测。如有不适请停止体验。</p>
+<div class="links"><a href="README.md">验收记录</a><a href="快速上手.txt">键位说明</a><a href="Reports/Realtime190.csv">帧耗明细</a><a href="Reports/Duels190.csv">弯道攻防</a><a href="Reports/Ocean190.csv">海底车距</a><a href="Reports/Race.csv">完赛记录</a><a href="QA/README.md">复算说明</a></div>
+<script src="data.js"></script><script>
+const el=x=>document.getElementById(x),drag=el('compare'),range=el('step'),place=el('place'),route=el('routes');
+const panels=['PG86 · 右路 · 均衡','812 · 主路 · 低画质'],sea=[13600,14000,14400,14800,15100,15400,15800,16150,16500,16900,17350,17700],road=[114,550,1093,7088,11999];
+const hill=[1700,1820,1990,2450,3610];let side=0,mode=0;
+['海底 12 处','沿途 5 处','三连弯 6 帧','完赛成绩','新版进山 5 处'].forEach((s,i)=>place.add(new Option(s,i)));
+function reveal(n){
+ drag.value=n;el('after').style.clipPath='inset(0 0 0 '+n+'%)';el('rule').style.left=n+'%';
+ el('rule').hidden=n==100||n==0;el('early').hidden=n<15;el('latest').hidden=n>85;
+}
+function show(){
+ let i=Number(range.value),a=side?'Low':'Alt',alone=mode>=2,fn;
+ if(mode==0)fn='Park_Sea'+sea[i];if(mode==1)fn='Park_Drive'+road[i];
+ if(!alone){el('before').src='Frames/Old'+a+fn+'.jpg';el('after').src='Frames/New'+a+fn+'.jpg'}
+ else if(mode==4)el('after').src='Frames/New'+a+'Park_Drive'+hill[i]+'.jpg';else el('after').src='Frames/'+(mode==3?'New'+a+'Park_Result':'SkidKeys_Skill'+(1+Math.floor(i/2))+'_'+(i%2?20:9))+'.jpg';
+ el('before').style.visibility=alone?'hidden':'visible';drag.disabled=alone;drag.hidden=alone;
+ for(const b of ['old','both','new'])el(b).hidden=alone;
+ route.hidden=mode==2;route.style.display=mode==2?'none':'flex';
+ el('info').textContent=mode==0?(sea[i]/1000).toFixed(2)+' km':mode==1?'第 '+road[i]+' 帧':mode==2?'812  第 '+(1+Math.floor(i/2))+' 弯'+(i%2?' · 收车':' · 入漂'):mode==4?'进山 · 第 '+hill[i]+' 帧':'赛后结算';
+ el('caption').textContent=mode==0?'拖动画面中的竖线，对照玻璃、拱架、礁石和生物轮廓。':mode==1?'两版按相同帧号选取，观察驾驶位光线、机械细节和玻璃。':mode==2?'同一段三连弯的主相机实拍。注意左上方状态栏的优先提示。':mode==4?'两款车在进入盘山段前后的驾驶位画面。':'该场使用自动驾驶，未主动漂移，分数为零。观察七段成绩、驾驶评价和排名。';
+ el('prev').disabled=i==0;el('next').disabled=i==Number(range.max);
+ if(alone)reveal(0);
+}
+function change(){mode=place.selectedIndex;range.max=[11,4,5,0,4][mode];range.value=mode===0?4:0;reveal(mode>=2?0:45);show()}
+panels.forEach((label,k)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{side=k;[...route.children].forEach((v,i)=>v.setAttribute('aria-pressed',k==i));show()};route.append(b)});
+range.oninput=show;drag.oninput=()=>reveal(+drag.value);place.onchange=change;el('old').onclick=()=>reveal(100);el('new').onclick=()=>reveal(0);el('both').onclick=()=>reveal(50);el('prev').onclick=()=>{range.stepDown();show()};el('next').onclick=()=>{range.stepUp();show()};
+change();route.children[0].click();
+const row=a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+const m=stats.m,cta=el('case'),axis=el('seek');
+el('counts').innerHTML=[[m.bendEntries,'连续弯挑战'],[m.alongside,'进入并排'],[m.bendPasses,'完成超越']].map(([n,v])=>'<div><b>'+n+'</b><span>'+v+'</span></div>').join('');
+el('battle').textContent='11 场回归共记录 '+m.linked+' 次换目标连续交锋，'+m.challenges+' 次漂移挑战，其中 '+m.passes+' 次完成超越。失位与进攻中止后，共开始回追 '+m.starts+' 次，其中 '+m.gains+' 次追回原对手至少 2 米。进攻中止后重新驱动回追 '+m.missedChase+' 次，碰撞后主动收油 '+m.lift+' 次。追回距离和实际超越分别统计。';
+
+el('hills').innerHTML=stats.hills.map(row).join('');
+function poly(values,y,c,w){return '<polyline fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" points="'+values.map((v,i)=>(i*1000/(values.length-1)).toFixed(2)+','+y(v).toFixed(2)).join(' ')+'"/>'}
+function grid(y,msg){return '<path stroke="#304d5a" stroke-width="1" d="M0 '+y+'h1000"/><text fill="#b0c3c9" font-size="15" x="8" y="'+(y-6)+'">'+msg+'</text>'}
+stats.charts.forEach((r,i)=>cta.add(new Option(r.name,i)));
+function turn(){
+ const r=stats.charts[+cta.value],s=r.stats;
+ el('start').textContent=Number(s[0]).toFixed(1)+' km/h 起始';
+ el('turnstat').innerHTML='<span class="peach">'+s[1]+'</span> → <span class="mint">'+s[2]+'</span> 度/秒²';
+ el('turntext').textContent=(+s[3]?'峰值偏航角加速度'+(+s[3]>0?'降低 ':'升高 ')+Math.abs(+s[3])+'%':'峰值偏航角加速度相同')+'，新版最大侧滑角 '+Number(s[4]).toFixed(2)+'°。';
+ const ymax=+s[1]>900?160:90,y=v=>113-v*97/ymax;
+ el('trace').innerHTML=grid(113,'0')+grid(64.5,'+'+ymax/2)+grid(161.5,'−'+ymax/2)+poly(r.before,y,'#ffbd86',4.4)+poly(r.after,y,'#75f2ce',2.7)
+}
+cta.onchange=turn;turn();
+el('comparison').innerHTML=stats.all.map(row).join('');
+el('peaks').innerHTML=stats.windows.map(row).join('');
+function buttons(target,names,select){
+ const group=el(target);group.innerHTML='';
+ names.forEach((txt,k)=>{
+  const b=document.createElement('button');b.textContent=txt;
+  b.onclick=()=>{[...group.children].forEach((v,i)=>v.setAttribute('aria-pressed',k==i));select(k)};
+  group.appendChild(b)
+ });
+ if(group.children.length)group.children[0].click()
+}
+buttons('config',stats.pack.map(r=>r.name),k=>{
+ const pack=stats.pack[k], t=pack.t;
+ el('present').textContent=pack.input+' → '+pack.dst+'　/　'+(Number(pack.updates)>0?'NGX 核验 '+pack.updates+' 次':'原生 · 2× MSAA');
+ el('times').innerHTML=pack.table.map(row).join('');
+ axis.value=0;axis.max=t.length-1;
+ el('jump').innerHTML='';
+ const cap=Math.max(30,Math.ceil(Math.max(...t.map(r=>r[5]))/10)*10);
+ const y=n=>220-n*(202/cap),x=i=>i*1000/(t.length-1);
+ let marks='';
+ function scrub(){
+  const i=+axis.value,r=t[i];
+  el('cursor').setAttribute('transform','translate('+x(i)+' 0)');
+  el('readout').textContent=r[1]+'　'+Math.floor(r[0]/60)+' 分 '+r[0]%60+' 秒　'+(r[2]/1000).toFixed(2)+' km　'+r[3]+' FPS　中位数 '+r[4]+' ms　最慢 '+r[5]+' ms　GPU 中位 '+r[6]+' ms';
+ }
+ function step(txt,i){
+  const b=document.createElement('button');b.textContent=txt;
+  b.onclick=()=>{axis.value=i;scrub()};el('jump').appendChild(b)
+ }
+ t.forEach((r,i)=>{if(!i||r[1]!=t[i-1][1]){
+  step(r[1],i);marks+='<path d="M'+x(i)+' 0v226" stroke="#41636e" stroke-dasharray="4 6"/>'
+ }});
+ for(const pos of [15102,18056]){
+  step(pos+' m',t.reduce((a,b,i)=>Math.abs(b[2]-pos)<Math.abs(t[a][2]-pos)?i:a,0))
+ }
+ step('最慢一帧',t.reduce((a,b,i)=>b[5]>t[a][5]?i:a,0));
+ const chart=el('clock');
+ chart.innerHTML=grid(y(16.67),'16.67')+grid(y(cap),String(cap))+marks+poly(t.map(r=>r[5]),y,'#ffbd86',1.6)+poly(t.map(r=>r[4]),y,'#75f2ce',2.8)+poly(t.map(r=>r[6]),y,'#c4aeff',1.85)+'<path id="cursor" stroke="white" stroke-width="2" d="M0 0v226"/>';
+ chart.onclick=e=>{const r=chart.getBoundingClientRect();axis.value=Math.round((t.length-1)*(e.clientX-r.left)/r.width);scrub()};
+ axis.oninput=scrub;scrub()
+});
+buttons('scope',stats.pack.flatMap(p=>['15102 m','18056 m'].map(q=>p.name+' · '+q)),i=>{
+ const series=stats.pack[i>>1].gate[i%2], point=el('point'),sv=el('detailTime');
+ const top=Math.ceil(Math.max(18,...series.map(q=>Math.max(q[1],q[2],q[3],q[4])))/5)*5;
+ const y=v=>220-v/top*195;
+ sv.innerHTML=grid(y(16.67),'16.67 ms')+poly(series.map(q=>q[1]),y,'#ffbd86',2)+poly(series.map(q=>q[2]),y,'#c4aeff',2)+poly(series.map(q=>q[4]),y,'#80d3ff',1.6)+poly(series.map(q=>q[3]),y,'#7af0c9',1.5)+'<path id="hair" stroke="white" stroke-width="2" d="M0 0v226"/>';
+ point.max=series.length-1;point.value=series.reduce((a,b,i)=>b[1]>series[a][1]?i:a,0);
+ point.oninput=()=>{const q=series[+point.value];el('hair').setAttribute('transform','translate('+(1000*point.value/point.max)+' 0)');el('micro').textContent=q[0].toFixed(2)+' 米　帧间隔 '+q[1].toFixed(2)+' ms　GPU '+(q[2]?q[2].toFixed(2)+' ms':'缺测')+'　渲染线程 '+(q[4]?q[4].toFixed(2)+' ms':'缺测')+'　相机调用 '+q[3].toFixed(2)+' ms　回调间隔 '+q[5].toFixed(2)+' ms　海底组启用 '+q[6]+' / 关闭 '+q[7]};
+ sv.onclick=e=>{const r=sv.getBoundingClientRect();point.value=Math.round(point.max*(e.clientX-r.left)/r.width);point.oninput()};point.oninput()
+});
+el('gstep').oninput=()=>{const v=+el('gstep').value;el('gview').src='Frames/Rift'+(10832+v)+'.jpg';el('phase').textContent=(v<3?'接近':v<6?'穿门':v<9?'云团合拢':'黑屏')+'　'+(v+1)+' / 10'};
+el('gstep').oninput();
+const shots=["LeadPortrait0","LeadIris1","LeadEye0","LeadJaw1","LeadSide0","EscortPortrait0","EscortIris1","EscortEye0","EscortJaw1","EscortTeeth0"];
+buttons('beastbar',['主角 · 头部','眼眶','瞳孔','口腔','背鳍','伴游 · 头部','眼眶','瞳孔','下颚','齿列'].map((n,i)=>i%5?(i<5?'主 · ':'伴 · ')+n:n),k=>{
+ buttons('oldShot',['本轮 R14.50','上版 R14.49'],index=>{el('beast').src='Frames/'+(index?'Before':'')+shots[k]+'.jpg'});
+ el('beastnote').textContent=(k<5?'主利维坦　16.50 km':'伴游利维坦　15.10 km')+'　/　独立机位 · 1440 × 810 · 车外材质检查';
+});
+</script></html>

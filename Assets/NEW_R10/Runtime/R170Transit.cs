@@ -15,7 +15,42 @@ namespace VRRacing.Desktop
         static bool handoff;
         // Let distant ocean preparation overlap the ignition sequence.
         // XR tracking remains independently gated in R148Drive.
-        public static bool HoldCover=>handoff && Time.realtimeSinceStartup-maskStart<2.6f;
+        // Only the local seat needs to be ready to start the sequence. Do not
+        // make a loaded cockpit wait for scenery kilometres down the road.
+        static int firstFrame;
+        public static bool HoldCover {
+            get {
+                if(!handoff) return false;
+                var fleet=R10Fleet.Instance;
+                bool ready=fleet && R164Course.Ready && Time.frameCount-firstFrame>=3;
+                if(!ready && Time.realtimeSinceStartup-maskStart<2.6f)return true;
+                handoff=false;
+                Debug.Log($"R190 COVER seat={ready} wait={Time.realtimeSinceStartup-maskStart:F3}");
+                return false;
+            }
+        }
+
+        // The exhibit and the ray-query worker only read the kit. Pass its
+        // immutable byte buffer on to the race, then drop the shared reference.
+        static byte[] kit;
+        static ResourceRequest reflections;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ClearKit(){kit=null;reflections=null;}
+        internal static byte[] Kit(bool consume=false){
+            if(kit==null){
+                var source=Resources.Load<TextAsset>("R10Kit");
+                if(!source)return null;
+                kit=source.bytes;Resources.UnloadAsset(source);
+            }
+            var data=kit;
+            if(consume)kit=null;
+            return data;
+        }
+        internal static TextAsset TakeReflections(){
+            var request=reflections;reflections=null;
+            return request!=null && request.isDone && request.asset
+                ? (TextAsset)request.asset : Resources.Load<TextAsset>("R10Reflections");
+        }
         static ReadAhead work;
         sealed class ReadAhead
         {
@@ -53,6 +88,7 @@ namespace VRRacing.Desktop
         public static void Board(bool quick){
             Reset();
             began=Time.realtimeSinceStartup;
+            if(!quick && reflections==null)reflections=Resources.LoadAsync<TextAsset>("R10Reflections");
             pages=new ResourceRequest[]{Resources.LoadAsync<Shader>("R11Cloud"),Resources.LoadAsync<Shader>("R11Rain"),
                 Resources.LoadAsync<AudioClip>("R11Drizzle"),Resources.LoadAsync<Shader>("R170Mist"),
                 Resources.LoadAsync<Shader>("R171Glow"),Resources.LoadAsync<Shader>("R171Wiper")};
@@ -79,6 +115,7 @@ namespace VRRacing.Desktop
         static void Observe(Scene scene,LoadSceneMode mode){
             if(mode==LoadSceneMode.Single){
                 if(scene.name!=R147Showroom.Race){Reset();return;}
+                firstFrame=Time.frameCount;
                 maskStart=Time.realtimeSinceStartup;
                 handoff=R148Drive.Starting;
                 if(Application.CanStreamedLevelBeLoaded(Bridge)&&!SceneManager.GetSceneByName(Bridge).isLoaded)
@@ -90,7 +127,7 @@ namespace VRRacing.Desktop
             if(scene.name==Bridge){
                 if(handoff){
                     handoff=false;
-                    Debug.Log($"R189 COVER bridge ready wait={Time.realtimeSinceStartup-maskStart:F3}");
+                    Debug.Log($"R190 COVER bridge ready wait={Time.realtimeSinceStartup-maskStart:F3}");
                 }
                 // Queue exactly once. The regular streamers still own the scene
                 // setup and the upload budget. No alternate scene hierarchy.

@@ -1,0 +1,60 @@
+PASS rollout 60 Hz held=0.80800015 brake=0.32151052 steady=1.3732911E-06
+PASS rollout 72 Hz held=0.80833334 brake=0.3215117 steady=1.7166138E-06
+PASS rollout 90 Hz held=0.8079998 brake=0.32151175 steady=2.4032593E-06
+PASS rollout 120 Hz held=0.80800015 brake=0.3215125 steady=3.089905E-06
+PASS rollout 144 Hz held=0.80833334 brake=0.32151347 steady=3.7765503E-06
+PASS 188 yaw zero crossing 60 Hz road=2.5392857 catch=2.2571428 entry=1.005
+PASS 188 steady entry impact skid bypass 60 Hz
+PASS 188 fast turn mask 60 Hz attack=0.56000006 gap=0.9180004
+PASS 188 yaw zero crossing 72 Hz road=2.5392857 catch=2.2571428 entry=1.005
+PASS 188 steady entry impact skid bypass 72 Hz
+PASS 188 fast turn mask 72 Hz attack=0.54444444 gap=0.91833335
+PASS 188 yaw zero crossing 90 Hz road=2.5392857 catch=2.2571428 entry=1.005
+PASS 188 steady entry impact skid bypass 90 Hz
+PASS 188 fast turn mask 90 Hz attack=0.5600001 gap=0.9193328
+PASS 188 yaw zero crossing 120 Hz road=2.5392857 catch=2.2571428 entry=1.005
+PASS 188 steady entry impact skid bypass 120 Hz
+PASS 188 fast turn mask 120 Hz attack=0.5600001 gap=0.9190004
+PASS 188 yaw zero crossing 144 Hz road=2.5392857 catch=2.2571428 entry=1.005
+PASS 188 steady entry impact skid bypass 144 Hz
+PASS 188 fast turn mask 144 Hz attack=0.5444445 gap=0.9191667
+PASS 189 early opposite lock and wheel 60 Hz
+PASS 189 impact skid low speed bypass 60 Hz
+PASS 189 rising torque 60 Hz zeroStep=12 to 10 peakRad=8.328571 to 7.471569
+PASS 189 early opposite lock and wheel 72 Hz
+PASS 189 impact skid low speed bypass 72 Hz
+PASS 189 rising torque 72 Hz zeroStep=15 to 12 peakRad=8.328571 to 7.317974
+PASS 189 early opposite lock and wheel 90 Hz
+PASS 189 impact skid low speed bypass 90 Hz
+PASS 189 rising torque 90 Hz zeroStep=18 to 15 peakRad=8.328571 to 7.164379
+PASS 189 early opposite lock and wheel 120 Hz
+PASS 189 impact skid low speed bypass 120 Hz
+PASS 189 rising torque 120 Hz zeroStep=24 to 20 peakRad=8.328571 to 7.010786
+PASS 189 early opposite lock and wheel 144 Hz
+PASS 189 impact skid low speed bypass 144 Hz
+PASS 189 rising torque 144 Hz zeroStep=29 to 24 peakRad=8.328571 to 6.9339876
+PASS 190 wall release 60 Hz integral=0.48992723
+PASS 190 no conflict or replay 60 Hz
+PASS 190 linked turns 60 Hz min=0.8540012 pitchDps=22.000004
+PASS 190 long frame 60 Hz mask=0.12026667
+PASS 190 wall release 72 Hz integral=0.4899635
+PASS 190 no conflict or replay 72 Hz
+PASS 190 linked turns 72 Hz min=0.8533334 pitchDps=22.000002
+PASS 190 long frame 72 Hz mask=0.12026667
+PASS 190 wall release 90 Hz integral=0.4900194
+PASS 190 no conflict or replay 90 Hz
+PASS 190 linked turns 90 Hz min=0.85399836 pitchDps=22.000004
+PASS 190 long frame 90 Hz mask=0.12026667
+PASS 190 wall release 120 Hz integral=0.48999774
+PASS 190 no conflict or replay 120 Hz
+PASS 190 linked turns 120 Hz min=0.8540012 pitchDps=22.000006
+PASS 190 long frame 120 Hz mask=0.12026667
+PASS 190 wall release 144 Hz integral=0.49
+PASS 190 no conflict or replay 144 Hz
+PASS 190 linked turns 144 Hz min=0.8533334 pitchDps=22.000002
+PASS 190 long frame 144 Hz mask=0.12026667
+PASS 190 comparison 60 Hz min=0.63466716 to 0.8540012 correctionDps=163.80269 to 22.000004 longFrame=0.27333334 to 0.12026667
+PASS 190 comparison 72 Hz min=0.6216667 to 0.8533334 correctionDps=188.64366 to 22.000002 longFrame=0.27333334 to 0.12026667
+PASS 190 comparison 90 Hz min=0.6346661 to 0.85399836 correctionDps=237.19855 to 22.000004 longFrame=0.27333334 to 0.12026667
+PASS 190 comparison 120 Hz min=0.63466716 to 0.8540012 correctionDps=329.84195 to 22.000006 longFrame=0.27333334 to 0.12026667
+PASS 190 comparison 144 Hz min=0.62166655 to 0.8533334 correctionDps=385.13336 to 22.000002 longFrame=0.27333334 to 0.12026667

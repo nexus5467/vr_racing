@@ -61,6 +61,7 @@ namespace VRRacing
         {
             bool sampled;
             float previousSpeed, stamp, acceleration, grade, hold;
+            float reliefRate;
             public float PitchRelief { get; private set; }
             public float Next(float speed, float pitch, float steer, float time, float dt, float previous)
             {
@@ -71,7 +72,7 @@ namespace VRRacing
                     grade = pitch;
                     previousSpeed = speed;
                     stamp = time;
-                    acceleration = hold = 0f;
+                    acceleration = hold = reliefRate = PitchRelief = 0f;
                 }
                 else if (elapsed > .0001f)
                 {
@@ -84,7 +85,22 @@ namespace VRRacing
                 // Pass sustained grades, attenuate only sharp pitch transients.
                 grade += Mathf.DeltaAngle(grade, pitch) * (1f - Mathf.Exp(-dt * 6.5f));
                 float moving = Mathf.InverseLerp(2f,9f,speed);
-                PitchRelief = Mathf.Clamp(Mathf.DeltaAngle(pitch,grade),-2f,2f) * .72f * moving;
+                float desired = Mathf.Clamp(Mathf.DeltaAngle(pitch,grade),-2f,2f) * .72f * moving;
+                // NEW R14.50. Ease only the seat's pitch correction after
+                // a contact or a quick reversal. The actual head pose is
+                // never a filter input. Do not coast through zero on recovery.
+                float fast = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(22f,34f,speed));
+                if (fast > 0f && dt > 0f)
+                {
+                    float delta = desired - PitchRelief;
+                    float rate = Mathf.Clamp(delta/dt,-22f,22f);
+                    if (reliefRate*delta <= 0f) reliefRate = 0f;
+                    reliefRate = Mathf.MoveTowards(reliefRate,rate,dt*350f);
+                    float step = Mathf.MoveTowards(PitchRelief,desired,Mathf.Abs(reliefRate)*dt);
+                    PitchRelief = Mathf.Lerp(desired,step,fast);
+                    if (PitchRelief == desired) reliefRate = 0f;
+                }
+                else { PitchRelief = desired; reliefRate = 0f; }
                 float longitudinal = Mathf.InverseLerp(3.5f,10f,Mathf.Abs(acceleration)) * moving * .38f;
                 float target = Mathf.Max(steer,longitudinal);
                 // Keep the peripheral anchor through the brief zero crossing
@@ -94,12 +110,21 @@ namespace VRRacing
                 // between locks. Speed on its own never raises the mask.
                 float fastBend = Mathf.InverseLerp(22f,40f,speed) *
                                  Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.12f,.68f,steer));
-                if (target >= previous && target > .1f)
-                    hold = Mathf.Lerp(.115f,.21f,Mathf.InverseLerp(.2f,.8f,steer)) + .08f*fastBend;
+                // Sustain the peripheral reference across successive changes
+                // of lock, even when the next turn is milder than the last.
+                // A brake on a straight road cannot refresh this timer.
+                float chain = fast*Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.48f,.78f,steer));
+                if ((target >= previous && target > .1f) || chain > .05f)
+                {
+                    float keep = Mathf.Lerp(.115f,.21f,Mathf.InverseLerp(.2f,.8f,steer)) + .08f*fastBend + .085f*chain;
+                    hold = Mathf.Max(hold-dt,keep);
+                }
                 else hold = Mathf.Max(0f,hold-dt);
                 float attack = 4.4f + 1.2f*fastBend;
                 float rateLimit = target > previous ? attack : hold > 0f ? .12f : Mathf.Lerp(.64f,1.6f,Mathf.InverseLerp(0f,.22f,previous));
-                return Mathf.MoveTowards(previous,target,dt*rateLimit);
+                // A single long render frame should not cause a mask jump.
+                float stepTime = Mathf.Min(dt,Mathf.Lerp(.05f,.022f,fast));
+                return Mathf.MoveTowards(previous,target,stepTime*rateLimit);
             }
         }
         RoadResponse response;

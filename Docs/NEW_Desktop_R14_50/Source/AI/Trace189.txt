@@ -1,0 +1,13 @@
+version=189 input=Tour189Slow184WildPark
+323 5 -> -1 end s=140.7 lead=-5.91 v=21.4 retry=True pursuit=0.00 rec=2.4 gain=0.00 startGap=0.00 pow=False tow=0 total=0/1, 0/0
+372 5 -> -1 stand-down s=177.1 lead=-2.03 v=11.6 retry=False pursuit=0.00 rec=0.0 gain=0.00 startGap=0.00 pow=False tow=0 total=0/1, 0/0
+397 4 -> -1 drift s=190.8 lead=-3.64 v=16.8 retry=False pursuit=0.00 rec=0.0 gain=0.00 startGap=0.00 pow=False tow=0 total=0/2, 0/0
+432 4 -> -1 end s=228.4 lead=4.13 v=23.5 retry=False pursuit=0.00 rec=0.0 gain=0.00 startGap=0.00 pow=False tow=0 total=0/2, 0/0
+total=1 drift=1/4 bends=5/6 defense=4/1 gains=3/6/8 driven=6 stop=1 lost=3/6 linked=3 peak=3.07
+version=190 input=Tour189Slow184WildPark
+323 5 -> -1 end s=140.7 lead=-5.91 v=21.4 retry=True pursuit=0.00 rec=2.4 gain=0.00 startGap=0.00 pow=False tow=0 total=0/1, 0/0
+372 5 -> -1 chase s=171.5 lead=-7.63 v=10.7 retry=False pursuit=3.30 rec=0.0 gain=0.00 startGap=7.63 pow=False tow=0 total=0/1, 0/0
+397 4 -> -1 drift s=190.8 lead=-3.64 v=16.8 retry=False pursuit=0.00 rec=0.0 gain=0.71 startGap=0.00 pow=False tow=0 total=0/2, 0/0
+416 5 -> -1 stand-down s=204.4 lead=-4.97 v=19.8 retry=False pursuit=0.00 rec=0.0 gain=2.66 startGap=7.63 pow=True tow=0 total=0/2, 0/0
+432 4 -> -1 end s=228.4 lead=4.13 v=23.5 retry=False pursuit=0.00 rec=0.0 gain=2.66 startGap=0.00 pow=False tow=0 total=0/2, 0/0
+total=1 drift=1/3 bends=5/6 defense=4/1 gains=4/7/7 driven=7 stop=1 lost=3/6 linked=3 missedDrive=1 flank=0 lift=1 peak=3.07

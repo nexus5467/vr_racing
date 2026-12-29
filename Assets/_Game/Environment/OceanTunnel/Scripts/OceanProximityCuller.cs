@@ -35,6 +35,38 @@ namespace VRRacing.OceanTunnel
         // distance pass. Probe only those entries between regular 4 Hz ticks.
         int[] _crossings;
         int _crossingCount;
+        // Entries moving out of range can otherwise stop as a single large
+        // batch. Only visual particle groups are eligible. One scan of grace
+        // is a hard bound; recheck position on every retirement.
+        int[] _leaving;
+        bool[] _grace;
+        int _leaveCount;
+        internal int Retired {get;private set;}
+        internal int Rescinded {get;private set;}
+        internal int DropPeak {get;private set;}
+        internal int LastChangeFrame {get;private set;}
+        internal int RecentStarts {get;private set;}
+        internal int RecentStops {get;private set;}
+        void Changed(bool start){
+            if(LastChangeFrame!=Time.frameCount){
+                LastChangeFrame=Time.frameCount;RecentStarts=RecentStops=0;
+            }
+            if(start)RecentStarts++;
+            else { RecentStops++;DropPeak=Mathf.Max(DropPeak,RecentStops); }
+        }
+        void DrainOne(Vector3 point){
+            if(_leaving.Length!=entries.Count||!_owner||!_owner.BatchesOpen){_leaveCount=0;return;}
+            while(_leaveCount>0){
+                int i=_leaving[--_leaveCount];
+                var e=entries[i];
+                _grace[i]=false;
+                if(!e.target||!e.target.activeSelf||!e.isParticle||PlanIndex(e.target)!=i)continue;
+                if((e.anchorPos-point).sqrMagnitude<=e.activateDistSq){Rescinded++;continue;}
+                if(!e.target.activeInHierarchy)continue;
+                e.target.SetActive(false);Changed(false);Retired++;
+                break;
+            }
+        }
         internal int FirstVisits { get; private set; }
         internal int BurstPeak { get; private set; }
         internal int Deferred {get;private set;}
@@ -52,6 +84,7 @@ namespace VRRacing.OceanTunnel
             _targets=new Dictionary<int,int>(n);
             _deferred=new bool[n];
             _crossings=new int[n];_crossingCount=0;
+            _leaving=new int[n];_grace=new bool[n];_leaveCount=0;
             _allGated=n>0;
             for(int i=0;i<n;i++){
                 var g=entries[i].target;
@@ -127,6 +160,7 @@ namespace VRRacing.OceanTunnel
             if(_seen && Time.time<_nextCheckTime){
                 if((pPos-_lastCheck).sqrMagnitude<24f*24f){
                     if(_crossingCount>0) VisitOne(pPos);
+                    if(_leaveCount>0&&LastChangeFrame!=Time.frameCount) DrainOne(pPos);
                     return;
                 }
                 FastChecks++;
@@ -157,7 +191,7 @@ namespace VRRacing.OceanTunnel
                 if(!_deferred[i]||!e.target||e.target.activeSelf||PlanIndex(e.target)!=i)continue;
                 var parent=e.target.transform.parent;
                 if(parent&&!parent.gameObject.activeInHierarchy)continue;
-                e.target.SetActive(true);
+                e.target.SetActive(true);Changed(true);
                 if(e.target.activeSelf){_deferred[i]=false;Reached++;FirstVisits++;}
                 break;
             }
@@ -165,7 +199,7 @@ namespace VRRacing.OceanTunnel
 
         void Tick(Vector3 pPos){
             Vector3 delta=pPos-_lastCheck;
-            _crossingCount=0;
+            _crossingCount=_leaveCount=0;
             bool forecast=_seen&&_owner&&_owner.BatchesOpen&&checkInterval<=.3f&&
                           delta.sqrMagnitude>.25f&&delta.sqrMagnitude<24f*24f;
             Vector3 next=pPos+delta*1.25f;
@@ -181,6 +215,8 @@ namespace VRRacing.OceanTunnel
                 if(!target)continue;
                 bool want=(e.anchorPos-pPos).sqrMagnitude<=e.activateDistSq;
                 bool active=target.activeSelf;
+                bool due=track&&_grace[i];
+                if(due)_grace[i]=false;
                 // Avoid fetching the transform, parent and hierarchy state for
                 // the large majority whose active state is already correct.
                 if(!want&&!active){
@@ -195,7 +231,11 @@ namespace VRRacing.OceanTunnel
                 }
                 var parent=target.transform.parent;
                 if(parent && !parent.gameObject.activeInHierarchy)continue;
-                target.SetActive(want);
+                if(!want&&forecast&&track&&!due&&e.isParticle&&PlanIndex(target)==i){
+                    _leaving[_leaveCount++]=i;_grace[i]=true;
+                    continue;
+                }
+                target.SetActive(want);Changed(want);
                 if(want)burst++;
                 if(want&&track&&_deferred[i]){
                     _deferred[i]=false;Reached++;

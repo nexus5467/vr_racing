@@ -213,15 +213,14 @@ namespace VRRacing.Desktop
             R175Crystal.Install(chassis,trim,owned);
             trim.SetTriangles(System.Array.Empty<int>(),0,false);trim.UploadMeshData(true);
             shell.sharedMesh=trim;
-            var src=Resources.Load<TextAsset>("R10Kit");
+            var src=R170Transit.Kit();
             var pieces=new Mesh[10];
-            using(var data=new BinaryReader(new MemoryStream(src.bytes,false))){
+            using(var data=new BinaryReader(new MemoryStream(src,false))){
                 for(int i=0;i<pieces.Length;i++){
                     pieces[i]=R10Fleet.Decode(data,"Exhibit "+i,i>0);
                     owned.Add(pieces[i]);
                 }
             }
-            Resources.UnloadAsset(src);
             Material metal=Make(new Color(.019f,.025f,.035f),.64f,.235f,surface:Surface.Kit);
             Material forged=Make(new Color(.048f,.056f,.07f),.69f,.59f,surface:Surface.Forged);
             forged.SetFloat("_WheelRadius",pieces[2].bounds.extents.y);

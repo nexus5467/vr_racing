@@ -62,6 +62,9 @@ Shader "VRRacing/OceanTunnelGlass"
             CBUFFER_END
 
             #include "../../../../NEW_R10/Shaders/R160Light.hlsl"
+            // Bound once per car, synchronised with the existing cockpit spill.
+            float4 _R190Plume;
+            float4 _R145Scatter;
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -202,6 +205,18 @@ Shader "VRRacing/OceanTunnelGlass"
                     float reflected=lip*roll*roll*clear*(1-.55*below);
                     col+=float3(.11,.29,.32)*reflected;
                     alpha=saturate(alpha+clear*(.34*seat+.12*lip)+.053*reflected);
+                }
+                // A passing light organ colours the near canopy on its side
+                // of the road. Use the actor's world direction, not head yaw.
+                UNITY_BRANCH if(_R160Quality>.5 && _R190Plume.w>.001 && dist<71){
+                    float3 ray=_R190Plume.xyz;
+                    float link=saturate(.60-.40*dot(n,ray));
+                    float facingAnimal=saturate(.38-.62*dot(v,ray));
+                    float through=facingAnimal*facingAnimal*link;
+                    float access=(1-smoothstep(18,71,dist))*(1-.34*below);
+                    float lamp=access*through*(.31+.26*grazing+.28*inner);
+                    col+=_R145Scatter.rgb*lamp/max(.12,alpha);
+                    alpha=saturate(alpha+.013*lamp*_R190Plume.w);
                 }
                 float3 spill=R160Receiver(0,i.positionWS,n,float3(.21,.305,.39));
                 col+=spill*(.58/max(.20,alpha));

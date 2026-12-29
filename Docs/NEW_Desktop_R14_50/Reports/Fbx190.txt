@@ -1,0 +1,15 @@
+PASS equal structure and unedited property blocks: 6820
+PASS polygon indices, rig, animation, UV, skin, material references, metadata unchanged
+PASS 2292 Vertices 0 max delta 0.0
+PASS 2292 Normals 0 max delta 0.0
+PASS 764 Vertices 274 max delta 0.003599
+PASS 764 Normals 419 max delta 0.089301
+PASS 1928 Vertices 975 max delta 0.005482
+PASS 1928 Normals 1287 max delta 0.153534
+PASS 8866 Vertices 3877 max delta 0.006412
+PASS 8866 Normals 5024 max delta 0.207259
+PASS 13924 Vertices 1408 max delta 0.0032
+PASS 13924 Normals 3376 max delta 0.05604
+PASS vertices displaced over 1e-7: 6534
+source SHA256 a572d54f3980274ecf17411cec8ba6d953a51e32f76bbf41d2532c629fb14dff
+output SHA256 dcd575619078e0e74788e22b549408907c154acb5922dd37acf6624ec375d256

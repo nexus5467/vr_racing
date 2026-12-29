@@ -1,0 +1,47 @@
+        // NEW R14.50. No HMD state in either of these production functions.
+        foreach(int hz190 in new[]{60,72,90,120,144}){
+            float dt190=1f/hz190;
+            var right190=new R168Drift.WallCatch();
+            var left190=new R168Drift.WallCatch();
+            bool mirrored190=true;
+            float high190=0f,travel190=0f;
+            float rightAt190=right190.Step(dt190,true,true,38f,1f,-8f,0f,-.9f);
+            left190.Step(dt190,true,true,38f,-1f,8f,0f,.9f);
+            for(int i190=0;i190<hz190;i190++){
+                float a190=right190.Step(dt190,false,true,38f,1f,-8f,0f,-.9f);
+                float b190=left190.Step(dt190,false,true,38f,-1f,8f,0f,.9f);
+                mirrored190&=Mathf.Abs(a190+b190)<.0001f && a190<=0f && a190>=-1.75f;
+                high190=Mathf.Max(high190,-a190);
+                travel190-=a190*dt190;
+            }
+            Check(rightAt190==0f&&mirrored190&&!right190.Armed&&high190>1.7f&&
+                  travel190>.47f&&travel190<.51f,"190 wall release "+hz190+" Hz integral="+travel190);
+            var clear190=new R168Drift.WallCatch();
+            clear190.Step(dt190,true,true,38f,1f,-8f,0f,0f);
+            Check(clear190.Step(dt190,false,true,38f,1f,-8f,0f,1f)==0f&&
+                  clear190.Step(dt190,false,true,38f,1f,-8f,1.2f,0f)==0f&&
+                  clear190.Step(dt190,false,true,38f,1f,8f,0f,0f)==0f&&
+                  clear190.Step(dt190,false,true,38f,1f,-18f,0f,0f)==0f&&
+                  clear190.Step(dt190,false,false,38f,1f,-8f,0f,0f)==0f&&!clear190.Armed&&
+                  R168Drift.WallCatch.Merge(-1.4f,-2f)==-2f&&
+                  R168Drift.WallCatch.Merge(-1.4f,-1f)==-1.4f&&
+                  R168Drift.WallCatch.Merge(-1.4f,.4f)==.4f,
+                  "190 no conflict or replay "+hz190+" Hz");
+
+            object road190=Activator.CreateInstance(nested);
+            float shade190=0f,mid190=1f,prior190=0f,rate190=0f;
+            for(int i190=0;i190<=hz190*4;i190++){
+                float t190=i190*dt190;
+                float bend190=t190<.5f?.95f:t190>=.8f&&t190<1f?.72f:t190>=1.3f&&t190<1.5f?.95f:0f;
+                float pitch190=t190<.4f?0f:t190<.55f?-4f:t190<.72f?4f:0f;
+                shade190=(float)next.Invoke(road190,new object[]{38f,pitch190,bend190,t190,dt190,shade190});
+                float relief190=(float)relief.GetValue(road190);
+                rate190=Mathf.Max(rate190,Mathf.Abs(relief190-prior190)/dt190);
+                prior190=relief190;
+                if(t190>.5f&&t190<1.3f)mid190=Mathf.Min(mid190,shade190);
+            }
+            Check(mid190>.83f&&shade190==0f&&rate190<=22.01f&&rate190>12f&&Mathf.Abs(prior190)<.001f,
+                  "190 linked turns "+hz190+" Hz min="+mid190+" pitchDps="+rate190);
+            float long190=(float)next.Invoke(road190,new object[]{38f,0f,1f,4.05f,.05f,0f});
+            Check(long190>.11f&&long190<.124f,"190 long frame "+hz190+" Hz mask="+long190);
+        }

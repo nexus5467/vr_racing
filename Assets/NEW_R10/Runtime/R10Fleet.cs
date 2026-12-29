@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Unity.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -348,25 +349,30 @@ namespace VRRacing.Desktop
             view=FindObjectOfType<XrViewDirector>();
             gameObject.AddComponent<R160Quality>().Bind(view);
             ReadRearMaterials();
-            var models=Resources.Load<TextAsset>("R10Kit");
-            using(var b=new BinaryReader(new MemoryStream(models.bytes))){
+            var models=R170Transit.Kit(true);
+            using(var b=new BinaryReader(new MemoryStream(models,false))){
                 skin=Decode(b,"812 body");optics=Decode(b,"Lamp and exhaust");
                 alloy=Decode(b,"R10 forged wheel");caliper=Decode(b,"Caliper");piping=Decode(b,"CoachTrim");tyreSkin=Decode(b,"Tyre");pane=Decode(b,"RearPane");wells=Decode(b,"Arch lining");
                 units=Decode(b,"R11 lamp cassette");grille=Decode(b,"R11 radiator grille");
                 if(b.BaseStream.Position!=b.BaseStream.Length)throw new InvalidDataException("R11 geometry length");
             }
-            Resources.UnloadAsset(models);
-            var maps=Resources.Load<TextAsset>("R10Reflections");
+            var maps=R170Transit.TakeReflections();
             environmentMap=new Texture2DArray(160,160,sites.Length*6,TextureFormat.RGBA32,true,false){
                 name="R10 circuit",filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Clamp};
-            var payload=maps.bytes;
-            using(var b=new BinaryReader(new MemoryStream(payload))){
-                for(int i=0;i<sites.Length;i++){
-                    sites[i]=new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
-                    for(int k=0;k<6;k++){
-                        environmentMap.SetPixelData(payload,0,6*i+k,(int)b.BaseStream.Position);
-                        b.BaseStream.Position+=160*160*4;
-                    }
+            // A slice starts after one packed float3 per site. Retain no
+            // alias after Apply, and avoid copying the 10 MB atlas to the GC heap.
+            var payload=maps.GetData<byte>();
+            const int faceBytes=160*160*4;
+            if(payload.Length!=sites.Length*(12+6*faceBytes))throw new InvalidDataException("reflection atlas length");
+            var floats=payload.Reinterpret<float>(1);
+            int offset=0;
+            for(int i=0;i<sites.Length;i++){
+                int p=offset/4;
+                sites[i]=new Vector3(floats[p],floats[p+1],floats[p+2]);
+                offset+=12;
+                for(int k=0;k<6;k++){
+                    environmentMap.SetPixelData(payload,0,6*i+k,offset);
+                    offset+=faceBytes;
                 }
             }
             environmentMap.Apply(true,true);Resources.UnloadAsset(maps);

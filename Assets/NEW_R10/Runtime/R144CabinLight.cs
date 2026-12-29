@@ -35,6 +35,7 @@ namespace VRRacing.Desktop
         R08Passage port;
         R11Companion ocean;
         static readonly int Wake=Shader.PropertyToID("_R145Wake");
+        static readonly int Plume=Shader.PropertyToID("_R190Plume");
         static readonly int Scatter=Shader.PropertyToID("_R145Scatter");
         Transform car;
         XrViewDirector view;
@@ -168,9 +169,21 @@ namespace VRRacing.Desktop
             }
             var shadow=Vector4.zero;
             var glow=Vector3.zero;
+            var plume=Vector4.zero;
             if(sea && ocean && ocean.InWater){
                 shadow=ocean.Wake;glow=ocean.Scatter;
                 float shade=shadow.w;
+                // R14.50. Integrate water depth and the angle of incidence
+                // through the roof. Retain lateral illumination under the body.
+                float dense=Ramp(9,101,-pos.y);
+                float top=Mathf.Clamp01(shadow.y);
+                float attenuation=.94f-.29f*dense+.09f*top;
+                glow=Vector3.Scale(glow,new Vector3(attenuation*(1-.39f*dense),
+                                                   attenuation,attenuation+.09f*dense));
+                if(R160Quality.Tier>0 && glow.sqrMagnitude>.000001f){
+                    var world=car.TransformDirection(new Vector3(shadow.x,shadow.y,shadow.z));
+                    plume=new Vector4(world.x,world.y,world.z,Mathf.Clamp01((glow.y+glow.z)*4f));
+                }
                 // The broad penumbra suppresses both light from above and water
                 // caustics. The moving side light is added after this attenuation.
                 fill*=1-.53f*shade;
@@ -183,7 +196,7 @@ namespace VRRacing.Desktop
                 float side=Mathf.Clamp(shadow.x,-1,1)*strength;
                 left=Mathf.Clamp01(left-.20f*side);
                 right=Mathf.Clamp01(right+.20f*side);
-                fill+=glow*(.096f+.048f*shade);
+                fill+=glow*(.096f+.048f*shade+.028f*top);
                 local=local*(1-.7f*shade)+glow*(open?.18f:.134f);
             }
             float night=R171Event.City;
@@ -218,6 +231,7 @@ namespace VRRacing.Desktop
                 fill+=new Vector3(.018f,.012f,.006f)*silver;
                 local+=new Vector3(.038f,.019f,.007f)*quayBlend;
             }
+            Shader.SetGlobalVector(Plume,plume);
             Shader.SetGlobalVector(Wake,shadow);
             Shader.SetGlobalVector(Scatter,new Vector4(glow.x,glow.y,glow.z,0));
             sky=Vector4.Lerp(sky,new Vector4(fill.x,fill.y,fill.z,roof),blend);
@@ -238,6 +252,7 @@ namespace VRRacing.Desktop
         }
         void OnDisable(){
             Shader.SetGlobalVector(RouteKey,Vector4.zero);Shader.SetGlobalVector(Journey,Vector4.zero);
+            Shader.SetGlobalVector(Plume,Vector4.zero);
             Shader.SetGlobalVector(Wake,Vector4.zero);Shader.SetGlobalVector(Scatter,Vector4.zero);
             Shader.SetGlobalVector(Sky,Clear);Shader.SetGlobalVector(Bounce,new Vector4(0,0,0,1));
             Shader.SetGlobalVector(Source,Vector4.zero);Shader.SetGlobalVector(Beam,Vector4.zero);

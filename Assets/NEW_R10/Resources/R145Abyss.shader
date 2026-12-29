@@ -76,6 +76,36 @@ Shader "VRRacing/NEW_R145/Leviathan"
      float floorMask=(u<.28 && v>.806)?
                 smoothstep(.043,.085,abs(u-.149))*smoothstep(.809,.856,v):0;
      tooth188=(lower || upper)?1:-max(roof,floorMask);
+     // R14.50. The moulded collars share the original sixteen UV islands.
+     // Reuse the existing signed varying. Values above 1 store the root.
+     [branch] if((lower || upper) && _Water145.w<.5){
+      float2 coord=float2(u,v), centre;
+      float invRadius;
+      if(lower){
+       float ax=abs(u-.149);
+       coord.x=ax;
+       centre=ax<.031?float2(.0199,.788):ax<.061?float2(.0454,.777):float2(.0776,.793);
+       invRadius=ax<.031?139:ax<.061?108:146;
+      }else{
+       bool port=u<.558;
+       bool rear=u<.519 || u>.594;
+       if(rear){
+        centre=port?(v<.612?float2(.5084,.5936):float2(.5005,.6336)):
+                    (v<.612?float2(.6102,.5909):float2(.6139,.6339));
+        invRadius=72;
+       }else if(v<.618){
+        centre=port?float2(.5364,.6026):float2(.5815,.6032);
+        invRadius=102;
+       }else if(v<.654){
+        centre=port?float2(.5344,.6343):float2(.5802,.6321);
+        invRadius=78;
+       }else{
+        centre=port?float2(.5349,.6755):float2(.5831,.6765);
+        invRadius=74;
+       }
+      }
+      tooth188+=smoothstep(.53,1.04,length(coord-centre)*invRadius);
+     }
     }
     o.bands=float4(swell*swell,.5+.5*sin(.59*rhythm+lengthwise*.021),ripple,tooth188);
     return o;
@@ -206,6 +236,15 @@ Shader "VRRacing/NEW_R145/Leviathan"
      ivory+=float3(.11,.15,.155)*rim+float3(.27,.35,.39)*reflected*reflected;
      plate=lerp(plate,.19*plate+ivory,enamel);
      glow*=1-.95*enamel;
+     // The tooth shoulder gradually loses the cool enamel and picks up
+     // the darker colour of adjacent wet tissue. No new texture reads.
+     float collar=saturate(i.bands.w-1)*close;
+     float root=smoothstep(.16,.83,collar);
+     float3 dentin=float3(.058,.028,.041)+.25*plate;
+     plate=lerp(plate,dentin,root*.85);
+     plate+=float3(.077,.125,.139)*collar*reflected;
+     float ridge=detail185*cavity*saturate(.36+.77*crest189);
+     plate+=float3(.052,.022,.037)*ridge*(.49+highlight);
     }
     [branch] if(_Lens186>.5){
      float nearEye=1-smoothstep(66,168,metres);
@@ -255,6 +294,10 @@ Shader "VRRacing/NEW_R145/Leviathan"
        specUV*=float2(6.8,12);
        float glint=saturate(1-dot(specUV,specUV))*(1-smoothstep(.04,.15,aa));
        float3 shield=filmLight+float3(.58,.76,.79)*glint*glint;
+       // A narrow, irregular contact edge behind the raised corneal dome.
+       float meniscus=1-smoothstep(.028,.114+aa,abs(r-.894));
+       shield+=float3(.046,.087,.109)*meniscus*saturate(ray.y+.28);
+       glow*=1-.34*meniscus*focus;
        float arc=1-smoothstep(.034,.15+aa,abs(r-.71));
        shield+=float3(.095,.21,.23)*arc*saturate(.41-disc.y)*(.35+.65*sky);
        plate=lerp(plate,plate*(.38-.346*pupil)+shield+float3(.002,.005,.009),focus*iris);
@@ -264,7 +307,10 @@ Shader "VRRacing/NEW_R145/Leviathan"
     // Only the water between this surface and the eye contributes. Extinction increases
     // with dive depth, with longer blue transmission than red and a softer emissive falloff.
     float d=max(0,metres-8)*max(.0038,_Fog145.w);
-    float extinction=d*(.35+.09*depth+.183*d);
+    // Extinction integrates the emitter and eye depths. A high fin has
+    // a shorter path through dense water than the submerged underside.
+    float column=.5*(depth+saturate(-i.pos.y*.01111));
+    float extinction=d*(.35+.09*column+.183*d);
     float3 transmittance=exp2(-float3(2.11,1.16,1.05)*extinction);
     float3 lightPath=exp2(-float3(1.73,.88,.78)*extinction);
     float upward=saturate(.42-view.y*.54);

@@ -62,15 +62,14 @@ namespace VRRacing.Desktop
             if(work==null){
                 if(dist>64f||Time.unscaledTime<ready)return;
                 if(SystemInfo.graphicsMemorySize<4096||!SystemInfo.supportsComputeShaders){failed=true;return;}
-                var kit=Resources.Load<TextAsset>("R10Kit");
-                if(!kit){failed=true;return;}
+                var kit=R170Transit.Kit();
+                if(kit==null){failed=true;return;}
                 var chassis=anchor.GetChild(0);
                 var w=hall.Book.cars[0].wheels;
                 var skin=Resources.Load<TextAsset>("R174Studio");
                 var plate=Resources.Load<TextAsset>("R155AeroData");
-                work=new Worker(kit.bytes,skin?skin.bytes:null,plate?plate.bytes:null,
+                work=new Worker(kit,skin?skin.bytes:null,plate?plate.bytes:null,
                     transform.worldToLocalMatrix*chassis.localToWorldMatrix,(Vector3[])w.Clone());
-                Resources.UnloadAsset(kit);
                 Mask=new Texture2D(W,H,TextureFormat.RGBA32,false,true){name="812 stone visibility",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
                 Shader.SetGlobalTexture(Field,Mask);
                 Debug.Log("R173 RT preparing hardware query");

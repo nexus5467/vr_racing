@@ -1,0 +1,67 @@
+        struct PriorRoadResponse
+        {
+            bool sampled;
+            float previousSpeed, stamp, acceleration, grade, hold;
+            public float PitchRelief { get; private set; }
+            public float Next(float speed, float pitch, float steer, float time, float dt, float previous)
+            {
+                float elapsed = time - stamp;
+                if (!sampled || elapsed < 0f || elapsed > .12f)
+                {
+                    sampled = true;
+                    grade = pitch;
+                    previousSpeed = speed;
+                    stamp = time;
+                    acceleration = hold = 0f;
+                }
+                else if (elapsed > .0001f)
+                {
+                    float rate = (speed - previousSpeed) / elapsed;
+                    previousSpeed = speed;
+                    stamp = time;
+                    if (Mathf.Abs(rate) > 24f) rate = 0f;
+                    acceleration += (rate - acceleration) * (1f - Mathf.Exp(-elapsed * 10f));
+                }
+                // Pass sustained grades, attenuate only sharp pitch transients.
+                grade += Mathf.DeltaAngle(grade, pitch) * (1f - Mathf.Exp(-dt * 6.5f));
+                float moving = Mathf.InverseLerp(2f,9f,speed);
+                PitchRelief = Mathf.Clamp(Mathf.DeltaAngle(pitch,grade),-2f,2f) * .72f * moving;
+                float longitudinal = Mathf.InverseLerp(3.5f,10f,Mathf.Abs(acceleration)) * moving * .38f;
+                float target = Mathf.Max(steer,longitudinal);
+                // Keep the peripheral anchor through the brief zero crossing
+                // of an S-bend. Decay gently, then clear the pass on exit.
+                // NEW R14.48. Start the peripheral anchor a little earlier
+                // for a loaded, fast bend. Retain it during the short gap
+                // between locks. Speed on its own never raises the mask.
+                float fastBend = Mathf.InverseLerp(22f,40f,speed) *
+                                 Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.12f,.68f,steer));
+                if (target >= previous && target > .1f)
+                    hold = Mathf.Lerp(.115f,.21f,Mathf.InverseLerp(.2f,.8f,steer)) + .08f*fastBend;
+                else hold = Mathf.Max(0f,hold-dt);
+                float attack = 4.4f + 1.2f*fastBend;
+                float rateLimit = target > previous ? attack : hold > 0f ? .12f : Mathf.Lerp(.64f,1.6f,Mathf.InverseLerp(0f,.22f,previous));
+                return Mathf.MoveTowards(previous,target,dt*rateLimit);
+            }
+        }
+        static void Compare()
+        {
+            foreach(int hz in new[]{60,72,90,120,144}){
+                float dt=1f/hz,before=0,after=0,min0=1,min1=1,p0=0,p1=0,d0=0,d1=0;
+                PriorRoadResponse a=default;
+                RoadResponse b=default;
+                for(int i=0;i<=hz*4;i++){
+                    float time=i*dt;
+                    float bend=time<.5f?.95f:time>=.8f&&time<1f?.72f:time>=1.3f&&time<1.5f?.95f:0f;
+                    float pitch=time<.4f?0f:time<.55f?-4f:time<.72f?4f:0f;
+                    before=a.Next(38f,pitch,bend,time,dt,before);
+                    after=b.Next(38f,pitch,bend,time,dt,after);
+                    d0=Math.Max(d0,Math.Abs(a.PitchRelief-p0)/dt);
+                    d1=Math.Max(d1,Math.Abs(b.PitchRelief-p1)/dt);
+                    p0=a.PitchRelief;p1=b.PitchRelief;
+                    if(time>.5f&&time<1.3f){min0=Math.Min(min0,before);min1=Math.Min(min1,after);}
+                }
+                float f0=a.Next(38f,0f,1f,4.05f,.05f,0f), f1=b.Next(38f,0f,1f,4.05f,.05f,0f);
+                Check(min1>min0&&d1<d0&&f1<f0,"190 comparison "+hz+" Hz min="+min0+" to "+min1+
+                      " correctionDps="+d0+" to "+d1+" longFrame="+f0+" to "+f1);
+            }
+        }

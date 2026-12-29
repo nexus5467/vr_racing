@@ -677,7 +677,7 @@ namespace VRRacing.OceanTunnel
             var seen=new HashSet<Material>();
             var unique=new HashSet<string>();
             var slots=new List<Material>(6);
-            int step=0,n=0,rearSubmitted=0;
+            int step=0,n=0,rearSubmitted=0,particles=0;
             Camera mirror=null;
             var fleet=VRRacing.Desktop.R10Fleet.Instance;
             var mesh=new Mesh{name="R171 reef pipeline primer"};
@@ -686,6 +686,7 @@ namespace VRRacing.OceanTunnel
             mesh.normals=new[]{Vector3.up,Vector3.up,Vector3.up};
             mesh.tangents=new[]{new Vector4(1,0,0,1),new Vector4(1,0,0,1),new Vector4(1,0,0,1)};
             mesh.uv=new[]{Vector2.zero,Vector2.zero,Vector2.zero};
+            mesh.colors32=new[]{new Color32(255,255,255,0),new Color32(255,255,255,0),new Color32(255,255,255,0)};
             mesh.triangles=new[]{0,1,2};mesh.bounds=new Bounds(Vector3.zero,Vector3.one*.1f);
             mesh.UploadMeshData(true);
             try{
@@ -693,13 +694,14 @@ namespace VRRacing.OceanTunnel
                     if(!root)continue;
                     root.GetComponentsInChildren(true,draws);
                     foreach(var r in draws){
-                        if(!r||(!(r is MeshRenderer)&&!(r is SkinnedMeshRenderer)))continue;
+                        if(!r||(!(r is MeshRenderer)&&!(r is SkinnedMeshRenderer)&&!(r is ParticleSystemRenderer)))continue;
                         if(++step>=180){step=0;yield return null;}
                         if(!race||race.Started||_staggerStarted||!view||!view.ActiveCamera||!mesh||!r)yield break;
                         r.GetSharedMaterials(slots);
                         foreach(var m in slots){
                             if(!m||!seen.Add(m)||!m.shader||!m.shader.isSupported)continue;
                             if(!unique.Add(m.shader.name+"|"+string.Join(";",m.shaderKeywords)))continue;
+                            if(r is ParticleSystemRenderer)particles++;
                             var cam=view.ActiveCamera;
                             var tr=cam.transform;
                             Graphics.DrawMesh(mesh,Matrix4x4.TRS(tr.position+tr.forward*2,tr.rotation,Vector3.one),m,0,cam,0,null,
@@ -727,6 +729,7 @@ namespace VRRacing.OceanTunnel
                     yield return null;
                 }
             }finally{
+                VRRacing.Desktop.R161Trace.End("ocean.particleMaterials",VRRacing.Desktop.R161Trace.Now,particles);
                 VRRacing.Desktop.R161Trace.End("ocean.primed",VRRacing.Desktop.R161Trace.Now,n);
                 VRRacing.Desktop.R161Trace.End("ocean.rearSubmitted",VRRacing.Desktop.R161Trace.Now,rearSubmitted);
                 if(mesh)Destroy(mesh);

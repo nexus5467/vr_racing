@@ -154,6 +154,14 @@ namespace VRRacing.Desktop
             }
             if(!jump&&view.DesktopCockpit && R171Event.City>.5f && (pos-last).sqrMagnitude<.04f&&Vector3.Dot(dir,axis)>.9998f&&Time.unscaledTime-clock<.165f)return;
             if(!jump&&(pos-last).sqrMagnitude<.0036f&&Vector3.Dot(dir,axis)>.9997f&&Time.unscaledTime-clock<.12f)return;
+            // On straight sections, allow the rear view to finish first.
+            // Keep a short age and motion bound, and bypass on cuts or rapid steering.
+            if(!jump&&view.DesktopCockpit&&R164Course.Ready&&R164Course.PlayerStage!=0&&
+               Time.unscaledTime-clock<.079f&&(pos-last).sqrMagnitude<10.24f&&
+               Vector3.Dot(dir,axis)>.995f){
+                var fleet=R10Fleet.Instance;
+                if(fleet&&fleet.RearUpdated)return;
+            }
             reuse=!jump&&Vector3.Dot(dir,axis)>.978f&&(pos-last).sqrMagnitude<9f&&Time.unscaledTime-clock<.18f;
             frame=Time.frameCount;clock=Time.unscaledTime;
             busy=true;
