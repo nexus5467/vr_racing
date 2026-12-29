@@ -48,6 +48,8 @@ namespace VRRacing.OceanTunnel
         // Read by the secondary camera on this frame only. Never hold a
         // scene object across restarts or postpone a mandatory activation.
         internal static int ChangeFrame {get;private set;}=-1;
+        internal int QuietFrames192 {get;private set;}
+        bool quiet192;
         internal int RetiredScenery {get;private set;}
         internal int RecentStarts {get;private set;}
         internal int RecentStops {get;private set;}
@@ -166,7 +168,13 @@ namespace VRRacing.OceanTunnel
             if(_seen && Time.time<_nextCheckTime){
                 if((pPos-_lastCheck).sqrMagnitude<24f*24f){
                     if(_crossingCount>0) VisitOne(pPos);
-                    if(_leaveCount>0&&LastChangeFrame!=Time.frameCount) DrainOne(pPos);
+                    if(_leaveCount>0&&LastChangeFrame!=Time.frameCount){
+                        // Only delay a distant departure once. Entries keep
+                        // priority, and Tick still rechecks the authored bound.
+                        if(!quiet192 && (LastChangeFrame+1==Time.frameCount || Time.unscaledDeltaTime>.01667f)){
+                            quiet192=true;QuietFrames192++;
+                        }else {quiet192=false;DrainOne(pPos);}
+                    }else quiet192=false;
                     return;
                 }
                 FastChecks++;

@@ -1,0 +1,9 @@
+run,warmup,hall_s,first_render_ms,engine_elapsed_s,pre_context_ms,source
+1,OFF,0,2971.745,9.1102,2872.149,Real192UHDCheckColdHighNightPark.txt
+2,ON,2.3783,35.677,7.1455,0.518,Real192UHDCheckHighNightPark.txt
+3,ON,2.2369,34.914,6.9657,0.439,Real192UHDCheckWarmBHighNightPark.txt
+4,OFF,0,2497.457,7.3805,2394.332,Real192UHDCheckColdBHighNightPark.txt
+5,OFF,0,2199.657,6.8433,2109.821,Real192UHDCheckColdCHighNightPark.txt
+6,ON,2.3854,36.957,7.1169,1.182,Real192UHDCheckWarmCHighNightPark.txt
+median,OFF,0,2497.457,7.3805,2394.332,
+median,ON,2.3783,35.677,7.1169,0.518,

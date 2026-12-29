@@ -220,9 +220,13 @@ Shader "VRRacing/NewR10/Street" {
     float3 transmit=0;
     [branch] if(k==7||k==9||k==11||k==21||k==25){
      float2 layer=float2(p.x+.62*p.z,p.y+.49*p.z+.22*p.x);
-     float clump=StreetNoise(layer*2.7);
+     // NEW R14.52. Filter the branch pattern in the distance
+     // independently from the leaf grain. Reuse the two noise layers.
+     float layerSpread=max(length(ddx(layer)),length(ddy(layer)));
+     float leafDetail=1-smoothstep(.034,.10,layerSpread);
+     float clump=lerp(.50,StreetNoise(layer*2.7),1-smoothstep(.16,.46,layerSpread));
      float detail=.5;
-     [branch] if(d<62)detail=lerp(.5,StreetNoise(layer*13.8),1-smoothstep(17,62,d));
+     [branch] if(d<62 && leafDetail>.01)detail=lerp(.5,StreetNoise(layer*13.8),leafDetail*(1-smoothstep(17,62,d)));
      float canopy=saturate(tone*.73+n.y*.19+clump*.31);
      float3 low=k==11 ? float3(.016,.046,.034) : float3(.028,.058,.029);
      float3 tip=k==9 ? float3(.204,.283,.086) :
@@ -244,6 +248,9 @@ Shader "VRRacing/NewR10/Street" {
      col*=.71+.35*crown+.19*bud;
      transmit*=.42+.76*crown+.33*bud;
      col+=lerp(float3(.064,.057,.006),float3(.024,.048,.027),pine)*bud*crown;
+     float sheltered=(1-crown)*saturate(.95-clump+.2*pine);
+     col*=1-.16*sheltered;
+     transmit*=1-.38*sheltered;
      tone=.49;
     }
     [branch] if(k==15||k==18||k==19){
@@ -268,7 +275,9 @@ Shader "VRRacing/NewR10/Street" {
      col*=(.84+.25*grain)*(.94+.14*wash);
      if(k==18 && i.uv.y>=0){
       float joint=PaverJoint(uv/float2(1.27,.94),.019);
-      col*=1-.21*joint*(1-smoothstep(28,82,d));
+      float apronWet=saturate(_R146Atlas.w);
+      col*=1-(.21+.09*apronWet)*joint*(1-smoothstep(28,82,d));
+      col*=1-.09*apronWet*(1-wash);
      }
     }
     [branch] if(k==10||k==20){
@@ -281,11 +290,15 @@ Shader "VRRacing/NewR10/Street" {
      float2 grain=float2(p.x*.083-p.z*.065,p.y*.135+p.z*.073);
      float mass=StreetNoise(grain*.78), chips=StreetNoise(grain*8.6);
      float bed=p.y*.31+.044*p.x-.037*p.z+mass*1.25;
+     float chipFade=1-smoothstep(.34,1.15,fwidth(bed));
+     chips=lerp(.5,chips,chipFade);
      float seam=abs(sin(bed+chips*.27));
-     float rock=1-.22*(1-smoothstep(.02,.19+fwidth(bed),seam));
+     float rock=.977+chipFade*(.023-.22*(1-smoothstep(.02,.19+fwidth(bed),seam)));
      col=lerp(float3(.127,.145,.144),float3(.282,.235,.178),mass)*rock*(.65+.41*chips);
      float green=smoothstep(.47,.86,n.y*.59+mass*.41+chips*.12);
+     float shelf=smoothstep(.12,.56,n.y)*smoothstep(.54,.89,.44*chips+.56*mass);
      col=lerp(col,float3(.088,.126,.065),green);
+     col=lerp(col,float3(.101,.118,.070)*(.78+.36*chips),.38*shelf);
     }
     [branch] if(i.uv.y<0&&d<108){
      float nearCity=R160Range(d)*(1-smoothstep(78,108,d));

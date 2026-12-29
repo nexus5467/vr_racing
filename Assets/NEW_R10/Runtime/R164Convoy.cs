@@ -365,6 +365,7 @@ namespace VRRacing.Desktop
             public bool counter;
             public int original,section;
             public float rememberUntil;
+            public bool sawGap;
         }
         readonly Racecraft[] craft=new Racecraft[7];
         public int DriftChallenges {get;private set;}
@@ -410,6 +411,10 @@ namespace VRRacing.Desktop
 
         // NEW R14.51. Look for two clear outside strips around the player.
         // Evaluate once per pack step, never open a shared contact/shove plan.
+        // A wait is one continuous delayed opening, not one physics tick.
+        // ExitReads counts committed player re-attacks after unloading in town.
+        public int PincerWaits {get;private set;}
+        public int ExitReads {get;private set;}
         public int PincerStarts {get;private set;}
         public int PincerOverlaps {get;private set;}
         public int PincerBreaks {get;private set;}
@@ -419,14 +424,38 @@ namespace VRRacing.Desktop
         public int RepassWins {get;private set;}
         int wingL=-1,wingR=-1;
         float pairClock,pairRest;
-        bool met;
+        bool met,waiting;
+        // Each driver budgets only part of its available acceleration for the approach.
+        static float Pickup(Pace a)=>(a.style==1?1.94f:a.style==2?1.73f:1.49f)*(1-a.weatherRisk);
+        float WingETA(int i,float speed){
+            float behind=PlayerProgress-craft[i].station;
+            if(behind<=3.35f)return 0;
+            var a=cars[i];
+            float closing=a.speed-speed+Pickup(a)*.71f;
+            return closing<=.04f?10:(behind-3.35f)/closing;
+        }
+        bool SameWindow(int l,int r,float speed,float s){
+            float lt=WingETA(l,speed),rt=WingETA(r,speed);
+            float arrive=Mathf.Max(lt,rt);
+            if(arrive>3.1f||arrive>.3f&&speed<14.5f)return false;
+            if(arrive<.15f)return true;
+            // If the front runner would have cleared before its teammate arrives,
+            // wait for another opening. Neither driver brakes for the formation.
+            int early=lt<rt?l:r;
+            float first=craft[early].station-PlayerProgress+(cars[early].speed-speed)*arrive;
+            if(first>2.75f||first< -7.4f)return false;
+            float distance=Mathf.Clamp(speed*arrive,7f,54f);
+            float before=R164Course.SpeedLimit(s+.5f*distance);
+            float after=R164Course.SpeedLimit(s+distance);
+            return Mathf.Min(before,after)>Mathf.Max(11f,speed*.74f);
+        }
         bool FreeWing(int id,float s,float px,float v,bool open){
             if(id<0||id>=field)return false;
             var a=cars[id];
             ref var m=ref craft[id];
             float lead=m.station-PlayerProgress;
             if(a.air||a.portal||a.skidTime>0||a.impactLock>0||a.scuff>0||
-               m.attack>0||m.retry||m.pursuit>0||m.recover>0||m.impact||a.tow.state!=0||
+               m.attack>0||m.retry||m.pursuit>0||m.recover>0||m.defending||m.cover>0||m.impact||a.tow.state!=0||
                a.tow.cover>0||a.shield>0||a.yieldTime>0||a.weatherRisk>=.50f||
                a.speed<11||lead< -19||lead>(open?2.4f:6.6f))return false;
             float span=Mathf.Abs(a.lateral-px);
@@ -462,7 +491,7 @@ namespace VRRacing.Desktop
                 wingL=wingR=-1;pairClock=0;pairRest=7.5f;return;
             }
             pairRest=.21f;
-            if(!safe)return;
+            if(!safe){waiting=false;return;}
             int left=-1,rightId=-1;
             for(int i=0;i<field;i++){
                 if(!FreeWing(i,s,x,speed,true))continue;
@@ -471,7 +500,12 @@ namespace VRRacing.Desktop
                 }else if(rightId<0||craft[i].station>craft[rightId].station)rightId=i;
             }
             if(left<0||rightId<0||Mathf.Abs(craft[left].station-craft[rightId].station)>9||
-               Mathf.Min(craft[left].station,craft[rightId].station)>PlayerProgress-2.8f)return;
+               Mathf.Min(craft[left].station,craft[rightId].station)>PlayerProgress-2.8f){waiting=false;return;}
+            if(!SameWindow(left,rightId,speed,s)){
+                if(!waiting)PincerWaits++;
+                waiting=true;return;
+            }
+            waiting=false;
             wingL=left;wingR=rightId;met=false;pairClock=3.75f;PincerStarts++;
         }
         void HoldWings(Pace a,float side,float lead,float road,float cap,bool occupied,
@@ -484,8 +518,12 @@ namespace VRRacing.Desktop
             aim=dir<0?Mathf.Min(aim,a.lateral):Mathf.Max(aim,a.lateral);
             if(met||lead> -1.3f||rate<baseRequest-.01f||rate<a.speed-.45f||a.battle>0||
                a.corner.shown||a.yieldTime>0||a.draft>0||a.lift>0||a.scuff>0)return;
-            float t=Ramp(0,.6f,3.75f-pairClock)*Ramp(0,.48f,pairClock);
-            float room=1.94f*(1-a.weatherRisk)*Ramp(1.3f,5,-lead)*t;
+            float rise=a.style==1?.46f:a.style==2?.63f:.77f;
+            float t=Ramp(0,rise,3.75f-pairClock)*Ramp(0,.48f,pairClock);
+            int other=a.number==wingL?wingR:wingL;
+            float ahead=craft[a.number].station-craft[other].station;
+            float sync=1-.8f*Ramp(.8f,3.2f,ahead);
+            float room=Pickup(a)*Ramp(1.3f,5,-lead)*t*sync;
             float limit=Mathf.Min(cap,road*1.087f);
             rate+=Mathf.Max(0,Mathf.Min(limit-rate,room));
         }
@@ -503,16 +541,28 @@ namespace VRRacing.Desktop
             }
             float d=(id<0?PlayerProgress:craft[id].station)-a.s;
             if(d< -5.3f||d>36){m.rememberUntil=0;return;}
+            // A missed attack can leave cars running on two completely separate
+            // city strips. Remember a proper deficit before considering the exit.
+            if(clear&&d>=2.8f&&d<=10.5f)m.sawGap=true;
+            if(d<0)m.sawGap=false;
+            bool exit=stage==0&&id<0&&!m.loser&&m.sawGap;
             if(!clear||Level==0||m.recover>0||m.retry||m.pursuit>0||m.coast>0||
                m.defending||m.cover>0||a.rest>0||a.yieldTime>0||a.lift>0||a.draft>0||
                a.speed<12||a.tow.state!=0||a.tow.cover>0||!FreshCorner(a,id,s)||ExitClaimed(id)||
-               s>=R164Course.End(stage)-95||d<2.8f||d>10.5f||a.weatherRisk>=.48f)return;
+               s>=R164Course.End(stage)-95||d<(exit?1.25f:2.8f)||d>10.5f||a.weatherRisk>=.48f)return;
             if(id>=0&&(craft[id].attack>0||cars[id].tow.state!=0||cars[id].scuff>0))return;
             float span=Mathf.Abs(id<0?side:a.lateral-cars[id].lateral);
             float dv=a.speed-(id<0?playerSpeed:cars[id].speed);
             if(span<3.62f||span>11||dv<-.45f||dv>6.5f||
                d+5.3f>(Mathf.Min(dv,3)+(stage==0?2.10f:3.54f))*3.9f||
                !Corridor(a,-2,a.lateral,a.s-PlayerProgress,side,playerSpeed,.84f))return;
+            if(exit){
+                float load=Mathf.Abs(CornerBend(a,s))*a.speed*a.speed;
+                float ceiling=a.style==1?5.1f:a.style==2?4.5f:3.8f;
+                if(playerSpeed<9f||span<4.45f||load>ceiling*(1-.46f*a.weatherRisk)||dv<.25f||
+                   Mathf.Abs(Vector3.Dot(body.velocity,R164Course.Right(s)))>2.1f)return;
+                ExitReads++;
+            }
             m.rival=id;m.counter=true;m.rememberUntil=0;m.bend=m.paired=m.driven=false;
             m.attack=4.4f;m.assessedExit=true;
             a.rest=Mathf.Max(a.rest,m.attack);a.tow.lockout=Mathf.Max(a.tow.lockout,m.attack);
@@ -586,7 +636,7 @@ namespace VRRacing.Desktop
                a.skidTime>0||a.impactLock>0||a.weatherRisk>=.57f||a.tow.state!=0||
                a.battle>0||a.shield>0||driftComfort||ComfortProtected||
                !R164Course.ValidRun||R164Course.Relocated)return;
-            m.rememberUntil=a.s+Cloud+1350f;m.original=target;m.section=R164Course.Stage(a.s+Cloud);
+            m.rememberUntil=a.s+Cloud+1350f;m.original=target;m.sawGap=false;m.section=R164Course.Stage(a.s+Cloud);
             m.chaseTarget=target;m.loser=lost;m.retry=true;m.following=false;
             m.coast=0;m.recover=2.4f;m.waitClear=2.2f;
             m.defending=false;m.cover=0;
@@ -655,7 +705,7 @@ namespace VRRacing.Desktop
             if(!m.impact&&Mathf.Abs(gap)<24f&&a.skidTime<=0&&a.impactLock<=0&&
                !a.air&&!a.portal&&!driftComfort&&!ComfortProtected&&!R164Course.Relocated&&
                R164Course.ValidRun&&(m.rival<0||!cars[m.rival].portal&&cars[m.rival].impactLock<=0)){
-                m.original=m.rival;m.rememberUntil=a.s+Cloud+1350f;
+                m.original=m.rival;m.sawGap=false;m.rememberUntil=a.s+Cloud+1350f;
                 m.section=R164Course.Stage(a.s+Cloud);m.loser=false;
             }
             // Only try again after a genuine lost opportunity. A driver on
@@ -757,7 +807,12 @@ namespace VRRacing.Desktop
                 float dv=a.speed-b.speed;
                 if(dv<-.32f||dv>6.6f||gap+5.3f>(Mathf.Min(2.6f,dv)+3.35f)*3.80f)continue;
                 if(ExitClaimed(j)||!FreshCorner(a,j,s))continue;
-                float cost=gap-dv*1.15f+(k2*(a.lateral-b.lateral)<0?.7f:0);
+                // Fighters commit to a closing rival, late-apex drivers
+                // prefer a radius advantage. Cautious drivers favour room.
+                float closingWeight=a.style==1?1.42f:a.style==2?1.12f:.93f;
+                float outside=a.style==2?1.25f:a.style==1?.46f:.72f;
+                float cost=gap-dv*closingWeight+(k2*(a.lateral-b.lateral)<0?outside:0);
+                if(a.style==0)cost+=Mathf.Max(0,4.9f-span)*.64f;
                 if(cost<best){best=cost;choice=j;}
             }
             if(choice<0||!Corridor(a,-2,a.lateral,playerGap,side,humanSpeed,.88f))return;
@@ -856,6 +911,15 @@ namespace VRRacing.Desktop
                     FinishAttempt(a,ref m,blocked||gap<=5.3f,gap);
                 else m.attack-=dt;
             }
+            // NEW R14.52. Do not bid for a different exit halfway through
+            // an active wing approach. Braking, following, reservations,
+            // impact recovery and the next per-step abort check still run.
+            if(clear&&pairClock>0&&(a.number==wingL||a.number==wingR)&&
+               m.attack<=0&&m.pursuit<=0&&!m.retry&&!m.defending&&m.cover<=0){
+                m.drifting=a.corner.shown;
+                m.pause=Mathf.Max(0,m.pause-dt);
+                return;
+            }
             CounterRun(a,s,stage,side,playerSpeed,clear,dt);
             // Re-assess once as the slide unwinds. A clear exit can
             // appear after turn-in without starting a second timed attempt.
@@ -870,6 +934,8 @@ namespace VRRacing.Desktop
                 bool defend=false;
                 for(int j=-1;j<field;j++){
                     if(j==a.number)continue;
+                    // Do not use a generic drift pass to bypass the scheduled exit.
+                    if(j<0&&stage==0&&m.original==j&&m.rememberUntil>s&&m.sawGap&&!m.loser)continue;
                     var b=j<0?null:cars[j];
                     if(j<0?R164Course.Relocated:b.portal||b.air||b.skidTime>0)continue;
                     float span=Mathf.Abs(j<0?side:a.lateral-b.lateral);
@@ -937,8 +1003,8 @@ namespace VRRacing.Desktop
         void SetGrid(float metres,Vector3 local){
             System.Array.Clear(craft,0,craft.Length);
             System.Array.Clear(nextCorner,0,nextCorner.Length);
-            wingL=wingR=-1;pairClock=pairRest=0;met=false;
-            PincerStarts=PincerOverlaps=PincerBreaks=RepassStarts=RepassWins=MissRepassStarts=MissRepassWins=0;
+            wingL=wingR=-1;pairClock=pairRest=0;met=waiting=false;
+            PincerWaits=ExitReads=PincerStarts=PincerOverlaps=PincerBreaks=RepassStarts=RepassWins=MissRepassStarts=MissRepassWins=0;
             MissedChaseDrives=PairHolds=RecoveryLifts=0;
             ChaseStarts=ChaseStops=ChaseDrives=LostLeadStarts=LostLeadGains=LinkedChallenges=ImpactStops=0;
             DriftExitsDriven=DriftAborts=ChaseGains=0;PeakChaseGain=0;

@@ -59,6 +59,7 @@ namespace VRRacing
         // samples (including re-seating / portals). Never use eye velocity.
         struct RoadResponse
         {
+            internal float settle192;
             bool sampled;
             float previousSpeed, stamp, acceleration, grade, hold;
             float reliefRate;
@@ -91,7 +92,7 @@ namespace VRRacing
                 // a contact or a quick reversal. The actual head pose is
                 // never a filter input. Do not coast through zero on recovery.
                 float fast = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(22f,34f,speed));
-                float pitchWeight=Mathf.Max(fast,Mathf.Clamp01(transient*2.4f));
+                float pitchWeight=Mathf.Max(fast,Mathf.Clamp01(Mathf.Max(transient,settle192)*2.4f));
                 if (pitchWeight > 0f && dt > 0f)
                 {
                     float delta = desired - PitchRelief;
@@ -136,7 +137,8 @@ namespace VRRacing
         // force, translation or yaw offset is added by this filter.
         internal struct Transients191
         {
-            float stop, hit, chain, carry;
+            float stop, hit, chain, carry, cooldown192, driftMemory192, blendRate192;
+            internal float Recovery192 {get;private set;}
             bool touching;
             internal float Support {get;private set;}
             internal float Step(float dt,float speed,float brake,bool contact,bool drift,float turn)
@@ -147,17 +149,35 @@ namespace VRRacing
                 float moving=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(3f,15f,speed));
                 float pressure=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.38f,.92f,brake));
                 stop=Mathf.MoveTowards(stop,.46f*pressure*moving,t*(pressure>.5f?2.8f:1.18f));
-                if(contact&&!touching&&speed>4f)hit=.6f*Mathf.Max(.45f,moving);
-                else hit=Mathf.Max(0f,hit-dt*.98f);
+                // NEW R14.52. Multiple contacts with one wall are a single
+                // cue. Resume a quiet exit even if the tyres are still rubbing.
+                cooldown192=Mathf.Max(0,cooldown192-dt);
+                if(contact&&!touching&&speed>4f&&cooldown192<=0){
+                    hit=.6f*Mathf.Max(.45f,moving);
+                    cooldown192=.64f;
+                }else hit=Mathf.Max(0f,hit-dt*.98f);
+                // Release the seat pitch damper later than the impact cue.
+                // This keeps the rebound out of the second steering input.
+                Recovery192=Mathf.MoveTowards(Recovery192,hit>.12f?hit:0f,t*(hit>Recovery192?3.2f:.86f));
                 touching=contact;
                 if(drift && turn>.33f && speed>9f) {
-                    chain=.32f;
-                    carry=Mathf.Clamp(turn*.84f,.32f,.63f);
+                    driftMemory192=Mathf.Min(.24f,driftMemory192+dt);
+                    chain=.32f+driftMemory192*.5f;
+                    carry=Mathf.Max(Mathf.Clamp(turn*.84f,.32f,.63f),carry-.75f*t);
                 }
-                else chain=Mathf.Max(0f,chain-dt);
+                else {
+                    chain=Mathf.Max(0f,chain-dt);
+                    driftMemory192=Mathf.Max(0f,driftMemory192-dt*.66f);
+                    if(chain<=0f)carry=0f;
+                }
                 float link=carry*Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(0f,.2f,chain));
                 float goal=Mathf.Max(hit,Mathf.Max(stop,link*moving));
-                Support=Mathf.MoveTowards(Support,goal,t*(goal>Support?3.6f:1.45f));
+                // Rate-limited release at a change of lock, without delaying
+                // a new brake cue or summing consecutive impulses.
+                float delta=goal-Support;
+                if(delta*blendRate192<=0)blendRate192=0;
+                blendRate192=Mathf.MoveTowards(blendRate192,delta>0?3.6f:-1.45f,92f*t);
+                Support=Mathf.MoveTowards(Support,goal,t*Mathf.Abs(blendRate192));
                 return Support;
             }
         }
@@ -191,6 +211,7 @@ namespace VRRacing
                 bool struck=impact&&impact.LastCar==seatBody.transform&&Time.time-impact.LastStrike<.12f;
                 if(inFlight || Time.unscaledDeltaTime>.12f)transients=default;
                 response.transient=inFlight?0:transients.Step(dt,v.magnitude,brake,wall||struck,sliding,demand);
+                response.settle192=transients.Recovery192;
                 edge = response.Next(v.magnitude,pitch,demand,Time.fixedTime,dt,edge);
             }
             else

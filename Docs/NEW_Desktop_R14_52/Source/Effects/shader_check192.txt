@@ -1,0 +1,5 @@
+PASS R145Abyss swim vs_5_0 sample instructions 0
+PASS R145Abyss shade ps_5_0 sample instructions 4
+PASS abyss_eyes shade ps_5_0 sample instructions 2
+PASS abyss_eco shade ps_5_0 sample instructions 2
+PASS abyss_skin shade ps_5_0 sample instructions 4

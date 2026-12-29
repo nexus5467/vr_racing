@@ -75,6 +75,13 @@ Shader "VRRacing/Showroom/812 optical shells" {
     float s=saturate((i.local.y-.874)/.394);
     float margin=min(.76*(.802-.209*s-abs(i.local.x-.002)),min(i.local.y-.876,1.276-.062*i.local.x*i.local.x-i.local.y));
     float edgePixel182=max(.0006,fwidth(margin));
+    // NEW R14.52. Code 5..6 carries fractional through-thickness
+    // position only on the cut edge. 2.245 / 0.76 / 2.245 mm laminate.
+    // Filter the interlayer in thickness space, never across the road.
+    float cut192=screen*rim;
+    float depth192=abs(i.code-5.5)*5.25;
+    float blur192=clamp(fwidth(i.code)*5.25,.045,16.);
+    float polymer192=saturate(.5+(.38-depth192)/blur192)*min(1.,.76/blur192);
     float band=screen*(1-smoothstep(.007,.031+edgePixel182,margin));
     // NEW R14.42. Thin bevel at the frit edge. Reflected brightness
     // follows the existing bay capture rather than a painted border.
@@ -89,6 +96,11 @@ Shader "VRRacing/Showroom/812 optical shells" {
     c=lerp(c,float3(.007,.013,.019)+env*fresnel*.34,band);
     c+=env*float3(.81,.972,1)*glint182;
     alpha+=glint182*(1-alpha);
+    float3 edge192=lerp(float3(.008,.032,.032),float3(.005,.010,.013),polymer192);
+    float3 return192=env*(.078+.13*fresnel)*(1-.57*polymer192);
+    c=lerp(c,edge192+return192,cut192*.82);
+    alpha=lerp(alpha,.79+.16*polymer192,cut192);
+
     // Trace a ray through the finite slab. Project its lateral
     // displacement onto the camera plane; never pull from offscreen.
     // The opaque input excludes the shell itself. The ordinary premultiplied

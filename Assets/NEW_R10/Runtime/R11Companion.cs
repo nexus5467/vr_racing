@@ -17,6 +17,9 @@ namespace VRRacing.Desktop
         // x attention, y projected eye motion, z inhale, w tail5 response in degrees.
         public Vector4 EscortResponse=>abyss.EscortResponse;
         public Vector4 PrimaryResponse=>abyss.PrimaryResponse;
+        // Independent eye angles in degrees, lid closure, contraction.
+        public Vector4 EscortDetail=>abyss.EscortDetail;
+        public Vector4 PrimaryDetail=>abyss.PrimaryDetail;
         public int EscortLooks=>abyss.EscortLooks;
         public int PrimaryLooks=>abyss.PrimaryLooks;
         public float EscortJawDegrees=>abyss.EscortJawDegrees;

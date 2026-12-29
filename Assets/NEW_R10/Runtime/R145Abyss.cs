@@ -12,6 +12,12 @@ namespace VRRacing.Desktop
         static readonly int Axis = Shader.PropertyToID("_Forward145");
         static readonly int Fog = Shader.PropertyToID("_Fog145");
         static readonly int Response = Shader.PropertyToID("_Response191");
+        static readonly int PivotA = Shader.PropertyToID("_PivotA192");
+        static readonly int PivotB = Shader.PropertyToID("_PivotB192");
+        static readonly int RollA = Shader.PropertyToID("_RollA192");
+        static readonly int RollB = Shader.PropertyToID("_RollB192");
+        static readonly int Upper = Shader.PropertyToID("_Upper192");
+        static readonly int Action = Shader.PropertyToID("_Action192");
         static readonly int Flow = Shader.PropertyToID("_Flow145");
 
         sealed class Binding
@@ -54,7 +60,11 @@ namespace VRRacing.Desktop
             public float jaw;
             public int looks;
             public Vector4 response;
-            Vector4 state;
+            // FBX +X and -X motor angles in degrees, lid closure, torso contraction.
+            public Vector4 detail;
+            Vector4 state,action,pivotA,pivotB,rollA,rollB,upper;
+            Vector2 aimA,aimB;
+            float unit;
             Vector3 pitchAxis,yawAxis;
             float attention,heading,nod,age,whipDir,follow,down;
             bool aware;
@@ -101,6 +111,8 @@ namespace VRRacing.Desktop
             void Rest()
             {
                 aware=false;
+                aimA=aimB=Vector2.zero;
+                detail=action=upper=Vector4.zero;
                 attention=heading=nod=age=follow=down=0;
                 state=response=Vector4.zero;
                 if(!waved)return;
@@ -142,7 +154,10 @@ namespace VRRacing.Desktop
                 down=Mathf.Lerp(down,ray.y*attention,iris);
                 // The eye tracks before the head. Bounded local yaw and pitch
                 // ride on the supplied head joint without rotating the patrol.
-                float lag=1-Mathf.Exp(-dt*rate*.55f);
+                // The escort leans in almost immediately. The main animal
+                // watches from under its brow before committing its neck.
+                float lead=companion>.5f?1:.21f+.79f*Ease(.33f,1.23f,age);
+                float lag=1-Mathf.Exp(-dt*rate*.55f*lead);
                 heading=Mathf.Lerp(heading,ray.x*attention*(companion>.5f?5.8f:4.9f),lag);
                 nod=Mathf.Lerp(nod,-ray.y*attention*2.4f,lag);
                 Vector3 turn=yawAxis*heading+pitchAxis*nod;
@@ -169,10 +184,64 @@ namespace VRRacing.Desktop
                 hinges[6].Set(jaw);
                 hinges[7].Set(eco?0:.23f*pull*Mathf.Sin(beat+.29f)+.46f*whip);
                 hinges[8].Set(eco?0:.34f*pull*Mathf.Sin(beat-.48f)-.62f*whip);
+                // The escort blinks, reopens and inspects. The larger actor
+                // brings a slower translucent lid across later in the pass.
+                float lid=companion>.5f?
+                    Ease(.47f,.66f,age)*(1-Ease(.72f,1.04f,age)):
+                    Ease(1.08f,1.57f,age)*(1-Ease(1.68f,2.28f,age));
+                float tension=eco?0:attention*(.22f+.78f*Mathf.Max(a,b));
+                action=new Vector4(lid*attention,tension,jaw*.244f,0);
                 state=new Vector4(follow,down,inhale,attention);
                 response=new Vector4(attention,Mathf.Sqrt(follow*follow+down*down),inhale,
                     hinges[5].bone?2.45f*tip:0);
             }
+            // NEW R14.52. Both 382-point globes are rigidly weighted to head.
+            // Their centres are the imported bind-space centres relative to
+            // that bone (FBX X reflected by the importer). Use the measured
+            // head-to-jaw scale, not a scene-specific conversion or camera pose.
+            static float Eye(Vector3 eye,Vector3 outside,Vector3 up,Vector3 forward,
+                             Vector3 target,float spring,float focus,ref Vector2 motor,out Vector4 spin)
+            {
+                Vector3 ray=(target-eye).normalized;
+                Vector3 front=.736f*forward-.677f*outside;
+                Vector3 vertical=.993f*up+.118f*(.736f*outside+.677f*forward);
+                Vector3 iris=.993f*(.736f*outside+.677f*forward)-.118f*up;
+                // A partial bias towards the facing eye leaves the far eye
+                // less active without switching sides abruptly as the car passes.
+                float gain=focus*(.73f+.27f*Vector3.Dot(ray,outside));
+                Vector2 wish=new Vector2(Vector3.Dot(ray,front)*.123f,Vector3.Dot(ray,vertical)*.093f)*gain;
+                motor=Vector2.Lerp(motor,wish,spring);
+                Vector3 arc=Vector3.Cross(iris,front*motor.x+vertical*motor.y);
+                float a2=arc.sqrMagnitude;
+                // Half-angle expansions on [0,.124] radians, kept unit
+                // length by reconstructing the scalar quaternion component.
+                Vector3 s=arc*(.5f-a2*(1f/48f));
+                spin=new Vector4(s.x,s.y,s.z,Mathf.Sqrt(Mathf.Max(0f,1-s.sqrMagnitude)));
+                return Mathf.Sqrt(a2)*Mathf.Rad2Deg;
+            }
+            void Focus(Vector3 target,float dt,float companion)
+            {
+                var bone=hinges[9].bone;
+                if(!bone||unit<=0||attention<.001f){
+                    upper=Vector4.zero;
+                    aimA=aimB=Vector2.zero;
+                    detail=new Vector4(0,0,action.x,action.y);
+                    return;
+                }
+                Vector3 forward=-bone.right,up=bone.up,outside=-bone.forward;
+                float metres=unit*Mathf.Abs(bone.lossyScale.x);
+                Vector3 centre=bone.position+metres*(.26040963f*forward-.1393084f*up);
+                Vector3 offset=outside*(metres*.2387609f);
+                pivotA=centre+offset;
+                pivotB=centre-offset;
+                upper=new Vector4(up.x,up.y,up.z,1/Mathf.Max(.0001f,metres*.095f));
+                float focus=attention*(companion>.5f?1f:.90f);
+                float spring=1-Mathf.Exp(-dt*(companion>.5f?8.5f:5.65f));
+                float a=Eye(centre+offset,outside,up,forward,target,spring,focus,ref aimA,out rollA);
+                float b=Eye(centre-offset,-outside,up,forward,target,spring,focus,ref aimB,out rollB);
+                detail=new Vector4(a,b,action.x,action.y);
+            }
+
             // Eyes and plates share their original texture atlas but need
             // distinct optical responses. Reuse one film per original and type.
             readonly Dictionary<Material,Material> lenses=new Dictionary<Material,Material>();
@@ -184,6 +253,9 @@ namespace VRRacing.Desktop
                 root=target;
                 if(!target||!shader||!shader.isSupported)return;
                 BindFins(target);
+                var upperJaw=hinges[6].bone;
+                unit=upperJaw&&upperJaw.parent==hinges[9].bone?
+                    upperJaw.localPosition.magnitude/.746375f:0;
                 foreach(var skin in target.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
                     bool eye=skin.sharedMesh&&skin.sharedMesh.name.StartsWith("Eyes_");
                     bool head=skin.sharedMesh&&skin.sharedMesh.name.StartsWith("Head_");
@@ -224,17 +296,24 @@ namespace VRRacing.Desktop
                 var body=new Vector4(p.x,p.y,p.z,companion);
                 var axis=new Vector4(forward.x,forward.y,forward.z,maps);
                 Stroke(time,companion,water.z*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(170,280,distance))),eco,target,dt,speed,call);
+                Focus(target,dt,companion);
                 foreach(var film in masks.Values){
+                    film.SetVector(Action,action);
                     film.SetVector(Response,state);
                     film.SetVector(Water,water);film.SetVector(Body,body);
                     film.SetVector(Axis,axis);film.SetVector(Fog,fog);
                 }
                 foreach(var film in lenses.Values){
+                    film.SetVector(Action,action);
+                    film.SetVector(Upper,upper);
+                    film.SetVector(PivotA,pivotA);film.SetVector(PivotB,pivotB);
+                    film.SetVector(RollA,rollA);film.SetVector(RollB,rollB);
                     film.SetVector(Response,state);
                     film.SetVector(Water,water);film.SetVector(Body,body);
                     film.SetVector(Axis,axis);film.SetVector(Fog,fog);
                 }
                 foreach(var film in films.Values){
+                    film.SetVector(Action,action);
                     film.SetVector(Response,state);
                     film.SetVector(Water,water);film.SetVector(Body,body);
                     film.SetVector(Axis,axis);film.SetVector(Fog,fog);
@@ -258,6 +337,8 @@ namespace VRRacing.Desktop
         readonly Animal escort=new Animal(),hero=new Animal();
         public Vector4 EscortResponse=>escort.response;
         public Vector4 PrimaryResponse=>hero.response;
+        public Vector4 EscortDetail=>escort.detail;
+        public Vector4 PrimaryDetail=>hero.detail;
         public int EscortLooks=>escort.looks;
         public int PrimaryLooks=>hero.looks;
         Vector3 previous,velocity;

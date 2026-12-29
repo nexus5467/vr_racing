@@ -80,13 +80,27 @@ Shader "VRRacing/NewR08/LaminatedWindshield"
     tint+=_R144Bounce.rgb*(.1+.24*fringe);
     // R10. One low-contrast sky reflection, kept away from the central sight line.
     // Adjust incident and reflected lobes independently for the two sides.
-    // Resolve the inner ceramic print through a 4.8 mm laminate.
+    // NEW R14.52. Match the 5.25 mm showroom stack. The inner sheet
+    // and outer ceramic print remain separate, using a per-eye ray.
     // Snell tangential displacement is measured in pane coordinates.
     float mu=saturate(abs(dot(n,v)));
     float secT=rsqrt(.567+.433*mu*mu);
-    float2 displacement=.0048*.658*secT*float2(v.x,dot(v,normalize(float3(0,1,-2.13))));
-    float innerEdge=min(edge+displacement.y*sign(1.026-p.y),side-displacement.x*sign(x));
-    float reveal=1-smoothstep(.001,.0021+a,abs(innerEdge-.048));
+    // Project the ray onto the local sloped pane before measuring the
+    // distance to each cut. Side curvature changes the tangent basis.
+    float3 side192=normalize(float3(n.z,0,-n.x));
+    float3 up192=cross(n,side192);
+    float2 displacement=.00525*.658*secT*float2(dot(v,side192),dot(v,up192));
+    float top192=2.15*top-displacement.y-.27*x*displacement.x;
+    float base192=2.15*(p.y-.832)+displacement.y;
+    float sideCut192=side-displacement.x*sign(x)-.24*abs(u)*displacement.y;
+    float innerEdge=min(min(top192,base192),sideCut192);
+    float reveal=(1-smoothstep(.001,.0021+a,abs(innerEdge-.048)))*saturate(.0031/a);
+    // Return through the far glass sheet is attenuated by the adhesive.
+    // Both highlights sit behind the original dots, outside central vision.
+    float return192=saturate(.5+(.00083-abs(innerEdge-.0438))/a)*saturate(.00166/a);
+    float thickness192=return192*fringe*(1-seal)*aperture;
+    tint+=float3(.019,.076,.063)*thickness192;
+    alpha+=.071*thickness192;
     float path=secT*(.35+.65*fringe);
     float fres=.042+.958*Pow4(1-mu)*(1-mu);
     float outerSide=smoothstep(.015,.25,dot(n,v));

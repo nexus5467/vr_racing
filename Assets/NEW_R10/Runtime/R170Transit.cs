@@ -35,7 +35,7 @@ namespace VRRacing.Desktop
         static byte[] kit;
         static ResourceRequest reflections;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ClearKit(){kit=null;reflections=null;primed=false;}
+        static void ClearKit(){kit=null;reflections=null;primed=false;prepared192=false;}
         internal static byte[] Kit(bool consume=false){
             if(kit==null){
                 var source=Resources.Load<TextAsset>("R10Kit");
@@ -102,6 +102,7 @@ namespace VRRacing.Desktop
             Resources.LoadAsync<Shader>("R10Enamel");
             Resources.LoadAsync<Shader>("R10Trim");
             Resources.LoadAsync<Shader>("R11Cabins");
+            Resources.LoadAsync<TextAsset>("R175CrystalData");
             var prior=RenderTexture.active;
             var card=new GameObject("Initial render pipeline") {hideFlags=HideFlags.HideAndDontSave};
             RenderTexture tile=null;
@@ -132,7 +133,21 @@ namespace VRRacing.Desktop
                 Object.Destroy(card);
                 if(tile)RenderTexture.ReleaseTemporary(tile);
             }
-            Debug.Log($"R191 DISPLAY start={start:F4} seconds={Time.realtimeSinceStartupAsDouble-start:F4}");
+            Debug.Log($"R192 DISPLAY start={start:F4} seconds={Time.realtimeSinceStartupAsDouble-start:F4}");
+#endif
+        }
+
+        static bool prepared192;
+        // Bring forward only immutable assets; the single scene load
+        // still starts on commit. A visitor can change cars freely.
+        internal static void PrepareSeat192(){
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(prepared192 || UnityEngine.XR.XRSettings.isDeviceActive)return;
+            prepared192=true;
+            if(reflections==null)reflections=Resources.LoadAsync<TextAsset>("R10Reflections");
+            Resources.LoadAsync<TextAsset>("R174Driver");
+            Resources.LoadAsync<Shader>("R170Mist");
+            Resources.LoadAsync<Shader>("R171Glow");
 #endif
         }
 

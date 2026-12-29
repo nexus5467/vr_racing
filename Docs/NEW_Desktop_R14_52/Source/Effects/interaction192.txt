@@ -1,0 +1,9 @@
+runs 12
+events 39
+PASS both runtime frames
+PASS width 320
+PASS width 375
+PASS width 720
+PASS width 768
+PASS width 1440
+PASS capture events, chart modes, selection and peak lookup

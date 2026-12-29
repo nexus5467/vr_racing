@@ -143,6 +143,7 @@ namespace VRRacing.Desktop
             cam.position=feet+offset;
             Nearby=Focus(feet,heading*Vector3.forward);
             Arrival.Observe(Nearby,dt);
+            if(Nearby>=0 && Arrival.Unlocked==Nearby)R170Transit.PrepareSeat192();
             if(Nearby==R154Rally.Slot&&R154Rally.Current&&R154Rally.KeyPressed())R154Rally.Current.Cycle();
             signs.Look(Nearby,false,Nearby>=0&&Arrival.Unlocked==Nearby);
             if(Nearby>=0&&R155Garage.Shortcut()&&Garage.Begin(Nearby,false))return;

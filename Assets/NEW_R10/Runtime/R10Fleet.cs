@@ -34,6 +34,7 @@ namespace VRRacing.Desktop
         float next;
         int lastRearFrame=-1, delayedFrame191=-3;
         internal int DelayedMirrors {get;private set;}
+        internal int Cruise192 {get;private set;}
         float lastLensTime;
         internal bool RearUpdated=>lastRearFrame==Time.frameCount;
         // Rain-night secondary camera. Prioritise a car about to pass, including
@@ -625,7 +626,8 @@ namespace VRRacing.Desktop
             // motion, a changed view, or an old sample overrides the budget.
             if(!resize && live && !view.XrActive && rearCamera && R164Course.Ready &&
                !R164Course.Relocated && R164Course.PlayerStage==5 &&
-               OceanTunnel.OceanProximityCuller.ChangeFrame==Time.frameCount &&
+               (OceanTunnel.OceanProximityCuller.ChangeFrame==Time.frameCount ||
+                Time.unscaledDeltaTime>.01667f) &&
                delayedFrame191+1<Time.frameCount && Time.unscaledTime-lastLensTime<.045f &&
                Vector3.Dot(-rearCamera.transform.forward,anchor.forward)>.992f &&
                (anchor.position-rearCamera.transform.position).sqrMagnitude<25 &&
@@ -652,6 +654,16 @@ namespace VRRacing.Desktop
                 bool slipping=drift&&(drift.Active||drift.Settling);
                 if(!slipping&&rearCamera&&Vector3.Dot(-rearCamera.transform.forward,anchor.forward)>.982f)
                     hz=Mathf.Min(hz,near?25:19);
+            }
+            // NEW R14.52. In mist, a distant car rarely moves by a pixel
+            // between surveys. Never lower the cadence during a close pass,
+            // a large turn, a relocation or stereo play.
+            if(!view.XrActive && Mode>0 && R164Course.Ready && R164Course.PlayerStage==5 &&
+               !R164Course.Relocated && live && rearCamera && !near &&
+               Vector3.Dot(-rearCamera.transform.forward,anchor.forward)>.998f &&
+               !Overtaking178(anchor)){
+                float cap=ultra?30f:Mode==1?22f:27f;
+                if(hz>cap){hz=cap;Cruise192++;}
             }
             next=Time.unscaledTime+1f/hz;
             if(!rearCamera){

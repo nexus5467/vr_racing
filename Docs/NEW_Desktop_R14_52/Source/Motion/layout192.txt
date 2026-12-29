@@ -1,0 +1,18 @@
+PASS layout 1440
+PASS layout 1040
+PASS layout 720
+PASS layout 375
+PASS layout 320
+PASS model,side,zoom,pixels/4 0 0 near [83916, 37273, 83858, 83947]
+PASS model,side,zoom,pixels/4 0 0 reset [37934, 12835, 37853, 37821]
+PASS model,side,zoom,pixels/4 0 1 near [83840, 37599, 83804, 83893]
+PASS model,side,zoom,pixels/4 0 1 reset [37843, 12963, 37761, 37729]
+PASS model,side,zoom,pixels/4 1 0 near [83920, 37636, 83858, 83947]
+PASS model,side,zoom,pixels/4 1 0 reset [37936, 12832, 37855, 37823]
+PASS model,side,zoom,pixels/4 1 1 near [83844, 37845, 83804, 83893]
+PASS model,side,zoom,pixels/4 1 1 reset [37852, 12953, 37770, 37738]
+PASS optical angle 0 0.0
+PASS optical angle 45 2.76
+PASS optical angle 61 3.69
+PASS optical angle 85 4.56
+PASS local resources, controls and optical responses

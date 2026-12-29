@@ -1,0 +1,10 @@
+PASS trim all paths frag ps_5_0 sample instructions 2
+PASS trim 0 frag ps_5_0 sample instructions 1
+PASS trim 1 frag ps_5_0 sample instructions 1
+PASS trim 2 frag ps_5_0 sample instructions 0
+PASS trim 3 frag ps_5_0 sample instructions 1
+PASS trim 4 frag ps_5_0 sample instructions 1
+PASS trim 5 frag ps_5_0 sample instructions 1
+PASS trim 6 frag ps_5_0 sample instructions 1
+PASS NEW_R08_Race/Materials/R08Windscreen.shader frag ps_5_0 sample instructions 1
+PASS NEW_R10/Resources/R175Crystal.shader frag ps_5_0 sample instructions 2

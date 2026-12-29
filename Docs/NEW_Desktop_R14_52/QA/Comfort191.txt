@@ -1,0 +1,27 @@
+internal struct Transients191
+        {
+            float stop, hit, chain, carry;
+            bool touching;
+            internal float Support {get;private set;}
+            internal float Step(float dt,float speed,float brake,bool contact,bool drift,float turn)
+            {
+                if(dt<=0f)return Support;
+                if(dt>.12f){this=default;return 0f;}
+                float t=Mathf.Min(dt,.024f);
+                float moving=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(3f,15f,speed));
+                float pressure=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.38f,.92f,brake));
+                stop=Mathf.MoveTowards(stop,.46f*pressure*moving,t*(pressure>.5f?2.8f:1.18f));
+                if(contact&&!touching&&speed>4f)hit=.6f*Mathf.Max(.45f,moving);
+                else hit=Mathf.Max(0f,hit-dt*.98f);
+                touching=contact;
+                if(drift && turn>.33f && speed>9f) {
+                    chain=.32f;
+                    carry=Mathf.Clamp(turn*.84f,.32f,.63f);
+                }
+                else chain=Mathf.Max(0f,chain-dt);
+                float link=carry*Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(0f,.2f,chain));
+                float goal=Mathf.Max(hit,Mathf.Max(stop,link*moving));
+                Support=Mathf.MoveTowards(Support,goal,t*(goal>Support?3.6f:1.45f));
+                return Support;
+            }
+        }

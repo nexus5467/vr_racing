@@ -1,6 +1,12 @@
 Shader "VRRacing/NEW_R145/Leviathan"
 {
  Properties{
+  [HideInInspector] _PivotA192("Socket A",Vector)=(0,0,0,0)
+  [HideInInspector] _PivotB192("Socket B",Vector)=(0,0,0,0)
+  [HideInInspector] _RollA192("Eye rotation A",Vector)=(0,0,0,1)
+  [HideInInspector] _RollB192("Eye rotation B",Vector)=(0,0,0,1)
+  [HideInInspector] _Upper192("Brow vertical and inverse radius",Vector)=(0,0,0,0)
+  [HideInInspector] _Action192("Lids, contraction and jaw",Vector)=(0,0,0,0)
   [HideInInspector] _Response191("Gaze, respiration and attention",Vector)=(0,0,0,0)
   [HideInInspector] _Water145("Water",Vector)=(0,0,0,0)
   [HideInInspector] _Head187("Head and jaw",Float)=0
@@ -36,6 +42,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
    float4 _BaseMap_ST,_BaseColor,_EmissionColor;
    float _BumpScale,_Smoothness,_Lens186,_Head187;
    float4 _Response191;
+   float4 _PivotA192,_PivotB192,_RollA192,_RollB192,_Upper192,_Action192;
    float4 _Water145; // seconds, submergence, encounter proximity, economy
    float4 _Body145;  // root position, companion
    float4 _Forward145;
@@ -50,6 +57,9 @@ Shader "VRRacing/NEW_R145/Leviathan"
     float3 n:TEXCOORD2;float4 t:TEXCOORD3;float4 bands:TEXCOORD4;
     UNITY_VERTEX_OUTPUT_STEREO
    };
+   float3 rotate192(float3 p,float4 q){
+    return p+2*cross(q.xyz,cross(q.xyz,p)+q.w*p);
+   }
    Wave swim(Skin s){
     Wave o;UNITY_SETUP_INSTANCE_ID(s);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
     o.pos=TransformObjectToWorld(s.p.xyz);
@@ -59,11 +69,44 @@ Shader "VRRacing/NEW_R145/Leviathan"
     // The travelling pulse follows the animal, while the surface caustics stay in the water.
     float time=_Water145.x,other=_Body145.w;
     float lengthwise=dot(o.pos-_Body145.xyz,_Forward145.xyz);
+    // NEW R14.52. The two large globes have disjoint atlas islands.
+    // Rotate the original skinned vertices around the animated centres.
+    // The small eyes are below V=.597, and remain still. The signed
+    // varying carries eye height against a lid fixed to the socket.
+    float lidHeight=0;
+    [branch] if(_Lens186>.5 && s.uv.y>.599 && _Upper192.w>.0001){
+     bool eyeA=s.uv.x>.29425;
+     float3 centre=eyeA?_PivotA192.xyz:_PivotB192.xyz;
+     float4 rotor=eyeA?_RollA192:_RollB192;
+     float3 arm=o.pos-centre;
+     float radius2=dot(arm,arm)*_Upper192.w*_Upper192.w;
+     // Disable a mismatched imported pivot rather than displacing a mesh.
+     if(radius2>.68 && radius2<1.40){
+      arm=rotate192(arm,rotor);
+      o.pos=centre+arm;
+      o.n=rotate192(o.n,rotor);
+      float altitude=dot(arm,_Upper192.xyz)*_Upper192.w;
+      lidHeight=altitude+2;
+      // A thin meniscus lifts the folded lid. The highest setting adds
+      // at most 1.25% of eye radius. The lower tier only blends pigment.
+      if(_Water145.w<.5){
+       float edge192=altitude-lerp(.93,-.76,_Action192.x);
+       float fold=(1-smoothstep(.01,.24,abs(edge192)))*_Action192.x;
+       o.pos+=arm*(.0125*fold);
+      }
+     }
+    }
     // Chest expansion uses the existing normal and fades before the jaw,
     // so the mouth and corneas stay attached to their animated joints.
     [branch] if(_Lens186<.5 && _Head187<.5 && _Water145.w<.5){
      float torso=saturate(1-abs(lengthwise-4)*.041);
-     o.pos+=o.n*(torso*torso*_Response191.z*lerp(.105,.082,other));
+     // Flex moves from the ribs to the tail. Reuse the lateral
+     // normals on the skin, with no displacement at head attachments.
+     float side=1-saturate(abs(o.n.y)*1.32);
+     float ribs=saturate(1-abs(lengthwise+13)*.028);
+     float muscle=sin(time*lerp(2.12,2.83,other)+.177*lengthwise);
+     float wave=ribs*ribs*muscle*_Action192.y*side*lerp(.096,.075,other);
+     o.pos+=o.n*(torso*torso*_Response191.z*lerp(.105,.082,other)+wave);
     }
     o.p=TransformWorldToHClip(o.pos);
     float rhythm=time*lerp(.94,1.24,other)+other*2.07;
@@ -72,7 +115,7 @@ Shader "VRRacing/NEW_R145/Leviathan"
     float ripple=sin(.287*water.x+.135*water.y+time*.73)+sin(.371*water.y-.071*water.x-time*.54);
     // Atlas islands from MoonHarvest_Leviathan.fbx, before material tiling.
     // All four corners of each polygon agree. No extra varying register.
-    float tooth188=0;
+    float tooth188=lidHeight;
     [branch] if(_Head187>.5){
      float u=s.uv.x,v=s.uv.y;
      bool lower=u<.28 && v<.806;
@@ -255,6 +298,17 @@ Shader "VRRacing/NEW_R145/Leviathan"
      plate+=float3(.077,.125,.139)*collar*reflected;
      float ridge=detail185*cavity*saturate(.36+.77*crest189);
      plate+=float3(.052,.022,.037)*ridge*(.49+highlight);
+     // Jaw exposure modulates the cool reflection on the roof of the
+     // mouth. Highlights follow the view and the existing wet normal.
+     [branch] if(_Water145.w<.5){
+      float wet=detail185*(cavity+.72*collar);
+      float slit=highlight*highlight;
+      slit*=slit;slit*=slit;slit*=slit;
+      float reflection=slit*slit*(.41+.59*_Action192.z);
+      float film=saturate(.38+.42*skinEdge185+.27*crest189);
+      plate+=float3(.32,.47,.51)*wet*film*(reflection+.16*rim);
+      plate*=1-.15*cavity*(1-_Action192.z)*detail185;
+     }
     }
     [branch] if(_Lens186>.5){
      float nearEye=1-smoothstep(66,168,metres);
@@ -277,11 +331,15 @@ Shader "VRRacing/NEW_R145/Leviathan"
       // FBX. Both eyes aim toward the same target, regardless of view matrix.
       float2 fixedLens=disc;
       float2 gaze=_Response191.xy;
-      disc-=float2(-.224*gaze.x+.072*gaze.y,.067*gaze.x+.152*gaze.y);
+      // Preserve the prior optical response when a replacement rig
+      // cannot provide a valid socket. Never apply both forms of gaze.
+      if(i.bands.w<.5)disc-=float2(-.224*gaze.x+.072*gaze.y,.067*gaze.x+.152*gaze.y);
       float rr=dot(disc,disc);
       float pixel=max(length(ddx(disc)),length(ddy(disc)));
       float aa=clamp(pixel,.005,.47);
       float focus=(1-smoothstep(42,124,metres))*(1-smoothstep(.18,.47,aa));
+      float height=i.bands.w-2;
+      float lidWidth=clamp(fwidth(height),.012,.15);
       [branch] if(rr<1.58 && focus>0){
        float r=sqrt(rr);
        float iris=1-smoothstep(.76-aa,.995+aa,rr);
@@ -316,6 +374,18 @@ Shader "VRRacing/NEW_R145/Leviathan"
        float arc=1-smoothstep(.034,.15+aa,abs(r-.71));
        shield+=float3(.095,.21,.23)*arc*saturate(.41-disc.y)*(.35+.65*sky);
        plate=lerp(plate,plate*(.38-.346*pupil)+shield+float3(.002,.005,.009),focus*iris);
+      }
+      // A translucent nictitating membrane with a damp leading edge.
+      // The mask is evaluated on the globe in socket space, so rotation
+      // does not carry the lid along with the pupil.
+      [branch] if(i.bands.w>.5 && _Action192.x>.003){
+       float edge=height-lerp(.93,-.76,_Action192.x);
+       float cover=smoothstep(-lidWidth,lidWidth,edge)*nearEye;
+       float seam=1-smoothstep(.0,.046+lidWidth,abs(edge));
+       float3 lid=lerp(float3(.017,.045,.064),key*.66,.15+.67*up);
+       plate=lerp(plate,lid+.31*filmLight+.052*flank*caustic,.93*cover);
+       plate+=float3(.094,.16,.177)*seam*nearEye*(.34+.66*sky);
+       glow*=1-cover*.95;
       }
      }
     }

@@ -88,13 +88,28 @@ namespace VRRacing.Desktop
             t.localScale=Vector3.one*(xr?.58f:1);
             t.anchoredPosition=xr?new Vector2(335,220):Vector2.zero;
         }
+        int shownLoad192=-1;
+        float shownProgress192;
         public void Board(int id,float time,float progress){
             hud.SetActive(false);curtain.gameObject.SetActive(time>0);
-            if(time<=0){loadLabel.text="正在上车   /   "+R147Showroom.Names[id];return;}
+            if(time<=0){
+                if(shownLoad192!=id)loadLabel.text="正在上车   /   "+R147Showroom.Names[id];
+                shownLoad192=id;shownProgress192=0;return;
+            }
             float fade=Mathf.SmoothStep(0,1,time/.46f);
             curtain.color=new Color(.008f,.019f,.032f,fade);
             loadLabel.transform.parent.gameObject.SetActive(time>.4f);
-            bar.rectTransform.sizeDelta=new Vector2(480*Mathf.Clamp01(progress/.9f),3);
+            float target=Mathf.Clamp01(progress/.9f);
+            shownProgress192=target>=.998f?1f:Mathf.MoveTowards(shownProgress192,target,2.8f*Mathf.Min(Time.unscaledDeltaTime,.05f));
+            int state=target>=.998f?2:target>.46f?1:0;
+            int key=100+id*3+state;
+            if(shownLoad192!=key){
+                shownLoad192=key;
+                loadLabel.text=R147Showroom.Names[id]+(state==2?"   /   赛道就绪":state==1?"   /   进入城市":"   /   准备车辆");
+            }
+            var rt=bar.rectTransform;
+            float length=Mathf.Round(480*shownProgress192);
+            if(Mathf.Abs(rt.sizeDelta.x-length)>.5f)rt.sizeDelta=new Vector2(length,3);
         }
         void OnDestroy(){if(type)Destroy(type);}
     }

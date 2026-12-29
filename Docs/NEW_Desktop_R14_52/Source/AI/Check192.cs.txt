@@ -1,0 +1,404 @@
+        public string Checks(){
+            int passed=0;
+            void Assert(bool ok,string message){
+                if(!ok)throw new InvalidOperationException(message);
+                passed++;
+            }
+            Setup(3);Level=1;challenge=-1;
+            var a=cars[1];
+            a.s=0;a.speed=16;PlayerProgress=-300;
+            float aim=a.lateral,rate=30;
+            void Tick(float dt){
+                RecoverTraction(a,dt);
+                CornerDuel(a,5000,1,6,28,false,dt,ref aim,ref rate);
+            }
+            void Attempt(float lead,bool bend=false){
+                craft[1]=new Racecraft{attack=.04f,rival=0,bend=bend};
+                craft[0].station=-lead;Tick(.05f);
+            }
+            Attempt(5.3f);
+            Assert(DriftPasses==0&&DriftAborts==1&&DriftTimeouts==1,"threshold is strict");
+            Attempt(5.31f);
+            Assert(DriftPasses==1,"qualified lead");
+            Attempt(5.3f,true);
+            Assert(BendPasses==0&&BendAborts==1,"bend threshold");
+            Attempt(5.31f,true);
+            Assert(BendPasses==1,"bend success");
+            ComfortProtected=true;Attempt(7);
+            Assert(DriftPasses==1&&DriftAborts==2,"protection abort");
+            ComfortProtected=false;driftComfort=true;Attempt(7,true);
+            Assert(BendPasses==1&&BendAborts==2,"XR abort");
+            driftComfort=false;cars[0].impactLock=.3f;Attempt(7);
+            Assert(DriftPasses==1&&DriftAborts==3,"rival impact abort");
+            cars[0].impactLock=0;
+            craft[1]=new Racecraft{attack=4.4f,rival=0};
+            craft[0].station=3;
+            for(int j=1;j<=87;j++)Tick(.05f);
+            Assert(craft[1].attack>0,"timer expired too early");
+            Tick(.05f);Tick(.05f);
+            Assert(craft[1].attack==0&&DriftTimeouts==2,"timeout");
+            craft[1]=new Racecraft{attack=3.1f,rival=0,pursuit=1.5f,cover=.8f,retry=true};
+            a.battle=a.shield=a.tow.cover=.7f;craft[0].station=7;
+            a.passing=true;a.tow.brake=1.4f;craft[1].coast=1.6f;
+            Unsettle(a,1,.94f);Tick(.05f);
+            Assert(craft[1].attack==0&&craft[1].pursuit==0&&!craft[1].retry,"contact abort");
+            Assert(a.rest>=4.1f&&a.tow.lockout>=4.1f&&a.shield==0&&a.battle==0&&a.tow.cover==0,"no stale tactical requests");
+            for(int j=0;j<29;j++)Tick(.05f);
+            Assert(a.skidTime<=0&&a.slip==0&&a.impactLock>0&&craft[1].recover>2.3f&&ImpactReturns==0,"grip before throttle");
+            for(int j=0;j<60;j++)Tick(.05f);
+            Assert(ImpactReturns==1&&craft[1].recover==0&&craft[1].pursuit==0&&a.impactLock==0,"one completed recovery");
+            for(int j=0;j<120;j++)Tick(.05f);
+            Assert(ImpactReturns==1&&a.s==0,"no duplicate recovery or station adjustment");
+            // Begin pair check
+            ReserveExit(a,0,5000);
+            Assert(!FreshCorner(cars[0],1,5724)&&FreshCorner(cars[0],1,5725),"shared pair cooldown");
+            Assert(FreshCorner(cars[2],1,5000),"other pairs available");
+            ReserveExit(a,-1,300);
+            Assert(!FreshCorner(a,-1,486)&&FreshCorner(a,-1,487),"player pair cooldown");
+            // End pair check
+            float City(float cap=30)=>SmallFieldPace(a,675,-20,20,5,cap,.8f,.05f);
+            Assert(City()>5&&City(5.1f)<=5.1f,"wet brake cap");
+            driftComfort=true;Assert(City()==5,"no XR pace change");
+            driftComfort=false;ComfortProtected=true;Assert(City()==5,"no shield pace change");
+            ComfortProtected=false;field=7;Assert(City()==5,"no eight-car adjustment");
+            field=5;Assert(City()==5,"no six-car adjustment");
+            field=3;R164Course.Relocated=true;Assert(City()==5,"no relocation adjustment");R164Course.Relocated=false;
+            // R14.49
+            Assert(ImpactStops==1&&ImpactReturns==1,"one impact episode");
+            Assert(!a.passing&&a.tow.brake==0&&craft[1].coast==0,"lost plan cleared");
+            ReserveExit(cars[2],0,5210);
+            Assert(LinkedChallenges==1,"fresh participant, same section");
+            ReserveExit(a,2,6050);
+            Assert(LinkedChallenges==1,"different section");
+            a.rest=a.tow.lockout=0;craft[0]=default;craft[1]=default;
+            Attempt(-12);
+            Assert(craft[1].retry&&!craft[1].loser&&craft[1].recover>=2.39f&&craft[1].chaseTarget==0,"missed attack keeps original target");
+            for(int j=0;j<46;j++)Tick(.05f);
+            Assert(ChaseStarts==0,"must settle first");
+            a.draft=.7f;
+            for(int j=0;j<10;j++)Tick(.05f);
+            Assert(ChaseStarts==0&&craft[1].retry,"a short obstruction delays pursuit");
+            a.draft=0;Tick(.05f);
+            Assert(ChaseStarts==1&&craft[1].startGap==12,"same-step baseline");
+            craft[0].station=10.01f;Tick(.05f);
+            Assert(ChaseGains==0,"1.99 m short");
+            craft[0].station=10;Tick(.05f);Tick(.05f);
+            Assert(ChaseGains==1&&LostLeadGains==0&&DriftPasses==1,"two metres once, no extra pass");
+            cars[0].impactLock=.25f;Tick(.05f);
+            Assert(craft[1].pursuit==0&&ChaseStops==2,"opponent hit cancels pursuit");
+            cars[0].impactLock=0;
+            Attempt(-12);driftComfort=true;
+            for(int j=0;j<55;j++)Tick(.05f);
+            Assert(ChaseStarts==1&&!craft[1].retry&&craft[1].pursuit==0,"no XR pursuit");
+            driftComfort=false;
+            Attempt(-12);ComfortProtected=true;
+            for(int j=0;j<55;j++)Tick(.05f);
+            Assert(ChaseStarts==1&&!craft[1].retry&&craft[1].pursuit==0,"no shield pursuit");
+            ComfortProtected=false;
+            Attempt(-12);craft[0].station=4.8f;
+            for(int j=0;j<55;j++)Tick(.05f);
+            Assert(ChaseStarts==1&&craft[1].pursuit==0,"respect short gap");
+            string result="";
+            foreach(float step in new[]{.0125f,.02f,1/30f,.05f,.08f}){
+                var road=new R162Rivals();
+                float closest=road.Miss(5400f,step,false);
+                Assert(road.DriftAborts==1&&road.DriftPasses==0&&road.BendPasses==0&&
+                       road.ChaseStarts==1&&road.ChaseGains==1&&road.LostLeadStarts==0&&
+                       road.ChaseDrives==1&&road.PeakChaseGain>=2&&closest>5.3f,"rejoin after a missed attack");
+                result+=$" dt={step:F4} gain={road.PeakChaseGain:F2} minGap={closest:F2}";
+                road=new R162Rivals();
+                road.Miss(5400f,step,true);
+                Assert(road.ImpactStops==1&&road.ImpactReturns==1&&road.ChaseStops==1&&
+                       road.ChaseStarts==1&&road.ChaseGains==0&&road.cars[0].slip==0&&
+                       road.craft[0].recover==0&&road.craft[0].pursuit==0,"impact during pursuit");
+            }
+            // R14.50-BEGIN
+            void FlankHarness(float step){
+                var road=new R162Rivals();
+                road.Setup(3);Level=1;road.challenge=0;
+                var follower=road.cars[0];
+                follower.lateral=0;follower.s=5400-Cloud;follower.speed=28;
+                road.cars[1].lateral=2.47f;road.cars[2].lateral=-2.47f;
+                road.cars[1].speed=24;road.cars[2].speed=25;
+                road.craft[0]=new Racecraft{rival=1,attack=2f};
+                road.craft[1].station=follower.s+3;
+                road.craft[2].station=follower.s+4;
+                float request=.42f,speed=31;
+                road.HoldFlank(follower,5400,ref request,ref speed);
+                Assert(Mathf.Abs(request)<.001f&&speed<=24f&&road.PairHolds==1,"avoid overlap with target");
+                request=-.54f;speed=19;
+                road.HoldFlank(follower,5400,ref request,ref speed);
+                Assert(Mathf.Abs(request)<.001f&&speed==19&&road.PairHolds==1,"hold opposite flank without undoing brakes");
+                road.ComfortProtected=true;request=.51f;speed=31;
+                road.HoldFlank(follower,5400,ref request,ref speed);
+                Assert(request==.51f&&speed==31&&!road.craft[0].guarding,"retain protected traffic path");
+                road.ComfortProtected=false;
+                road.craft[0]=new Racecraft{impact=true,recover=2.4f};
+                road.HoldFlank(follower,5400,ref request,ref speed);
+                Assert(road.PairHolds==2&&Mathf.Abs(request)<.001f,"recover without steering into a third driver");
+                road.craft[1].station=follower.s+18;road.craft[2].station=follower.s-18;
+                request=.42f;speed=31;
+                road.HoldFlank(follower,5400,ref request,ref speed);
+                Assert(!road.craft[0].guarding&&request==.42f&&speed==31,"release on separation");
+                road.craft[0]=new Racecraft{chaseTarget=1,retry=true,recover=2.4f};
+                road.craft[1].station=follower.s+6;
+                for(int n=0;n<1.1f/step;n++){
+                    speed=31;road.CornerDuel(follower,5400,1,7,24,false,step,ref request,ref speed);
+                }
+                Assert(road.RecoveryLifts==1&&speed<28f&&road.ChaseStarts==0,"one lift for a missed challenge");
+                speed=22;road.CornerDuel(follower,5400,1,7,24,false,step,ref request,ref speed);
+                Assert(speed<=22f,"never release an existing brake");
+                road.Unsettle(follower,-1,.8f);
+                for(int n=0;n<5.8f/step;n++){
+                    if(n==(int)(.62f/step))road.Unsettle(follower,1,.73f);
+                    road.RecoverTraction(follower,step);
+                    road.CornerDuel(follower,5400,1,7,24,false,step,ref request,ref speed);
+                }
+                Assert(road.ImpactStops==1&&road.ImpactReturns==1&&!road.craft[0].impact&&
+                    !road.craft[0].retry&&road.ChaseStarts==0&&follower.slip==0,"double hit remains one recovery episode");
+            }
+            foreach(float step in new[]{.0125f,.02f,1/30f,.05f,.08f})FlankHarness(step);
+            // R14.50-END
+            // R14.51-BEGIN
+            R162Rivals Practice(int count,int mode){
+                var road=new R162Rivals();
+                road.Setup(count);Level=mode;road.challenge=0;
+                R170Weather.film=0;R164Course.PlayerMetres=5400;
+                road.PlayerProgress=5400-Cloud;
+                road.body.position=R164Course.Point(5400);
+                road.body.right=R164Course.Right(5400);
+                road.body.forward=Vector3.Cross(road.body.right,Vector3.up).normalized;
+                road.body.velocity=road.body.forward*27;
+                for(int j=0;j<count;j++){
+                    var v=road.cars[j];
+                    road.craft[j].station=v.s=road.PlayerProgress+(j==0?-6:j==2?-5:-200-j*10);
+                    v.speed=30;
+                    v.p=Axis(v,v.s+Cloud)+v.lateral*R164Course.Right(v.s+Cloud);
+                    v.root.position=v.p;
+                }
+                return road;
+            }
+            void Wings(float dt){
+                var road=Practice(5,2);
+                road.ScanWings(27,dt);
+                Assert(road.PincerStarts==1&&road.wingL==2&&road.wingR==0&&road.PincerOverlaps==0,"book two safe opposite sides");
+                for(int n=0;n<.8f/dt;n++)road.ScanWings(27,dt);
+                float speed=30,request=0;
+                var car=road.cars[0];
+                road.HoldWings(car,car.lateral,-6,30,31,false,30,ref speed,ref request);
+                Assert(speed>30&&speed<=31&&request>=car.lateral,"stay outside and respect preview limit");
+                speed=24;request=0;
+                road.HoldWings(car,car.lateral,-6,30,31,false,30,ref speed,ref request);
+                Assert(speed==24&&request>=car.lateral,"never override braking to form a pair");
+                road.craft[0].station=road.PlayerProgress-2.4f;
+                road.ScanWings(27,dt);
+                Assert(road.PincerOverlaps==0,"one vehicle alongside is insufficient");
+                road.craft[2].station=road.PlayerProgress+1.4f;
+                road.ScanWings(27,dt);road.ScanWings(27,dt);
+                Assert(road.PincerOverlaps==1&&road.PincerStarts==1,"count simultaneous overlap exactly once");
+                speed=30;request=0;
+                road.HoldWings(car,car.lateral,-2.4f,30,32,false,30,ref speed,ref request);
+                Assert(speed==30&&request>=car.lateral,"end closing effort once both arrive");
+                road.ComfortProtected=true;road.ScanWings(27,dt);
+                Assert(road.pairClock==0&&road.wingL<0&&road.wingR<0&&road.PincerBreaks==0,"release both on protection");
+                road=Practice(5,2);road.ScanWings(27,dt);
+                road.cars[2].impactLock=.4f;road.ScanWings(27,dt);
+                road.cars[2].impactLock=0;
+                for(int n=0;n<6.95f/dt;n++)road.ScanWings(27,dt);
+                Assert(road.PincerBreaks==1&&road.PincerStarts==1&&road.pairClock==0,"impact release and pair cooldown");
+                road=Practice(5,2);road.ScanWings(27,dt);
+                road.body.velocity+=road.body.right*2.30f;road.ScanWings(27,dt);
+                Assert(road.PincerBreaks==1&&road.pairClock==0,"release on player lateral excursion");
+                for(int j=0;j<8;j++){
+                    road=Practice(j==0?3:5,j==1?0:j==2?1:2);
+                    if(j==3)road.driftComfort=true;
+                    if(j==4)road.ComfortProtected=true;
+                    if(j==5)road.cars[2].weatherRisk=.5f;
+                    if(j==6)road.cars[2].lateral=-2.9f;
+                    if(j==7)road.cars[2].lateral=7.1f;
+                    road.ScanWings(27,dt);
+                    Assert(road.PincerStarts==0,"unsafe pincer "+j);
+                }
+            }
+            void Rematch(float dt){
+                R162Rivals Pair(bool lost=false){
+                    var road=Practice(3,1);
+                    road.PlayerProgress-=120;
+                    var driver=road.cars[0];
+                    road.craft[0].station=driver.s=5400-Cloud;
+                    road.craft[2].station=road.cars[2].s=driver.s+6;
+                    road.cars[2].speed=28;
+                    road.craft[0]=new Racecraft{station=driver.s,section=1,original=2,rememberUntil=6200,loser=lost};
+                    road.ReserveExit(driver,2,4600);
+                    return road;
+                }
+                void Advance(R162Rivals road,float s=5400,int stage=1){
+                    road.CounterRun(road.cars[0],s,stage,3.85f,27,true,dt);
+                }
+                for(int k=0;k<10;k++){
+                    var road=Pair();
+                    if(k==0)road.driftComfort=true;
+                    if(k==1)road.ComfortProtected=true;
+                    if(k==2)road.cars[2].impactLock=.2f;
+                    if(k==3)road.cars[0].weatherRisk=.48f;
+                    if(k==4)road.craft[0].pursuit=.02f;
+                    if(k==5)road.cars[2].lateral=.5f;
+                    if(k==6)road.craft[2].station=road.cars[0].s+2.65f;
+                    Advance(road,k==7?6310:k==8?5250:5400,k==9?2:1);
+                    Assert(road.RepassStarts==0,"unsafe or premature rematch "+k);
+                }
+                for(int k=0;k<4;k++){
+                    var road=Pair(k==1);
+                    Advance(road);Advance(road);
+                    Assert(road.craft[0].counter&&road.RepassStarts==1&&road.craft[0].rival==2&&
+                        road.MissRepassStarts==(k==1?0:1),"reserve the same rival only once");
+                    road.FinishAttempt(road.cars[0],ref road.craft[0],k==3,k==2?5.30f:5.31f);
+                    Assert(road.RepassWins==(k<2?1:0)&&road.MissRepassWins==(k==0?1:0)&&
+                        road.BendPasses==0&&road.DriftPasses==0,"counter outcomes and strict lead");
+                }
+            }
+            foreach(float interval in new[]{.0125f,.02f,1/30f,.05f,.08f}){Wings(interval);Rematch(interval);}
+            // Independent dry mountain approach. Only initialise spacing and
+            // speed. Both decisions and all later AI motion use unmodified Travel.
+            var trace=new System.Text.StringBuilder("step_s,elapsed_s,event,car,rival,station_m,lead_m,lateral_m,player_m\n");
+            void Natural(float dt){
+                var road=new R162Rivals();
+                road.Setup(3);Level=1;road.challenge=0;R170Weather.film=0;
+                R164Course.PlayerMetres=2649;
+                road.PlayerProgress=R164Course.PlayerMetres-Cloud;
+                for(int i=0;i<road.field;i++){
+                    var v=road.cars[i];
+                    float station=i==0?2670:i==2?2674:2544;
+                    v.s=station-Cloud;v.speed=R164Course.SpeedLimit(station);
+                    v.p=Axis(v,station)+v.lateral*R164Course.Right(station);
+                    v.root.position=v.p;
+                }
+                int events=0;
+                float started=0;
+                for(int n=0;n<43f/dt;n++){
+                    var prior=road.craft[0];
+                    float velocity=R164Course.SpeedLimit(R164Course.PlayerMetres)*.985f;
+                    R164Course.PlayerMetres+=velocity*dt;
+                    road.PlayerProgress=R164Course.PlayerMetres-Cloud;
+                    road.body.position=R164Course.Point(R164Course.PlayerMetres);
+                    road.body.right=R164Course.Right(R164Course.PlayerMetres);
+                    road.body.forward=Vector3.Cross(road.body.right,Vector3.up).normalized;
+                    road.body.velocity=road.body.forward*velocity;
+                    for(int i=0;i<road.field;i++)road.craft[i].station=road.cars[i].s;
+                    for(int i=0;i<road.field;i++)road.Travel(road.cars[i],road.body.position,velocity,dt);
+                    var now=road.craft[0];
+                    if((prior.attack>0)==(now.attack>0))continue;
+                    string action=now.attack>0?(now.counter?"retry":"attempt"):(prior.counter?"won":"short");
+                    float lead=road.cars[0].s-road.cars[2].s;
+                    float lateral=Mathf.Abs(road.cars[0].lateral-road.cars[2].lateral);
+                    float stationEnd=road.cars[0].s+Cloud;
+                    float elapsed=(n+1)*dt;
+                    Assert(now.rival==2&&lateral>=3.6f,"same rival, clear separate lanes");
+                    if(events==0)Assert(action=="attempt"&&now.bend&&lead<0,"initial clean bend challenge");
+                    if(events==1)Assert(action=="short"&&road.BendAborts==1&&lead<5.3f,"initial clearance missed");
+                    if(events==2){
+                        Assert(action=="retry"&&road.MissRepassStarts==1&&lead< -2.6f,"wait until behind again");
+                        started=elapsed;
+                    }
+                    if(events==3)Assert(action=="won"&&road.MissRepassWins==1&&lead>5.3f&&
+                        elapsed-started<=4.4f+dt,"same-target counter succeeds within timer");
+                    trace.Append(FormattableString.Invariant($"{dt:F7},{elapsed:F4},{action},0,2,{stationEnd:F3},{lead:F3},{lateral:F3},{R164Course.PlayerMetres:F3}\n"));
+                    if(++events==4)break;
+                }
+                Assert(events==4&&road.RepassStarts==1&&road.RepassWins==1&&road.BendPasses==0,"one independent counter win");
+            }
+            foreach(float interval in new[]{.0125f,.02f,1/30f,.05f,.08f})Natural(interval);
+            Scenario=trace.ToString();
+            // R14.51-END
+            // R14.52-BEGIN
+            void Sync(float step){
+                var line=Practice(5,2);
+                line.cars[2].speed=line.cars[0].speed=16;
+                line.ScanWings(13,step);
+                Assert(line.PincerWaits==1&&line.PincerStarts==0,"no premature low-speed arrival");
+                for(int n=0;n<1.0f/step;n++)line.ScanWings(13,step);
+                Assert(line.PincerWaits==1,"waiting is a continuous state");
+                line.cars[2].speed=line.cars[0].speed=30;
+                for(int n=0;n<.36f/step;n++)line.ScanWings(27,step);
+                Assert(line.PincerStarts==1&&line.PincerWaits==1&&line.wingL==2&&line.wingR==0,"re-evaluate the opening");
+                var v=line.cars[0];
+                line.craft[0].rememberUntil=6300;line.craft[0].section=1;line.craft[0].original=1;
+                line.craft[1].station=v.s+5;
+                line.cars[1].speed=28;
+                float aim=v.lateral,rate=30;
+                line.CornerDuel(v,5394,1,v.lateral,27,false,step,ref aim,ref rate);
+                Assert(!line.craft[0].counter&&line.RepassStarts==0,"no simultaneous counter on booked strip");
+                line.craft[0].cover=.3f;line.ScanWings(27,step);
+                Assert(line.pairClock==0&&line.PincerBreaks==1,"cancel on an active cover");
+                line=Practice(5,2);
+                line.craft[0].station=line.PlayerProgress-11;
+                line.craft[2].station=line.PlayerProgress-3;
+                line.cars[0].speed=29;line.cars[2].speed=33;
+                Assert(!line.SameWindow(2,0,27,5400),"early runner would leave before the late runner");
+                var launch=Practice(5,2);
+                launch.ScanWings(27,step);launch.pairClock=3.44f;
+                float effort=0;
+                foreach(int style in new[]{0,2,1}){
+                    var car=launch.cars[0];car.style=style;
+                    rate=30;aim=0;
+                    launch.HoldWings(car,3.85f,-6,30,34,false,30,ref rate,ref aim);
+                    Assert(rate>effort&&rate>30&&rate<=31.94f,"different throttle onsets, original upper bound");effort=rate;
+                }
+                rate=30;aim=0;
+                launch.HoldWings(launch.cars[0],3.85f,-6,30,34,true,30,ref rate,ref aim);
+                Assert(rate==30&&aim==0,"yield to third-party occupancy");
+                launch.ComfortProtected=true;
+                launch.HoldWings(launch.cars[0],3.85f,-6,30,34,false,30,ref rate,ref aim);
+                Assert(rate==30&&aim==0,"no shaping in protected mode");
+            }
+            void CityExit(float step){
+                for(int j=0;j<10;j++){
+                    var test=Practice(5,1);
+                    var v=test.cars[3];v.speed=16.1f;
+                    v.s=590.13f-Cloud;
+                    test.craft[3]=new Racecraft{station=v.s,section=0,original=-1,rememberUntil=945};
+                    test.body.velocity=Vector3.zero;
+                    test.PlayerProgress=v.s+3.3f;
+                    // Full lateral clearance, but no unloaded exit yet.
+                    if(j!=0)test.CounterRun(v,491.8f,0,5.9f,15.3f,true,step);
+                    Assert(test.ExitReads==0&&test.RepassStarts==0,"wait through the loaded bend");
+                    if(j==1)test.ComfortProtected=true;
+                    if(j==2)test.driftComfort=true;
+                    if(j==3)test.body.velocity=R164Course.Right(590.13f)*3.4f;
+                    if(j==4)v.weatherRisk=.5f;
+                    if(j==5)v.skidTime=.1f;
+                    test.PlayerProgress=v.s+1.5f;
+                    test.CounterRun(v,590.13f,0,j==6?4.3f:6f,j==7?8.8f:15.3f,j!=8,step);
+                    Assert(test.ExitReads==(j==9?1:0)&&test.MissRepassStarts==test.ExitReads,
+                           "reserve only after real deficit, safe speed and steering clearance "+j);
+                }
+            }
+            foreach(float interval in new[]{.0125f,.02f,1/30f,.05f,.08f}){Sync(interval);CityExit(interval);}
+            // R14.52-END
+
+            return $"checks={passed} passed, strictLead=5.3, attackWindow=4.4, impactReturns={ImpactReturns}, missed={result}";
+        }
+        // Seed a missed attack, then run the ordinary three rivals with Travel.
+        // Only the player is stationary. No position or speed is imposed after setup.
+        float Miss(float at,float dt,bool hit){
+            Setup(3);Level=1;challenge=0;
+            R170Weather.film=0;R164Course.PlayerMetres=at-210;
+            PlayerProgress=R164Course.PlayerMetres-Cloud;
+            body.position=Axis(cars[0],R164Course.PlayerMetres);
+            for(int i=0;i<field;i++){
+                var a=cars[i];float s=at+(i==0?0:i==1?12:-126);
+                a.s=s-Cloud;a.speed=R164Course.SpeedLimit(s);
+                a.p=Axis(a,s)+a.lateral*R164Course.Right(s);
+                a.root.position=a.p;
+            }
+            craft[0]=new Racecraft{rival=1,attack=.02f};
+            ReserveExit(cars[0],1,at-140);
+            float closest=100;
+            for(int n=0;n<(hit?7.5f:6f)/dt;n++){
+                if(hit&&n==(int)(2.85f/dt))Unsettle(cars[0],1,.94f);
+                for(int i=0;i<field;i++)craft[i].station=cars[i].s;
+                for(int i=0;i<field;i++)Travel(cars[i],body.position,0,dt);
+                closest=MathF.Min(closest,cars[1].s-cars[0].s);
+            }
+            return closest;
+        }

@@ -1,0 +1,19 @@
+PASS eye satellite 0 min(rr) 172.93148
+PASS eye satellite 1 min(rr) 172.67193
+PASS eye satellite 2 min(rr) 172.66937
+PASS eye satellite 3 min(rr) 172.76378
+PASS eye satellite 4 min(rr) 172.61976
+PASS eye satellite 5 min(rr) 172.61303
+PASS eye main 0 min(rr) 0.06318
+PASS eye main 1 min(rr) 0.06263
+PASS +X socket [0.2387609, 0.5325109, 2.3000629] min and max radius 0.094894 0.098429
+gaze centre side 1 view slope 0 visible 49 of 49
+gaze centre side 1 view slope 0.55 visible 49 of 49
+gaze centre side 1 view slope 1.1 visible 49 of 49
+PASS -X socket [-0.2387609, 0.5325109, 2.3000629] min and max radius 0.09489 0.098561
+gaze centre side -1 view slope 0 visible 49 of 49
+gaze centre side -1 view slope 0.55 visible 49 of 49
+gaze centre side -1 view slope 1.1 visible 49 of 49
+PASS NEW_R10/Runtime/R11Companion.cs
+PASS NEW_R10/Runtime/R145Abyss.cs
+PASS NEW_R10/Resources/R145Abyss.shader

@@ -118,8 +118,23 @@ Shader "VRRacing/NewR10/Trim" {
     float upper=smoothstep(.73,.91,q.y);
     coat*=1-.13*upper*(1-pillar);
     coat=R14Soft(coat,n,v,pillar,field);
-    float3 indirect=R13Cabin(i.ws,n,v,0);
+    // NEW R14.52. The binnacle shadows the panel under its lip. Carry
+    // this contact into the same occlusion term as the baked trim field.
+    // The reflected upper pad stays in body space with the aperture.
+    float2 pod192=(q.xz-float2(-.38,.055))*float2(4.42,5.32);
+    float cowl192=saturate(1.21-dot(pod192,pod192));
+    float lip192=1-smoothstep(.836,.972,q.y);
+    float joint192=(1-smoothstep(.002,.018,abs(seam+.166)))*(1-pillar)*height;
+    float contact192=saturate(.51*cowl192*lip192+.25*joint192);
+    float3 indirect=R13Cabin(i.ws,n,v,contact192);
     float localAO=1-smoothstep(.72,.88,abs(q.x));
+    // A soft light return on the top of the stitched bolster. Existing
+    // sky, upholstery and incident fields provide the entire light budget.
+    float3 dir192=mul((float3x3)_BodyLocal,reflect(-v,n));
+    float pore192=saturate(.61+.37*dir192.y+.21*dir192.z-.32*detail.rough);
+    float lipLight192=height*roll*(1-.72*pillar)*(1-.82*cowl192)*pore192;
+    float3 fill192=.17*field+.83*saturate(_R144Sky.rgb);
+    coat+=fill192*lipLight192*(.0039+.0086*fr);
     coat*=lerp(1,indirect,localAO);
     float2 dial=(q.xy-float2(-.38,.87))*float2(5.3,7.8);
     coat+=float3(.041,.009,.002)*exp2(-dot(dial,dial))*exp2(-7*abs(q.z-.15))*(.25+_R13Glow.x)*(1-_R148Unlit);

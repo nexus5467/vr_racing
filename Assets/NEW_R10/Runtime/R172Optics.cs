@@ -13,6 +13,7 @@ namespace VRRacing.Desktop
         public bool Ultra=>view&&!view.XrActive&&R172Quality.Ultra;
         public bool LocalReady=>valid&&local&&local.IsCreated()&&Ultra;
         public int Captures {get;private set;}
+        internal int Staggered192 {get;private set;}
         public int Sources {get;private set;}
         static readonly int Atlas=Shader.PropertyToID("_R172LocalMap");
         static readonly int Flags=Shader.PropertyToID("_R172Optical");
@@ -162,10 +163,19 @@ namespace VRRacing.Desktop
                 var fleet=R10Fleet.Instance;
                 if(fleet&&fleet.RearUpdated)return;
             }
+            // NEW R14.52. One local paint survey can last through two
+            // mirror cycles in the tunnel. Keep the light uniforms live.
             if(!jump && view.DesktopCockpit && R164Course.PlayerStage==5 &&
-               OceanTunnel.OceanProximityCuller.ChangeFrame==Time.frameCount &&
-               Time.unscaledTime-clock<.071f && (pos-last).sqrMagnitude<7.84f &&
-               Vector3.Dot(dir,axis)>.996f)return;
+               !R164Course.Relocated && Vector3.Dot(dir,axis)>.9975f){
+                float age=Time.unscaledTime-clock;
+                float travel=(pos-last).sqrMagnitude;
+                var fleet=R10Fleet.Instance;
+                bool loaded=OceanTunnel.OceanProximityCuller.ChangeFrame==Time.frameCount ||
+                    (fleet&&fleet.RearUpdated) || Time.unscaledDeltaTime>.01667f;
+                if((age<.078f&&travel<10.24f)||(loaded&&age<.11f&&travel<18.49f)){
+                    Staggered192++;return;
+                }
+            }
             reuse=!jump&&Vector3.Dot(dir,axis)>.978f&&(pos-last).sqrMagnitude<9f&&Time.unscaledTime-clock<.18f;
             frame=Time.frameCount;clock=Time.unscaledTime;
             busy=true;
