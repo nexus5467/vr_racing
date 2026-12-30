@@ -1,0 +1,2 @@
+Build Finished, Result: Success.
+[BuildTools] result=Succeeded, scenes=4, size=1925MB, errors=0, time=00:00:29.3990920, path=<work>\Windows\VRRacing.exe

@@ -58,6 +58,23 @@ namespace VRRacing.Desktop
         Camera shown;
         float fov,phase,lastZ,hintTime,returnTime,transition;
         bool lastA,seatView,request,known,owned,canRestart;
+        float stoppedAfterFinish;
+        // NEW R14.54. A locked result survives a missed bay. The return path
+        // never grants a parking award, takes the wheel or moves the camera.
+        bool AlignedForAssist=>Crossed&&car&&rb&&Frame&&!rb.isKinematic&&
+            Vector3.Dot(car.transform.forward,Frame.forward)>=.58f;
+        bool SafeToLeave=>R164Race.Current&&R164Race.Current.Finished&&rb&&
+            rb.velocity.sqrMagnitude<.36f*.36f;
+        void UpdateReturn(){
+            if(!Parked&&SafeToLeave)
+                stoppedAfterFinish=Mathf.Min(1f,stoppedAfterFinish+Mathf.Min(.1f,Time.deltaTime));
+            else stoppedAfterFinish=0;
+            bool ready=stoppedAfterFinish>=1f;
+            if(ready!=canRestart){hintTime=0;returnTime=0;}
+            canRestart=ready;
+            if(!Crossed)Hint=ready?(IsXR?"长按 B 返回展厅":"Enter 返回展厅"):
+                (R164Race.Current&&R164Race.Current.Finished?"停稳 1 秒后可返回展厅":"");
+        }
         Mesh geometry;
         MeshRenderer draw;
         Material mat;
@@ -203,7 +220,7 @@ namespace VRRacing.Desktop
         }
         void ResetRun(){
             Release();ExitView();Crossed=AutoBrake=Parked=request=known=false;
-            hintTime=StoppedFor=transition=returnTime=0;Hint="";
+            canRestart=false;hintTime=StoppedFor=transition=returnTime=stoppedAfterFinish=0;Hint="";
             if(mat)mat.SetVector(DockId,Vector4.zero);
             if(fade)fade.Cover(0);
         }
@@ -212,7 +229,7 @@ namespace VRRacing.Desktop
             if(!enable){
                 Release();AutoBrake=Parked=false;StoppedFor=0;hintTime=0;return;
             }
-            if(Parked||rb.isKinematic||Vector3.Dot(car.transform.forward,Frame.forward)<.58f)return;
+            if(Parked||!AlignedForAssist)return;
             Take();AutoBrake=true;hintTime=0;
         }
         // A speed envelope and heading servo supply UVCP pedal and steering
@@ -262,7 +279,7 @@ namespace VRRacing.Desktop
         }
         bool IsXR=>view&&view.XrActive;
         void Update(){
-            if(!Crossed||Loading||Time.timeScale<=0)return;
+            if((!Crossed&&!canRestart)||Loading||Time.timeScale<=0)return;
             var k=Keyboard.current;
             bool a=false,b=false;
             if(IsXR){
@@ -273,11 +290,11 @@ namespace VRRacing.Desktop
             bool tap=a&&!lastA;lastA=a;
             if((tap&&!Parked)||(k!=null&&k.bKey.wasPressedThisFrame))Assist(!AutoBrake&&!Parked);
             if(Parked&&((k!=null&&k.pKey.wasPressedThisFrame)||tap))Showcase(!Showing);
-            returnTime=b?returnTime+Mathf.Min(.08f,Time.unscaledDeltaTime):0;
+            returnTime=b&&(Parked||canRestart)?returnTime+Mathf.Min(.08f,Time.unscaledDeltaTime):0;
             if(returnTime>=1.2f||(k!=null&&(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)))Replay();
         }
         public bool Replay(){
-            if(!Crossed||Loading||transition>0||(!Parked&&!canRestart))return false;
+            if(Loading||transition>0||(!(Crossed&&Parked)&&!(canRestart&&SafeToLeave)))return false;
             const string hall="NEW_R147_Showroom";
             string scene=Application.CanStreamedLevelBeLoaded(hall)?hall:R147Showroom.Race;
             if(!Application.CanStreamedLevelBeLoaded(scene))return false;
@@ -352,6 +369,11 @@ namespace VRRacing.Desktop
             }
             string key=IsXR?"A":"B";
             int metres=Mathf.CeilToInt(Mathf.Abs(Remaining));
+            if(canRestart&&!AlignedForAssist){
+                Hint=IsXR?"长按 B 返回展厅":"Enter 返回展厅";
+                return;
+            }
+            if(!AutoBrake&&!AlignedForAssist){Hint="对正车头，或停稳 1 秒后返回展厅";return;}
             if(AutoBrake){Hint=$"辅助入库  {metres} m   {key} 取消";return;}
             if(canRestart){Hint=IsXR?"长按 B 返回展厅   A 辅助入库":"Enter 返回展厅   B 辅助入库";return;}
             string aim=Mathf.Abs(Lateral)>1.2f?(Lateral>0?"向左对正":"向右对正"):
@@ -374,6 +396,7 @@ namespace VRRacing.Desktop
             if(near||illuminated)Lamps(p);
             if(!near||p.z<Line-20||Mathf.Abs(Lateral)>45||Mathf.Abs(p.y-126)>9){
                 if(Crossed||Showing||owned)ResetRun();
+                if(canRestart||stoppedAfterFinish>0||(R164Race.Current&&R164Race.Current.Finished))UpdateReturn();
                 lastZ=p.z;known=true;return;
             }
             SpeedKph=rb.velocity.magnitude*3.6f;
@@ -381,10 +404,10 @@ namespace VRRacing.Desktop
                 Crossed=true;Crossings++;hintTime=0;
             }
             known=true;lastZ=p.z;
+            UpdateReturn();
             if(!Crossed)return;
             bool inside=Mathf.Abs(Lateral)<1.64f&&Mathf.Abs(Remaining)<2.25f&&Mathf.Abs(p.y-126)<1.4f&&
                 Vector3.Dot(car.transform.forward,Frame.forward)>.926f&&Vector3.Dot(car.transform.up,Frame.up)>.9f;
-            canRestart=SpeedKph<2&&p.z>3845&&!inside;
             if(!Parked){
                 StoppedFor=inside&&SpeedKph<1.32f?StoppedFor+Time.deltaTime:0;
                 if(StoppedFor>=.87f){

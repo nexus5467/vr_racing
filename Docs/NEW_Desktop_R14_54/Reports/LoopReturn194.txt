@@ -1,0 +1,30 @@
+R147 showroom ready exhibits=12
+R194 RETURN start exhibits=12
+R165 START ticks=1 signal=0 held=True t=1.53 elapsed=0.000 cars=7
+R170 STREAM scene=Bridge_Standalone ignition=False clock=0.000 sinceBoard=1.961
+R165 START ticks=19 signal=3 held=True t=2.43 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=3.43 elapsed=0.000 cars=7
+R165 START ticks=59 signal=1 held=True t=4.43 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=5.43 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=6.33 elapsed=0.900 cars=7
+R170 STREAM scene=Ocean_Tunnel_Track ignition=False clock=0.000 sinceBoard=2.361
+R164 RESULT Tour194LoopReturnCNightProWildParkLeft stageMask=127 gates=14 launches=1 finished=True elapsed=634.512 slot=0 level=2 P=3 gap=5.535 pass=6 loss=4 chimes=11 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=59 blocks=1 rubs=0 lift=163 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+R165 TABLE place=1 id=1 slot=1 time=628.9763 delta=0.0000
+R165 TABLE place=2 id=0 slot=0 time=630.4839 delta=1.5076
+R165 TABLE place=3 id=-1 slot=0 time=634.5117 delta=5.5353
+R165 TABLE place=4 id=3 slot=1 time=645.8220 delta=16.8456
+R165 TABLE place=5 id=4 slot=5 time=646.0203 delta=17.0440
+R165 TABLE place=6 id=5 slot=9 time=647.3218 delta=18.3455
+R165 TABLE place=7 id=2 slot=5 time=650.0777 delta=21.1014
+R165 TABLE place=8 id=6 slot=10 time=650.4118 delta=21.4355
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13573 wall=21.49
+R194 RETURN arrived parked=True field=8 stage=7
+R147 showroom ready exhibits=12
+R194 RETURN showroom valid=True exhibits=12 scenes=1
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.022 sinceBoard=9.300
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.723 sinceBoard=10.003
+R148 ignition t=0.910
+R148 ready slot=9 engine=True rpm=700 t=3.944
+R194 RETURN second ignition=True slot=9 fresh=True completed=0 stage=0
+R194 RETURN done=True slot=9 started=True elapsed=1.340 speed=7.48 signals=3/1/0 scenes=3 valid=True practice=False

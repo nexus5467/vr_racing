@@ -16,6 +16,58 @@ namespace VRRacing.Desktop
             public float away,back;
             public bool hidden;
             public bool additive;
+            public bool reefAsleep;
+        }
+
+        // NEW R14.54. The ocean scene removes the source LODGroup and three
+        // children from each plant. Only the surviving LOD1 renderer is in
+        // this distance table. Store its index, never a second visibility
+        // policy. Leave all colliders and GameObjects exactly as authored.
+        readonly List<int> plants=new List<int>(960);
+        int plantCursor,parked,returned,hardWake,wakePeak,livePeak;
+        internal static int ReefRegistered=>active?active.plants.Count:0;
+        internal static int ReefParked=>active?active.parked:0;
+        internal static int ReefWoken=>active?active.returned:0;
+        internal static int ReefUrgent=>active?active.hardWake:0;
+        internal static int ReefWakePeak=>active?active.wakePeak:0;
+        internal static int ReefLivePeak=>active?active.livePeak:0;
+        int early,awakened;
+        static bool SinglePlant(MeshRenderer r){
+            string name=r.name;
+            if(!name.EndsWith("_LOD1",StringComparison.Ordinal)||
+               !(name.StartsWith("SM_Kelp_",StringComparison.Ordinal)||
+                 name.StartsWith("SM_SeaSponge_Group_",StringComparison.Ordinal)))return false;
+            var parent=r.transform.parent;
+            return parent&&!parent.TryGetComponent<LODGroup>(out _);
+        }
+        void ParkDistant(Vector3 eye,float rangeSq){
+            // No extra traversals of the scene hierarchy. A closed parent
+            // allows cheap flag writes. Retire at most one live renderer.
+            int n=plants.Count,limit=Math.Min(24,n),cold=12,hot=0;
+            while(limit-->0){
+                if(plantCursor>=n)plantCursor=0;
+                int index=plants[plantCursor++];
+                var it=parts[index];
+                // Recheck the current distance, with a small outside margin
+                // to prevent toggles while stopped at the hysteresis boundary.
+                if(!it.hidden||it.reefAsleep||
+                   (eye-it.center).sqrMagnitude<=it.away*rangeSq*1.12f)continue;
+                var r=it.renderer;
+                if(!r||!r.enabled||!r.forceRenderingOff)continue;
+                bool live=r.gameObject.activeInHierarchy;
+                r.enabled=false;
+                it.reefAsleep=true;parts[index]=it;parked++;
+                if(live){livePeak=Math.Max(livePeak,++hot);break;}
+                if(--cold<=0)break;
+            }
+        }
+        void Wake(ref Piece it,bool mandatory){
+            it.reefAsleep=false;
+            if(!it.renderer)return;
+            it.renderer.enabled=true;
+            returned++;
+            if(mandatory)hardWake++;else early++;
+            wakePeak=Math.Max(wakePeak,++awakened);
         }
         readonly List<Piece> parts=new List<Piece>(10560);
         // R14.28. A block may skip distance tests only when the entire
@@ -161,6 +213,7 @@ namespace VRRacing.Desktop
                     l.size*=port?.91f:mountain?.83f:bridge?.79f:forest?.81f:.87f;
                     LodGroups++;
                 }
+                bool nursery=ocean&&n=="Ocean_Batch_CoralsAndShip";
                 foreach(var f in g.GetComponentsInChildren<MeshFilter>(true)){
                     if(stagger&&++chunk>=96){
                         chunk=0;
@@ -186,7 +239,8 @@ namespace VRRacing.Desktop
                         city?Mathf.Clamp(size*32,150,790):Mathf.Clamp(size*39,182,1050);
                     distance+=size+25f;
                     Include(b.center,distance);
-                parts.Add(new Piece{renderer=r,center=b.center,away=distance*distance,back=(distance-18)*(distance-18),additive=additive});
+                    if(nursery&&SinglePlant(r))plants.Add(parts.Count);
+                    parts.Add(new Piece{renderer=r,center=b.center,away=distance*distance,back=(distance-18)*(distance-18),additive=additive});
                 }
             }
             if(span)R161Trace.End("bridge.detailFinished",started,parts.Count);
@@ -217,6 +271,7 @@ namespace VRRacing.Desktop
             last=p;
             int n=parts.Count;
             if(n==0)return;
+            early=awakened=0;
             int level=R160Quality.Tier;
             float rangeSq=level==0?.64f:level==2?1.21f:1;
             int steps=jump?n:Mathf.Min(n,Mathf.Max(level==0?336:420,n/(level==0?12:10)));
@@ -258,9 +313,17 @@ namespace VRRacing.Desktop
                         if(it.hidden&&target<it.back*rangeSq&&d>=it.back*rangeSq)arrivalCount++;
                         d=Mathf.Min(d,target);
                     }
+                    // Pre-register at most one hidden renderer in the original
+                    // 18 m hysteresis band. A seek or a sudden quality change
+                    // must never delay output, even when multiple plants wake.
+                    if(it.reefAsleep&&early==0&&d<=it.away*rangeSq&&d>=it.back*rangeSq){
+                        Wake(ref it,false);
+                        parts[startIndex-1]=it;
+                    }
                     if(it.hidden?d>=it.back*rangeSq:d<=it.away*rangeSq)continue;
                     if(!it.renderer)continue;
                     if(!it.hidden&&it.renderer.forceRenderingOff)continue;
+                    if(it.reefAsleep)Wake(ref it,true);
                     it.hidden=!it.hidden;it.renderer.forceRenderingOff=it.hidden;
                     cluster.sleeping+=it.hidden?1:-1;
                     parts[startIndex-1]=it;
@@ -269,6 +332,16 @@ namespace VRRacing.Desktop
                     Hidden+=cluster.sleeping-asleep;
                     clusters[cell]=cluster;
                 }
+            }
+            if(plants.Count>0)ParkDistant(p,rangeSq);
+        }
+        void OnDisable(){
+            foreach(int index in plants){
+                var it=parts[index];
+                if(!it.reefAsleep)continue;
+                if(it.renderer)it.renderer.enabled=true;
+                it.reefAsleep=false;
+                parts[index]=it;
             }
         }
         void OnDestroy()

@@ -187,6 +187,7 @@ namespace VRRacing
         {
             internal float Load {get;private set;}
             float hold,crest,settle;
+            internal float Retain194;
             internal float Step(float dt,float speed,float demand,bool drift,float contact,bool reset)
             {
                 if(reset||dt>.12f||speed<1.5f){this=default;return 0;}
@@ -204,10 +205,56 @@ namespace VRRacing
                 if(hold>0)goal=Mathf.Max(goal,crest*.93f);
                 else crest=0;
                 goal=Mathf.Max(goal,settle)*Mathf.InverseLerp(1.5f,8f,speed);
-                Load=Mathf.MoveTowards(Load,goal,t*(goal>Load?3.2f:1.36f));
+                Load=Mathf.MoveTowards(Load,goal,t*(goal>Load?3.2f:1.36f*(1f-Retain194)));
                 return Load;
             }
         }
+        // NEW R14.54. A sustained, loaded slide can span a short gap
+        // between opposite locks. Only slow the release of existing support.
+        // Neither held support nor a single impact may recharge the timer.
+        internal struct DriftLink194
+        {
+            float confirmed, sampleSign, direction, age, opposite;
+            bool reversed;
+
+            internal float Step(float dt, float speed, float yaw, float sideways, float demand, bool drift, bool reset)
+            {
+                if (reset || dt > .12f || speed < 18f) { this = default; return 0f; }
+                if (dt <= 0f) return 0f;
+
+                bool loaded = drift && speed > 22f && demand > .62f &&
+                              Mathf.Abs(yaw) > .19f && Mathf.Abs(sideways) > 1.1f;
+                if (loaded)
+                {
+                    if (yaw * sampleSign <= 0f) confirmed = 0f;
+                    sampleSign = Mathf.Sign(yaw);
+                    // No single late frame may stand in for a sustained slide.
+                    confirmed = Mathf.Min(.10f, confirmed + Mathf.Min(.022f, dt));
+                    if (confirmed >= .10f)
+                    {
+                        direction = sampleSign;
+                        age = opposite = 0f;
+                        reversed = false;
+                        return 0f;
+                    }
+                }
+                else confirmed = 0f;
+
+                if (direction == 0f) return 0f;
+                // Expire in real time even if the renderer misses a frame.
+                age += dt;
+                if (!reversed && age < .34f)
+                {
+                    opposite = direction * yaw < -.09f ? opposite + Mathf.Min(.022f, dt) : 0f;
+                    reversed = opposite >= .045f;
+                }
+                float end = reversed ? .54f : .34f;
+                if (age >= end) { direction = 0f; return 0f; }
+                float tail = Mathf.InverseLerp(end, end - .14f, age);
+                return .93f * Mathf.InverseLerp(18f, 28f, speed) * tail * tail * (3f - 2f * tail);
+            }
+        }
+        DriftLink194 driftLink194;
         Bend193 bend193;
         Transients191 transients;
         Desktop.R168Drift localDrift;
@@ -224,8 +271,10 @@ namespace VRRacing
             if (soft && seatBody && !seatBody.isKinematic && !Desktop.R164Course.Relocated)
             {
                 Vector3 v = seatBody.velocity;
-                demand = TurnDemand(v.magnitude, Vector3.Dot(seatBody.angularVelocity, seatBody.transform.up),
-                                    Vector3.Dot(v, seatBody.transform.right));
+                float speed = v.magnitude;
+                float yaw = Vector3.Dot(seatBody.angularVelocity, seatBody.transform.up);
+                float sideways = Vector3.Dot(v, seatBody.transform.right);
+                demand = TurnDemand(speed, yaw, sideways);
                 float pitch = -Mathf.Asin(Mathf.Clamp(playerTarget.forward.y,-1f,1f)) * Mathf.Rad2Deg;
                 if(!localDrift && Desktop.R168Drift.Current && Desktop.R168Drift.Current.transform==seatBody.transform)
                     localDrift=Desktop.R168Drift.Current;
@@ -237,15 +286,19 @@ namespace VRRacing
                 bool sliding=grip&&(grip.Active||grip.Settling);
                 var impact=Desktop.R166Impact.Current;
                 bool struck=impact&&impact.LastCar==seatBody.transform&&Time.time-impact.LastStrike<.12f;
-                if(inFlight || Time.unscaledDeltaTime>.12f)transients=default;
-                response.transient=inFlight?0:transients.Step(dt,v.magnitude,brake,wall||struck,sliding,demand);
-                float corner193=bend193.Step(dt,v.magnitude,demand,sliding,transients.Recovery192,inFlight||Time.unscaledDeltaTime>.12f);
+                bool reset = inFlight || Time.unscaledDeltaTime > .12f;
+                if(reset)transients=default;
+                response.transient=inFlight?0:transients.Step(dt,speed,brake,wall||struck,sliding,demand);
+                float retain = driftLink194.Step(Time.unscaledDeltaTime, speed, yaw, sideways, demand, sliding, reset);
+                bend193.Retain194 = retain;
+                float corner193=bend193.Step(dt,speed,demand,sliding,transients.Recovery192,reset);
                 response.settle192=Mathf.Max(transients.Recovery192,corner193*.36f);
-                edge = response.Next(v.magnitude,pitch,demand,Time.fixedTime,dt,edge);
+                float next = response.Next(speed,pitch,demand,Time.fixedTime,dt,edge);
+                edge = next < edge ? Mathf.Lerp(next, edge, retain) : next;
             }
             else
             {
-                response = default; transients=default; bend193=default;
+                response = default; transients=default; bend193=default; driftLink194=default;
                 edge = Mathf.MoveTowards(edge,0f,dt*2.2f);
             }
             if (bendShade) bendShade.Turn(Mathf.Clamp01(edge * (1f + .14f * stableDeck)));
@@ -367,7 +420,7 @@ namespace VRRacing
             if (targetRb == null && car != null)
                 targetRb = car.RB;
             if (targetRb != seatBody) {
-                edge=0f; response=default; transients=default; bend193=default;
+                edge=0f; response=default; transients=default; bend193=default; driftLink194=default;
                 localDrift=targetRb?targetRb.GetComponent<Desktop.R168Drift>():null;
             }
             seatBody = targetRb;
@@ -395,7 +448,7 @@ namespace VRRacing
                 trackingGap=0;
                 rigActiveTime = Time.unscaledTime;
                 edge = 0f;
-                response = default; transients=default; bend193=default;
+                response = default; transients=default; bend193=default; driftLink194=default;
                 stableDeck = Desktop.R161Flight.Current && Desktop.R161Flight.Current.Mode == 2 ? 1f : 0f;
                 rollAssist = Desktop.R161Flight.Current && Desktop.R161Flight.Current.Mode == 0 ? 0f : 1f;
                 if (!bendShade && viewCamera)

@@ -1,0 +1,61 @@
+2026-12-30T01:59:02.9718545+08:00 starting Board194Fast
+2026-12-30T01:59:12.9487962+08:00 Board194Fast exit=0 ROUND BENCH done=True quick=True drive=False scenes=3 seconds=3.600
+2026-12-30T01:59:13.2714209+08:00 starting Board194Verify
+2026-12-30T01:59:34.1571229+08:00 Board194Verify exit=0 ROUND BENCH done=True quick=False drive=True scenes=3 seconds=14.620
+2026-12-30T01:59:34.4749814+08:00 starting Tour194NightFourEasyCalmPark
+2026-12-30T02:00:04.2678469+08:00 Tour194NightFourEasyCalmPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=14273 wall=21.82
+2026-12-30T02:00:04.5920116+08:00 starting Tour194Slow184ProWildPark
+2026-12-30T02:00:34.7280004+08:00 Tour194Slow184ProWildPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=14205 wall=22.23
+2026-12-30T02:00:35.0602608+08:00 starting Tour194AltDryPark
+2026-12-30T02:01:03.4565363+08:00 Tour194AltDryPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.01 chimes=1 ticks=13568 wall=20.32
+2026-12-30T02:01:03.7692578+08:00 starting Perf194NewAltPark
+2026-12-30T02:01:51.4466119+08:00 Perf194NewAltPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.01 chimes=1 ticks=13568 wall=40.09
+2026-12-30T02:01:51.7767690+08:00 starting Tour194SoftShield185NightSixPark
+2026-12-30T02:02:21.7221573+08:00 Tour194SoftShield185NightSixPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=14005 wall=21.94
+2026-12-30T02:02:22.0280716+08:00 starting Tour194WildRearPark
+2026-12-30T02:02:49.4383287+08:00 Tour194WildRearPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13340 wall=19.57
+2026-12-30T02:02:49.7589044+08:00 starting Tour194ProDryWildPark
+2026-12-30T02:03:18.1001266+08:00 Tour194ProDryWildPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13361 wall=20.11
+2026-12-30T02:03:18.4094807+08:00 starting Tour194NightProWildParkLeft
+2026-12-30T02:03:51.3848617+08:00 Tour194NightProWildParkLeft exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13573 wall=24.32
+2026-12-30T02:03:51.7025003+08:00 starting Tour194AltNightProWildParkRight
+2026-12-30T02:04:23.0989304+08:00 Tour194AltNightProWildParkRight exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13573 wall=22.88
+2026-12-30T02:04:23.4167889+08:00 starting Tour194NightSixParkRight
+2026-12-30T02:04:54.2002246+08:00 Tour194NightSixParkRight exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=14000 wall=22.69
+2026-12-30T02:04:54.5208584+08:00 starting Tour194HeavyWildPark
+2026-12-30T02:05:23.6959616+08:00 Tour194HeavyWildPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13995 wall=21.26
+2026-12-30T02:05:24.0167991+08:00 starting Tour194Slow184WildPark
+2026-12-30T02:05:52.6414467+08:00 Tour194Slow184WildPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=14220 wall=20.56
+2026-12-30T02:05:52.9682796+08:00 starting Contact194RearWildChasePark
+2026-12-30T02:06:18.4007715+08:00 Contact194RearWildChasePark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13318 wall=17.76
+2026-12-30T02:06:18.7201666+08:00 starting Keys194Final_HoldFast187Safe120_0
+2026-12-30T02:06:27.3112361+08:00 Keys194Final_HoldFast187Safe120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:06:27.6299585+08:00 starting Keys194Final_BaseFast187Safe120_0
+2026-12-30T02:06:36.2734978+08:00 Keys194Final_BaseFast187Safe120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:06:36.5925379+08:00 starting Keys194Final_FlickFast187Safe120_0
+2026-12-30T02:06:45.1582674+08:00 Keys194Final_FlickFast187Safe120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:06:45.4641305+08:00 starting Keys194Final_EarlyFast187Safe120_0
+2026-12-30T02:06:53.9997228+08:00 Keys194Final_EarlyFast187Safe120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:06:54.3161245+08:00 starting Keys194Final_HoldSafe120_0
+2026-12-30T02:07:02.9086666+08:00 Keys194Final_HoldSafe120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:07:03.2149083+08:00 starting Keys194Final_BaseSafe120_0
+2026-12-30T02:07:12.3108432+08:00 Keys194Final_BaseSafe120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:07:12.6254915+08:00 starting Keys194Final_EarlyKeys120_0
+2026-12-30T02:07:21.6388371+08:00 Keys194Final_EarlyKeys120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:07:21.9513461+08:00 starting Keys194Final_EarlySafe120_0
+2026-12-30T02:07:30.7096778+08:00 Keys194Final_EarlySafe120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:07:31.0182555+08:00 starting Keys194Final_FlickSafe120_0
+2026-12-30T02:07:39.6666246+08:00 Keys194Final_FlickSafe120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:07:39.9911393+08:00 starting Keys194Final_HoldKeys120_0
+2026-12-30T02:07:48.6127406+08:00 Keys194Final_HoldKeys120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:07:48.9201335+08:00 starting Keys194Final_HoldSafe90_0
+2026-12-30T02:07:57.4976559+08:00 Keys194Final_HoldSafe90_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:07:57.8206653+08:00 starting Keys194Final_SweepSafe120_0
+2026-12-30T02:08:06.5231017+08:00 Keys194Final_SweepSafe120_0 exit=0 ROUND BENCH done=True keys
+2026-12-30T02:08:06.8333813+08:00 starting Perf194NewLowPark
+2026-12-30T02:08:42.1132200+08:00 Perf194NewLowPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13361 wall=27.57
+2026-12-30T02:08:42.4230718+08:00 starting Perf194SkidKeys
+2026-12-30T02:08:51.9134651+08:00 Perf194SkidKeys exit=0 ROUND BENCH done=True turns=3 m=326
+2026-12-30T02:08:52.2318979+08:00 starting Perf194PortalActiveFullHDNightPark
+2026-12-30T02:09:39.9322835+08:00 Perf194PortalActiveFullHDNightPark exit=0 ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13996 wall=40.15
+2026-12-30T02:09:40.2477615+08:00 complete

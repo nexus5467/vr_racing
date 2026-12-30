@@ -16,15 +16,47 @@ namespace VRRacing.Desktop
         static readonly int Level = Shader.PropertyToID("_R160Quality");
         static readonly string[] Names = {"ECO   12 Hz", "BALANCED   24 Hz", "HIGH   36 Hz", "ULTRA   /   PC"};
         XrViewDirector view;
+        int desktopHz;
         bool headset, held, started, changedScale;
         float baseBias, baseScale, pressed, until;
         TextMesh label;
         string feedback;
+        // NEW R14.54. Bound native job fan-out only for the tested desktop CPU.
+        // Respect launch overrides and leave the XR scheduler alone.
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        int savedWorkers194;
+#endif
+        void RestoreWorkers194()
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(savedWorkers194==0)return;
+            if(Unity.Jobs.LowLevel.Unsafe.JobsUtility.JobWorkerCount==0)
+                Unity.Jobs.LowLevel.Unsafe.JobsUtility.JobWorkerCount=savedWorkers194;
+            savedWorkers194=0;
+#endif
+        }
+        void SelectWorkers194(bool xr)
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(xr || desktopHz!=90 || XRSettings.isDeviceActive){RestoreWorkers194();return;}
+            if(savedWorkers194!=0 || SystemInfo.processorCount!=16 ||
+               SystemInfo.processorType.IndexOf("i7-12650H",StringComparison.OrdinalIgnoreCase)<0)return;
+            var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-job-worker-count")>=0 || Array.IndexOf(args,"-raceDefaultJobs")>=0)return;
+            int current=Unity.Jobs.LowLevel.Unsafe.JobsUtility.JobWorkerCount;
+            if(current!=15)return;
+            savedWorkers194=current;
+            Unity.Jobs.LowLevel.Unsafe.JobsUtility.JobWorkerCount=0;
+#endif
+        }
         public void Bind(XrViewDirector cameraRig)
         {
             view=cameraRig;
             baseBias=QualitySettings.lodBias;
             started=true;
+            string[] args=Environment.GetCommandLineArgs();
+            int i=Array.IndexOf(args,"-raceFps");
+            if(i>=0 && i+1<args.Length && int.TryParse(args[i+1],out int cap) && (cap==90||cap==120||cap==144))desktopHz=cap;
             ChangeDevice(view && view.XrActive);
             gameObject.AddComponent<R172Quality>().Bind(view,this);
         }
@@ -32,6 +64,8 @@ namespace VRRacing.Desktop
         {
             RestoreScale();
             headset=xr;
+            SelectWorkers194(xr);
+            DesktopPace194.Set(xr?0:desktopHz);
             pressed=0; held=false;
             if(headset && XRSettings.enabled) baseScale=XRSettings.eyeTextureResolutionScale;
             Set(PlayerPrefs.GetInt(Key(headset),1),false);
@@ -96,6 +130,14 @@ namespace VRRacing.Desktop
             if(label && label.gameObject.activeSelf && (!headset || Time.unscaledTime>=until))label.gameObject.SetActive(false);
             var k=Keyboard.current;
             bool cycle=k!=null && k.f7Key.wasPressedThisFrame;
+            if(cycle && !headset && k.ctrlKey.isPressed)
+            {
+                cycle=false;
+                desktopHz=desktopHz==0?90:desktopHz==90?120:desktopHz==120?144:0;
+                SelectWorkers194(false);
+                DesktopPace194.Set(desktopHz);
+                Notify(desktopHz==0?"FRAME LIMIT   /   SYSTEM":"FRAME LIMIT   /   "+desktopHz+(DesktopPace194.Precise?" FPS":" FPS   (ENGINE)"));
+            }
             if(headset)
             {
                 // The right stick already recentres the cockpit.
@@ -167,10 +209,123 @@ namespace VRRacing.Desktop
         {
             if(!started)return;
             if(counting)EndCapture();
+            DesktopPace194.Set(0);
+            RestoreWorkers194();
             if(label)Destroy(label.gameObject);
             RestoreScale();
             QualitySettings.lodBias=baseBias;
             Tier=1;Shader.SetGlobalFloat(Level,1);
         }
+    }
+
+    // NEW R14.54. Opt-in desktop pacing. Wait before the engine samples delta time.
+    // A late frame never creates a backlog of short frames or extra physics steps.
+    internal static class DesktopPace194
+    {
+        internal static int Hz {get; private set;}
+        internal static double LastMs {get; private set;}
+        internal static bool Precise => timer!=IntPtr.Zero;
+        static IntPtr timer;
+        internal static void Set(int hz)
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if((hz!=90&&hz!=120&&hz!=144)||XRSettings.isDeviceActive)hz=0;
+            if(hz==0)
+            {
+                if(Hz==0)return;
+                Release();
+                QualitySettings.vSyncCount=originalSync;
+                Application.targetFrameRate=originalCap;
+                Hz=0;
+                return;
+            }
+            if(Hz==0)
+            {
+                originalSync=QualitySettings.vSyncCount;
+                originalCap=Application.targetFrameRate;
+            }
+            if(Hz!=hz)deadline=0;
+            Hz=hz;
+            QualitySettings.vSyncCount=0;
+            if(!Precise)
+            {
+                try
+                {
+                    // Per-process high resolution timer. Never change global timer resolution.
+                    timer=CreateWaitableTimerExW(IntPtr.Zero,IntPtr.Zero,2,0x100002);
+                    if(Precise&&!Hook())Release();
+                }
+                catch(Exception){Release();}
+            }
+            Application.targetFrameRate=Precise?-1:hz;
+#endif
+        }
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("kernel32.dll",ExactSpelling=true)]
+        static extern IntPtr CreateWaitableTimerExW(IntPtr attrs,IntPtr name,uint flags,uint access);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern bool SetWaitableTimer(IntPtr h,ref long due,int period,IntPtr cb,IntPtr arg,bool resume);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern uint WaitForSingleObject(IntPtr h,uint ms);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern bool CloseHandle(IntPtr h);
+        static int originalSync,originalCap;
+        static long deadline;
+        static readonly long ticks=System.Diagnostics.Stopwatch.Frequency;
+        static bool Hook()
+        {
+            var loop=UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop();
+            var old=loop.subSystemList;
+            if(old==null)return false;
+            int at=-1;
+            for(int i=0;i<old.Length;i++)
+            {
+                if(old[i].type==typeof(DesktopPace194))return true;
+                if(old[i].type==typeof(UnityEngine.PlayerLoop.TimeUpdate))at=i;
+            }
+            if(at<0)return false;
+            var nodes=new UnityEngine.LowLevel.PlayerLoopSystem[old.Length+1];
+            Array.Copy(old,nodes,at);
+            nodes[at]=new UnityEngine.LowLevel.PlayerLoopSystem{type=typeof(DesktopPace194),updateDelegate=Wait};
+            Array.Copy(old,at,nodes,at+1,old.Length-at);
+            loop.subSystemList=nodes;
+            UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(loop);
+            return true;
+        }
+        static void Release()
+        {
+            if(Precise)CloseHandle(timer);
+            timer=IntPtr.Zero;
+            LastMs=0;
+            deadline=0;
+        }
+        static void Wait()
+        {
+            if(!Precise)return;
+            if(XRSettings.isDeviceActive){Set(0);return;}
+            long start=System.Diagnostics.Stopwatch.GetTimestamp(),now=start;
+            long period=(ticks+Hz/2)/Hz;
+            long left=deadline-now,trim=ticks/6500;
+            if(left>trim)
+            {
+                long due=-Math.Max(1,(left-trim)*10000000/ticks);
+                if(!SetWaitableTimer(timer,ref due,0,IntPtr.Zero,IntPtr.Zero,false)||WaitForSingleObject(timer,20)!=0)
+                {
+                    Release();
+                    Application.targetFrameRate=Hz;
+                    return;
+                }
+                now=System.Diagnostics.Stopwatch.GetTimestamp();
+            }
+            while(now<deadline && deadline-now<=trim)
+            {
+                System.Threading.Thread.SpinWait(8);
+                now=System.Diagnostics.Stopwatch.GetTimestamp();
+            }
+            // Keep phase for ordinary timer jitter, reset on an overrun.
+            deadline=(now-deadline>period/7 ? now : deadline)+period;
+            LastMs=(now-start)*1000.0/ticks;
+        }
+#endif
     }
 }

@@ -1,0 +1,3 @@
+Build Finished, Result: Success.
+ROUND BENCH BUILD Succeeded errors=0
+Exiting batchmode successfully now!

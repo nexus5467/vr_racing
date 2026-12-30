@@ -1,0 +1,12 @@
+R194 LOOP Wait=WaitForLastPresentationAndUpdateTime Stream=AsyncUploadTimeSlicedUpdate Present=PresentBeforeUpdate Stream=UpdateStreamingManager Stream=UpdateTextureStreamingManager Stream=UpdatePreloading Stream=UpdateContentLoading Fixed=ScriptRunBehaviourFixedUpdate Animation=DirectorFixedUpdate Animation=LegacyFixedAnimationUpdate Physics=PhysicsFixedUpdate Animation=DirectorFixedUpdatePostPhysics Update=ScriptRunBehaviourUpdate Animation=DirectorUpdateAnimationBegin Animation=LegacyAnimationUpdate Animation=DirectorUpdateAnimationEnd Animation=DirectorDeferredEvaluate RenderSync=EndGraphicsJobsAfterScriptUpdate Late=ScriptRunBehaviourLateUpdate RenderSync=EndGraphicsJobsAfterScriptLateUpdate Finish=UpdateAllRenderers Skin=UpdateAllSkinnedMeshes Finish=DirectorRenderImage Finish=PreFinishFrameRendering Finish=FinishFrameRendering Present=PresentAfterDraw
+R194 REEF j=0 stage=0 groups=0 parked=0 restored=0 immediate=0 peak=0 off=0
+R194 CONFIG frame=0 sector=0 requested=0 selected=0 valid=False ngx=False src=1920x1080 dst=1920x1080 updates=0
+R194 LIVE frame=0 section=0 t=0.133 sim=0.000 m=8 kmh=0.1 draws=0 mirrors=0 capture=0 speed=1 cap=90 nativeCap=-1 workers=15 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R160 BENCH name=Real194UHDCheckColdHighNightPark tier=2 target=2 dimensions=1920x1080 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R194 OFFSCREEN 3840x2160 samples=2
+R194 FIRST absolute=6.5823 render=1966.561 preContext=1878.273
+R194 REEF j=180 stage=0 groups=917 parked=917 restored=0 immediate=0 peak=0 off=0
+R194 CONFIG frame=180 sector=0 requested=0 selected=0 valid=True ngx=False src=3840x2160 dst=3840x2160 updates=0
+R194 SAMPLE 90 native=-1 workers=15 wait=7.6879 ,wait_present_ms,present_ms,fixed_steps,physics_ms,fixed_script_ms,update_script_ms,late_script_ms,animation_ms,skin_ms,render_sync_ms,render_finish_ms,stream_ms,manual_render_ms,other_ms,loop_ms,physics_mcycles | ,0.005100,0.009500,2,0.218800,0.108800,0.064500,0.254100,0.004400,0.000700,0.003100,0.001700,0.021600,1.083400,9.088200,10.863900,0.522819
+R194 CLOCK count=177 firstRender=1966.5605 before=1937.78 context=1878.27 main=26.94 tail=1.84 renderThread=1969.03 example=11.59168 tier=2
+ROUND BENCH done=True check=True frames=183 input=3840x2160 dst=3840x2160 updates=0

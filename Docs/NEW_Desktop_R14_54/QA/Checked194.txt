@@ -1,0 +1,15 @@
+Standalone native pacing test, stub Unity state, no engine or headset
+R160Quality.cs SHA256 02270296A9C2964D86A68BCD889C43E041775B4D975B9135849718A4E123E8D8
+DesktopPace194 SHA256 5EA446F07FB6BF3AA2308ECBC08122D1B619A8D3334955C1FB2A894E51F2A1C9
+UnityEngine.CoreModule.dll SHA256 968795E239825D8E06A4C67F175661756F1E45CAB828C9E75209C8A06382F829
+PASS invalid rate, XR suppresses enable, hook before intact TimeUpdate
+Hz,intervals,mean_ms,median_ms,p95_ms,max_ms,observed_hz,overruns_gt_33.33_ms
+90,240,11.1102,11.1112,11.4803,11.6834,90.008,0
+120,240,8.3326,8.3333,8.7001,9.0876,120.010,0
+144,240,6.9446,6.9444,7.2691,7.3962,143.998,0
+PASS repeated Set and 45 ms stall at each rate, next deadline one full period ahead
+PASS restore target 73 and vSync 2, handle closed, idle hook, XR enter and resume with one hook
+PASS SetWaitableTimer wrong object type, engine cap 120, handle closed and original restored
+PASS 500 ms deadline triggers 20 ms wait timeout in 23.760 ms, engine cap 144 then restored
+PASS missing TimeUpdate, engine cap 90 then restored
+PASS checks=39

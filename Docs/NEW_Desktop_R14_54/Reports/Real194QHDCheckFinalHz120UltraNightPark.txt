@@ -1,0 +1,7 @@
+R194 REEF j=0 stage=0 groups=0 parked=0 restored=0 immediate=0 peak=0 off=0
+R194 CONFIG frame=0 sector=0 requested=0 selected=0 valid=False ngx=False src=1920x1080 dst=1920x1080 updates=0
+R194 LIVE frame=0 section=0 t=0.134 sim=0.000 m=8 kmh=0.1 draws=0 mirrors=0 capture=0 speed=1 cap=120 nativeCap=-1 workers=15 res=1920x1080 focused=False mode=0 samples=0 tier=1
+R194 REEF j=180 stage=0 groups=917 parked=917 restored=0 immediate=0 peak=0 off=0
+R194 CONFIG frame=180 sector=0 requested=0 selected=0 valid=True ngx=False src=2560x1440 dst=2560x1440 updates=0
+R194 SAMPLE 120 native=-1 workers=15 wait=5.5033 ,wait_present_ms,present_ms,fixed_steps,physics_ms,fixed_script_ms,update_script_ms,late_script_ms,animation_ms,skin_ms,render_sync_ms,render_finish_ms,stream_ms,manual_render_ms,other_ms,loop_ms,physics_mcycles | ,0.002900,0.005700,0,0.000000,0.000000,0.061400,0.230200,0.001200,0.000700,0.002500,0.001500,0.017800,0.863400,6.585100,7.772400,0.000000
+ROUND BENCH done=True check=True frames=183 input=2560x1440 dst=2560x1440 updates=0

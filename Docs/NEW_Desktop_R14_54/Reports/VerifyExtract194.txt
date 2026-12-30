@@ -1,0 +1,4 @@
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+R147 showroom ready exhibits=12
+R173 RT ready Vulkan KHR_ray_query faces=363608 resolution=400x320 centre=(-5.20, -0.02, 0.00) traceMs=4.067

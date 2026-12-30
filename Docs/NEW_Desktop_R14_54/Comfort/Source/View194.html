@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR Racing · 连漂换向复演 · NEW R14.54</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1219;--panel:#101e29;--text:#edf6fb;--muted:#a2b6c5;--a:#f5b87d;--b:#62e4d7;--line:#2a414f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:auto;padding:32px 24px}
+header,.row,.legend,nav,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:23px;padding-bottom:13px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;letter-spacing:1.1px;color:var(--b)}
+small,p,footer,.legend{color:var(--muted)}
+p{margin:4px 0 15px}
+h1{font-size:clamp(25px,4vw,34px);line-height:1.32;margin:0 0 9px}
+strong{color:var(--text)}
+aside,section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+aside{margin-top:20px}
+nav{justify-content:flex-start;gap:6px}
+label{display:flex;align-items:center;gap:10px}
+select,button{font:inherit;font-size:14px;padding:6px 11px;border:1px solid #3d5666;border-radius:8px;color:var(--text);background:#142431;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--b);background:#174040;color:var(--b)}
+button:hover,button:focus-visible,select:focus-visible{border-color:var(--b)}
+.stats{margin:18px 0;align-items:stretch;gap:0}
+.stats>div{flex:1 1 30%;min-width:175px;padding:6px 12px 6px 18px;border-left:2px solid var(--line)}
+.value{font-weight:640;line-height:1.5;font-size:clamp(19px,2.3vw,25px)}
+.old{color:var(--a)}.new{color:var(--b)}
+.arrow{font-size:16px;color:#95afc0;margin:0 10px}
+.legend{justify-content:flex-start;font-size:13px}
+.dash,.solid{border-top:2px dashed;display:inline-block;width:20px;vertical-align:middle;margin-right:6px}
+.solid{border-top-style:solid}
+canvas{display:block;width:100%;height:300px;margin-top:10px;cursor:crosshair;touch-action:pan-y}
+input{width:100%;margin:2px 0 12px;accent-color:var(--b)}
+#live{font:14px/1.75 system-ui,sans-serif;font-variant-numeric:tabular-nums;border-radius:10px;background:#091620;padding:8px 12px;display:flex;gap:4px 22px;flex-wrap:wrap}
+#explain{margin:12px 0 0;font-size:14px}
+#sub{margin:13px 0 0}
+footer{margin-top:20px;font-size:13px}
+summary{cursor:pointer;font-weight:600;color:#c6dce7}
+details p{margin:10px 0 0}
+@media(max-width:630px){main{padding:18px 12px}aside,section{padding:14px}canvas{height:240px}.stats>div{min-width:54%;display:flex;align-items:center;justify-content:space-between;padding-left:9px;margin-bottom:6px;font-size:13px}.stats{margin:14px 0 8px}button{padding:6px 8px}.row,.legend{gap:8px}header{font-size:12px}#live{gap:4px 12px;font-size:13px}label{flex-wrap:wrap;font-size:14px}select{max-width:100%}}
+</style>
+<main>
+<header><span>VR RACING　/　NEW R14.54</span><span>源码配对复演　·　60 组</span></header>
+<h1>连续漂移时，座舱何时回稳？</h1>
+<p>同一组车身运动，分别送入两版座舱代码。切换工况和采样频率，拖动时间轴查看换向和出弯。</p>
+<aside>
+<div class="row">
+<label>工况 <select id="scenario"></select></label>
+<nav id="hz" aria-label="模拟采样频率"></nav>
+</div>
+<p id="sub"></p>
+</aside>
+<div class="stats">
+<div><small>侧倾抑制最低权重</small><div class="value" id="low"></div></div>
+<div><small>边缘遮罩最低权重</small><div class="value" id="mask"></div></div>
+<div><small>遮罩回零时间差</small><div class="value new" id="delay"></div></div>
+</div>
+<section>
+<div class="row"><nav id="metric" aria-label="图表指标"></nav>
+<div class="legend"><span class="old"><span class="dash"></span>R14.53</span><span class="new"><span class="solid"></span>R14.54</span></div></div>
+<canvas id="plot" role="img" aria-label="同一运动输入下，两版座舱反馈随时间的变化"></canvas>
+<input type="range" id="scrub" aria-label="逐帧查看" min="0" max="1" step="1">
+<div id="live" aria-live="polite"></div>
+<p id="explain"></p>
+</section>
+<footer>
+<strong>测试边界</strong>　合成车辆输入，固定物理时钟 120 Hz，未运行头显或测量人体反应。图中频率为设定采样率，不能用来判断游戏帧率或眩晕程度。
+<details><summary>指标和复演方法</summary>
+<p>低点统计使用 0.50 至 3.40 秒前的样本。回零比较使用最后一次非零边缘信号之后首个回到零的时刻，正值表示新版较晚。若始终为零，记为零。下方竖线和滑杆按帧取样，横坐标按实时时间展开。</p>
+<p>偏航速度取自预设的车身绕竖轴运动，侧滑为车身横向速度。反打先后换向，强侧滑维持约 100 毫秒后才可启用保护，反向需持续 45 毫秒。仅减缓已有信号的释放，不添加头显转动或车辆转向。横向反向保护在约 540 毫秒内结束，连续直行不刷新。</p>
+<p>每组各 6 秒，共 34,857 帧。复演脚本使用正式运行库的数学函数，直接编译两版座舱响应代码片段。图中轨迹经过量化，表头统计由完整 CSV 计算。</p>
+</details>
+</footer>
+</main>
+<script type="application/json" id="paired">__DATA__</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const source=$('paired').textContent;
+if(source[0]!=='{'){document.querySelector('main').textContent='这是复演模板。请打开生成后的 Comfort194.html。';return;}
+const data=JSON.parse(source);
+const cases={
+chain:['连续反打','144 km/h，四段左右交替漂移。相邻两段之间约有 440 毫秒卸载。观察 0.9 至 1.0 秒的回落。'],
+hitch:['反打中插入长帧','和连续反打使用相同输入，在三个换向段依次插入 40、55、85 毫秒长帧。比例尺保留真实间隔。'],
+ramp:['渐变侧滑','车身横摆和横向速度逐步减弱并反向，模拟过零时车辆仍带少量滑移。'],
+exit:['单弯出弯','0.56 秒后拉直，检查一次侧滑之后，遮罩和侧倾抑制是否按时退出。'],
+busy:['出弯时振动','0.55 秒后侧滑消失，车身以约 6.8 Hz 轻微横摆，检查振动能否误触下一次反打。'],
+mirror:['镜像连漂','将连续反打的方向全部反转，按帧核对两侧处理是否对称。'],
+pause:['暂停恢复','首段侧滑后加入 150 毫秒中断，检查超出 120 毫秒连续性阈值时的侧倾保护重置。'],
+flight:['飞跃复位','0.57 到 0.98 秒设置腾空标志。侧倾保护归零，落地后重新判定。'],
+brake:['刹车及碰撞','无过弯的制动输入与三次以上短接触，检查原有缓冲是否保持。'],
+low:['低速侧滑','车速降至 57.6 km/h，左右侧滑与连漂例一致，新增高速保护不应启用。'],
+grip:['无漂移标志','车身运动数据与连漂相同，漂移状态全程关闭。应与上版逐帧一致。'],
+straight:['高速直行','车速 144 km/h，偏航和侧滑为零。检查速度本身是否会抬高遮罩和侧倾抑制。']
+};
+const metrics=[
+['侧倾抑制',7,1,'只看来自车身的横滚抑制权重。换向中权重突然降低会暂时放行更多侧倾，出弯后应平滑回零。'],
+['边缘遮罩',5,1,'数值是送给外围遮罩的输入权重。保持过短会先亮后暗，退出过慢也会影响清晰视野。'],
+['残余侧倾',9,.60,'固定 6° 车身横滚、水平路面和完整舒适辅助下的理论输出角。为了便于比较，这里使用同一测试角度。']
+];
+const select=$('scenario'),plot=$('plot'),ctx=plot.getContext('2d'),slider=$('scrub');
+for(const [key,r] of Object.entries(cases))select.add(new Option(r[0],key));
+let hz=120,m=0,rows=[],now=.96,margin=42;
+const fmt=(x,d=3)=>x.toFixed(d),angle=()=>m===2?'°':'';
+function buttons(id,items,fn){for(const [v,label] of items){const b=document.createElement('button');b.textContent=label;b.dataset.v=v;b.onclick=()=>fn(v);$(id).append(b)}}
+buttons('hz',[60,72,90,120,144].map(v=>[v,v+' Hz']),v=>{hz=v;refresh()});
+buttons('metric',metrics.map((r,i)=>[i,r[0]]),i=>{m=i;refresh()});
+function load(sample){
+ const bytes=Uint8Array.from(atob(sample),c=>c.charCodeAt(0)), b=new DataView(bytes.buffer), a=[];
+ for(let o=0;o<bytes.length;o+=21){
+ const u=k=>b.getUint16(o+k,true),i=k=>b.getInt16(o+k,true);
+ a.push([u(0)/1e4,u(2)/100,i(4)/1e3,i(6)/1e3,bytes[o+8],u(9)/6e4,u(11)/6e4,u(13)/6e4,u(15)/6e4,u(17)/1e5,u(19)/1e5]);
+ }return a;
+}
+function duo(a,b){return '<span class="old">'+fmt(a)+'</span><span class="arrow">→</span><span class="new">'+fmt(b)+'</span>'}
+function refresh(){
+ const key=select.value,record=data[key+'-'+hz],s=record.stats;
+ rows=load(record.samples);slider.max=rows.length-1;
+ $('sub').textContent=cases[key][1]+'　'+rows.length+' 帧';
+ $('low').innerHTML=duo(s[2],s[3]);$('mask').innerHTML=duo(s[0],s[1]);
+ $('delay').textContent=(s[8]>0?'+':'')+fmt(s[8],1)+' ms';
+ $('explain').textContent=metrics[m][3];
+ for(const id of ['hz','metric'])for(const b of $(id).children)b.setAttribute('aria-pressed',+b.dataset.v===(id==='hz'?hz:m));
+ seek(now);
+}
+function seek(t){
+ let a=0,b=rows.length-1;
+ while(a<b){const mid=(a+b)>>1;if(rows[mid][0]<t)a=mid+1;else b=mid}
+ if(a>0 && t-rows[a-1][0]<rows[a][0]-t)a--;
+ slider.value=a;update();
+}
+function update(){
+ const r=rows[+slider.value],k=metrics[m][1];now=r[0];
+ $('live').innerHTML='<strong>'+fmt(now)+' s</strong><span>帧间隔 '+fmt(r[1],2)+' ms</span><span>车身偏航 '+fmt(r[2],2)+' rad/s</span><span>侧滑 '+fmt(r[3],2)+' m/s</span><span class="old">旧 '+fmt(r[k])+angle()+'</span><span class="new">新 '+fmt(r[k+1])+angle()+'</span>';
+ draw();
+}
+function draw(){
+ const w=plot.clientWidth,h=plot.clientHeight,ratio=Math.min(devicePixelRatio||1,2);
+ if(!w||!rows.length)return;
+ plot.width=w*ratio;plot.height=h*ratio;ctx.scale(ratio,ratio);
+ const [,k,max]=metrics[m],x=t=>margin+(w-margin-12)*t/6,y=v=>12+(h-45)*(1-v/max);
+ ctx.font='12px system-ui';ctx.textAlign='right';ctx.fillStyle='#acbec9';ctx.lineWidth=1;
+ for(let j=0;j<=4;j++){
+   const v=max*j/4;ctx.strokeStyle='#28404e';ctx.beginPath();ctx.moveTo(x(0),y(v));ctx.lineTo(x(6),y(v));ctx.stroke();ctx.fillText(fmt(v,2)+angle(),margin-6,y(v)+4);
+ }
+ ctx.textAlign='center';for(let t=0;t<=6;t++){ctx.fillText(t+'s',x(t),h-10)}
+ for(let a=0;a<2;a++){
+   ctx.setLineDash(a?[]:[5,4]);ctx.lineWidth=a?2.25:2.8;ctx.strokeStyle=a?'#62e4d7':'#f5b87d';
+   ctx.beginPath();rows.forEach((r,i)=>{const X=x(r[0]),Y=y(r[k+a]);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke();
+ }
+ ctx.setLineDash([]);ctx.lineWidth=1;ctx.strokeStyle='#c9dae6';ctx.beginPath();ctx.moveTo(x(now),7);ctx.lineTo(x(now),h-28);ctx.stroke();
+ for(let a=0;a<2;a++){ctx.fillStyle=a?'#62e4d7':'#f5b87d';ctx.beginPath();ctx.arc(x(now),y(rows[+slider.value][k+a]),a?3:5,0,Math.PI*2);ctx.fill()}
+}
+function point(e){seek(6*(e.clientX-plot.getBoundingClientRect().left-margin)/(plot.clientWidth-margin-12))}
+slider.oninput=update;select.onchange=refresh;plot.onpointerdown=point;plot.onpointermove=e=>{if(e.buttons)point(e)};
+window.addEventListener('resize',draw);refresh();
+})();
+</script>
+</html>
