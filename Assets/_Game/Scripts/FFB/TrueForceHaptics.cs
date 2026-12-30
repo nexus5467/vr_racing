@@ -160,6 +160,16 @@ namespace VRRacing
 
         void Update()
         {
+            // NEW R14.56. Close clears both native force channels. TryOpen
+            // seeds the wheel angle on resume instead of replaying an old kick.
+            if (Desktop.R196Settings.ReleaseWheel)
+            {
+                Close();
+                impactKick = impactNoise = bumpKick = bumpEnvelope = suspensionJolt = 0f;
+                surfaceRumble = rumbleNoise = lastKf = 0f;
+                return;
+            }
+
             bool wanted = trueForceEnabled && (settings == null || settings.FfbEnabled);
             if (!wanted)
             {
@@ -286,6 +296,7 @@ namespace VRRacing
 
         void FixedUpdate()
         {
+            if (Desktop.R196Settings.ReleaseWheel) return;
             PG.Wheel[] wheels = car != null ? car.Wheels : null;
             if (wheels == null)
                 return;
@@ -426,7 +437,7 @@ namespace VRRacing
 
         void OnCarCollision(PG.VehicleController vehicle, Collision collision)
         {
-            if (car == null || collision.contactCount == 0)
+            if (Desktop.R196Settings.ReleaseWheel || car == null || collision.contactCount == 0)
                 return;
 
             float approach = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, collision.GetContact(0).normal));

@@ -266,7 +266,8 @@ namespace VRRacing.Desktop
             }else if(Phase==Stage.Seated){
                 cover.Cover(Mathf.Max(recovery,1-Fade(phaseAge/.37f)));
                 float t=arrival.Tick(dt,true);
-                if(t>3.93f&&load.progress>=.899f)Enter(Stage.Depart);
+                if(t>3.93f&&load.progress>=.899f){cover.Prompt(null);Enter(Stage.Depart);}
+                else if(t>3.93f&&shown!=-196){shown=-196;cover.Prompt("正在准备赛道\n"+R195Menu.RouteTitle);}
             }else if(Phase==Stage.Depart){
                 cover.Cover(Fade(phaseAge/.28f));
                 if(phaseAge>=.31f&&!restored){

@@ -16,6 +16,7 @@ namespace VRRacing.Desktop
         readonly Material ink;
         readonly XrViewDirector view;
         readonly VrCockpitRig rig;
+        readonly Text nav,goal;
         readonly Text rank,title,timer,distance,line,summary,details,grid;
         readonly Text[] signals=new Text[3];
         readonly Text[] order=new Text[8],intervals=new Text[8];
@@ -96,6 +97,8 @@ namespace VRRacing.Desktop
             line.resizeTextForBestFit=true;line.resizeTextMinSize=11;line.resizeTextMaxSize=17;
             line.horizontalOverflow=HorizontalWrapMode.Wrap;
             line.verticalOverflow=VerticalWrapMode.Truncate;
+            nav=Label("Bend",16,111,336,33,18,Aqua);
+            goal=Label("Objective",16,145,336,31,16,Muted);
             summary=Label("Personal",16,117,336,33,17,Gold);
             details=Label("Sector times",16,149,336,84,16,White);
             choices=Label("Grid controls",16,107,336,31,16,Muted);
@@ -268,6 +271,51 @@ namespace VRRacing.Desktop
             line.color=message!=null?Gold:drift&&race.DriftPending>0?Aqua:White;
             bar.sizeDelta=new Vector2(336*Mathf.Clamp01(race.Finished?1:race.Progress/R164Course.Finish),3);
         }
+        float readAt,readStation=-999;
+        int lastRoad=-1;
+        string ReadRoad(int stage,Vector3 vehicle){
+            float s=R164Course.PlayerMetres;
+            float end=R196Practice.Active?R196Practice.EndMetres:stage==6?R164Course.Finish:R164Course.End(stage);
+            float ahead=end-s;
+            if(ahead<165)return (R196Practice.Active?"练习终点":stage==6?"冲线后减速入库":"下一段   "+R164Race.StageName(stage+1))+"    "+Mathf.Max(0,Mathf.RoundToInt(ahead))+" m";
+            if(stage==5&&s>14465&&s<14685)return "海底分岔    两侧均可通行";
+            var flight=R161Flight.Current;
+            if(stage==6&&flight&&flight.Frame){
+                float z=flight.Frame.InverseTransformPoint(vehicle).z;
+                if(flight.InAir)return "飞跃中    回正方向，准备落地";
+                if(z>=R161Isles.StartZ-90&&z<R161Isles.SplitZ)
+                    return flight.Mode==2?"浮岛三线    连续桥面":"浮岛三线    中路直行，右路可飞跃";
+                if(z>=R161Isles.SplitZ&&z<R161Isles.MergeZ&&flight.Lane==1)
+                    return flight.Armed?"保持方向    准备飞跃":"沿桥面前进    保持车距";
+                if(z>=R161Isles.MergeZ&&z<R161Isles.EndZ)return "三路汇合    留意侧后方来车";
+            }
+            bool right=s>14676&&s<16376&&(vehicle-R164Course.AltPoint(s)).sqrMagnitude<(vehicle-R164Course.Point(s)).sqrMagnitude;
+            Vector3 Point(float f)=>Vector3.ProjectOnPlane(right?R164Course.AltPoint(f):R164Course.Point(f),Vector3.up);
+            Vector3 first=Point(s+10)-Point(s);
+            for(int n=0;n<130;n+=20){
+                Vector3 direction=Point(s+n+32)-Point(s+n+18);
+                float bend=Vector3.SignedAngle(first,direction,Vector3.up);
+                if(Mathf.Abs(bend)<15)continue;
+                string arrow=bend>0?"右弯":"左弯";
+                float angle=Vector3.Angle(first,Point(s+n+42)-Point(s+n+23));
+                return (n==0?"当前":n+" m 后")+"    "+arrow+(angle>38?"    入弯减速":"    留意弯心");
+            }
+            return R196Practice.Active?"沿赛道前行    留意路侧标线":"本段剩余    "+(ahead*.001f).ToString("0.00")+" km";
+        }
+        void Navigate(R164Race r,Transform car,bool driving){
+            bool show=driving&&R164Course.Ready&&R195Session.Enabled;
+            if(show&&(Time.unscaledTime>=readAt||Mathf.Abs(readStation-R164Course.PlayerMetres)>8||
+                    lastRoad!=R164Course.PlayerStage||R164Course.Relocated)){
+                readStation=R164Course.PlayerMetres;lastRoad=R164Course.PlayerStage;
+                readAt=Time.unscaledTime+.18f;
+                nav.text=ReadRoad(R164Course.PlayerStage,car.position);
+                goal.text=R196Career.Progress;
+            }
+            if(nav.enabled!=show)nav.enabled=show;
+            bool challenge=show&&!string.IsNullOrEmpty(goal.text);
+            if(goal.enabled!=challenge)goal.enabled=challenge;
+            if(show)panel.sizeDelta=new Vector2(368,challenge?181:151);
+        }
         internal void Tick(R164Race race,PG.CarController car,bool xr){
             if(R195Session.Blocked){Hide();return;}
             var eye=view?view.ActiveCamera:null;
@@ -299,7 +347,7 @@ namespace VRRacing.Desktop
                 if(now<skimUntil)message=now<absUntil?"积水滑水   ·   ABS 调节制动":"积水滑水   ·   平稳收油";
                 else if(now<absUntil)message="ABS   ·   调节制动";
             }else absUntil=skimUntil=0;
-            if(Time.unscaledTime<next&&previous==message&&race.Finished==result&&race.Position==place&&
+            if(Time.unscaledTime<next&&(!race.Started||race.Finished||!R195Session.Enabled||Mathf.Abs(readStation-R164Course.PlayerMetres)<10)&&previous==message&&race.Finished==result&&race.Position==place&&
                 level==R164Race.Difficulty&&contact==R164Race.ContactLevel&&oldSize==R164Race.FieldSize&&signal==race.StartSignal)return;
             if(signal!=race.StartSignal)Signal(race.StartSignal);
             if(oldSize!=R164Race.FieldSize){
@@ -320,9 +368,19 @@ namespace VRRacing.Desktop
             }
             if(result&&oldSize>1)RefreshRows(race);
             bool waiting=!race.Started&&!race.CountingDown;
-            if(!result&&panel.sizeDelta.y!=(waiting?171:118))panel.sizeDelta=new Vector2(368,waiting?171:118);
+            if(!result&&(!race.Started||signal!=0||!R195Session.Enabled)&&panel.sizeDelta.y!=(waiting?171:118))panel.sizeDelta=new Vector2(368,waiting?171:118);
+            Navigate(race,car.transform,race.Started&&!race.Finished&&signal==0);
             if(oldSize==1){
                 Solo(race,xr,waiting,message);
+                if(R196Practice.Active){
+                    rank.text="练习";timer.text=Stamp(R196Practice.Elapsed);
+                    float left=Mathf.Max(0,R196Practice.EndMetres-R164Course.PlayerMetres);
+                    distance.text=Mathf.RoundToInt(left)+" m";
+                    line.text=message??(waiting?"踩油门开始计时":"单段计时    不写入全程纪录");
+                    choices.text=waiting?"到达段尾自动结算，可重试":"";
+                    safety.text=waiting?"暂停菜单可复位或返回展厅":"";
+                    bar.sizeDelta=new Vector2(336*Mathf.InverseLerp(R196Practice.StartMetres,R196Practice.EndMetres,R164Course.PlayerMetres),3);
+                }
                 return;
             }
             choices.text=!waiting?"":race.ConfiguredRace?"油门触发倒计时    绿灯后自动松闸":(xr?"长按 X 难度  A 车数  B 对抗  X+A 天气":"F1 难度  F11 车数  F12 对抗  F4 天气");

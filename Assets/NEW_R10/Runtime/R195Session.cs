@@ -19,6 +19,15 @@ namespace VRRacing.Desktop
         internal static float LastSeconds;
         internal static string TestDirectory;
         static bool loaded;
+        static int regularMode;
+        internal static void BeginPractice(int stage){
+            if(!R196Practice.Active)regularMode=Mode;
+            R196Practice.Stage=stage;Mode=3;
+        }
+        internal static void EndPractice(){
+            if(R196Practice.Active)Mode=regularMode;
+            R196Practice.Stage=-1;
+        }
 
         [Serializable] sealed class Data {
             public int version,mode,car,field,level,contact,weather;
@@ -67,7 +76,7 @@ namespace VRRacing.Desktop
         public static void Save(){
             if(!loaded||!Enabled||string.IsNullOrEmpty(Folder))return;
             try{
-                var a=new Data{version=1,end="finish",mode=Mode,car=Car,field=Field,level=Difficulty,contact=Contact,
+                var a=new Data{version=1,end="finish",mode=R196Practice.Active?regularMode:Mode,car=Car,field=Field,level=Difficulty,contact=Contact,
                     weather=Weather,guided=Guided,finishes=Finishes,wins=Wins,longest=Longest,lastCar=LastCar,
                     lastMode=LastMode,lastPosition=LastPosition,lastSeconds=LastSeconds,lastPoints=LastPoints};
                 Directory.CreateDirectory(Folder);

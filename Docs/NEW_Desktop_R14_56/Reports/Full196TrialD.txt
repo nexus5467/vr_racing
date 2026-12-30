@@ -1,0 +1,59 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Full196TrialD testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Tasks car=0 mode=0 vr=False
+JOURNEY check=True Enter Tasks received=Tasks
+R195 PAGE Cars car=0 mode=1 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True challenge preset
+R195 PAGE Grid car=0 mode=1 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True mode=1
+R195 PAGE Guide car=0 mode=1 vr=False
+JOURNEY check=True first run guide
+R170 ENTER seconds=6.756 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.011 sinceBoard=7.766
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.700 sinceBoard=8.458
+R148 ignition t=0.911
+R148 ready slot=0 engine=True rpm=700 t=3.949
+JOURNEY check=True grid slot=0 mode=1
+JOURNEY check=True applied field=1 weather=0
+JOURNEY check=True opponents
+JOURNEY check=True atomic profile
+JOURNEY ROAD stage=0 at=8 v=0.0 step=0 practice=False
+JOURNEY check=True city map active
+JOURNEY ROAD stage=0 at=1096 v=11.1 step=1500 practice=False
+JOURNEY ROAD stage=1 at=2246 v=34.3 step=3000 practice=False
+JOURNEY ROAD stage=1 at=4806 v=34.3 step=4500 practice=False
+JOURNEY ROAD stage=2 at=1502 v=30.0 step=6000 practice=False
+JOURNEY ROAD stage=4 at=530 v=48.6 step=7500 practice=False
+JOURNEY ROAD stage=5 at=1288 v=39.2 step=9000 practice=False
+JOURNEY ROAD stage=5 at=4192 v=38.8 step=10500 practice=False
+JOURNEY ROAD stage=6 at=2540 v=40.7 step=12000 practice=False
+R195 PAGE Results car=0 mode=1 vr=False
+JOURNEY check=True seven finish locked
+JOURNEY check=True start finish cues
+JOURNEY check=True saved finishes=1 practice=False points=0
+JOURNEY check=True car stats 1 21.99375 km 176.6563 kmh
+JOURNEY check=True career and badge 分秒必争  已完成    新成就 +2
+JOURNEY RESULT mode=1 slot=0 time=632.15 field=1 position=1 valid=True practiced=False best=True points=0
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=1 configured=False
+R147 showroom ready exhibits=12
+R195 menu ready mode=1 car=0 vr=False
+R195 PAGE Home car=0 mode=1 vr=False
+JOURNEY check=True returned to menu
+R195 PAGE Career car=0 mode=1 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Badges car=0 mode=1 vr=False
+JOURNEY check=True Enter Badges received=Badges
+R195 PAGE Career car=0 mode=1 vr=False
+JOURNEY check=True Escape Career received=Career
+R195 PAGE Stats car=0 mode=1 vr=False
+JOURNEY check=True Enter Stats received=Stats
+JOURNEY complete=True assertions=23 failed=0 time=29.68

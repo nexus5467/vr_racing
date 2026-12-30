@@ -23,6 +23,8 @@ namespace VRRacing.Desktop
         int stage = -1, recoveryCount, lane;
         float checkpoint, checkpointTime, fadeTime, retryTime, hintUntil, requested;
         float overturned, stranded, dropped;
+        float gridDeadline, station;
+        int placedFrame=-1;
         string message, cause;
         readonly RaycastHit[] ground = new RaycastHit[16];
         readonly Collider[] obstacles = new Collider[24];
@@ -59,6 +61,8 @@ namespace VRRacing.Desktop
             loading=true;
             R195Session.Recovered=false;
             R195Session.Car=slot;
+            // OpenHall restores the saved regular mode before clearing the
+            // selected practice stage. Do not clear it on the outgoing scene.
             if(toShowroom)R195Session.Configured=false;
             R147Catalogue.RequestRestart(toShowroom?-1:slot);
             if(!toShowroom){
@@ -81,6 +85,7 @@ namespace VRRacing.Desktop
 
         static bool Racing(){
             var race=R164Race.Current;
+            if(R196Practice.Active&&(!R196Practice.Ready||R196Practice.Completed))return false;
             return race&&race.Started&&!race.Finished&&R164Course.Ready&&
                 !R148Drive.Starting&&!R195Session.Blocked&&Time.timeScale>0;
         }
@@ -109,12 +114,22 @@ namespace VRRacing.Desktop
             body=driver?driver.RB:null;
             wheels=driver?driver.GetComponentsInChildren<WheelCollider>():null;
             stage=-1;safe=false;
+            placedFrame=-1;
             overturned=stranded=dropped=0;
         }
         void Begin(string reason){
             cause=reason;
             requested=R164Course.PlayerMetres;
-            if(!safe&&stage==5){
+            if(R196Practice.Active){
+                if(stage!=R196Practice.Stage){safe=alternate=false;lane=0;}
+                stage=R196Practice.Stage;
+                // A reverse across a seam must not send us to a prior stage.
+                if(requested<R196Practice.StartMetres||requested>R196Practice.EndMetres){
+                    requested=safe?checkpoint:R196Practice.StartMetres;
+                    if(!safe){alternate=false;lane=0;}
+                }
+            }
+            if(!safe&&stage==5&&R164Course.PlayerStage==5){
                 var at=body.position;
                 alternate=(R164Course.AltPoint(requested)-at).sqrMagnitude<
                           (R164Course.Point(requested)-at).sqrMagnitude;
@@ -129,6 +144,14 @@ namespace VRRacing.Desktop
         // a sample from the other side of a portal or another race segment.
         void Observe(){
             float s=R164Course.PlayerMetres;
+            if(R196Practice.Active){
+                // Let the race clock resolve the crossing later this frame.
+                if(s>=R196Practice.EndMetres&&s<R196Practice.EndMetres+24)return;
+                if(s<R196Practice.StartMetres-5||s>R196Practice.EndMetres){
+                    if(Time.time>=retryTime)Begin("驶离练习段");
+                    return;
+                }
+            }
             if(stage!=R164Course.PlayerStage||R164Course.Relocated){
                 stage=R164Course.PlayerStage;
                 safe=alternate=false;lane=0;
@@ -221,9 +244,14 @@ namespace VRRacing.Desktop
             float current=R164Course.PlayerMetres;
             float lo=R164Course.Start(stage),hi=R164Course.End(stage)-2;
             if(stage==0||stage==5)hi-=42;  // leave the trigger volume clear
+            if(R196Practice.Active){
+                lo=R196Practice.StartMetres;
+                hi=Mathf.Min(hi,R196Practice.EndMetres-2);
+            }
             float s=Mathf.Clamp(Mathf.Min(current,requested)-4,lo,hi);
-            if(safe)s=Mathf.Min(s,checkpoint);
+            if(safe)s=Mathf.Max(lo,Mathf.Min(s,checkpoint));
             for(int j=0;j<5;j++){
+                station=s;
                 Vector3 centre=Road(s);
                 Vector3 along=Road(Mathf.Min(hi,s+2))-Road(Mathf.Max(lo,s-2));
                 if(along.sqrMagnitude<.01f)return false;
@@ -237,27 +265,64 @@ namespace VRRacing.Desktop
             }
             return false;
         }
-        void Return(){
-            if(!Racing()||Locked()||stage!=R164Course.PlayerStage||!FindReturn(out var p,out var q)){
-                Notice("复位位置暂时不可用，请稍后重试");
-                retryTime=Time.time+1;
-                return;
-            }
+        void Place(Vector3 p,Quaternion q){
             driver.ResetVehicle();
             body.position=p;body.rotation=q;
             body.velocity=body.angularVelocity=Vector3.zero;
             driver.transform.SetPositionAndRotation(p,q);
             body.WakeUp();
-            R164Course.MarkRecovery();
+            if(R196Practice.Active)R164Course.PlacePractice(p,station);
+            else R164Course.MarkRecovery();
+        }
+
+        // The single race scene and the normal streamers own the roads. Wait
+        // for their colliders, then let the existing grid hold the car while
+        // its suspension settles. Never move an XR camera or recenter a rig.
+        void PracticeGrid(){
+            if(gridDeadline==0)gridDeadline=Time.unscaledTime+20;
+            if(Time.unscaledTime>=gridDeadline){R196Practice.Arrive(false);return;}
+            if(!R164Course.Ready||Locked()||Time.timeScale<=0)return;
+            if(placedFrame<0){
+                stage=R196Practice.Stage;
+                if(stage>=4&&!SceneManager.GetSceneByName("Bridge_Standalone").isLoaded)return;
+                if(stage>=5&&!SceneManager.GetSceneByName("Ocean_Tunnel_Track").isLoaded)return;
+                alternate=safe=false;lane=0;
+                requested=R196Practice.StartMetres;
+                // Reuse the bank-aware projection, ground raycast, shoulder
+                // clearance and fallback lanes used by manual recovery.
+                if(!FindReturn(out var p,out var q))return;
+                Place(p,q);
+                placedFrame=Time.frameCount;
+                return;
+            }
+            if(Time.frameCount-placedFrame<2||R164Course.Relocated||
+               R164Course.PlayerStage!=stage||Mathf.Abs(R164Course.PlayerMetres-station)>2)return;
+            int contacts=0;
+            for(int i=0;i<wheels.Length;i++)if(wheels[i]&&wheels[i].isGrounded)contacts++;
+            if(contacts<3)return;
+            checkpoint=station;safe=true;
+            R196Practice.Arrive(true);
+        }
+        void Return(){
+            if(!Racing()||Locked()||(!R196Practice.Active&&stage!=R164Course.PlayerStage)||!FindReturn(out var p,out var q)){
+                Notice("复位位置暂时不可用，请稍后重试");
+                retryTime=Time.time+1;
+                return;
+            }
+            Place(p,q);
             R195Session.Recovered=true;
             retryTime=Time.time+1.45f;
             safe=false;Resets++;
-            Notice("已复位，本局不更新纪录");
+            Notice(R196Practice.Active?"已复位，练习计时继续":"已复位，本局不更新纪录");
             Debug.Log($"R195 RECOVER reason={cause} stage={stage} s={R164Course.PlayerMetres:F2} pos={p} resets={Resets}");
         }
         void LateUpdate(){
-            if(loading||!R195Session.Enabled)return;
+            if(loading||(!R195Session.Enabled&&!R196Practice.Active))return;
             Bind();
+            if(R196Practice.Active&&!R196Practice.Ready){
+                if(!R196Practice.Failed)PracticeGrid();
+                return;
+            }
             var flight=R161Flight.Current;
             if(flight&&flight.Recoveries!=recoveryCount){
                 recoveryCount=flight.Recoveries;

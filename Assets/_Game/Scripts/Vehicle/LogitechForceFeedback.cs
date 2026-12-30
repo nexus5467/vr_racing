@@ -88,7 +88,7 @@ namespace VRRacing
             if (activeCount == 1)
                 sdkInitialized = InitializeSdk();
 
-            if (sdkInitialized)
+            if (sdkInitialized && !Desktop.R196Settings.ReleaseWheel)
                 Acquire();
         }
 
@@ -248,6 +248,15 @@ namespace VRRacing
         {
             if (!sdkInitialized)
                 return;
+
+            // NEW R14.56. Effects outlive the physics clock. Stop all three
+            // exactly once; the next normal update rebuilds them from live input.
+            if (Desktop.R196Settings.ReleaseWheel)
+            {
+                if (ready && effectsPlaying)
+                    StopEffects();
+                return;
+            }
 
             if (!ready)
             {

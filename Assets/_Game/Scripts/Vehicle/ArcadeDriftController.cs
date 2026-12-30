@@ -155,14 +155,14 @@ namespace VRRacing
             if (isDrifting || !_adapter || !_adapter.enabled || !_keys || !_keys.isActiveAndEnabled ||
                 !_router || _router.Mode == DriverInputRouter.SourceMode.Wheel ||
                 !_car || !_car.IsPlayerVehicle || !ReferenceEquals(_car.CarControl, _adapter) ||
-                Desktop.R148Drive.Starting || Time.timeScale <= 0f)
+                Desktop.R148Drive.Starting || Desktop.R195Session.Consumes || Time.timeScale <= 0f)
             {
                 pendingSpace = false;
                 return;
             }
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if ((_keys.DriftHeld && _adapter.LastInput.Handbrake) ||
-                (kb != null && kb.spaceKey.wasPressedThisFrame))
+                (kb != null && kb[Desktop.R196Settings.Binding(4)].wasPressedThisFrame))
                 pendingSpace = true;
         }
 

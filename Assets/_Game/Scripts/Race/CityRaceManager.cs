@@ -105,9 +105,14 @@ namespace VRRacing
             go.AddComponent<CityRaceManager>();
         }
 
+        // NEW R14.56. Time trials, drift, free drive and practice deliberately
+        // disable R162Rivals before Start. They still own the player grid.
+        static bool DesktopOwnsGrid => Desktop.R164Course.Ready &&
+            (Desktop.R162Rivals.Current || (Desktop.R164Race.Current && Desktop.R195Event.Solo));
+
         public static void TriggerStartNow()
         {
-            if (Desktop.R164Course.Ready && Desktop.R162Rivals.Current) return;
+            if (DesktopOwnsGrid) return;
             var existing = FindObjectOfType<CityRaceManager>();
             if (existing != null)
             {
@@ -151,7 +156,7 @@ namespace VRRacing
         // available in projects without the full-course runtime.
         bool HandOverGrid()
         {
-            if (!Desktop.R164Course.Ready || !Desktop.R162Rivals.Current)
+            if (!DesktopOwnsGrid)
                 return false;
             foreach (var name in AiNames)
             {
@@ -159,7 +164,7 @@ namespace VRRacing
                 if (donor && donor.activeSelf) donor.SetActive(false);
             }
             aiActive = false;
-            Debug.Log("R164 grid owned by full-course rivals");
+            Debug.Log("R164 grid owned by full-course race or solo mode");
             return true;
         }
 

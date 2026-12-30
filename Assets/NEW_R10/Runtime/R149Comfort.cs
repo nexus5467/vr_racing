@@ -37,9 +37,10 @@ namespace VRRacing.Desktop
         // fullscreen draw. Transition instances still use Cover unchanged.
         static readonly int Edge = Shader.PropertyToID("_Turn");
         public void Turn(float strength){
+            strength*=R196Settings.Shade;
             bool on=strength>.001f;
             if(draw.enabled!=on)draw.enabled=on;
-            if(on)mat.SetFloat(Edge,Mathf.Clamp01(strength)*.54f);
+            if(on)mat.SetFloat(Edge,Mathf.Min(strength,1.18f)*.54f);
         }
         public void Cover(float alpha){
             Opacity=Mathf.Clamp01(alpha);

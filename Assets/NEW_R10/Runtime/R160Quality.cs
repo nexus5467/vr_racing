@@ -57,6 +57,7 @@ namespace VRRacing.Desktop
             string[] args=Environment.GetCommandLineArgs();
             int i=Array.IndexOf(args,"-raceFps");
             if(i>=0 && i+1<args.Length && int.TryParse(args[i+1],out int cap) && (cap==90||cap==120||cap==144))desktopHz=cap;
+            if(R196Settings.Active)desktopHz=R196Settings.Cap;
             ChangeDevice(view && view.XrActive);
             gameObject.AddComponent<R172Quality>().Bind(view,this);
         }
@@ -68,7 +69,24 @@ namespace VRRacing.Desktop
             DesktopPace194.Set(xr?0:desktopHz);
             pressed=0; held=false;
             if(headset && XRSettings.enabled) baseScale=XRSettings.eyeTextureResolutionScale;
-            Set(PlayerPrefs.GetInt(Key(headset),1),false);
+            Set(R196Settings.Active?R196Settings.Quality(headset):PlayerPrefs.GetInt(Key(headset),1),false);
+        }
+        // NEW R14.56. Showroom has no race camera budget controller.
+        internal static void Preview196(int tier)
+        {
+            Tier=tier;
+            Shader.SetGlobalFloat(Level,Tier);
+        }
+        internal void Apply196(int cap)
+        {
+            if(!started)return;
+            if(desktopHz!=cap){
+                desktopHz=cap;
+                SelectWorkers194(headset);
+                DesktopPace194.Set(headset?0:desktopHz);
+            }
+            int detail=R196Settings.Quality(headset);
+            if(Tier!=detail)Set(detail,false);
         }
         void RestoreScale()
         {
@@ -91,7 +109,8 @@ namespace VRRacing.Desktop
                 }
             }
             if(!remember)return;
-            PlayerPrefs.SetInt(Key(headset),Tier);
+            if(R196Settings.Active)R196Settings.Shortcut(headset,Tier,-1,-1);
+            else if(!R195Session.Testing)PlayerPrefs.SetInt(Key(headset),Tier);
             Notify((headset?"VR   /   ":"F7   /   ")+Names[Tier]);
         }
         internal void Notify(string message)
@@ -128,6 +147,7 @@ namespace VRRacing.Desktop
             if(!started || !view)return;
             if(headset!=view.XrActive)ChangeDevice(view.XrActive);
             if(label && label.gameObject.activeSelf && (!headset || Time.unscaledTime>=until))label.gameObject.SetActive(false);
+            if(R195Session.Consumes){StepStick(false,0);return;}
             var k=Keyboard.current;
             bool cycle=k!=null && k.f7Key.wasPressedThisFrame;
             if(cycle && !headset && k.ctrlKey.isPressed)
@@ -136,6 +156,7 @@ namespace VRRacing.Desktop
                 desktopHz=desktopHz==0?90:desktopHz==90?120:desktopHz==120?144:0;
                 SelectWorkers194(false);
                 DesktopPace194.Set(desktopHz);
+                R196Settings.Shortcut(false,-1,desktopHz,-1);
                 Notify(desktopHz==0?"FRAME LIMIT   /   SYSTEM":"FRAME LIMIT   /   "+desktopHz+(DesktopPace194.Precise?" FPS":" FPS   (ENGINE)"));
             }
             if(headset)

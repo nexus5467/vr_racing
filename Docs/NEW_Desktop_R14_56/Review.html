@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>七段练习与驾驶挑战 · NEW R14.56</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07121b;color:#eef6f7;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:0 5.2%}nav,footer,section,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:24px 0;border-bottom:1px solid #243542}.logo{font:bold italic 25px Arial;color:white}.logo i{display:inline-block;width:7px;background:#71f8d3;height:20px;box-shadow:11px 0 #71f8d3,22px 0 #71f8d3;transform:skewX(-20deg);margin:0 35px 0 6px}
+a{color:#8cecd8;text-decoration:none;border-bottom:1px solid #30595e}a:hover{color:white}a:focus-visible,button:focus-visible{outline:2px solid #ffbe80;outline-offset:3px}
+header{padding:48px 0 24px;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:28px}h1,h2,p{margin:0}h1{font-size:clamp(38px,5vw,64px);line-height:1.25;letter-spacing:-.04em}
+small{color:#76ebcd;letter-spacing:.15em;font-size:14px;font-weight:600}p,figcaption{color:#afc4ce}section{padding:32px 0 14px;border-top:1px solid #273844}
+h2{font-size:28px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+button{border:1px solid #2d4858;background:#0f2230;color:#cfdae1;padding:10px 19px;cursor:pointer;font:inherit;line-height:1.4;border-radius:4px}
+button:hover{background:#254251}button[aria-pressed=true]{background:#71f8d3;color:#07121b;font-weight:700;border-color:#71f8d3}
+figure{margin:0 0 34px}img{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#13212a;border-radius:7px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:15px 0;font-size:15px}
+#models{display:grid;grid-template-columns:repeat(6,1fr)}#models button{font-size:14px;text-align:left;padding:10px 12px}
+#models span{font-size:12px;opacity:.72;margin-right:8px}
+.band{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 31px}
+.band div{padding:22px;background:#102430;border-top:2px solid #385666}
+.band b{color:#71f8d3;font-size:31px;display:block;margin-bottom:6px}
+.links{display:flex;flex-wrap:wrap;gap:16px}footer{border-top:1px solid #243542;margin-top:35px;padding:24px 0 40px;font-size:14px}
+@media(max-width:760px){header{grid-template-columns:1fr;gap:10px;padding-top:32px}.band,#models{grid-template-columns:1fr 1fr}.band div{padding:15px}.tabs button{font-size:14px;padding:8px 13px}figcaption{flex-wrap:wrap;gap:10px}nav{font-size:14px}.links{gap:10px}}
+
+nav a{white-space:nowrap}.maps{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.maps article{padding:22px;background:#0c1e2c;border-top:2px solid #316578}.maps svg{display:block;max-height:300px;margin:auto;width:100%;background:#071724}
+.maps b{color:#ffc375}h3{font-size:20px;margin:0 0 12px}.maps p{margin-top:9px}.range{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}.range input{accent-color:#73f5d2;flex:1;min-width:130px}
+aside{padding:19px 24px;background:#0d242f;border-left:3px solid #6cf5d0;color:#c6e1e3;margin:15px 0 29px}
+@media(max-width:660px){.maps{grid-template-columns:1fr}.maps article{padding:14px}.maps svg{height:190px}h2{font-size:24px}.logo{font-size:20px}}
+</style><main id="top">
+<nav><div class="logo"><i></i>VR RACING</div><div class="links"><a href="#compare">新旧对照</a><a href="#routes">分段练习</a><a href="#career">生涯与挑战</a><a href="快速上手.txt">操作指南</a></div></nav>
+<header><div><small>NEW R14.56　/　七段练习</small><h1>选一段，再跑一次</h1></div><p>在海底分岔前辨认路线，或单独挑战盘山连续弯。七段都能从展厅直接进入，练习成绩和正式纪录独立保存。</p></header>
+<div class="tabs" id="flow"></div><figure><img id="scene" alt=""><figcaption><span id="sceneNote"></span><a id="big">打开原图 ↗</a></figcaption></figure>
+<section id="compare"><h2>同一个岔口，两种视野</h2><small>02　/　MAP STUDY</small></section>
+<p>拖动里程滑块，对比同一位置的两条支路。静态全图适合观察整段走向，局部地图在岔路口更容易看清左右分流。两图按同一坐标比例绘制，白点和金点代表两条候选路线。</p>
+<div class="maps">
+<article><h3>main　·　海底全段</h3><svg id="old" viewBox="0 0 224 200" aria-label="主分支海底全图"></svg><p>两点间距　<b id="before"></b>　界面单位</p></article>
+<article><h3>R14.56　·　岔口放大</h3><svg id="modern" viewBox="0 0 224 200" aria-label="新版本海底分岔"></svg><p>两点间距　<b id="after"></b>　界面单位</p></article>
+</div>
+<div class="range"><label for="at">赛道里程　<strong id="metres"></strong> m</label><input type="range" id="at" min="14676" max="16376" step="2" value="15492"><button id="peak">回到最宽处</button></div>
+<aside>两版使用同一条赛道设计线。在 15,492 米处，分岔间距从 19.04 增至 55.14 个界面单位，约为原来的 2.90 倍。终章进度也改以冲线为准，停车区单独处理。上图按两版源码的投影公式复算，实机画面见下方。 <a href="对照与取舍.md">阅读七项比较 ↗</a></aside>
+<section id="routes"><h2>七段练习</h2><small>03　/　TRACKS</small></section>
+<div class="tabs" id="legs"></div><figure><img id="drive" alt=""><figcaption><span id="legNote"></span><div class="row"><button id="toggle">查看路线</button><button id="finish">查看段尾计时</button></div></figcaption></figure>
+<section id="career"><h2>挑战、成就与车库</h2><small>04　/　CAREER</small></section>
+<div class="tabs" id="goals"></div><figure><img id="profile" alt=""><figcaption id="goalNote"></figcaption></figure>
+<section><h2>四种玩法</h2><small>05　/　EVENTS</small></section>
+<div class="tabs" id="events"></div><figure><img id="result" alt=""><figcaption id="detail"></figcaption></figure>
+<section id="test"><h2>验证记录</h2><small>06　/　VALIDATION</small></section>
+<div class="band"><div><b>7 / 7</b>各段独立练习</div><div><b>4 / 4</b>全程比赛模式</div><div><b>11</b>多车回归场次</div><div><b>3</b>模拟座舱</div></div>
+<p>实拍取自本轮团结引擎诊断构建。菜单使用模拟按键，驾驶回归使用固定时间步和自动驾驶。VR 测试采用模拟姿态，未验证实体头显、方向盘与双眼帧率。</p>
+<footer><div class="links"><a href="README.md">版本说明</a><a href="Reports/Journey196.csv">玩家流程</a><a href="Reports/Race.csv">多车回归</a><a href="Reports/Practice196.csv">分段计时</a><a href="QA/README.md">复核说明</a></div><a href="#top">回到顶部 ↑</a></footer></main>
+<script src="Projection.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const flow=[
+['主菜单','Home','展厅保留十二辆车。选择全程比赛，或单独练习一个赛段。'],
+['选段','Route1','赛前查看主路线、练习里程和本段驾驶建议。'],
+['显示','Options','画质、帧率、显示模式与分辨率。VR 使用独立画质档。'],
+['显示回退','Confirm','切换显示模式后有 12 秒确认。此处为隔离测试，未改变系统显示。'],
+['驾驶辅助','Assist','键盘转向与回正、方向盘死区、飞跃保护和 VR 弯道暗角。'],
+['改键','Keys','按 Esc 取消改键，重复按键可以交换。'],
+['车载音响','Radio','暂停后打开音频页，可选曲目或开关电台，继续驾驶后播放。'],
+['载入','Loading','显示车型、目的地与驾驶提示，进度条跟随场景加载。'],
+['竞速导航','Navigation','左侧显示名次、任务和入弯提示，右侧显示同段对手位置。'],
+['模拟 VR','Stereo','三台模拟座舱检查菜单空间位置、选择和头部跟踪。']];
+const goals=[
+['任务','Tasks','六项可追踪挑战。选择雨夜归航会自动匹配天气。'],
+['成就','Badges','累积八枚成就。只计有效全程，练习不改正式纪录。'],
+['车辆统计','Stats','分车统计发车、里程、时长、完赛、夺冠、极速与漂移得分。'],
+['上次成绩','Career','成绩回到展厅后可查，不同模式和天气分别记录个人最佳。']];
+const events=[['全程竞速','Race','同场竞速，显示冲线名次与完赛顺序。'],['计时挑战','Trial','自动选择「分秒必争」，目标 12 分钟内完赛。'],['漂移挑战','Drift','追踪有效漂移，回正后计分。'],['自由驾驶','Free','完整走完七段，自由驾驶只记录车辆使用情况。']];
+const legs=['城市','盘山','石林','山口','大桥','海底','终章'].map((name,i)=>[name,'Drive'+i,['出城前停表，支持原段重试。','连续弯道，弯前减速。','提前观察岩壁间的弯心。','沿路标通过狭窄山口。','进入海底前留出制动距离。','海底分流，两条路线汇合。','浮岛三路，建议提前选线。'][i]]);
+let leg=0,view='Drive';
+function tab(id,rows,fn){
+ const container=$(id);
+ const all=rows.map(([name],i)=>{let b=document.createElement('button');b.textContent=name;container.append(b);
+ b.onclick=()=>{all.forEach((e,k)=>e.setAttribute('aria-pressed',String(k===i)));fn(rows[i],i)};return b});
+ all[0].click();
+}
+function image(id,name,note,title){let el=$(id);el.src='Frames/'+name+'.jpg';el.alt=title;$(note).textContent=title}
+tab('flow',flow,([title,name,note])=>{image('scene',name,'sceneNote',note);$('big').href='Frames/'+name+'.jpg'});
+tab('goals',goals,([title,name,note])=>image('profile',name,'goalNote',note));
+tab('events',events,([title,name,note])=>image('result',name,'detail',note));
+function drive(show){
+ view=show;
+ const shot=show==='Drive'&&leg>=5?'Fork':show;
+ image('drive',shot+leg,'legNote',legs[leg][0]+'　/　'+legs[leg][2]);
+ $('toggle').textContent=view==='Route'?'查看驾驶位':'查看路线';
+ $('finish').textContent=view==='Segment'?'查看驾驶位':'查看段尾计时';
+}
+tab('legs',legs,(_,i)=>{leg=i;drive('Drive')});
+$('toggle').onclick=()=>drive(view==='Route'?'Drive':'Route');
+$('finish').onclick=()=>drive(view==='Segment'?'Drive':'Segment');
+function map(el,m,out){
+ const svg=$(el);
+ function add(name,opts){let p=document.createElementNS('http://www.w3.org/2000/svg',name);for(let k in opts)p.setAttribute(k,opts[k]);svg.append(p);return p}
+ for(const field of ['line','fork'])add('polyline',{points:m[field].join(' '),fill:'none',stroke:field==='line'?'#64ebcd':'#95bcff','stroke-width':3,'stroke-linejoin':'round'});
+ const link=add('line',{stroke:'#ffba6c','stroke-width':1,'stroke-dasharray':'2 2'});
+ const dots=['white','#ffc46a'].map(c=>add('circle',{r:4,fill:c,stroke:'#091825','stroke-width':1}));
+ return i=>{
+ const [s,a,b]=m.dots[i];
+ [a,b].forEach(([x,y],idx)=>{dots[idx].setAttribute('cx',x);dots[idx].setAttribute('cy',y);link.setAttribute('x'+(idx+1),x);link.setAttribute('y'+(idx+1),y)});
+ $(out).textContent=Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(2);
+ };
+}
+const render=[map('old',projection[1],'before'),map('modern',projection[2],'after')];
+$('at').oninput=()=>{const x=+$('at').value;$('metres').textContent=x.toLocaleString('en-US');render.forEach(fn=>fn((x-14676)/2))};
+$('peak').onclick=()=>{$('at').value=projection[0].peak;$('at').oninput()};
+$('at').oninput();
+</script>
+</html>

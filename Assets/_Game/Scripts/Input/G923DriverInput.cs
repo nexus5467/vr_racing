@@ -128,7 +128,7 @@ namespace VRRacing
             if (invertSteer)
                 steerTravel = -steerTravel;
 
-            steerInput = Mathf.Clamp(steerTravel, -1f, 1f);
+            steerInput = Desktop.R196Settings.Wheel(Mathf.Clamp(steerTravel, -1f, 1f));
 
             throttleInput = active ? ToPedal(throttleRaw, pedalRestValue) : 0f;
             brakeInput = active ? ToPedal(brakeRaw, pedalRestValue) : 0f;

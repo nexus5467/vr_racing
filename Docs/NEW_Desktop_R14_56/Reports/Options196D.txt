@@ -1,0 +1,50 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Options196D testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Options car=0 mode=0 vr=False
+JOURNEY check=True Enter Options received=Options
+R195 PAGE Display car=0 mode=0 vr=False
+JOURNEY check=True Enter Display received=Display
+R195 PAGE Options car=0 mode=0 vr=False
+JOURNEY check=True Escape Options received=Options
+JOURNEY check=True display rollback
+JOURNEY check=True rebind
+JOURNEY check=True Enter Options received=Options
+JOURNEY check=True settings committed
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Escape Home received=Home
+JOURNEY check=True settings reloaded
+R195 PAGE Options car=0 mode=0 vr=False
+JOURNEY check=True Enter Options received=Options
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Escape Home received=Home
+JOURNEY check=True discard changes
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Tasks car=0 mode=0 vr=False
+JOURNEY check=True Enter Tasks received=Tasks
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True task preset
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Escape Home received=Home
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Badges car=0 mode=0 vr=False
+JOURNEY check=True Enter Badges received=Badges
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Escape Career received=Career
+R195 PAGE Stats car=0 mode=0 vr=False
+JOURNEY check=True Enter Stats received=Stats
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Escape Career received=Career
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Escape Home received=Home
+JOURNEY complete=True assertions=24 failed=0 time=3.26

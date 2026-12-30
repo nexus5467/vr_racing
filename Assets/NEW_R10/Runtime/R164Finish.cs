@@ -394,6 +394,8 @@ namespace VRRacing.Desktop
             if(draw&&draw.enabled!=near)draw.enabled=near;
             if(mat&&((near&&p.z>3410)||ArrivalBays!=R164Race.FieldSize-1))UpdateBays();
             if(near||illuminated)Lamps(p);
+            // The practice timer owns this crossing, never the parking pilot.
+            if(R196Practice.Active)return;
             if(!near||p.z<Line-20||Mathf.Abs(Lateral)>45||Mathf.Abs(p.y-126)>9){
                 if(Crossed||Showing||owned)ResetRun();
                 if(canRestart||stoppedAfterFinish>0||(R164Race.Current&&R164Race.Current.Finished))UpdateReturn();

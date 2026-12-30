@@ -57,13 +57,14 @@ namespace VRRacing.Desktop
             R161Isles.Install(root.transform);
             Sound=R161FlightAudio.Fit(transform);
             R161Harbor.Fit(Frame);
-            Mode=Mathf.Clamp(PlayerPrefs.GetInt(Pref,1),0,2);
+            Mode=R196Settings.Active?R196Settings.Ride:Mathf.Clamp(PlayerPrefs.GetInt(Pref,1),0,2);
             Debug.Log($"R161 fork ready={R161Isles.Ready} root={root.transform.position} frame={Frame.position} entry={Frame.TransformPoint(R161Isles.Path(0,Open))}");
         }
         public void Choose(int mode,bool save){
             Mode=Mathf.Clamp(mode,0,2);
             if(!save)return;
-            PlayerPrefs.SetInt(Pref,Mode);
+            if(R196Settings.Active)R196Settings.Shortcut(false,-1,-1,Mode);
+            else if(!R195Session.Testing)PlayerPrefs.SetInt(Pref,Mode);
             if(!budget)budget=GetComponent<R160Quality>();
             if(budget){
                 bool next=deckLocked && ((Mode==2)!=R161Isles.BypassEnabled);
@@ -78,6 +79,7 @@ namespace VRRacing.Desktop
             latched=true;return true;
         }
         void Update(){
+            if(R195Session.Consumes){StepButton(false,0);return;}
             var k=Keyboard.current;
             bool y=false;
             if(view&&view.XrActive)

@@ -22,6 +22,16 @@ namespace VRRacing.Desktop
             recoveryFloor=Start(PlayerStage);
             recoveryPending=Relocated=true;
         }
+        // Seed the selected section before the next normal projection.
+        // This avoids taking a nearby switchback or the wrong portal exit.
+        internal static void PlacePractice(Vector3 p,float station){
+            last=p;
+            sampled=true;
+            safe=PlayerMetres=station;
+            PlayerStage=Stage(station);
+            ValidRun=false;
+            MarkRecovery();
+        }
         static float safe;
         public static bool Ready {get;private set;}
         public static bool ValidRun {get;private set;}

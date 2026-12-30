@@ -35,8 +35,8 @@ namespace VRRacing
                 return default;
             }
 
-            bool steerLeft = keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed;
-            bool steerRight = keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed;
+            bool steerLeft = keyboard[Desktop.R196Settings.Binding(2)].isPressed || keyboard.leftArrowKey.isPressed;
+            bool steerRight = keyboard[Desktop.R196Settings.Binding(3)].isPressed || keyboard.rightArrowKey.isPressed;
             SteerHeld = steerLeft || steerRight;
 
             float target = 0f;
@@ -46,17 +46,18 @@ namespace VRRacing
                 target += 1f;
 
             TurnRequest = target;
-            DriftHeld = keyboard.spaceKey.isPressed;
+            DriftHeld = keyboard[Desktop.R196Settings.Binding(4)].isPressed;
             float rate = steerRate;
             if (Mathf.Approximately(target, 0f))
                 rate = returnRate;
             else if (target * steer < -0.01f)
                 rate = reverseSwitchRate; // 左右反切瞬间过零，绝不残留反方向滞后
 
+            rate *= Desktop.R196Settings.SteerRate(Mathf.Approximately(target, 0f));
             steer = Mathf.MoveTowards(steer, target, rate * Time.deltaTime);
 
-            bool throttle = keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed;
-            bool brake = keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed;
+            bool throttle = keyboard[Desktop.R196Settings.Binding(0)].isPressed || keyboard.upArrowKey.isPressed;
+            bool brake = keyboard[Desktop.R196Settings.Binding(1)].isPressed || keyboard.downArrowKey.isPressed;
 
             return new DriverInput
             {
@@ -64,7 +65,7 @@ namespace VRRacing
                 Brake = brake ? 1f : 0f,
                 Steer = steer,
                 Handbrake = DriftHeld,
-                Boost = keyboard.leftShiftKey.isPressed
+                Boost = keyboard[Desktop.R196Settings.Binding(5)].isPressed
             };
         }
     }

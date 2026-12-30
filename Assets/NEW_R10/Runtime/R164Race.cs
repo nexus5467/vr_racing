@@ -293,8 +293,10 @@ namespace VRRacing.Desktop
 
         void Awake(){
             Init();
-            ConfiguredRace=R195Session.Configured;
-            EventMode=ConfiguredRace?Mathf.Clamp(R195Session.Mode,0,3):0;
+            R196Practice.ResetRun();
+            ConfiguredRace=R195Session.Configured||R196Practice.Active;
+            EventMode=R196Practice.Active?3:ConfiguredRace?Mathf.Clamp(R195Session.Mode,0,3):0;
+            Practising=R196Practice.Active;
             if(ConfiguredRace){
                 difficulty=Mathf.Clamp(R195Session.Difficulty,0,2);
                 field=ValidSize(R195Session.Field)?R195Session.Field:8;
@@ -315,6 +317,9 @@ namespace VRRacing.Desktop
             roster=FindObjectOfType<PlayerVehicleSwitcher>();
             view=FindObjectOfType<XrViewDirector>();
             R195Menu.OpenRace(this);
+            // Direct scene probes may skip the menu. Use the same road and
+            // ground checks as regular boarding in that case as well.
+            if(R196Practice.Active&&!GetComponent<R195Recovery>())gameObject.AddComponent<R195Recovery>();
         }
         void OnEnable(){Current=this;}
         void Start(){
@@ -408,7 +413,7 @@ namespace VRRacing.Desktop
         }
         // Restore the input source right after the vehicle physics scripts,
         // before LateUpdate, driver telemetry, or a replay can inspect it.
-        void FixedUpdate(){if(!Started&&gate&&gate.enabled)gate.Unmask();}
+        void FixedUpdate(){if((!Started||R196Practice.Completed)&&gate&&gate.enabled)gate.Unmask();}
         void Update(){
             if(!roster||!roster.CurrentCar||Time.timeScale<=0||Finished||R195Session.Blocked)return;
             ChooseCar(roster.CurrentCar);
@@ -432,7 +437,9 @@ namespace VRRacing.Desktop
                 }
             }
             if(Started||R148Drive.Starting||!R164Course.Ready||!initialised||AudioListener.pause)return;
-            if(R164Course.PlayerStage!=0||R164Course.PlayerMetres>65||!R164Course.ValidRun)return;
+            if(R196Practice.Active){
+                if(!R196Practice.Ready||R196Practice.Completed)return;
+            }else if(R164Course.PlayerStage!=0||R164Course.PlayerMetres>65||!R164Course.ValidRun)return;
             if(CountingDown){
                 int prev=StartSignal;
                 remaining-=Time.deltaTime;
@@ -457,10 +464,11 @@ namespace VRRacing.Desktop
             startedAt=Time.time;
             justLaunched=true;
             Stage=Mathf.Clamp(R164Course.PlayerStage,0,6);
-            Practising=Stage!=0||Progress>65||!R164Course.ValidRun||R195Session.Recovered;
+            Practising=R196Practice.Active||Stage!=0||Progress>65||!R164Course.ValidRun||R195Session.Recovered;
             confirmed=candidate=Position;
             clock=0;
             quiet=.65f;
+            if(R196Practice.Active){Notify(StageName(R196Practice.Stage)+"    分段练习",1.3f);return;}
             if(EventMode==3){Notify("自由驾驶    享受旅途",1.3f);return;}
             Notify(Practising?"练习    不写入纪录":"发车",1.3f);
             if(!Practising){green=.92f;cues?.Play(0);}
@@ -570,12 +578,46 @@ namespace VRRacing.Desktop
                 cueDelay=.9f;
             }
         }
+        // Practice uses the usual input interlock and simulation clock. Do
+        // not enter the full-race finish, standings, record or garage flows.
+        void PracticeTick(float dt,bool xr){
+            Stage=R196Practice.Stage;
+            Practising=true;
+            if(!Started){
+                if(gate){gate.Arm(driver);gate.Lock();}
+                if(R148Drive.Starting||!R196Practice.Ready){hud?.Hide();return;}
+                initialised=true;
+                Progress=lastProgress=R164Course.PlayerMetres;
+            }else if(!R196Practice.Completed&&dt>0){
+                noticeTime-=dt;
+                float previous=Elapsed;
+                if(!justLaunched)clock+=dt;
+                Elapsed=(float)clock;
+                Progress=R164Course.PlayerMetres;
+                float end=R196Practice.EndMetres;
+                if(!R164Course.Relocated&&lastProgress<end&&Progress>=end){
+                    float fraction=Mathf.InverseLerp(lastProgress,Progress,end);
+                    Elapsed=Mathf.Lerp(previous,Elapsed,fraction);
+                    Progress=end;
+                    splits[Stage]=Elapsed;
+                    CompletedStages=1;
+                    cues?.Play(4);
+                    if(gate){gate.Arm(driver);gate.Lock();}
+                    R196Practice.Complete(Elapsed);
+                }
+                lastProgress=Progress;
+            }
+            justLaunched=false;
+            if(R196Practice.Completed)hud?.Hide();
+            else if(hud!=null)hud.Tick(this,driver,xr);
+        }
         void LateUpdate(){
             if(!roster||!roster.CurrentCar||!R164Course.Ready){hud?.Hide();return;}
             ChooseCar(roster.CurrentCar);
             bool xr=simulate||(view&&view.XrActive);
-            if(R148Drive.Starting){hud?.Hide();return;}
             float dt=Time.timeScale>0&&!AudioListener.pause?Time.deltaTime:0;
+            if(R196Practice.Active){PracticeTick(dt,xr);return;}
+            if(R148Drive.Starting){hud?.Hide();return;}
             noticeTime-=dt;quiet-=dt;cueDelay-=dt;green-=dt;
             float progress=R164Course.PlayerMetres;
             int stage=Mathf.Clamp(R164Course.PlayerStage,0,6);

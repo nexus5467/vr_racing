@@ -7,7 +7,8 @@ namespace VRRacing.Desktop
     {
         Canvas canvas;
         Font type;
-        Text heading,title,help,number,loadLabel;
+        Material overGlass;
+        Text heading,title,help,number,loadLabel,route,tip,phase;
         Image bar,curtain;
         GameObject hud;
         int last=-2;
@@ -51,10 +52,22 @@ namespace VRRacing.Desktop
             var mask=Box(root.transform,"Board",0,0,0,0,Vector2.zero);
             mask.anchorMax=Vector2.one;mask.offsetMin=mask.offsetMax=Vector2.zero;
             curtain=Fill(mask,Color.black);
-            var prompt=Box(mask,"Loading",0,0,480,95,Vector2.one*.5f);
-            loadLabel=Label(prompt,"",0,24,480,62,27,Milk);loadLabel.alignment=TextAnchor.MiddleCenter;
-            Fill(Box(prompt,"Track",0,7,480,3,Vector2.zero),Slate);
-            bar=Fill(Box(prompt,"Time",0,7,1,3,Vector2.zero),Mint);
+            var prompt=Box(mask,"Loading",0,0,960,338,Vector2.one*.5f);
+            Fill(prompt,Slate);
+            Fill(Box(prompt,"Rule",0,0,5,338,Vector2.zero),Mint);
+            route=Label(prompt,"",55,244,854,54,24,Mint);
+            loadLabel=Label(prompt,"",53,155,847,86,48,Milk);
+            loadLabel.fontStyle=FontStyle.Bold;
+            phase=Label(prompt,"",515,169,386,65,24,Mint);phase.alignment=TextAnchor.MiddleRight;
+            tip=Label(prompt,"",55,30,850,66,23,Milk);
+            Fill(Box(prompt,"Track",55,123,846,4,Vector2.zero),new Color32(65,101,116,160));
+            bar=Fill(Box(prompt,"Time",55,123,1,4,Vector2.zero),Mint);
+            // Cockpit pillars sit in front of this screen-space camera plane.
+            var shader=Resources.Load<Shader>("R149Text");
+            if(shader){
+                overGlass=new Material(shader);
+                foreach(var label in mask.GetComponentsInChildren<Graphic>(true))label.material=overGlass;
+            }
             mask.gameObject.SetActive(false);
         }
         public void DesktopVisible(bool visible){
@@ -105,12 +118,15 @@ namespace VRRacing.Desktop
             int key=100+id*3+state;
             if(shownLoad192!=key){
                 shownLoad192=key;
-                loadLabel.text=R147Showroom.Names[id]+(state==2?"   /   赛道就绪":state==1?"   /   进入城市":"   /   准备车辆");
+                route.text="VR RACING     /     "+R195Menu.RouteTitle;
+                loadLabel.text=R147Showroom.Names[id];
+                tip.text=R195Menu.Tip;
+                phase.text=state==2?"进入赛道":state==1?"载入场景":"准备车辆";
             }
             var rt=bar.rectTransform;
-            float length=Mathf.Round(480*shownProgress192);
-            if(Mathf.Abs(rt.sizeDelta.x-length)>.5f)rt.sizeDelta=new Vector2(length,3);
+            float length=Mathf.Round(846*shownProgress192);
+            if(Mathf.Abs(rt.sizeDelta.x-length)>.5f)rt.sizeDelta=new Vector2(length,4);
         }
-        void OnDestroy(){if(type)Destroy(type);}
+        void OnDestroy(){if(type)Destroy(type);if(overGlass)Destroy(overGlass);}
     }
 }

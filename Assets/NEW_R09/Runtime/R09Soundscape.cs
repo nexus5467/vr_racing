@@ -174,7 +174,7 @@ namespace VRRacing.Desktop
         public void SetMusic(bool on){
             if(MusicOn==on)return;
             MusicOn=on;
-            PlayerPrefs.SetInt(Pref+"on",on?1:0);
+            if(!R195Session.Testing)PlayerPrefs.SetInt(Pref+"on",on?1:0);
             Revision++;
         }
         public void SelectTrack(int index){
@@ -183,7 +183,7 @@ namespace VRRacing.Desktop
             if(i!=TrackIndex){
                 TrackIndex=i;
                 if(i!=0)lastTape=i;
-                PlayerPrefs.SetInt(Pref+"track",i);
+                if(!R195Session.Testing)PlayerPrefs.SetInt(Pref+"track",i);
                 Revision++;
             }
             SetMusic(true);
@@ -202,7 +202,7 @@ namespace VRRacing.Desktop
                 filter.lowpassResonanceQ=1;filter.cutoffFrequency=19000;filter.enabled=false;
                 speakerFilters[k]=filter;
             }
-            TrackIndex=Mathf.Clamp(PlayerPrefs.GetInt(Pref+"track",0),0,TrackCount-1);
+            TrackIndex=R195Session.Testing?0:Mathf.Clamp(PlayerPrefs.GetInt(Pref+"track",0),0,TrackCount-1);
             if(!deck[TrackIndex])TrackIndex=0;
             if(!Auto)lastTape=TrackIndex;
             // Load the deck now, but leave it stopped until the ignition sequence
@@ -259,6 +259,7 @@ namespace VRRacing.Desktop
         void OnApplicationFocus(bool yes)=>focused=yes;
         void Update(){
             if(!started)return;
+            if(R195Session.Consumes){panel=false;return;}
             if(view&&view.XrActive)panel=false;
             if(!focused&&!Application.isBatchMode)return;
             var k=Keyboard.current;
@@ -361,8 +362,14 @@ namespace VRRacing.Desktop
             if(previousSpeed-v>6&&delta<25&&previousSpeed>12)Strike(6,.28f);
             previousSpeed=v;
         }
+        // NEW R14.56. Changing gains must not restart the current radio track.
+        internal void Apply196(){
+            R196Settings.Mix(out music,out ambience,out accents);
+        }
         void ReadPreferences(){
-            MusicOn=PlayerPrefs.GetInt(Pref+"on",1)!=0;
+            MusicOn=R195Session.Testing||PlayerPrefs.GetInt(Pref+"on",1)!=0;
+            if(R196Settings.Active){Apply196();return;}
+            if(R195Session.Testing){music=.51f;ambience=.43f;accents=.53f;return;}
             music=Mathf.Clamp01(PlayerPrefs.GetFloat(Pref+"music",.51f));
             ambience=Mathf.Clamp01(PlayerPrefs.GetFloat(Pref+"ambience",.43f));
             accents=Mathf.Clamp01(PlayerPrefs.GetFloat(Pref+"accents",.53f));
@@ -376,13 +383,13 @@ namespace VRRacing.Desktop
         void Slider(string title,string id,ref float level,float y){
             GUI.Label(new Rect(24,y,290,23),title+"        "+Mathf.RoundToInt(level*100)+"%");
             float val=GUI.HorizontalSlider(new Rect(24,y+24,296,19),level,0,1);
-            if(!Mathf.Approximately(val,level)){level=val;PlayerPrefs.SetFloat(Pref+id,level);}
+            if(!Mathf.Approximately(val,level)){level=val;if(!R195Session.Testing)PlayerPrefs.SetFloat(Pref+id,level);}
         }
         void Draw(int id){
             if(GUI.Button(new Rect(22,28,146,27),MusicOn?"Music on   [M]":"Music off   [M]"))SetMusic(!MusicOn);
             if(GUI.Button(new Rect(177,28,146,27),"Defaults")){
                 music=.51f;ambience=.43f;accents=.53f;SelectTrack(0);
-                foreach(string p in new[]{"music","ambience","accents"})PlayerPrefs.DeleteKey(Pref+p);
+                if(!R195Session.Testing)foreach(string p in new[]{"music","ambience","accents"})PlayerPrefs.DeleteKey(Pref+p);
             }
             Slider("Score","music",ref music,63);Slider("Surroundings","ambience",ref ambience,114);Slider("Driving accents","accents",ref accents,165);
             GUI.Label(new Rect(24,214,300,25),Zone+(Cabin?"   /   Cockpit":"   /   Chase"));

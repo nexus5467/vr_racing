@@ -1,0 +1,204 @@
+using UnityEngine;
+using P=VRRacing.Desktop.R196Practice;
+using K=VRRacing.Desktop.R196Settings;
+using J=VRRacing.Desktop.R196Career;
+using S=VRRacing.Desktop.R195Session;
+
+namespace VRRacing.Desktop
+{
+    // NEW R14.56. Use the same input focus, XR canvas and pools as the showroom.
+    public sealed partial class R195Menu
+    {
+        int tab,remaining,statsSlot;
+        UnityEngine.UI.Image dot;
+        bool oldTrigger,usedRay;
+        // Adapted from main bcffc112, VrGameMainMenu. The trigger owns the pointer.
+        // A still confirms stick focus, even with a tracked controller at rest.
+        bool Aim(UnityEngine.XR.InputDevice hand,out Vector2 point,out int index){
+            point=default;index=-1;
+            if(!mounted||!hand.isValid||
+                !hand.TryGetFeatureValue(UnityEngine.XR.CommonUsages.isTracked,out bool tracked)||!tracked||
+                !hand.TryGetFeatureValue(UnityEngine.XR.CommonUsages.devicePosition,out var hp)||
+                !hand.TryGetFeatureValue(UnityEngine.XR.CommonUsages.deviceRotation,out var hq)||
+                !R149Visitor.ReadHead(out Vector3 eye,out Quaternion direction))return false;
+            Quaternion space=mounted.transform.rotation*Quaternion.Inverse(direction);
+            Ray ray=new Ray(mounted.transform.position+space*(hp-eye),space*(hq*Vector3.forward));
+            index=Pointed(ray,out point);
+            if(index<0){
+                if(dot)dot.gameObject.SetActive(false);
+                return true;
+            }
+            if(!dot){
+                dot=RectRoot("Hand cursor",body).gameObject.AddComponent<UnityEngine.UI.Image>();
+                dot.raycastTarget=false;dot.material=ink;dot.color=Sand;
+            }
+            Place(dot.rectTransform,point.x-6,point.y-6,12,12);
+            return true;
+        }
+        internal int Pointed(Ray ray,out Vector2 point){
+            point=default;
+            var plane=new Plane(body.forward,body.position);
+            if(!plane.Raycast(ray,out float t)||t<.10f||t>6)return -1;
+            Vector3 p=body.InverseTransformPoint(ray.GetPoint(t));
+            point=new Vector2(p.x+800,450-p.y);
+            for(int i=0;i<count;i++)if(buttons[i].rect.Contains(point))return i;
+            return -1;
+        }
+        bool PreviewSelection=>page==Page.Tracks||page==Page.Tasks||page==Page.Options;
+        static readonly string[] Tips={
+            "沿店铺前的路标转向，出城前对准传送门。",
+            "弯前完成制动，过弯心再逐步加油。",
+            "两侧石柱会挡住远景，提前看下一个弯的方向。",
+            "窄弯先收油，方向回正后再加速。",
+            "桥面视野开阔，入海前提前留出制动距离。",
+            "沿发光路标选左或右支路，两条路线都会汇合。",
+            "提前选定浮岛路线，飞跃前回正方向，落地再转向。"
+        };
+        internal static string RouteTitle=>P.Active?"分段练习    /    "+R164Race.StageName(P.Stage):"七段全程    /    "+R195Event.ModeName(S.Mode);
+        internal static string Tip=>Tips[P.Active?P.Stage:0];
+        static string LengthText(int n)=>((P.EndFor(n)-P.StartFor(n))*.001f).ToString("0.00")+" km";
+        void Options(){
+            Head("SYSTEM    /    "+(xr?"VR":"PC"),"设置中心");
+            ButtonAt("类别",ActionId.Tab,76,257,712,61,K.Title(tab),true);
+            int rows=K.Count(tab);
+            for(int i=0;i<rows;i++)
+                ButtonAt(K.Label(tab,i),ActionId.Edit,76,329+60*i,712,55,K.Value(tab,i),true,i);
+            bool audio=tab==1&&radio;
+            if(audio){
+                ButtonAt("车载音响",ActionId.Power,76,569,712,55,radio.MusicOn?"开":"关",true);
+                ButtonAt("切换曲目",ActionId.Station,76,629,712,55,radio.TrackTitle,true);
+            }
+            Q(840,257,675,421,Plate);
+            for(int i=0;i<4;i++)Q(876+154*i,287,144,4,tab==i?Mint:Line);
+            int row=Mathf.Clamp(focus-1,0,rows-1);
+            bool edit=focus>0&&focus<=rows;
+            T(K.Capturing?"请按下新按键":edit?K.Label(tab,row):K.Title(tab),878,317,594,68,37,Chalk,true);
+            T(K.Capturing?"按 Esc 取消。选择已用按键可交换两项操作。":
+                edit?K.Hint(tab,row):audio&&(focus==5||focus==6)?"选曲自动打开音响。恢复驾驶后开始播放。":"选中「类别」后向左或向右切换。修改设置后，选择下方的「应用并保存」。",878,398,580,116,24,Pale);
+            Q(879,536,593,1,Line);
+            T(K.Status.Length>0?K.Status:edit&&K.Locked(tab,row)?"当前设备下只读":"返回会放弃未应用的修改",879,554,593,93,23,Sand,true);
+            ButtonAt("应用并保存",ActionId.Apply,76,711,464,74);
+            ButtonAt("恢复本页默认",ActionId.Default,565,711,464,74);
+            ButtonAt("返回",ActionId.Back,1054,711,464,74);
+        }
+        void DisplayDecision(bool accept){K.ConfirmDisplay(accept);Switch(Page.Options);}
+        void DisplayCheck(){
+            Q(287,211,1026,465,Dark);Q(287,211,1026,5,Mint);
+            T("保留当前显示设置？",357,277,874,108,48,Chalk,true);
+            T(Mathf.CeilToInt(K.PendingSeconds)+" 秒后自动恢复原显示设置",359,391,882,81,25,Sand);
+            ButtonAt("保留",ActionId.Keep,361,512,402,83);
+            ButtonAt("还原",ActionId.Undo,846,512,386,83);
+        }
+        void Tasks(){
+            Head("CAREER    /    01","挑战任务");
+            for(int i=0;i<J.TaskCount;i++)ButtonAt(J.TaskName(i),ActionId.Pick,76,265+i*67,582,61,
+                i==J.Selected?"追踪中":J.TaskWins(i)>0?"已完成":"未完成",false,i);
+            int id=Mathf.Clamp(focus,0,J.TaskCount-1);
+            Q(706,265,806,396,Plate);Q(706,265,6,396,Mint);
+            T("目标     /     已达成 "+J.TaskWins(id)+" 次",761,298,703,44,22,Mint,true);
+            T(J.TaskGoal(id),760,356,699,110,33,Chalk,true);
+            T("确认后自动匹配模式"+(id==3?"和雨夜天气":"")+"，然后选择车辆。\n复位、自由驾驶和分段练习不计入挑战。",761,491,700,117,22,Pale);
+            ButtonAt("停止追踪",ActionId.Disable,76,713,582,70);
+            ButtonAt("返回生涯",ActionId.Back,1083,713,429,70);
+        }
+        void Badges(){
+            Head("CAREER    /    02","成就    "+J.UnlockedCount+" / "+J.BadgeCount);
+            for(int i=0;i<J.BadgeCount;i++){
+                int x=75+730*(i%2),y=263+(i/2)*107;
+                bool yes=J.Unlocked(i);
+                Q(x,y,706,98,yes?Sub:Plate);Q(x,y,4,98,yes?Sand:Line);
+                T(J.BadgeName(i),x+30,y+5,422,50,26,yes?Sand:Chalk,true);
+                T(yes?"已解锁":"待达成",x+527,y+7,149,45,18,yes?Sand:Steel,true,R);
+                T(J.BadgeGoal(i),x+30,y+51,650,37,20,Pale);
+            }
+            ButtonAt("返回生涯",ActionId.Back,76,713,484,70);
+        }
+        void Stats(){
+            var a=J.Car(statsSlot);
+            Head("CAREER    /    03","车辆使用统计");
+            ButtonAt("车辆     "+(statsSlot+1).ToString("00")+" / 12",ActionId.Vehicle,76,257,934,70,R147Showroom.Names[statsSlot],true);
+            Metric(76,352,464,"出发次数",a.Starts.ToString());
+            Metric(563,352,464,"累计行驶",a.Kilometres.ToString("0.00")+" km");
+            Metric(1050,352,464,"驾驶时长",Mathf.FloorToInt(a.Hours*60)+" 分 "+((int)a.Seconds%60)+" 秒");
+            Metric(76,506,464,"完赛    /    夺冠",a.Finishes+"   /   "+a.Wins);
+            Metric(563,506,464,"最高车速",a.TopKmh.ToString("0.0")+" km/h");
+            Metric(1050,506,464,"最高漂移分",a.BestDrift.ToString());
+            T("自本版开始统计。练习计入出发、里程、时长和车速，完赛成绩只计正式全程。",76,650,1454,49,21,Pale);
+            ButtonAt("返回生涯",ActionId.Back,76,715,484,70);
+        }
+        // Read only the preview polyline. Never reset the live course or move its navigator in the hall.
+        byte[] route;
+        void Shape(int n){
+            if(route==null){
+                var raw=Resources.Load<TextAsset>("R164Line");
+                if(!raw)return;
+                route=raw.bytes;
+                Resources.UnloadAsset(raw);
+            }
+            if(route.Length<4+11298*20||System.BitConverter.ToInt32(route,0)!=0x34363152)return;
+            const int steps=80;
+            Vector2 min=Vector2.one*float.MaxValue,max=Vector2.one*float.MinValue;
+            for(int i=0;i<=steps;i++){
+                int offset=4+20*Mathf.RoundToInt(Mathf.Lerp(P.StartFor(n),P.EndFor(n),i/(float)steps)*.5f);
+                var p=new Vector2(System.BitConverter.ToSingle(route,offset),-System.BitConverter.ToSingle(route,offset+8));
+                outline[i]=p;min=Vector2.Min(min,p);max=Vector2.Max(max,p);
+            }
+            float scale=Mathf.Min(633/Mathf.Max(1,max.x-min.x),173/Mathf.Max(1,max.y-min.y));
+            Vector2 center=(max+min)*.5f;
+            for(int i=0;i<=steps;i++){
+                Vector2 p=new Vector2(1104,488)+(outline[i]-center)*scale;
+                outline[i]=p;
+                if(i==0)continue;
+                Vector2 a=outline[i-1],v=p-a;
+                if(v.sqrMagnitude<.001f)continue;
+                Vector2 norm=new Vector2(v.y,-v.x).normalized*2;
+                var t=Q(a.x+norm.x,a.y+norm.y,v.magnitude+1,4,Mint).rectTransform;
+                t.localRotation=Quaternion.Euler(0,0,-Mathf.Atan2(v.y,v.x)*Mathf.Rad2Deg);
+            }
+            Q(outline[0].x-6,outline[0].y-6,12,12,Chalk);
+            Q(outline[steps].x-7,outline[steps].y-7,14,14,Sand);
+        }
+        readonly Vector2[] outline=new Vector2[81];
+        void Tracks(){
+            Head("COURSE    /    22.09 KM","赛道选择");
+            ButtonAt("七段全程",ActionId.Choose,76,254,558,59,"22.09 km");
+            for(int i=0;i<7;i++)ButtonAt(R164Race.StageName(i),ActionId.Choose,76,320+66*i,558,59,LengthText(i),false,i+1);
+            int stage=Mathf.Clamp(focus-1,-1,6);
+            Q(681,254,834,522,Plate);Q(681,254,834,4,Mint);
+            T(stage<0?"全程    /    四种模式":"分段练习    /    0"+(stage+1),725,276,723,45,21,Mint,true);
+            T(stage<0?"城市出发，驶向浮空岛":R164Race.StageName(stage)+"    "+LengthText(stage),724,318,731,65,36,Chalk,true);
+            if(stage>=0){
+                Shape(stage);
+                T("白色起点     /     橙色终点     ·     主路线示意",722,588,733,37,18,Pale,false,C);
+            }else{
+                Q(766,463,664,3,Line);
+                for(int i=0;i<7;i++){
+                    Q(762+i*110,458,13,13,i==6?Sand:Mint);
+                    T(R164Race.StageName(i),722+i*110,481,94,52,23,Chalk,true,C);
+                }
+            }
+            T(stage<0?"可选全程竞速、计时挑战、漂移挑战和自由驾驶。":Tips[stage],725,636,742,56,22,Chalk,true);
+            T(stage<0?"选下方任一赛段可直接开始单人练习。":"单独计时，可反复练习，不影响正式成绩。",725,699,730,46,21,Sand);
+        }
+        void PracticeGrid(){
+            ButtonAt("路况天气",ActionId.Weather,76,270,548,67,WeatherNames[S.Weather],true);
+            Q(76,371,548,251,Plate);
+            T(RouteTitle,108,390,469,59,29,Mint,true);
+            T(LengthText(P.Stage)+"    /    单人计时",108,452,469,55,24,Chalk,true);
+            T("轮胎接地后踩油门开始计时，抵达段尾后可直接重试。",108,517,467,85,22,Pale);
+            Q(768,640,753,147,Plate);
+            T(Tip,807,659,668,102,24,Chalk,true);
+        }
+        void Segment(){
+            bool waiting=page==Page.Waiting;
+            Head(RouteTitle,waiting?"正在准备赛段":P.Failed?"赛道路面未就绪":"练习结束");
+            Q(74,271,1440,360,Plate);Q(74,271,6,360,Mint);
+            T(R147Showroom.Names[S.Car]+"    /    "+WeatherNames[S.Weather]+"    /    "+LengthText(P.Stage),118,297,1328,60,28,Mint,true);
+            T(waiting?"定位车辆，等待路面就绪":P.Failed?"请重试或返回展厅":TimeText(P.Elapsed),117,365,1314,112,60,Chalk,true);
+            T(waiting?Tip:"本次练习不写入全程成绩和挑战纪录。",118,512,1302,67,26,Pale);
+            if(waiting)return;
+            ButtonAt("返回展厅",ActionId.Leave,76,704,552,76);
+            ButtonAt("重试本段",ActionId.Retry,749,704,552,76);
+        }
+    }
+}
