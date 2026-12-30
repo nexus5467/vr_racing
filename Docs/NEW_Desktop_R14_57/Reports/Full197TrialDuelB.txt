@@ -1,0 +1,118 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Full197TrialDuelB testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Tasks car=0 mode=0 vr=False
+JOURNEY check=True Enter Tasks received=Tasks
+R195 PAGE Cars car=0 mode=1 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True challenge preset
+R195 PAGE Grid car=0 mode=1 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True mode=1
+JOURNEY check=True hide in grid
+JOURNEY check=True show in grid
+R195 PAGE Times car=0 mode=1 vr=False
+JOURNEY check=True Enter Times received=Times
+R195 PAGE Grid car=0 mode=1 vr=False
+JOURNEY check=True Escape Grid received=Grid
+R195 PAGE Guide car=0 mode=1 vr=False
+JOURNEY check=True first run guide
+R170 ENTER seconds=6.864 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R197 GHOST grid slot=0 weather=0 best=-1.000 playback=0 backup=False shell=0
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.022 sinceBoard=7.922
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.756 sinceBoard=8.659
+R148 ignition t=0.914
+R148 ready slot=0 engine=True rpm=700 t=3.949
+JOURNEY check=True grid slot=0 mode=1
+JOURNEY check=True applied field=1 weather=0
+JOURNEY check=True opponents
+JOURNEY check=True atomic profile
+JOURNEY check=True formal warp locked
+JOURNEY ROAD stage=0 at=8 v=0.0 step=0 practice=False
+JOURNEY check=True city map active
+JOURNEY ROAD stage=0 at=1096 v=11.1 step=1500 practice=False
+JOURNEY ROAD stage=1 at=2246 v=34.3 step=3000 practice=False
+JOURNEY ROAD stage=1 at=4806 v=34.3 step=4500 practice=False
+JOURNEY ROAD stage=2 at=1502 v=30.0 step=6000 practice=False
+JOURNEY ROAD stage=4 at=530 v=48.6 step=7500 practice=False
+JOURNEY ROAD stage=5 at=1288 v=39.2 step=9000 practice=False
+JOURNEY ROAD stage=5 at=4192 v=38.8 step=10500 practice=False
+JOURNEY ROAD stage=6 at=2540 v=40.7 step=12000 practice=False
+R197 GHOST saved=True slot=0 weather=0 seconds=632.144 count=6326
+R195 PAGE Results car=0 mode=1 vr=False
+JOURNEY check=True seven finish locked
+JOURNEY check=True start finish cues
+JOURNEY check=True saved finishes=1 practice=False points=0
+JOURNEY check=True car stats 1 21.99386 km 176.6564 kmh
+JOURNEY check=True career and badge 分秒必争  已完成    新成就 +2
+JOURNEY check=True record sealed 6326 samples 首条影子已保存
+JOURNEY check=True keyed by model and weather
+R195 PAGE Restart car=0 mode=1 vr=False
+JOURNEY check=True Enter Restart received=Restart
+R170 ENTER seconds=0.000 resources=0 read=0
+R195 RELOAD scene=RaceTest_NewTrack_2500 car=0 mode=1 configured=True
+R164 grid owned by full-course race or solo mode
+R197 GHOST grid slot=0 weather=0 best=632.144 playback=6326 backup=False shell=2909
+R170 STREAM scene=Bridge_Standalone ignition=False clock=3.949 sinceBoard=0.786
+JOURNEY check=True ghost loaded 影子就绪 goal=632.1441
+JOURNEY check=True reference and previous race snapshot
+JOURNEY check=True previous split 0
+JOURNEY check=True previous split 1
+JOURNEY check=True previous split 2
+JOURNEY check=True previous split 3
+JOURNEY check=True previous split 4
+JOURNEY check=True previous split 5
+JOURNEY check=True previous split 6
+JOURNEY ROAD stage=0 at=8 v=0.0 step=0 practice=False
+R170 STREAM scene=Ocean_Tunnel_Track ignition=False clock=3.949 sinceBoard=1.204
+JOURNEY check=True no ghost colliders, dynamics or audio
+R195 PAGE Pause car=0 mode=1 vr=False
+JOURNEY check=True Escape Pause received=Pause
+JOURNEY check=True pause freezes recording and hides body
+JOURNEY check=True ghost hidden from pause
+JOURNEY check=True Escape Off received=Off
+JOURNEY check=True ghost on after resume
+JOURNEY ROAD stage=0 at=1046 v=14.9 step=1500 practice=False
+JOURNEY ROAD stage=1 at=2124 v=34.3 step=3000 practice=False
+JOURNEY ROAD stage=1 at=4684 v=34.3 step=4500 practice=False
+JOURNEY ROAD stage=2 at=1396 v=29.9 step=6000 practice=False
+JOURNEY ROAD stage=4 at=358 v=48.7 step=7500 practice=False
+JOURNEY ROAD stage=5 at=1148 v=39.3 step=9000 practice=False
+JOURNEY ROAD stage=5 at=4054 v=39.0 step=10500 practice=False
+JOURNEY ROAD stage=6 at=2396 v=41.0 step=12000 practice=False
+R195 PAGE Results car=0 mode=1 vr=False
+JOURNEY check=True replay visibility frames=12396 diff=12615 stages=127 wrongStage=0
+JOURNEY check=True replacement rule 保留原影子
+JOURNEY check=True final comparison 1.850586
+JOURNEY check=True fastest retained on disk
+JOURNEY check=True split minimum 0
+JOURNEY check=True split minimum 1
+JOURNEY check=True split minimum 2
+JOURNEY check=True split minimum 3
+JOURNEY check=True split minimum 4
+JOURNEY check=True split minimum 5
+JOURNEY check=True split minimum 6
+JOURNEY check=True two valid finishes
+R197 REPLAY target=632.144 result=633.995 delta=1.851 saved=False count=6344 visible=12396 mask=127 mismatch=0
+R195 PAGE Times car=0 mode=1 vr=False
+JOURNEY check=True Enter Times received=Times
+R195 PAGE Results car=0 mode=1 vr=False
+JOURNEY check=True Escape Results received=Results
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=1 configured=False
+R147 showroom ready exhibits=12
+R195 menu ready mode=1 car=0 vr=False
+R195 PAGE Home car=0 mode=1 vr=False
+JOURNEY check=True returned to menu
+R195 PAGE Cars car=0 mode=1 vr=False
+JOURNEY check=True Enter Cars received=Cars
+R195 PAGE Grid car=0 mode=1 vr=False
+JOURNEY check=True Enter Grid received=Grid
+R195 PAGE Times car=0 mode=1 vr=False
+JOURNEY check=True Enter Times received=Times
+JOURNEY complete=True assertions=59 failed=0 time=48.03

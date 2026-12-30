@@ -47,7 +47,7 @@ namespace VRRacing
         bool deviceScanDirty = true;
         static readonly bool DumpAxes = Environment.GetCommandLineArgs().Contains("-wheeldebug");
 
-        bool active;
+        bool active, mapped197;
 
         float steerRaw;
         float steerInput;
@@ -87,7 +87,16 @@ namespace VRRacing
         public string BrakePath => brakeControl != null ? brakeControl.path : "-";
 
         public string DisplayName => wheel != null ? wheel.description.product : "G923 (offline)";
-        public bool IsAvailable => wheel != null && wheel.added;
+        public bool IsAvailable
+        {
+            get
+            {
+                // The router checks availability before polling. Refresh a late
+                // USB connection here as well, including a wheel replaced mid-run.
+                EnsureBound();
+                return wheel != null && wheel.added && wheel.enabled;
+            }
+        }
 
         public void Rescan()
         {
@@ -124,6 +133,10 @@ namespace VRRacing
                           $"brake={brakeRaw:0.000}, rest={pedalRestValue:0.000}");
             }
 
+            if (mapped197) Desktop.R197Wheel.Pedals(wheel, active);
+            if (!active || Desktop.R195Session.Consumes || Time.timeScale <= 0f)
+                return default;
+
             float steerTravel = steerRaw;
             if (invertSteer)
                 steerTravel = -steerTravel;
@@ -138,8 +151,8 @@ namespace VRRacing
                 Throttle = throttleInput,
                 Brake = brakeInput,
                 Steer = steerInput,
-                Handbrake = handbrakeControl != null && handbrakeControl.isPressed,
-                Boost = boostControl != null && boostControl.isPressed
+                Handbrake = mapped197 ? Desktop.R197Wheel.Drive(wheel, 8) || Desktop.R197Wheel.Drive(wheel, 10) : handbrakeControl != null && handbrakeControl.isPressed,
+                Boost = mapped197 ? Desktop.R197Wheel.Drive(wheel, 9) : boostControl != null && boostControl.isPressed
             };
         }
 
@@ -168,6 +181,7 @@ namespace VRRacing
 
         void ClearBinding()
         {
+            mapped197 = false;
             wheel = null;
             steerControl = null;
             throttleControl = null;
@@ -200,7 +214,7 @@ namespace VRRacing
         {
             if (wheel != null)
             {
-                if (wheel.added)
+                if (wheel.added && wheel.enabled)
                     return;
 
                 ClearBinding();
@@ -216,13 +230,14 @@ namespace VRRacing
             var devices = InputSystem.devices;
             for (int i = 0; i < devices.Count; i++)
             {
-                if (!(devices[i] is Joystick joystick))
+                if (!(devices[i] is Joystick joystick) || !joystick.enabled)
                     continue;
 
                 bool matchesProduct = string.IsNullOrEmpty(productFilter) ||
                                       (joystick.description.product != null &&
                                        joystick.description.product.IndexOf(productFilter, StringComparison.OrdinalIgnoreCase) >= 0);
 
+                if (!matchesProduct && productFilter == "G923") matchesProduct = Desktop.R197Wheel.IsG923(joystick);
                 if (!matchesProduct && !acceptAnyJoystick)
                     continue;
 
@@ -230,10 +245,11 @@ namespace VRRacing
                 AxisControl throttle = FindAxis(joystick, throttleAxis) ?? FindAny(joystick, "z", "rz");
                 AxisControl brake = FindAxis(joystick, brakeAxis) ?? FindAny(joystick, "rz", "z");
 
-                if (steer == null || throttle == null || brake == null)
+                if (steer == null || throttle == null || brake == null || throttle == brake)
                     continue;
 
                 wheel = joystick;
+                mapped197 = Desktop.R197Wheel.IsG923(joystick);
                 steerControl = steer;
                 throttleControl = throttle;
                 brakeControl = brake;

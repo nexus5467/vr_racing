@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>追赶自己的影子 · NEW R14.57</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07121b;color:#eef6f7;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:0 5.2%}nav,footer,section,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:24px 0;border-bottom:1px solid #243542}.logo{font:bold italic 25px Arial;color:white}.logo i{display:inline-block;width:7px;background:#71f8d3;height:20px;box-shadow:11px 0 #71f8d3,22px 0 #71f8d3;transform:skewX(-20deg);margin:0 35px 0 6px}
+a{color:#8cecd8;text-decoration:none;border-bottom:1px solid #30595e}a:hover{color:white}a:focus-visible,button:focus-visible{outline:2px solid #ffbe80;outline-offset:3px}
+header{padding:48px 0 24px;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:28px}h1,h2,p{margin:0}h1{font-size:clamp(38px,5vw,64px);line-height:1.25;letter-spacing:-.04em}
+small{color:#76ebcd;letter-spacing:.15em;font-size:14px;font-weight:600}p,figcaption{color:#afc4ce}section{padding:32px 0 14px;border-top:1px solid #273844}
+h2{font-size:28px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+button{border:1px solid #2d4858;background:#0f2230;color:#cfdae1;padding:10px 19px;cursor:pointer;font:inherit;line-height:1.4;border-radius:4px}
+button:hover{background:#254251}button[aria-pressed=true]{background:#71f8d3;color:#07121b;font-weight:700;border-color:#71f8d3}
+figure{margin:0 0 34px}img{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#13212a;border-radius:7px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:15px 0;font-size:15px}
+#models{display:grid;grid-template-columns:repeat(6,1fr)}#models button{font-size:14px;text-align:left;padding:10px 12px}
+#models span{font-size:12px;opacity:.72;margin-right:8px}
+.band{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 31px}
+.band div{padding:22px;background:#102430;border-top:2px solid #385666}
+.band b{color:#71f8d3;font-size:31px;display:block;margin-bottom:6px}
+.links{display:flex;flex-wrap:wrap;gap:16px}footer{border-top:1px solid #243542;margin-top:35px;padding:24px 0 40px;font-size:14px}
+@media(max-width:760px){header{grid-template-columns:1fr;gap:10px;padding-top:32px}.band,#models{grid-template-columns:1fr 1fr}.band div{padding:15px}.tabs button{font-size:14px;padding:8px 13px}figcaption{flex-wrap:wrap;gap:10px}nav{font-size:14px}.links{gap:10px}}
+
+:root{color-scheme:dark}body{background:linear-gradient(160deg,#0b2131 0,#07121b 18%);font-variant-numeric:tabular-nums}
+header{grid-template-columns:1.08fr 1fr}
+nav a{white-space:nowrap}section{padding-top:38px}h1{margin-top:6px}
+p{max-width:74ch}.callout{border-left:3px solid #70f8d3;background:#102737;padding:19px 26px;color:#deedee;margin:16px 0 32px}
+small{color:#75e4dc}.group{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stats div{padding:20px 25px;background:#112939;border-top:2px solid #2a5668;color:#a6c2d1}
+.stats strong{display:block;color:white;font-size:clamp(20px,3vw,38px);font-weight:650}
+.faster{color:#72efcf!important}.slower{color:#ffbc76!important}
+table{width:100%;border-collapse:collapse;margin:16px 0}tr{border-bottom:1px solid #214256}th,td{padding:14px 16px;text-align:right;font-weight:500}
+th{color:#90adbe;font-size:14px}th:first-child,td:first-child{text-align:left}
+tr:last-child{background:#103044}td:first-child{font-weight:650}
+.track{position:relative;width:27%;vertical-align:middle}.track div{width:100%;height:12px;background:#153247;position:relative}
+.track div:after{content:'';position:absolute;left:50%;height:24px;top:-6px;border-left:1px solid #558193}
+.track i{position:absolute;height:12px}
+footer{padding-bottom:36px}.links{flex-wrap:wrap}
+@media(max-width:750px){header{grid-template-columns:1fr}.links{line-height:1.35}.stats div{padding:9px 8px;font-size:12px}.stats strong{font-size:16px}
+td,th{padding:12px 4px;font-size:12px}.track{display:none}figure{margin-bottom:22px}.logo{font-size:21px}h2{font-size:22px}.group{gap:5px}.group button{font-size:13px;padding:8px 12px}a{font-size:14px}nav{gap:24px}.stats{gap:6px}}
+</style><main id="top">
+<nav><div class="logo"><i></i>VR RACING</div><div class="links"><a href="#times">实跑对比</a><a href="#wheel">方向盘</a><a href="#warp">快速传送</a><a href="快速上手.txt">操作指南</a></div></nav>
+<header><div><small>NEW R14.57　 /　 TIME TRIAL</small><h1>追赶自己的影子</h1></div><p>用同一辆车，在同一种天气下再次挑战七段全程。青色车影重放你的最快轨迹，左侧显示到达同一里程时的领先或落后秒数。</p></header>
+<div class="tabs" id="flow"></div><figure><img id="scene" alt=""><figcaption><span id="sceneNote"></span><a id="big">打开原图 ↗</a></figcaption></figure>
+<section id="times"><h2>这次快在哪里？</h2><small>02　 /　 SECTORS</small></section>
+<p>下面是两组 812 干地自动驾驶实测。每组从首场录制开始，第二场对照首场。两次测试分别改变起步节奏，检查更慢时保留原轨迹、更快时更新轨迹。</p>
+<div class="group" id="pair"><button>第二场更快</button><button>第二场更慢</button></div>
+<div class="stats"><div>第一场<strong id="t1"></strong></div><div>第二场<strong id="t2"></strong></div><div>全程差距<strong id="gap"></strong></div></div>
+<table aria-label="七段和全程计时"><thead><tr><th>赛段</th><th>第一场</th><th>第二场</th><th class="track">← 提升　　　损失 →</th><th>差距</th></tr></thead><tbody id="rows"></tbody></table>
+<p>差距由未舍入的秒数计算。条形以平方根缩放，便于观察较小的变化。单独保存各段最佳，只有完整有效的全程更快才会替换车影。</p>
+<div class="callout" id="outcome" aria-live="polite"></div>
+<div class="tabs" id="timeshots"></div><figure><img id="results" alt=""><figcaption id="resultNote"></figcaption></figure>
+<section id="wheel"><h2>双手留在方向盘上</h2><small>03　 /　 G923</small></section>
+<p>用十字键选菜单、拨片切车。进入设置中心后向左切换到「方向盘」，在两组操作中选择要改的按键。以下画面来自虚拟 G923 和模拟头显。</p>
+<div class="tabs" id="input"></div><figure><img id="hardware" alt=""><figcaption id="hwNote"></figcaption></figure>
+<section id="warp"><h2>从城市直达海底</h2><small>04　 /　 FREE DRIVE</small></section>
+<p>在自由驾驶的暂停菜单里选择快速传送。键盘可以按 F2 选段，或按主键区 1 至 7 直达。车辆在同一个场景中重新定位，落地确认后恢复操控。</p>
+<div class="tabs" id="trip"></div><figure><img id="drive" alt=""><figcaption id="legNote"></figcaption></figure>
+<aside class="callout">主分支的影子录放、快捷传送和盘面设计已接入原有比赛流程。没有天气标签的历史轨迹仍留在原路径。 <a href="对照与取舍.md">查看分支对照 ↗</a></aside>
+<section id="test"><h2>验证范围</h2><small>05　 /　 VALIDATION</small></section>
+<div class="band"><div><b>7 / 7</b>传送到达赛段</div><div><b>16</b>方向盘可改操作</div><div><b>11</b>多车回归场次</div><div><b>3</b>模拟座舱</div></div>
+<p>图像来自团结引擎诊断构建。自动驾驶和模拟输入可检查比赛逻辑、存档与菜单，真实头显体感、方向盘手感、踏板极性与力反馈仍需设备验证。</p>
+<footer><div class="links"><a href="README.md">版本说明</a><a href="Reports/Journey197.csv">流程检查</a><a href="Reports/Race.csv">多人回归</a><a href="Reports/Transfer197.csv">传送落点</a><a href="Reports/Trajectories197.csv">轨迹校验</a><a href="QA/README.md">复核说明</a></div><a href="#top">回到顶部 ↑</a></footer></main>
+<script src="Splits.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const labels=['城市','盘山','石林','山口','大桥','海底','终章','全程'];
+function stamp(s){let n=Math.round(s*1000);return String(Math.floor(n/60000)).padStart(2,'0')+':'+String(Math.floor(n/1000)%60).padStart(2,'0')+'.'+String(n%1000).padStart(3,'0')}
+function timeGap(el,t){
+ el.className=Math.round(Math.abs(t)*1000)===0?'':t<0?'faster':'slower';
+ el.textContent=el.className?(t<0?'快 ':'慢 ')+Math.abs(t).toFixed(3)+' s':'持平';
+}
+function show(run){
+ const data=splits197[run],a=data.first,b=data.second;
+ $('t1').textContent=stamp(a[7]);$('t2').textContent=stamp(b[7]);timeGap($('gap'),b[7]-a[7]);
+ $('rows').replaceChildren();
+ const max=Math.max(.001,...a.map((v,i)=>Math.abs(b[i]-v)));
+ labels.forEach((label,i)=>{
+  const tr=document.createElement('tr');$('rows').append(tr);
+  [label,stamp(a[i]),stamp(b[i])].forEach(value=>{tr.insertCell().textContent=value});
+  const diff=b[i]-a[i],bar=tr.insertCell();bar.className='track';const bg=document.createElement('div'),ink=document.createElement('i');
+  bg.append(ink);bar.append(bg);
+  ink.style.background=diff<0?'#65dbc4':'#ffbc76';ink.style.width=Math.round(Math.abs(diff)*1000)===0?'0':50*Math.sqrt(Math.abs(diff)/max)+'%';
+  ink.style[diff<0?'right':'left']='50%';timeGap(tr.insertCell(),diff);
+ });
+ $('outcome').textContent=data.saved?'更快的一场已成为下次挑战的目标。测试中先损坏了隔离存档，游戏成功读取备份并刷新影子。':'本次全程较慢，首场影子文件保持不变。跑得更快的单段仍可更新分段纪录。';
+ document.querySelectorAll('#pair button').forEach((b,i)=>b.setAttribute('aria-pressed',String(1-i===run)));
+}
+document.querySelectorAll('#pair button').forEach((b,i)=>b.onclick=()=>show(1-i));show(1);
+function album(id,im,sub,items){
+ const container=$(id);
+ const all=items.map(([title,name,note],i)=>{
+  const button=document.createElement('button');container.append(button);button.textContent=title;
+  button.onclick=()=>{
+   all.forEach((e,k)=>e.setAttribute('aria-pressed',String(k===i)));
+   $(im).src='Frames/'+name+'.jpg';$(im).alt=title;$(sub).textContent=note;
+   if(id==='flow')$('big').href=$(im).src;
+  };
+  return button;
+ });
+ all[0].click();
+}
+album('flow','scene','sceneNote',[
+ ['城市起步','Start','青色车影在前方，左侧为同里程时间差，右上角标记对方位置。'],
+ ['首次计时','Grid','赛前可选择是否显示车影。首次有效完赛后生成同车型、同天气的最快轨迹。'],
+ ['弯道回放','Street','车影不参与碰撞，不叠加发动机声。'],
+ ['盘山追赶','Ridge','赛段切换时避免跨传送门拉出一条虚假的行驶路线。'],
+ ['桥上追逐','Bridge','车辆贴近驾驶位时会淡出，保留小地图参照。'],
+ ['PG86 微雨','RainNavigation','PG86 微雨独立记档，与 812 干地数据分开。'],
+ ['最快轨迹','Record','回到展厅后，可在赛前查看最快轨迹时间。']]);
+album('timeshots','results','resultNote',[
+ ['更快的一场','FastCompare','各段单独计时，比较本场与发车前保存的分段最佳。'],
+ ['更慢的一场','Compare','即使全程更慢，有提升的分段也能保留。'],
+ ['个人纪录','Best','理论最快来自各段最佳相加，完整全程纪录独立计算。'],
+ ['影子更新','FastFinish','刷新最快轨迹时会在结算页提示。'],
+ ['八车排名','RaceResults','保留原有全程竞速排名与车库展示。'],
+ ['竞速分段','RaceCompare','多人竞速分段按车型、天气、车数、难度和对抗强度分别统计。']]);
+album('input','hardware','hwNote',[
+ ['菜单和展厅','Wheel','十字键选择，拨片切车。退出改装台后回到原来的菜单。'],
+ ['驾驶和音响','WheelDrive','切换分组，选择要改的操作后按下新按钮。重复绑定会提示交换。'],
+ ['模拟 VR','StereoWheel197','座舱模拟验证设置面板的位置，未实际连接 G923。'],
+ ['头显分段页','StereoTimes197','头显菜单与桌面读取同一组生涯和计时数据。']]);
+album('trip','drive','legNote',[
+ ['选择目的地','Warp','选择赛段后确认，等待路面和车轮就绪。'],
+ ['海底','Ocean','同场转移到海底，在预设位置停稳后可继续驾驶。'],
+ ['终章','Finale','原车、原场景，传送距离不计入驾驶里程。'],
+ ['八车竞速','Navigation','正式竞速禁用传送，保留 AI 和排名。']]);
+</script></html>

@@ -1,0 +1,44 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot WheelTour197C testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True generic joystick ignored
+JOURNEY wheel197 added=True enabled=False focused=False product=Virtual G923 QA display=Virtual G923 QA layout=VirtualG923Test
+R197 G923 attached, hat=True steering=True firstButton=trigger
+JOURNEY wheel197 ready=True found=True trigger=trigger hat=hat
+JOURNEY check=True wheel attached
+JOURNEY check=True defaults
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True wheel confirm
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True wheel enter grid
+JOURNEY check=True wheel choose roam
+R195 PAGE Guide car=0 mode=3 vr=False
+JOURNEY check=True wheel first guide
+R170 ENTER seconds=6.684 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.022 sinceBoard=7.876
+R148 ignition t=0.912
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.912 sinceBoard=8.768
+R148 ready slot=0 engine=True rpm=700 t=3.950
+JOURNEY check=True wheel arrive at grid
+R195 PAGE Pause car=0 mode=3 vr=False
+JOURNEY check=True wheel pauses and releases force
+R195 PAGE Warp car=0 mode=3 vr=False
+JOURNEY check=True wheel transfer page
+R195 PAGE Transfer car=0 mode=3 vr=False
+R197 WARP from=0 target=1 stage=1 station=1240.01 ready=True ticks=3 grounded=True
+JOURNEY check=True wheel teleports to mountains
+JOURNEY check=True wheel map off
+JOURNEY check=True wheel map on
+R195 PAGE Pause car=0 mode=3 vr=False
+R195 PAGE Leave car=0 mode=3 vr=False
+JOURNEY check=True wheel leave confirmation
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=3 configured=False
+R147 showroom ready exhibits=12
+R195 menu ready mode=3 car=0 vr=False
+R195 PAGE Home car=0 mode=3 vr=False
+JOURNEY check=True wheel-only showroom loop
+JOURNEY complete=True assertions=16 failed=0 time=14.80

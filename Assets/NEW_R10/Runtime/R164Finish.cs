@@ -287,7 +287,9 @@ namespace VRRacing.Desktop
                 right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out a);
                 right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton,out b);
             }
-            bool tap=a&&!lastA;lastA=a;
+            bool tap=(a&&!lastA)||R197Wheel.Confirm;lastA=a;
+            b|=R197Wheel.BackHeld;
+            if(canRestart&&SafeToLeave&&R197Wheel.Confirm){Replay();return;}
             if((tap&&!Parked)||(k!=null&&k.bKey.wasPressedThisFrame))Assist(!AutoBrake&&!Parked);
             if(Parked&&((k!=null&&k.pKey.wasPressedThisFrame)||tap))Showcase(!Showing);
             returnTime=b&&(Parked||canRestart)?returnTime+Mathf.Min(.08f,Time.unscaledDeltaTime):0;

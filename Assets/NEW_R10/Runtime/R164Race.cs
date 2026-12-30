@@ -389,7 +389,7 @@ namespace VRRacing.Desktop
             contactHeld=true;
             return CycleContact();
         }
-        void RefreshBest(){PreviousBest=Best(Slot,Difficulty);}
+        void RefreshBest(){PreviousBest=Best(Slot,Difficulty);R197Times.Capture(this);}
         public static void Toast(string message){
             if(Current&&!Current.Finished)Current.Notify(message,1.8f);
         }
@@ -413,7 +413,34 @@ namespace VRRacing.Desktop
         }
         // Restore the input source right after the vehicle physics scripts,
         // before LateUpdate, driver telemetry, or a replay can inspect it.
-        void FixedUpdate(){if((!Started||R196Practice.Completed)&&gate&&gate.enabled)gate.Unmask();}
+        void FixedUpdate(){if((!Started||R196Practice.Completed||R197Warp.Busy)&&gate&&gate.enabled)gate.Unmask();}
+
+        // NEW R14.57. A roam seek is not a gate crossing or a new start.
+        // Keep the same car, timer and play-session counters. Rebase the
+        // course history and never turn the jump into an earned split.
+        bool freeSeek;
+        internal void HoldSeek(bool hold){
+            if(EventMode!=3||R196Practice.Active||!gate)return;
+            gate.Release();
+            if(hold&&driver){
+                gate.Arm(driver);
+                gate.Lock();
+            }
+        }
+        internal void Seeked(){
+            if(EventMode!=3||R196Practice.Active||Finished)return;
+            freeSeek=Practising=true;
+            Progress=lastProgress=R164Course.PlayerMetres;
+            Stage=R164Course.PlayerStage;
+            lastSplit=Elapsed;
+            CompletedStages=0;
+            for(int i=0;i<splits.Length;i++)splits[i]=-1;
+            run=default;run.high=Progress;
+            var ride=R161Flight.Current;
+            lastZ=ride&&ride.Frame?ride.Frame.InverseTransformPoint(driver.transform.position).z:0;
+            noticeTime=0;
+            justLaunched=false;
+        }
         void Update(){
             if(!roster||!roster.CurrentCar||Time.timeScale<=0||Finished||R195Session.Blocked)return;
             ChooseCar(roster.CurrentCar);
@@ -436,10 +463,10 @@ namespace VRRacing.Desktop
                     if(!simulate||change)HoldContactLevel(change,Mathf.Min(Time.unscaledDeltaTime,.1f));
                 }
             }
-            if(Started||R148Drive.Starting||!R164Course.Ready||!initialised||AudioListener.pause)return;
+            if(Started||R148Drive.Starting||!R164Course.Ready||!initialised||AudioListener.pause||R197Warp.Busy)return;
             if(R196Practice.Active){
                 if(!R196Practice.Ready||R196Practice.Completed)return;
-            }else if(R164Course.PlayerStage!=0||R164Course.PlayerMetres>65||!R164Course.ValidRun)return;
+            }else if(!freeSeek&&(R164Course.PlayerStage!=0||R164Course.PlayerMetres>65||!R164Course.ValidRun))return;
             if(CountingDown){
                 int prev=StartSignal;
                 remaining-=Time.deltaTime;
@@ -617,7 +644,7 @@ namespace VRRacing.Desktop
             bool xr=simulate||(view&&view.XrActive);
             float dt=Time.timeScale>0&&!AudioListener.pause?Time.deltaTime:0;
             if(R196Practice.Active){PracticeTick(dt,xr);return;}
-            if(R148Drive.Starting){hud?.Hide();return;}
+            if(R148Drive.Starting||R197Warp.Busy){hud?.Hide();return;}
             noticeTime-=dt;quiet-=dt;cueDelay-=dt;green-=dt;
             float progress=R164Course.PlayerMetres;
             int stage=Mathf.Clamp(R164Course.PlayerStage,0,6);
@@ -640,8 +667,8 @@ namespace VRRacing.Desktop
                 Stage=stage;Progress=lastProgress=progress;
                 Practising=stage!=0||progress>65||!R164Course.ValidRun;
                 lastZ=p.z;initialised=true;
-                if(Practising&&dt>0)Go();
-                else if(!Practising&&gate){gate.Arm(driver);if(CountingDown)gate.Lock();}
+                if(Practising&&!freeSeek&&dt>0)Go();
+                else if((!Practising||freeSeek)&&gate){gate.Arm(driver);if(CountingDown||freeSeek)gate.Lock();}
             }else if(!Finished&&dt>0){
                 float previous=Elapsed;
                 if(!justLaunched)clock+=dt;

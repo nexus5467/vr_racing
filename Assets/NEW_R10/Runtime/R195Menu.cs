@@ -8,6 +8,9 @@ using Keys=UnityEngine.XR.CommonUsages;
 using P=VRRacing.Desktop.R196Practice;
 using K=VRRacing.Desktop.R196Settings;
 using J=VRRacing.Desktop.R196Career;
+using W=VRRacing.Desktop.R197Wheel;
+using G=VRRacing.Desktop.R197Ghost;
+using Warp=VRRacing.Desktop.R197Warp;
 using S=VRRacing.Desktop.R195Session;
 
 namespace VRRacing.Desktop
@@ -16,8 +19,8 @@ namespace VRRacing.Desktop
     [DefaultExecutionOrder(-1920)]
     public sealed partial class R195Menu:MonoBehaviour
     {
-        enum Page { Off, Home, Cars, Grid, Guide, Career, Pause, Results, Restart, Leave, Exit, Tracks, Options, Display, Tasks, Badges, Stats, Waiting, Segment }
-        enum ActionId { Start,Gallery,Help,Records,Exit,Select,Car,Next,Go,Prev,Mode,Field,Contact,Level,Weather,Back,Drive,Resume,Restart,Reset,Leave,Yes,No,Show,Report,Routes,Choose,Options,Tab,Edit,Default,Apply,Keep,Undo,Map,Station,Power,Tasks,Pick,Disable,Badges,Stats,Vehicle,Retry }
+        enum Page { Off, Home, Cars, Grid, Guide, Career, Pause, Results, Restart, Leave, Exit, Tracks, Options, Display, Tasks, Badges, Stats, Waiting, Segment, Warp, Transfer, Times }
+        enum ActionId { Start,Gallery,Help,Records,Exit,Select,Car,Next,Go,Prev,Mode,Field,Contact,Level,Weather,Back,Drive,Resume,Restart,Reset,Leave,Yes,No,Show,Report,Routes,Choose,Options,Tab,Edit,Default,Apply,Keep,Undo,Map,Station,Power,Tasks,Pick,Disable,Badges,Stats,Vehicle,Retry,Ghost,Jump,JumpHere,Times,Group,Bind }
         static readonly string[] WeatherNames={"干地","微雨","大雨","动态天气","城市雨夜"};
         static readonly string[] Rule={
             "与对手一起跑完全程，率先冲线。",
@@ -40,12 +43,12 @@ namespace VRRacing.Desktop
         internal string ScreenName=>page.ToString();
         public static void OpenHall(R147Showroom room){
             if(!S.Enabled)return;
-            S.Load();S.EndPractice();K.Load();J.Load();S.Configured=true;S.Recovered=false;S.Blocked=true;
+            S.Load();S.EndPractice();K.Load();W.Load();J.Load();S.Configured=true;S.Recovered=false;S.Blocked=true;
             var menu=room.gameObject.AddComponent<R195Menu>();menu.hall=room;
         }
         public static void OpenRace(R164Race owner){
             if(!S.Enabled)return;
-            S.Blocked=P.Active;S.Load();K.Load();J.Bind(owner);R196Map.Bind(owner);
+            S.Blocked=P.Active;S.Load();K.Load();W.Load();G.Bind(owner);J.Bind(owner);R196Map.Bind(owner);
             var shell=owner.gameObject.AddComponent<R195Menu>();
             shell.race=owner;shell.rescue=owner.gameObject.AddComponent<R195Recovery>();
         }
@@ -120,9 +123,11 @@ namespace VRRacing.Desktop
                 case Page.Cars:Save();if(P.Active){int n=P.Stage+1;S.EndPractice();Switch(Page.Tracks,n);}else Switch(Page.Home);break;
                 case Page.Tracks:S.EndPractice();Switch(Page.Home,1);break;
                 case Page.Display:DisplayDecision(false);break;
-                case Page.Options:K.Cancel();Switch(hall?Page.Home:Page.Pause,4);break;
+                case Page.Options:W.Cancel();K.Cancel();Switch(hall?Page.Home:Page.Pause,4);break;
                 case Page.Tasks:case Page.Badges:case Page.Stats:Switch(Page.Career,page==Page.Tasks?0:page==Page.Badges?1:2);break;
-                case Page.Segment:case Page.Waiting:return;
+                case Page.Warp:if(quickWarp)Close();else Switch(Page.Pause);break;
+                case Page.Times:Switch(hall?Page.Grid:Page.Results);break;
+                case Page.Segment:case Page.Waiting:case Page.Transfer:return;
                 case Page.Grid:Switch(Page.Cars);break;
                 case Page.Career:Switch(Page.Home,3);break;
                 case Page.Results:case Page.Pause:Close();break;
@@ -134,7 +139,9 @@ namespace VRRacing.Desktop
                 case ActionId.Station:if(radio){if(delta<0)radio.PreviousTrack();else radio.NextTrack();}break;
                 case ActionId.Power:if(radio)radio.TogglePower();break;
                 case ActionId.Map:R196Map.Visible=!R196Map.Visible;break;
-                case ActionId.Tab:tab=(tab+4+delta)%4;focus=0;break;
+                case ActionId.Tab:tab=(tab+5+delta)%5;focus=0;break;
+                case ActionId.Group:wheelGroup=1-wheelGroup;break;
+                case ActionId.Ghost:G.Enabled=!G.Enabled;break;
                 case ActionId.Edit:K.Change(tab,buttons[focus].value,delta);break;
                 case ActionId.Vehicle:statsSlot=(statsSlot+12+delta)%12;break;
                 case ActionId.Car:S.Car=(S.Car+delta+12)%12;hall.Menu195(true,S.Car);break;
@@ -161,11 +168,15 @@ namespace VRRacing.Desktop
                 case ActionId.Routes:Switch(Page.Tracks);break;
                 case ActionId.Choose:if(key==0)S.EndPractice();else S.BeginPractice(key-1);Switch(Page.Cars);break;
                 case ActionId.Retry:Travel(false);break;
-                case ActionId.Options:K.Begin(xr);tab=0;Switch(Page.Options);break;
-                case ActionId.Default:K.Defaults(tab);Paint();break;
+                case ActionId.Jump:quickWarp=false;Switch(Page.Warp);break;
+                case ActionId.JumpHere:Transfer(key);break;
+                case ActionId.Times:Switch(Page.Times);break;
+                case ActionId.Bind:W.Capture(key);Paint();break;
+                case ActionId.Options:K.Begin(xr);W.Begin();wheelGroup=0;tab=0;Switch(Page.Options);break;
+                case ActionId.Default:if(tab==4)W.Defaults();else K.Defaults(tab);Paint();break;
                 case ActionId.Apply:
                     K.Apply();
-                    if(K.Confirming){remaining=-1;Switch(Page.Display,1);}else Paint();
+                    if(K.Confirming){remaining=-1;Switch(Page.Display,1);}else SaveBindings();
                     break;
                 case ActionId.Keep:case ActionId.Undo:DisplayDecision(what==ActionId.Keep);break;
                 case ActionId.Tasks:Switch(Page.Tasks,Mathf.Max(0,J.Selected));break;
@@ -227,7 +238,7 @@ namespace VRRacing.Desktop
                 sawCar=true;S.Car=race.Slot;Save();
             }
             if(!sent&&race.Finished){
-                sent=true;J.Finish(race);S.Record(race);
+                sent=true;R197Times.Finish(race);J.Finish(race);S.Record(race);
             }
             if(!R164Finish.Current)return;
             if(!resultsShown&&race.Finished&&R164Finish.Current.Parked&&page==Page.Off){
@@ -245,6 +256,13 @@ namespace VRRacing.Desktop
             if(!ready||(!hall&&!race))return;
             if(hall&&page!=Page.Off&&!hall.Eye)return;
             if(race)TrackRun();
+            if(page==Page.Transfer&&!Warp.Busy){
+                Close();R164Race.Toast(Warp.Hint);return;
+            }
+            if(page==Page.Options&&W.Capturing){
+                if(W.Poll())Paint();
+                return;
+            }
             if(page==Page.Display){
                 if(K.Tick()||!K.Confirming){Switch(Page.Options);return;}
                 int seconds=Mathf.CeilToInt(K.PendingSeconds);
@@ -271,7 +289,7 @@ namespace VRRacing.Desktop
                 r.TryGetFeatureValue(Keys.primaryButton,out ok);
                 r.TryGetFeatureValue(Keys.secondaryButton,out cancel);
                 triggerHeld=r.TryGetFeatureValue(Keys.trigger,out float trigger)&&trigger>.78f;
-                if(page!=Page.Off&&page!=Page.Waiting&&body)aiming=Aim(r,out hit,out pointed);
+                if(page!=Page.Off&&page!=Page.Waiting&&page!=Page.Transfer&&body)aiming=Aim(r,out hit,out pointed);
                 if(!aiming&&triggerHeld)ok=true;
                 if(l.TryGetFeatureValue(Keys.primary2DAxis,out Vector2 stick)&&stick.sqrMagnitude>.18f)axis=stick;
             }
@@ -282,14 +300,27 @@ namespace VRRacing.Desktop
             usedRay=aiming;
             bool nav=axis.sqrMagnitude>.42f&&!oldStick;
             oldStick=axis.sqrMagnitude>.15f;
-            bool toggle=(menu&&!oldMenu)||(pad!=null&&pad.startButton.wasPressedThisFrame);
-            bool backKey=(cancel&&!oldB)||(k!=null&&k.escapeKey.wasPressedThisFrame)||(pad!=null&&pad.buttonEast.wasPressedThisFrame);
-            bool confirm=(ok&&!oldA)||(k!=null&&(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame))||
+            bool toggle=W.Menu||(menu&&!oldMenu)||(pad!=null&&pad.startButton.wasPressedThisFrame);
+            bool backKey=W.Back||(cancel&&!oldB)||(k!=null&&k.escapeKey.wasPressedThisFrame)||(pad!=null&&pad.buttonEast.wasPressedThisFrame);
+            bool confirm=W.Confirm||(ok&&!oldA)||(k!=null&&(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame))||
                 (pad!=null&&pad.buttonSouth.wasPressedThisFrame);
             oldA=ok;oldB=cancel;oldMenu=menu;
-            if(Time.frameCount<=blockFor||page==Page.Waiting)return;
+            if(Time.frameCount<=blockFor||page==Page.Waiting||page==Page.Transfer)return;
             if(page==Page.Off){
                 xr=IsVR;
+                if(race){
+                    W.TickRace(radio);
+                    if(k!=null&&Warp.CanWarp&&(!radio||!radio.PanelOpen)){
+                        if(k.f2Key.wasPressedThisFrame){quickWarp=true;PauseClock();Switch(Page.Warp);return;}
+                        for(int i=0;i<7;i++){
+                            var key=k[(Key)((int)Key.Digit1+i)];
+                            if(key!=null&&key.wasPressedThisFrame){Transfer(i);return;}
+                        }
+                    }
+                }
+                if(workshopReturn!=Page.Off&&CanBrowse){
+                    var go=workshopReturn;workshopReturn=Page.Off;Switch(go);return;
+                }
                 if(CanBrowse&&(toggle||(k!=null&&k.tabKey.wasPressedThisFrame))){
                     int selected=xr?hall.Visitor.Near:hall.Nearby;
                     if(selected>=0&&selected<12)S.Car=selected;
@@ -305,6 +336,12 @@ namespace VRRacing.Desktop
                 return;
             }
             if(backKey||toggle){Cancel();return;}
+            if((page==Page.Cars||page==Page.Home)&&W.Workshop&&CanBrowse){
+                var from=page;
+                Save();Close();
+                if(hall.Workshop197(S.Car))workshopReturn=from;else {Switch(from);Message("请靠近展车后打开改装台");}
+                return;
+            }
             if(aiming){
                 if(hover!=pointed){hover=pointed;Refresh();}
                 if(pick){
@@ -315,7 +352,7 @@ namespace VRRacing.Desktop
                     return;
                 }
             }
-            if(xr&&k!=null&&k.hKey.wasPressedThisFrame)Mount();
+            if(xr&&(W.Recenter||(k!=null&&k.hKey.wasPressedThisFrame)))Mount();
             if(!xr&&Mouse.current!=null&&body){
                 var pointer=Mouse.current.position.ReadValue();
                 bool click=Mouse.current.leftButton.wasPressedThisFrame;
@@ -343,6 +380,12 @@ namespace VRRacing.Desktop
                 if(k.leftArrowKey.wasPressedThisFrame||k.aKey.wasPressedThisFrame)dx=-1;
                 if(k.rightArrowKey.wasPressedThisFrame||k.dKey.wasPressedThisFrame)dx=1;
             }
+            if(W.Y!=0)dy=W.Y;
+            if(W.X!=0)dx=W.X;
+            if(page==Page.Home||page==Page.Cars){
+                if(W.Turn!=0)dx=W.Turn;
+                if(W.Next||W.Prev)dx=W.Next?1:-1;
+            }
             if(dx!=0||dy!=0||confirm)hover=-1;
             if(page==Page.Guide&&dx!=0){
                 if(dx<0)Cancel();else Use(0);return;
@@ -360,7 +403,7 @@ namespace VRRacing.Desktop
         }
         void OnDisable(){
             if(page==Page.Display)K.ConfirmDisplay(false);
-            if(page==Page.Options)K.Cancel();
+            if(page==Page.Options||page==Page.Display){W.Cancel();K.Cancel();}
             ReleaseClock();LockAgain();S.Blocked=false;
             if(canvas)canvas.gameObject.SetActive(false);
         }

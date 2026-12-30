@@ -44,7 +44,7 @@ namespace VRRacing.Desktop
             for(int i=0;i<count;i++)if(buttons[i].rect.Contains(point))return i;
             return -1;
         }
-        bool PreviewSelection=>page==Page.Tracks||page==Page.Tasks||page==Page.Options;
+        bool PreviewSelection=>page==Page.Warp||page==Page.Tracks||page==Page.Tasks||page==Page.Options;
         static readonly string[] Tips={
             "沿店铺前的路标转向，出城前对准传送门。",
             "弯前完成制动，过弯心再逐步加油。",
@@ -58,6 +58,7 @@ namespace VRRacing.Desktop
         internal static string Tip=>Tips[P.Active?P.Stage:0];
         static string LengthText(int n)=>((P.EndFor(n)-P.StartFor(n))*.001f).ToString("0.00")+" km";
         void Options(){
+            if(tab==4){WheelBindings();return;}
             Head("SYSTEM    /    "+(xr?"VR":"PC"),"设置中心");
             ButtonAt("类别",ActionId.Tab,76,257,712,61,K.Title(tab),true);
             int rows=K.Count(tab);
@@ -69,7 +70,7 @@ namespace VRRacing.Desktop
                 ButtonAt("切换曲目",ActionId.Station,76,629,712,55,radio.TrackTitle,true);
             }
             Q(840,257,675,421,Plate);
-            for(int i=0;i<4;i++)Q(876+154*i,287,144,4,tab==i?Mint:Line);
+            for(int i=0;i<5;i++)Q(876+123*i,287,114,4,tab==i?Mint:Line);
             int row=Mathf.Clamp(focus-1,0,rows-1);
             bool edit=focus>0&&focus<=rows;
             T(K.Capturing?"请按下新按键":edit?K.Label(tab,row):K.Title(tab),878,317,594,68,37,Chalk,true);
@@ -81,7 +82,7 @@ namespace VRRacing.Desktop
             ButtonAt("恢复本页默认",ActionId.Default,565,711,464,74);
             ButtonAt("返回",ActionId.Back,1054,711,464,74);
         }
-        void DisplayDecision(bool accept){K.ConfirmDisplay(accept);Switch(Page.Options);}
+        void DisplayDecision(bool accept){K.ConfirmDisplay(accept);Switch(Page.Options);if(accept)SaveBindings();}
         void DisplayCheck(){
             Q(287,211,1026,465,Dark);Q(287,211,1026,5,Mint);
             T("保留当前显示设置？",357,277,874,108,48,Chalk,true);

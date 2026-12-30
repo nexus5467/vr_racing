@@ -31,7 +31,7 @@ namespace VRRacing.Desktop
         VrCockpitRig rig;
         Camera eye;
         Canvas canvas;
-        RectTransform root,card,player;
+        RectTransform root,card,player,ghost;
         Text title,progress;
         RawImage road;
         Font font;
@@ -75,6 +75,12 @@ namespace VRRacing.Desktop
                 dots[i]=Marker(map,false);
                 dots[i].gameObject.SetActive(false);
             }
+            if(race.EventMode==1){
+                ghost=Marker(map,false);
+                ghost.GetComponent<RawImage>().uvRect=new Rect(2f/3,0,1f/3,1);
+                ghost.GetComponent<RawImage>().color=new Color32(80,255,240,255);
+                ghost.gameObject.SetActive(false);
+            }
             player=Marker(map,true);
         }
         static RectTransform Box(string name,Transform parent,float w,float h){
@@ -105,7 +111,7 @@ namespace VRRacing.Desktop
             var rect=Box(driver?"Driver":"Rival",parent,size,size);
             rect.anchorMin=rect.anchorMax=Vector2.zero;
             rect.pivot=new Vector2(.5f,.5f);
-            ImageAt(rect,pins).uvRect=new Rect(driver?.5f:0,0,.5f,1);
+            ImageAt(rect,pins).uvRect=new Rect(driver?1f/3:0,0,1f/3,1);
             return rect;
         }
         static Texture2D NewTexture(string name,int width,int height){
@@ -115,15 +121,15 @@ namespace VRRacing.Desktop
         }
         static Texture2D Symbols(){
             // Both marker kinds share a texture and draw after the chart.
-            var tex=NewTexture("R196 map symbols",64,32);
-            var data=new Color32[64*32];
-            for(int y=0;y<32;y++)for(int x=0;x<64;x++){
+            var tex=NewTexture("R196 map symbols",96,32);
+            var data=new Color32[96*32];
+            for(int y=0;y<32;y++)for(int x=0;x<96;x++){
                 float dx=Mathf.Abs((x%32)-15.5f),dy=y-15.5f;
-                bool arrow=x>=32;
+                bool arrow=x>=32&&x<64;
                 float edge=arrow?Mathf.Min((14-dy)*.48f-dx,dy+5+.52f*dx):14-Mathf.Sqrt(dx*dx+dy*dy);
-                Color32 col=edge<1.9f?Rim:arrow?Gold:edge<4.8f?White:Red;
+                Color32 col=edge<1.9f?Rim:arrow?Gold:x>=64||edge<4.8f?White:Red;
                 col.a=(byte)(255*Mathf.Clamp01(edge+.5f));
-                data[y*64+x]=col;
+                data[y*96+x]=col;
             }
             tex.SetPixels32(data);tex.Apply(false,true);
             return tex;
@@ -210,6 +216,15 @@ namespace VRRacing.Desktop
             player.anchoredPosition=new Vector2(Mathf.Clamp(p.x,10,Width-10),Mathf.Clamp(p.y,10,top-10));
             Vector3 f=car.forward;
             player.localRotation=Quaternion.Euler(0,0,-Mathf.Atan2(f.x,f.z)*Mathf.Rad2Deg);
+            if(ghost){
+                bool present=R197Ghost.Enabled&&R197Ghost.HasGhost&&R197Ghost.GhostStage==stage;
+                if(present){
+                    var xy=Project(R197Ghost.Position);
+                    present=xy.x>=5&&xy.x<=Width-5&&xy.y>=5&&xy.y<=top-5;
+                    if(present)ghost.anchoredPosition=xy;
+                }
+                if(ghost.gameObject.activeSelf!=present)ghost.gameObject.SetActive(present);
+            }
             var ai=R162Rivals.Current;
             int count=ai&&race.EventMode==0&&!R196Practice.Active?Mathf.Min(ai.Count,dots.Length):0;
             VisibleRivals=0;

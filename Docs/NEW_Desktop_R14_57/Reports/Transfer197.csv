@@ -1,0 +1,10 @@
+from,target,actual,metres,ready,grounded,ticks
+0,5,5,13304.00,True,True,3
+5,6,6,18198.00,True,True,3
+6,4,4,10702.00,True,True,3
+4,1,1,1240.01,True,True,3
+1,2,2,6898.01,True,True,3
+2,3,3,9400.00,True,True,3
+3,0,0,7.00,True,True,3
+0,2,0,7.00,False,True,3
+0,2,2,6898.01,True,True,3

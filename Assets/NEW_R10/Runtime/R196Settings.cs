@@ -167,6 +167,21 @@ namespace VRRacing.Desktop
             if(ride>=0)live.ride=ride;
             Persist();
         }
+        // Keep quick controls in sync with the persistent menu and F6.
+        internal static void WheelShortcut197(R09Soundscape radio,int musicStep,int shadeStep){
+            if(!Active||S.Consumes)return;
+            Legacy(live);
+            if(musicStep!=0){
+                live.music=Volume(live.music,musicStep);
+                if(radio)radio.Apply196();
+                R164Race.Toast("音乐音量    "+live.music+"%");
+            }
+            if(shadeStep!=0){
+                live.shade=Cycle(live.shade,shadeStep,4);
+                R164Race.Toast("VR 暗角    "+Shades[live.shade]);
+            }
+            Persist();
+        }
         static void CurrentDisplay(Data a){
             a.mode=Screen.fullScreen?1:0;
             a.width=Mathf.Max(1,Screen.width);
@@ -376,7 +391,7 @@ namespace VRRacing.Desktop
             if(!Capturing||Time.frameCount==ignoreFrame)return false;
             var kb=Keyboard.current;
             var pad=Gamepad.current;
-            if(kb==null||kb.escapeKey.wasPressedThisFrame||(pad!=null&&pad.buttonEast.wasPressedThisFrame)||
+            if(R197Wheel.Back||R197Wheel.Menu||kb==null||kb.escapeKey.wasPressedThisFrame||(pad!=null&&pad.buttonEast.wasPressedThisFrame)||
                 XRSettings.isDeviceActive){
                 capture=-1;Status="已取消改键";return true;
             }

@@ -16,7 +16,9 @@ namespace VRRacing.Desktop
         readonly Material ink;
         readonly XrViewDirector view;
         readonly VrCockpitRig rig;
-        readonly Text nav,goal;
+        readonly Text nav,goal,reference;
+        int shownPart=-1;
+        float untilPart;
         readonly Text rank,title,timer,distance,line,summary,details,grid;
         readonly Text[] signals=new Text[3];
         readonly Text[] order=new Text[8],intervals=new Text[8];
@@ -99,6 +101,11 @@ namespace VRRacing.Desktop
             line.verticalOverflow=VerticalWrapMode.Truncate;
             nav=Label("Bend",16,111,336,33,18,Aqua);
             goal=Label("Objective",16,145,336,31,16,Muted);
+            reference=Label("Ghost gap",16,175,336,34,17,Aqua);
+            reference.resizeTextForBestFit=true;reference.resizeTextMinSize=13;reference.resizeTextMaxSize=17;
+            reference.horizontalOverflow=HorizontalWrapMode.Wrap;
+            reference.verticalOverflow=VerticalWrapMode.Truncate;
+            reference.enabled=false;
             summary=Label("Personal",16,117,336,33,17,Gold);
             details=Label("Sector times",16,149,336,84,16,White);
             choices=Label("Grid controls",16,107,336,31,16,Muted);
@@ -257,6 +264,9 @@ namespace VRRacing.Desktop
             safety.text=waiting?(free?(xr?"沿赛道标记前进":"F4 切换天气    沿赛道标记前进"):
                 race.PreviousBest>0?"个人最佳    "+(drift?Mathf.RoundToInt(race.PreviousBest)+" 分":Stamp(race.PreviousBest)):
                 "首次挑战    完整跑完即可结算"):"";
+            if(waiting&&race.EventMode==1){
+                safety.text=!R197Ghost.Enabled?"影子隐藏    仍记录最快轨迹":R197Ghost.HasGhost?"影子目标    "+Stamp(R197Ghost.BestTime):"有效完赛后保存首条影子轨迹";
+            }
             if(race.Finished){
                 var guide=R164Finish.Current?.Hint;
                 line.text=string.IsNullOrEmpty(guide)?"驶入停车区":guide;
@@ -314,7 +324,31 @@ namespace VRRacing.Desktop
             if(nav.enabled!=show)nav.enabled=show;
             bool challenge=show&&!string.IsNullOrEmpty(goal.text);
             if(goal.enabled!=challenge)goal.enabled=challenge;
-            if(show)panel.sizeDelta=new Vector2(368,challenge?181:151);
+            bool timed=show&&R197Times.Timed(r);
+            if(timed&&r.CompletedStages!=shownPart){
+                shownPart=r.CompletedStages;
+                untilPart=shownPart>0?Time.unscaledTime+3.2f:0;
+            }
+            bool split=timed&&shownPart>0&&shownPart<7&&Time.unscaledTime<untilPart;
+            bool trial=timed&&r.EventMode==1&&R197Ghost.Enabled;
+            bool extra=split||trial;
+            if(reference.enabled!=extra)reference.enabled=extra;
+            if(extra){
+                reference.rectTransform.anchoredPosition=new Vector2(16,challenge?-175:-145);
+                float dt=0;
+                bool comparable=false;
+                if(split){
+                    int part=shownPart-1;
+                    float best=R197Times.Old(part);
+                    dt=r.Split(part)-best;comparable=best>0;
+                    reference.text=R164Race.StageName(part)+"    "+Stamp(r.Split(part))+"   "+(comparable?R197Times.Difference(dt):"首次计时");
+                }else if(R197Ghost.HasDelta&&R197Ghost.HasGhost){
+                    dt=R197Ghost.Delta;comparable=true;
+                    reference.text="影子    "+(Mathf.Abs(dt)<.005f?"并驾齐驱":(dt>0?"落后 ":"领先 ")+Mathf.Abs(dt).ToString("0.00",CultureInfo.InvariantCulture)+" s");
+                }else reference.text=R197Ghost.HasGhost?"影子    等待同里程参照":"影子    完赛后生成首条轨迹";
+                reference.color=comparable&&dt>.005f?Gold:Aqua;
+            }
+            if(show)panel.sizeDelta=new Vector2(368,(challenge?181:151)+(extra?32:0));
         }
         internal void Tick(R164Race race,PG.CarController car,bool xr){
             if(R195Session.Blocked){Hide();return;}

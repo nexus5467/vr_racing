@@ -75,7 +75,9 @@ namespace VRRacing
                 Apply();
             }
 
-            if (Keyboard.current != null && Keyboard.current[desktopViewKey].wasPressedThisFrame)
+            if (!Desktop.R195Session.Consumes &&
+                ((Keyboard.current != null && Keyboard.current[desktopViewKey].wasPressedThisFrame) ||
+                 (!XrActive && Desktop.R197Wheel.Workshop)))
             {
                 desktopCockpit = !desktopCockpit;
                 Apply();

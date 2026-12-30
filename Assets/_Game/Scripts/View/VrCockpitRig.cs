@@ -464,7 +464,7 @@ namespace VRRacing
                 return;
 
             UpdateRoadComfort(Mathf.Min(.05f, Time.unscaledDeltaTime));
-            ButtonControl button = FindRecenterButton();
+            ButtonControl button = Desktop.R195Session.Enabled ? null : FindRecenterButton();
             bool recenterPressed = (Keyboard.current != null &&
                                     Keyboard.current[recenterKey].wasPressedThisFrame) ||
                                    (button != null && button.wasPressedThisFrame);
@@ -472,6 +472,8 @@ namespace VRRacing
                 .TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxisClick,out bool click)&&click;
             recenterPressed|=stick&&!stickPressed;
             stickPressed=stick;
+            recenterPressed|=Desktop.R197Wheel.Recenter;
+            if(Desktop.R195Session.Consumes)recenterPressed=false;
             bool tracked=Desktop.R149Visitor.ReadHead(out Vector3 raw,out _);
             if(recenterPressed){
                 pendingEntry=false;hasHeadOffset=false;rigActiveTime=Time.unscaledTime;

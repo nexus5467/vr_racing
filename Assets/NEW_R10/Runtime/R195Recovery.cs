@@ -6,10 +6,10 @@ namespace VRRacing.Desktop
     // NEW R14.55. Return to a previously reached stretch of the same road.
     // The race clock keeps running. Never recenter the headset.
     [DisallowMultipleComponent, DefaultExecutionOrder(1840)]
-    public sealed class R195Recovery : MonoBehaviour
+    public sealed partial class R195Recovery : MonoBehaviour
     {
         public static R195Recovery Current { get; private set; }
-        public bool Busy => loading || fadeTime > 0;
+        public bool Busy => loading || fadeTime > 0 || Seeking;
         public int Resets { get; private set; }
         public string Hint => Time.unscaledTime < hintUntil ? message : "";
 
@@ -35,6 +35,7 @@ namespace VRRacing.Desktop
             view=FindObjectOfType<XrViewDirector>();
         }
         void OnDisable(){
+            if(Seeking)EndSeek(false);
             if(Current==this)Current=null;
             if(cover)cover.Cover(0);
             fadeTime=0;
@@ -271,7 +272,7 @@ namespace VRRacing.Desktop
             body.velocity=body.angularVelocity=Vector3.zero;
             driver.transform.SetPositionAndRotation(p,q);
             body.WakeUp();
-            if(R196Practice.Active)R164Course.PlacePractice(p,station);
+            if(R196Practice.Active||Seeking)R164Course.PlacePractice(p,station);
             else R164Course.MarkRecovery();
         }
 
@@ -318,6 +319,7 @@ namespace VRRacing.Desktop
         }
         void LateUpdate(){
             if(loading||(!R195Session.Enabled&&!R196Practice.Active))return;
+            if(Seeking){UpdateSeek();return;}
             Bind();
             if(R196Practice.Active&&!R196Practice.Ready){
                 if(!R196Practice.Failed)PracticeGrid();

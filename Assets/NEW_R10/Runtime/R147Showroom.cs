@@ -110,6 +110,12 @@ namespace VRRacing.Desktop
             Eye.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(heading,Vector3.up)*Quaternion.Euler(pitchDown,0,0));
         }
 
+        public bool Workshop197(int slot){
+            if(!Eye||!Visitor||!Garage||!Book||Loading||Garage.Active>=0||
+                (uint)slot>=(uint)Book.cars.Length||Visitor.Phase!=R149Visitor.Stage.Browse)return false;
+            if(InXR195)return Visitor.Workshop197(slot);
+            return Garage.Begin(slot,false);
+        }
         public bool Drive195(int index){
             if(!Eye||!Visitor||!Book||Loading||Garage.Active>=0||
                (uint)index>=(uint)Book.cars.Length||Visitor.Phase!=R149Visitor.Stage.Browse)return false;
@@ -222,7 +228,11 @@ namespace VRRacing.Desktop
                 return;
             }
             Vector2 motion=pad!=null?pad.leftStick.ReadValue():Vector2.zero;
-            bool enter=pad!=null&&pad.buttonSouth.wasPressedThisFrame;
+            bool enter=(pad!=null&&pad.buttonSouth.wasPressedThisFrame)||R197Wheel.Confirm;
+            if(R197Wheel.Connected&&!R195Session.Consumes){
+                motion.y-=R197Wheel.Vertical;
+                yaw+=R197Wheel.Horizontal*dt*74;
+            }
             if(key!=null){
                 motion.x+=(key.dKey.isPressed?1:0)-(key.aKey.isPressed?1:0);
                 motion.y+=(key.wKey.isPressed?1:0)-(key.sKey.isPressed?1:0);

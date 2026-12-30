@@ -88,6 +88,7 @@ namespace VRRacing
             if (activeCount == 1)
                 sdkInitialized = InitializeSdk();
 
+            Desktop.R197Wheel.Sdk(sdkInitialized);
             if (sdkInitialized && !Desktop.R196Settings.ReleaseWheel)
                 Acquire();
         }
@@ -199,6 +200,7 @@ namespace VRRacing
             bool rangeSet = LogitechGSDK.LogiSetOperatingRange(deviceIndex, targetRange);
             int currentRange = 0;
             bool hasRange = LogitechGSDK.LogiGetOperatingRange(deviceIndex, ref currentRange);
+            Desktop.R197Wheel.Range(hasRange ? currentRange == targetRange : rangeSet);
 
             Debug.Log($"[LogitechFFB] ready: {ProductName(deviceIndex)} | update={updated}" +
                       $" | range={(hasRange ? currentRange.ToString() : "?")} (game {targetRange}, set={rangeSet})" +

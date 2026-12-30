@@ -1,0 +1,28 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Full197CadenceSolo testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True mode=0
+R195 PAGE Guide car=0 mode=0 vr=False
+JOURNEY check=True first run guide
+R170 ENTER seconds=6.756 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.022 sinceBoard=7.817
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.713 sinceBoard=8.511
+R148 ignition t=0.912
+R148 ready slot=0 engine=True rpm=700 t=3.946
+JOURNEY check=True grid slot=0 mode=0
+JOURNEY check=True applied field=8 weather=0
+JOURNEY check=True opponents
+JOURNEY check=True atomic profile
+JOURNEY check=True formal warp locked
+JOURNEY ROAD stage=0 at=8 v=0.0 step=0 practice=False
+JOURNEY check=True normal timebase and field
+JOURNEY check=True normal pace 10.32565 to 166.794 size 1600x900
+JOURNEY complete=True assertions=12 failed=0 time=27.34

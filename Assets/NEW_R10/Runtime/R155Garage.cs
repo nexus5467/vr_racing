@@ -133,7 +133,7 @@ namespace VRRacing.Desktop
             float offset=Mathf.Atan(.29f*aspect*Mathf.Tan(fov*.5f*Mathf.Deg2Rad))*Mathf.Rad2Deg;
             eye.SetPositionAndRotation(pos,view*Quaternion.Euler(0,offset,0));
         }
-        void PlaceInRoom(){
+        internal void PlaceInRoom(){
             // An offset, room-fixed board. Never move the tracked head to inspect a part.
             var yaw=Quaternion.Euler(0,eye.eulerAngles.y,0);
             var p=eye.position+yaw*new Vector3(.79f,-.108f,1.57f);
@@ -141,17 +141,24 @@ namespace VRRacing.Desktop
         }
         public static bool Shortcut(){
             var k=Keyboard.current;var p=Gamepad.current;
-            return (k!=null&&k.fKey.wasPressedThisFrame)||(p!=null&&p.buttonWest.wasPressedThisFrame);
+            return R197Wheel.Workshop||(k!=null&&k.fKey.wasPressedThisFrame)||(p!=null&&p.buttonWest.wasPressedThisFrame);
         }
         public void Control(Vector2 axis,bool accept,bool back,bool restore){
             if(Active<0)return;
             var k=Keyboard.current;var pad=Gamepad.current;
+            if(!R195Session.Consumes){
+                back|=R197Wheel.Back||R197Wheel.Menu;
+                accept|=R197Wheel.Confirm;
+                restore|=R197Wheel.Shift;
+                if(R197Wheel.Next&&!InVR)ChangeView();
+                if(R197Wheel.Map&&Active==R154Rally.Slot&&R154Rally.Current)R154Rally.Current.Cycle();
+            }
             if(back||(k!=null&&k.escapeKey.wasPressedThisFrame)||(pad!=null&&pad.buttonEast.wasPressedThisFrame)){End(false);return;}
             if(accept||(k!=null&&(k.eKey.wasPressedThisFrame||k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame))||
                (pad!=null&&pad.buttonSouth.wasPressedThisFrame)){End(true);return;}
             if(restore||(k!=null&&k.rKey.wasPressedThisFrame)||(pad!=null&&pad.buttonNorth.wasPressedThisFrame)){Step(0,0,true);return;}
             if(!InVR&&((k!=null&&k.tabKey.wasPressedThisFrame)||(pad!=null&&pad.rightShoulder.wasPressedThisFrame)))ChangeView();
-            int a=0,b=0;
+            int a=R195Session.Consumes?0:R197Wheel.Y,b=R195Session.Consumes?0:R197Wheel.X;
             if(k!=null){
                 if(k.wKey.wasPressedThisFrame||k.upArrowKey.wasPressedThisFrame)a=-1;
                 if(k.sKey.wasPressedThisFrame||k.downArrowKey.wasPressedThisFrame)a=1;
@@ -260,8 +267,8 @@ namespace VRRacing.Desktop
                 chip.rectTransform.sizeDelta=new Vector2(19,i==pick?22:10);
             }
             position.text=(pick+1).ToString("00")+"  /  "+count.ToString("00");
-            hint.text=InVR?"左摇杆 上下选项   左右切换":Gamepad.current!=null?"方向键选择     RB 看细节":"↑ ↓ 选项目    ← → 切换    Tab 看细节";
-            command.text=InVR?"A 确认    B 撤销    左 Y 原厂":Gamepad.current!=null?"A 确认     B 撤销     Y 原厂":"E 确认     Esc 撤销     R 原厂";
+            hint.text=R197Wheel.Connected?"十字键上下选择，左右调整":InVR?"左摇杆 上下选项   左右切换":Gamepad.current!=null?"方向键选择     RB 看细节":"↑ ↓ 选项目    ← → 切换    Tab 看细节";
+            command.text=R197Wheel.Connected?"盘面确认保存　返回撤销　加速键原厂":InVR?"A 确认    B 撤销    左 Y 原厂":Gamepad.current!=null?"A 确认     B 撤销     Y 原厂":"E 确认     Esc 撤销     R 原厂";
         }
         void OnDestroy(){
             if(letters)Destroy(letters);if(font)Destroy(font);

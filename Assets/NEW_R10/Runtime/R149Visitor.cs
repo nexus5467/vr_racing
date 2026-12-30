@@ -37,6 +37,8 @@ namespace VRRacing.Desktop
         bool live,ready,pressed,back,centred,snapArmed=true,trigger,restored;
         AsyncOperation load;
         const string intro="左摇杆走动   右摇杆转向   左手菜单键\n靠近展车，按 A 或右扳机开门";
+        static string SeatPrompt197=>R197Wheel.Connected?
+            "请先坐稳，面向驾驶正前方\n再按盘面确认键入座，返回键取消":confirmSeat;
         const string confirmSeat="请先坐稳，面向驾驶正前方\n再按 A 或右扳机入座    B 返回";
         public void Setup(R147Showroom room,Vector3 start,R147Signs ui){
             hall=room;eye=room.Eye.transform;signs=ui;origin=start+Vector3.up*1.56f;
@@ -81,6 +83,13 @@ namespace VRRacing.Desktop
             if(pad!=null){
                 f.walk+=pad.leftStick.ReadValue();f.confirm|=pad.buttonSouth.isPressed;
                 f.cancel|=pad.buttonEast.isPressed;f.turn+=pad.rightStick.x.ReadValue();
+            }
+            if(R197Wheel.Connected&&!R195Session.Consumes){
+                f.confirm|=R197Wheel.ConfirmHeld;f.cancel|=R197Wheel.BackHeld;
+                f.centre|=R197Wheel.Recenter;
+                if(hall.Garage&&hall.Garage.Active<0){
+                    f.walk.y-=R197Wheel.Vertical;f.turn+=R197Wheel.Horizontal;
+                }
             }
             return f;
         }
@@ -154,6 +163,20 @@ namespace VRRacing.Desktop
             cover.Cover(Mathf.Max(1-Fade(phaseAge/.35f),Fade((penetration-.19f)/.2f)));
             if(!select||!valid||penetration>.22f)return;
             ToDoor195(pick);
+        }
+        // Move tracking space only behind a full fade after an explicit request.
+        // The player can keep the wheel in hand and inspect the chosen car.
+        internal bool Workshop197(int index){
+            if(!live||!ready||!cover||lost>0||stable<.38f||Phase!=Stage.Browse)return false;
+            Frame f=Poll();
+            if(!f.tracked||!hall.Garage.Begin(index,true))return false;
+            cover.Cover(1);
+            Vector3 car=hall.Book.cars[index].root.position;
+            Vector3 aisle=hall.Constrain(new Vector3(0,0,car.z-1.1f));
+            Rebase(f,aisle+Vector3.up*1.50f,car-aisle);
+            hall.Garage.PlaceInRoom();
+            velocity=Vector2.zero;phaseAge=0;pressed=back=true;shown=-2;
+            return true;
         }
         internal bool FromMenu195(int id){
             if(!live||!ready||!cover||lost>0||stable<.38f||Phase!=Stage.Browse)return false;
@@ -242,9 +265,9 @@ namespace VRRacing.Desktop
                 cover.Cover(Mathf.Max(recovery,Phase==Stage.Open?1-Fade(phaseAge/.32f):0));
                 if(abort){cancelFraction=Fade((t-.21f)/.79f);Enter(Stage.Return);return true;}
                 if(Phase==Stage.Open&&t>1.04f){
-                    Enter(Stage.Wait);cover.Prompt(confirmSeat);
+                    Enter(Stage.Wait);cover.Prompt(SeatPrompt197);
                 }else if(Phase==Stage.Wait){
-                    if(recenter){Rebase(f,arrival.Door.Waiting,arrival.Door.Seat-arrival.Door.Waiting);cover.Prompt(null);cover.Prompt(confirmSeat);}
+                    if(recenter){Rebase(f,arrival.Door.Waiting,arrival.Door.Seat-arrival.Door.Waiting);cover.Prompt(null);cover.Prompt(SeatPrompt197);}
                     if(select&&phaseAge>.28f&&stable>.42f)Enter(Stage.ToSeat);
                 }
             }else if(Phase==Stage.Return){
