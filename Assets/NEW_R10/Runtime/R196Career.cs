@@ -108,7 +108,7 @@ namespace VRRacing.Desktop
 
         static void ClearReport(){Won=false;awarded=NewBadges=0;Summary=Progress="";}
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Boot(){
+        internal static void Boot(){
             profile=null;path=null;active=null;Campaign.Active=false;
             dirty=restored=Failed=false;
             ClearReport();
@@ -133,7 +133,7 @@ namespace VRRacing.Desktop
         }
         public static void Load(){
             if(!S.Enabled)return;
-            string folder=S.Testing?S.TestDirectory:Path.Combine(Application.persistentDataPath,"Career");
+            string folder=R199Profiles.Root;
             string file=string.IsNullOrEmpty(folder)?null:Path.Combine(folder,"progress-v2.json");
             if(profile!=null&&path==file)return;
             Boot();
@@ -212,7 +212,7 @@ namespace VRRacing.Desktop
             weather=R170Weather.Mode;
             campaign=Campaign.Active;
             task=Matches(Selected,race.EventMode,weather,R164Race.FieldSize,R164Race.Difficulty)?Selected:-1;
-            if(profile.cars[firstSlot].Starts<int.MaxValue)profile.cars[firstSlot].Starts++;
+            if(!R199Resume.Resumed&&profile.cars[firstSlot].Starts<int.MaxValue)profile.cars[firstSlot].Starts++;
         }
         void Sample(){
             // Integrate the physical speed against race time, never a jump in world

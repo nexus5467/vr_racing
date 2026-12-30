@@ -75,7 +75,7 @@ namespace VRRacing.Desktop
                 dots[i]=Marker(map,false);
                 dots[i].gameObject.SetActive(false);
             }
-            if(!R198Desert.Active&&(race.EventMode==1||R196Practice.Active)){
+            if(!R199SandRace.Racing&&(race.EventMode==1||R196Practice.Active)){
                 ghost=Marker(map,false);
                 ghost.GetComponent<RawImage>().uvRect=new Rect(2f/3,0,1f/3,1);
                 ghost.GetComponent<RawImage>().color=new Color32(80,255,240,255);
@@ -226,12 +226,13 @@ namespace VRRacing.Desktop
                 if(ghost.gameObject.activeSelf!=present)ghost.gameObject.SetActive(present);
             }
             var ai=R162Rivals.Current;
-            int count=ai&&race.EventMode==0&&!R196Practice.Active?Mathf.Min(ai.Count,dots.Length):0;
+            bool sand=R199SandRace.Racing;
+            int count=sand?R199SandRace.Cars-1:ai&&race.EventMode==0&&!R196Practice.Active?Mathf.Min(ai.Count,dots.Length):0;
             VisibleRivals=0;
             for(int i=0;i<dots.Length;i++){
-                bool show=i<count&&ai.Stage(i)==stage&&ai.FinishTime(i)<0;
+                bool show=i<count&&(sand?R199SandRace.FinishTime(i)<0:ai.Stage(i)==stage&&ai.FinishTime(i)<0);
                 if(show){
-                    var world=ai.WorldPosition(i);
+                    var world=sand?R199SandRace.WorldPosition(i):ai.WorldPosition(i);
                     var xy=Project(world);
                     show=world.sqrMagnitude>.01f&&xy.x>=5&&xy.x<=Width-5&&xy.y>=5&&xy.y<=top-5;
                     if(show){dots[i].anchoredPosition=xy;VisibleRivals++;}

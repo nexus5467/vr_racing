@@ -41,6 +41,10 @@ namespace VRRacing.Desktop
                 return Mathf.Abs(sum-data.times[7])<.05f?data:null;
             }catch(Exception){return null;}
         }
+        internal static void Reload199(){
+            owner=null;last=null;file=identity=null;settled=recovered=WriteFailed=false;
+            for(int i=0;i<before.Length;i++)before[i]=-1;
+        }
         internal static void Capture(R164Race race){
             if(!S.Enabled||!race||race.Started||race.EventMode>1||(uint)race.Slot>=12)return;
             string id=Key(race);
@@ -50,7 +54,7 @@ namespace VRRacing.Desktop
                 before[i]=R164Race.Lookup(race.EventMode,race.Slot,R170Weather.Mode,R164Race.FieldSize,
                     R164Race.Difficulty,R164Race.ContactLevel,i);
             last=null;file=null;
-            string folder=S.Testing?S.TestDirectory:Path.Combine(Application.persistentDataPath,"Career");
+            string folder=R199Profiles.Root;
             if(string.IsNullOrEmpty(folder))return;
             file=Path.Combine(folder,"Splits","last_"+identity+".json");
             last=Read(file);

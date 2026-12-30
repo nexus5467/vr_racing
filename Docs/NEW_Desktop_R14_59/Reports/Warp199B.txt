@@ -1,0 +1,98 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Warp199B testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True showroom cannot warp
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True free drive selected
+R195 PAGE Guide car=0 mode=3 vr=False
+JOURNEY check=True free drive first guide
+R170 ENTER seconds=6.689 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.022 sinceBoard=7.708
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.771 sinceBoard=8.460
+R148 ignition t=0.913
+R148 ready slot=0 engine=True rpm=700 t=3.950
+JOURNEY check=True free drive ready
+JOURNEY check=True reject invalid stations
+R195 PAGE Warp car=0 mode=3 vr=False
+JOURNEY check=True F2 Warp received=Warp
+JOURNEY check=True Escape Off received=Off
+JOURNEY check=True cancel quick selector
+R195 PAGE Pause car=0 mode=3 vr=False
+JOURNEY check=True Escape Pause received=Pause
+R195 PAGE Warp car=0 mode=3 vr=False
+JOURNEY check=True Enter Warp received=Warp
+JOURNEY check=True hold while choosing
+R195 PAGE Transfer car=0 mode=3 vr=False
+JOURNEY check=True transfer input interlock to=5 page=Transfer hint=正在准备海底路面
+R197 WARP from=0 target=5 stage=5 station=13304.00 ready=True ticks=3 grounded=True
+JOURNEY check=True same scene and vehicle 5 hint=已到达海底
+JOURNEY check=True warp target=5 expected=13304.00 actual=13304.00 contacts=4 velocity=0.103
+JOURNEY check=True warp skips no credit target=5 started=False splits=0
+JOURNEY check=True throttle after first warp
+R195 PAGE Warp car=0 mode=3 vr=False
+JOURNEY check=True F2 Warp received=Warp
+R195 PAGE Transfer car=0 mode=3 vr=False
+JOURNEY check=True transfer input interlock to=6 page=Transfer hint=正在准备终章路面
+R197 WARP from=5 target=6 stage=6 station=18198.00 ready=True ticks=3 grounded=True
+JOURNEY check=True same scene and vehicle 6 hint=已到达终章
+JOURNEY check=True warp target=6 expected=18198.00 actual=18198.00 contacts=4 velocity=0.111
+JOURNEY check=True warp skips no credit target=6 started=True splits=0
+R195 PAGE Transfer car=0 mode=3 vr=False
+JOURNEY check=True transfer input interlock to=4 page=Transfer hint=正在准备大桥路面
+R197 WARP from=6 target=4 stage=4 station=10702.00 ready=True ticks=3 grounded=True
+JOURNEY check=True same scene and vehicle 4 hint=已到达大桥
+JOURNEY check=True warp target=4 expected=10702.00 actual=10702.00 contacts=4 velocity=0.119
+JOURNEY check=True warp skips no credit target=4 started=True splits=0
+R195 PAGE Transfer car=0 mode=3 vr=False
+JOURNEY check=True transfer input interlock to=1 page=Transfer hint=正在准备盘山路面
+R197 WARP from=4 target=1 stage=1 station=1240.01 ready=True ticks=3 grounded=True
+JOURNEY check=True same scene and vehicle 1 hint=已到达盘山
+JOURNEY check=True warp target=1 expected=1240.00 actual=1240.01 contacts=4 velocity=0.127
+JOURNEY check=True warp skips no credit target=1 started=True splits=0
+R195 PAGE Transfer car=0 mode=3 vr=False
+JOURNEY check=True transfer input interlock to=2 page=Transfer hint=正在准备石林路面
+R197 WARP from=1 target=2 stage=2 station=6898.01 ready=True ticks=3 grounded=True
+JOURNEY check=True same scene and vehicle 2 hint=已到达石林
+JOURNEY check=True warp target=2 expected=6898.00 actual=6898.01 contacts=4 velocity=0.144
+JOURNEY check=True warp skips no credit target=2 started=True splits=0
+R195 PAGE Transfer car=0 mode=3 vr=False
+JOURNEY check=True transfer input interlock to=3 page=Transfer hint=正在准备山口路面
+R197 WARP from=2 target=3 stage=3 station=9400.00 ready=True ticks=3 grounded=True
+JOURNEY check=True same scene and vehicle 3 hint=已到达山口
+JOURNEY check=True warp target=3 expected=9400.00 actual=9400.00 contacts=4 velocity=0.116
+JOURNEY check=True warp skips no credit target=3 started=True splits=0
+R195 PAGE Transfer car=0 mode=3 vr=False
+JOURNEY check=True transfer input interlock to=0 page=Transfer hint=正在准备城市路面
+R197 WARP from=3 target=0 stage=0 station=7.00 ready=True ticks=3 grounded=True
+JOURNEY check=True same scene and vehicle 0 hint=已到达城市
+JOURNEY check=True warp target=0 expected=7.00 actual=7.00 contacts=4 velocity=0.119
+JOURNEY check=True warp skips no credit target=0 started=True splits=0
+R195 PAGE Transfer car=0 mode=3 vr=False
+JOURNEY check=True unavailable destination started
+R197 WARP from=0 target=2 stage=0 station=7.00 ready=False ticks=3 grounded=True
+JOURNEY check=True unavailable destination held on source road
+R195 PAGE Transfer car=0 mode=3 vr=False
+R197 WARP from=0 target=2 stage=2 station=6898.01 ready=True ticks=3 grounded=True
+JOURNEY check=True retry unlocked
+JOURNEY check=True no warp mileage or rewards starts=1 km=0.0064
+JOURNEY check=True warp records unchanged 0
+JOURNEY check=True warp records unchanged 1
+JOURNEY check=True warp records unchanged 2
+R195 PAGE Pause car=0 mode=3 vr=False
+JOURNEY check=True Escape Pause received=Pause
+R195 PAGE Leave car=0 mode=3 vr=False
+JOURNEY check=True Enter Leave received=Leave
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=3 configured=False
+R198 HISTORY status=Leave mode=3 course=-1 stage=2 slot=0 seconds=2.158 saved=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=3 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=3 vr=False
+JOURNEY check=True warp returned to hall
+JOURNEY complete=True assertions=54 failed=0 time=30.22

@@ -249,7 +249,7 @@ namespace VRRacing.Desktop
                 lo=R196Practice.StartMetres;
                 hi=Mathf.Min(hi,R196Practice.EndMetres-2);
             }
-            float s=Mathf.Clamp(Mathf.Min(current,requested)-4,lo,hi);
+            float s=Mathf.Clamp(R199Resume.Pending?requested:Mathf.Min(current,requested)-4,lo,hi);
             if(safe)s=Mathf.Max(lo,Mathf.Min(s,checkpoint));
             for(int j=0;j<5;j++){
                 station=s;
@@ -272,13 +272,48 @@ namespace VRRacing.Desktop
             body.velocity=body.angularVelocity=Vector3.zero;
             driver.transform.SetPositionAndRotation(p,q);
             body.WakeUp();
-            if(R196Practice.Active||Seeking)R164Course.PlacePractice(p,station);
+            if(R196Practice.Active||Seeking||R199Resume.Pending)R164Course.PlacePractice(p,station);
             else R164Course.MarkRecovery();
         }
 
         // The single race scene and the normal streamers own the roads. Wait
         // for their colliders, then let the existing grid hold the car while
         // its suspension settles. Never move an XR camera or recenter a rig.
+        internal bool Road199(out int route,out bool right){
+            route=0;right=false;
+            if(Locked()||!R164Course.Ready||driver.transform.up.y<.6f)return false;
+            if(R161Flight.Current&&R161Flight.Current.InAir)return false;
+            int touch=0;foreach(var w in wheels)if(w&&w.isGrounded)touch++;
+            if(touch<2)return false;
+            float s=R164Course.PlayerMetres;
+            if(R164Course.PlayerStage==6&&R161Flight.Current)route=R161Flight.Current.Lane;
+            if(R164Course.PlayerStage==5)right=(R164Course.AltPoint(s)-body.position).sqrMagnitude<
+                (R164Course.Point(s)-body.position).sqrMagnitude;
+            return true;
+        }
+        void Continue199(){
+            if(R199Resume.Grounded||R199Resume.Failed)return;
+            if(gridDeadline==0)gridDeadline=Time.unscaledTime+32;
+            if(Time.unscaledTime>gridDeadline){R199Resume.Failed=true;return;}
+            if(!R164Course.Ready||Locked()||Time.timeScale<=0||R148Drive.Starting)return;
+            var save=R199Resume.Data;
+            if(placedFrame<0){
+                stage=save.stage;safe=false;alternate=save.alternate;lane=save.lane;
+                if(stage>=4&&!SceneManager.GetSceneByName("Bridge_Standalone").isLoaded)return;
+                if(stage>=5&&!SceneManager.GetSceneByName("Ocean_Tunnel_Track").isLoaded)return;
+                requested=save.station;
+                if(!FindReturn(out var p,out var q))return;
+                Place(p,q);placedFrame=Time.frameCount;
+                return;
+            }
+            if(Time.frameCount-placedFrame<3||R164Course.Relocated||R164Course.PlayerStage!=stage||
+                 Mathf.Abs(R164Course.PlayerMetres-station)>3)return;
+            int contacts=0;foreach(var w in wheels)if(w&&w.isGrounded)contacts++;
+            if(contacts<3)return;
+            checkpoint=station;safe=true;
+            if(R196Practice.Active)R196Practice.Arrive(true);
+            R199Resume.Grounded=true;
+        }
         void PracticeGrid(){
             if(gridDeadline==0)gridDeadline=Time.unscaledTime+20;
             if(Time.unscaledTime>=gridDeadline){R196Practice.Arrive(false);return;}
@@ -321,6 +356,7 @@ namespace VRRacing.Desktop
             if(loading||(!R195Session.Enabled&&!R196Practice.Active))return;
             if(Seeking){UpdateSeek();return;}
             Bind();
+            if(R199Resume.Pending){Continue199();return;}
             if(R196Practice.Active&&!R196Practice.Ready){
                 if(!R196Practice.Failed)PracticeGrid();
                 return;

@@ -79,7 +79,8 @@ namespace VRRacing.Desktop
             T("七段全程竞速，完赛 +100 XP\n冠军再加 40，亚军或季军加 20\n标准难度另加 10，挑战难度加 20",1043,429,445,127,21,Pale);
             Q(1045,567,435,1,Line);
             T("中途复位或退出不计经验。\n普通赛事和展厅可使用全部车辆。",1043,577,448,82,21,Chalk);
-            ButtonAt("选择生涯赛车",ActionId.RaceCareer,76,713,542,70);
+            ButtonAt("生涯单场",ActionId.RaceCareer,76,713,433,70);
+            ButtonAt("锦标赛",ActionId.Season,526,713,486,70,"赛季征程",false,ViewSeason);
             ButtonAt("返回生涯",ActionId.Back,1030,713,484,70);
         }
     }

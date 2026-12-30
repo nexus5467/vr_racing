@@ -121,14 +121,15 @@ namespace VRRacing.Desktop
         // the original PB, the preceding race and the ghost trajectory.
         static readonly System.Collections.Generic.Dictionary<int,float[]> seasons=new System.Collections.Generic.Dictionary<int,float[]>();
         static string SeasonKey(int group)=>"VRRacing.R198.Season."+group;
-        static bool ActiveSeason(int group)=>group>=0&&(Isolated?seasons.ContainsKey(group):PlayerPrefs.GetInt(SeasonKey(group),0)==1);
+        static bool Scratch199=>Isolated&&!R199Profiles.Persistent;
+        static bool ActiveSeason(int group)=>group>=0&&(Scratch199?seasons.ContainsKey(group):R199Profiles.GetInt(SeasonKey(group),0)==1);
         internal static bool Season(int mode,int slot,int weather,int size,int level,int strength)=>
             ActiveSeason(Record(mode,slot,weather,size,level,strength,7));
         static float Retrieve(int index,int group,int part,bool original){
             if(index<0)return -1;
             bool alternate=!original&&ActiveSeason(group);
-            float t=Isolated?(alternate?seasons[group][part]:scratch[index]):
-                PlayerPrefs.GetFloat(alternate?SeasonKey(group)+"."+part:Pref(index),-1);
+            float t=Scratch199?(alternate?seasons[group][part]:scratch[index]):
+                R199Profiles.GetFloat(alternate?SeasonKey(group)+"."+part:Pref(index),-1);
             return t>0&&t<float.PositiveInfinity?t:-1;
         }
         internal static float Lookup(int mode,int slot,int weather,int size,int level,int strength,int part){
@@ -140,9 +141,9 @@ namespace VRRacing.Desktop
             return Retrieve(group,group,7,true);
         }
         static void Store(int index,int group,int part,float value,bool alternate){
-            if(Isolated){
+            if(Scratch199){
                 if(alternate)seasons[group][part]=value;else scratch[index]=value;
-            }else PlayerPrefs.SetFloat(alternate?SeasonKey(group)+"."+part:Pref(index),value);
+            }else R199Profiles.SetFloat(alternate?SeasonKey(group)+"."+part:Pref(index),value);
         }
         // From the showroom only. Starting a season hides one exact group;
         // restoring merges the better times or score, without deleting keys.
@@ -151,7 +152,7 @@ namespace VRRacing.Desktop
             if(Current||group<0||!R195Session.Enabled||ActiveSeason(group)!=restore||
                 (!restore&&Retrieve(group,group,7,true)<=0))return false;
             try{
-                if(Isolated&&!restore)seasons[group]=new float[8];
+                if(Scratch199&&!restore)seasons[group]=new float[8];
                 for(int i=mode==2?7:0;i<8;i++){
                     int index=Record(mode,slot,weather,size,level,strength,i);
                     if(!restore){Store(index,group,i,-1,true);continue;}
@@ -159,10 +160,10 @@ namespace VRRacing.Desktop
                     if(fresh>0&&(prior<0||(mode==2?fresh>prior:fresh<prior)))
                         Store(index,group,i,fresh,false);
                 }
-                if(Isolated){if(restore)seasons.Remove(group);}
+                if(Scratch199){if(restore)seasons.Remove(group);}
                 else{
-                    PlayerPrefs.SetInt(SeasonKey(group),restore?0:1);
-                    PlayerPrefs.Save();
+                    R199Profiles.SetInt(SeasonKey(group),restore?0:1);
+                    if(!R199Profiles.Save())return false;
                 }
                 return true;
             }catch(System.Exception e){
@@ -511,7 +512,9 @@ namespace VRRacing.Desktop
                 }
             }
             if(Started||R148Drive.Starting||!R164Course.Ready||!initialised||AudioListener.pause||R197Warp.Busy)return;
-            if(R196Practice.Active){
+            if(R199Resume.Pending){
+                if(!R199Resume.ReadyToDrive(driver.CarControl!=null?driver.CarControl.Acceleration:0))return;
+            }else if(R196Practice.Active){
                 if(!R196Practice.Ready||R196Practice.Completed)return;
             }else if(!freeSeek&&(R164Course.PlayerStage!=0||R164Course.PlayerMetres>65||!R164Course.ValidRun))return;
             if(CountingDown){
@@ -524,14 +527,36 @@ namespace VRRacing.Desktop
             }
             var control=driver.CarControl;
             if(control!=null&&control.Acceleration>.045f){
-                if(EventMode==3){Go();return;}
+                if(EventMode==3&&!R199SandRace.Racing){Go();return;}
                 remaining=Countdown=3;
                 noticeTime=0;
                 if(gate){gate.Arm(driver);gate.Lock();}
                 cues?.Play(3);
             }
         }
+        internal float High199=>run.high;
         void Go(){
+            if(R199Resume.Pending){
+                if(!R199Resume.Consume()){remaining=Countdown=0;return;}
+                var d=R199Resume.Data;
+                if(gate)gate.Release();
+                Started=true;initialised=true;remaining=Countdown=0;justLaunched=true;
+                Elapsed=d.elapsed;clock=Elapsed;startedAt=Time.time-Elapsed;
+                Stage=d.stage;Progress=lastProgress=R164Course.PlayerMetres;
+                var ride=R161Flight.Current;
+                lastZ=ride&&ride.Frame?ride.Frame.InverseTransformPoint(driver.transform.position).z:0;
+                Practising=R196Practice.Active||d.recovered;
+                Position=confirmed=notified=candidate=d.position;
+                Passes=d.passes;Passed=d.passed;lastSplit=0;CompletedStages=0;
+                for(int n=0;n<7;n++){
+                    splits[n]=d.splits[n];if(splits[n]<0)continue;
+                    lastSplit+=splits[n];CompletedStages++;
+                }
+                run=new DriftRun{points=d.points,completed=d.clean,best=d.chain,high=Mathf.Max(d.high,Progress)};
+                quiet=1.5f;green=.92f;Notify("已继续比赛",1.8f);
+                if(EventMode!=3||R199SandRace.Racing)cues?.Play(0);
+                return;
+            }
             if(gate)gate.Release();
             run=default;run.high=R164Course.PlayerMetres;
             Started=true;remaining=Countdown=0;
@@ -542,7 +567,7 @@ namespace VRRacing.Desktop
             confirmed=candidate=Position;
             clock=0;
             quiet=.65f;
-            if(R196Practice.Active){Notify(R198Desert.Active?"绯红沙海    自由试跑":StageName(R196Practice.Stage)+"    分段练习",1.3f);return;}
+            if(R196Practice.Active){if(R199SandRace.Racing){green=.92f;cues?.Play(0);}Notify(R198Desert.Active?(R199SandRace.Racing?"绯红沙海    竞速":"绯红沙海    计时"):StageName(R196Practice.Stage)+"    分段练习",1.3f);return;}
             if(EventMode==3){Notify("自由驾驶    享受旅途",1.3f);return;}
             Notify(Practising?"练习    不写入纪录":"发车",1.3f);
             if(!Practising){green=.92f;cues?.Play(0);}
@@ -587,7 +612,7 @@ namespace VRRacing.Desktop
                         Write(Slot,Difficulty,i,splits[i]);changed=true;
                     }
                 }
-                if(changed&&!Isolated)PlayerPrefs.Save();
+                if(changed&&!Scratch199&&!R199Profiles.Save())Notify("个人纪录写入失败",3f);
             }
             noticeTime=0;
             // A short rush of air at the line complements R08Passage's bell.
@@ -655,6 +680,7 @@ namespace VRRacing.Desktop
         // Practice uses the usual input interlock and simulation clock. Do
         // not enter the full-race finish, standings, record or garage flows.
         void PracticeTick(float dt,bool xr){
+            green-=dt;
             Stage=R196Practice.Stage;
             Practising=true;
             if(!Started){
@@ -677,10 +703,12 @@ namespace VRRacing.Desktop
                     CompletedStages=1;
                     cues?.Play(4);
                     if(gate){gate.Arm(driver);gate.Lock();}
+                    if(R199SandRace.Racing)R199SandRace.Tick(this,driver,xr);
                     R196Practice.Complete(Elapsed);
                 }
                 lastProgress=Progress;
             }
+            if(R199SandRace.Racing&&!R196Practice.Completed)R199SandRace.Tick(this,driver,xr);
             justLaunched=false;
             if(R196Practice.Completed)hud?.Hide();
             else if(hud!=null)hud.Tick(this,driver,xr);
@@ -690,6 +718,17 @@ namespace VRRacing.Desktop
             ChooseCar(roster.CurrentCar);
             bool xr=simulate||(view&&view.XrActive);
             float dt=Time.timeScale>0&&!AudioListener.pause?Time.deltaTime:0;
+            if(R199Resume.Pending){
+                var saved=R199Resume.Data;
+                if(!R199Resume.Grounded){hud?.Hide();return;}
+                if(gate){gate.Arm(driver);gate.Lock();}
+                Stage=saved.stage;Progress=lastProgress=R164Course.PlayerMetres;
+                Position=saved.position;Elapsed=saved.elapsed;initialised=true;
+                Practising=R196Practice.Active||saved.recovered;
+                if(R199SandRace.Racing)R199SandRace.Tick(this,driver,xr);
+                if(!CountingDown)Notify("松开油门，再踩下继续",1f);
+                hud?.Tick(this,driver,xr);return;
+            }
             if(R196Practice.Active){PracticeTick(dt,xr);return;}
             if(R148Drive.Starting||R197Warp.Busy){hud?.Hide();return;}
             noticeTime-=dt;quiet-=dt;cueDelay-=dt;green-=dt;
@@ -743,7 +782,7 @@ namespace VRRacing.Desktop
                 lastZ=p.z;lastProgress=progress;
             }
             justLaunched=false;
-            if(Finished&&Finishers<FieldSize)Results();
+            if(Finished&&Finishers<FieldSize&&!(R199Season.Active&&R199Season.Counted))Results();
             if(hud!=null)hud.Tick(this,driver,xr);
         }
     }

@@ -14,7 +14,7 @@ namespace VRRacing.Desktop
     [DefaultExecutionOrder(2080),DisallowMultipleComponent]
     public sealed class R198History : MonoBehaviour
     {
-        public enum Outcome { Interrupted, Leave, Retry, Finish, Practice, Roam }
+        public enum Outcome { Interrupted, Leave, Retry, Finish, Practice, Roam, Suspended }
         [Serializable]
         public sealed class Entry {
             public int version;
@@ -32,17 +32,18 @@ namespace VRRacing.Desktop
                 if(version!=1||end!="race"||utc<DateTime.MinValue.Ticks+1||utc>DateTime.MaxValue.Ticks||
                    !Guid.TryParseExact(id,"N",out _)||(uint)car>=12||(uint)weather>=5||(uint)mode>=4||
                    (field!=4&&field!=6&&field!=8)||(uint)level>2||(uint)contact>2||course< -2||course>6||
-                   (uint)outcome>(uint)Outcome.Roam||(uint)stage>6||(uint)position>8||passes<0||passed<0||
+                   (uint)outcome>(uint)Outcome.Suspended||(uint)stage>6||(uint)position>8||passes<0||passed<0||
                    points<0||chain<0||!(seconds>=0&&seconds<10000000)||!(station>=0&&station<=25000)||
                    !(previous>=-1&&previous<float.PositiveInfinity)||parts==null||parts.Length!=7)return false;
                 foreach(float t in parts)if(!(t>=-1&&t<=seconds+.05f))return false;
                 return true;
             }
             internal string Filename=>utc.ToString("D19",CultureInfo.InvariantCulture)+"_"+id+".json";
-            public string Title=>course==-2?"绯红沙海":course>=0?R164Race.StageName(course)+"练习":R195Event.ModeName(mode);
+            public string Title=>course==-2?(mode==0?"绯红沙海 · 竞速":mode==1?"绯红沙海 · 计时":"绯红沙海"):course>=0?R164Race.StageName(course)+"练习":R195Event.ModeName(mode);
             public string Status {
                 get {
                     switch(outcome){
+                        case Outcome.Suspended:return "已保存进度";
                         case Outcome.Leave:return "中途退出";
                         case Outcome.Retry:return "重新开始";
                         case Outcome.Finish:return "正式完赛";
@@ -64,11 +65,11 @@ namespace VRRacing.Desktop
         public static Entry At(int index){Index();return (uint)index<entries.Count?entries[index]:null;}
         static string Root(){
             if(!S.Enabled)return null;
-            string p=S.Testing?S.TestDirectory:Path.Combine(Application.persistentDataPath,"Career");
+            string p=R199Profiles.Root;
             return string.IsNullOrWhiteSpace(p)?null:Path.Combine(p,"History");
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Boot(){
+        internal static void Boot(){
             folder=null;indexed=Failed=false;Damaged=0;entries.Clear();
         }
         public static void Load(){
@@ -139,7 +140,11 @@ namespace VRRacing.Desktop
         }
         public static void Leaving(R164Race owner,bool toHall){
             if(!owner||!owner.TryGetComponent<R198History>(out var tracker))return;
-            tracker.Complete(toHall?Outcome.Leave:Outcome.Retry);
+            tracker.Complete(toHall?(R199Resume.Stowing?Outcome.Suspended:Outcome.Leave):Outcome.Retry);
+        }
+        internal static string Checkpoint199(R164Race owner){
+            if(!owner||!owner.TryGetComponent<R198History>(out var t))return null;
+            t.Begin();t.Checkpoint();return t.current?.Filename;
         }
         R164Race race;
         Entry current;
@@ -148,9 +153,9 @@ namespace VRRacing.Desktop
         bool settled,paused;
         void Snapshot(){
             if(!race||current==null)return;
-            current.position=race.EventMode==0?Mathf.Clamp(race.Position,1,current.field):0;
+            current.position=R199SandRace.Racing?R199SandRace.Rank:race.EventMode==0?Mathf.Clamp(race.Position,1,current.field):0;
             current.stage=Mathf.Clamp(race.Stage,0,6);
-            current.passes=race.Passes;current.passed=race.Passed;
+            current.passes=R199SandRace.Racing?R199SandRace.Passes:race.Passes;current.passed=race.Passed;
             current.points=race.DriftScore;current.chain=race.DriftChain;
             current.seconds=race.Elapsed;
             current.station=Mathf.Clamp(race.Progress,0,25000);
@@ -160,10 +165,17 @@ namespace VRRacing.Desktop
         }
         void Begin(){
             if(current!=null||!race||!race.Started||(uint)race.Slot>=12)return;
+            if(R199Resume.Resumed&&folder!=null){
+                string file=R199Resume.Data.history,path=Path.Combine(folder,file);
+                current=Read(path,file)??Read(path+".bak",file);
+                if(current!=null){
+                    current.outcome=Outcome.Interrupted;indexed=false;return;
+                }
+            }
             current=new Entry{
                 version=1,utc=DateTime.UtcNow.Ticks,id=Guid.NewGuid().ToString("N"),end="race",
-                car=race.Slot,weather=R170Weather.Mode,mode=race.EventMode,
-                field=race.EventMode==0?R164Race.FieldSize:S.Field,level=R164Race.Difficulty,contact=R164Race.ContactLevel,
+                car=race.Slot,weather=R170Weather.Mode,mode=R198Desert.Active?(R199SandRace.Racing?0:1):race.EventMode,
+                field=R199SandRace.Racing?R199SandRace.Cars:race.EventMode==0?R164Race.FieldSize:S.Field,level=R164Race.Difficulty,contact=R164Race.ContactLevel,
                 course=R198Desert.Active?-2:P.Active?P.Stage:-1,
                 career=R198Campaign.Active,previous=race.PreviousBest,parts=new float[7]
             };
@@ -181,7 +193,7 @@ namespace VRRacing.Desktop
             Begin();
             if(current==null)return;
             Snapshot();
-            if(current.course!=-1&&P.Completed)reason=Outcome.Practice;
+            if(current.course!=-1&&P.Completed)reason=current.course==-2&&!current.recovered?Outcome.Finish:Outcome.Practice;
             else if(race&&race.Finished){
                 if(current.mode==3)reason=Outcome.Roam;
                 else reason=(current.recovered||race.Practising||race.CompletedStages!=7)?Outcome.Practice:Outcome.Finish;

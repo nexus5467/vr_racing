@@ -287,7 +287,7 @@ namespace VRRacing.Desktop
             float s=R164Course.PlayerMetres;
             float end=R196Practice.Active?R196Practice.EndMetres:stage==6?R164Course.Finish:R164Course.End(stage);
             float ahead=end-s;
-            if(ahead<165)return (R196Practice.Active?"练习终点":stage==6?"冲线后减速入库":"下一段   "+R164Race.StageName(stage+1))+"    "+Mathf.Max(0,Mathf.RoundToInt(ahead))+" m";
+            if(ahead<165)return (R198Desert.Active?"沙海终点":R196Practice.Active?"练习终点":stage==6?"冲线后减速入库":"下一段   "+R164Race.StageName(stage+1))+"    "+Mathf.Max(0,Mathf.RoundToInt(ahead))+" m";
             if(stage==5&&s>14465&&s<14685)return "海底分岔    两侧均可通行";
             var flight=R161Flight.Current;
             if(stage==6&&flight&&flight.Frame){
@@ -330,7 +330,7 @@ namespace VRRacing.Desktop
                 untilPart=shownPart>0?Time.unscaledTime+3.2f:0;
             }
             bool split=timed&&shownPart>0&&shownPart<7&&Time.unscaledTime<untilPart;
-            bool trial=show&&!R198Desert.Active&&R197Ghost.Enabled&&
+            bool trial=show&&!R199SandRace.Racing&&R197Ghost.Enabled&&
                 (timed&&r.EventMode==1||R196Practice.Active&&!R195Session.Recovered);
             bool extra=split||trial;
             if(reference.enabled!=extra)reference.enabled=extra;
@@ -408,12 +408,19 @@ namespace VRRacing.Desktop
             if(oldSize==1){
                 Solo(race,xr,waiting,message);
                 if(R196Practice.Active){
-                    rank.text=R198Desert.Active?"沙海":"练习";timer.text=Stamp(R196Practice.Elapsed);
+                    bool sand=R199SandRace.Racing;
+                    rank.text=sand?"P"+R199SandRace.Rank:R198Desert.Active?"沙海":"练习";timer.text=Stamp(R196Practice.Elapsed);
                     float left=Mathf.Max(0,R196Practice.EndMetres-R164Course.PlayerMetres);
                     distance.text=Mathf.RoundToInt(left)+" m";
                     line.text=message??(waiting?"踩油门开始计时":"单段计时    不写入全程纪录");
                     choices.text=waiting?"到达段尾自动结算，可重试":"";
-                    if(waiting&&!R198Desert.Active)
+                    if(sand){
+                        choices.text=waiting?R164Race.DifficultyName(R164Race.Difficulty)+"难度    "+R199SandRace.Cars+" 车参赛":"";
+                        line.text=message??(waiting?"踩油门开始倒计时":race.CountingDown?"保持油门，等待绿灯":
+                            "第 "+R199SandRace.Rank+" / "+R199SandRace.Cars+" 名    超车 "+R199SandRace.Passes+" 次");
+                        safety.text=waiting?(xr?"VR 保护开启    对手会避让":"注意两侧来车    先择线再加速"):"";
+                    }
+                    else if(waiting)
                         safety.text=!R197Ghost.Enabled?"影子隐藏    仍记录本段轨迹":
                             R197Ghost.HasGhost?"同步目标    "+Stamp(R197Ghost.BestTime):"完成一段即可生成影子";
                     else safety.text=waiting?"暂停菜单可复位或返回展厅":"";

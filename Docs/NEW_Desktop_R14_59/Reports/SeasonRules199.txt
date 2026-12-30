@@ -1,0 +1,1 @@
+PASS 7399 season assertions, 100 randomized six-round championships, tie-breaks, DNF, resume, fallback, disk failure, duplicate owner, player and AI titles

@@ -1,0 +1,85 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Profiles199B testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True legacy data directory retained
+JOURNEY check=True new profile and validated driver input
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+R195 PAGE DriverName car=0 mode=0 vr=False
+JOURNEY check=True Enter DriverName received=DriverName
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+JOURNEY check=True direct keyboard name including movement keys ASTRA1
+JOURNEY check=True personal best linked to primary profile
+R195 PAGE BackupConfirm car=0 mode=0 vr=False
+JOURNEY check=True Enter BackupConfirm received=BackupConfirm
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+JOURNEY check=True backup defaults to cancel
+R195 PAGE BackupConfirm car=0 mode=0 vr=False
+JOURNEY check=True Enter BackupConfirm received=BackupConfirm
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+JOURNEY check=True manual snapshot created
+JOURNEY check=True name change after snapshot
+JOURNEY check=True updated primary best
+R195 PAGE BackupConfirm car=0 mode=0 vr=False
+JOURNEY check=True Enter BackupConfirm received=BackupConfirm
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+JOURNEY check=True cancel restore leaves data unchanged
+R195 PAGE BackupConfirm car=0 mode=0 vr=False
+JOURNEY check=True Enter BackupConfirm received=BackupConfirm
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+JOURNEY check=True restore includes name scores and rollback
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+R195 PAGE BackupConfirm car=0 mode=0 vr=False
+JOURNEY check=True Enter BackupConfirm received=BackupConfirm
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+JOURNEY check=True restore previous data
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+R195 PAGE BackupConfirm car=0 mode=0 vr=False
+JOURNEY check=True Enter BackupConfirm received=BackupConfirm
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+JOURNEY check=True manual snapshot unchanged after undo
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+JOURNEY check=True second slot independent
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+R195 PAGE DriverName car=0 mode=0 vr=False
+JOURNEY check=True Enter DriverName received=DriverName
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+JOURNEY check=True name via directional controls
+JOURNEY check=True secondary records
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+JOURNEY check=True third slot independent
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+JOURNEY check=True second slot retained
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Escape Home received=Home
+JOURNEY complete=True assertions=45 failed=0 time=3.97

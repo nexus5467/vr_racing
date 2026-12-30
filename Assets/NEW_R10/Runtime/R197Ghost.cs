@@ -82,10 +82,16 @@ namespace VRRacing.Desktop
         Sample[] reference;
         int[] firstPass;
         int passCount,cursor,slot=-1,weather=-1,stage=-1;
+        // NEW R14.59. Desert uses an independent key, not the shared practice
+        // projection index. The save header and path both guard against mixups.
+        const int Sand=7;
+        static int Key=>R198Desert.Active?Sand:P.Stage;
+        static float From(int leg)=>leg==Sand?R198Desert.StartAt:leg==1?R164Course.Start(1)+16:P.StartFor(leg);
+        static float To(int leg)=>leg==Sand?R198Desert.FinishAt:leg==1?R164Course.End(1)-8:P.EndFor(leg);
         int leg=-1;
         bool Segment=>leg>=0;
-        float StartAt=>Segment?P.StartFor(leg):0;
-        float EndAt=>Segment?P.EndFor(leg):R164Course.Finish;
+        float StartAt=>Segment?From(leg):0;
+        float EndAt=>Segment?To(leg):R164Course.Finish;
         float nextSample,best=-1,delta;
         string status="",path;
         bool recording,invalid,finished,saved,comparable,restored;
@@ -102,12 +108,12 @@ namespace VRRacing.Desktop
             current=null;loadedSetting=false;opacity=-1;previewPath=null;
         }
         public static void Bind(R164Race owner){
-            if(!owner||!S.Enabled||R198Desert.Active)return;
+            if(!owner||!S.Enabled||R199SandRace.Racing)return;
             if(P.Active?owner.EventMode!=3:owner.EventMode!=1)return;
             if(!owner.TryGetComponent<R197Ghost>(out var component))
                 component=owner.gameObject.AddComponent<R197Ghost>();
             component.race=owner;
-            component.leg=P.Stage;
+            component.leg=Key;
             current=component;
         }
         void Start(){roster=FindObjectOfType<PlayerVehicleSwitcher>();}
@@ -148,7 +154,7 @@ namespace VRRacing.Desktop
         }
         void LateUpdate(){
             if(current!=this||finished||invalid)return;
-            if(!race||!race.isActiveAndEnabled||R198Desert.Active||P.Stage!=leg||
+            if(!race||!race.isActiveAndEnabled||R199SandRace.Racing||Key!=leg||
                race.EventMode!=(Segment?3:1)||!roster||!roster.CurrentCar||
                !R164Course.Ready||!race.ConfiguredRace||!S.Configured){
                 if(recording)Reject("驾驶状态改变，未保存影子");
@@ -168,6 +174,14 @@ namespace VRRacing.Desktop
             // The race clock is zero until the driver actually launches.
             // Never advance playback while waiting for the route or ignition.
             if(!race.Started||Segment&&!P.Ready){Hide();return;}
+            // A resumed heat can compare the original clock to a saved lap,
+            // but never write a truncated recording over the full reference.
+            if(Segment&&R199Resume.Resumed){
+                if(S.Blocked||Time.timeScale<=0||AudioListener.pause||P.Completed){Hide();return;}
+                status="续赛不更新最快轨迹";
+                Follow(race.Elapsed,R164Course.PlayerMetres,driver.transform.position);
+                return;
+            }
             if(S.Recovered||(Segment?(R164Course.Relocated||P.Failed):
                 (race.Practising||!R164Course.ValidRun))){
                 Reject("本次无效，保留原轨迹");return;
@@ -195,12 +209,15 @@ namespace VRRacing.Desktop
                 // to catch up after a long frame or while the game was paused.
                 nextSample=(Mathf.Floor(t/Interval)+1)*Interval;
             }
+            Follow(t,m,tr.position);
+        }
+        void Follow(float t,float m,Vector3 player){
             if(reference==null||!Enabled){comparable=false;Hide();return;}
             float target=AtStation(m);
             comparable=m>StartAt+(Segment?3:12)&&target>=0;
             delta=comparable?t-target:0;
             if(t>=best){Hide();return;}
-            Pose(t,tr.position);
+            Pose(t,player);
         }
         void Capture(float t,Transform tr,float m){
             samples.Add(new Sample{time=t,pos=tr.position,rot=tr.rotation,metres=m});
@@ -210,7 +227,12 @@ namespace VRRacing.Desktop
         internal static void FinishPractice(float seconds){
             var g=current;
             if(!g||!g.Segment||g.finished||g.invalid)return;
-            if(!P.Ready||P.Failed||g.leg!=P.Stage||R198Desert.Active||S.Recovered||
+            if(R199Resume.Resumed){
+                g.finished=true;g.Hide();g.status="续赛不更新最快轨迹";
+                g.comparable=g.reference!=null;g.delta=g.comparable?seconds-g.best:0;
+                return;
+            }
+            if(!P.Ready||P.Failed||g.leg!=Key||R199SandRace.Racing||S.Recovered||
                 R164Course.Relocated||!g.recording||!g.driver||!g.roster||
                 g.driver!=g.roster.CurrentCar||g.roster.CurrentIndex!=g.slot||
                 R170Weather.Mode!=g.weather||!g.race||R164Race.Current!=g.race||
@@ -282,18 +304,20 @@ namespace VRRacing.Desktop
         // course identifier additionally guards against a renamed leg file.
         static int Route(int segment)=>Course+segment+1;
         static string Filename(int car,int climate,int segment){
-            if(segment< -1||segment>6||(uint)car>=12||(uint)climate>=R171Event.WeatherCount)return null;
-            string folder=S.Testing?S.TestDirectory:Path.Combine(Application.persistentDataPath,"Career");
+            if(segment< -1||segment>Sand||(uint)car>=12||(uint)climate>=R171Event.WeatherCount)return null;
+            string folder=R199Profiles.Root;
             if(string.IsNullOrWhiteSpace(folder)||(!S.Testing&&R164Race.Isolated))return null;
-            return Path.Combine(folder,"Ghosts","slot_"+car.ToString("D2")+"_weather_"+climate+(segment<0?"":"_leg_"+segment)+".bin");
+            return Path.Combine(folder,"Ghosts","slot_"+car.ToString("D2")+"_weather_"+climate+(segment<0?"":segment==Sand?"_sand":"_leg_"+segment)+".bin");
         }
         static long Stamp(string file){
             var info=new FileInfo(file);
             return info.Exists?info.LastWriteTimeUtc.Ticks^info.Length:0;
         }
+        internal static void Refresh199(){previewPath=null;}
+        public static float PreviewSand(int slot,int weather)=>Preview(slot,weather,Sand);
         public static float Preview(int slot,int weather)=>Preview(slot,weather,-1);
         public static float Preview(int slot,int weather,int segment){
-            if(segment>=0&&R198Desert.Active)return -1;
+            if(segment< -1||segment>Sand)return -1;
             string file=Filename(slot,weather,segment);
             if(file==null)return -1;
             try{
@@ -353,8 +377,8 @@ namespace VRRacing.Desktop
                     var poses=new Sample[count];
                     int stages=0;
                     bool practice=segment>=0;
-                    float start=practice?P.StartFor(segment):0;
-                    float end=practice?P.EndFor(segment):R164Course.Finish;
+                    float start=practice?From(segment):0;
+                    float end=practice?To(segment):R164Course.Finish;
                     for(int i=0;i<count;i++){
                         var pose=new Sample{
                             time=r.ReadSingle(),

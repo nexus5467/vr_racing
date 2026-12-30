@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace VRRacing.Desktop
 {
-    // NEW R14.58. A runtime additive, standalone solo route. Use an isolated
+    // NEW R14.58. A runtime additive, standalone route. Use an isolated
     // station interval in this race only. The seven-stage resource never changes.
     public sealed class R198Desert:MonoBehaviour
     {
@@ -14,7 +14,7 @@ namespace VRRacing.Desktop
         public static string Sector(float m)=>m<1400?"落日沙丘":m<2900?"丹霞峡谷":m<3800?"风蚀遗迹":"暮光盐湖";
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetState(){Active=false;}
-        public static void Select(){R195Session.BeginPractice(1);Active=true;}
+        public static void Select(int cars=1){R195Session.BeginPractice(1);Active=true;R199SandRace.Select(cars);}
         static float Heading(float s){
             float a=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1200,1520,s));
             float b=Mathf.SmoothStep(0,1,Mathf.InverseLerp(2650,3070,s));
@@ -53,6 +53,7 @@ namespace VRRacing.Desktop
             SceneManager.MoveGameObjectToScene(go,scene);
             var track=go.AddComponent<R198Desert>();
             track.Make(path);
+            R199SandRace.Create(go);
             Physics.SyncTransforms();
             Debug.Log("R198 DESERT ready length=5200 sectors=4 chunks="+track.meshes.Count);
         }

@@ -29,7 +29,7 @@ namespace VRRacing.Desktop
             sampled=true;
             safe=PlayerMetres=station;
             PlayerStage=Stage(station);
-            ValidRun=false;
+            ValidRun=R199Resume.Pending&&!R196Practice.Active&&!R199Resume.Data.recovered;
             MarkRecovery();
         }
         static float safe;

@@ -55,7 +55,7 @@ namespace VRRacing.Desktop
             "沿发光路标选左或右支路，两条路线都会汇合。",
             "提前选定浮岛路线，飞跃前回正方向，落地再转向。"
         };
-        internal static string RouteTitle=>R198Desert.Active?"独立计时    /    绯红沙海":P.Active?"分段练习    /    "+R164Race.StageName(P.Stage):"七段全程    /    "+R195Event.ModeName(S.Mode);
+        internal static string RouteTitle=>R198Desert.Active?"独立赛道    /    绯红沙海":P.Active?"分段练习    /    "+R164Race.StageName(P.Stage):"七段全程    /    "+R195Event.ModeName(S.Mode);
         internal static string Tip=>R198Desert.Active?DesertTip:Tips[P.Active?P.Stage:0];
         static string LengthText(int n)=>((P.EndFor(n)-P.StartFor(n))*.001f).ToString("0.00")+" km";
         void Options(){
@@ -146,7 +146,7 @@ namespace VRRacing.Desktop
             ButtonAt("绯红沙海",ActionId.Choose,76,722,558,54,"5.20 km",false,8);
             int stage=Mathf.Clamp(focus-1,-1,7);
             Q(681,254,834,522,Plate);Q(681,254,834,4,Mint);
-            T(stage==7?"独立路线    /    单人计时":stage<0?"全程    /    四种模式":"分段练习    /    0"+(stage+1),725,276,723,45,21,Mint,true);
+            T(stage==7?"独立路线    /    竞速与计时":stage<0?"全程    /    四种模式":"分段练习    /    0"+(stage+1),725,276,723,45,21,Mint,true);
             T(stage==7?"绯红沙海    5.20 km":stage<0?"城市出发，驶向浮空岛":R164Race.StageName(stage)+"    "+LengthText(stage),724,318,731,65,36,Chalk,true);
             if(stage>=0){
                 Shape(stage);
@@ -159,11 +159,12 @@ namespace VRRacing.Desktop
                 }
             }
             T(stage==7?DesertTip:stage<0?"可选全程竞速、计时挑战、漂移挑战和自由驾驶。":Tips[stage],725,636,742,56,22,Chalk,true);
-            T(stage<0?"选下方任一赛段可直接开始单人练习。":"单独计时，可反复练习，不影响正式成绩。",725,699,730,46,21,Sand);
+            T(stage==7?"单人计时可挑战影子，也可选择 4、6 或 8 车竞速。":stage<0?"选下方任一赛段可直接开始单人练习。":"单独计时，可反复练习，不影响正式成绩。",725,699,730,46,21,Sand);
         }
         void PracticeGrid(){
+            if(R198Desert.Active){SandGrid199();return;}
             ButtonAt("路况天气",ActionId.Weather,76,270,548,67,WeatherNames[S.Weather],true);
-            if(!R198Desert.Active){
+            {
                 ButtonAt("影子赛车",ActionId.Ghost,76,344,548,67,G.Enabled?"显示":"隐藏",true);
                 Opacity198(76,418,548,67);
                 float best=G.Preview(S.Car,S.Weather,P.Stage);
@@ -171,16 +172,12 @@ namespace VRRacing.Desktop
                 T("踩油门同步起跑。复位后本次轨迹不计。",79,560,538,66,22,Pale);
                 Q(768,534,753,95,Plate);
                 T(RouteTitle+"    ·    "+LengthText(P.Stage),806,551,670,59,26,Mint,true);
-            }else{
-            Q(76,371,548,251,Plate);
-            T(RouteTitle,108,390,469,59,29,Mint,true);
-            T(LengthText(P.Stage)+"    /    单人计时",108,452,469,55,24,Chalk,true);
-            T("轮胎接地后踩油门开始计时，抵达段尾后可直接重试。",108,517,467,85,22,Pale);
             }
             Q(768,640,753,147,Plate);
             T(Tip,807,659,668,102,24,Chalk,true);
         }
         void Segment(){
+            if(R198Desert.Active&&page!=Page.Waiting&&!P.Failed){SandResult199();return;}
             bool waiting=page==Page.Waiting;
             Head(RouteTitle,waiting?"正在准备赛段":P.Failed?"赛道路面未就绪":"练习结束");
             Q(74,271,1440,360,Plate);Q(74,271,6,360,Mint);

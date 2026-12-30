@@ -1,0 +1,26 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot SeasonPair199BCold testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True season isolated test profile
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Campaign car=0 mode=0 vr=False
+JOURNEY check=True Enter Campaign received=Campaign
+R195 PAGE Season car=0 mode=0 vr=False
+JOURNEY check=True Enter Season received=Season
+JOURNEY check=True season menu load 2
+JOURNEY check=True cold championship XP + results
+R195 PAGE SeasonTable car=0 mode=0 vr=False
+JOURNEY check=True Enter SeasonTable received=SeasonTable
+R195 PAGE Season car=0 mode=0 vr=False
+JOURNEY check=True Escape Season received=Season
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True resume from chapter two
+R195 PAGE Season car=0 mode=0 vr=False
+JOURNEY check=True Escape Season received=Season
+JOURNEY check=True exit pregrid keeps score
+JOURNEY complete=True assertions=13 failed=0 time=1.54

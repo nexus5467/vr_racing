@@ -1,0 +1,4 @@
+case,field,stage,savedMetres,loadedMetres,difference,savedClock,loadedClock,finish
+SandKeepB,8,1,3111.58,3111.58,0.0,58.950,58.950,169.359
+SandKeepSoloB,1,1,3111.49,3111.49,0.0,58.950,58.950,169.357
+CupResume199B,8,1,2611.75,2611.76,0.01,121.000,121.000,634.545

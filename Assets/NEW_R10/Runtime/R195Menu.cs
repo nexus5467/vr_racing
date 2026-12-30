@@ -19,8 +19,8 @@ namespace VRRacing.Desktop
     [DefaultExecutionOrder(-1920)]
     public sealed partial class R195Menu:MonoBehaviour
     {
-        enum Page { Off, Home, Cars, Grid, Guide, Career, Pause, Results, Restart, Leave, Exit, Tracks, Options, Display, Tasks, Badges, Stats, Waiting, Segment, Warp, Transfer, Times, Setup, Calibration, History, Detail, Records, RecordChange, Campaign, Library, Lineup, Podium }
-        enum ActionId { Start,Gallery,Help,Records,Exit,Select,Car,Next,Go,Prev,Mode,Field,Contact,Level,Weather,Back,Drive,Resume,Restart,Reset,Leave,Yes,No,Show,Report,Routes,Choose,Options,Tab,Edit,Default,Apply,Keep,Undo,Map,Station,Power,Tasks,Pick,Disable,Badges,Stats,Vehicle,Retry,Ghost,Jump,JumpHere,Times,Group,Bind,Device,Assist,Calibrate,Angle,Centre,Pedals,SaveSetup,DoneCal,AutoRange,Devices,History,HistoryStep,HistoryChoice,Campaign,RaceCareer,BadgePage,Library,MusicStep,Lineup,Podium,Opacity }
+        enum Page { Off, Home, Cars, Grid, Guide, Career, Pause, Results, Restart, Leave, Exit, Tracks, Options, Display, Tasks, Badges, Stats, Waiting, Segment, Warp, Transfer, Times, Setup, Calibration, History, Detail, Records, RecordChange, Campaign, Library, Lineup, Podium, Profiles, DriverName, BackupConfirm, Season, SeasonTable, SeasonCup, Suspend, Continue, Restoring, Lost }
+        enum ActionId { Start,Gallery,Help,Records,Exit,Select,Car,Next,Go,Prev,Mode,Field,Contact,Level,Weather,Back,Drive,Resume,Restart,Reset,Leave,Yes,No,Show,Report,Routes,Choose,Options,Tab,Edit,Default,Apply,Keep,Undo,Map,Station,Power,Tasks,Pick,Disable,Badges,Stats,Vehicle,Retry,Ghost,Jump,JumpHere,Times,Group,Bind,Device,Assist,Calibrate,Angle,Centre,Pedals,SaveSetup,DoneCal,AutoRange,Devices,History,HistoryStep,HistoryChoice,Campaign,RaceCareer,BadgePage,Library,MusicStep,Lineup,Podium,Opacity,Profiles,ProfileOp,Season,SandField,LoadProgress,SaveProgress,Stow,ReturnRoad,DropProgress }
         static readonly string[] WeatherNames={"干地","微雨","大雨","动态天气","城市雨夜"};
         static readonly string[] Rule={
             "与对手一起跑完全程，率先冲线。",
@@ -43,12 +43,12 @@ namespace VRRacing.Desktop
         internal string ScreenName=>page.ToString();
         public static void OpenHall(R147Showroom room){
             if(!S.Enabled)return;
-            S.Load();R198History.Load();R198Campaign.Active=false;S.EndPractice();K.Load();W.Load();R198Devices.Load();J.Load();S.Configured=true;S.Recovered=false;S.Blocked=true;
+            S.Load();R199Resume.Hall();R199Season.Hall();R198History.Load();R198Campaign.Active=false;S.EndPractice();K.Load();W.Load();R198Devices.Load();J.Load();S.Configured=true;S.Recovered=false;S.Blocked=true;
             var menu=room.gameObject.AddComponent<R195Menu>();menu.hall=room;
         }
         public static void OpenRace(R164Race owner){
             if(!S.Enabled)return;
-            S.Blocked=P.Active;S.Load();R198History.Bind(owner);K.Load();W.Load();R198Devices.Load();G.Bind(owner);J.Bind(owner);R196Map.Bind(owner);
+            S.Blocked=P.Active||R199Resume.Pending;S.Load();R199Season.Bind(owner);R198History.Bind(owner);K.Load();W.Load();R198Devices.Load();G.Bind(owner);J.Bind(owner);R196Map.Bind(owner);
             var shell=owner.gameObject.AddComponent<R195Menu>();
             shell.race=owner;shell.rescue=owner.gameObject.AddComponent<R195Recovery>();
         }
@@ -62,7 +62,8 @@ namespace VRRacing.Desktop
             radio=race?FindObjectOfType<R09Soundscape>():null;
             xr=IsVR;
             ready=true;
-            if(hall){if(R198Devices.First)OpenSetup198(true);else Switch(Page.Home);}
+            if(hall){if(R198Devices.First)OpenSetup198(true);else if(!ReturnSeason199())Switch(Page.Home);}
+            else if(R199Resume.Pending)Switch(Page.Restoring);
             else if(P.Active)Switch(Page.Waiting);
         }
         void PauseClock(){
@@ -118,7 +119,10 @@ namespace VRRacing.Desktop
             S.Configured=true;S.Recovered=false;Save();Close(true);
         }
         void Cancel(){
-            if(DeviceBack198())return;
+            if(ProfileBack199()||SeasonBack199()||DeviceBack198())return;
+            if(page==Page.Continue){Switch(Page.Home);return;}
+            if(page==Page.Suspend){Switch(Page.Pause,5);return;}
+            if(page==Page.Restoring||page==Page.Lost){Travel(true);return;}
             if(page==Page.Guide){if(slide>0){slide--;focus=0;Paint();}else Switch(guideFrom);return;}
             switch(page){
                 case Page.Home:Confirm(Page.Exit);break;
@@ -143,8 +147,9 @@ namespace VRRacing.Desktop
             }
         }
         void Change(ActionId what,int delta){
-            if(DeviceAction198(what,delta))return;
+            if(ProfileAction199(what,buttons[focus].value,delta)||SeasonLock199(what)||DeviceAction198(what,delta))return;
             switch(what){
+                case ActionId.SandField:R199SandRace.Cycle(delta);break;
                 case ActionId.BadgePage:FlipBadges198();break;
                 case ActionId.HistoryStep:HistoryUse(what,buttons[focus].value,delta);return;
                 case ActionId.MusicStep:MusicUse198(buttons[focus].value,delta);return;
@@ -173,11 +178,21 @@ namespace VRRacing.Desktop
             if(!rescue||!rescue.Reload(toHall)){
                 Switch(previous==Page.Results?Page.Results:P.Active&&(P.Completed||P.Failed)?Page.Segment:Page.Pause);
                 Message("当前正在切换场景，请稍后再试");
-            }else R198History.Leaving(race,toHall);
+            }else{
+                R198History.Leaving(race,toHall);
+                if(!toHall)R199Resume.Retry();
+            }
         }
         void Fire(ActionId what,int key=0){
-            if(DeviceAction198(what,1))return;
+            if(ProfileAction199(what,key,1)||DeviceAction198(what,1))return;
             switch(what){
+                case ActionId.Season:SeasonUse199(key);break;
+                case ActionId.SaveProgress:Switch(Page.Suspend,1);break;
+                case ActionId.LoadProgress:Switch(Page.Continue);break;
+                case ActionId.ReturnRoad:Continue199();break;
+                case ActionId.Stow:
+                    if(R199Resume.Suspend(race,rescue))Travel(true);else Message(R199Resume.Issue);
+                    break;
                 case ActionId.History:R198Campaign.Active=false;OpenHistory();break;
                 case ActionId.HistoryStep:case ActionId.HistoryChoice:HistoryUse(what,key,1);break;
                 case ActionId.Library:R198Music.Scan();Switch(Page.Library);break;
@@ -248,9 +263,16 @@ namespace VRRacing.Desktop
             Fire(a,buttons[index].value);
         }
         void TrackRun(){
+            TickSeason199();
+            if(R199Resume.Pending){
+                if(R199Resume.Failed){if(page!=Page.Lost)Switch(Page.Lost);return;}
+                if(R199Resume.Grounded&&page==Page.Restoring)Close();
+                return;
+            }
             if(P.Active){
                 if(page==Page.Off&&rescue&&rescue.Hint!=lastHint){lastHint=rescue.Hint;if(!string.IsNullOrEmpty(lastHint))R164Race.Toast(lastHint);}
                 if(page==Page.Waiting&&P.Ready)Close();
+                if(page==Page.Segment&&R199SandRace.Racing&&R199SandRace.Resolve())Paint();
                 if((P.Failed||P.Completed)&&!resultsShown){
                     resultsShown=true;Switch(Page.Segment);
                 }
@@ -276,7 +298,7 @@ namespace VRRacing.Desktop
         bool resultsShown;
         void Update(){
             if(!ready||(!hall&&!race))return;
-            TickDevices198();
+            TickDevices198();TickProfiles199();
             if(hall&&page!=Page.Off&&!hall.Eye)return;
             if(race)TrackRun();
             if(page==Page.Transfer&&!Warp.Busy){
@@ -328,6 +350,7 @@ namespace VRRacing.Desktop
             bool confirm=W.Confirm||(ok&&!oldA)||(k!=null&&(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame))||
                 (pad!=null&&pad.buttonSouth.wasPressedThisFrame);
             oldA=ok;oldB=cancel;oldMenu=menu;
+            if(page==Page.Restoring)return;
             if(Time.frameCount<=blockFor||page==Page.Waiting||page==Page.Transfer)return;
             if(page==Page.Off){
                 xr=IsVR;
@@ -398,14 +421,14 @@ namespace VRRacing.Desktop
             int dy=0,dx=0;
             if(nav){if(Mathf.Abs(axis.x)>Mathf.Abs(axis.y))dx=axis.x>0?1:-1;else dy=axis.y>0?-1:1;}
             if(k!=null){
-                if(k.upArrowKey.wasPressedThisFrame||k.wKey.wasPressedThisFrame)dy=-1;
-                if(k.downArrowKey.wasPressedThisFrame||k.sKey.wasPressedThisFrame)dy=1;
-                if(k.leftArrowKey.wasPressedThisFrame||k.aKey.wasPressedThisFrame)dx=-1;
-                if(k.rightArrowKey.wasPressedThisFrame||k.dKey.wasPressedThisFrame)dx=1;
+                if(k.upArrowKey.wasPressedThisFrame||page!=Page.DriverName&&k.wKey.wasPressedThisFrame)dy=-1;
+                if(k.downArrowKey.wasPressedThisFrame||page!=Page.DriverName&&k.sKey.wasPressedThisFrame)dy=1;
+                if(k.leftArrowKey.wasPressedThisFrame||page!=Page.DriverName&&k.aKey.wasPressedThisFrame)dx=-1;
+                if(k.rightArrowKey.wasPressedThisFrame||page!=Page.DriverName&&k.dKey.wasPressedThisFrame)dx=1;
             }
             if(W.Y!=0)dy=W.Y;
             if(W.X!=0)dx=W.X;
-            if(page==Page.Home||page==Page.Cars){
+            if((page==Page.Home||page==Page.Cars)&&!R199Resume.Pending){
                 if(W.Turn!=0)dx=W.Turn;
                 if(W.Next||W.Prev)dx=W.Next?1:-1;
             }

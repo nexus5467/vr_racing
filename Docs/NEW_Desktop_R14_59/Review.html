@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>决胜浮岛 · NEW R14.59</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07121b;color:#eef6f7;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:0 5.2%}nav,footer,section,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:24px 0;border-bottom:1px solid #243542}.logo{font:bold italic 25px Arial;color:white}.logo i{display:inline-block;width:7px;background:#71f8d3;height:20px;box-shadow:11px 0 #71f8d3,22px 0 #71f8d3;transform:skewX(-20deg);margin:0 35px 0 6px}
+a{color:#8cecd8;text-decoration:none;border-bottom:1px solid #30595e}a:hover{color:white}a:focus-visible,button:focus-visible{outline:2px solid #ffbe80;outline-offset:3px}
+header{padding:48px 0 24px;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:28px}h1,h2,p{margin:0}h1{font-size:clamp(38px,5vw,64px);line-height:1.25;letter-spacing:-.04em}
+small{color:#76ebcd;letter-spacing:.15em;font-size:14px;font-weight:600}p,figcaption{color:#afc4ce}section{padding:32px 0 14px;border-top:1px solid #273844}
+h2{font-size:28px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+button{border:1px solid #2d4858;background:#0f2230;color:#cfdae1;padding:10px 19px;cursor:pointer;font:inherit;line-height:1.4;border-radius:4px}
+button:hover{background:#254251}button[aria-pressed=true]{background:#71f8d3;color:#07121b;font-weight:700;border-color:#71f8d3}
+figure{margin:0 0 34px}img{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#13212a;border-radius:7px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:15px 0;font-size:15px}
+#models{display:grid;grid-template-columns:repeat(6,1fr)}#models button{font-size:14px;text-align:left;padding:10px 12px}
+#models span{font-size:12px;opacity:.72;margin-right:8px}
+.band{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 31px}
+.band div{padding:22px;background:#102430;border-top:2px solid #385666}
+.band b{color:#71f8d3;font-size:31px;display:block;margin-bottom:6px}
+.links{display:flex;flex-wrap:wrap;gap:16px}footer{border-top:1px solid #243542;margin-top:35px;padding:24px 0 40px;font-size:14px}
+@media(max-width:760px){header{grid-template-columns:1fr;gap:10px;padding-top:32px}.band,#models{grid-template-columns:1fr 1fr}.band div{padding:15px}.tabs button{font-size:14px;padding:8px 13px}figcaption{flex-wrap:wrap;gap:10px}nav{font-size:14px}.links{gap:10px}}
+
+body{background:radial-gradient(95vw 650px at 90% -5%,#16394a,#07121b)}.kicker{padding-top:8px}
+small{display:block;margin-bottom:8px}h1{margin:4px 0}a{cursor:pointer}.data{padding:24px 0 48px}figure a{border:none}
+.garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:9px;margin-top:16px}
+.garage span{background:#0e2230;border-left:3px solid #34505e;padding:13px 18px;color:#99afbc}
+.garage .on{border-color:#71f8d3;background:#12383c;color:white}.garage small{margin:0 0 7px;letter-spacing:.08em}
+figcaption a{white-space:nowrap}.tabs{margin-top:20px}section h2{margin:0 0 12px}
+.stats{font-weight:600;color:#8cecd8}#lv p{margin-bottom:14px}.strip{background:#102430;border-left:3px solid #ffbd7a;padding:12px 18px;margin:8px 0 36px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:16px}td,th{padding:12px 9px;border-bottom:1px solid #243542}
+td:first-child,th:first-child{text-align:left}th{font-weight:400;color:#afc4ce}button:focus-visible{outline-offset:2px}
+@media(max-width:650px){td,th{font-size:13px;padding:9px 2px}.hide{display:none}.garage{grid-template-columns:1fr 1fr}.garage span{padding:10px}nav{gap:10px}.band b{font-size:26px}section{gap:6px}h1{font-size:35px}}
+
+:root{color-scheme:dark;--warm:#ffc984;--mint:#71f8d3}
+#cup{border-top:1px solid #314452;margin-bottom:2.2rem;background:#0a1924;padding:22px;border-radius:7px}
+#cup .row{padding:0 0 1rem}#cup button{flex:1;min-width:94px}
+#cup tbody tr:first-child td:first-child{color:var(--warm)}#cup .focus{color:var(--mint)}
+#cup tbody td:nth-child(2){text-align:left;font-weight:600}
+#cup .bar{min-width:180px;width:33%}#cup i{display:block;width:var(--pct);height:6px;background:#4b6877;border-radius:3px}
+#cup .focus i{background:var(--mint)}#cup th:nth-child(2){text-align:left}#cup th:last-child{font-weight:bold;color:white}
+#cup b{color:var(--warm)}.label{color:#b0cdd5;letter-spacing:.12em;font:14px 'Segoe UI',sans-serif}
+@media(max-width:660px){#cup{padding:13px}#cup .bar{display:none}#cup .row{gap:6px}#cup button{min-width:30%}}
+</style>
+<main>
+<nav><span class="logo"><i></i>VR RACING</span><span class="links"><a href="#season">锦标赛</a><a href="#resume">续赛</a><a href="#profiles">车手</a><a href="#sand">绯红沙海</a><a href="#xr">模拟 XR</a></span></nav>
+<header><div><small>NEW R14.59　/　新做功能</small><h1>六站决胜浮岛</h1></div>
+<p>在港湾以干地揭幕，穿过微雨、暴雨和城市霓虹，最终在浮岛决出赛季冠军。这里可以逐站重排实跑榜单，查看中途保存后重新发车的过程。</p></header>
+<div class="band"><div><b>3 章</b>每章两站</div><div><b>8 人</b>固定车手阵容</div><div><b>3 份</b>独立车手档案</div><div><b>1 / 4 / 6 / 8</b>沙海参赛规模</div></div>
+<section id="season"><div><small>01　/　SEASON</small><h2>三章六站，逐站争冠</h2><p>从生涯车库进入锦标赛，每一站使用七段全程。八名车手固定参赛，车手积分随换车保留。</p></div></section>
+<div class="tabs" id="seasonTabs" role="group" aria-label="三章六站，逐站争冠"></div>
+<figure><a id="seasonBig"><img id="seasonView" alt="三章六站，逐站争冠"></a><figcaption><span id="seasonNote" aria-live="polite"></span><a id="seasonPic">查看原图 ↗</a></figcaption></figure>
+<div id="cup">
+<div class="row"><h2>逐站重看积分榜</h2><span class="label">自动驾驶测试　/　八车全程</span></div>
+<div id="rounds" class="tabs" role="group" aria-label="选择分站"></div>
+<div class="row"><small id="chapter"></small><span id="headline" aria-live="polite"></span></div>
+<table><thead><tr><th>排名</th><th>车手</th><th>本站</th><th>得分</th><th class="bar"></th><th>总分</th></tr></thead><tbody id="board"></tbody></table>
+<figcaption><span>依次比较总分、各名次获得次数、最近各站排名。未完赛计 0 分。</span><a href="Reports/Season199.csv">查看成绩数据 ↗</a></figcaption></div>
+<section id="resume"><div><small>02　/　RESUME</small><h2>从盘山接着跑</h2><p>暂停时选「保存并返回展厅」。重启后使用同一个车手，主菜单会给出继续入口。</p></div></section>
+<div class="tabs" id="resumeTabs" role="group" aria-label="从盘山接着跑"></div>
+<figure><a id="resumeBig"><img id="resumeView" alt="从盘山接着跑"></a><figcaption><span id="resumeNote" aria-live="polite"></span><a id="resumePic">查看原图 ↗</a></figcaption></figure>
+<p class="strip">每位车手只保留一场可继续的比赛。选择「保存并返回展厅」后可关闭游戏，重新进入时先确认档案，再按「继续比赛」。车辆在同段安全路面静止起步。过门、飞跃和即将冲线时请暂缓保存。</p>
+<section id="profiles"><div><small>03　/　PROFILES</small><h2>三份独立的车手档案</h2><p>第一槽沿用旧数据。档案之间分开保存个人成绩、车辆使用统计、生涯、赛史、续赛和影子。</p></div></section>
+<div class="tabs" id="profilesTabs" role="group" aria-label="三份独立的车手档案"></div>
+<figure><a id="profilesBig"><img id="profilesView" alt="三份独立的车手档案"></a><figcaption><span id="profilesNote" aria-live="polite"></span><a id="profilesPic">查看原图 ↗</a></figcaption></figure>
+<section id="sand"><div><small>04　/　SAND</small><h2>绯红沙海，车群上路</h2><p>独立的 5.20 公里赛道，选择单人争夺最快影子，或选择最多七辆 AI 对手。</p></div></section>
+<div class="tabs" id="sandTabs" role="group" aria-label="绯红沙海，车群上路"></div>
+<figure><a id="sandBig"><img id="sandView" alt="绯红沙海，车群上路"></a><figcaption><span id="sandNote" aria-live="polite"></span><a id="sandPic">查看原图 ↗</a></figcaption></figure>
+<section id="xr"><div><small>05　/　XR</small><h2>模拟 XR 交互检查</h2><p>使用工程内原有模拟座舱检查画布、焦点与射线命中。实体头显、真实方向盘和双眼帧率尚未测量。</p></div></section>
+<div class="tabs" id="xrTabs" role="group" aria-label="模拟 XR 交互检查"></div>
+<figure><a id="xrBig"><img id="xrView" alt="模拟 XR 交互检查"></a><figcaption><span id="xrNote" aria-live="polite"></span><a id="xrPic">查看原图 ↗</a></figcaption></figure>
+<footer><div class="links"><a href="快速上手.txt">快速上手</a><a href="README.md">测试说明</a><a href="Reports/Journey199.csv">功能检查</a><a href="Reports/Continue199.csv">续赛核对</a><a href="Reports/SandResults199.csv">沙海成绩</a><a href="Reports/City199.csv">帧时间</a></div><b>NEW　/　14.59</b></footer>
+</main>
+<script src="Results.js"></script>
+<script>
+const groups=[["season",[["赛程","Schedule","两站一章，干地开赛，再到雨中追逐和城市夜战。"],["第一站","Round1","每位车手按冲线名次获得积分，单站成绩和赛季总分分别展示。"],["第二站后","Board2","第一章结束，选择下一站，或离开后再来。"],["第四站后","Board4","第二章结束，名次相同时先比较夺冠次数。"],["总积分","Board6","浮岛决赛结束后的总积分榜。"],["冠军","Champion","本次自动驾驶赛季的前三名，按实际完赛结果评定。"],["重启领奖","CupCold","重启程序后，仍可回看第一季的颁奖结果。"],["下赛季","NextYear","再次确认后开启下赛季。冠军累计与档案进度保留。"]]],["resume",[["暂停","Pause","车辆接地、离开传送门并且未到冲线区域时可以保存。"],["确认存档","Suspend","每个档案有一个续赛位置，保存前需要再次确认。"],["继续比赛","ContinueHome","关闭程序后再打开，主菜单右侧显示原来的赛段。"],["原始计时","ConfirmResume","核对车辆、天气、时间和里程。"],["盘山出发","Ridge","等轮胎接地，松开油门后再踩下，原有计时、分段成绩和对手进度延续。"],["单次结算","Finish","完成余下赛段，核对赛史、积分、经验和参赛次数都只计一次。"]]],["profiles",[["车手槽","Slots","切换车手无需重启。显示的是测试档案。"],["编辑姓名","Name","支持键盘输入、粘贴中文、屏幕选字和方向盘操作。"],["备份与恢复","Restore","覆盖前先留一份安全备份，恢复后仍可撤销。"],["记住上次选择","ColdProfiles","重启后仍然打开上次的车手档案。"]]],["sand",[["八车发车","SandStart","沙海专属起跑阵型和倒数。"],["四车竞速","SandFour","四车，轻松难度。"],["六车竞速","SandSix","六车，标准难度。"],["八车结算","SandEight","玩家经过终点后锁定名次，等余车完成后显示排名榜。"],["追赶影子","SandGhost","同车、同天气第二次挑战自己的完整轨迹。"],["刷新成绩","SandReplay","更快的有效计时才会更新影子。读档续赛不会覆盖完整轨迹。"],["重新接管","Frozen","八车竞速中途保存后重启，在峡谷恢复车群，等待玩家重新给油。"]]],["xr",[["档案","XRProfiles","三辆车分别测试了从主页选中档案入口。"],["车手名","XRName","可以通过菜单焦点操作姓名编辑。"],["锦标赛","XRSeason","从生涯页查看赛季日历。"],["积分榜","XRPoints","验证世界空间画布下的榜单选择与返回。"],["沙海","XRSand","从单人计时切换为四、六、八车竞速。"]]]];
+const $=id=>document.getElementById(id);
+function tabs(id,choices,pick){
+ const panel=$(id);
+ const buttons=choices.map((title,i)=>{
+  const btn=document.createElement("button");btn.type="button";btn.textContent=title;
+  btn.onclick=()=>{buttons.forEach((b,k)=>b.setAttribute("aria-pressed",String(i===k)));pick(i)};
+  panel.append(btn);return btn;
+ });
+ buttons[0].click();
+}
+for(const [id,all] of groups){
+ tabs(id+'Tabs',all.map(x=>x[0]),i=>{
+  const [title,file,note]=all[i],src='Frames/'+file+'.jpg';
+  $(id+'Big').href=$(id+'Pic').href=src;$(id+'View').src=src;$(id+'View').alt=title;$(id+'Note').textContent=note;
+ });
+}
+
+const awards=[0,25,18,15,12,10,8,6,4,0];
+tabs("rounds",cup199.rounds.map(r=>r[1]),n=>{
+ const r=cup199.rounds[n],places=r.slice(3,11),points=r.slice(11,19),order=r.slice(19);
+ const list=$("board");list.replaceChildren();
+ $("chapter").textContent=['初出港湾','穿越风雨','巅峰对决'][Math.floor(n/2)]+'　/　第 '+(n+1)+' 站';
+ $("headline").textContent=(n===5?'赛季冠军　':'暂列第一　')+cup199.drivers[order[0]]+'　'+points[order[0]]+' 分';
+ order.forEach((car,ix)=>{
+  const tr=document.createElement('tr');if(car===0)tr.className='focus';
+  const place=places[car];
+  for(const label of [ix+1,cup199.drivers[car],place===9?'未完赛':'P'+place,'+'+awards[place],null,points[car]]){
+   const td=document.createElement('td');
+   if(label===null){td.className="bar";let level=document.createElement('i');level.style.setProperty('--pct',100*points[car]/Math.max(1,points[order[0]])+'%');td.append(level)}
+   else td.textContent=label;
+   tr.append(td);
+  }
+  list.append(tr);
+ });
+});
+$("rounds").lastElementChild.click();
+</script></html>

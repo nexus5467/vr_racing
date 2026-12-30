@@ -20,6 +20,7 @@ namespace VRRacing.Desktop
         internal static string TestDirectory;
         static bool loaded;
         static int regularMode;
+        internal static int Regular199=>R196Practice.Active?regularMode:Mode;
         internal static void BeginPractice(int stage){
             if(!R196Practice.Active)regularMode=Mode;
             R196Practice.Stage=stage;Mode=3;
@@ -46,7 +47,7 @@ namespace VRRacing.Desktop
             Field=8;Difficulty=Contact=1;Mode=Weather=Car=0;
             Finishes=Wins=Longest=LastCar=LastMode=LastPosition=LastPoints=0;LastSeconds=0;
         }
-        static string Folder=>Testing?TestDirectory:Path.Combine(Application.persistentDataPath,"Career");
+        static string Folder=>R199Profiles.Root;
         static bool Read(string file){
             try{
                 if(!File.Exists(file)||new FileInfo(file).Length>16384)return false;
@@ -61,6 +62,11 @@ namespace VRRacing.Desktop
                 LastMode=a.lastMode;LastPosition=a.lastPosition;LastSeconds=a.lastSeconds;LastPoints=a.lastPoints;
                 return true;
             }catch(Exception){return false;}
+        }
+        internal static void SwitchSlot199(){
+            loaded=Guided=Recovered=Failed=Restored=false;
+            Mode=Car=regularMode=Finishes=Wins=Longest=LastCar=LastMode=LastPosition=LastPoints=0;
+            LastSeconds=0;EndPractice();Load();Configured=true;Blocked=true;
         }
         internal static void Load(){
             if(loaded||!Enabled)return;

@@ -1076,10 +1076,51 @@ namespace VRRacing.Desktop
             }
         }
 
+        // Re-form at rest, with the original time gaps expressed in road metres.
+        bool staged199;
+        internal R199Resume.Pack[] Save199(){
+            if(!ThroughRace||!Running)return null;
+            var data=new R199Resume.Pack[field];
+            for(int i=0;i<field;i++){
+                var a=cars[i];if(a.finished||a.portal||a.air)return null;
+                data[i]=new R199Resume.Pack{distance=CourseMetres(i),offset=a.lateral,lane=a.lane,right=a.alternate};
+            }
+            return data;
+        }
+        void Place199(Vector3 local){
+            var x=R199Resume.Data;
+            if(Running)StopRace();
+            float at=R164Course.PlayerMetres;
+            SetGrid(at,local);
+            PlayerProgress=at-Cloud-Survey(at-Cloud);
+            for(int i=0;i<field;i++){
+                var a=cars[i];var item=x.pack[i];
+                float gap=item.distance-x.station;
+                float next=Mathf.Clamp(at+gap,2.6f,R164Course.Finish-1);
+                float side=item.offset;
+                if(Mathf.Abs(gap)<6&&Mathf.Abs(side)<3.3f)
+                    side=(side<0?-1:1)*3.75f;
+                for(int turn=0;turn<field;turn++){
+                    bool blocked=false;
+                    for(int j=0;j<i;j++)if(Mathf.Abs(next-CourseMetres(j))<5.5f&&Mathf.Abs(side-cars[j].lateral)<2.5f){blocked=true;break;}
+                    if(!blocked)break;
+                    next=Mathf.Clamp(next+(gap>=0?5.8f:-5.8f),2.6f,R164Course.Finish-1);
+                }
+                a.s=next-Cloud-Survey(next-Cloud);
+                a.lane=a.startLane=item.lane;a.alternate=item.right;a.speed=0;a.lateral=side;
+                Travel(a,local,0,0);
+            }
+            Position=x.position;touchCooldown=rubCooldown=2f;staged199=true;
+        }
         bool DriveCourse(R161Flight ride,Vector3 local){
             if(!R164Course.Ready)return false;
             float metres=R164Course.PlayerMetres;
             bool active=R164Course.Active;
+            if(R199Resume.Pending){
+                if(R199Resume.Grounded&&!staged199)Place199(local);
+                return true;
+            }
+            if(R199Resume.Resumed&&!staged199)Place199(local);
             // A direct finale test or a manual warp into the finale keeps
             // the original R162 grid. A real rift skips only 128 metres.
             bool finale=local.z>30&&Mathf.Abs(local.x)<1700&&local.y> -125&&local.y<1700;
