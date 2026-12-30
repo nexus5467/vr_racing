@@ -164,7 +164,7 @@ namespace VRRacing.Desktop
             T(hall?"港湾车展":P.Active?"分段练习":R195Event.ModeName(S.Mode),337,35,180,42,20,Pale);
             string a=S.Failed||J.Failed?"存档未写入":S.Restored?"已从备份恢复":S.Finishes+" 次完赛";
             Q(1170,32,365,50,Void,0,Plate);
-            T(a+"     /     "+(xr?"VR":"PC")+"    14.57",1150,34,361,44,18,S.Failed?Sand:Pale,true,R);
+            T(a+"     /     "+(xr?"VR":"PC")+"    14.58",1150,34,361,44,18,S.Failed?Sand:Pale,true,R);
             Q(68,94,1464,1,Line);
         }
         void KeysRow(){
@@ -173,7 +173,7 @@ namespace VRRacing.Desktop
                 "方向键  选择 / 调整       Enter  确认       Esc  返回       鼠标  点击";
             if(W.Connected)help="G923    十字键选择 / 调整     "+W.Value(0)+" 确认     "+W.Value(1)+" 返回     "+W.Value(2)+" 菜单";
             T(help,69,837,1040,42,19,Pale);
-            T(notice??(hall?"HARBOR   /   01":"VR RACING   /   "+R164Race.StageName(race.Stage)),
+            T(notice??(hall?"HARBOR   /   01":"VR RACING   /   "+(R198Desert.Active?"绯红沙海":R164Race.StageName(race.Stage))),
                 955,837,574,42,notice!=null?21:17,notice!=null?Sand:Mint,true,R);
         }
         void Head(string eyebrow,string title,int w=800){
@@ -201,16 +201,16 @@ namespace VRRacing.Desktop
             T("VR RACING",63,150,640,114,95,Chalk,true,TextAnchor.MiddleLeft,true,true);
             T("城市起跑     /     七段赛道     /     浮岛终点",76,256,622,47,22,Pale);
             ButtonAt("开始比赛",ActionId.Start,76,325,496,66,"全程");
-            ButtonAt("赛道选择",ActionId.Routes,76,397,496,60,"分段练习");
+            ButtonAt("赛道选择",ActionId.Routes,76,397,496,60,"练习 · 沙海");
             ButtonAt("漫游展厅",ActionId.Gallery,76,463,496,60);
-            ButtonAt("生涯与挑战",ActionId.Records,76,529,496,60,J.UnlockedCount+" / 8  成就");
+            ButtonAt("生涯与挑战",ActionId.Records,76,529,496,60,J.UnlockedCount+" / "+J.BadgeCount+"  成就");
             ButtonAt("设置中心",ActionId.Options,76,595,496,60);
             ButtonAt("驾驶指南",ActionId.Help,76,661,496,60);
             ButtonAt("退出游戏",ActionId.Exit,76,727,496,60);
             FooterCar();
         }
         void Cars(){
-            Head(P.Active?"分段练习    /    "+R164Race.StageName(P.Stage):"01   /   02       选择车辆",R147Showroom.Names[S.Car],686);
+            Head(P.Active?RouteTitle:R198Campaign.Active?"生涯竞速    /    已解锁车辆":"01   /   02       选择车辆",R147Showroom.Names[S.Car],686);
             T(R147Showroom.Types[S.Car],73,245,630,48,27,Mint,true);
             T(R195Cars.Brief(S.Car),73,313,595,77,26,Chalk,true);
             Q(73,412,563,1,Line);
@@ -221,13 +221,13 @@ namespace VRRacing.Desktop
             ButtonAt("上一辆",ActionId.Prev,959,711,160,62);
             ButtonAt("下一辆",ActionId.Next,1360,711,160,62);
             Q(1120,711,240,62,Plate);T((S.Car+1).ToString("D2")+"    /    12",1120,711,240,62,24,Chalk,true,C,true);
-            T(W.Connected?"拨片选车    "+W.Value(5)+" 改装":"左右切换车辆",987,773,500,38,18,Pale,false,C);
+            T(R198Campaign.Active?"左右切换已解锁车辆":W.Connected?"拨片选车    "+W.Value(5)+" 改装":"左右切换车辆",987,773,500,38,18,Pale,false,C);
         }
         void Grid(){
             Head("02   /   02       "+R147Showroom.Names[S.Car],"赛前设置");
             ButtonAt(xr?"前往车门":"上车出发",ActionId.Drive,76,709,548,77);
             if(P.Active){PracticeGrid();return;}
-            ButtonAt("比赛模式",ActionId.Mode,76,270,548,67,R195Event.ModeName(S.Mode),true);
+            ButtonAt("比赛模式",ActionId.Mode,76,270,548,67,R198Campaign.Active?"生涯竞速":R195Event.ModeName(S.Mode),!R198Campaign.Active);
             ButtonAt("路况天气",ActionId.Weather,76,344,548,67,WeatherNames[S.Weather],true);
             if(S.Mode==0){
                 ButtonAt("参赛车辆",ActionId.Field,76,418,548,67,S.Field+" 辆",true);
@@ -236,15 +236,16 @@ namespace VRRacing.Desktop
             }else if(S.Mode==1){
                 ButtonAt("影子赛车",ActionId.Ghost,76,418,548,67,G.Enabled?"显示":"隐藏",true);
                 float t=G.Preview(S.Car,S.Weather);
-                Q(76,501,548,129,Plate);
-                T(t>0?"最快轨迹    "+TimeText(t):"尚无同车同天气轨迹",101,513,497,52,24,Mint,true);
-                T(G.Enabled?"有效完赛后自动保留最快轨迹。":"隐藏对手后仍会记录本场轨迹。",101,564,489,50,20,Pale);
+                Q(76,569,548,61,Plate);
+                T(t>0?"最快轨迹    "+TimeText(t):"尚无同车同天气轨迹",101,573,497,52,24,Mint,true);
             }else{
                 Q(76,425,548,172,Plate);
                 T("单人路线",108,444,464,45,24,Mint,true);
                 T(S.Mode==3?(xr||W.Connected?"从暂停菜单选择快速传送，无需返回展厅。":"按 F2 选段，或按 1 至 7 直接传送。"):"没有 AI 对手。回到全程竞速时，沿用上次的车数、难度和对抗设置。",108,491,465,85,21,Pale);
             }
-            if(S.Mode<2)ButtonAt("分段纪录",ActionId.Times,1068,139,457,77);
+            if(S.Mode<2)ButtonAt("分段纪录",ActionId.Times,1220,139,305,77);
+            if(S.Mode==0)ButtonAt("发车阵容",ActionId.Lineup,810,139,386,77,S.Field+" 辆");
+            if(S.Mode==1)Opacity198(75,495,548,65);
             T("当前最佳    "+Best(),80,644,550,53,21,Pale);
             if(J.Selected>=0){
                 bool fits=J.Fits(J.Selected);
@@ -301,10 +302,12 @@ namespace VRRacing.Desktop
                 T("自由驾驶和复位后的练习不写入正式纪录。",112,525,1335,46,22,Pale);
             }
             T(J.Selected>=0?"追踪挑战    /    "+J.TaskName(J.Selected)+"      "+J.TaskGoal(J.Selected):"选择一项挑战，在赛前自动匹配比赛模式。",75,632,1380,49,21,Pale);
-            ButtonAt("挑战任务",ActionId.Tasks,76,716,354,72);
-            ButtonAt("成就",ActionId.Badges,446,716,332,72,J.UnlockedCount+" / 8");
-            ButtonAt("车辆统计",ActionId.Stats,794,716,364,72);
-            ButtonAt("返回主菜单",ActionId.Back,1174,716,344,72);
+            ButtonAt("挑战任务",ActionId.Tasks,76,716,231,72);
+            ButtonAt("成就  "+J.UnlockedCount+"/"+J.BadgeCount,ActionId.Badges,319,716,231,72);
+            ButtonAt("车辆统计",ActionId.Stats,562,716,231,72);
+            ButtonAt("赛事历史",ActionId.History,805,716,231,72);
+            ButtonAt("生涯  Lv."+R198Campaign.Level,ActionId.Campaign,1048,716,231,72);
+            ButtonAt("返回主菜单",ActionId.Back,1291,716,231,72);
         }
         void Pause(){
             Head("PAUSED    /    "+(P.Active?"分段练习":R195Event.ModeName(S.Mode)),"已暂停");
@@ -315,16 +318,17 @@ namespace VRRacing.Desktop
             ButtonAt("设置中心",ActionId.Options,76,517,506,58);
             ButtonAt("赛道小地图",ActionId.Map,76,582,506,58,R196Map.Visible?"开":"关",true);
             bool jump=S.Mode==3&&!P.Active&&!race.Finished;
-            bool ghost=S.Mode==1&&!race.Finished;
+            bool ghost=(S.Mode==1||P.Active)&&!R198Desert.Active&&!race.Finished;
             if(jump)ButtonAt("快速传送",ActionId.Jump,76,647,506,58);
             if(ghost)ButtonAt("影子赛车",ActionId.Ghost,76,647,506,58,G.Enabled?"显示":"隐藏",true);
+            Q(736,279,776,402,Plate);
+            if(ghost)Opacity198(786,603,648,63);
             ButtonAt("返回展厅",ActionId.Leave,76,jump||ghost?712:647,506,58);
             T(jump?"传送后车辆停稳，再踩油门继续探索。":"复位后本场转为练习，保留已存纪录。",747,700,766,60,21,Sand);
-            Q(736,279,776,402,Plate);
             T(R147Showroom.Names[S.Car],786,314,687,77,45,Chalk,true);
             T(WeatherNames[S.Weather]+"    /    "+(S.Mode==0?S.Field+" 车竞速":"单人路线"),788,407,682,45,24,Pale);
-            T(R164Race.StageName(race.Stage)+"     ·     "+(race.Progress*.001f).ToString("0.00")+" km",788,470,681,59,29,Mint,true);
-            T(S.Mode==3&&!P.Active?"自由驾驶":TimeText(race.Elapsed),787,541,651,90,58,Chalk,true);
+            T((R198Desert.Active?"绯红沙海":R164Race.StageName(race.Stage))+"     ·     "+(Mathf.Max(0,race.Progress-(R198Desert.Active?R198Desert.StartAt:0))*.001f).ToString("0.00")+" km",788,470,681,59,29,Mint,true);
+            T(S.Mode==3&&!P.Active?"自由驾驶":TimeText(P.Active?P.Elapsed:race.Elapsed),787,535,651,63,48,Chalk,true);
         }
         void Report(){
             bool valid=!race.Practising&&!S.Recovered&&S.Mode!=3;
@@ -353,7 +357,7 @@ namespace VRRacing.Desktop
                 float time=multi?race.StandingTime(i+1):race.Split(i);
                 bool me=multi&&id==-1;
                 string who=multi?(me?"你   /   "+R147Showroom.Names[S.Car]:
-                    id>=0?R147Showroom.Names[Mathf.Clamp(R162Rivals.SlotFor(id),0,11)]:"待确认"):R164Race.StageName(i);
+                    id>=0?R198Drivers.Name(id)+"  ·  "+R147Showroom.Names[Mathf.Clamp(R162Rivals.SlotFor(id),0,11)]:"待确认"):R164Race.StageName(i);
                 if(me)Q(843,y,667,37,Sub);
                 T((i+1).ToString("D2"),858,y,48,37,18,me?Mint:Steel,true);
                 T(who,919,y,366,37,21,me?Mint:Chalk,true);
@@ -365,6 +369,7 @@ namespace VRRacing.Desktop
                 ButtonAt("分段对比",ActionId.Times,446,700,343,78);
                 ButtonAt("再来一局",ActionId.Restart,816,700,343,78);
                 ButtonAt(hud&&hud.Showing?"回到驾驶位":"展示车辆",ActionId.Show,1186,700,332,78);
+                if(multi)ButtonAt("领奖台",ActionId.Podium,1100,148,423,72);
                 return;
             }
             ButtonAt("返回展厅",ActionId.Leave,76,700,425,78);
@@ -400,10 +405,17 @@ namespace VRRacing.Desktop
                 case Page.Tracks:Tracks();break;
                 case Page.Warp:case Page.Transfer:WarpPanel();break;
                 case Page.Times:Comparison();break;
-                case Page.Options:Options();break;
+                case Page.Options:Options();
+                    ButtonAt("设备与校准",ActionId.Devices,936,143,304,69);
+                    ButtonAt("音乐库",ActionId.Library,1255,143,265,69);break;
+                case Page.Library:Library198();break;
+                case Page.Setup:case Page.Calibration:DevicePage198();break;
+                case Page.Campaign:CampaignPage198();break;
+                case Page.Lineup:case Page.Podium:Grid198(page==Page.Podium);break;
+                case Page.History:case Page.Detail:case Page.Records:case Page.RecordChange:HistoryPanel();break;
                 case Page.Display:DisplayCheck();break;
-                case Page.Tasks:Tasks();break;
-                case Page.Badges:Badges();break;
+                case Page.Tasks:Tasks198();break;
+                case Page.Badges:Badges198();break;
                 case Page.Stats:Stats();break;
                 case Page.Waiting:case Page.Segment:Segment();break;
                 case Page.Cars:Cars();break;

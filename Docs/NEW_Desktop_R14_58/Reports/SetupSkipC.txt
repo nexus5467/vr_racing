@@ -1,0 +1,11 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot SetupSkipC testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Setup
+R195 PAGE Setup car=0 mode=0 vr=False
+JOURNEY check=True first boot device selection
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Escape Home received=Home
+JOURNEY check=True setup deferred until next launch
+JOURNEY complete=True assertions=3 failed=0 time=0.97

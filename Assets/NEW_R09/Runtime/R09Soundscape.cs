@@ -153,19 +153,24 @@ namespace VRRacing.Desktop
         int lastTape=1;
         bool focused=true;
         public int TrackIndex {get; private set;}
-        public int TrackCount=>Tracks.Length;
+        R198MusicPlayer localPlayer;
+        public int DisplayTrack=>R198Music.Active?R198Music.Index:TrackIndex;
+        public int TrackCount=>R198Music.Active?R198Music.Count:Tracks.Length;
         public int Revision {get;private set;}
-        public string TrackTitle=>Tracks[TrackIndex];
-        public string TrackStyle=>Styles[TrackIndex];
-        public bool Auto=>TrackIndex==0;
+        public string TrackTitle=>R198Music.Active?System.IO.Path.GetFileNameWithoutExtension(R198Music.Song):Tracks[TrackIndex];
+        public string TrackStyle=>R198Music.Active?R198Music.Label:Styles[TrackIndex];
+        public bool Auto=>R198Music.Active?R198Music.Mode==2:TrackIndex==0;
         public bool PanelOpen {get;private set;}
-        public float TrackSeconds=>deck[TrackIndex]?deck[TrackIndex].time:0;
-        public float TrackDuration=>deck[TrackIndex]&&deck[TrackIndex].clip?deck[TrackIndex].clip.length:0;
+        public float TrackSeconds=>R198Music.Active&&localPlayer?localPlayer.Seconds:deck[TrackIndex]?deck[TrackIndex].time:0;
+        public float TrackDuration=>R198Music.Active&&localPlayer?localPlayer.Duration:deck[TrackIndex]&&deck[TrackIndex].clip?deck[TrackIndex].clip.length:0;
         public float Progress=>TrackDuration>0?Mathf.Clamp01(TrackSeconds/TrackDuration):0;
-        public void NextTrack()=>SelectTrack(TrackIndex+1);
-        public void PreviousTrack()=>SelectTrack(TrackIndex-1);
+        public void NextTrack(){if(R198Music.Active){R198Music.Advance(1);SetMusic(true);Revision++;}else SelectTrack(TrackIndex+1);}
+        public void PreviousTrack(){if(R198Music.Active){R198Music.Advance(-1);SetMusic(true);Revision++;}else SelectTrack(TrackIndex-1);}
         public void TogglePower()=>SetMusic(!MusicOn);
-        public void ToggleAuto()=>SelectTrack(Auto?lastTape:0);
+        public void ToggleAuto(){
+            if(R198Music.Active){R198Music.Edit(4,Auto?1:R198Music.Mode==1?1:-1,0);Revision++;}
+            else SelectTrack(Auto?lastTape:0);
+        }
         public void TogglePanel(){
             PanelOpen=!PanelOpen;
             if(PanelOpen)panel=false;
@@ -178,7 +183,8 @@ namespace VRRacing.Desktop
             Revision++;
         }
         public void SelectTrack(int index){
-            int i=(index%TrackCount+TrackCount)%TrackCount;
+            if(R198Music.Active)R198Music.Edit(0,1,0);
+            int i=(index%Tracks.Length+Tracks.Length)%Tracks.Length;
             if(started&&!deck[i])i=0;
             if(i!=TrackIndex){
                 TrackIndex=i;
@@ -202,12 +208,16 @@ namespace VRRacing.Desktop
                 filter.lowpassResonanceQ=1;filter.cutoffFrequency=19000;filter.enabled=false;
                 speakerFilters[k]=filter;
             }
-            TrackIndex=R195Session.Testing?0:Mathf.Clamp(PlayerPrefs.GetInt(Pref+"track",0),0,TrackCount-1);
+            TrackIndex=R195Session.Testing?0:Mathf.Clamp(PlayerPrefs.GetInt(Pref+"track",0),0,Tracks.Length-1);
             if(!deck[TrackIndex])TrackIndex=0;
-            if(!Auto)lastTape=TrackIndex;
+            if(TrackIndex!=0)lastTape=TrackIndex;
+            R198Music.Load();
+            var target=new GameObject("Local radio");
+            target.transform.SetParent(transform,false);
+            localPlayer=target.AddComponent<R198MusicPlayer>();
             // Load the deck now, but leave it stopped until the ignition sequence
             // turns the radio on. A direct race launch retains the original clock.
-            if(MusicOn&&!AudioListener.pause&&R148Drive.RadioLevel>0)StartChannel(TrackIndex);
+            if(!R198Music.Active&&MusicOn&&!AudioListener.pause&&R148Drive.RadioLevel>0)StartChannel(TrackIndex);
             Debug.Log($"R147 radio {TrackTitle} power={MusicOn} lengths={Score[0].clip.length:F1}/{(deck[1]?deck[1].clip.length:0):F1}/{(deck[2]?deck[2].clip.length:0):F1}/{(deck[3]?deck[3].clip.length:0):F1}");
         }
         void StartChannel(int index){
@@ -221,8 +231,8 @@ namespace VRRacing.Desktop
         }
         void MixRadio(float dt){
             float power=Mathf.Clamp01(R148Drive.RadioLevel);
-            if(power<=0)return;
-            if(MusicOn)StartChannel(TrackIndex);
+            if(power<=0){if(localPlayer)localPlayer.Mix(false,0,exterior,dt);return;}
+            if(!R198Music.Active&&MusicOn)StartChannel(TrackIndex);
             // A normalised crossfade also bounds the sum when keys repeat.
             float blend=1-Mathf.Exp(-dt*(MusicOn?4.4f:13));
             // Outside the car the cabin attenuates the stereo, leaving engine and road FX intact.
@@ -235,9 +245,10 @@ namespace VRRacing.Desktop
                 }
             }
             float level=power*music*(1-Duck*.84f)*(1-exterior*.57f);
+            if(localPlayer)localPlayer.Mix(MusicOn,level,exterior,dt);
             for(int i=0;i<deck.Length;i++){
                 if(!running[i])continue;
-                float target=MusicOn&&i==TrackIndex?1:0;
+                float target=!R198Music.Active&&MusicOn&&i==TrackIndex?1:0;
                 fader[i]=Mathf.Lerp(fader[i],target,blend);
                 bool silent=target==0&&fader[i]<.002f;
                 if(silent)fader[i]=0;

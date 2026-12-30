@@ -66,7 +66,7 @@ namespace VRRacing
         public int LowSpeedSubsteps => lowSpeedSubsteps;
         public int HighSpeedSubsteps => highSpeedSubsteps;
         public float FixedTimestep => fixedTimestep;
-        public SteeringRange SteeringRange => steeringRange;
+        public SteeringRange SteeringRange => (SteeringRange)SteeringRangeDegrees;
         public float VisualSteerWheelAngle => SteeringRangeDegrees * 0.5f;
         public bool VrEnabled => vrEnabled;
         public TiltTransferLevel TiltTransfer => tiltTransfer;
@@ -78,6 +78,6 @@ namespace VRRacing
         public bool FfbEnabled => ffbEnabled;
         public float FfbGain => ffbGain;
 
-        public int SteeringRangeDegrees => (int)steeringRange;
+        public int SteeringRangeDegrees => Desktop.R198Devices.RangeOr((int)steeringRange);
     }
 }

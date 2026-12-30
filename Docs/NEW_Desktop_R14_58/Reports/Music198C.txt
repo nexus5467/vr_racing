@@ -1,0 +1,36 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Music198C testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Options car=0 mode=0 vr=False
+JOURNEY check=True Enter Options received=Options
+R195 PAGE Library car=0 mode=0 vr=False
+JOURNEY check=True Enter Library received=Library
+JOURNEY check=True local-only playlist scan
+JOURNEY check=True remove
+JOURNEY check=True gain repeat add
+R195 PAGE Options car=0 mode=0 vr=False
+JOURNEY check=True Escape Options received=Options
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Escape Home received=Home
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+R170 ENTER seconds=6.696 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.011 sinceBoard=7.902
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.800 sinceBoard=8.695
+R148 ignition t=0.919
+JOURNEY check=True local audio after ignition
+JOURNEY check=True local next Alpha 1
+R148 ready slot=0 engine=True rpm=700 t=3.946
+JOURNEY check=True local previous
+JOURNEY check=True natural end
+JOURNEY check=True restore default deck
+JOURNEY check=True race on disk before quitting in motion
+JOURNEY complete=True assertions=16 failed=0 time=24.28
+R198 HISTORY status=Interrupted mode=0 course=-1 stage=0 slot=0 seconds=0.727 saved=True

@@ -1,0 +1,96 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Practice5C testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Tracks car=0 mode=0 vr=False
+JOURNEY check=True Enter Tracks received=Tracks
+R195 PAGE Cars car=0 mode=3 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True selected segment 5
+R195 PAGE Grid car=0 mode=3 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True practice hide
+JOURNEY check=True practice opacity step
+JOURNEY check=True practice opacity restored
+R195 PAGE Guide car=0 mode=3 vr=False
+JOURNEY check=True practice first run guide
+R170 ENTER seconds=6.691 resources=6 read=402474772
+R195 PAGE Waiting car=0 mode=3 vr=False
+R164 grid owned by full-course race or solo mode
+R197 GHOST grid leg=5 slot=0 weather=0 best=-1.000 playback=0 backup=False shell=0
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.033 sinceBoard=7.823
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.870 sinceBoard=8.663
+R148 ignition t=0.946
+R196 PRACTICE ready stage=5 start=13304.00 actual=13304.00 end=18040.00
+R148 ready slot=0 engine=True rpm=700 t=3.946
+JOURNEY check=True practice ready stage=5 attempt=0 scene=RaceTest_NewTrack_2500 page=Off actual=13304.00
+JOURNEY check=True practice grid metres=13304.00 target=13304.00 end=18040.00
+JOURNEY check=True practice interlock solo car=0 mode=3 slot=0 weather=0
+JOURNEY check=True legacy city opponents inactive
+JOURNEY check=True route index=6652
+JOURNEY check=True reference waits for start
+JOURNEY ROAD stage=5 at=8 v=0.0 step=0 practice=True
+JOURNEY check=True same frame launch
+JOURNEY check=True practice map 7
+JOURNEY ROAD stage=5 at=2786 v=39.0 step=1500 practice=True
+R197 GHOST saved=True leg=5 slot=0 weather=0 seconds=124.813 count=1250
+R196 PRACTICE complete stage=5 actual=18041.44 end=18040.00 seconds=124.813
+R198 HISTORY status=Practice mode=3 course=5 stage=5 slot=0 seconds=124.813 saved=True
+R195 PAGE Segment car=0 mode=3 vr=False
+JOURNEY check=True practice result stage=5 metre=18041.44 seconds=124.813 ticks=2517 page=Segment
+JOURNEY check=True interpolated practice finish
+JOURNEY check=True no full race finish or parking
+JOURNEY check=True unchanged record mode 0
+JOURNEY check=True unchanged record mode 1
+JOURNEY check=True unchanged record mode 2
+JOURNEY check=True local map on split
+JOURNEY check=True isolated trial weather vehicle segment
+JOURNEY check=True practice trajectory saved 首条影子已保存
+JOURNEY check=True segment time on disk
+R170 ENTER seconds=0.000 resources=0 read=0
+R195 RELOAD scene=RaceTest_NewTrack_2500 car=0 mode=3 configured=True
+R195 PAGE Waiting car=0 mode=3 vr=False
+R164 grid owned by full-course race or solo mode
+R197 GHOST grid leg=5 slot=0 weather=0 best=124.813 playback=1250 backup=False shell=2909
+R170 STREAM scene=Bridge_Standalone ignition=False clock=3.946 sinceBoard=0.891
+R170 STREAM scene=Ocean_Tunnel_Track ignition=False clock=3.946 sinceBoard=1.575
+R196 PRACTICE ready stage=5 start=13304.00 actual=13304.00 end=18040.00
+JOURNEY check=True practice ready stage=5 attempt=1 scene=RaceTest_NewTrack_2500 page=Off actual=13304.00
+JOURNEY check=True practice grid metres=13304.00 target=13304.00 end=18040.00
+JOURNEY check=True practice interlock solo car=0 mode=3 slot=0 weather=0
+JOURNEY check=True legacy city opponents inactive
+JOURNEY check=True route index=6652
+JOURNEY check=True reference waits for start
+JOURNEY check=True loaded previous practice reference
+JOURNEY ROAD stage=5 at=8 v=0.4 step=0 practice=True
+JOURNEY check=True same frame launch
+JOURNEY check=True opacity zero keeps timing t=3.6 s=13313.75 visible=False compare=True
+R195 PAGE Pause car=0 mode=3 vr=False
+JOURNEY check=True Escape Pause received=Pause
+JOURNEY check=True paused practice clock and capture
+JOURNEY check=True Escape Off received=Off
+JOURNEY ROAD stage=5 at=2694 v=39.0 step=1500 practice=True
+R196 PRACTICE complete stage=5 actual=18041.20 end=18040.00 seconds=126.669
+R198 HISTORY status=Practice mode=3 course=5 stage=5 slot=0 seconds=126.669 saved=True
+R195 PAGE Segment car=0 mode=3 vr=False
+JOURNEY check=True practice result stage=5 metre=18041.20 seconds=126.669 ticks=2564 page=Segment
+JOURNEY check=True interpolated practice finish
+JOURNEY check=True no full race finish or parking
+JOURNEY check=True unchanged record mode 0
+JOURNEY check=True unchanged record mode 1
+JOURNEY check=True unchanged record mode 2
+JOURNEY check=True local map on split
+JOURNEY check=True isolated trial weather vehicle segment
+JOURNEY check=True practice playback visible=2469 compare=2468 wrong=0
+JOURNEY check=True sector matched delta 1.856171
+JOURNEY check=True faster only comparison 保留原影子
+JOURNEY check=True slower practice keeps original
+JOURNEY check=True segment time on disk
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=3 configured=False
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True practice returned to regular menu mode=0
+JOURNEY complete=True assertions=53 failed=0 time=23.39

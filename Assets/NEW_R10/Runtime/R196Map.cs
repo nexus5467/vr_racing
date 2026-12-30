@@ -58,7 +58,7 @@ namespace VRRacing.Desktop
             if(!race||!shader||!roster||!view){enabled=false;return;}
             ink=new Material(shader);
             font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei UI","Microsoft YaHei","SimHei","Arial"},20);
-            if(font&&font.dynamic)font.RequestCharactersInTexture("0123456789%/城市盘山石林山口大桥海底终章分流浮岛岔路",16);
+            if(font&&font.dynamic)font.RequestCharactersInTexture("0123456789%/城市盘山石林山口大桥海底终章分流浮岛岔路绯红沙海",16);
             root=Box("R196 route",transform,Width,Height+Header);
             canvas=root.gameObject.AddComponent<Canvas>();
             canvas.enabled=false;
@@ -75,7 +75,7 @@ namespace VRRacing.Desktop
                 dots[i]=Marker(map,false);
                 dots[i].gameObject.SetActive(false);
             }
-            if(race.EventMode==1){
+            if(!R198Desert.Active&&(race.EventMode==1||R196Practice.Active)){
                 ghost=Marker(map,false);
                 ghost.GetComponent<RawImage>().uvRect=new Rect(2f/3,0,1f/3,1);
                 ghost.GetComponent<RawImage>().color=new Color32(80,255,240,255);
@@ -246,7 +246,7 @@ namespace VRRacing.Desktop
             ChartId=chart;
             nextPin=0;percent=-1;
             string name=chart==OceanFork?"海底分流":chart==IslandFork?"浮岛岔路":R164Race.StageName(stage);
-            title.text="0"+(stage+1)+"  /  "+name;
+            title.text=R198Desert.Active?"绯红沙海":"0"+(stage+1)+"  /  "+name;
             if(chart==OceanFork){start=Fork-180;end=Join+120;}
             if(chart==IslandFork){start=R161Isles.StartZ-80;end=R161Isles.EndZ+60;}
             // Do not sample the first point on the far side of a portal.

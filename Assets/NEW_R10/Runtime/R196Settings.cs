@@ -42,6 +42,8 @@ namespace VRRacing.Desktop
             public int master=100,music=51,ambience=43,fx=53;
             public int steer=100,centre=100,dead,ride=1,shade=2;
             public Key[] keys=(Key[])Standard.Clone();
+            // NEW R14.58. A missing controller value means an existing pre-58 profile.
+            public R198Devices.Profile controller;
             public string end="settings";
             public Data Copy(){
                 var copy=(Data)MemberwiseClone();
@@ -79,7 +81,7 @@ namespace VRRacing.Desktop
         static bool showroom;
         internal static bool ReleaseWheel {
             get{
-                if(S.Consumes||Time.timeScale<=0f||R148Drive.Starting)return true;
+                if(S.Consumes||Time.timeScale<=0f||R148Drive.Starting||R198Devices.KeysOnly)return true;
                 var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
                 if(scene.handle!=forceScene){
                     forceScene=scene.handle;
@@ -159,6 +161,42 @@ namespace VRRacing.Desktop
                 Debug.LogWarning("R196 settings write "+e.GetType().Name);
             }
         }
+        internal static R198Devices.Profile Controller198=>live.controller;
+        internal static int Preset198{
+            get{
+                // Derive the label from live values, so changing one slider through
+                // the detailed settings never leaves a misleading preset badge.
+                var probe=live.Copy();
+                for(int i=1;i<=4;i++){
+                    SetController198(probe,live.controller,i);
+                    if(live.steer==probe.steer&&live.centre==probe.centre&&live.dead==probe.dead&&
+                       live.ride==probe.ride&&live.shade==probe.shade)return i;
+                }
+                return 0;
+            }
+        }
+        static void SetController198(Data a,R198Devices.Profile device,int assist){
+            a.controller=device;
+            switch(assist){
+                case 1:a.steer=80;a.centre=110;a.dead=3;a.ride=2;a.shade=2;break;
+                case 2:a.steer=100;a.centre=100;a.dead=0;a.ride=1;a.shade=2;break;
+                case 3:a.steer=85;a.centre=105;a.dead=2;a.ride=2;a.shade=3;break;
+                case 4:a.steer=110;a.centre=105;a.dead=1;a.ride=1;a.shade=1;break;
+            }
+        }
+        // Commit only this page. Unrelated unsaved screen or key edits stay in the draft.
+        internal static bool CommitController198(R198Devices.Profile device,int assist){
+            if(!Active||!device.Valid||Confirming||Capturing)return false;
+            var previous=live;
+            live=previous.Copy();
+            SetController198(live,device,assist);
+            Persist();
+            if(!Saved){live=previous;return false;}
+            if(draft!=null)SetController198(draft,device,assist);
+            if(assist!=0&&R161Flight.Current)R161Flight.Current.Choose(Ride,false);
+            Status="设备与驾驶辅助已保存";
+            return true;
+        }
         internal static void Shortcut(bool headset,int quality,int pace,int ride){
             if(!Active)return;
             Legacy(live);
@@ -224,6 +262,7 @@ namespace VRRacing.Desktop
                 if(a!=null)Status="已恢复设置备份";
             }
             live=a??initial.Copy();
+            if(!live.controller.Valid)live.controller=default;
             Legacy(live);
             string[] args=Environment.GetCommandLineArgs();
             int i=Array.IndexOf(args,"-raceFps");

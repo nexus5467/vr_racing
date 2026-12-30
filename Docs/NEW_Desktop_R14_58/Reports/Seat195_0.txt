@@ -1,0 +1,322 @@
+R176 Hide 512x512 linear shared
+R174 812 lock seated 231 vertices
+R175 Crystal covers=True source=330/329 windscreen=True
+R174 812 R174Studio vertices=107433 triangles=202316
+R176 Coach slot=9 gallery=True faces=5964 anchorMM=0.062
+R177 panel PG86_Body gallery=True moved=771 normals=763 anchors=791/875
+R175 Coach PG86_Bumper_B_1 moved=321 normals=310 total=848 adjustedBase=68 maxMM=4.9311 frozen=10 limited=0
+R175 Coach PG86_Bumper_F_2 moved=652 normals=538 total=2311 adjustedBase=0 maxMM=0.0005 frozen=0 limited=0
+R175 Coach PG86_Hood_2 moved=172 normals=170 total=793 adjustedBase=0 maxMM=0.0112 frozen=0 limited=0
+R177 panel PG86_Trunk gallery=True moved=456 normals=462 anchors=526/526
+R175 Coach PG86_Wing_L moved=185 normals=179 total=592 adjustedBase=20 maxMM=6.3235 frozen=6 limited=0
+R175 Coach PG86_Wing_R moved=187 normals=181 total=588 adjustedBase=20 maxMM=6.3108 frozen=6 limited=0
+R177 COACH slot=9 gallery=True panels=2 moved=1227 normals=1225 cabin=3376
+R176 Coach slot=10 gallery=True faces=3892 anchorMM=0.001
+R177 panel G34_Body gallery=True moved=751 normals=753 anchors=787/863
+R177 panel G34_Bumper_B_3 gallery=True moved=551 normals=515 anchors=607/613
+R177 panel G34_Bumper_F_2 gallery=True moved=918 normals=828 anchors=1142/1145
+R177 panel G34_Hood_2 gallery=True moved=156 normals=152 anchors=156/198
+R177 panel G34_Trunk gallery=True moved=311 normals=258 anchors=457/457
+R177 panel G34_Wing_L gallery=True moved=196 normals=187 anchors=197/216
+R177 panel G34_Wing_R gallery=True moved=196 normals=187 anchors=197/216
+R177 COACH slot=10 gallery=True panels=7 moved=3079 normals=2880 cabin=3616
+R176 Coach slot=11 gallery=True faces=4420 anchorMM=0.057
+R177 panel GMS_4x4_Body gallery=True moved=1394 normals=1371 anchors=1529/1776
+R177 panel GMS_4x4_Bumper_Front gallery=True moved=900 normals=922 anchors=924/924
+R177 panel GMS_4x4_Hood gallery=True moved=138 normals=136 anchors=138/138
+R177 panel GMS_4x4_Trunk gallery=True moved=80 normals=123 anchors=201/228
+R177 COACH slot=11 gallery=True panels=4 moved=2512 normals=2552 cabin=2408
+R177 rear ready race=False lamps=28800 aero=51574
+R177 parked ready=12 faces=30354 bytes=355536
+R176 Studio active 192x192x6 batches=7 bay=0
+XRTEST desktop neighbours before VR FFE True
+XRTEST switch desktop updates=1 faces=6 glass=False
+XRTEST initial True
+XRTEST 195 stereo menu True
+XRTEST 196 pointer route hit True
+XRTEST 196 pointer miss True
+XRTEST 195 independent head pose True
+XRTEST 196 XR display guard True
+XRTEST 197 stereo wheel settings True
+XRTEST 198 synthetic session bypasses first boot and releases force True
+XRTEST 198 XR pointer Options hit 13 xy=(1080.00, 176.00) True
+XRTEST 198 stereo device selection True
+XRTEST 198 XR pointer Setup hit 0 xy=(546.00, 300.00) True
+XRTEST 198 XR adjust driving device True
+XRTEST 198 XR pointer Setup hit 2 xy=(312.00, 463.00) True
+XRTEST 198 stereo wheel calibration motor off True
+XRTEST 198 XR pointer Calibration hit 0 xy=(552.00, 294.00) True
+XRTEST 198 XR adjust steering angle True
+XRTEST 198 discard angle True
+XRTEST 198 return without saving XR setup True
+XRTEST 198 XR pointer Options hit 14 xy=(1382.00, 176.00) True
+XRTEST 198 XR music library True
+XRTEST 198 XR library back to options True
+XRTEST 196 XR track selection True
+XRTEST 196 XR task selection True
+XRTEST 198 XR pointer Career hit 3 xy=(919.00, 749.00) True
+XRTEST 198 stereo race history True
+XRTEST 198 XR pointer History hit 0 xy=(381.00, 283.00) True
+XRTEST 198 XR history filtering True
+XRTEST 198 XR pointer History hit 3 xy=(332.00, 744.00) True
+XRTEST 198 stereo personal records True
+XRTEST 198 records back to history True
+XRTEST 197 time trial controls True
+XRTEST 197 ghost toggle True
+XRTEST 197 stereo records True
+XRTEST 197 back to home True
+XRTEST 195 back to VR browsing True
+XRTEST 12 hall dyes True
+XRTEST far confirmation ignored True
+XRTEST single 30 degree snap True
+XRTEST near 0 eye=(-2.73, 1.56, -2.83) unlock=0
+XRTEST physical approach True
+XRTEST open workshop True
+XRTEST after switch updates=1 faces=6 glass=False
+XRTEST VR survey disabled True
+XRTEST pinned VR showroom True
+XRTEST VR near geometry True
+XRTEST no forced VR movement True
+XRTEST thumbstick hold one step True
+XRTEST reset preview True
+XRTEST cancel preview True
+XRTEST open and hold True
+XRTEST one dropped sample has no blackout True
+XRTEST tracking loss True
+XRTEST tracking recovery without jump True
+XRTEST cancel and return True
+XRTEST released cancelled rig True
+XRTEST four selections True
+XRTEST confirm without boarding True
+XRTEST paint revision reflected True
+XRTEST R165 hall sources=12 updates=6
+XRTEST second visit True
+XRTEST open courtesy lights in wait True
+XRTEST physical lean True
+R170 BOARD quick=False warm=False
+XRTEST seat centre True
+XRTEST door shut True
+XRTEST door lamp cutoff True
+R170 ENTER seconds=0.483 resources=6 read=0
+R176 Hide 512x512 linear shared
+R178 cabin id=0 controls=198 wheel=13796
+R174 812 lock seated 231 vertices
+R174 812 R174Driver vertices=82852 triangles=153178
+R181 overlap matched=31 inactive=31 checked=216
+R181 shops atlas=1024 rows=14,8,10,7,6,10,9,4 signs=68 parcels=26 addedTriangles=1312
+R179 kerbs=786 drains=33 grips=68 addedTriangles=2720
+R177 City canopy=216 blades=68 uprights=702 faces=39160
+R164 grid owned by full-course race or solo mode
+R177 rear ready race=True lamps=28800 aero=51574
+R179 instruments cabin=0 face=VRRacing/NewR10/Cluster linkage=Paddle maxRPM=7000 nextRPM=6400
+XRTEST configuration carried to grid 1/1/3/2 True
+XRTEST race 812 / V12
+XRTEST retained lean at grid err=2.384186E-07 True
+XRTEST retained yaw at grid True
+XRTEST soft bank 12 to 1.199737 True
+XRTEST bridge assist 12 to 0.2998831 True
+XRTEST style 1 2 3 4 4 812 True
+XRTEST collision cancels provisional style True
+XRTEST no points without new road True
+XRTEST soft angle earns True
+XRTEST combo expiry True
+XRTEST warp cancels style True
+XRTEST no spin or reverse points True
+XRTEST turn head immediate 31 deg True
+XRTEST lean 85mm True
+XRTEST peripheral demand True
+XRTEST 187 fast bend and straight True
+XRTEST 187 symmetric turn load True
+XRTEST 187 loaded bank 12 to 0.5398157 yaw retained True
+XRTEST 187 loaded deck 12 to 0.1349422 True
+XRTEST no straight draw True
+XRTEST turn shader True
+XRTEST mask raster center=1 corner=0.7098039 True
+XRTEST mask clear True
+XRTEST rollout 60 Hz held=0.8080001 brake=0.3215105 steady=0 True
+XRTEST rollout 72 Hz held=0.8083333 brake=0.3215117 steady=0 True
+XRTEST rollout 90 Hz held=0.8079998 brake=0.3215117 steady=0 True
+XRTEST rollout 120 Hz held=0.8080001 brake=0.3215125 steady=0 True
+XRTEST rollout 144 Hz held=0.8083333 brake=0.3215135 steady=0 True
+XRTEST 188 yaw zero crossing 60 Hz road=2.539286 catch=2.257143 entry=1.005 True
+XRTEST 188 steady entry impact skid bypass 60 Hz True
+XRTEST 188 fast turn mask 60 Hz attack=0.5600001 gap=0.9180004 True
+XRTEST 188 yaw zero crossing 72 Hz road=2.539286 catch=2.257143 entry=1.005 True
+XRTEST 188 steady entry impact skid bypass 72 Hz True
+XRTEST 188 fast turn mask 72 Hz attack=0.5444444 gap=0.9183334 True
+XRTEST 188 yaw zero crossing 90 Hz road=2.539286 catch=2.257143 entry=1.005 True
+XRTEST 188 steady entry impact skid bypass 90 Hz True
+XRTEST 188 fast turn mask 90 Hz attack=0.5600001 gap=0.9193328 True
+XRTEST 188 yaw zero crossing 120 Hz road=2.539286 catch=2.257143 entry=1.005 True
+XRTEST 188 steady entry impact skid bypass 120 Hz True
+XRTEST 188 fast turn mask 120 Hz attack=0.5600001 gap=0.9190004 True
+XRTEST 188 yaw zero crossing 144 Hz road=2.539286 catch=2.257143 entry=1.005 True
+XRTEST 188 steady entry impact skid bypass 144 Hz True
+XRTEST 188 fast turn mask 144 Hz attack=0.5444445 gap=0.9191667 True
+XRTEST 189 early opposite lock and wheel 60 Hz True
+XRTEST 189 impact skid low speed bypass 60 Hz True
+XRTEST 189 rising torque 60 Hz zeroStep=12 to 10 peakRad=8.328571 to 7.471569 True
+XRTEST 189 early opposite lock and wheel 72 Hz True
+XRTEST 189 impact skid low speed bypass 72 Hz True
+XRTEST 189 rising torque 72 Hz zeroStep=15 to 12 peakRad=8.328571 to 7.317974 True
+XRTEST 189 early opposite lock and wheel 90 Hz True
+XRTEST 189 impact skid low speed bypass 90 Hz True
+XRTEST 189 rising torque 90 Hz zeroStep=18 to 15 peakRad=8.328571 to 7.164379 True
+XRTEST 189 early opposite lock and wheel 120 Hz True
+XRTEST 189 impact skid low speed bypass 120 Hz True
+XRTEST 189 rising torque 120 Hz zeroStep=24 to 20 peakRad=8.328571 to 7.010786 True
+XRTEST 189 early opposite lock and wheel 144 Hz True
+XRTEST 189 impact skid low speed bypass 144 Hz True
+XRTEST 189 rising torque 144 Hz zeroStep=29 to 24 peakRad=8.328571 to 6.933988 True
+XRTEST 190 wall release 60 Hz integral=0.4899272 True
+XRTEST 190 no conflict or replay 60 Hz True
+XRTEST 190 linked turns 60 Hz min=0.8540012 pitchDps=22 True
+XRTEST 190 long frame 60 Hz mask=0.1202667 True
+XRTEST 190 wall release 72 Hz integral=0.4899635 True
+XRTEST 190 no conflict or replay 72 Hz True
+XRTEST 190 linked turns 72 Hz min=0.8533334 pitchDps=22 True
+XRTEST 190 long frame 72 Hz mask=0.1202667 True
+XRTEST 190 wall release 90 Hz integral=0.4900194 True
+XRTEST 190 no conflict or replay 90 Hz True
+XRTEST 190 linked turns 90 Hz min=0.8539984 pitchDps=22 True
+XRTEST 190 long frame 90 Hz mask=0.1202667 True
+XRTEST 190 wall release 120 Hz integral=0.4899975 True
+XRTEST 190 no conflict or replay 120 Hz True
+XRTEST 190 linked turns 120 Hz min=0.8540012 pitchDps=22.00001 True
+XRTEST 190 long frame 120 Hz mask=0.1202667 True
+XRTEST 190 wall release 144 Hz integral=0.49 True
+XRTEST 190 no conflict or replay 144 Hz True
+XRTEST 190 linked turns 144 Hz min=0.8533334 pitchDps=22 True
+XRTEST 190 long frame 144 Hz mask=0.1202667 True
+XRTEST 191 brake 60 Hz peak=0.46 release=0 True
+XRTEST 191 collision 60 Hz peak=0.4693333 held=0 True
+XRTEST 191 linked 60 Hz mid=0.63 True
+XRTEST 191 pause 60 Hz kink=0.052992 True
+XRTEST 191 brake 72 Hz peak=0.46 release=0 True
+XRTEST 191 collision 72 Hz peak=0.4638887 held=0 True
+XRTEST 191 linked 72 Hz mid=0.63 True
+XRTEST 191 pause 72 Hz kink=0.052992 True
+XRTEST 191 brake 90 Hz peak=0.46 release=0 True
+XRTEST 191 collision 90 Hz peak=0.4681481 held=0 True
+XRTEST 191 linked 90 Hz mid=0.63 True
+XRTEST 191 pause 90 Hz kink=0.052992 True
+XRTEST 191 brake 120 Hz peak=0.46 release=0 True
+XRTEST 191 collision 120 Hz peak=0.4611666 held=0 True
+XRTEST 191 linked 120 Hz mid=0.63 True
+XRTEST 191 pause 120 Hz kink=0.052992 True
+XRTEST 191 brake 144 Hz peak=0.46 release=0 True
+XRTEST 191 collision 144 Hz peak=0.4638891 held=0 True
+XRTEST 191 linked 144 Hz mid=0.63 True
+XRTEST 191 pause 144 Hz kink=0.052992 True
+XRTEST 192 chain 60 Hz min=0.6254323 peak=0.63 True
+XRTEST 192 contact 60 Hz release=0.08233318 True
+XRTEST 192 stable 60 Hz maxStep=0.06000003 True
+XRTEST 192 chain 72 Hz min=0.6254324 peak=0.63 True
+XRTEST 192 contact 72 Hz release=0.08166656 True
+XRTEST 192 stable 72 Hz maxStep=0.05000001 True
+XRTEST 192 chain 90 Hz min=0.6191595 peak=0.63 True
+XRTEST 192 contact 90 Hz release=0.07622267 True
+XRTEST 192 stable 90 Hz maxStep=0.04000002 True
+XRTEST 192 chain 120 Hz min=0.6150895 peak=0.63 True
+XRTEST 192 contact 120 Hz release=0.08133361 True
+XRTEST 192 stable 120 Hz maxStep=0.03000003 True
+XRTEST 192 chain 144 Hz min=0.6171999 peak=0.63 True
+XRTEST 192 contact 144 Hz release=0.08166637 True
+XRTEST 192 stable 144 Hz maxStep=0.02500001 True
+XRTEST 193 drift 60 Hz low=0.93 step=0.05333334 True
+XRTEST 193 impact 60 Hz retain=0.7625002 apex=0.696845 True
+XRTEST 193 reset 60 Hz True
+XRTEST 193 drift 72 Hz low=0.93 step=0.04444447 True
+XRTEST 193 impact 72 Hz retain=0.7699999 apex=0.696845 True
+XRTEST 193 reset 72 Hz True
+XRTEST 193 drift 90 Hz low=0.93 step=0.03555556 True
+XRTEST 193 impact 90 Hz retain=0.7700002 apex=0.696845 True
+XRTEST 193 reset 90 Hz True
+XRTEST 193 drift 120 Hz low=0.93 step=0.02666667 True
+XRTEST 193 impact 120 Hz retain=0.7849998 apex=0.696845 True
+XRTEST 193 reset 120 Hz True
+XRTEST 193 drift 144 Hz low=0.93 step=0.02222225 True
+XRTEST 193 impact 144 Hz retain=0.7887504 apex=0.696845 True
+XRTEST 193 reset 144 Hz True
+XRTEST 193 mirror mounting and override True
+XRTEST 194 crossover 60 Hz base=0.7033331 linked=0.9549053 exit=0 True
+XRTEST 194 unarmed 60 Hz True
+XRTEST 194 hitch expiry 60 Hz True
+XRTEST 194 discontinuity 60 Hz True
+XRTEST 194 crossover 72 Hz base=0.7033333 linked=0.9559789 exit=0 True
+XRTEST 194 unarmed 72 Hz True
+XRTEST 194 hitch expiry 72 Hz True
+XRTEST 194 discontinuity 72 Hz True
+XRTEST 194 crossover 90 Hz base=0.7033337 linked=0.9552823 exit=0 True
+XRTEST 194 unarmed 90 Hz True
+XRTEST 194 hitch expiry 90 Hz True
+XRTEST 194 discontinuity 90 Hz True
+XRTEST 194 crossover 120 Hz base=0.7033331 linked=0.9557225 exit=0 True
+XRTEST 194 unarmed 120 Hz True
+XRTEST 194 hitch expiry 120 Hz True
+XRTEST 194 discontinuity 120 Hz True
+XRTEST 194 crossover 144 Hz base=0.6938896 linked=0.9541996 exit=0 True
+XRTEST 194 unarmed 144 Hz True
+XRTEST 194 hitch expiry 144 Hz True
+XRTEST 194 discontinuity 144 Hz True
+XRTEST gate carry and reverse True
+XRTEST portal overlay True
+XRTEST portal cover 0 luminance=1 True
+XRTEST portal cover 0.18 luminance=0.8901961 True
+XRTEST portal cover 0.38 luminance=0.5137255 True
+XRTEST portal cover 0.56 luminance=0 True
+XRTEST portal cover 0.88 luminance=0 True
+XRTEST portal cover 1 luminance=0 True
+R190 COVER seat=True wait=1.178
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.100 sinceBoard=5.402
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.167 sinceBoard=9.121
+XRTEST startup lock True
+R148 ignition t=0.933
+XRTEST dash True
+R148 ready slot=0 engine=True rpm=700 t=3.967
+XRTEST drive ready True
+XRTEST grid drift=0.0001525879
+XRTEST no late reset True
+XRTEST suspension True
+XRTEST single powertrain True
+XRTEST cabin channels True
+XRTEST road lighting True
+XRTEST shared cabin batches True
+XRTEST full race grid idle True
+XRTEST native initial True
+XRTEST desktop ultra True
+XRTEST quality restored True
+XRTEST stereo score layout True
+XRTEST difficulty long press exactly once True
+XRTEST race starts dry in isolation True
+XRTEST wait for weather chord True
+XRTEST weather chord once 1 True
+XRTEST weather protected 1 True
+XRTEST wait for weather chord True
+XRTEST weather chord once 2 True
+XRTEST weather protected 2 True
+XRTEST glass and film True
+XRTEST wait for weather chord True
+XRTEST weather chord once 3 True
+XRTEST weather protected 3 True
+XRTEST wait for weather chord True
+XRTEST weather chord once 4 True
+XRTEST weather protected 4 True
+XRTEST rain night lit True
+XRTEST wiper rig True
+XRTEST night windows ready True
+XRTEST wait for weather chord True
+XRTEST weather chord once 0 True
+XRTEST weather protected 0 True
+XRTEST bridge and ocean loaded before launch True
+XRTEST four cars switch once True
+XRTEST return to six True
+XRTEST six cars after reselect True
+XRTEST return to eight True
+XRTEST eight grid with PG86 S34 ready True
+XRTEST VR protected on grid True
+XRTEST VR single toggle and protected 0 True
+XRTEST VR single toggle and protected 1 True
+XRTEST VR single toggle and protected 2 True
+XRTEST desktop layout restored True
+XRTEST DONE errors=0 frames=0

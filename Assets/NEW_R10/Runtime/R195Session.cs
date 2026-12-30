@@ -26,7 +26,7 @@ namespace VRRacing.Desktop
         }
         internal static void EndPractice(){
             if(R196Practice.Active)Mode=regularMode;
-            R196Practice.Stage=-1;
+            R196Practice.Stage=-1;R198Desert.Active=false;
         }
 
         [Serializable] sealed class Data {

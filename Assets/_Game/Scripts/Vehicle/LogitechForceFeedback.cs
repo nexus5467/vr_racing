@@ -49,6 +49,7 @@ namespace VRRacing
 
         PG.CarController car;
         bool ready;
+        int requestedRange198;
         bool effectsPlaying;
         bool warnedMissing;
         bool warnedUpdate;
@@ -197,6 +198,7 @@ namespace VRRacing
             // The game owns the steering range: the wheel is set to it so the HID axis spans
             // the configured lock and the in-car wheel turns half the range at full lock.
             int targetRange = Mathf.RoundToInt(wheel != null ? wheel.SteeringRangeDegrees : 360f);
+            requestedRange198 = targetRange;
             bool rangeSet = LogitechGSDK.LogiSetOperatingRange(deviceIndex, targetRange);
             int currentRange = 0;
             bool hasRange = LogitechGSDK.LogiGetOperatingRange(deviceIndex, ref currentRange);
@@ -260,6 +262,13 @@ namespace VRRacing
                 return;
             }
 
+            // NEW R14.58. Reacquire only after leaving the paused calibration UI.
+            if (ready && wheel != null && requestedRange198 != Mathf.RoundToInt(wheel.SteeringRangeDegrees))
+            {
+                if (effectsPlaying) StopEffects();
+                ready = false;
+                nextReadyCheck = 0f;
+            }
             if (!ready)
             {
                 if (Time.unscaledTime < nextReadyCheck)

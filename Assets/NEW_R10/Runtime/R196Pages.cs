@@ -1,4 +1,5 @@
 using UnityEngine;
+using G=VRRacing.Desktop.R197Ghost;
 using P=VRRacing.Desktop.R196Practice;
 using K=VRRacing.Desktop.R196Settings;
 using J=VRRacing.Desktop.R196Career;
@@ -54,8 +55,8 @@ namespace VRRacing.Desktop
             "沿发光路标选左或右支路，两条路线都会汇合。",
             "提前选定浮岛路线，飞跃前回正方向，落地再转向。"
         };
-        internal static string RouteTitle=>P.Active?"分段练习    /    "+R164Race.StageName(P.Stage):"七段全程    /    "+R195Event.ModeName(S.Mode);
-        internal static string Tip=>Tips[P.Active?P.Stage:0];
+        internal static string RouteTitle=>R198Desert.Active?"独立计时    /    绯红沙海":P.Active?"分段练习    /    "+R164Race.StageName(P.Stage):"七段全程    /    "+R195Event.ModeName(S.Mode);
+        internal static string Tip=>R198Desert.Active?DesertTip:Tips[P.Active?P.Stage:0];
         static string LengthText(int n)=>((P.EndFor(n)-P.StartFor(n))*.001f).ToString("0.00")+" km";
         void Options(){
             if(tab==4){WheelBindings();return;}
@@ -90,30 +91,6 @@ namespace VRRacing.Desktop
             ButtonAt("保留",ActionId.Keep,361,512,402,83);
             ButtonAt("还原",ActionId.Undo,846,512,386,83);
         }
-        void Tasks(){
-            Head("CAREER    /    01","挑战任务");
-            for(int i=0;i<J.TaskCount;i++)ButtonAt(J.TaskName(i),ActionId.Pick,76,265+i*67,582,61,
-                i==J.Selected?"追踪中":J.TaskWins(i)>0?"已完成":"未完成",false,i);
-            int id=Mathf.Clamp(focus,0,J.TaskCount-1);
-            Q(706,265,806,396,Plate);Q(706,265,6,396,Mint);
-            T("目标     /     已达成 "+J.TaskWins(id)+" 次",761,298,703,44,22,Mint,true);
-            T(J.TaskGoal(id),760,356,699,110,33,Chalk,true);
-            T("确认后自动匹配模式"+(id==3?"和雨夜天气":"")+"，然后选择车辆。\n复位、自由驾驶和分段练习不计入挑战。",761,491,700,117,22,Pale);
-            ButtonAt("停止追踪",ActionId.Disable,76,713,582,70);
-            ButtonAt("返回生涯",ActionId.Back,1083,713,429,70);
-        }
-        void Badges(){
-            Head("CAREER    /    02","成就    "+J.UnlockedCount+" / "+J.BadgeCount);
-            for(int i=0;i<J.BadgeCount;i++){
-                int x=75+730*(i%2),y=263+(i/2)*107;
-                bool yes=J.Unlocked(i);
-                Q(x,y,706,98,yes?Sub:Plate);Q(x,y,4,98,yes?Sand:Line);
-                T(J.BadgeName(i),x+30,y+5,422,50,26,yes?Sand:Chalk,true);
-                T(yes?"已解锁":"待达成",x+527,y+7,149,45,18,yes?Sand:Steel,true,R);
-                T(J.BadgeGoal(i),x+30,y+51,650,37,20,Pale);
-            }
-            ButtonAt("返回生涯",ActionId.Back,76,713,484,70);
-        }
         void Stats(){
             var a=J.Car(statsSlot);
             Head("CAREER    /    03","车辆使用统计");
@@ -140,6 +117,7 @@ namespace VRRacing.Desktop
             const int steps=80;
             Vector2 min=Vector2.one*float.MaxValue,max=Vector2.one*float.MinValue;
             for(int i=0;i<=steps;i++){
+                if(n==7){var pt=R198Desert.Preview(i/(float)steps);outline[i]=pt;min=Vector2.Min(min,pt);max=Vector2.Max(max,pt);continue;}
                 int offset=4+20*Mathf.RoundToInt(Mathf.Lerp(P.StartFor(n),P.EndFor(n),i/(float)steps)*.5f);
                 var p=new Vector2(System.BitConverter.ToSingle(route,offset),-System.BitConverter.ToSingle(route,offset+8));
                 outline[i]=p;min=Vector2.Min(min,p);max=Vector2.Max(max,p);
@@ -160,14 +138,16 @@ namespace VRRacing.Desktop
             Q(outline[steps].x-7,outline[steps].y-7,14,14,Sand);
         }
         readonly Vector2[] outline=new Vector2[81];
+        const string DesertTip="穿过沙丘与峡谷，在遗迹前减速，沿盐湖冲刺。";
         void Tracks(){
-            Head("COURSE    /    22.09 KM","赛道选择");
-            ButtonAt("七段全程",ActionId.Choose,76,254,558,59,"22.09 km");
-            for(int i=0;i<7;i++)ButtonAt(R164Race.StageName(i),ActionId.Choose,76,320+66*i,558,59,LengthText(i),false,i+1);
-            int stage=Mathf.Clamp(focus-1,-1,6);
+            Head("COURSE    /    07 + 01","赛道选择");
+            ButtonAt("七段全程",ActionId.Choose,76,250,558,54,"22.09 km");
+            for(int i=0;i<7;i++)ButtonAt(R164Race.StageName(i),ActionId.Choose,76,309+59*i,558,54,LengthText(i),false,i+1);
+            ButtonAt("绯红沙海",ActionId.Choose,76,722,558,54,"5.20 km",false,8);
+            int stage=Mathf.Clamp(focus-1,-1,7);
             Q(681,254,834,522,Plate);Q(681,254,834,4,Mint);
-            T(stage<0?"全程    /    四种模式":"分段练习    /    0"+(stage+1),725,276,723,45,21,Mint,true);
-            T(stage<0?"城市出发，驶向浮空岛":R164Race.StageName(stage)+"    "+LengthText(stage),724,318,731,65,36,Chalk,true);
+            T(stage==7?"独立路线    /    单人计时":stage<0?"全程    /    四种模式":"分段练习    /    0"+(stage+1),725,276,723,45,21,Mint,true);
+            T(stage==7?"绯红沙海    5.20 km":stage<0?"城市出发，驶向浮空岛":R164Race.StageName(stage)+"    "+LengthText(stage),724,318,731,65,36,Chalk,true);
             if(stage>=0){
                 Shape(stage);
                 T("白色起点     /     橙色终点     ·     主路线示意",722,588,733,37,18,Pale,false,C);
@@ -178,15 +158,25 @@ namespace VRRacing.Desktop
                     T(R164Race.StageName(i),722+i*110,481,94,52,23,Chalk,true,C);
                 }
             }
-            T(stage<0?"可选全程竞速、计时挑战、漂移挑战和自由驾驶。":Tips[stage],725,636,742,56,22,Chalk,true);
+            T(stage==7?DesertTip:stage<0?"可选全程竞速、计时挑战、漂移挑战和自由驾驶。":Tips[stage],725,636,742,56,22,Chalk,true);
             T(stage<0?"选下方任一赛段可直接开始单人练习。":"单独计时，可反复练习，不影响正式成绩。",725,699,730,46,21,Sand);
         }
         void PracticeGrid(){
             ButtonAt("路况天气",ActionId.Weather,76,270,548,67,WeatherNames[S.Weather],true);
+            if(!R198Desert.Active){
+                ButtonAt("影子赛车",ActionId.Ghost,76,344,548,67,G.Enabled?"显示":"隐藏",true);
+                Opacity198(76,418,548,67);
+                float best=G.Preview(S.Car,S.Weather,P.Stage);
+                T(best>0?"本段最快影子    "+TimeText(best):"本车型和天气下尚无赛段轨迹",79,498,558,55,23,Mint,true);
+                T("踩油门同步起跑。复位后本次轨迹不计。",79,560,538,66,22,Pale);
+                Q(768,534,753,95,Plate);
+                T(RouteTitle+"    ·    "+LengthText(P.Stage),806,551,670,59,26,Mint,true);
+            }else{
             Q(76,371,548,251,Plate);
             T(RouteTitle,108,390,469,59,29,Mint,true);
             T(LengthText(P.Stage)+"    /    单人计时",108,452,469,55,24,Chalk,true);
             T("轮胎接地后踩油门开始计时，抵达段尾后可直接重试。",108,517,467,85,22,Pale);
+            }
             Q(768,640,753,147,Plate);
             T(Tip,807,659,668,102,24,Chalk,true);
         }
@@ -196,7 +186,7 @@ namespace VRRacing.Desktop
             Q(74,271,1440,360,Plate);Q(74,271,6,360,Mint);
             T(R147Showroom.Names[S.Car]+"    /    "+WeatherNames[S.Weather]+"    /    "+LengthText(P.Stage),118,297,1328,60,28,Mint,true);
             T(waiting?"定位车辆，等待路面就绪":P.Failed?"请重试或返回展厅":TimeText(P.Elapsed),117,365,1314,112,60,Chalk,true);
-            T(waiting?Tip:"本次练习不写入全程成绩和挑战纪录。",118,512,1302,67,26,Pale);
+            T(waiting?Tip:P.Failed?"请检查赛道加载情况":R198Desert.Active?"独立路线成绩可在赛事历史中查看。":(G.Saved?"已保存本段最快影子":G.Status)+"    ·    不计入全程成绩",118,512,1302,67,26,Pale);
             if(waiting)return;
             ButtonAt("返回展厅",ActionId.Leave,76,704,552,76);
             ButtonAt("重试本段",ActionId.Retry,749,704,552,76);

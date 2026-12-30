@@ -1,0 +1,174 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot CampaignFull4C testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True fresh career
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True ordinary roster 0
+JOURNEY check=True ordinary roster 1
+JOURNEY check=True ordinary roster 2
+JOURNEY check=True ordinary roster 3
+JOURNEY check=True ordinary roster 4
+JOURNEY check=True ordinary roster 5
+JOURNEY check=True ordinary roster 6
+JOURNEY check=True ordinary roster 7
+JOURNEY check=True ordinary roster 8
+JOURNEY check=True ordinary roster 9
+JOURNEY check=True ordinary roster 10
+JOURNEY check=True ordinary roster 11
+JOURNEY check=True ordinary hypercar selected
+R195 menu ready mode=0 car=3 vr=False page=Home
+R195 PAGE Home car=3 mode=0 vr=False
+JOURNEY check=True Escape Home received=Home
+R195 PAGE Career car=3 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Tasks car=3 mode=0 vr=False
+JOURNEY check=True Enter Tasks received=Tasks
+R195 PAGE Cars car=3 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True eight-car preset
+R195 menu ready mode=0 car=3 vr=False page=Home
+R195 PAGE Home car=3 mode=0 vr=False
+JOURNEY check=True Escape Home received=Home
+R195 PAGE Career car=3 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Tasks car=3 mode=0 vr=False
+JOURNEY check=True Enter Tasks received=Tasks
+R195 PAGE Cars car=3 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True return to first task
+R195 menu ready mode=0 car=3 vr=False page=Home
+R195 PAGE Home car=3 mode=0 vr=False
+JOURNEY check=True Escape Home received=Home
+R195 PAGE Career car=3 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Badges car=3 mode=0 vr=False
+JOURNEY check=True Enter Badges received=Badges
+JOURNEY check=True second page visible
+JOURNEY check=True first page restored
+R195 PAGE Career car=3 mode=0 vr=False
+JOURNEY check=True Escape Career received=Career
+R195 PAGE Campaign car=3 mode=0 vr=False
+JOURNEY check=True Enter Campaign received=Campaign
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True locked selection falls back to 812
+JOURNEY check=True filtered slot 5
+JOURNEY check=True filtered slot 9
+JOURNEY check=True filtered slot 0
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True championship rules cannot be switched to solo
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Escape Cars received=Cars
+JOURNEY check=True back from grid keeps campaign filter
+R195 PAGE Campaign car=0 mode=0 vr=False
+JOURNEY check=True Escape Campaign received=Campaign
+JOURNEY check=True exiting championship clears selection guard
+JOURNEY check=True atomic task save
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True grid for lineup
+JOURNEY check=True lineup count=4
+R195 PAGE Lineup car=0 mode=0 vr=False
+JOURNEY check=True Enter Lineup received=Lineup
+JOURNEY check=True lineup 4 P1 #12    林澈
+JOURNEY check=True lineup 4 P2 #34    温岚
+JOURNEY check=True lineup 4 P3 你
+JOURNEY check=True lineup 4 P4 #57    顾衡
+JOURNEY check=True no extra lineup rows 4
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Escape Grid received=Grid
+JOURNEY check=True lineup count=6
+R195 PAGE Lineup car=0 mode=0 vr=False
+JOURNEY check=True Enter Lineup received=Lineup
+JOURNEY check=True lineup 6 P1 #12    林澈
+JOURNEY check=True lineup 6 P2 #34    温岚
+JOURNEY check=True lineup 6 P3 你
+JOURNEY check=True lineup 6 P4 #57    顾衡
+JOURNEY check=True lineup 6 P5 #81    陈越
+JOURNEY check=True lineup 6 P6 #96    程墨
+JOURNEY check=True no extra lineup rows 6
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Escape Grid received=Grid
+JOURNEY check=True lineup count=8
+R195 PAGE Lineup car=0 mode=0 vr=False
+JOURNEY check=True Enter Lineup received=Lineup
+JOURNEY check=True lineup 8 P1 #12    林澈
+JOURNEY check=True lineup 8 P2 #34    温岚
+JOURNEY check=True lineup 8 P3 #57    顾衡
+JOURNEY check=True lineup 8 P4 你
+JOURNEY check=True lineup 8 P5 #81    陈越
+JOURNEY check=True lineup 8 P6 #96    程墨
+JOURNEY check=True lineup 8 P7 #28    许遥
+JOURNEY check=True lineup 8 P8 #73    郁青
+JOURNEY check=True no extra lineup rows 8
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Escape Grid received=Grid
+JOURNEY check=True field selected for race 4
+JOURNEY check=True championship grid 4
+R195 PAGE Guide car=0 mode=0 vr=False
+JOURNEY check=True first run guide
+R170 ENTER seconds=6.711 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.022 sinceBoard=7.824
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.756 sinceBoard=8.562
+R148 ignition t=0.912
+R148 ready slot=0 engine=True rpm=700 t=3.948
+JOURNEY check=True race retained championship state and field
+JOURNEY ROAD stage=0 at=8 v=0.0 step=0 practice=False
+JOURNEY ROAD stage=0 at=1096 v=11.1 step=1500 practice=False
+JOURNEY ROAD stage=1 at=2246 v=34.3 step=3000 practice=False
+JOURNEY ROAD stage=1 at=4806 v=34.3 step=4500 practice=False
+JOURNEY ROAD stage=2 at=1502 v=30.0 step=6000 practice=False
+JOURNEY ROAD stage=4 at=530 v=48.6 step=7500 practice=False
+JOURNEY ROAD stage=5 at=1288 v=39.2 step=9000 practice=False
+JOURNEY ROAD stage=5 at=4192 v=38.8 step=10500 practice=False
+JOURNEY ROAD stage=6 at=2538 v=40.7 step=12000 practice=False
+R198 HISTORY status=Finish mode=0 course=-1 stage=6 slot=0 seconds=632.200 saved=True
+R195 PAGE Results car=0 mode=0 vr=False
+JOURNEY check=True formal career finish 七段远征  已完成    +130 XP    Lv. 2    新解锁 2 辆车    新成就  初次冲线、一路超越 等 3 项
+JOURNEY check=True championship progression Lv. 2    /    130 XP    /    5 辆已解锁
+JOURNEY check=True podium field and finish 4
+R195 PAGE Podium car=0 mode=0 vr=False
+JOURNEY check=True Enter Podium received=Podium
+JOURNEY check=True valid unique driver 1 at P1
+JOURNEY check=True finishing order 1 t=630.7394
+JOURNEY check=True podium P1 温岚 10:30.739
+JOURNEY check=True valid unique driver 0 at P2
+JOURNEY check=True finishing order 2 t=631.9456
+JOURNEY check=True podium P2 林澈 10:31.946
+JOURNEY check=True valid unique driver -1 at P3
+JOURNEY check=True finishing order 3 t=632.1998
+JOURNEY check=True podium P3 你 10:32.200
+JOURNEY check=True valid unique driver 2 at P4
+JOURNEY check=True finishing order 4 t=633.5416
+JOURNEY check=True rank=3 player=3 finishers=4
+JOURNEY check=True no results outside field
+JOURNEY check=True history and finish agree
+R195 PAGE Results car=0 mode=0 vr=False
+JOURNEY check=True Escape Results received=Results
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=0 configured=False
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True unrestricted return
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Badges car=0 mode=0 vr=False
+JOURNEY check=True Enter Badges received=Badges
+JOURNEY check=True badge highlight after scene change
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Escape Career received=Career
+R195 PAGE Campaign car=0 mode=0 vr=False
+JOURNEY check=True Enter Campaign received=Campaign
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True newly unlocked V8 selectable
+JOURNEY complete=True assertions=110 failed=0 time=35.26

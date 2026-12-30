@@ -1,0 +1,8 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot History198CCold testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=1 car=1 vr=False page=Home
+R195 PAGE Home car=1 mode=1 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True history restored
+JOURNEY complete=True assertions=2 failed=0 time=0.91

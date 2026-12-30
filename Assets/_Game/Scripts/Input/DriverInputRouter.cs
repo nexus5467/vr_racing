@@ -17,7 +17,12 @@ namespace VRRacing
 
         public SourceMode Mode
         {
-            get => mode;
+            get
+            {
+                var choice = Desktop.R198Devices.Source(mode);
+                return choice == SourceMode.Wheel && Desktop.R198Devices.Complete &&
+                       (wheel == null || !wheel.IsActive || !wheel.IsAvailable) ? SourceMode.Keyboard : choice;
+            }
             set => mode = value;
         }
 
@@ -42,11 +47,19 @@ namespace VRRacing
             DriverInput result;
             string sourceName;
 
-            switch (mode)
+            // NEW R14.58. Continue polling for the first valid pedal packet after
+            // reconnection. The menu always remains reachable from the keyboard.
+            switch (Desktop.R198Devices.Source(mode))
             {
                 case SourceMode.Wheel:
-                    result = wheel != null ? wheel.Read() : default;
-                    sourceName = wheel != null ? wheel.DisplayName : "None";
+                    result = wheel != null && wheel.IsAvailable ? wheel.Read() : default;
+                    if (Desktop.R198Devices.Complete && (wheel == null || !wheel.IsAvailable || !wheel.IsActive))
+                    {
+                        SteeringFromKeys = keyboard != null && keyboard.IsAvailable;
+                        result = SteeringFromKeys ? keyboard.Read() : default;
+                        sourceName = SteeringFromKeys ? "Keyboard (G923 inactive)" : "None";
+                    }
+                    else sourceName = wheel != null ? wheel.DisplayName : "None";
                     break;
                 case SourceMode.Keyboard:
                     SteeringFromKeys = keyboard != null;

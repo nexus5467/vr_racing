@@ -70,16 +70,16 @@ namespace VRRacing
         public float BrakeInputValue => brakeInput;
         public float PedalRestValue => pedalRestValue;
 
-        // RacingHud 按踏板分别读取静止值。G923 两个踏板共用同一个静止位，这里分开暴露，
-        // 既满足 HUD 的引用，也不改变 Read() 的换算逻辑。
-        public float ThrottleRestValue => pedalRestValue;
-        public float BrakeRestValue => pedalRestValue;
+        // NEW R14.58. Show the actual two neutral values on the diagnosis HUD.
+        bool Calibrated => mapped197 && Desktop.R198Devices.Calibrated;
+        public float ThrottleRestValue => Calibrated ? Desktop.R198Devices.Saved.gasRest : pedalRestValue;
+        public float BrakeRestValue => Calibrated ? Desktop.R198Devices.Saved.brakeRest : pedalRestValue;
 
-        public bool IsActive => active;
+        public bool IsActive => active && !Desktop.R198Devices.KeysOnly;
 
         // The game owns the steering range: the wheel is set to this range, so the axis spans
         // exactly this many degrees and needs no further scaling.
-        public float SteeringRangeDegrees => settings != null ? settings.SteeringRangeDegrees : 360f;
+        public float SteeringRangeDegrees => settings != null ? settings.SteeringRangeDegrees : Desktop.R198Devices.RangeOr(360);
         public bool WheelBound => wheel != null && wheel.added;
         public string BoundProduct => wheel != null ? wheel.description.product : "none";
         public string SteerPath => steerControl != null ? steerControl.path : "-";
@@ -137,14 +137,15 @@ namespace VRRacing
             if (!active || Desktop.R195Session.Consumes || Time.timeScale <= 0f)
                 return default;
 
-            float steerTravel = steerRaw;
+            var profile = Desktop.R198Devices.Saved;
+            float steerTravel = Calibrated ? profile.Steer(steerRaw) : steerRaw;
             if (invertSteer)
                 steerTravel = -steerTravel;
 
             steerInput = Desktop.R196Settings.Wheel(Mathf.Clamp(steerTravel, -1f, 1f));
 
-            throttleInput = active ? ToPedal(throttleRaw, pedalRestValue) : 0f;
-            brakeInput = active ? ToPedal(brakeRaw, pedalRestValue) : 0f;
+            throttleInput = Calibrated ? ApplyDeadzone(profile.Gas(throttleRaw), pedalDeadzone) : ToPedal(throttleRaw, pedalRestValue);
+            brakeInput = Calibrated ? ApplyDeadzone(profile.Brake(brakeRaw), pedalDeadzone) : ToPedal(brakeRaw, pedalRestValue);
 
             return new DriverInput
             {

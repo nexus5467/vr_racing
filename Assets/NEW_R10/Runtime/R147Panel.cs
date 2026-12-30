@@ -185,10 +185,10 @@ namespace VRRacing.Desktop
 
         void Paint(float now,bool force)
         {
-            int song=Mathf.Clamp(radio.TrackIndex,0,3);
+            int song=Mathf.Clamp(radio.DisplayTrack,0,3);
             bool on=radio.MusicOn,automatic=radio.Auto;
             Color tint=on?accents[song]:Muted;
-            if(force||song!=track||on!=wasOn||automatic!=wasAuto)
+            if(force||heading.text!=radio.TrackTitle||song!=track||on!=wasOn||automatic!=wasAuto)
             {
                 track=song;wasOn=on;wasAuto=automatic;
                 prevSec=-2;
@@ -201,7 +201,7 @@ namespace VRRacing.Desktop
                 genre.color=tint;
                 fill.color=marker.color=tint;
                 lamp.color=automatic?tint:Line;
-                counter.text=(song+1).ToString("00")+"  /  "+radio.TrackCount.ToString("00");
+                counter.text=(radio.DisplayTrack+1).ToString("00")+"  /  "+radio.TrackCount.ToString("00");
                 captions[1].text=zh?(on?"已开启":"已关闭"):(on?"ON":"OFF");
                 for(int i=0;i<bars.Length;i++)bars[i].color=tint;
             }

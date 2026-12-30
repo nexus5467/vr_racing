@@ -164,7 +164,7 @@ namespace VRRacing.Desktop
                 a.number=k;
                 a.model=R163Models.Fit(a.root,k,k==3||k==4?cars[k-2].model:null);
                 if(!a.model){Debug.LogWarning("R163 model unavailable");return;}
-                a.style=k==0||k==3||k==5?2:k==1||k==4||k==6?1:0;
+                a.style=R198Drivers.Style(k);
                 a.root.gameObject.SetActive(k<field);
                 var pad=new GameObject("Axle contact");pad.transform.SetParent(a.root,false);
                 pad.transform.localPosition=Vector3.up*.017f;

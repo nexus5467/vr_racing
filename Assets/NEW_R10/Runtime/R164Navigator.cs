@@ -93,6 +93,7 @@ namespace VRRacing.Desktop
                     rightFork=new Vector3[Join-Fork+1];
                     for(int i=0;i<rightFork.Length;i++)rightFork[i]=Read(b);
                 }
+                if(R198Desert.Active)R198Desert.Build(points,limits,slopes);
                 Ready=true;
             }finally{Resources.UnloadAsset(src);}
         }

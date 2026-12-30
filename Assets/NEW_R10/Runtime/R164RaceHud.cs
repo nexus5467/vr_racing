@@ -250,7 +250,7 @@ namespace VRRacing.Desktop
             int key=race.Stage+8*R170Weather.Mode+(race.Finished?40:0)+(race.Practising?80:0);
             if(titleState!=key){
                 titleState=key;
-                string leg=race.Finished?"抵达终点":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
+                string leg=R198Desert.Active?"绯红沙海":race.Finished?"抵达终点":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
                 title.text=leg+"   ·   "+R170Weather.Name+(race.Practising&&!free?"   ·   练习":"");
             }
             timer.text=free?(race.Progress*.001f).ToString("F2",CultureInfo.InvariantCulture)+" km":
@@ -264,7 +264,7 @@ namespace VRRacing.Desktop
             safety.text=waiting?(free?(xr?"沿赛道标记前进":"F4 切换天气    沿赛道标记前进"):
                 race.PreviousBest>0?"个人最佳    "+(drift?Mathf.RoundToInt(race.PreviousBest)+" 分":Stamp(race.PreviousBest)):
                 "首次挑战    完整跑完即可结算"):"";
-            if(waiting&&race.EventMode==1){
+            if(waiting&&race.EventMode==1&&!R198Desert.Active){
                 safety.text=!R197Ghost.Enabled?"影子隐藏    仍记录最快轨迹":R197Ghost.HasGhost?"影子目标    "+Stamp(R197Ghost.BestTime):"有效完赛后保存首条影子轨迹";
             }
             if(race.Finished){
@@ -330,7 +330,8 @@ namespace VRRacing.Desktop
                 untilPart=shownPart>0?Time.unscaledTime+3.2f:0;
             }
             bool split=timed&&shownPart>0&&shownPart<7&&Time.unscaledTime<untilPart;
-            bool trial=timed&&r.EventMode==1&&R197Ghost.Enabled;
+            bool trial=show&&!R198Desert.Active&&R197Ghost.Enabled&&
+                (timed&&r.EventMode==1||R196Practice.Active&&!R195Session.Recovered);
             bool extra=split||trial;
             if(reference.enabled!=extra)reference.enabled=extra;
             if(extra){
@@ -407,12 +408,15 @@ namespace VRRacing.Desktop
             if(oldSize==1){
                 Solo(race,xr,waiting,message);
                 if(R196Practice.Active){
-                    rank.text="练习";timer.text=Stamp(R196Practice.Elapsed);
+                    rank.text=R198Desert.Active?"沙海":"练习";timer.text=Stamp(R196Practice.Elapsed);
                     float left=Mathf.Max(0,R196Practice.EndMetres-R164Course.PlayerMetres);
                     distance.text=Mathf.RoundToInt(left)+" m";
                     line.text=message??(waiting?"踩油门开始计时":"单段计时    不写入全程纪录");
                     choices.text=waiting?"到达段尾自动结算，可重试":"";
-                    safety.text=waiting?"暂停菜单可复位或返回展厅":"";
+                    if(waiting&&!R198Desert.Active)
+                        safety.text=!R197Ghost.Enabled?"影子隐藏    仍记录本段轨迹":
+                            R197Ghost.HasGhost?"同步目标    "+Stamp(R197Ghost.BestTime):"完成一段即可生成影子";
+                    else safety.text=waiting?"暂停菜单可复位或返回展厅":"";
                     bar.sizeDelta=new Vector2(336*Mathf.InverseLerp(R196Practice.StartMetres,R196Practice.EndMetres,R164Course.PlayerMetres),3);
                 }
                 return;

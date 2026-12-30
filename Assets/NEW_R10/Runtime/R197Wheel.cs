@@ -53,6 +53,9 @@ namespace VRRacing.Desktop
         static float deadline,nextScan;
         static ulong held,pressed,blockedUntilRelease;
         static string path,note="";
+        // NEW R14.58. Read the existing scan and edge cache for the calibration overlay.
+        internal static Joystick Device198{get{Scan();return device;}}
+        internal static ulong Held198{get{Sample();return held|pressed;}}
         public static bool Connected{get{Scan();return device!=null;}}
         public static bool Capturing=>capture>=0;
         public static bool Confirm=>Down(0);
@@ -299,7 +302,7 @@ namespace VRRacing.Desktop
             return true;
         }
         public static void TickRace(R09Soundscape radio){
-            if(lastRace==Time.frameCount||S.Consumes||Time.timeScale<=0||!Connected||R148Drive.Starting||
+            if(lastRace==Time.frameCount||R198Devices.KeysOnly||S.Consumes||Time.timeScale<=0||!Connected||R148Drive.Starting||
                 AudioListener.pause||R196Practice.Completed)return;
             lastRace=Time.frameCount;
             if(Map)R196Map.Visible=!R196Map.Visible;

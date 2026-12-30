@@ -88,7 +88,7 @@ namespace VRRacing.Desktop
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Clear(){
             loaded=false;Current=null;
-            System.Array.Clear(scratch,0,scratch.Length);
+            System.Array.Clear(scratch,0,scratch.Length);seasons.Clear();
         }
         static void Init(){
             if(loaded)return;
@@ -117,19 +117,66 @@ namespace VRRacing.Desktop
             return ((bucket*3+(size-4)/2)*12*3+slot*3+level)*8+part+weather*(12*3*8*3*3);
         }
         static string Pref(int index)=>index<RaceBank?Prefix+index:"VRRacing.R195.Solo."+(index-RaceBank);
-        internal static float Lookup(int mode,int slot,int weather,int size,int level,int strength,int part){
-            int index=Record(mode,slot,weather,size,level,strength,part);
+        // NEW R14.58. A temporary personal-record season is separate from
+        // the original PB, the preceding race and the ghost trajectory.
+        static readonly System.Collections.Generic.Dictionary<int,float[]> seasons=new System.Collections.Generic.Dictionary<int,float[]>();
+        static string SeasonKey(int group)=>"VRRacing.R198.Season."+group;
+        static bool ActiveSeason(int group)=>group>=0&&(Isolated?seasons.ContainsKey(group):PlayerPrefs.GetInt(SeasonKey(group),0)==1);
+        internal static bool Season(int mode,int slot,int weather,int size,int level,int strength)=>
+            ActiveSeason(Record(mode,slot,weather,size,level,strength,7));
+        static float Retrieve(int index,int group,int part,bool original){
             if(index<0)return -1;
-            float t=Isolated?scratch[index]:PlayerPrefs.GetFloat(Pref(index),-1);
+            bool alternate=!original&&ActiveSeason(group);
+            float t=Isolated?(alternate?seasons[group][part]:scratch[index]):
+                PlayerPrefs.GetFloat(alternate?SeasonKey(group)+"."+part:Pref(index),-1);
             return t>0&&t<float.PositiveInfinity?t:-1;
+        }
+        internal static float Lookup(int mode,int slot,int weather,int size,int level,int strength,int part){
+            return Retrieve(Record(mode,slot,weather,size,level,strength,part),
+                Record(mode,slot,weather,size,level,strength,7),part,false);
+        }
+        internal static float OriginalBest(int mode,int slot,int weather,int size,int level,int strength){
+            int group=Record(mode,slot,weather,size,level,strength,7);
+            return Retrieve(group,group,7,true);
+        }
+        static void Store(int index,int group,int part,float value,bool alternate){
+            if(Isolated){
+                if(alternate)seasons[group][part]=value;else scratch[index]=value;
+            }else PlayerPrefs.SetFloat(alternate?SeasonKey(group)+"."+part:Pref(index),value);
+        }
+        // From the showroom only. Starting a season hides one exact group;
+        // restoring merges the better times or score, without deleting keys.
+        internal static bool ToggleSeason(int mode,int slot,int weather,int size,int level,int strength,bool restore){
+            int group=Record(mode,slot,weather,size,level,strength,7);
+            if(Current||group<0||!R195Session.Enabled||ActiveSeason(group)!=restore||
+                (!restore&&Retrieve(group,group,7,true)<=0))return false;
+            try{
+                if(Isolated&&!restore)seasons[group]=new float[8];
+                for(int i=mode==2?7:0;i<8;i++){
+                    int index=Record(mode,slot,weather,size,level,strength,i);
+                    if(!restore){Store(index,group,i,-1,true);continue;}
+                    float fresh=Retrieve(index,group,i,false),prior=Retrieve(index,group,i,true);
+                    if(fresh>0&&(prior<0||(mode==2?fresh>prior:fresh<prior)))
+                        Store(index,group,i,fresh,false);
+                }
+                if(Isolated){if(restore)seasons.Remove(group);}
+                else{
+                    PlayerPrefs.SetInt(SeasonKey(group),restore?0:1);
+                    PlayerPrefs.Save();
+                }
+                return true;
+            }catch(System.Exception e){
+                Debug.LogWarning("R198 season "+e.GetType().Name);
+                return false;
+            }
         }
         static float Read(int slot,int level,int part,int size,int strength)=>
             Lookup(size==1?R195Event.Mode:0,slot,R170Weather.Mode,size,level,strength,part);
         void Write(int slot,int level,int part,float value){
             int index=Record(EventMode,slot,R170Weather.Mode,FieldSize,level,ContactLevel,part);
             if(index<0||!(value>0&&value<float.PositiveInfinity))return;
-            if(Isolated)scratch[index]=value;
-            else PlayerPrefs.SetFloat(Pref(index),value);
+            int group=Record(EventMode,slot,R170Weather.Mode,FieldSize,level,ContactLevel,7);
+            Store(index,group,part,value,ActiveSeason(group));
         }
 
         public bool Started {get;private set;}
@@ -495,7 +542,7 @@ namespace VRRacing.Desktop
             confirmed=candidate=Position;
             clock=0;
             quiet=.65f;
-            if(R196Practice.Active){Notify(StageName(R196Practice.Stage)+"    分段练习",1.3f);return;}
+            if(R196Practice.Active){Notify(R198Desert.Active?"绯红沙海    自由试跑":StageName(R196Practice.Stage)+"    分段练习",1.3f);return;}
             if(EventMode==3){Notify("自由驾驶    享受旅途",1.3f);return;}
             Notify(Practising?"练习    不写入纪录":"发车",1.3f);
             if(!Practising){green=.92f;cues?.Play(0);}

@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>车手生涯 · NEW R14.58</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07121b;color:#eef6f7;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:0 5.2%}nav,footer,section,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:24px 0;border-bottom:1px solid #243542}.logo{font:bold italic 25px Arial;color:white}.logo i{display:inline-block;width:7px;background:#71f8d3;height:20px;box-shadow:11px 0 #71f8d3,22px 0 #71f8d3;transform:skewX(-20deg);margin:0 35px 0 6px}
+a{color:#8cecd8;text-decoration:none;border-bottom:1px solid #30595e}a:hover{color:white}a:focus-visible,button:focus-visible{outline:2px solid #ffbe80;outline-offset:3px}
+header{padding:48px 0 24px;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:28px}h1,h2,p{margin:0}h1{font-size:clamp(38px,5vw,64px);line-height:1.25;letter-spacing:-.04em}
+small{color:#76ebcd;letter-spacing:.15em;font-size:14px;font-weight:600}p,figcaption{color:#afc4ce}section{padding:32px 0 14px;border-top:1px solid #273844}
+h2{font-size:28px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+button{border:1px solid #2d4858;background:#0f2230;color:#cfdae1;padding:10px 19px;cursor:pointer;font:inherit;line-height:1.4;border-radius:4px}
+button:hover{background:#254251}button[aria-pressed=true]{background:#71f8d3;color:#07121b;font-weight:700;border-color:#71f8d3}
+figure{margin:0 0 34px}img{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#13212a;border-radius:7px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:15px 0;font-size:15px}
+#models{display:grid;grid-template-columns:repeat(6,1fr)}#models button{font-size:14px;text-align:left;padding:10px 12px}
+#models span{font-size:12px;opacity:.72;margin-right:8px}
+.band{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 31px}
+.band div{padding:22px;background:#102430;border-top:2px solid #385666}
+.band b{color:#71f8d3;font-size:31px;display:block;margin-bottom:6px}
+.links{display:flex;flex-wrap:wrap;gap:16px}footer{border-top:1px solid #243542;margin-top:35px;padding:24px 0 40px;font-size:14px}
+@media(max-width:760px){header{grid-template-columns:1fr;gap:10px;padding-top:32px}.band,#models{grid-template-columns:1fr 1fr}.band div{padding:15px}.tabs button{font-size:14px;padding:8px 13px}figcaption{flex-wrap:wrap;gap:10px}nav{font-size:14px}.links{gap:10px}}
+
+body{background:radial-gradient(95vw 650px at 90% -5%,#16394a,#07121b)}.kicker{padding-top:8px}
+small{display:block;margin-bottom:8px}h1{margin:4px 0}a{cursor:pointer}.data{padding:24px 0 48px}figure a{border:none}
+.garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:9px;margin-top:16px}
+.garage span{background:#0e2230;border-left:3px solid #34505e;padding:13px 18px;color:#99afbc}
+.garage .on{border-color:#71f8d3;background:#12383c;color:white}.garage small{margin:0 0 7px;letter-spacing:.08em}
+figcaption a{white-space:nowrap}.tabs{margin-top:20px}section h2{margin:0 0 12px}
+.stats{font-weight:600;color:#8cecd8}#lv p{margin-bottom:14px}.strip{background:#102430;border-left:3px solid #ffbd7a;padding:12px 18px;margin:8px 0 36px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:16px}td,th{padding:12px 9px;border-bottom:1px solid #243542}
+td:first-child,th:first-child{text-align:left}th{font-weight:400;color:#afc4ce}button:focus-visible{outline-offset:2px}
+@media(max-width:650px){td,th{font-size:13px;padding:9px 2px}.hide{display:none}.garage{grid-template-columns:1fr 1fr}.garage span{padding:10px}nav{gap:10px}.band b{font-size:26px}section{gap:6px}h1{font-size:35px}}
+</style>
+<main>
+<nav><span class="logo"><i></i>VR RACING</span><span class="links"><a href="#career">生涯</a><a href="#records">重赛</a><a href="#ghost">影子</a><a href="#devices">设备</a><a href="#desert">沙海</a></span></nav>
+<header><div><small>NEW R14.58　/　新做功能</small><h1>从三辆车出发</h1></div>
+<p>驾驶 812 GTS、Rally Hatch 或 PG86 开始你的车手生涯。在七段全程赢得经验，解锁下一辆车。想先试试别的车型，也可以直接到展厅或普通比赛选车。</p></header>
+<div class="band"><div><b>12</b>挑战任务</div><div><b>16</b>可解锁成就</div><div><b>7</b>分段影子</div><div><b>5.20 km</b>独立沙海计时</div></div>
+<section id="career"><div><small>01　/　CAREER</small><h2>从发车到领奖</h2><p>普通比赛和展厅开放全部车辆。进入生涯，按完赛成绩积累经验。</p></div></section>
+<div class="tabs" id="careerTabs" role="group" aria-label="从发车到领奖"></div>
+<figure><a id="careerBig"><img id="careerView" alt="从发车到领奖"></a><figcaption><span id="careerNote" aria-live="polite"></span><a id="careerPic">查看原图 ↗</a></figcaption></figure>
+<div id="lv" class="data"><h2>每一级能开哪些车？</h2>
+<p>生涯有效完赛获得 100 XP，冠军额外获得 40 XP，亚军或季军额外获得 20 XP。三档难度分别再加 0、10、20 XP。选择等级查看已解锁的车。</p>
+<div id="levels" class="tabs" role="group" aria-label="生涯等级"></div><p id="stock" class="stats" aria-live="polite"></p><div class="garage" id="cars"></div></div>
+<section id="records"><div><small>02　/　RECORDS</small><h2>重开、退赛和个人最佳</h2><p>赛史从安装本版后实际发车开始记录。中途离开后可以调出当场的配置重新挑战。</p></div></section>
+<div class="tabs" id="recordsTabs" role="group" aria-label="重开、退赛和个人最佳"></div>
+<figure><a id="recordsBig"><img id="recordsView" alt="重开、退赛和个人最佳"></a><figcaption><span id="recordsNote" aria-live="polite"></span><a id="recordsPic">查看原图 ↗</a></figcaption></figure>
+<section id="ghost"><div><small>03　/　GHOST</small><h2>和自己的上一趟比</h2><p>七个练习赛段、十二辆车与五种天气分别记录，起步前和暂停时影子都不走。</p></div></section>
+<div class="tabs" id="ghostTabs" role="group" aria-label="和自己的上一趟比"></div>
+<figure><a id="ghostBig"><img id="ghostView" alt="和自己的上一趟比"></a><figcaption><span id="ghostNote" aria-live="polite"></span><a id="ghostPic">查看原图 ↗</a></figcaption></figure>
+<div class="data"><h2>实跑分段成绩</h2><p>812 GTS · 干地。第二次起步刻意延迟加速，用于检查车影和差距。时间单位为秒，正值表示重试用时更长。</p>
+<table><thead><tr><th>赛段</th><th>首次</th><th>重试</th><th>差距</th><th class="hide">可见帧</th></tr></thead><tbody id="runs"></tbody></table></div>
+<section id="devices"><div><small>04　/　DEVICES</small><h2>让设备适应驾驶者</h2><p>实测使用虚拟 G923 与模拟 XR。实体转角、踏板行程和力反馈还要在真实方向盘上复核。</p></div></section>
+<div class="tabs" id="devicesTabs" role="group" aria-label="让设备适应驾驶者"></div>
+<figure><a id="devicesBig"><img id="devicesView" alt="让设备适应驾驶者"></a><figcaption><span id="devicesNote" aria-live="polite"></span><a id="devicesPic">查看原图 ↗</a></figcaption></figure>
+<section id="desert"><div><small>05　/　DESERT</small><h2>绯红沙海</h2><p>5.20 公里独立单人计时。四个区段使用运行时生成的道路和基础地貌，沿用车辆与驾驶系统。</p></div></section>
+<div class="tabs" id="desertTabs" role="group" aria-label="绯红沙海"></div>
+<figure><a id="desertBig"><img id="desertView" alt="绯红沙海"></a><figcaption><span id="desertNote" aria-live="polite"></span><a id="desertPic">查看原图 ↗</a></figcaption></figure>
+<p class="strip">画面来自团结引擎测试构建。模拟 XR 的校准与历史截图取自同轮较早的联调版，当时页眉仍显示 14.57。正式版已更新。实体头显和真实方向盘尚未验证。</p>
+<footer><div class="links"><a href="快速上手.txt">快速上手</a><a href="README.md">测试说明</a><a href="Reports/Journey198.csv">功能检查</a><a href="Reports/Championship198.csv">生涯成绩</a><a href="Reports/City198.csv">帧时间</a></div><b>NEW　/　14.58</b></footer>
+</main>
+<script src="Results.js"></script>
+<script>
+const groups=[["career",[["发车阵容","Lineup8","八车发车阵容，车号、驾驶风格与竞速逻辑共用同一份数据。"],["生涯车库","Garage","初始车库提供 812 GTS、Rally Hatch 和 PG86。"],["挑战任务","Tasks","选择任务会自动带入对应的条件，发车前仍能调整。"],["四车领奖","Podium4","第一名居中，左侧亚军，右侧季军。"],["六车领奖","Podium6","领奖台读取冲线时间和排名。未冲线位置会暂时显示在途。"],["八车结算","Finish","冲线并停好车后查看名次、经验和新成就。"],["八车领奖","Podium8","领奖台按实际冲线顺序显示前三名。"],["新成就","Badges","返回展厅后仍能辨认新解锁的成就。"],["重启后","Unlock","退出游戏重启后，生涯经验与新车资格仍在。"]]],["records",[["赛事历史","History","可筛选未完成、练习、正式完赛，还有收藏和归档。"],["详细记录","Detail","重新挑战会恢复原车、天气、路线和规则，从起点出发。"],["个人纪录","Records","封存一组个人最佳后重新计分。可恢复，系统会保留每项更好的成绩。"]]],["ghost",[["影子设置","GhostGrid","赛前和暂停可调车影不透明度，设为零仍可比较同里程用时。"],["城市","CityGhost","青色车影没有实体碰撞。过于靠近驾驶位时会淡出。"],["盘山","RidgeGhost","车辆和路况相同，路线不同也各自保存最快轨迹。"],["海底","OceanGhost","在海底段独立录制后，重试同一路线。"],["终章","IslandGhost","在浮岛终章与前一场的自己对跑。"],["练习结算","Replay","重试后只保留更快的有效成绩。救车不覆盖原有轨迹。"]]],["devices",[["首次启动","Setup","新档可先选输入设备与辅助强度，也可以稍后设置。"],["校准行程","Travel","检测左右转向和踏板全行程，按键按下后高亮。"],["车载歌单","Library","本地文件夹中的静音测试样本，用来验证点火、切换曲目和自动续播。"],["立体校准","StereoCalibration","座舱模拟，验证射线位置、调整转角和取消。"],["立体赛史","StereoHistory","座舱模拟，检查筛选与纪录管理入口。"]]],["desert",[["选路线","SandRoute","赛道选择列表最后一项。"],["落日沙丘","SandDunes","从沙丘开始加速，准备进入连续弯。"],["丹霞峡谷","SandCanyon","短直道接连续转向，依照小地图提前减速。"],["风蚀遗迹","SandRuins","沿路标穿过遗迹。"],["暮光盐湖","SandSalt","出弯后回正，长直道冲刺。"],["终点重试","SandFinish","返回展厅或直接重试。独立路线不改变原七段全程的纪录。"]]]];
+const $=id=>document.getElementById(id);
+function tabs(id,choices,pick){
+ const panel=$(id);
+ const buttons=choices.map((title,i)=>{
+  const btn=document.createElement("button");btn.type="button";btn.textContent=title;
+  btn.onclick=()=>{buttons.forEach((b,k)=>b.setAttribute("aria-pressed",String(i===k)));pick(i)};
+  panel.append(btn);return btn;
+ });
+ buttons[0].click();
+}
+for(const [id,all] of groups){
+ tabs(id+'Tabs',all.map(x=>x[0]),i=>{
+  const [title,file,note]=all[i],src='Frames/'+file+'.jpg';
+  $(id+'Big').href=$(id+'Pic').href=src;$(id+'View').src=src;$(id+'View').alt=title;$(id+'Note').textContent=note;
+ });
+}
+const tiers=[1,2,4,6,2,1,3,5,5,1,3,4],models=['812 GTS','V8 FASTBACK','ELECTRIC GT','HYPERCAR','POCKET ROCKET','RALLY HATCH','TARGA','TRACK DAY','WIDEBODY','PG86','S34','GMS 4×4'];
+const points=[0,100,240,420,660,960];
+tabs('levels',points.map((p,i)=>'Lv. '+(i+1)),i=>{
+ $('stock').textContent=points[i]+' XP　·　已解锁 '+tiers.filter(t=>t<=i+1).length+' / 12 辆';
+ $('cars').replaceChildren();
+ models.forEach((m,j)=>{
+  const node=document.createElement('span'),badge=document.createElement('small');
+  if(tiers[j]<=i+1)node.classList.add('on');
+  badge.textContent=tiers[j]<=i+1?'已解锁':'Lv. '+tiers[j]+' 开放';node.append(badge,m);$('cars').append(node);
+ });
+});
+for(const [leg,first,second,visible] of times198){
+ const row=document.createElement('tr');
+ for(const item of [leg,first.toFixed(3),second.toFixed(3),(second>first?'+':'')+(second-first).toFixed(3),visible]){
+  const td=document.createElement('td');td.textContent=item;row.append(td);
+ }
+ row.lastChild.className='hide';$('runs').append(row);
+}
+</script></html>

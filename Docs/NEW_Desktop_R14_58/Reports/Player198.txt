@@ -1,0 +1,3 @@
+7cff8276e1dc27e5a475a8bf4330b571306b0bf7ee885c2fd0aa4b2866c0a431  Windows/VRRacing_Data/Managed/Assembly-CSharp.dll
+8545959283c2394ee85a7b5cc03b5bfea4ac1f8877f1024b4291a80d148ea628  Windows/VRRacing.exe
+dd78a4b0b29e4afa9f87c6f5c68d9b43800be3e9de267c1851ff2cad7187566f  Bench/Perf_Data/Managed/Assembly-CSharp.dll

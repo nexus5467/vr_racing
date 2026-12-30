@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering;
+using P=VRRacing.Desktop.R196Practice;
 using S=VRRacing.Desktop.R195Session;
 
 namespace VRRacing.Desktop
@@ -25,6 +26,24 @@ namespace VRRacing.Desktop
         static float previewTime=-1;
         static long previewStamp,backupStamp;
 
+        // NEW R14.58. 0% is a timing-only reference. Disabling the ghost
+        // also hides the map pin and delta. Neither switch discards a recording.
+        const string OpacityKey="VRRacing.R198.GhostOpacity";
+        static int opacity=-1;
+        public static int Opacity {
+            get{
+                if(opacity<0)opacity=S.Testing?80:Mathf.Clamp(PlayerPrefs.GetInt(OpacityKey,80),0,100);
+                return opacity;
+            }
+            set{
+                opacity=Mathf.Clamp(value,0,100);
+                if(opacity==0&&current&&current.body)current.body.SetActive(false);
+                if(!S.Testing&&!R164Race.Isolated){
+                    PlayerPrefs.SetInt(OpacityKey,opacity);
+                    PlayerPrefs.Save();
+                }
+            }
+        }
         public static bool Enabled {
             get{
                 if(!loadedSetting){
@@ -63,6 +82,10 @@ namespace VRRacing.Desktop
         Sample[] reference;
         int[] firstPass;
         int passCount,cursor,slot=-1,weather=-1,stage=-1;
+        int leg=-1;
+        bool Segment=>leg>=0;
+        float StartAt=>Segment?P.StartFor(leg):0;
+        float EndAt=>Segment?P.EndFor(leg):R164Course.Finish;
         float nextSample,best=-1,delta;
         string status="",path;
         bool recording,invalid,finished,saved,comparable,restored;
@@ -76,13 +99,15 @@ namespace VRRacing.Desktop
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics(){
-            current=null;loadedSetting=false;previewPath=null;
+            current=null;loadedSetting=false;opacity=-1;previewPath=null;
         }
         public static void Bind(R164Race owner){
-            if(!owner||owner.EventMode!=1||R196Practice.Active||!S.Enabled)return;
+            if(!owner||!S.Enabled||R198Desert.Active)return;
+            if(P.Active?owner.EventMode!=3:owner.EventMode!=1)return;
             if(!owner.TryGetComponent<R197Ghost>(out var component))
                 component=owner.gameObject.AddComponent<R197Ghost>();
             component.race=owner;
+            component.leg=P.Stage;
             current=component;
         }
         void Start(){roster=FindObjectOfType<PlayerVehicleSwitcher>();}
@@ -101,8 +126,8 @@ namespace VRRacing.Desktop
         void Select(PG.CarController car,int index,int climate){
             Hide();DestroyShell();
             driver=car;slot=index;weather=climate;cursor=passCount=0;
-            path=Filename(slot,weather);
-            reference=Load(path,slot,weather,out best,out restored);
+            path=Filename(slot,weather,leg);
+            reference=Load(path,slot,weather,leg,out best,out restored);
             if(reference!=null){
                 // Strictly increasing record stations allow O(log n) first-passage
                 // queries even when the driver has turned around several times.
@@ -116,14 +141,15 @@ namespace VRRacing.Desktop
             }else{
                 firstPass=null;status="本组暂无影子";
             }
-            if(S.Testing)Debug.Log($"R197 GHOST grid slot={slot} weather={weather} best={best:F3} playback={reference?.Length??0} backup={restored} shell={(shell?shell.GetIndexCount(0)/3:0)}");
+            if(S.Testing)Debug.Log($"R197 GHOST grid leg={leg} slot={slot} weather={weather} best={best:F3} playback={reference?.Length??0} backup={restored} shell={(shell?shell.GetIndexCount(0)/3:0)}");
         }
         void Reject(string reason){
             invalid=true;comparable=false;status=reason;Hide();
         }
         void LateUpdate(){
             if(current!=this||finished||invalid)return;
-            if(!race||!race.isActiveAndEnabled||race.EventMode!=1||!roster||!roster.CurrentCar||
+            if(!race||!race.isActiveAndEnabled||R198Desert.Active||P.Stage!=leg||
+               race.EventMode!=(Segment?3:1)||!roster||!roster.CurrentCar||
                !R164Course.Ready||!race.ConfiguredRace||!S.Configured){
                 if(recording)Reject("驾驶状态改变，未保存影子");
                 else Hide();
@@ -139,9 +165,12 @@ namespace VRRacing.Desktop
                 if(recording){Reject("条件已更换，未保存影子");return;}
                 Select(roster.CurrentCar,id,climate);
             }
-            if(!race.Started){Hide();return;}
-            if(race.Practising||S.Recovered||R196Practice.Active||!R164Course.ValidRun){
-                Reject("练习不保存影子");return;
+            // The race clock is zero until the driver actually launches.
+            // Never advance playback while waiting for the route or ignition.
+            if(!race.Started||Segment&&!P.Ready){Hide();return;}
+            if(S.Recovered||(Segment?(R164Course.Relocated||P.Failed):
+                (race.Practising||!R164Course.ValidRun))){
+                Reject("本次无效，保留原轨迹");return;
             }
             if(S.Blocked||Time.timeScale<=0||AudioListener.pause){Hide();return;}
             float t=race.Elapsed,m=R164Course.PlayerMetres;
@@ -150,13 +179,13 @@ namespace VRRacing.Desktop
             }
             var tr=driver.transform;
             if(!recording){
-                if(t>.5f||m>65f||race.Finished){Reject("缺少发车记录");return;}
+                if(t>.5f||(Segment?Mathf.Abs(m-StartAt)>6f:m>65f)||race.Finished){Reject("缺少发车记录");return;}
                 recording=true;
                 Capture(0,tr,m);
                 nextSample=Interval;
                 status=reference==null?"首条轨迹录制中":restored?"对照影子备份":"追踪最快影子";
             }
-            if(race.Finished){
+            if(race.Finished||Segment&&P.Completed){
                 Complete(t,tr);
                 return;
             }
@@ -168,7 +197,7 @@ namespace VRRacing.Desktop
             }
             if(reference==null||!Enabled){comparable=false;Hide();return;}
             float target=AtStation(m);
-            comparable=m>12&&target>=0;
+            comparable=m>StartAt+(Segment?3:12)&&target>=0;
             delta=comparable?t-target:0;
             if(t>=best){Hide();return;}
             Pose(t,tr.position);
@@ -176,22 +205,37 @@ namespace VRRacing.Desktop
         void Capture(float t,Transform tr,float m){
             samples.Add(new Sample{time=t,pos=tr.position,rot=tr.rotation,metres=m});
         }
+        // Called synchronously on the interpolated sector crossing, before
+        // the score sheet can set timeScale=0 or block player input.
+        internal static void FinishPractice(float seconds){
+            var g=current;
+            if(!g||!g.Segment||g.finished||g.invalid)return;
+            if(!P.Ready||P.Failed||g.leg!=P.Stage||R198Desert.Active||S.Recovered||
+                R164Course.Relocated||!g.recording||!g.driver||!g.roster||
+                g.driver!=g.roster.CurrentCar||g.roster.CurrentIndex!=g.slot||
+                R170Weather.Mode!=g.weather||!g.race||R164Race.Current!=g.race||
+                !g.race.Started||g.race.EventMode!=3||!S.Configured){
+                g.Reject("本次无效，保留原轨迹");
+                return;
+            }
+            g.Complete(seconds,g.driver.transform);
+        }
         void Complete(float t,Transform tr){
             finished=true;Hide();
-            if(race.CompletedStages!=7||t<=0||samples.Count<10){Reject("未录完整七段");return;}
+            if(race.CompletedStages!=(Segment?1:7)||t<=0||t>MaxSeconds||samples.Count<10){Reject("轨迹不完整");return;}
             // The race interpolates its last physics frame at the finish.
             while(samples.Count>0&&samples[samples.Count-1].time>=t)samples.RemoveAt(samples.Count-1);
-            Capture(t,tr,R164Course.Finish);
+            Capture(t,tr,EndAt);
             comparable=reference!=null;
             delta=comparable?t-best:0;
             if(comparable&&t>=best){status="保留原影子";return;}
             saved=Save(t);
             status=saved?(comparable?"更新最快影子":"首条影子已保存"):"影子未写入";
-            if(S.Testing)Debug.Log($"R197 GHOST saved={saved} slot={slot} weather={weather} seconds={t:F3} count={samples.Count}");
+            if(S.Testing)Debug.Log($"R197 GHOST saved={saved} leg={leg} slot={slot} weather={weather} seconds={t:F3} count={samples.Count}");
         }
         float AtStation(float m){
             if(m<=reference[0].metres)return 0;
-            if(m>=R164Course.Finish)return best;
+            if(m>=EndAt)return best;
             int left=1,right=passCount-1;
             while(left<right){
                 int mid=(left+right)/2;
@@ -214,6 +258,10 @@ namespace VRRacing.Desktop
             position=Vector3.Lerp(a.pos,b.pos,u);
             stage=R164Course.Stage(Mathf.Lerp(a.metres,b.metres,u));
             if(!body)return;
+            if(Opacity==0){
+                if(body.activeSelf)body.SetActive(false);
+                return;
+            }
             float distance=(position-player).magnitude;
             bool xr=race.ContactProtected;
             float near=xr?4.3f:3.1f,far=xr?220:330;
@@ -223,41 +271,46 @@ namespace VRRacing.Desktop
             }
             float alpha=Mathf.SmoothStep(0,1,Mathf.InverseLerp(near,near+4,distance))*
                 Mathf.InverseLerp(far,far-35,distance);
-            appearance.SetFloat(Fade,alpha);
+            appearance.SetFloat(Fade,alpha*(Opacity*.01f));
             body.transform.SetPositionAndRotation(position,Quaternion.Slerp(a.rot,b.rot,u));
             if(!body.activeSelf)body.SetActive(true);
         }
 
         // Version 1 from main is keyed only by slot and carries no weather.
         // Never treat an unlabelled run as dry, migrate or overwrite that file.
-        static string Filename(int car,int climate){
-            if((uint)car>=12||(uint)climate>=R171Event.WeatherCount)return null;
+        // Full-course archives retain their original names and header. The
+        // course identifier additionally guards against a renamed leg file.
+        static int Route(int segment)=>Course+segment+1;
+        static string Filename(int car,int climate,int segment){
+            if(segment< -1||segment>6||(uint)car>=12||(uint)climate>=R171Event.WeatherCount)return null;
             string folder=S.Testing?S.TestDirectory:Path.Combine(Application.persistentDataPath,"Career");
             if(string.IsNullOrWhiteSpace(folder)||(!S.Testing&&R164Race.Isolated))return null;
-            return Path.Combine(folder,"Ghosts","slot_"+car.ToString("D2")+"_weather_"+climate+".bin");
+            return Path.Combine(folder,"Ghosts","slot_"+car.ToString("D2")+"_weather_"+climate+(segment<0?"":"_leg_"+segment)+".bin");
         }
         static long Stamp(string file){
             var info=new FileInfo(file);
             return info.Exists?info.LastWriteTimeUtc.Ticks^info.Length:0;
         }
-        public static float Preview(int slot,int weather){
-            string file=Filename(slot,weather);
+        public static float Preview(int slot,int weather)=>Preview(slot,weather,-1);
+        public static float Preview(int slot,int weather,int segment){
+            if(segment>=0&&R198Desert.Active)return -1;
+            string file=Filename(slot,weather,segment);
             if(file==null)return -1;
             try{
                 long stamp=Stamp(file),backup=Stamp(file+".bak");
                 if(file!=previewPath||stamp!=previewStamp||backup!=backupStamp){
-                    Load(file,slot,weather,out previewTime,out _);
+                    Load(file,slot,weather,segment,out previewTime,out _);
                     previewPath=file;previewStamp=stamp;backupStamp=backup;
                 }
                 return previewTime;
             }catch(Exception){return -1;}
         }
-        static Sample[] Load(string file,int slot,int weather,out float seconds,out bool backup){
+        static Sample[] Load(string file,int slot,int weather,int segment,out float seconds,out bool backup){
             seconds=-1;backup=false;
             if(file==null)return null;
-            var poses=Read(file,slot,weather,out seconds);
+            var poses=Read(file,slot,weather,segment,out seconds);
             if(poses!=null)return poses;
-            poses=Read(file+".bak",slot,weather,out seconds);
+            poses=Read(file+".bak",slot,weather,segment,out seconds);
             backup=poses!=null;
             return poses;
         }
@@ -278,7 +331,7 @@ namespace VRRacing.Desktop
                 value.metres>=0&&value.metres<=R164Course.Length&&
                 value.pos.sqrMagnitude<=40000f*40000f&&q>.96f&&q<1.04f;
         }
-        static Sample[] Read(string file,int car,int climate,out float seconds){
+        static Sample[] Read(string file,int car,int climate,int segment,out float seconds){
             seconds=-1;
             try{
                 if(!File.Exists(file))return null;
@@ -291,7 +344,7 @@ namespace VRRacing.Desktop
                     if(data.Length!=length)return null;
                 }
                 using(var r=new BinaryReader(new MemoryStream(data,false))){
-                    if(r.ReadUInt32()!=Magic||r.ReadInt32()!=Format||r.ReadInt32()!=Course||
+                    if(r.ReadUInt32()!=Magic||r.ReadInt32()!=Format||r.ReadInt32()!=Route(segment)||
                        r.ReadInt32()!=car||r.ReadInt32()!=climate)return null;
                     float best=r.ReadSingle();
                     int count=r.ReadInt32();
@@ -299,6 +352,9 @@ namespace VRRacing.Desktop
                        data.Length!=Header+count*Stride||r.ReadUInt32()!=Check(data))return null;
                     var poses=new Sample[count];
                     int stages=0;
+                    bool practice=segment>=0;
+                    float start=practice?P.StartFor(segment):0;
+                    float end=practice?P.EndFor(segment):R164Course.Finish;
                     for(int i=0;i<count;i++){
                         var pose=new Sample{
                             time=r.ReadSingle(),
@@ -307,22 +363,24 @@ namespace VRRacing.Desktop
                             metres=r.ReadSingle()
                         };
                         if(!Valid(pose,i==0?-1:poses[i-1].time))return null;
+                        if(practice&&(pose.metres<start-6||pose.metres>end))return null;
                         stages|=1<<R164Course.Stage(pose.metres);
                         poses[i]=pose;
                     }
-                    if(stages!=127||poses[0].time!=0||poses[0].metres>65||
-                       poses[count-1].time!=best||poses[count-1].metres!=R164Course.Finish)return null;
+                    if(poses[0].time!=0||poses[count-1].time!=best||poses[count-1].metres!=end)return null;
+                    if(practice?Mathf.Abs(poses[0].metres-start)>6f:
+                       (stages!=127||poses[0].metres>65))return null;
                     seconds=best;
                     return poses;
                 }
             }catch(Exception){return null;}
         }
         bool Save(float seconds){
-            if(path==null||path!=Filename(slot,weather)||samples.Count>MaxSamples)return false;
+            if(path==null||path!=Filename(slot,weather,leg)||samples.Count>MaxSamples)return false;
             try{
                 byte[] data=new byte[Header+Stride*samples.Count];
                 using(var w=new BinaryWriter(new MemoryStream(data,true))){
-                    w.Write(Magic);w.Write(Format);w.Write(Course);w.Write(slot);w.Write(weather);
+                    w.Write(Magic);w.Write(Format);w.Write(Route(leg));w.Write(slot);w.Write(weather);
                     w.Write(seconds);w.Write(samples.Count);w.Write(0U);
                     foreach(var f in samples){
                         w.Write(f.time);
@@ -339,9 +397,9 @@ namespace VRRacing.Desktop
                     f.Write(data,0,data.Length);f.Flush(true);
                 }
                 // Do not replace a known-good backup with corrupted input.
-                if(Read(temp,slot,weather,out var check)==null||check!=seconds)return false;
-                bool mainGood=Read(path,slot,weather,out var previous)!=null;
-                bool backupGood=!mainGood&&Read(bak,slot,weather,out previous)!=null;
+                if(Read(temp,slot,weather,leg,out var check)==null||check!=seconds)return false;
+                bool mainGood=Read(path,slot,weather,leg,out var previous)!=null;
+                bool backupGood=!mainGood&&Read(bak,slot,weather,leg,out previous)!=null;
                 if(previous>0&&previous<=seconds)return false;
                 if(File.Exists(path))File.Replace(temp,path,mainGood?bak:null);
                 else File.Move(temp,path);
