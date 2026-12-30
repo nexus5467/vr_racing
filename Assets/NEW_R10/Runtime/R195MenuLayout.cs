@@ -1,0 +1,373 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using S=VRRacing.Desktop.R195Session;
+
+namespace VRRacing.Desktop
+{
+    // Small pool of UI quads, shared typefaces and no runtime image files.
+    public sealed class R195Ink:MaskableGraphic
+    {
+        internal Color left,right;
+        internal float cut;
+        internal void Shade(Color a,Color b,float slant=0){
+            left=a;right=b;cut=slant;SetVerticesDirty();
+        }
+        protected override void OnPopulateMesh(VertexHelper v){
+            v.Clear();
+            var r=rectTransform.rect;
+            v.AddVert(new Vector3(r.xMin,r.yMin),left,Vector2.zero);
+            v.AddVert(new Vector3(r.xMin+cut,r.yMax),left,Vector2.up);
+            v.AddVert(new Vector3(r.xMax+cut,r.yMax),right,Vector2.one);
+            v.AddVert(new Vector3(r.xMax,r.yMin),right,Vector2.right);
+            v.AddTriangle(0,1,2);v.AddTriangle(2,3,0);
+        }
+    }
+    public sealed partial class R195Menu
+    {
+        static readonly Color32 Mint=new Color32(113,248,211,255),Sea=new Color32(28,160,156,255),
+            Chalk=new Color32(242,249,247,255),Pale=new Color32(188,211,219,255),
+            Steel=new Color32(120,157,174,255),Line=new Color32(119,176,185,63),
+            Dark=new Color32(6,17,27,255),Plate=new Color32(11,29,41,242),Sub=new Color32(20,43,56,241),
+            Sand=new Color32(255,184,104,255),Void=new Color32(5,14,24,0);
+        Canvas canvas;
+        Font font,display;
+        RectTransform body;
+        Camera mounted;
+        Material ink;
+        int count,boxes,labels,worldCount;
+        readonly List<Image> plates=new List<Image>(56);
+        readonly List<R195Ink> quads=new List<R195Ink>(68);
+        readonly List<Text> text=new List<Text>(82);
+        struct Button {
+            public Rect rect;
+            public ActionId action;
+            public int value;
+            public bool step;
+            public Graphic bg;
+            public Text label,sub,tag;
+        }
+        readonly Button[] buttons=new Button[25];
+        RectTransform RectRoot(string title,Transform parent){
+            var go=new GameObject(title,typeof(RectTransform)){layer=5};
+            var t=(RectTransform)go.transform;
+            if(parent)t.SetParent(parent,false);
+            return t;
+        }
+        void Create(){
+            font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei UI","Microsoft YaHei","SimHei","Arial"},32);
+            display=Font.CreateDynamicFontFromOSFont(new[]{"Arial","Segoe UI"},42);
+            var shader=Resources.Load<Shader>("R149Text");
+            if(shader)ink=new Material(shader);
+            var rt=RectRoot("R195 • Race centre",null);
+            canvas=rt.gameObject.AddComponent<Canvas>();
+            body=RectRoot("Content",rt);
+            body.anchorMin=body.anchorMax=body.pivot=Vector2.one*.5f;
+            body.sizeDelta=new Vector2(1600,900);
+            body.anchoredPosition=Vector2.zero;
+        }
+        int width,height;
+        void Mount(){
+            mounted=Eye;
+            if(!canvas)return;
+            var rect=(RectTransform)canvas.transform;
+            width=Screen.width;height=Screen.height;
+            canvas.renderMode=xr?RenderMode.WorldSpace:RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder=312;
+            canvas.worldCamera=xr?mounted:null;
+            if(xr){
+                rect.sizeDelta=new Vector2(1600,900);
+                rect.localScale=Vector3.one*.00132f;
+                if(mounted){
+                    var t=mounted.transform;
+                    Vector3 f=Vector3.ProjectOnPlane(t.forward,Vector3.up);
+                    if(f.sqrMagnitude<.01f)f=Vector3.forward;
+                    rect.SetPositionAndRotation(t.position+f.normalized*1.68f-Vector3.up*.045f,Quaternion.LookRotation(f,Vector3.up));
+                }
+                body.localScale=Vector3.one;
+            }else{
+                rect.rotation=Quaternion.identity;
+                body.localScale=Vector3.one*Mathf.Min(width/1600f,height/900f);
+            }
+        }
+        void Place(RectTransform t,float x,float y,float w,float h){
+            t.anchorMin=t.anchorMax=t.pivot=Vector2.up;
+            t.SetAsLastSibling();t.sizeDelta=new Vector2(w,h);t.anchoredPosition=new Vector2(x,-y);
+            if(!t.gameObject.activeSelf)t.gameObject.SetActive(true);
+        }
+        Graphic Q(float x,float y,float w,float h,Color a,float cut=0,Color? end=null){
+            if(xr){
+                if(worldCount==plates.Count){
+                    var plate=RectRoot("Panel",body).gameObject.AddComponent<Image>();
+                    plate.raycastTarget=false;plate.material=ink;plates.Add(plate);
+                }
+                var fill=plates[worldCount++];Place(fill.rectTransform,x,y,w,h);
+                fill.color=end.HasValue?Color.Lerp(a,end.Value,.72f):a;
+                return fill;
+            }
+            if(boxes==quads.Count){
+                var item=RectRoot("Shape",body).gameObject.AddComponent<R195Ink>();
+                item.raycastTarget=false;quads.Add(item);
+            }
+            var v=quads[boxes++];Place(v.rectTransform,x,y,w,h);
+            v.material=xr?ink:null;v.Shade(a,end??a,cut);return v;
+        }
+        Text T(string s,float x,float y,float w,float h,int size,Color tint,bool bold=false,
+            TextAnchor align=TextAnchor.MiddleLeft,bool latin=false,bool italic=false){
+            if(labels==text.Count){
+                var t=RectRoot("Type",body).gameObject.AddComponent<Text>();
+                t.raycastTarget=false;t.supportRichText=false;
+                t.verticalOverflow=VerticalWrapMode.Truncate;
+                t.horizontalOverflow=HorizontalWrapMode.Wrap;text.Add(t);
+            }
+            var v=text[labels++];Place(v.rectTransform,x,y,w,h);
+            v.font=latin?display:font;v.material=xr?ink:null;v.alignment=align;
+            v.fontStyle=italic?FontStyle.BoldAndItalic:bold?FontStyle.Bold:FontStyle.Normal;
+            v.resizeTextForBestFit=true;v.resizeTextMaxSize=xr?Mathf.Max(23,size):size;
+            v.resizeTextMinSize=Mathf.Min(17,size);v.fontSize=v.resizeTextMaxSize;
+            v.color=tint;v.text=s;return v;
+        }
+        const TextAnchor R=TextAnchor.MiddleRight,C=TextAnchor.MiddleCenter;
+        void ButtonAt(string s,ActionId action,float x,float y,float w=474,float h=70,
+            string val=null,bool step=false,int number=0){
+            int at=count++;
+            var row=new Button{rect=new Rect(x,y,w,h),action=action,value=number,step=step};
+            row.bg=Q(x,y,w,h,Sub,6);
+            bool narrow=w<240;
+            if(!narrow)row.tag=T(page==Page.Grid?(at==0?"GO":at.ToString("D2")):(at+1).ToString("D2"),x+22,y,44,h,16,Mint,true,TextAnchor.MiddleLeft,true);
+            float space=narrow?15:77;
+            row.label=T(s,x+space,y,w-space-(step?w*.5f:narrow?12:70),h,narrow?21:25,Chalk,true,narrow?C:TextAnchor.MiddleLeft);
+            if(!narrow)row.sub=T(step?"‹    "+val+"    ›":val??"›",x+w*.52f,y,w*.48f-20,h,step?23:val!=null?19:33,Pale,true,step?C:R);
+            buttons[at]=row;
+        }
+        void Refresh(){
+            for(int i=0;i<count;i++){
+                var b=buttons[i];bool on=i==focus;
+                bool negative=b.action==ActionId.Yes;
+                var colour=negative?Sand:Mint;
+                var tint=i==hover?Sea:Plate;
+                if(b.bg is R195Ink q)q.Shade(on?colour:tint,on?colour:i==hover?Sea:Sub,b.rect.width<240?0:6);
+                else b.bg.color=on?colour:tint;
+                b.label.color=on?Dark:Chalk;
+                if(b.tag)b.tag.color=on?Dark:Steel;
+                if(b.sub)b.sub.color=on?Dark:Mint;
+            }
+        }
+        void Rail(){
+            Q(68,43,10,26,Mint,10);Q(84,43,10,26,Mint,10);Q(100,43,10,26,Mint,10);
+            T("VR RACING",132,32,210,48,27,Chalk,true,TextAnchor.MiddleLeft,true,true);
+            T(hall?"港湾车展":R195Event.ModeName(S.Mode),337,35,180,42,20,Pale);
+            string a=S.Failed?"存档未写入":S.Restored?"已从备份恢复":S.Finishes+" 次完赛";
+            Q(1170,32,365,50,Void,0,Plate);
+            T(a+"     /     "+(xr?"VR":"PC")+"    14.55",1150,34,361,44,18,S.Failed?Sand:Pale,true,R);
+            Q(68,94,1464,1,Line);
+        }
+        void KeysRow(){
+            Q(68,822,1464,1,Line);
+            string help=xr?"左摇杆  选择 / 调整       A 或扳机  确认       B  返回       左手菜单键  菜单":
+                "方向键  选择 / 调整       Enter  确认       Esc  返回       鼠标  点击";
+            T(help,69,837,1040,42,19,Pale);
+            T(notice??(hall?"HARBOR   /   01":"VR RACING   /   "+R164Race.StageName(race.Stage)),
+                955,837,574,42,notice!=null?21:17,notice!=null?Sand:Mint,true,R);
+        }
+        void Head(string eyebrow,string title,int w=800){
+            T(eyebrow,72,121,w,35,19,Mint,true);
+            T(title,68,157,w,91,54,Chalk,true);
+        }
+        static string TimeText(float s){
+            if(s<0)return "—";
+            int ms=Mathf.RoundToInt(s*1000);
+            return (ms/60000).ToString("00")+":"+((ms/1000)%60).ToString("00")+"."+(ms%1000).ToString("000");
+        }
+        string Best(){
+            if(S.Mode==3)return "不限时";
+            float pb=R195Event.Best(S.Mode,S.Car,S.Weather,S.Field,S.Difficulty,S.Contact);
+            return pb<0?"暂无纪录":S.Mode==2?Mathf.RoundToInt(pb)+" 分":TimeText(pb);
+        }
+        void FooterCar(){
+            Q(830,682,700,118,Void,0,Plate);
+            T((S.Car+1).ToString("D2")+"   /   12      "+R147Showroom.Types[S.Car],940,686,555,39,18,Mint,true,R);
+            T(R147Showroom.Names[S.Car],880,715,615,75,48,Chalk,true,R,true,true);
+            Q(1510,703,4,71,Mint);
+        }
+        void Home(){
+            T("港湾车展    /    夜间开放",74,184,500,45,23,Mint,true);
+            T("VR RACING",63,218,646,129,102,Chalk,true,TextAnchor.MiddleLeft,true,true);
+            T("城市起跑     /     七段赛道     /     浮岛终点",76,345,622,48,23,Pale);
+            ButtonAt("开始比赛",ActionId.Start,76,414,474,72);
+            ButtonAt("漫游展厅",ActionId.Gallery,76,492,474,66);
+            ButtonAt("驾驶指南",ActionId.Help,76,564,474,66);
+            ButtonAt("生涯纪录",ActionId.Records,76,636,474,66);
+            ButtonAt("退出游戏",ActionId.Exit,76,708,474,66);
+            FooterCar();
+        }
+        void Cars(){
+            Head("01   /   02       选择车辆",R147Showroom.Names[S.Car],686);
+            T(R147Showroom.Types[S.Car],73,245,630,48,27,Mint,true);
+            T(R195Cars.Brief(S.Car),73,313,595,77,26,Chalk,true);
+            Q(73,412,563,1,Line);
+            T(R195Cars.Specs(S.Car),73,428,588,56,20,Pale);
+            T("驾驶建议",73,504,248,39,20,Sand,true);
+            T(R195Cars.Advice(S.Car),73,545,566,100,23,Chalk);
+            ButtonAt("赛前设置",ActionId.Go,76,690,528,80);
+            ButtonAt("上一辆",ActionId.Prev,959,711,160,62);
+            ButtonAt("下一辆",ActionId.Next,1360,711,160,62);
+            Q(1120,711,240,62,Plate);T((S.Car+1).ToString("D2")+"    /    12",1120,711,240,62,24,Chalk,true,C,true);
+            T("左右切换车辆",987,773,500,38,18,Pale,false,C);
+        }
+        void Grid(){
+            Head("02   /   02       "+R147Showroom.Names[S.Car],"赛前设置");
+            ButtonAt(xr?"前往车门":"上车出发",ActionId.Drive,76,709,548,77);
+            ButtonAt("比赛模式",ActionId.Mode,76,270,548,67,R195Event.ModeName(S.Mode),true);
+            ButtonAt("路况天气",ActionId.Weather,76,344,548,67,WeatherNames[S.Weather],true);
+            if(S.Mode==0){
+                ButtonAt("参赛车辆",ActionId.Field,76,418,548,67,S.Field+" 辆",true);
+                ButtonAt("对手难度",ActionId.Level,76,492,548,67,R164Race.DifficultyName(S.Difficulty),true);
+                ButtonAt("碰撞对抗",ActionId.Contact,76,566,548,67,R164Race.ContactName(S.Contact),true);
+            }else{
+                Q(76,425,548,172,Plate);
+                T("单人路线",108,444,464,45,24,Mint,true);
+                T("没有 AI 对手。回到全程竞速时，沿用上次的车数、难度和对抗设置。",108,491,465,85,21,Pale);
+            }
+            T("当前最佳    "+Best(),80,644,550,53,21,Pale);
+            Q(762,622,766,169,Plate,6);
+            Q(787,650,4,114,Mint);
+            T(R195Event.ModeName(S.Mode),815,642,670,53,31,Chalk,true);
+            T(Rule[S.Mode],815,698,662,67,22,Pale);
+        }
+        void Guide(){
+            Head("DRIVING SCHOOL    /    0"+(slide+1)+"    ·    03",slide==0?"准备出发":slide==1?"驾驶与路线":"冲线与下一局");
+            string[] l,r;
+            if(slide==0){
+                l=new[]{xr?"左摇杆":"W A S D",xr?"A / 右扳机":"E  上车",xr?"坐稳后再确认":"F  改装",xr?"左手菜单键":"Tab"};
+                r=new[]{"在展厅漫游，靠近车辆查看车型",xr?"在车门旁确认，按提示入座":"走近车辆后按 E，等待车门关闭与点火",xr?"面朝车辆正前方，等待淡入完成":"在车旁打开改装台，确认后保存外观","漫游中返回主菜单，可重新选车和设置比赛"};
+            }else if(slide==1){
+                l=new[]{"W / S","A / D","空格","R"};
+                r=new[]{"踩油门启动倒计时，刹停后继续按 S 可倒车","控制方向。过弯前先减速，入弯后逐步加油","转向时短拉手刹，松开后控制油门，反打回正","异常时回到本段安全位置。本局转为练习，不刷新纪录"};
+            }else{
+                l=new[]{xr?"左手菜单键":"Esc",xr?"右手 A":"B",xr?"左摇杆 + A":"Enter",xr?"长按右手 B":"停稳后返回"};
+                r=new[]{"暂停后可继续、返回安全位置、重新开始或退出比赛","冲线后辅助入库。也可手动把车停入中央车位","结算页查看成绩，可重新挑战、展示车辆或返回展厅","错过车位时停稳一秒，按界面提示返回展厅"};
+            }
+            for(int i=0;i<4;i++){
+                int y=279+i*89;
+                Q(73,y,1454,82,i%2==0?Plate:Sub);
+                T(l[i],107,y,326,82,26,Mint,true);
+                T(r[i],467,y,1023,82,24,Chalk);
+            }
+            T(slide==1&&xr?"驾驶操作以车辆当前输入设备为准。上表列出键盘操作。":"顺着路标和传送门前进，中途可在暂停菜单重看指南。",78,646,1420,47,21,Pale);
+            ButtonAt(slide<2?"下一页":guideFrom==Page.Grid?"准备出发":"完成",ActionId.Next,76,712,478,74);
+            if(slide<2)ButtonAt(guideFrom==Page.Grid?"跳过并出发":"跳过",ActionId.Drive,635,715,229,68);
+            ButtonAt("返回",ActionId.Back,1287,715,218,68);
+        }
+        void Metric(int x,int y,int w,string caption,string value){
+            Q(x,y,w,134,Sub);
+            T(caption,x+28,y+14,w-56,35,19,Pale);
+            T(value,x+28,y+49,w-56,68,39,Chalk,true);
+        }
+        void Career(){
+            Head("DRIVER    /    PROFILE","生涯纪录");
+            Metric(73,268,461,"有效完赛",S.Finishes.ToString());
+            Metric(554,268,461,"竞速冠军",S.Wins.ToString());
+            Metric(1035,268,487,"最高连漂","× "+S.Longest);
+            Q(73,428,1449,187,Plate);
+            if(S.Finishes>0){
+                T("上次完赛     /     "+R195Event.ModeName(S.LastMode),112,449,620,55,22,Mint,true);
+                T(R147Showroom.Names[S.LastCar],111,509,670,77,43,Chalk,true);
+                T(TimeText(S.LastSeconds),845,449,613,64,36,Chalk,true,R,true);
+                T(S.LastMode==0?"第 "+S.LastPosition+" 名":S.LastMode==2?S.LastPoints+" 分":"计时挑战",856,513,600,60,23,Pale,true,R);
+            }else{
+                T("第一场正式完赛后，这里会留下你的成绩。",112,455,1335,65,31,Chalk,true);
+                T("自由驾驶和复位后的练习不写入正式纪录。",112,525,1335,46,22,Pale);
+            }
+            T("赛前设置中可查看不同车辆、模式与天气组合下的个人最佳。",75,632,1380,49,21,Pale);
+            ButtonAt("返回主菜单",ActionId.Back,76,716,473,72);
+        }
+        void Pause(){
+            Head("PAUSED    /    "+R195Event.ModeName(S.Mode),"已暂停");
+            ButtonAt("继续驾驶",ActionId.Resume,76,280);
+            if(!race.Finished)ButtonAt("复位到安全位置",ActionId.Reset,76,363);
+            ButtonAt("重新开始",ActionId.Restart,76,446);
+            ButtonAt("驾驶指南",ActionId.Help,76,529);
+            ButtonAt("返回展厅",ActionId.Leave,76,612);
+            T("复位后本场转为练习，保留已存纪录。",78,706,630,60,21,Sand);
+            Q(736,279,776,402,Plate);
+            T(R147Showroom.Names[S.Car],786,314,687,77,45,Chalk,true);
+            T(WeatherNames[S.Weather]+"    /    "+(S.Mode==0?S.Field+" 车竞速":"单人路线"),788,407,682,45,24,Pale);
+            T(R164Race.StageName(race.Stage)+"     ·     "+(race.Progress*.001f).ToString("0.00")+" km",788,470,681,59,29,Mint,true);
+            T(S.Mode==3?"自由驾驶":TimeText(race.Elapsed),787,541,651,90,58,Chalk,true);
+        }
+        void Report(){
+            bool valid=!race.Practising&&!S.Recovered&&S.Mode!=3;
+            var hud=R164Finish.Current;
+            Head(R195Event.ModeName(S.Mode)+"    /    "+R147Showroom.Names[S.Car],
+                S.Mode==3?"旅程结束":!valid?"练习完成":S.Mode==0?"第 "+race.Position+" 名":S.Mode==2?race.DriftScore+" 分":TimeText(race.Elapsed));
+            Metric(73,267,382,"全程用时",TimeText(race.Elapsed));
+            Metric(473,267,325,"最长连漂","× "+race.DriftChain);
+            Q(73,417,725,231,Plate);
+            T(valid?(race.NewBest?"刷新个人最佳":"本场完成"):"未计入正式纪录",105,438,621,59,31,race.NewBest?Sand:Mint,true);
+            T(valid?"上次最佳     "+(race.PreviousBest<=0?"暂无纪录":S.Mode==2?Mathf.RoundToInt(race.PreviousBest)+" 分":TimeText(race.PreviousBest)):
+                S.Mode==3?"自由驾驶不计名次与纪录":"本场为练习，上次纪录保持不变",105,503,647,50,22,Pale);
+            T("漂移 "+race.DriftScore+" 分     /     超车 "+race.Passes+" 次",105,561,652,56,22,Chalk);
+            Q(828,267,697,381,Plate);
+            bool multi=S.Mode==0;
+            T(multi?"完赛顺序     "+race.Finishers+" / "+R164Race.FieldSize:"分段用时",858,278,638,47,23,Mint,true);
+            int n=multi?R164Race.FieldSize:7;
+            for(int i=0;i<n;i++){
+                int y=328+38*i;
+                int id=multi?race.StandingDriver(i+1):-2;
+                float time=multi?race.StandingTime(i+1):race.Split(i);
+                bool me=multi&&id==-1;
+                string who=multi?(me?"你   /   "+R147Showroom.Names[S.Car]:
+                    id>=0?R147Showroom.Names[Mathf.Clamp(R162Rivals.SlotFor(id),0,11)]:"待确认"):R164Race.StageName(i);
+                if(me)Q(843,y,667,37,Sub);
+                T((i+1).ToString("D2"),858,y,48,37,18,me?Mint:Steel,true);
+                T(who,919,y,366,37,21,me?Mint:Chalk,true);
+                T(time<0?"在途":TimeText(time),1279,y,214,37,21,me?Mint:Pale,false,R);
+            }
+            ButtonAt("返回展厅",ActionId.Leave,76,700,425,78);
+            ButtonAt("再来一局",ActionId.Restart,568,700,426,78);
+            ButtonAt(hud&&hud.Showing?"回到驾驶位":"展示车辆",ActionId.Show,1060,700,451,78);
+        }
+        void Dialog(){
+            bool quit=page==Page.Exit,restart=page==Page.Restart;
+            Q(287,211,1026,465,Dark);Q(287,211,1026,5,Mint);
+            T(quit?"退出游戏？":restart?"重新开始？":"返回展厅？",357,277,874,108,48,Chalk,true);
+            T(quit?"已保存的纪录和车辆改装将保留。":race&&race.Finished?"本场结算已完成，已保存的纪录将保留。":"本场尚未完成，当前比赛进度将丢失。",
+                359,391,882,81,25,Pale);
+            ButtonAt(quit?"退出游戏":restart?"重新开始":"返回展厅",ActionId.Yes,361,512,402,83);
+            ButtonAt("取消",ActionId.No,846,512,386,83);
+        }
+        void Paint(){
+            boxes=labels=count=worldCount=0;
+            bool preview=hall&&(page==Page.Home||page==Page.Cars||page==Page.Grid);
+            if(preview&&!xr){
+                Q(-1600,-960,1600,2820,Dark);
+                Q(0,-960,508,2820,new Color32(5,15,25,252),0,new Color32(5,15,25,235));
+                Q(508,-960,490,2820,new Color32(5,15,25,235),0,Void);
+
+                Q(0,817,3200,1280,new Color32(5,15,25,239));
+                Q(0,-1100,3200,1195,new Color32(5,15,25,222));
+            }else{
+                if(xr)Q(0,0,1600,900,new Color32(5,15,24,241));
+                else Q(-1600,-900,4800,2700,new Color32(5,15,24,223));
+            }
+            Rail();
+            switch(page){
+                case Page.Home:Home();break;
+                case Page.Cars:Cars();break;
+                case Page.Grid:Grid();break;
+                case Page.Guide:Guide();break;
+                case Page.Career:Career();break;
+                case Page.Pause:Pause();break;
+                case Page.Results:Report();break;
+                default:Dialog();break;
+            }
+            KeysRow();
+            for(int i=worldCount;i<plates.Count;i++)plates[i].gameObject.SetActive(false);
+            for(int i=boxes;i<quads.Count;i++)quads[i].gameObject.SetActive(false);
+            for(int i=labels;i<text.Count;i++)text[i].gameObject.SetActive(false);
+            focus=Mathf.Clamp(focus,0,count-1);
+            Refresh();
+        }
+    }
+}

@@ -40,6 +40,9 @@ public class HollowRiftTeleportVR : MonoBehaviour
     [SerializeField] private Shader teleportOverlayShader;
 
     private bool _isPlaying;
+    // Do not move the player between a portal's entry and release.
+    static HollowRiftTeleportVR activePass;
+    internal static bool InTransit => activePass && activePass._isPlaying;
     private Material _overlayMat;
     private GameObject _overlayQuad;
     private Material _riftCoreMat;
@@ -262,6 +265,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
         cityArrival = null;
         gateDriver = null;
         rollingExit = 0f;
+        if (activePass == this) activePass = null;
         VRRacing.PlayerVehicleSwitcher.PlayerVehicleChanged -= OnPlayerVehicleChanged;
     }
 
@@ -395,6 +399,7 @@ public class HollowRiftTeleportVR : MonoBehaviour
     private IEnumerator TeleportSequence()
     {
         _isPlaying = true;
+        activePass = this;
         Transform enteringPlayer = playerTransform;
         EnsureVROverlay();
         if (!_overlayQuad || !_overlayQuad.activeInHierarchy || !_overlayMat)

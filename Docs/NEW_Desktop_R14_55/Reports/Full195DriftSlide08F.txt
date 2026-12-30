@@ -1,0 +1,44 @@
+JOURNEY boot Full195DriftSlide08F testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True mode=2
+R195 PAGE Guide car=0 mode=2 vr=False
+JOURNEY check=True first run guide
+R170 ENTER seconds=6.690 resources=6 read=402474772
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.000 sinceBoard=7.667
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.714 sinceBoard=8.383
+R148 ignition t=0.911
+R148 ready slot=0 engine=True rpm=700 t=3.947
+JOURNEY check=True grid slot=0 mode=2
+JOURNEY check=True applied field=1 weather=0
+JOURNEY check=True opponents
+JOURNEY check=True atomic profile
+JOURNEY ROAD stage=0 at=8 v=0.0 step=0 practice=False
+JOURNEY ROAD stage=0 at=1098 v=11.1 step=1500 practice=False
+JOURNEY ROAD stage=1 at=2248 v=34.3 step=3000 practice=False
+JOURNEY ROAD stage=1 at=4810 v=34.3 step=4500 practice=False
+JOURNEY ROAD stage=2 at=1506 v=30.0 step=6000 practice=False
+JOURNEY ROAD stage=4 at=536 v=48.6 step=7500 practice=False
+JOURNEY ROAD stage=5 at=1292 v=39.2 step=9000 practice=False
+JOURNEY ROAD stage=5 at=4196 v=38.8 step=10500 practice=False
+JOURNEY ROAD stage=6 at=2544 v=40.7 step=12000 practice=False
+R195 PAGE Results car=0 mode=2 vr=False
+JOURNEY check=True seven finish locked
+JOURNEY check=True start finish cues
+JOURNEY check=True saved finishes=1 practice=False points=25
+JOURNEY check=True banked drift, best and career match 25
+JOURNEY RESULT mode=2 slot=0 time=632.05 field=1 position=1 valid=True practiced=False best=True points=25
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=2 configured=False
+R147 showroom ready exhibits=12
+R195 menu ready mode=2 car=0 vr=False
+R195 PAGE Home car=0 mode=2 vr=False
+JOURNEY check=True returned to menu
+R195 PAGE Career car=0 mode=2 vr=False
+JOURNEY check=True Enter Career received=Career
+JOURNEY complete=True assertions=15 failed=0 time=33.07

@@ -20,7 +20,7 @@ namespace VRRacing.Desktop
         public void Toggle()
         {
             var race=R164Race.Current;
-            if(race&&(race.CountingDown||race.Finished))return;
+            if(R195Session.Blocked||race&&(race.CountingDown||race.Finished||race.ConfiguredRace&&!R195Event.Free))return;
             R170Weather.SetMode((R170Weather.Mode+1)%R171Event.WeatherCount,true);
         }
         void Start()

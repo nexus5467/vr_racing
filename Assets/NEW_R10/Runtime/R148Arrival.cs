@@ -148,6 +148,18 @@ namespace VRRacing.Desktop
             }
             Publish(dt);
         }
+        // The catalogue can highlight a distant stand, but previewing it is
+        // not a physical approach. Do not play footsteps or unlock the doors.
+        internal void Preview195(int id,float dt){
+            previous=eye.transform.position;dwell=stride=away=0;
+            Focused=id;Unlocked=-1;
+            float rise=1-Mathf.Exp(-dt*6.5f),fall=1-Mathf.Exp(-dt*4.4f);
+            for(int k=0;k<lights.Length;k++){
+                float target=k==id?.965f:.16f;
+                lights[k].w=Mathf.Lerp(lights[k].w,target,target>lights[k].w?rise:fall);
+            }
+            Publish(dt);
+        }
         public void Begin(int id,bool xr){
             Unlock(id);Focused=id;away=0;
             Elapsed=travel=stride=0;

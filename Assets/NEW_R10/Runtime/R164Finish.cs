@@ -279,7 +279,7 @@ namespace VRRacing.Desktop
         }
         bool IsXR=>view&&view.XrActive;
         void Update(){
-            if((!Crossed&&!canRestart)||Loading||Time.timeScale<=0)return;
+            if(R195Session.Consumes||(!Crossed&&!canRestart)||Loading||Time.timeScale<=0)return;
             var k=Keyboard.current;
             bool a=false,b=false;
             if(IsXR){

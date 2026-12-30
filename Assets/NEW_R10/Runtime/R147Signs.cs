@@ -82,8 +82,8 @@ namespace VRRacing.Desktop
             if(id==R154Rally.Slot&&R154Rally.Current)number.text="辅助灯架   "+R154Rally.Label+"      K / 手柄 Y  切换";
             if(R156Profiles.WriteError)number.text="存档写入失败，当前选择仅本次有效";
             help.text=xr?"左摇杆  行走       A  上车":near?
-                "F / 手柄 X  改装      E / A  上车      WASD  行走      鼠标  环顾      Esc  释放鼠标":
-                "WASD  行走      鼠标  环顾      靠近后按 E 上车      Enter  直达 812      Esc  释放鼠标";
+                "F / 手柄 X 改装    E / A 上车    WASD 行走    鼠标环顾    Tab 菜单    Esc 释放鼠标":
+                "WASD 行走    鼠标环顾    靠近按 E 上车    Enter 直达 812    Tab 菜单    Esc 释放鼠标";
             var t=hud.GetComponent<RectTransform>();
             t.localScale=Vector3.one*(xr?.58f:1);
             t.anchoredPosition=xr?new Vector2(335,220):Vector2.zero;

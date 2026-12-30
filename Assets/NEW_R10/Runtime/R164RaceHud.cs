@@ -41,7 +41,7 @@ namespace VRRacing.Desktop
         // sharing this dynamic font, including those on the results board.
         void PrimeGrid(){
             if(!font||!font.dynamic)return;
-            font.RequestCharactersInTexture("P12345678",39);
+            font.RequestCharactersInTexture("P12345678计时漂移漫游",39);
             font.RequestCharactersInTexture("0123456789:.",26);
             font.RequestCharactersInTexture("0123456789:.mPk/ 领先距前分段全程发车完成超越被锁定位已准备倒计时保持油门积水滑平稳收调节制动ABS·漂移分连×+",17);
             font.RequestCharactersInTexture("0123456789 ·普通标准轻松休闲激烈对抗城市雨夜八车稳健练习高手善于超越弯道新秀漂移最佳连×分",16);
@@ -206,14 +206,26 @@ namespace VRRacing.Desktop
                 order[i].gameObject.SetActive(i<size);intervals[i].gameObject.SetActive(i<size);
             }
             board.sizeDelta=new Vector2(368,45+22*size);
-            board.gameObject.SetActive(true);
-            panel.sizeDelta=new Vector2(368,309+22*size);
+            board.gameObject.SetActive(size>1);
+            panel.sizeDelta=new Vector2(368,size>1?309+22*size:264);
             driftSummary.gameObject.SetActive(true);
             driftSummary.text=race.DrivingGrade+"    漂移 "+race.DriftScore+" 分    最佳连漂 ×"+race.DriftChain;
-            float delta=race.PreviousBest-race.Elapsed;
-            string personal=race.PreviousBest<0?"首次完赛    "+Stamp(race.Elapsed):
-                Mathf.Abs(delta)<.0005f?"追平个人纪录":(race.NewBest?"新纪录    快 ":"距最佳    慢 ")+Mathf.Abs(delta).ToString("F3",CultureInfo.InvariantCulture)+" s";
-            summary.text=race.Practising?"练习结束    不计入纪录":personal+"     超越 "+race.Passes+" 次";
+            if(race.EventMode==3){
+                summary.text="旅途结束    自由驾驶不记录成绩";
+                details.text="城市   /   盘山   /   石林   /   山口\n大桥   /   海底   /   终章";
+                driftSummary.text="";
+                return;
+            }
+            string personal;
+            if(race.EventMode==2)personal=race.DriftScore==0?"未完成有效漂移":
+                race.NewBest?"刷新纪录    "+race.DriftScore+" 分":
+                "个人最佳    "+Mathf.RoundToInt(race.PreviousBest)+" 分";
+            else {
+                float delta=race.PreviousBest-race.Elapsed;
+                personal=race.PreviousBest<0?"首次完赛    "+Stamp(race.Elapsed):
+                    Mathf.Abs(delta)<.0005f?"追平个人纪录":(race.NewBest?"新纪录    快 ":"距最佳    慢 ")+Mathf.Abs(delta).ToString("F3",CultureInfo.InvariantCulture)+" s";
+            }
+            summary.text=race.Practising?"练习结束    不计入纪录":size==1?personal:personal+"     超越 "+race.Passes+" 次";
             var sb=new System.Text.StringBuilder(140);
             for(int i=0;i<7;i++){
                 if(i>0)sb.Append(i%2==0?"\n":"          ");
@@ -221,7 +233,43 @@ namespace VRRacing.Desktop
             }
             details.text=sb.ToString();
         }
+        // NEW R14.55. Retain the same seat-fixed VR canvas and update cadence.
+        // Never show a podium or rival spacing in an empty field.
+        void Solo(R164Race race,bool xr,bool waiting,string message){
+            bool drift=race.EventMode==2,free=race.EventMode==3;
+            int key=race.Stage+8*R170Weather.Mode+(race.Finished?40:0)+(race.Practising?80:0);
+            if(titleState!=key){
+                titleState=key;
+                string leg=race.Finished?"抵达终点":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
+                title.text=leg+"   ·   "+R170Weather.Name+(race.Practising&&!free?"   ·   练习":"");
+            }
+            timer.text=free?(race.Progress*.001f).ToString("F2",CultureInfo.InvariantCulture)+" km":
+                drift?race.DriftScore+" 分":Stamp(race.Elapsed);
+            distance.text=waiting?"准备出发":race.CountingDown?"倒计时":race.Finished?
+                (race.NewBest?"新纪录":"已抵达"):free?"自由驾驶":drift?
+                (race.DriftMultiplier>0?"连漂 ×"+race.DriftMultiplier:race.CleanDrifts+" 次"):
+                "第 "+(race.Stage+1)+" / 7 段";
+            choices.text=waiting?(free?"不计排名和成绩    沿路线自由探索":
+                drift?"可控侧滑后回正得分    连漂最高 ×4":"依次通过七段    挑战最短用时"):"";
+            safety.text=waiting?(free?(xr?"沿赛道标记前进":"F4 切换天气    沿赛道标记前进"):
+                race.PreviousBest>0?"个人最佳    "+(drift?Mathf.RoundToInt(race.PreviousBest)+" 分":Stamp(race.PreviousBest)):
+                "首次挑战    完整跑完即可结算"):"";
+            if(race.Finished){
+                var guide=R164Finish.Current?.Hint;
+                line.text=string.IsNullOrEmpty(guide)?"驶入停车区":guide;
+            }else if(message!=null)line.text=message;
+            else if(waiting)line.text=free?"踩油门直接出发":"踩油门开始倒计时";
+            else if(race.CountingDown)line.text="已锁定发车位    可保持油门";
+            else if(drift)line.text=race.DriftPending>0?"本次漂移    +"+race.DriftPending+"    平稳回正结算":
+                "有效漂移 "+race.CleanDrifts+" 次    最佳连漂 ×"+race.DriftChain;
+            else if(free)line.text=race.Stage<6?"下一站    "+R164Race.StageName(race.Stage+1):"终点站    沿标线驶向车库";
+            else line.text="本段 "+Stamp(race.StageTime)+"    "+(race.PreviousBest>0?
+                "最佳 "+Stamp(race.PreviousBest):"已完成 "+race.CompletedStages+" / 7");
+            line.color=message!=null?Gold:drift&&race.DriftPending>0?Aqua:White;
+            bar.sizeDelta=new Vector2(336*Mathf.Clamp01(race.Finished?1:race.Progress/R164Course.Finish),3);
+        }
         internal void Tick(R164Race race,PG.CarController car,bool xr){
+            if(R195Session.Blocked){Hide();return;}
             var eye=view?view.ActiveCamera:null;
             if(!eye){Hide();return;}
             if(camera!=eye||Stereo!=xr)Mount(eye,xr);
@@ -256,20 +304,28 @@ namespace VRRacing.Desktop
             if(signal!=race.StartSignal)Signal(race.StartSignal);
             if(oldSize!=R164Race.FieldSize){
                 oldSize=R164Race.FieldSize;
-                grid.text="/ "+oldSize;
+                grid.text=oldSize==1?"":"/ "+oldSize;
             }
             next=Time.unscaledTime+.085f;
             previous=message;
-            if(place!=race.Position){place=race.Position;rank.text=(uint)place<P.Length?P[place]:"P"+place;}
+            if(place!=race.Position){
+                place=race.Position;
+                rank.text=race.EventMode==1?"计时":race.EventMode==2?"漂移":race.EventMode==3?"漫游":
+                    (uint)place<P.Length?P[place]:"P"+place;
+            }
             level=R164Race.Difficulty;contact=R164Race.ContactLevel;
             if(race.Finished&&!result)Result(race);
             if(!race.Finished&&result){
                 result=false;driftSummary.gameObject.SetActive(false);summary.text=details.text="";board.gameObject.SetActive(false);
             }
-            if(result)RefreshRows(race);
+            if(result&&oldSize>1)RefreshRows(race);
             bool waiting=!race.Started&&!race.CountingDown;
             if(!result&&panel.sizeDelta.y!=(waiting?171:118))panel.sizeDelta=new Vector2(368,waiting?171:118);
-            choices.text=waiting?(xr?"长按 X 难度  A 车数  B 对抗  X+A 天气":"F1 难度  F11 车数  F12 对抗  F4 天气"):"";
+            if(oldSize==1){
+                Solo(race,xr,waiting,message);
+                return;
+            }
+            choices.text=!waiting?"":race.ConfiguredRace?"油门触发倒计时    绿灯后自动松闸":(xr?"长按 X 难度  A 车数  B 对抗  X+A 天气":"F1 难度  F11 车数  F12 对抗  F4 天气");
             string intensity=R164Race.ContactName(contact);
             if(waiting){
                 var flight=R161Flight.Current;
@@ -301,7 +357,7 @@ namespace VRRacing.Desktop
             string hint=R164Finish.Current?.Hint;
             line.text=race.Finished?(string.IsNullOrEmpty(hint)?"驶入停车区":hint):
                 message??(race.CountingDown?(xr?"VR 保护开启    可保持油门":"已锁定发车位    可保持油门"):!race.Started?
-                    (!xr&&!R171Event.Active?"N 雨夜八车  ·  踩油门发车":"踩油门开始倒计时")+(race.PreviousBest>0?"    最佳 "+Stamp(race.PreviousBest):!xr&&R171Event.Active?"    I 雨刮":"    准备 3 秒"):
+                    (!race.ConfiguredRace&&!xr&&!R171Event.Active?"N 雨夜八车  ·  踩油门发车":"踩油门开始倒计时")+(race.PreviousBest>0?"    最佳 "+Stamp(race.PreviousBest):!xr&&R171Event.Active?"    I 雨刮":"    准备 3 秒"):
                     "分段    "+(race.StageTime==race.Elapsed?elapsed:Stamp(race.StageTime))+"       全程    "+(race.Progress*.001f).ToString("F2")+" km");
             // Safety and race messages always have priority. No new headset panels.
             bool driftLine=message==null&&!race.Finished&&race.Started&&race.ShowDrift;

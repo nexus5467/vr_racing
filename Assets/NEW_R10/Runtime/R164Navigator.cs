@@ -14,7 +14,14 @@ namespace VRRacing.Desktop
         static Vector3[] points,rightFork;
         static float[] limits,slopes;
         static Vector3 last;
-        static bool sampled;
+        static bool sampled,recoveryPending;
+        static float recoveryFloor=-1;
+        // Signal even short resets to cameras, tyre marks, impacts and drift chains.
+        // Preserve the course high-water mark and all race validation.
+        internal static void MarkRecovery(){
+            recoveryFloor=Start(PlayerStage);
+            recoveryPending=Relocated=true;
+        }
         static float safe;
         public static bool Ready {get;private set;}
         public static bool ValidRun {get;private set;}
@@ -58,7 +65,7 @@ namespace VRRacing.Desktop
         }
         static Vector3 Read(BinaryReader b)=>new Vector3(b.ReadSingle(),b.ReadSingle(),b.ReadSingle());
         internal static void Clear(){
-            Ready=false;sampled=false;ValidRun=true;Relocated=false;
+            Ready=false;sampled=false;ValidRun=true;Relocated=recoveryPending=false;recoveryFloor=-1;
             points=rightFork=null;limits=slopes=null;
             safe=PlayerMetres=0;PlayerStage=0;
         }
@@ -96,10 +103,15 @@ namespace VRRacing.Desktop
         }
         internal static void Sample(Vector3 p){
             if(!Ready)return;
-            Relocated=sampled&&(p-last).sqrMagnitude>38*38;
+            bool resetHere=recoveryPending&&sampled;
+            Relocated=resetHere||(sampled&&(p-last).sqrMagnitude>38*38);
+            recoveryPending=false;
             float min=float.MaxValue,s=PlayerMetres;
             int i=Index(s);
-            if(!sampled||Relocated){
+            if(resetHere){
+                int first=starts[PlayerStage],lastPoint=PlayerStage==6?N-1:starts[PlayerStage+1]-1;
+                Scan(p,first,lastPoint,ref min,ref s);
+            }else if(!sampled||Relocated){
                 if(!sampled&&Vector3.SqrMagnitude(p-points[0])<70*70)Scan(p,0,64,ref min,ref s);
                 else if(sampled&&PlayerStage==0&&Vector3.SqrMagnitude(p-points[612])<100*100)
                     Scan(p,612,690,ref min,ref s);
@@ -117,6 +129,13 @@ namespace VRRacing.Desktop
             if(s>Start(6)+3610 && R161Flight.Current&&R161Flight.Current.Frame){
                 var q=R161Flight.Current.Frame.InverseTransformPoint(p);
                 if(q.z>2962&&q.z<3950&&Mathf.Abs(q.x-529.534f)<72)s=Mathf.Min(Length,Finish+q.z-3345.376f);
+            }
+            // At a grade seam the drop onto the suspension can project a few
+            // centimetres behind the line. Keep only the stage already earned
+            // until the driver actually travels away from that first metre.
+            if(recoveryFloor>=0){
+                if(Mathf.Abs(s-recoveryFloor)>1)recoveryFloor=-1;
+                else s=Mathf.Max(s,recoveryFloor);
             }
             if(!sampled){ValidRun=s<65;safe=s;}
             else{

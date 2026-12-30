@@ -23,6 +23,8 @@ namespace VRRacing.Desktop
         public void Choose(int index){
             if(index>=0&&index<cars.Length)Requested=index;
         }
+        // Restart is a one-shot selection, consumed by the usual vehicle switcher.
+        internal static void RequestRestart(int slot){Requested=slot;}
         public static int Consume(GameObject[] options){
             int n=Requested;Requested=-1;
             if(n<0||options==null||n>=options.Length||!options[n])return -1;

@@ -61,7 +61,8 @@ namespace VRRacing
 
         void Update()
         {
-            if (Desktop.R148Drive.Starting)
+            var recovery = Desktop.R195Session.Enabled ? Desktop.R195Recovery.Current : null;
+            if (Desktop.R148Drive.Starting || (recovery && (recovery.Busy || Desktop.R195Session.Consumes)))
             {
                 input = default;
                 return;
@@ -72,6 +73,11 @@ namespace VRRacing
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
             {
+                if (recovery)
+                {
+                    if (recovery.ResetCar()) input = default;
+                    return;
+                }
                 var flight = Desktop.R161Flight.Current;
                 if (flight && flight.LockVehicle) return;
                 car.ResetVehicle();

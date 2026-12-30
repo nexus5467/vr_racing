@@ -92,6 +92,7 @@ namespace VRRacing.Desktop
         }
         void LateUpdate()
         {
+            if(R195Session.Consumes)return;
             float now=Time.unscaledTime;
             if(!radio||!view||!driver)
             {

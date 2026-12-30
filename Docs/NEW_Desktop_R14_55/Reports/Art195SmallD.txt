@@ -1,0 +1,36 @@
+JOURNEY boot Art195SmallD testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Exit car=0 mode=0 vr=False
+JOURNEY check=True Escape Exit received=Exit
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+JOURNEY check=True Enter Off received=Off
+JOURNEY check=True walk
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Tab Home received=Home
+R195 PAGE Guide car=0 mode=0 vr=False
+JOURNEY check=True Enter Guide received=Guide
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True vehicle 0
+JOURNEY check=True vehicle 1
+JOURNEY check=True vehicle 2
+JOURNEY check=True vehicle 3
+JOURNEY check=True vehicle 4
+JOURNEY check=True vehicle 5
+JOURNEY check=True vehicle 6
+JOURNEY check=True vehicle 7
+JOURNEY check=True vehicle 8
+JOURNEY check=True vehicle 9
+JOURNEY check=True vehicle 10
+JOURNEY check=True vehicle 11
+JOURNEY check=True carousel wrap
+JOURNEY complete=True assertions=22 failed=0 time=2.91

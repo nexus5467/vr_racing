@@ -1,0 +1,3 @@
+R164Race.cs SHA256 C08B5E455026FDFC577946D554BC8BA36FF19BFA0FC30424B21D8174AA3108CB
+Source method test with simulated scene, simulated PlayerPrefs and no physical headset
+PASS assertions=14468, keys=13500, isolated test and recovery, pending drift bank=83, saves=7

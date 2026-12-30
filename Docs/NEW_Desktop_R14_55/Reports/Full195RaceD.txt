@@ -1,0 +1,43 @@
+JOURNEY boot Full195RaceD testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True mode=0
+R195 PAGE Guide car=0 mode=0 vr=False
+JOURNEY check=True first run guide
+R170 ENTER seconds=6.696 resources=6 read=402474772
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.022 sinceBoard=7.772
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.763 sinceBoard=8.516
+R148 ignition t=0.918
+R148 ready slot=0 engine=True rpm=700 t=3.941
+JOURNEY check=True grid slot=0 mode=0
+JOURNEY check=True applied field=8 weather=0
+JOURNEY check=True opponents
+JOURNEY check=True atomic profile
+JOURNEY ROAD stage=0 at=8 v=0.0 step=0 practice=False
+JOURNEY ROAD stage=0 at=1096 v=11.1 step=1500 practice=False
+JOURNEY ROAD stage=1 at=2246 v=34.3 step=3000 practice=False
+JOURNEY ROAD stage=1 at=4808 v=34.3 step=4500 practice=False
+JOURNEY ROAD stage=2 at=1504 v=30.0 step=6000 practice=False
+JOURNEY ROAD stage=4 at=532 v=48.6 step=7500 practice=False
+JOURNEY ROAD stage=5 at=1290 v=39.2 step=9000 practice=False
+JOURNEY ROAD stage=5 at=4194 v=38.8 step=10500 practice=False
+JOURNEY ROAD stage=6 at=2540 v=40.7 step=12000 practice=False
+R195 PAGE Results car=0 mode=0 vr=False
+JOURNEY check=True seven finish locked
+JOURNEY check=True start finish cues
+JOURNEY check=True saved finishes=1 practice=False points=0
+JOURNEY RESULT mode=0 slot=0 time=632.16 field=8 position=4 valid=True practiced=False best=True points=0
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=0 configured=False
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True returned to menu
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+JOURNEY complete=True assertions=14 failed=0 time=29.89

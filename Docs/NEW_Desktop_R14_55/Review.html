@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>港湾车展 · NEW R14.55</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07121b;color:#eef6f7;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:0 5.2%}nav,footer,section,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:24px 0;border-bottom:1px solid #243542}.logo{font:bold italic 25px Arial;color:white}.logo i{display:inline-block;width:7px;background:#71f8d3;height:20px;box-shadow:11px 0 #71f8d3,22px 0 #71f8d3;transform:skewX(-20deg);margin:0 35px 0 6px}
+a{color:#8cecd8;text-decoration:none;border-bottom:1px solid #30595e}a:hover{color:white}a:focus-visible,button:focus-visible{outline:2px solid #ffbe80;outline-offset:3px}
+header{padding:48px 0 24px;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:28px}h1,h2,p{margin:0}h1{font-size:clamp(38px,5vw,64px);line-height:1.25;letter-spacing:-.04em}
+small{color:#76ebcd;letter-spacing:.15em;font-size:14px;font-weight:600}p,figcaption{color:#afc4ce}section{padding:32px 0 14px;border-top:1px solid #273844}
+h2{font-size:28px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+button{border:1px solid #2d4858;background:#0f2230;color:#cfdae1;padding:10px 19px;cursor:pointer;font:inherit;line-height:1.4;border-radius:4px}
+button:hover{background:#254251}button[aria-pressed=true]{background:#71f8d3;color:#07121b;font-weight:700;border-color:#71f8d3}
+figure{margin:0 0 34px}img{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#13212a;border-radius:7px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:15px 0;font-size:15px}
+#models{display:grid;grid-template-columns:repeat(6,1fr)}#models button{font-size:14px;text-align:left;padding:10px 12px}
+#models span{font-size:12px;opacity:.72;margin-right:8px}
+.band{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 31px}
+.band div{padding:22px;background:#102430;border-top:2px solid #385666}
+.band b{color:#71f8d3;font-size:31px;display:block;margin-bottom:6px}
+.links{display:flex;flex-wrap:wrap;gap:16px}footer{border-top:1px solid #243542;margin-top:35px;padding:24px 0 40px;font-size:14px}
+@media(max-width:760px){header{grid-template-columns:1fr;gap:10px;padding-top:32px}.band,#models{grid-template-columns:1fr 1fr}.band div{padding:15px}.tabs button{font-size:14px;padding:8px 13px}figcaption{flex-wrap:wrap;gap:10px}nav{font-size:14px}.links{gap:10px}}
+</style><main>
+<nav><div class="logo"><i></i>VR RACING</div><div class="links"><a href="快速上手.txt">操作指南</a><a href="#cars">车型一览</a><a href="#test">验收记录</a></div></nav>
+<header><div><small>NEW R14.55　/　港湾车展</small><h1>从选车到冲线</h1></div><p>从港湾展厅挑一辆车，设定比赛和天气。跑完七段赛道后，看看成绩、再试一次，或回到展厅换一辆车。</p></header>
+<div class="tabs" id="flow"></div><figure><img id="scene" alt=""><figcaption><span id="sceneNote"></span><a id="big">查看原图 ↗</a></figcaption></figure>
+<section id="cars"><h2>十二辆展车</h2><small>02　/　GARAGE</small></section><p>在赛前选择车辆，左右切换。参数取自游戏中的驾驶与轮胎配置。</p>
+<div class="tabs" id="models"></div><figure><img id="car" alt=""><figcaption><span id="modelName"></span><div class="row"><button id="prev">← 上一辆</button><button id="next">下一辆 →</button></div></figcaption></figure>
+<section><h2>四种玩法</h2><small>03　/　EVENTS</small></section>
+<div class="tabs" id="events"></div><figure><img id="result" alt=""><figcaption id="detail"></figcaption></figure>
+<section id="test"><h2>交付检查</h2><small>04　/　VALIDATION</small></section>
+<div class="band"><div><b>4 / 4</b>模式全程跑通</div><div><b>11</b>多人竞速回归场次</div><div><b>3</b>模拟座舱</div><div><b>7</b>赛道分段</div></div>
+<p>图像来自团结引擎诊断构建，驾驶回归使用固定时间步。VR 画面采用模拟姿态，未验证实体头显或双眼帧率。</p>
+<footer><div class="links"><a href="README.md">版本说明</a><a href="Reports/Journey195.csv">玩家流程</a><a href="Reports/Race.csv">多人比赛</a><a href="Reports/Loop195.txt">恢复与重开</a><a href="QA/README.md">复核说明</a></div><a href="#top">回到顶部 ↑</a></footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const pages=[
+['主菜单','Home','使用方向键选择，按 Enter 确认，也可以直接用鼠标点击。'],
+['驾驶指南','Guide','首次出发前出现，可跳过。主菜单和暂停菜单都能重看。'],
+['赛前设置','Grid','选择 4、6 或 8 辆车，调整难度、碰撞强度和天气。'],
+['暂停','Pause','按 Esc 暂停。重新开始和退出当前比赛都需要再次确认。'],
+['结算','Race','查看最终排名和成绩，同一配置可直接重开。'],
+['生涯纪录','Career','查看个人有效完赛、冠军、连漂和最近成绩。'],
+['模拟 VR','Stereo','模拟头部位置和朝向变化，测试菜单是否保持稳定。']];
+const cars=['812 GTS','V8 FASTBACK','ELECTRIC GT','HYPERCAR','POCKET ROCKET','RALLY HATCH','TARGA','TRACK DAY','WIDEBODY','PG86','S34','GMS 4×4'];
+const modes=[['全程竞速','Race','与 AI 同场，在终点按冲线次序排名。'],['计时挑战','Trial','同车型和天气下比较总用时和各分段成绩。'],['漂移挑战','Drift','保持有效侧滑并回正得分，连续换向可提高倍率。'],['自由驾驶','Free','独自沿赛道探索，不写入正式比赛纪录。']];
+function show(id,tab){let img=$(id);img.src='Frames/'+tab[1]+'.jpg';img.alt=tab[0];}
+function tabs(id,names,callback){let el=$(id),idx=0;function choose(i){idx=(i+names.length)%names.length;Array.from(el.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(idx===j)));callback(idx)}
+names.forEach((name,i)=>{let b=document.createElement('button');if(id==='models')b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+name;else b.textContent=name;b.onclick=()=>choose(i);el.append(b)});
+el.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();choose(idx+(e.key==='ArrowRight'?1:-1));el.children[idx].focus()}};choose(0);return k=>choose(idx+k)}
+tabs('flow',pages.map(x=>x[0]),i=>{show('scene',pages[i]);$('sceneNote').textContent=pages[i][2];$('big').href=$('scene').src});
+let cycle=tabs('models',cars,i=>{show('car',[cars[i],'Car'+String(i).padStart(2,'0')]);$('modelName').textContent=(i+1)+' / 12　'+cars[i]});
+$('prev').onclick=()=>cycle(-1);$('next').onclick=()=>cycle(1);
+tabs('events',modes.map(x=>x[0]),i=>{show('result',modes[i]);$('detail').textContent=modes[i][2]});
+</script></html>

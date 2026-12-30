@@ -5,6 +5,21 @@ using XRDevices=UnityEngine.XR.InputDevices;
 
 namespace VRRacing.Desktop
 {
+    // NEW R14.55. The menu reads published results without applying the
+    // preview car, difficulty or weather to the race that is still on screen.
+    public static class R195Event
+    {
+        static readonly string[] Names={"全程竞速","计时挑战","漂移挑战","自由驾驶"};
+        public static string ModeName(int mode)=>Names[Mathf.Clamp(mode,0,3)];
+        public static int Mode=>R164Race.Current ? R164Race.Current.EventMode :
+            R195Session.Configured ? Mathf.Clamp(R195Session.Mode,0,3) : 0;
+        public static bool Solo=>Mode!=0;
+        public static bool Free=>Mode==3;
+        // Seconds for races and time trials, points for drift, -1 for no record.
+        public static float Best(int mode,int slot,int weather,int field,int difficulty,int contact)=>
+            R164Race.Lookup(mode,slot,weather,field,difficulty,contact,7);
+    }
+
     // The course tracker and the opponents step before this component.
     // Timing uses the simulation clock, never the display refresh rate.
     [DefaultExecutionOrder(1990),DisallowMultipleComponent]
@@ -15,7 +30,10 @@ namespace VRRacing.Desktop
         static readonly string[] Levels={"轻松","标准","挑战"};
         static readonly string[] Contacts={"休闲","标准","激烈"};
         static readonly string[] Regions={"城市","盘山","石林","山口","大桥","海底","终章"};
-        static readonly float[] scratch=new float[12*3*8*3*3*R171Event.WeatherCount];
+        const int RaceBank=12*3*8*3*3*R171Event.WeatherCount;
+        static readonly float[] scratch=new float[RaceBank+12*9*R171Event.WeatherCount];
+        public int EventMode {get;private set;}
+        internal bool ConfiguredRace {get;private set;}
         static bool loaded,isolated;
         static int difficulty,field,contact;
         public static int ContactLevel {get{Init();return contact;}}
@@ -24,7 +42,7 @@ namespace VRRacing.Desktop
             Init();
             if((uint)level>=3||(Current&&Current.ContactLocked))return false;
             contact=level;
-            if(persist&&!isolated){
+            if(persist&&!Isolated){
                 PlayerPrefs.SetInt(Prefix+"Contact",level);
                 PlayerPrefs.Save();
             }
@@ -32,12 +50,12 @@ namespace VRRacing.Desktop
             return true;
         }
         static bool ValidSize(int size)=>size==4||size==6||size==8;
-        public static int FieldSize {get{Init();return field;}}
+        public static int FieldSize {get{Init();return Current&&Current.EventMode!=0?1:field;}}
         public static bool TrySetFieldSize(int size,bool persist=true){
             Init();
             if(!ValidSize(size)||(Current&&Current.DifficultyLocked))return false;
             field=size;
-            if(persist&&!isolated){
+            if(persist&&!Isolated){
                 PlayerPrefs.SetInt(Prefix+"Field",size);
                 PlayerPrefs.Save();
             }
@@ -46,7 +64,7 @@ namespace VRRacing.Desktop
         }
         public static R164Race Current {get;private set;}
         public static int Difficulty {get{Init();return difficulty;}}
-        public static bool Isolated {get{Init();return isolated;}}
+        public static bool Isolated {get{Init();return isolated||R195Session.Testing;}}
         public static string DifficultyName(int level)=>Levels[Mathf.Clamp(level,0,2)];
         public static string StageName(int stage)=>Regions[Mathf.Clamp(stage,0,6)];
         public static float Best(int slot,int level)=>Best(slot,level,FieldSize);
@@ -60,7 +78,7 @@ namespace VRRacing.Desktop
             Init();
             if((uint)level>=3 || (Current&&Current.DifficultyLocked))return false;
             difficulty=level;
-            if(persist&&!isolated){
+            if(persist&&!Isolated){
                 PlayerPrefs.SetInt(Prefix+"Level",level);
                 PlayerPrefs.Save();
             }
@@ -87,22 +105,31 @@ namespace VRRacing.Desktop
         }
         // Standard contact retains the old four-car (0..287) and six-car
         // (288..575) records. New fields never overwrite these keys.
-        static int Record(int slot,int level,int part,int size,int strength){
-            int mode=strength==1?0:strength==0?1:2;
-            return ((mode*3+(size-4)/2)*12*3+slot*3+level)*8+part+R170Weather.Mode*(12*3*8*3*3);
+        // Time trials own eight values per car/weather (seven splits + total).
+        // Drift owns one points value. Solo records ignore inactive AI settings.
+        static int Record(int mode,int slot,int weather,int size,int level,int strength,int part){
+            if((uint)slot>=12||(uint)weather>=R171Event.WeatherCount||(uint)part>=8)return -1;
+            int group=RaceBank+(weather*12+slot)*9;
+            if(mode==1)return group+part;
+            if(mode==2&&part==7)return group+8;
+            if(mode!=0||!ValidSize(size)||(uint)strength>=3||(uint)level>=3)return -1;
+            int bucket=strength==1?0:strength==0?1:2;
+            return ((bucket*3+(size-4)/2)*12*3+slot*3+level)*8+part+weather*(12*3*8*3*3);
         }
-        static float Read(int slot,int level,int part,int size,int strength){
-            if(!ValidSize(size)||(uint)strength>=3)return -1;
-            if((uint)slot>=12||(uint)level>=3||(uint)part>=8)return -1;
-            Init();
-            int index=Record(slot,level,part,size,strength);
-            float t=isolated?scratch[index]:PlayerPrefs.GetFloat(Prefix+index,-1);
+        static string Pref(int index)=>index<RaceBank?Prefix+index:"VRRacing.R195.Solo."+(index-RaceBank);
+        internal static float Lookup(int mode,int slot,int weather,int size,int level,int strength,int part){
+            int index=Record(mode,slot,weather,size,level,strength,part);
+            if(index<0)return -1;
+            float t=Isolated?scratch[index]:PlayerPrefs.GetFloat(Pref(index),-1);
             return t>0&&t<float.PositiveInfinity?t:-1;
         }
-        static void Write(int slot,int level,int part,float time){
-            int index=Record(slot,level,part,FieldSize,ContactLevel);
-            if(isolated)scratch[index]=time;
-            else PlayerPrefs.SetFloat(Prefix+index,time);
+        static float Read(int slot,int level,int part,int size,int strength)=>
+            Lookup(size==1?R195Event.Mode:0,slot,R170Weather.Mode,size,level,strength,part);
+        void Write(int slot,int level,int part,float value){
+            int index=Record(EventMode,slot,R170Weather.Mode,FieldSize,level,ContactLevel,part);
+            if(index<0||!(value>0&&value<float.PositiveInfinity))return;
+            if(Isolated)scratch[index]=value;
+            else PlayerPrefs.SetFloat(Pref(index),value);
         }
 
         public bool Started {get;private set;}
@@ -168,6 +195,7 @@ namespace VRRacing.Desktop
                 work=held=length=quiet=grace=notice=0;
                 sign=preview=previous=combo=0;
             }
+            public void Complete(){if(sign!=0)Bank();}
             void Bank(){
                 if(held>=.125f && length>=1.2f && work>0){
                     combo=previous==-sign&&grace>0?Mathf.Min(combo+1,4):1;
@@ -238,9 +266,9 @@ namespace VRRacing.Desktop
         bool fieldHeld,contactHeld,justLaunched,weatherChord;
         float weatherTime;
         internal void WeatherChanged(){
-            if(Started&&!Finished)Practising=true;
+            if(Started&&!Finished&&EventMode!=3)Practising=true;
             if(!Finished)RefreshBest();
-            Notify("天气    "+R170Weather.Name+(Started?"    练习场次":""),2f);
+            Notify("天气    "+R170Weather.Name+(Started&&EventMode!=3?"    练习场次":""),2f);
         }
         internal bool HoldWeather(bool left,bool right,float dt){
             if(!left&&!right){weatherTime=0;weatherChord=false;return false;}
@@ -265,10 +293,28 @@ namespace VRRacing.Desktop
 
         void Awake(){
             Init();
-            Position=FieldSize==8?4:3;
+            ConfiguredRace=R195Session.Configured;
+            EventMode=ConfiguredRace?Mathf.Clamp(R195Session.Mode,0,3):0;
+            if(ConfiguredRace){
+                difficulty=Mathf.Clamp(R195Session.Difficulty,0,2);
+                field=ValidSize(R195Session.Field)?R195Session.Field:8;
+                contact=Mathf.Clamp(R195Session.Contact,0,2);
+                R170Weather.SetMode(Mathf.Clamp(R195Session.Weather,0,R171Event.WeatherCount-1),false);
+            }
+            if(EventMode!=0){
+                // R10Fleet registers these two before us. Disable them here, before
+                // Start creates any AI bodies, collision logic, shadows or pass audio.
+                var rivals=GetComponent<R162Rivals>();
+                var sprint=GetComponent<R162Sprint>();
+                if(rivals)rivals.enabled=false;
+                if(sprint)sprint.enabled=false;
+                board[0]=-1;
+            }
             Current=this;
+            Position=EventMode!=0?1:field==8?4:3;
             roster=FindObjectOfType<PlayerVehicleSwitcher>();
             view=FindObjectOfType<XrViewDirector>();
+            R195Menu.OpenRace(this);
         }
         void OnEnable(){Current=this;}
         void Start(){
@@ -364,24 +410,26 @@ namespace VRRacing.Desktop
         // before LateUpdate, driver telemetry, or a replay can inspect it.
         void FixedUpdate(){if(!Started&&gate&&gate.enabled)gate.Unmask();}
         void Update(){
-            if(!roster||!roster.CurrentCar||Time.timeScale<=0||Finished)return;
+            if(!roster||!roster.CurrentCar||Time.timeScale<=0||Finished||R195Session.Blocked)return;
             ChooseCar(roster.CurrentCar);
-            bool xr=simulate||(view&&view.XrActive);
-            var key=Keyboard.current;
-            if(key!=null&&key.nKey.wasPressedThisFrame)R171Event.ChooseEight(true);
-            if(key!=null&&key.f1Key.wasPressedThisFrame)Cycle();
-            if(key!=null&&key.f11Key.wasPressedThisFrame)CycleField();
-            if(key!=null&&key.f12Key.wasPressedThisFrame)CycleContact();
-            if(xr){
-                bool hold=XRDevices.GetDeviceAtXRNode(XRNode.LeftHand).TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var x)&&x;
-                var right=XRDevices.GetDeviceAtXRNode(XRNode.RightHand);
-                bool select=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var a)&&a;
-                float holdDt=Mathf.Min(Time.unscaledDeltaTime,.1f);
-                bool weather=!DifficultyLocked&&!R148Drive.Starting&&HoldWeather(hold,select,holdDt);
-                if(!simulate||hold)HoldDifficulty(!weather&&hold,holdDt);
-                if(!simulate||select)HoldFieldSize(!weather&&select,holdDt);
-                bool change=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton,out var b)&&b;
-                if(!simulate||change)HoldContactLevel(change,Mathf.Min(Time.unscaledDeltaTime,.1f));
+            if(!ConfiguredRace){
+                bool xr=simulate||(view&&view.XrActive);
+                var key=Keyboard.current;
+                if(key!=null&&key.nKey.wasPressedThisFrame)R171Event.ChooseEight(true);
+                if(key!=null&&key.f1Key.wasPressedThisFrame)Cycle();
+                if(key!=null&&key.f11Key.wasPressedThisFrame)CycleField();
+                if(key!=null&&key.f12Key.wasPressedThisFrame)CycleContact();
+                if(xr){
+                    bool hold=XRDevices.GetDeviceAtXRNode(XRNode.LeftHand).TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var x)&&x;
+                    var right=XRDevices.GetDeviceAtXRNode(XRNode.RightHand);
+                    bool select=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var a)&&a;
+                    float holdDt=Mathf.Min(Time.unscaledDeltaTime,.1f);
+                    bool weather=!DifficultyLocked&&!R148Drive.Starting&&HoldWeather(hold,select,holdDt);
+                    if(!simulate||hold)HoldDifficulty(!weather&&hold,holdDt);
+                    if(!simulate||select)HoldFieldSize(!weather&&select,holdDt);
+                    bool change=right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton,out var b)&&b;
+                    if(!simulate||change)HoldContactLevel(change,Mathf.Min(Time.unscaledDeltaTime,.1f));
+                }
             }
             if(Started||R148Drive.Starting||!R164Course.Ready||!initialised||AudioListener.pause)return;
             if(R164Course.PlayerStage!=0||R164Course.PlayerMetres>65||!R164Course.ValidRun)return;
@@ -395,6 +443,7 @@ namespace VRRacing.Desktop
             }
             var control=driver.CarControl;
             if(control!=null&&control.Acceleration>.045f){
+                if(EventMode==3){Go();return;}
                 remaining=Countdown=3;
                 noticeTime=0;
                 if(gate){gate.Arm(driver);gate.Lock();}
@@ -408,10 +457,11 @@ namespace VRRacing.Desktop
             startedAt=Time.time;
             justLaunched=true;
             Stage=Mathf.Clamp(R164Course.PlayerStage,0,6);
-            Practising=Stage!=0||Progress>65||!R164Course.ValidRun;
+            Practising=Stage!=0||Progress>65||!R164Course.ValidRun||R195Session.Recovered;
             confirmed=candidate=Position;
             clock=0;
             quiet=.65f;
+            if(EventMode==3){Notify("自由驾驶    享受旅途",1.3f);return;}
             Notify(Practising?"练习    不写入纪录":"发车",1.3f);
             if(!Practising){green=.92f;cues?.Play(0);}
         }
@@ -421,7 +471,7 @@ namespace VRRacing.Desktop
             lastSplit=time;
             CompletedStages++;
             if(stage==6)return;
-            Notify(StageName(stage)+"    "+R164RaceHud.Stamp(splits[stage]),2.6f);
+            Notify(EventMode==3?"驶入"+StageName(stage+1):StageName(stage)+"    "+R164RaceHud.Stamp(splits[stage]),2.6f);
         }
         void Finish(float time,float overrun){
             Elapsed=time;Finished=true;
@@ -439,23 +489,28 @@ namespace VRRacing.Desktop
                 }
                 Position=place;FinalGap=Mathf.Max(0,at-leader);
             }
-            if(CompletedStages!=7||Slot<0||Slot>=12)Practising=true;
-            if(!Practising){
-                NewBest=PreviousBest<0||Elapsed<PreviousBest;
+            if(EventMode!=0){board[0]=-1;Position=1;Finishers=1;}
+            if(EventMode==2)run.Complete();
+            if(CompletedStages!=7||Slot<0||Slot>=12||R195Session.Recovered||!R164Course.ValidRun)
+                Practising=true;
+            if(!Practising&&EventMode!=3){
+                bool drift=EventMode==2;
+                float value=drift?DriftScore:Elapsed;
+                NewBest=value>0&&(PreviousBest<0||(drift?value>PreviousBest:value<PreviousBest));
                 bool changed=NewBest;
-                if(NewBest)Write(Slot,Difficulty,7,Elapsed);
-                for(int i=0;i<7;i++){
+                if(NewBest)Write(Slot,Difficulty,7,value);
+                if(!drift)for(int i=0;i<7;i++){
                     float best=BestSplit(Slot,Difficulty,i);
                     if(splits[i]>0&&(best<0||splits[i]<best)){
                         Write(Slot,Difficulty,i,splits[i]);changed=true;
                     }
                 }
-                if(changed&&!isolated)PlayerPrefs.Save();
+                if(changed&&!Isolated)PlayerPrefs.Save();
             }
             noticeTime=0;
             // A short rush of air at the line complements R08Passage's bell.
             times[0]=Elapsed;
-            cues?.Play(4);
+            if(EventMode!=3)cues?.Play(4);
         }
         bool Ahead(int a,int b){
             float ta=times[a+1],tb=times[b+1];
@@ -539,7 +594,7 @@ namespace VRRacing.Desktop
             }
             if(!Started){
                 var grid=R162Rivals.Current;
-                Position=grid&&grid.Running&&grid.Count==FieldSize-1?Mathf.Clamp(grid.CoursePlace,1,FieldSize):FieldSize==8?4:3;
+                Position=EventMode!=0?1:grid&&grid.Running&&grid.Count==FieldSize-1?Mathf.Clamp(grid.CoursePlace,1,FieldSize):FieldSize==8?4:3;
                 Stage=stage;Progress=lastProgress=progress;
                 Practising=stage!=0||progress>65||!R164Course.ValidRun;
                 lastZ=p.z;initialised=true;
@@ -551,7 +606,7 @@ namespace VRRacing.Desktop
                 Elapsed=(float)clock;
                 Progress=progress;
                 bool relocated=R164Course.Relocated;
-                if(!R164Course.ValidRun)Practising=true;
+                if(!R164Course.ValidRun||R195Session.Recovered)Practising=true;
                 if(stage>Stage){
                     if(stage!=Stage+1)Practising=true;
                     else{
@@ -563,7 +618,7 @@ namespace VRRacing.Desktop
                     Stage=stage;lastSplit=Elapsed;
                 }
                 if(!slide&&R168Drift.Current&&R168Drift.Current.transform==driver.transform)slide=R168Drift.Current;
-                ScoreRoad(dt,progress,relocated,flight,xr);
+                if(EventMode!=3)ScoreRoad(dt,progress,relocated,flight,xr);
                 Standings(dt,relocated);
                 if(stage==6&&lastZ<Line&&p.z>=Line&&p.z-lastZ<8&&Mathf.Abs(p.x-529.534f)<15&&Mathf.Abs(p.y-126)<7){
                     float overrun=dt*(p.z-Line)/(p.z-lastZ);
