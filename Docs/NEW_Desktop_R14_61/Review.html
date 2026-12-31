@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR Racing · R14.61 个人车库</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px;color-scheme:dark}
+body{background:radial-gradient(ellipse 94% 480px at 80px -80px,#173340,transparent),#08131c;color:#f2f5f6;font:16px/1.65 'Microsoft YaHei UI',sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main{width:min(1180px,92vw);margin:auto;padding-bottom:40px}nav,header,.row,.tabs,.pair,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}nav{min-height:82px;border-bottom:1px solid #294552;gap:15px}a{color:#83edd5;text-decoration:none}a:hover{text-decoration:underline}
+nav i{font:italic 900 23px Arial}nav i:before{content:"///";display:inline-block;letter-spacing:1px;font-size:29px;color:#7af7d8;margin-right:12px}nav a{margin-left:20px;color:#c8dce4;font-size:14px}
+header{padding:45px 0 34px}h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5.1vw,68px);line-height:1.27;letter-spacing:-2px}h2{font-size:clamp(26px,2.6vw,39px);margin-bottom:2px;line-height:1.5}h3{font-size:23px}small,.eyebrow{color:#77eccf;font-size:13px;font-weight:700;letter-spacing:2px}
+p,figcaption{color:#b1c7d1}header p{max-width:485px}section{margin-top:46px;padding-top:36px;border-top:1px solid #28404b}
+figure{margin:0}figure>a{display:block;background:#101f2c;border-radius:9px;overflow:hidden}img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:contain}figcaption{display:flex;justify-content:space-between;gap:15px;padding:13px 0 3px;font-size:15px}figcaption a{flex-shrink:0}
+button,select,input{font:inherit;background:#102632;padding:9px 15px;color:#eef6fb;border:1px solid #315061;border-radius:5px}
+button,select{cursor:pointer}button{font-size:15px}button:hover,select:hover{background:#213f50}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffbb72;outline-offset:2px}
+button[aria-pressed=true]{color:#061a1c;background:#79f0d3;border-color:#79f0d3;font-weight:700}
+.tabs{justify-content:start;gap:8px;margin:16px 0}.tabs button{padding:7px 13px}
+.hero,.columns{display:grid;grid-template-columns:1fr 275px;gap:21px}.hero>*,.columns>*{min-width:0}.card{background:#102431;border:1px solid #233d4d;padding:23px;border-radius:9px}.card b{display:block;font-size:29px;line-height:1.4}.card p{font-size:14px}.figs{display:flex;flex-flow:column;gap:21px;justify-content:center;border-top:3px solid #76ebcf}.figs>div+div{padding-top:14px;border-top:1px solid #284555}
+.columns{grid-template-columns:1.45fr 1fr;align-items:stretch;margin-top:23px}.line{padding:14px 0;border-bottom:1px solid #254350;gap:12px;display:flex;align-items:center;justify-content:space-between}.line span{font-size:14px;color:#b4cbd6}.line strong{font-size:19px}.line:last-child{border:0}.line select{max-width:50%;font-size:15px}.line div{min-width:0}.line input{max-width:145px}.cost{display:flex;flex-direction:column;background:linear-gradient(125deg,#163b3b,#0b2a33);border-color:#27665d}.cost .line{border-color:#325257}.cost strong{font-size:22px}.cost output{color:#85f3d5;font-weight:700;font-size:clamp(24px,3vw,40px)}.cost p{margin-top:auto;padding-top:20px}
+.amount{color:#ffbf7b}.dim{color:#95b1c0}#receipt{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:16px 0}#receipt div{background:#122733;padding:17px}#receipt b{display:block;font-size:clamp(20px,2vw,29px)}#receipt div:last-child{background:#184c4e}
+table{border-collapse:collapse;width:100%;font-size:15px}tr{border-bottom:1px solid #223d4c}td,th{text-align:right;padding:13px 9px}td:first-child,th:first-child{text-align:left}th{color:#9fb6c1;font-weight:500}td b{color:#8af5d9}tr.current{background:#123834}td:nth-child(2){white-space:nowrap}
+#evidence{display:flex;flex-wrap:wrap;gap:15px 30px;margin-top:22px}footer{border-top:1px solid #244150;margin-top:44px;padding-top:20px;font-size:14px;color:#91aab8}
+@media(max-width:920px){.hero,.columns{grid-template-columns:1fr}.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:14px}.figs>div+div{padding:0;border:0}.figs b{font-size:21px}header p{max-width:none}#receipt{grid-template-columns:repeat(3,1fr)}.card{padding:18px}nav{padding:12px 0}nav a{margin:0 16px 0 0}}
+@media(max-width:580px){body{font-size:14px}td,th{font-size:12px;padding:10px 3px}header{padding:28px 0}.card{padding:13px}.figs b{font-size:clamp(14px,4.15vw,18px);white-space:nowrap}.figs{grid-template-columns:1fr 1.05fr .95fr}.figs p{font-size:12px}section{padding-top:24px;margin-top:32px}.tabs{gap:6px}.tabs button{padding:6px 9px;font-size:13px}.line strong{font-size:16px}.line span{font-size:12px}.line select{font-size:14px;padding:7px 5px}.line{gap:5px}#receipt{grid-template-columns:1fr 1fr}#receipt div{padding:11px}#receipt div:last-child{grid-column:1/-1}figcaption{font-size:13px}.hide{display:none}nav a{margin-right:10px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<main><nav><i>VR RACING</i><div><a href="#shop">改装预算</a><a href="#cup">赛季收入</a><a href="#contact">近车对抗</a><a href="#vr">VR</a><a href="#files">验证资料</a></div></nav>
+<header><div><small>NEW R14.61　/　新做功能</small><h1>从首辆车到冠军赛</h1></div><p>打开主菜单右侧的「我的车库」，用比赛奖金买车，按车型调整动力、制动和轮胎。以下画面来自本轮团结引擎测试，预算表和赛季账单可以交互查看。</p></header>
+<div class="hero"><div id="showroom"></div><aside class="card figs"><div><small>GARAGE</small><b>5,000 CR</b><p>起步资金，另赠 812 GTS</p></div><div><small>UPGRADES</small><b>12车 · 36件</b><p>每件均有三级性能升级</p></div><div><small>CAREER</small><b>三章六站</b><p>赛事、等级、章节及赛季奖金</p></div></aside></div>
+<section id="shop"><small>01　/　BUILD</small><h2>这笔奖金够改哪辆车？</h2><p>模拟从原厂开始购买和升级。已购等级可免费换装。增益显示相对原厂的最高参数变化，具体效果会受车速、积水和轮胎状态影响。</p>
+<div class="columns"><div class="card">
+<label class="line"><strong>车型</strong><select id="car" aria-label="车型"></select></label>
+<label class="line"><strong>可用 CR</strong><input id="funds" type="number" min="0" max="1000000000" value="5000" step="100"></label>
+<label class="line"><span id="tier"></span><span><input id="owned" type="checkbox"> 已拥有这辆车</span></label>
+<div id="parts"></div></div>
+<div class="card cost"><div class="row"><small>QUOTE　/　估算</small><button id="reset">恢复开局示例</button></div>
+<div class="line"><span>购车费用</span><strong id="price"></strong></div><div class="line"><span>升级费用</span><strong id="cost"></strong></div><div class="line"><span>总计</span><strong id="sum"></strong></div>
+<div style="margin-top:20px"><span id="label"></span><br><output id="remain" aria-live="polite"></output></div>
+<p>未购车还需达到开售等级。计时、限时穿越、分段练习及沙海单人均使用原厂性能。这里仅计算价格，不修改游戏存档。</p></div></div>
+<div id="work" style="margin-top:28px"></div></section>
+<section id="cup"><small>02　/　PAYOUT</small><h2>六站奖金逐笔对账</h2><p>同一名测试车手从 5,000 CR 起步。切换赛站，查看本场奖金和累计余额。V8 购车画面取自另一份只跑完第一章的独立测试档。</p>
+<div class="tabs" id="stations"></div><div id="receipt" aria-live="polite"></div>
+<table><thead><tr><th>分站</th><th>名次</th><th class="hide">积分</th><th>本场 CR</th><th>余额 CR</th></tr></thead><tbody id="rounds"></tbody></table>
+<div id="season"></div></section>
+<section id="contact"><small>03　/　RIVALS</small><h2>让出车距，还是守住路线？</h2><p>休闲和 VR 下禁用对玩家的推力。桌面标准与激烈档只施加短暂水平推力。下表使用自动驾驶实跑数据，进攻与防守指 AI 确认换线意图的次数。</p>
+<table><thead><tr><th>比赛</th><th>进攻</th><th>防守</th><th>玩家接触</th><th class="hide">对手接触</th><th>峰值 m/s</th></tr></thead><tbody id="grid"></tbody></table>
+<div id="racing"></div></section>
+<section id="vr"><small>04　/　XR</small><h2>用手柄选择车和部件</h2><p>三组模拟 XR 测试均从展厅进入车库，再完成购车、取消与装配。实体头显舒适性、双眼帧时间和真实方向盘仍需实机验证。</p><div id="stereo"></div></section>
+<section id="files"><small>05　/　QA</small><h2>复核资料</h2>
+<div id="evidence"><a href="快速上手.txt">快速上手</a><a href="README.md">验收报告</a><a href="Reports/Catalogue201.csv">全车价格与增益</a><a href="Reports/Rewards201.csv">六站奖金</a><a href="Reports/Ledger201.csv">存档核对</a><a href="Reports/Contact201.csv">比赛接触数据</a><a href="Reports/City201.csv">桌面帧时间</a><a href="QA/README.md">离线复核方法</a></div></section>
+<footer><span>VR RACING　 /　 PC　·　R14.61</span><a href="#">返回顶部 ↑</a></footer>
+</main>
+<script src="Results.js"></script>
+<script>
+const $=id=>document.getElementById(id),db=review201,cr=n=>n.toLocaleString("en-US")+" CR";
+const car=$('car'),funds=$('funds'),owned=$('owned');
+for(let i=0;i<12;i++)car.add(new Option(db.cars[12*i][1],i));
+function part(p,k){return db.cars[12*Number(car.value)+4*p+k]}
+for(let j=0;j<3;j++)$('parts').insertAdjacentHTML('beforeend','<label class="line"><div><strong id="part'+j+'"></strong><br><span id="effect'+j+'"></span></div><select aria-label="'+['动力','制动','轮胎'][j]+'" id="step'+j+'"></select></label>');
+function price(){
+ let cost=0;
+ for(let j=0;j<3;j++){
+  const k=Number($('step'+j).value),row=part(j,k);
+  for(let t=1;t<=k;t++)cost+=part(j,t)[7];
+  $('effect'+j).textContent=k?['扭矩','制动力矩','抓地'][j]+'上限 +'+row[8].toFixed(1)+'%':'原厂参数';
+ }
+ const vehicle=owned.checked?0:part(0,0)[3],total=cost+vehicle;
+ const budget=Math.min(1e9,Math.max(0,Math.floor(Number(funds.value)||0))),left=budget-total;
+ $('price').textContent=cr(vehicle);$('sum').textContent=cr(total);$('cost').textContent=cr(cost);
+ $('label').textContent=left<0?'还差':'预计余额';
+ $('remain').textContent=cr(Math.abs(left));$('remain').style.color=left<0?'#ffbf7b':'#85f3d5';
+}
+function choose(reset){
+ const row=part(0,0);
+ $('tier').textContent=car.value==='0'?'初始赠车':'Lv. '+row[2]+' 开售 · '+cr(row[3]);
+ owned.checked=owned.disabled=car.value==='0';
+ for(let j=0;j<3;j++){
+   $('part'+j).textContent=part(j,0)[5];
+   const s=$('step'+j),level=reset?1:Number(s.value);s.innerHTML='';let subtotal=0;
+   for(let k=0;k<4;k++){subtotal+=part(j,k)[7];s.add(new Option(k?'Lv. '+k+'　'+cr(subtotal):'原厂',k))}
+   s.value=level;s.onchange=price;
+ }
+ price()
+}
+car.onchange=()=>choose(false);funds.oninput=price;owned.onchange=price;
+$('reset').onclick=()=>{funds.value=5000;car.value=9;choose(true)};$('reset').click();
+function buttons(root,labels,select,initial=0){
+ const b=document.createElement('div');b.className='tabs';root.append(b);
+ labels.forEach((s,i)=>{const x=document.createElement('button');x.textContent=s;x.onclick=()=>{for(let n of b.children)n.setAttribute('aria-pressed',String(n===x));select(i)};b.append(x)});b.children[initial].click()
+}
+function album(id,start,end,initial=0){
+ const root=$(id),photos=db.gallery.slice(start,end);
+ const figure=document.createElement('figure');
+ figure.innerHTML='<a target="_blank" rel="noopener"><img></a><figcaption><span></span><a target="_blank" rel="noopener">原图 ↗</a></figcaption>';
+ buttons(root,photos.map(p=>p[1]),i=>{
+  let a=photos[i],src="Frames/"+a[0]+".jpg",im=figure.querySelector("img");
+  im.src=src;im.alt=a[1];for(let x of figure.querySelectorAll("a"))x.href=src;
+  figure.querySelector("span").textContent=a[2]
+ },initial);
+ root.append(figure);
+}
+album('showroom',0,5);album('work',5,11,3);album('season',11,18);album('racing',18,24,1);album('stereo',24,27);
+const stages=['港湾揭幕战','沙海穿行','赤湾双圈','沙海追逐','末位淘汰','浮岛决赛'];
+buttons($('stations'),stages,(i)=>{
+ $('receipt').innerHTML=['赛事','升级','章节','赛季','账户余额'].map((s,k)=>'<div>'+s+'<b>'+db.awards[i][k+1].toLocaleString('en-US')+'</b></div>').join('');
+ $('rounds').innerHTML=db.awards.map((r,k)=>'<tr class="'+(i===k?'current':'')+'"><td>'+stages[k]+'</td><td>P'+db.season[k][1]+'</td><td class="hide">'+db.season[k][9]+'</td><td>+'+(r[1]+r[2]+r[3]+r[4]).toLocaleString("en-US")+'</td><td><b>'+r[5].toLocaleString("en-US")+'</b></td></tr>').join('')
+},5);
+for(let n of ['Lap3BumpTuneC','DuelChase8C','DuelChase6C','DuelChase4B','DuelCut8C']){
+ const a=db.races.find(r=>r[0]===n);
+ if(a)$('grid').insertAdjacentHTML('beforeend','<tr><td>'+['沙海','赤湾','淘汰','追逐'][a[1]]+' · '+a[2]+' 车</td><td>'+a[5]+'</td><td>'+a[6]+'</td><td>'+a[7]+'</td><td class="hide">'+a[8]+'</td><td><b>'+a[10]+'</b></td></tr>')
+}
+</script></html>

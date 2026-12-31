@@ -207,8 +207,13 @@ namespace VRRacing.Desktop
             lastSkid=p;
         }
         void Hit(int i,Vector3 point,Vector3 n,float e,int kind,bool player,int other){
-            var rivals=R162Rivals.Current;if(!rivals||!car||!body)return;
-            Transform a=rivals.DriverRoot(i),b=player?car.transform:rivals.DriverRoot(other);
+            // NEW R14.61. Short courses don't spawn the seven-stage grid.
+            var rivals=R162Rivals.Current;
+            bool sand=R199SandRace.Racing;
+            if((!sand&&!rivals)||!car||!body)return;
+            Transform a=sand?R199SandRace.Root201(i):rivals.DriverRoot(i);
+            Transform b=player?car.transform:sand?R199SandRace.Root201(other):rivals.DriverRoot(other);
+            if(sand&&(!b||!b.gameObject.activeInHierarchy))return;
             if(!a||!a.gameObject.activeInHierarchy||n.sqrMagnitude<.01f)return;
             n.Normalize();Events++;
             damage.Hit(i,a,point,n,e,kind,null);
@@ -226,7 +231,7 @@ namespace VRRacing.Desktop
             }
             if(distance>47||!rendererFX)return;
             bool low=R160Quality.Tier==0;
-            float speed=Mathf.Clamp(rivals.Speed(i),2,70);
+            float speed=Mathf.Clamp(sand?R199SandRace.Speed201(i):rivals.Speed(i),2,70);
             var forward=a.forward;var up=a.up;
             float height=Mathf.Clamp(Vector3.Dot(point-a.position,up),.35f,.87f);
             var origin=point+up*(height-Vector3.Dot(point-a.position,up));

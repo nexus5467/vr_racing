@@ -11,7 +11,7 @@ namespace VRRacing.Desktop
             R196Career.Boot();R196Career.Load();
             R198History.Boot();R198History.Load();
             R197Ghost.Refresh199();R197Times.Reload199();
-            Save199.Hall();R199Season.Reset();R199Season.Hall();
+            Save199.Hall();R199Season.Reset();R199Season.Hall();R201Bank.Load();
             Switch(Page.Home);
         }
         void Continue199(){

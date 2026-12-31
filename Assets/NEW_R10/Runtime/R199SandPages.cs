@@ -36,8 +36,8 @@ namespace VRRacing.Desktop
                 }
                 if(E.Circuit&&!R199Season.Sand)ButtonAt("比赛圈数",ActionId.LapCount,76,486,548,66,E.Laps+" 圈",true);
                 else T(E.Title+"    /    "+(R199Season.Sand?"锦标赛":"5.20 km"),82,483,535,67,26,Mint,true);
-                Q(76,558,548,118,Plate);
-                T(E.Kind==0?"踩油门触发三秒倒数。对手会主动避让。复位后仍可完成本场练习。":EventTips[E.Kind-1],101,562,503,106,21,Pale);
+                if(!R199Season.Sand)ButtonAt("碰撞对抗",ActionId.Contact,76,559,548,61,R164Race.ContactName(S.Contact),true);
+                T(xr?"VR 防撞开启    /    对手避让，不推动车身":S.Contact==0?"休闲保护    /    对手主动留出车距":"近身争线    /    车身接触后柔和分离",84,624,558,60,21,Pale,true);
             }else{
                 ButtonAt("影子赛车",ActionId.Ghost,76,412,548,66,G.Enabled?"显示":"隐藏",true);
                 Opacity198(76,486,548,66);
@@ -80,6 +80,7 @@ namespace VRRacing.Desktop
                 T(G.HasDelta?"较赛前影子    "+R197Times.Difference(G.Delta):"沙海成绩单独记录，可在赛事历史查看。",123,503,1250,57,24,Pale);
             }
             }
+            Settlement201("",651,48);
             ButtonAt("返回展厅",ActionId.Leave,76,704,542,77);
             ButtonAt("再赛一场",ActionId.Retry,744,704,542,77);
         }

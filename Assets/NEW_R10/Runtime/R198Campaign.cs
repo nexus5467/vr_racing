@@ -14,9 +14,9 @@ namespace VRRacing.Desktop
         public static int Level=>LevelAt(XP);
         public static int MaxLevel=>requirements.Length;
         public static int Available=>CountAt(Level);
-        public static string Summary=>"Lv. "+Level+"    /    "+XP+" XP    /    "+Available+" 辆已解锁";
+        public static string Summary=>"Lv. "+Level+"    /    "+XP+" XP    /    "+Available+" 辆已开放";
         public static int UnlockLevel(int slot)=>(uint)slot<tiers.Length?tiers[slot]:int.MaxValue;
-        public static bool Allowed(int slot)=>(uint)slot<tiers.Length&&(!Active||UnlockLevel(slot)<=Level);
+        public static bool Allowed(int slot)=>(uint)slot<tiers.Length&&(!Active||UnlockLevel(slot)<=Level&&R201Bank.Owned(slot));
         internal static int Threshold(int level)=>requirements[System.Math.Max(1,System.Math.Min(level,MaxLevel))-1];
         static int LevelAt(int xp){
             int level=1;
@@ -35,7 +35,7 @@ namespace VRRacing.Desktop
         internal static string Reward(int previous){
             int old=LevelAt(previous);
             string result="+"+(XP-previous)+" XP    Lv. "+Level;
-            if(Level>old)result+="    新解锁 "+(Available-CountAt(old))+" 辆车";
+            if(Level>old)result+="    新开放 "+(Available-CountAt(old))+" 辆车";
             return result;
         }
 

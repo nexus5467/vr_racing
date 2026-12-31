@@ -175,6 +175,7 @@ namespace VRRacing.Desktop
         }
         void Begin(){
             if(current!=null||!race||!race.Started||(uint)race.Slot>=12)return;
+            R201Bank.Begin();
             if(R199Resume.Resumed&&folder!=null){
                 string file=R199Resume.Data.history,path=Path.Combine(folder,file);
                 current=Read(path,file)??Read(path+".bak",file);
@@ -211,6 +212,7 @@ namespace VRRacing.Desktop
             }
             current.outcome=reason;
             settled=Save(current);
+            if(settled)R201Bank.Settle(current);
             indexed=false;
             if(S.Testing)Debug.Log($"R198 HISTORY status={reason} mode={current.mode} course={current.course} stage={current.stage} slot={current.car} seconds={current.seconds:F3} saved={settled}");
         }

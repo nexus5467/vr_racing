@@ -53,7 +53,7 @@ namespace VRRacing.Desktop
 
         void CampaignPage198(){
             Head("CAREER    /    05","生涯赛事");
-            T("生涯车库    "+League.Available+" / "+J.CarCount,942,167,571,67,27,Sand,true,R);
+            T("已拥有 "+R201Bank.Count+"    /    已开放 "+League.Available+"    /    12",942,167,571,67,27,Sand,true,R);
             int n=0,level=League.Level;
             for(int tier=1;tier<=League.MaxLevel;tier++){
                 for(int slot=0;slot<J.CarCount;slot++){
@@ -64,7 +64,7 @@ namespace VRRacing.Desktop
                     Q(x,y,292,95,ready?Sub:Plate);
                     Q(x,y,4,95,ready?Mint:Line);
                     T(R147Showroom.Names[slot],x+19,y+3,257,49,24,ready?Chalk:Pale,true);
-                    T(ready?"可参赛":"Lv. "+tier+" 解锁",x+20,y+45,252,43,20,ready?Mint:Steel,true);
+                    T(ready?R201Bank.Owned(slot)?"可参赛":Credits201(R201Bank.Price(slot)):"Lv. "+tier+" 开售",x+20,y+45,252,43,20,ready?Mint:Steel,true);
                 }
             }
             Q(1011,262,503,410,Plate);
@@ -75,13 +75,14 @@ namespace VRRacing.Desktop
             T(League.XP+" XP",1197,286,284,55,25,Mint,true,R);
             Q(1045,358,435,6,Line);
             if(progress>0)Q(1045,358,435*progress,6,Mint);
-            T(full?"已解锁全部车辆":"还需 "+(upper-League.XP)+" XP 升至 Lv. "+(level+1),1043,369,445,59,22,Sand,true);
+            T(full?"所有车型已开放购买":"还需 "+(upper-League.XP)+" XP 升至 Lv. "+(level+1),1043,369,445,59,22,Sand,true);
             T("七段全程竞速，完赛 +100 XP\n冠军再加 40，亚军或季军加 20\n标准难度另加 10，挑战难度加 20",1043,429,445,127,21,Pale);
             Q(1045,567,435,1,Line);
-            T("中途复位或退出不计经验。\n普通赛事和展厅可使用全部车辆。",1043,577,448,82,21,Chalk);
+            T("生涯仅限自有车，复位不计经验。\n普通赛事和展厅可使用全部车辆。",1043,577,448,82,21,Chalk);
             ButtonAt("生涯单场",ActionId.RaceCareer,76,713,433,70);
             ButtonAt("锦标赛",ActionId.Season,526,713,486,70,"赛季征程",false,ViewSeason);
             ButtonAt("返回生涯",ActionId.Back,1030,713,484,70);
+            ButtonAt("我的车库",ActionId.Garage,970,115,543,57,Credits201(R201Bank.Balance));
         }
     }
 }

@@ -163,6 +163,10 @@ namespace VRRacing.Desktop
             var up=transform.up;
             float speed=body.velocity.magnitude;
             bool regulate=R171ABS.Begin(driver,cut,dt);
+            // NEW R14.61. One equipment snapshot per player physics tick.
+            // Keep the original brake fade, rain, ABS and tyre work channels.
+            var kit=R201Tune.Resolve(Slot);
+            float service=cut||driver.InHandBrake?1f:kit.Service(speed,soft);
             for(int i=0;i<4;i++){
                 ref var c=ref axles[i];
                 ref var p=ref Wheels[i];
@@ -208,10 +212,11 @@ namespace VRRacing.Desktop
                 c.state.Integrate(config,i>=2,dt,speed,p.TreadWatts,p.BrakeWatts,soft);
                 p.TyreC=c.state.tyre;p.DiscC=c.state.disc;p.Glow=c.state.heat;
                 p.Fade=c.state.fade;p.Grip=c.state.grip;
+                if(contact&&kit.Grip>1f)p.Grip*=kit.Contact(speed,R171ABS.HydroAt(i));
                 // Work from the immutable configured torque, never the
                 // previous wheel's ramped or ABS-modulated brakeTorque.
                 float lateral=R170Weather.GripAt(i),drive=R170Weather.LongitudinalAt(i);
-                if(w&&c.maxTorque>0)w.MaxBrakeTorque=c.maxTorque*p.Fade*(.24f+.76f*drive);
+                if(w&&c.maxTorque>0)w.MaxBrakeTorque=c.maxTorque*p.Fade*(.24f+.76f*drive)*service;
                 if(contact&&speed>3f&&(Mathf.Abs(p.Grip-1)>.0008f||drive<.9999f)){
                     // PG.Wheel resets both base curves every FixedUpdate,
                     // R168Drift and R167Grip finish before this component.

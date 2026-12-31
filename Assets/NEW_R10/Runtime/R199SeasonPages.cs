@@ -211,7 +211,7 @@ namespace VRRacing.Desktop
                 T(display,1131,y,176,44,20,Pale,true,R);
                 T(Cup.Counted?"+"+Cup.Award(position):"—",1334,y,135,44,22,Sand,true,R);
             }
-            T(R196Career.Summary,77,639,1435,61,21,Chalk,true);
+            Settlement201(R196Career.Summary,639,61);
             if(Cup.Failed)SeasonButton199("重试保存",SaveRound,76,440);
             else if(Cup.Counted&&Cup.Complete)SeasonButton199("赛季颁奖",AwardsSeason,76,440);
             else SeasonButton199(Cup.Invalid?"重跑本站":Cup.Counted?"下一站":"等待冲线",NextSeason,76,440);

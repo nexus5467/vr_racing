@@ -1,0 +1,14 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Profiles200CCold testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True active profile and best on restart
+R195 PAGE Profiles car=0 mode=0 vr=False
+JOURNEY check=True Enter Profiles received=Profiles
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+JOURNEY check=True restored primary profile across restart
+JOURNEY complete=True assertions=5 failed=0 time=1.07

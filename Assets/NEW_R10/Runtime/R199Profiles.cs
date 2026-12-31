@@ -42,6 +42,7 @@ namespace VRRacing.Desktop
             origin=root=null;driver="车手 01";slot=0;locked=false;ResetRecords();
         }
         static void ResetRecords(){
+            R201Bank.Reset();
             values.Clear();loaded=dirty=recordsRepaired=Failed=false;
         }
         static int ReadSelector(string path){
@@ -71,7 +72,7 @@ namespace VRRacing.Desktop
         }
         // The OS may redirect the user's home. Everything inside the chosen
         // Career folder, including staged backups, must be a regular object.
-        static void Guard(string path){
+        internal static void Guard(string path){
             string baseName=Path.GetFullPath(origin).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar);
             string p=Path.GetFullPath(path);
             if(p!=baseName&&!p.StartsWith(baseName+Path.DirectorySeparatorChar,StringComparison.Ordinal))
@@ -131,7 +132,7 @@ namespace VRRacing.Desktop
             var dir=Folder(id);
             var s=Read<Stats>(Path.Combine(dir,"career-v1.json"))??Read<Stats>(Path.Combine(dir,"career-v1.json.bak"));
             var c=Read<Progress>(Path.Combine(dir,"progress-v2.json"))??Read<Progress>(Path.Combine(dir,"progress-v2.json.bak"));
-            if(s==null&&c==null&&!File.Exists(Path.Combine(dir,DriverFile)))return id==slot?"初次驾驶":"空位    /    选择后创建";
+            if(s==null&&c==null&&!File.Exists(Path.Combine(dir,DriverFile))&&!File.Exists(Path.Combine(dir,R201Bank.FileName)))return id==slot?"初次驾驶":"空位    /    选择后创建";
             return (s?.finishes??0)+" 次完赛    "+(s?.wins??0)+" 冠    "+(c?.campaignXP??0)+" XP";
         }
         public static bool Rename(string label){
@@ -202,7 +203,7 @@ namespace VRRacing.Desktop
         public static void SetInt(string key,int value)=>SetFloat(key,value);
         public static bool Save(){
             Ensure();
-            if(locked)return false;
+            if(locked||!R201Bank.Flush())return false;
             if(!dirty)return true;
             if(root==null)return false;
             try{
@@ -218,7 +219,7 @@ namespace VRRacing.Desktop
         const int Magic=0x39445352,Limit=8*1024*1024;
         static readonly string[] Groups={"Ghosts","Splits","History"};
         static readonly string[] Profiles={"career-v1.json","progress-v1.json","progress-v2.json",DriverFile,RecordsFile,
-            "resume199.json","season199.json"};
+            "resume199.json","season199.json",R201Bank.FileName};
         static bool Owned(string name){
             if(name.EndsWith(".bak",StringComparison.Ordinal))name=name.Substring(0,name.Length-4);
             if(Array.IndexOf(Profiles,name)>=0)return true;

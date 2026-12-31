@@ -1,6 +1,7 @@
 // NEW R14.27. Rebalanced PG86 and GMS by speed range after twelve-car trials. Only installed player cars receive these trims. Preserve
 // original gear ratios, RPM curve, TCS, turbo, engine health and flight logic.
 using UnityEngine;
+using VRRacing.Desktop;
 namespace PG
 {
     public partial class CarController
@@ -28,6 +29,12 @@ namespace PG
             float factor=CurrentGear<0?1f:kmh<90f?
                 Mathf.Lerp(tune.x,tune.y,Mathf.InverseLerp(35,90,kmh)):
                 Mathf.Lerp(tune.y,tune.z,Mathf.InverseLerp(90,155,kmh));
+            // NEW R14.61. Keep launch, reverse and transmission safety logic
+            // in PG. Only augment forward torque on the selected player car.
+            if(CurrentGear>0&&!FlightHold){
+                var kit=R201Tune.Resolve(slot);
+                if(kit.Power>1f)factor*=kit.Drive(kmh,R168Drift.ProtectedView(R164Race.Current));
+            }
             MaxMotorTorque=Engine.MaxMotorTorque*factor/DriveWheels.Length;
         }
     }

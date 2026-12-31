@@ -35,7 +35,7 @@ namespace VRRacing.Desktop
             "累计正式完赛 10 次","前六项挑战各完成一次",
             "八车全程竞速进入前三","大雨中正式完赛","计时挑战打破同车同天气的已有全程纪录",
             "漂移挑战完赛且连段达到 3","全程竞速超车 5 次并完赛","首次完成一场生涯赛事",
-            "生涯达到 6 级，解锁全车库","十二项挑战各完成一次"
+            "生涯达到 6 级，解锁全车型购买资格","十二项挑战各完成一次"
         };
 
         [Serializable]
@@ -367,6 +367,7 @@ namespace VRRacing.Desktop
             }
             if(NewBadges>2)Summary+=" 等 "+NewBadges+" 项";
             Save();
+            if(campaign&&!Failed)R201Bank.LevelUp();
         }
     }
 }

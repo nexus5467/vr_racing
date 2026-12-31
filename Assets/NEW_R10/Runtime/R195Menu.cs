@@ -19,8 +19,8 @@ namespace VRRacing.Desktop
     [DefaultExecutionOrder(-1920)]
     public sealed partial class R195Menu:MonoBehaviour
     {
-        enum Page { Off, Home, Cars, Grid, Guide, Career, Pause, Results, Restart, Leave, Exit, Tracks, Options, Display, Tasks, Badges, Stats, Waiting, Segment, Warp, Transfer, Times, Setup, Calibration, History, Detail, Records, RecordChange, Campaign, Library, Lineup, Podium, Profiles, DriverName, BackupConfirm, Season, SeasonTable, SeasonCup, Suspend, Continue, Restoring, Lost, Events }
-        enum ActionId { Start,Gallery,Help,Records,Exit,Select,Car,Next,Go,Prev,Mode,Field,Contact,Level,Weather,Back,Drive,Resume,Restart,Reset,Leave,Yes,No,Show,Report,Routes,Choose,Options,Tab,Edit,Default,Apply,Keep,Undo,Map,Station,Power,Tasks,Pick,Disable,Badges,Stats,Vehicle,Retry,Ghost,Jump,JumpHere,Times,Group,Bind,Device,Assist,Calibrate,Angle,Centre,Pedals,SaveSetup,DoneCal,AutoRange,Devices,History,HistoryStep,HistoryChoice,Campaign,RaceCareer,BadgePage,Library,MusicStep,Lineup,Podium,Opacity,Profiles,ProfileOp,Season,SandField,LoadProgress,SaveProgress,Stow,ReturnRoad,DropProgress,Events,EnterEvent,LapCount }
+        enum Page { Off, Home, Cars, Grid, Guide, Career, Pause, Results, Restart, Leave, Exit, Tracks, Options, Display, Tasks, Badges, Stats, Waiting, Segment, Warp, Transfer, Times, Setup, Calibration, History, Detail, Records, RecordChange, Campaign, Library, Lineup, Podium, Profiles, DriverName, BackupConfirm, Season, SeasonTable, SeasonCup, Suspend, Continue, Restoring, Lost, Events, Garage, Workshop, Invoice, Parts, Prize }
+        enum ActionId { Start,Gallery,Help,Records,Exit,Select,Car,Next,Go,Prev,Mode,Field,Contact,Level,Weather,Back,Drive,Resume,Restart,Reset,Leave,Yes,No,Show,Report,Routes,Choose,Options,Tab,Edit,Default,Apply,Keep,Undo,Map,Station,Power,Tasks,Pick,Disable,Badges,Stats,Vehicle,Retry,Ghost,Jump,JumpHere,Times,Group,Bind,Device,Assist,Calibrate,Angle,Centre,Pedals,SaveSetup,DoneCal,AutoRange,Devices,History,HistoryStep,HistoryChoice,Campaign,RaceCareer,BadgePage,Library,MusicStep,Lineup,Podium,Opacity,Profiles,ProfileOp,Season,SandField,LoadProgress,SaveProgress,Stow,ReturnRoad,DropProgress,Events,EnterEvent,LapCount,Garage,PickCar,Parts,Fit,Shop,Pay,Prize,Appearance }
         static readonly string[] WeatherNames={"干地","微雨","大雨","动态天气","城市雨夜"};
         static readonly string[] Rule={
             "与对手一起跑完全程，率先冲线。",
@@ -43,7 +43,7 @@ namespace VRRacing.Desktop
         internal string ScreenName=>page.ToString();
         public static void OpenHall(R147Showroom room){
             if(!S.Enabled)return;
-            S.Load();R199Resume.Hall();R199Season.Hall();R198History.Load();R198Campaign.Active=false;S.EndPractice();K.Load();W.Load();R198Devices.Load();J.Load();S.Configured=true;S.Recovered=false;S.Blocked=true;
+            S.Load();R199Resume.Hall();R199Season.Hall();R198History.Load();R198Campaign.Active=false;S.EndPractice();K.Load();W.Load();R198Devices.Load();J.Load();R201Bank.Load();S.Configured=true;S.Recovered=false;S.Blocked=true;
             var menu=room.gameObject.AddComponent<R195Menu>();menu.hall=room;
         }
         public static void OpenRace(R164Race owner){
@@ -113,13 +113,14 @@ namespace VRRacing.Desktop
         }
         void Begin(){
             if(!CanBrowse)return;
+            if(R198Campaign.Active&&!R198Campaign.Allowed(S.Car)){Message("请在车库选择已拥有的车辆");return;}
             if(!S.Guided&&page!=Page.Guide){guideFrom=Page.Grid;slide=0;Switch(Page.Guide);return;}
             S.Guided=true;
             if(!hall.Drive195(S.Car)){Message("请先站稳并面向展车，等待追踪就绪");return;}
             S.Configured=true;S.Recovered=false;Save();Close(true);
         }
         void Cancel(){
-            if(ProfileBack199()||SeasonBack199()||DeviceBack198())return;
+            if(Back201()||ProfileBack199()||SeasonBack199()||DeviceBack198())return;
             if(page==Page.Continue){Switch(Page.Home);return;}
             if(page==Page.Suspend){Switch(Page.Pause,5);return;}
             if(page==Page.Restoring||page==Page.Lost){Travel(true);return;}
@@ -189,7 +190,7 @@ namespace VRRacing.Desktop
             }
         }
         void Fire(ActionId what,int key=0){
-            if(ProfileAction199(what,key,1)||DeviceAction198(what,1))return;
+            if(Use201(what,key)||ProfileAction199(what,key,1)||DeviceAction198(what,1))return;
             switch(what){
                 case ActionId.Season:SeasonUse199(key);break;
                 case ActionId.SaveProgress:Switch(Page.Suspend,1);break;
@@ -315,7 +316,10 @@ namespace VRRacing.Desktop
             if(!ready||(!hall&&!race))return;
             TickDevices198();TickProfiles199();
             if(hall&&page!=Page.Off&&!hall.Eye)return;
-            if(race)TrackRun();
+            if(race){
+                TrackRun();
+                if((page==Page.Results||page==Page.Segment)&&award201!=R201Bank.Last){award201=R201Bank.Last;Paint();}
+            }
             if(page==Page.Transfer&&!Warp.Busy){
                 Close();R164Race.Toast(Warp.Hint);return;
             }
@@ -404,7 +408,7 @@ namespace VRRacing.Desktop
                 return;
             }
             if(aiming){
-                if(hover!=pointed){hover=pointed;Refresh();}
+                if(hover!=pointed){hover=pointed;if(pointed>=0&&page==Page.Garage){focus=pointed;Paint();}else Refresh();}
                 if(pick){
                     if(pointed>=0){
                         focus=pointed;var b=buttons[focus];
@@ -450,6 +454,11 @@ namespace VRRacing.Desktop
             if(dx!=0||dy!=0||confirm)hover=-1;
             if(page==Page.Guide&&dx!=0){
                 if(dx<0)Cancel();else Use(0);return;
+            }
+            if(page==Page.Garage&&focus<12&&(dx!=0||dy!=0)){
+                int next=focus+(dy!=0?3*dy:dx);
+                if(next<0)next=count-1;
+                focus=Mathf.Min(next,count-1);Paint();return;
             }
             if(dx!=0&&(page==Page.Cars||page==Page.Home)){Change(ActionId.Car,dx);return;}
             if(dx!=0&&buttons[focus].step){Use(focus,dx);return;}

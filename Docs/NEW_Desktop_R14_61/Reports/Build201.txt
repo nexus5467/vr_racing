@@ -1,0 +1,4 @@
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+Build Finished, Result: Success.
+[BuildTools] result=Succeeded, scenes=4, size=1925MB, errors=0, time=00:00:35.4387339

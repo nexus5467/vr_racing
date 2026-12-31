@@ -1,0 +1,45 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Wheel200C testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True generic joystick ignored
+JOURNEY wheel197 added=True enabled=False focused=False product=Virtual G923 QA display=Virtual G923 QA layout=VirtualG923Test
+R197 G923 attached, hat=True steering=True firstButton=trigger
+JOURNEY wheel197 ready=True found=True trigger=trigger hat=hat
+JOURNEY check=True wheel attached
+JOURNEY check=True defaults
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True wheel confirm
+JOURNEY check=True paddle held single step
+JOURNEY check=True opposite paddle
+JOURNEY check=True wheel workshop
+JOURNEY check=True garage dpad
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True garage cancel and return
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True wheel back
+R195 PAGE Options car=0 mode=0 vr=False
+JOURNEY check=True wheel settings
+JOURNEY check=True entered keyboard remap
+JOURNEY check=True wheel releases keyboard remap
+JOURNEY check=True capture paddle
+JOURNEY check=True conflict swapped
+JOURNEY check=True binding saved and reloaded
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True return from wheel setup
+JOURNEY check=True remapped paddle active
+JOURNEY check=True walk with wheel
+JOURNEY check=True first pedal packet guarded
+JOURNEY check=True G923 pedals handbrake boost
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True options opens menu force guard
+JOURNEY check=True menu drive suppression
+JOURNEY check=True menu hold does not start drift
+JOURNEY check=True handbrake works on fresh press
+JOURNEY check=True unplug cancels capture
+JOURNEY complete=True assertions=27 failed=0 time=2.74

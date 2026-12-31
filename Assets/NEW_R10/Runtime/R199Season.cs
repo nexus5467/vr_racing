@@ -278,6 +278,7 @@ namespace VRRacing.Desktop
             }
             if(!candidate.Sane()){Invalid=true;return true;}
             Counted=Commit(candidate);Failed=!Counted;
+            if(Counted)R201Bank.Series();
             if(S.Testing)Debug.Log($"R199 SEASON season={Number} round={current+1} rank={row[0]} score={Points(0)} done={Done} saved={Counted} champion={Champion} cups={Titles} kind={Kind(current)} calendar={sheet.version}");
             return true;
         }

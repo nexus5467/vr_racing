@@ -45,7 +45,7 @@ namespace VRRacing.Desktop
             for(int i=0;i<count;i++)if(buttons[i].rect.Contains(point))return i;
             return -1;
         }
-        bool PreviewSelection=>page==Page.Events||page==Page.Warp||page==Page.Tracks||page==Page.Tasks||page==Page.Options;
+        bool PreviewSelection=>page==Page.Garage||page==Page.Events||page==Page.Warp||page==Page.Tracks||page==Page.Tasks||page==Page.Options;
         static readonly string[] Tips={
             "沿店铺前的路标转向，出城前对准传送门。",
             "弯前完成制动，过弯心再逐步加油。",
