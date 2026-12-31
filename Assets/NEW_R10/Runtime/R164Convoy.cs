@@ -12,6 +12,9 @@ namespace VRRacing.Desktop
         public bool Parked(int i)=>i>=0&&i<field&&cars[i].s>=Stall(cars[i])-.001f&&cars[i].speed<.01f;
         float lastCourse;
         int challenge;
+        // NEW RC1. One pace per tier for cruise, braking preview and the final
+        // island. Driver style, slipstream, weather and landing limits still apply.
+        static float RoadFactor203(int tier)=>tier<0?.948f:tier>0?1.023f:1f;
         bool grid;
         public bool ThroughRace {get;private set;}
         public int CoursePlace=>DriverFinishPlace>0?DriverFinishPlace:Position;
@@ -1332,7 +1335,8 @@ namespace VRRacing.Desktop
             float slope=stage==0?0:Mathf.Clamp(facing.y,-.16f,.16f);
             // Gear-limited acceleration and anticipation of a lower speed
             // limit. The base schedule is still determined by car and road.
-            float rate=road*(1+challenge*.034f)+style+
+            float factor=RoadFactor203(challenge);
+            float rate=road*factor+style+
                 Mathf.Sin(.0105f*s+i*2.14f)*.38f-slope*.85f;
             // The player may already be underwater while a trailing car is
             // still on the exposed bridge. Sample each lane independently.
@@ -1350,7 +1354,7 @@ namespace VRRacing.Desktop
             // Driver 0 protects the engine after taking the faster branch.
             // Ease off in the last tunnel and the first climbing hairpin.
             if(i==0)rate-=.78f*(Ramp(16500,16700,s)-Ramp(19100,19300,s));
-            float soon=R164Course.SpeedLimit(s+24)*(1+challenge*.034f);
+            float soon=R164Course.SpeedLimit(s+24)*factor;
             float previewCap=Mathf.Sqrt(soon*soon+480);
             rate=Mathf.Min(rate,previewCap);
             if(risk>0){
@@ -1359,7 +1363,7 @@ namespace VRRacing.Desktop
             if(i<=2)rate=Mathf.Min(previewCap,ApproachPace(a,s,road,lead,stage,risk,rate));
             if(risk>0){
                 float look=Mathf.Clamp(a.speed*(1.05f+.52f*risk),16,64);
-                float corner=R164Course.SpeedLimit(s+look)*(1+.034f*challenge)*(1-.13f*risk);
+                float corner=R164Course.SpeedLimit(s+look)*factor*(1-.13f*risk);
                 previewCap=Mathf.Min(previewCap,Mathf.Sqrt(corner*corner+look*(14-4.7f*risk)));
                 rate=Mathf.Min(rate,previewCap);
             }

@@ -88,7 +88,7 @@ namespace VRRacing.Desktop
             if(page==Page.SeasonTable){Table199();return;}
             if(page==Page.SeasonCup){Awards199();return;}
             Head("CHAMPIONSHIP    /    S"+Cup.Number.ToString("00"),"赛季征程");
-            T((Cup.Legacy?"经典全程":"混合赛历")+"    /    八车    /    "+Cup.Done+" 场已完成",898,168,616,66,26,Mint,true,R);
+            T((Cup.Legacy?"经典全程":"混合赛历")+"    /    八车    /    "+Cup.Done+" 场已完成",550,168,522,66,23,Mint,true,R);
             for(int c=0;c<3;c++){
                 int x=76+c*486;
                 bool here=Cup.Done/2==c,cleared=Cup.Done>2*c+1;
@@ -114,6 +114,8 @@ namespace VRRacing.Desktop
             SeasonButton199(Cup.Complete?"赛季颁奖":Cup.Done==0?"开始赛季":"继续赛季",Cup.Complete?AwardsSeason:EnterSeason,76,535,Cup.Complete?"冠军":"第 "+(Cup.Done+1)+" 站");
             SeasonButton199("积分榜",TableSeason,630,431);
             ButtonAt("返回生涯",ActionId.Back,1080,711,435,73);
+            if(Cup.PaceOpen)ButtonAt("赛季难度",ActionId.Pace203,1100,162,415,71,Cup.PaceName,true);
+            else T("赛季难度    /    "+Cup.PaceName+"   ·   已锁定",1080,168,434,66,22,Pale,true,R);
         }
         void Table199(){
             Head("STANDINGS    /    S"+Cup.Number.ToString("00"),"锦标赛积分榜");

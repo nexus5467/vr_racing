@@ -113,7 +113,7 @@ namespace VRRacing.Desktop
             T("累计获得    "+Credits201(Bank.Earned),853,157,663,67,27,Mint,true,R);
             string[] captions={"完赛奖金","升级奖励","锦标赛奖励"};
             string[] desc={
-                "全程    3,200 CR\n沙海    1,600 CR\n双圈 / 三圈    1,000 / 1,400 CR\n\n前三名、天气和难度可追加。\n生涯另加 400 CR。\n追击成功再加 500 CR。\n末位出局仅得 450 CR。",
+                "全程    4,000 CR\n沙海    1,400 CR\n双圈 / 三圈    900 / 1,300 CR\n\n前三名、天气和难度可追加。\n生涯另加 400 CR。\n追击成功再加 500 CR。\n淘汰按名次得 180–480 CR。",
                 "生涯升级时自动发放。\n新等级开放更多车型。\n",
                 "每两站完成一章。\n第一章    "+Credits201(Bank.ChapterReward(1))+"\n第二章    "+Credits201(Bank.ChapterReward(2))+"\n第三章    "+Credits201(Bank.ChapterReward(3))+"\n\n赛季冠军    "+Credits201(Bank.SeasonReward(1))+"\n亚军或季军    "+Credits201(Bank.SeasonReward(2))+"\n其他名次    "+Credits201(Bank.SeasonReward(4))};
             for(int i=2;i<=6;i++)desc[1]+="\nLv. "+i+"        "+Credits201(Bank.LevelReward(i));

@@ -1,0 +1,105 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot ShellStall203AutoB testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Exit car=0 mode=0 vr=False
+JOURNEY check=True Escape Exit received=Exit
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+JOURNEY check=True Enter Off received=Off
+JOURNEY check=True walk
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Tab Home received=Home
+R195 PAGE Guide car=0 mode=0 vr=False
+JOURNEY check=True Enter Guide received=Guide
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True vehicle 0
+JOURNEY check=True vehicle 1
+JOURNEY check=True vehicle 2
+JOURNEY check=True vehicle 3
+JOURNEY check=True vehicle 4
+JOURNEY check=True vehicle 5
+JOURNEY check=True vehicle 6
+JOURNEY check=True vehicle 7
+JOURNEY check=True vehicle 8
+JOURNEY check=True vehicle 9
+JOURNEY check=True vehicle 10
+JOURNEY check=True vehicle 11
+JOURNEY check=True carousel wrap
+JOURNEY check=True pg86
+R195 PAGE Grid car=9 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True mode=0
+JOURNEY check=True setup edits
+R170 ENTER seconds=6.646 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.011 sinceBoard=7.944
+JOURNEY check=True unscaled ignition clock at zero physics rate
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.682 sinceBoard=8.617
+R148 ignition t=0.916
+R148 ready slot=9 engine=True rpm=700 t=3.949
+JOURNEY check=True grid slot=9 mode=0
+JOURNEY check=True applied field=4 weather=4
+JOURNEY check=True opponents
+JOURNEY check=True atomic profile
+R195 PAGE Pause car=9 mode=0 vr=False
+JOURNEY check=True Escape Pause received=Pause
+JOURNEY check=True pause stopped
+R195 PAGE Options car=9 mode=0 vr=False
+JOURNEY check=True Enter Options received=Options
+JOURNEY check=True settings while paused
+JOURNEY check=True paused channel changed
+JOURNEY check=True paused channel restored
+R195 PAGE Pause car=9 mode=0 vr=False
+JOURNEY check=True Escape Pause received=Pause
+JOURNEY check=True map off
+JOURNEY check=True map restored
+JOURNEY check=True Enter Off received=Off
+JOURNEY check=True resume
+R202 RECORD field=4 slot=9 course=-1 kind=0 resume=False previous=0 offset=0.000
+JOURNEY check=True launch
+JOURNEY check=True begin reset
+R203 pending recovery cancelled
+JOURNEY check=True reset cover dropped on pause without a teleport
+R195 PAGE Pause car=9 mode=0 vr=False
+JOURNEY check=True Escape Pause received=Pause
+JOURNEY check=True Enter Off received=Off
+R195 RECOVER reason=手动 stage=0 s=33.93 pos=(1538.94, 3.02, 267.92) resets=1
+JOURNEY check=True manual recovery count=1 message=已复位，本局不更新纪录
+R195 RECOVER reason=翻车 stage=0 s=29.54 pos=(1537.50, 3.02, 263.86) resets=2
+JOURNEY check=True auto rollover=2
+R195 RECOVER reason=偏离赛道 stage=0 s=25.47 pos=(1542.18, 3.02, 261.69) resets=3
+JOURNEY check=True auto drop=3
+R195 PAGE Pause car=9 mode=0 vr=False
+JOURNEY check=True Escape Pause received=Pause
+R195 PAGE Restart car=9 mode=0 vr=False
+JOURNEY check=True Enter Restart received=Restart
+R195 PAGE Pause car=9 mode=0 vr=False
+JOURNEY check=True Enter Pause received=Pause
+R195 PAGE Restart car=9 mode=0 vr=False
+JOURNEY check=True Enter Restart received=Restart
+R170 ENTER seconds=0.000 resources=0 read=0
+R195 RELOAD scene=RaceTest_NewTrack_2500 car=9 mode=0 configured=True
+R198 HISTORY status=Retry mode=0 course=-1 stage=0 slot=9 seconds=14.770 saved=True
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=False clock=3.949 sinceBoard=0.816
+JOURNEY check=True restart slot=9
+R195 PAGE Pause car=9 mode=0 vr=False
+JOURNEY check=True Escape Pause received=Pause
+R195 PAGE Leave car=9 mode=0 vr=False
+JOURNEY check=True Enter Leave received=Leave
+R195 RELOAD scene=NEW_R147_Showroom car=9 mode=0 configured=False
+R170 STREAM scene=Ocean_Tunnel_Track ignition=False clock=3.949 sinceBoard=1.478
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=9 vr=False page=Home
+R195 PAGE Home car=9 mode=0 vr=False
+JOURNEY check=True back to main
+JOURNEY complete=True assertions=58 failed=0 time=37.23

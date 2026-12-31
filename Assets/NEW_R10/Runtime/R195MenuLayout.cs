@@ -164,7 +164,7 @@ namespace VRRacing.Desktop
             T(hall?"港湾车展":R199Season.Active?"锦标赛":R198Desert.Active?R200Event.Title:P.Active?"分段练习":R195Event.ModeName(S.Mode),337,35,180,42,20,Pale);
             string a=S.Failed||J.Failed||R201Bank.Failed||R199Profiles.Failed?"存档未写入":S.Restored?"已从备份恢复":S.Finishes+" 次完赛";
             Q(1170,32,365,50,Void,0,Plate);
-            T(a+"     /     "+(xr?"VR":"PC")+"    14.62",1150,34,361,44,18,S.Failed?Sand:Pale,true,R);
+            T(a+"     /     "+(xr?"VR":"PC")+"    1.0 RC1",1150,34,361,44,18,S.Failed?Sand:Pale,true,R);
             Q(68,94,1464,1,Line);
         }
         void KeysRow(){

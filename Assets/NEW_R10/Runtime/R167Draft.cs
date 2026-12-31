@@ -228,7 +228,7 @@ namespace VRRacing.Desktop
                 w.charge=Mathf.MoveTowards(w.charge,0,dt*.107f);
             }
             if(w.gain>0){
-                float v=R164Course.SpeedLimit(s+24)*(1+challenge*.034f);
+                float v=R164Course.SpeedLimit(s+24)*RoadFactor203(challenge);
                 w.gain=Mathf.Clamp(Mathf.Sqrt(v*v+480)-rate,0,w.gain);
                 rate+=w.gain;PeakTow=Mathf.Max(PeakTow,w.gain);
             }

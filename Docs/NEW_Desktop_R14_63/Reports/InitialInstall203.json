@@ -1,0 +1,33 @@
+{
+  "status": "FAIL",
+  "installedPlayer": {
+    "passed": false,
+    "showroom12": true,
+    "mainMenu": true,
+    "vulkanRT": true,
+    "elapsedToReadyMs": 7779,
+    "errors": 0,
+    "forcedClose": true,
+    "exitCode": -1,
+    "gpuMode": "D3D11 1280x720 desktop"
+  },
+  "fixture": false,
+  "packageSHA256": "EF07856795BF505125B6DCDFC5D437C81906855D21B50418310AD26398465B2D",
+  "upgradeFixture": null,
+  "payloadFiles": 201,
+  "payloadHashesMatchedTwice": true,
+  "chinesePathWithSpace": true,
+  "shortcuts": "Silent release install, no shortcuts requested",
+  "perUserWindowsUninstallEntry": true,
+  "registrationRemoved": true,
+  "preservedSyntheticFiles": 4,
+  "modifiedPackageFilePreserved": true,
+  "foreignFolderUntouched": true,
+  "exitCodes": {
+    "reject-unknown": 7,
+    "install": 0,
+    "repair": 0,
+    "reject-modified": 7,
+    "uninstall": 0
+  }
+}

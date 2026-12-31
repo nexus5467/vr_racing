@@ -93,15 +93,18 @@ namespace VRRacing.Desktop
                 return JsonUtility.FromJson<T>(File.ReadAllText(file,Utf8));
             }catch(Exception){return null;}
         }
-        static void Atomic(string file,string text,bool preserveBackup=false){
+        // NEW RC1. Slot data shares the same path checks and unique temp
+        // files. Keep the last known-good backup if we opened its fallback.
+        internal static void Atomic(string file,string text,bool preserveBackup=false,bool repairPair=false){
             Guard(file);Guard(file+".bak");
             Directory.CreateDirectory(Path.GetDirectoryName(file));
             string tmp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
             try{
                 File.WriteAllText(tmp,text,Utf8);
+                if(text.Length<=16384&&File.ReadAllText(tmp,Utf8)!=text)throw new IOException("incomplete save");
                 if(File.Exists(file))File.Replace(tmp,file,preserveBackup?null:file+".bak");
                 else File.Move(tmp,file);
-                if(!File.Exists(file+".bak"))File.Copy(file,file+".bak");
+                if(repairPair||!File.Exists(file+".bak"))File.Copy(file,file+".bak",repairPair);
             }finally{if(File.Exists(tmp))File.Delete(tmp);}
         }
         public static string Clean(string input){
@@ -139,7 +142,10 @@ namespace VRRacing.Desktop
             label=Clean(label);
             if(!Persistent||label.Length==0)return false;
             try{
-                Atomic(Path.Combine(root,DriverFile),JsonUtility.ToJson(new Identity{version=1,name=label}));
+                string path=Path.Combine(root,DriverFile);
+                var prior=Read<Identity>(path,1024);
+                Atomic(path,JsonUtility.ToJson(new Identity{version=1,name=label}),
+                    prior==null||prior.version!=1||Clean(prior.name).Length==0);
                 driver=label;return true;
             }catch(Exception e){Warn("rename",e);return false;}
         }
@@ -154,7 +160,8 @@ namespace VRRacing.Desktop
                 var name=DriverAt(id);
                 if(!File.Exists(Path.Combine(next,DriverFile))&&!File.Exists(Path.Combine(next,DriverFile+".bak")))
                     Atomic(Path.Combine(next,DriverFile),JsonUtility.ToJson(new Identity{version=1,name=name}));
-                Atomic(Selector,id.ToString());
+                Guard(Selector);
+                Atomic(Selector,id.ToString(),ReadSelector(Selector)<0);
                 slot=id;root=next;driver=name;
                 ResetRecords();return true;
             }catch(Exception e){Warn("switch",e);return false;}

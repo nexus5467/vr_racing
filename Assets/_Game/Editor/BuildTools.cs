@@ -143,7 +143,21 @@ namespace VRRacing.EditorTools
                 options = buildOptions
             };
 
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            // RC1. Only stamp release players. A desktop build must not change
+            // the shared project version or move existing user data.
+            string previousVersion = PlayerSettings.bundleVersion;
+            BuildReport report;
+            try
+            {
+                if ((buildOptions & BuildOptions.Development) == 0)
+                    PlayerSettings.bundleVersion = "1.0.0-rc.1";
+                report = BuildPipeline.BuildPlayer(options);
+            }
+            finally
+            {
+                if (PlayerSettings.bundleVersion != previousVersion)
+                    PlayerSettings.bundleVersion = previousVersion;
+            }
             Debug.Log($"[BuildTools] result={report.summary.result}, scenes={validScenes.Count}, " +
                       $"size={report.summary.totalSize / (1024 * 1024)}MB, " +
                       $"errors={report.summary.totalErrors}, time={report.summary.totalTime}, path={fullOutputPath}");

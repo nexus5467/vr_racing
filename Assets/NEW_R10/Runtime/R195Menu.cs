@@ -20,7 +20,7 @@ namespace VRRacing.Desktop
     public sealed partial class R195Menu:MonoBehaviour
     {
         enum Page { Off, Home, Cars, Grid, Guide, Career, Pause, Results, Restart, Leave, Exit, Tracks, Options, Display, Tasks, Badges, Stats, Waiting, Segment, Warp, Transfer, Times, Setup, Calibration, History, Detail, Records, RecordChange, Campaign, Library, Lineup, Podium, Profiles, DriverName, BackupConfirm, Season, SeasonTable, SeasonCup, Suspend, Continue, Restoring, Lost, Events, Garage, Workshop, Invoice, Parts, Prize, Honours, FinalBrief, Credits, Goals, Trophies, Reel, Screening, Film }
-        enum ActionId { Start,Gallery,Help,Records,Exit,Select,Car,Next,Go,Prev,Mode,Field,Contact,Level,Weather,Back,Drive,Resume,Restart,Reset,Leave,Yes,No,Show,Report,Routes,Choose,Options,Tab,Edit,Default,Apply,Keep,Undo,Map,Station,Power,Tasks,Pick,Disable,Badges,Stats,Vehicle,Retry,Ghost,Jump,JumpHere,Times,Group,Bind,Device,Assist,Calibrate,Angle,Centre,Pedals,SaveSetup,DoneCal,AutoRange,Devices,History,HistoryStep,HistoryChoice,Campaign,RaceCareer,BadgePage,Library,MusicStep,Lineup,Podium,Opacity,Profiles,ProfileOp,Season,SandField,LoadProgress,SaveProgress,Stow,ReturnRoad,DropProgress,Events,EnterEvent,LapCount,Garage,PickCar,Parts,Fit,Shop,Pay,Prize,Appearance,Finale,Cinema }
+        enum ActionId { Start,Gallery,Help,Records,Exit,Select,Car,Next,Go,Prev,Mode,Field,Contact,Level,Weather,Back,Drive,Resume,Restart,Reset,Leave,Yes,No,Show,Report,Routes,Choose,Options,Tab,Edit,Default,Apply,Keep,Undo,Map,Station,Power,Tasks,Pick,Disable,Badges,Stats,Vehicle,Retry,Ghost,Jump,JumpHere,Times,Group,Bind,Device,Assist,Calibrate,Angle,Centre,Pedals,SaveSetup,DoneCal,AutoRange,Devices,History,HistoryStep,HistoryChoice,Campaign,RaceCareer,BadgePage,Library,MusicStep,Lineup,Podium,Opacity,Profiles,ProfileOp,Season,SandField,LoadProgress,SaveProgress,Stow,ReturnRoad,DropProgress,Events,EnterEvent,LapCount,Garage,PickCar,Parts,Fit,Shop,Pay,Prize,Appearance,Finale,Cinema,Pace203 }
         static readonly string[] WeatherNames={"干地","微雨","大雨","动态天气","城市雨夜"};
         static readonly string[] Rule={
             "与对手一起跑完全程，率先冲线。",
@@ -153,6 +153,11 @@ namespace VRRacing.Desktop
             }
         }
         void Change(ActionId what,int delta){
+            if(what==ActionId.Pace203){
+                if(!R199Season.ChangePace(delta))Message("赛季难度未保存");
+                else{Switch(Page.Season,focus);Message("第一站结算后锁定赛季难度");}
+                return;
+            }
             if(what==ActionId.Cinema){UseFilm202(buttons[focus].value,delta);return;}
             if(Lock202Career(what,delta))return;
             if(ProfileAction199(what,buttons[focus].value,delta)||SeasonLock199(what)||DeviceAction198(what,delta))return;

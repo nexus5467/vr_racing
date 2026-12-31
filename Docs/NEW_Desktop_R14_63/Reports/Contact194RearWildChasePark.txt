@@ -1,0 +1,7 @@
+R166 rivals ready 7 drivers, 5 model sets
+R166 target car=0 gap=46.77
+R166 CUT n=8163 metres=12897.13 driver=3 kind=0 speed=181.70 pushes=0 sparks=20 smoke=4 scuffs=2 audio=1
+R164 RESULT Contact194RearWildChasePark stageMask=127 gates=14 launches=1 finished=True elapsed=631.194 slot=0 level=1 P=4 gap=1.456 pass=12 loss=10 chimes=23 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R166 HIT mode=2 attack=13 blocks=16 sides=0 rears=0 rubs=0 carhits=1 slides=2 recoveries=2 slip=1.313 pushes=0 peak=0.0000 sparks=20 smoke=52 sounds=1 scuffs=2 live=59 player=0 events=1 draws=24 banks=5 yaw=0.000 yields=4
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=30 blocks=16 rubs=1 lift=203 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.06 chimes=1 ticks=13318 wall=15.57

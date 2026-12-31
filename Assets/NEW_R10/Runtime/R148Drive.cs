@@ -64,7 +64,7 @@ namespace VRRacing.Desktop
             foley.Play(cue,slot,pos);
         }
         void Update(){
-            if(!Starting)return;
+            if(!Starting){Release();return;}
             if(!car&&switcher)car=switcher.CurrentCar;
             if(!car){Release();return;}
             // Keep the existing seated blackout over scene activation. The
@@ -74,7 +74,9 @@ namespace VRRacing.Desktop
                 settling+=Mathf.Min(.07f,Time.unscaledDeltaTime);
                 if(settling<.15f||(rig&&!rig.EyeReady&&settling<3.15f))return;
             }
-            float t=Clock+=Mathf.Min(.07f,Time.deltaTime);
+            // NEW RC1. Paused simulation must not own the ignition curtain.
+            // Keep the frame cap so a slow activation never skips the fade.
+            float t=Clock+=Mathf.Min(.07f,Time.unscaledDeltaTime);
             if(stereo){
                 stereo.Cover(1-Ease(.02f,.48f,t));
                 if(t>=.48f){Destroy(stereo.gameObject);stereo=null;}
@@ -120,6 +122,7 @@ namespace VRRacing.Desktop
             Starting=false;DashLevel=RadioLevel=1;Sweep=0;
             enabled=false;
         }
+        void OnDisable(){Release();}
         void OnDestroy(){Release();}
     }
 }

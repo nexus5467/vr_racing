@@ -96,6 +96,11 @@ namespace VRRacing.Desktop
             float raw=a!=null?a.ReadValue():0;
             return float.IsNaN(raw)||float.IsInfinity(raw)?0:Mathf.Clamp(raw,-1,1);
         }
+        internal static void Lost203(){
+            bound=null;Activated=Capturing=Neutral=false;
+            steering=gas=brake=clutch=null;
+            SteerRaw=GasRaw=BrakeRaw=ClutchRaw=0;
+        }
         internal static void Sample(){
             Joystick current=W.Device198;
             if(current!=bound){

@@ -1,0 +1,18 @@
+A preflight / superseded by B
+Local source consistency guard reported staged recovery changes. Pilot run excluded.
+B menu + controller tests
+JOURNEY check=False G923 pedals handbrake boost
+JOURNEY check=False handbrake works on fresh press
+JOURNEY check=False unplug cancels capture
+JOURNEY complete=False assertions=27 failed=3 time=2.85
+Early XR test assumed 55 frames equalled 1.83 real seconds. Retimed after timeout using the actual door state and ignition clock.
+XRTEST open and hold False
+XR timeout
+C fixture refresh
+CS2001 stale editor cache; CS1003 test source was truncated. Restored from archived source, applied neutral and cancel assertions. Rebuilt.
+JOURNEY check=True held accelerator at hot plug must stay disarmed
+JOURNEY check=True released pedals arm mapped inputs
+JOURNEY check=True unplug cancels capture
+JOURNEY complete=True assertions=29 failed=0 time=2.82
+XRTEST open and hold True
+XRTEST DONE errors=0 frames=0

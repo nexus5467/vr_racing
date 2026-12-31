@@ -90,6 +90,10 @@ namespace VRRacing.Desktop
         // and never renders a scene or hijacks a tracked camera.
         static bool primed;
         internal static void PrepareDisplay(){
+            try{PrepareDisplay203();}
+            catch(System.Exception e){Debug.LogWarning("R203 optional display warmup skipped "+e.GetType().Name);}
+        }
+        static void PrepareDisplay203(){
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(primed || UnityEngine.XR.XRSettings.isDeviceActive ||
                UnityEngine.Rendering.RenderPipelineManager.currentPipeline!=null ||
@@ -151,8 +155,29 @@ namespace VRRacing.Desktop
 #endif
         }
 
+        // NEW RC1. Neither optional warmup nor diagnostics may lock the
+        // async scene queue behind a permanently closed activation gate.
+        internal static AsyncOperation QueueRace203(bool quick){
+            try{
+                if(Application.CanStreamedLevelBeLoaded(R147Showroom.Race)){
+                    Board(quick);
+                    var op=SceneManager.LoadSceneAsync(R147Showroom.Race,LoadSceneMode.Single);
+                    if(op!=null){op.allowSceneActivation=false;return op;}
+                }
+            }catch(System.Exception e){Debug.LogWarning("R203 race load "+e.GetType().Name);}
+            Reset();
+            Debug.LogWarning("R203 赛道加载失败，已留在展厅");
+            return null;
+        }
         public static void Board(bool quick){
             Reset();
+            try{Warm203(quick);}
+            catch(System.Exception e){
+                Reset();
+                Debug.LogWarning("R203 optional preload skipped "+e.GetType().Name);
+            }
+        }
+        static void Warm203(bool quick){
             began=Time.realtimeSinceStartup;
             if(!quick && reflections==null)reflections=Resources.LoadAsync<TextAsset>("R10Reflections");
             pages=new ResourceRequest[]{Resources.LoadAsync<Shader>("R11Cloud"),Resources.LoadAsync<Shader>("R11Rain"),
@@ -171,12 +196,17 @@ namespace VRRacing.Desktop
         }
         public static void Enter(AsyncOperation track){
             if(work!=null)work.stop=true;
-            int ready=0;
-            if(pages!=null)foreach(var request in pages)if(request.isDone&&request.asset)ready++;
-            Debug.Log($"R170 ENTER seconds={Time.realtimeSinceStartup-began:F3} resources={ready} read={work?.bytes??0}");
-            work=null;
-            SceneManager.sceneLoaded+=Observe;
-            track.allowSceneActivation=true;
+            try{
+                int ready=0;
+                if(pages!=null)foreach(var request in pages)if(request!=null&&request.isDone&&request.asset)ready++;
+                Debug.Log($"R170 ENTER seconds={Time.realtimeSinceStartup-began:F3} resources={ready} read={work?.bytes??0}");
+            }catch(System.Exception e){Debug.LogWarning("R203 warmup report "+e.GetType().Name);}
+            finally{
+                work=null;
+                SceneManager.sceneLoaded-=Observe;
+                SceneManager.sceneLoaded+=Observe;
+                track.allowSceneActivation=true;
+            }
         }
         static void Observe(Scene scene,LoadSceneMode mode){
             if(mode==LoadSceneMode.Single){

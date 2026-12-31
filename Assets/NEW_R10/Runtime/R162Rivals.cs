@@ -402,9 +402,10 @@ namespace VRRacing.Desktop
                 float cruise=right?39.53f:a.lane<0?40.44f:40.25f;
                 float gradient=Mathf.Clamp((turn.y-start.y)/19,-.11f,.11f);
                 float demand=Mathf.Clamp(curvature*.175f,0,2.5f)+gradient*9.2f;
-                float rate=cruise+a.ability-demand+(ThroughRace?challenge*1.25f:0);
+                float factor=ThroughRace?RoadFactor203(challenge):1f;
+                float rate=cruise*factor+a.ability-demand;
                 if(right)rate-=turnLoss*(Ramp(2862,2886,q.z)-Ramp(3013,3054,q.z));
-                if(q.z<2765)rate=Mathf.Max(rate,40.46f+a.ability);
+                if(q.z<2765)rate=Mathf.Max(rate,40.46f*factor+a.ability);
                 if(q.z>3120)rate+=a.lane==0?.37f:right?1.25f:.63f;
                 desired=Mathf.Lerp(desired,rate,free);
             }

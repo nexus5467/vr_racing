@@ -1,0 +1,29 @@
+OK new local profile
+OK pair written
+OK truncated primary falls back
+OK healthy backup survives repair
+OK inconsistent counters rejected
+OK oversize primary rejected
+OK damaged pair reported
+OK both damaged files retained on first save
+OK after double corruption both new copies agree
+OK manual backup
+OK manual restore
+OK undo restore
+OK interrupted restore journal replay
+R199 profiles restore InvalidDataException
+OK invalid manual snapshot rejected without mutation
+OK second driver
+OK selector fallback
+OK preserve known-good selector
+OK driver isolation
+OK rename preserves fallback
+OK ignition owns curtain and mute
+OK ignition released XR=False stop=False priorMute=False
+OK ignition owns curtain and mute
+OK ignition released XR=True stop=False priorMute=False
+OK ignition owns curtain and mute
+OK ignition released XR=False stop=True priorMute=False
+OK ignition owns curtain and mute
+OK ignition released XR=True stop=True priorMute=True
+PASS=27 root=<isolated>

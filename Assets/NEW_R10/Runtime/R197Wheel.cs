@@ -86,7 +86,7 @@ namespace VRRacing.Desktop
                 if(!Connected)return "未检测到 G923，可查看默认映射";
                 if(driverWarning)return "力反馈不可用，请检查 G HUB";
                 if(rangeWarning)return "请检查 G HUB 转向角设置";
-                return pedals?"G923 已连接，十字键导航":"G923 已连接，请轻踩踏板激活驾驶";
+                return pedals?"G923 已连接，十字键导航":"G923 已连接，请回正并松开踏板";
             }
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -159,7 +159,12 @@ namespace VRRacing.Desktop
             }
         }
         static void Changed(InputDevice item,InputDeviceChange change){
-            if(item is Joystick)dirty=true;
+            if(!(item is Joystick))return;
+            dirty=true;sampled=-1;
+            if(item!=device||change==InputDeviceChange.UsageChanged||change==InputDeviceChange.ConfigurationChanged)return;
+            capture=-1;centered=pedals=false;held=pressed=blockedUntilRelease=0;
+            dx=dy=turn=hatX=hatY=0;
+            device=null;R198Devices.Lost203();
         }
         internal static bool IsG923(Joystick candidate){
             if(candidate==null||!candidate.added||!candidate.enabled)return false;
@@ -321,7 +326,7 @@ namespace VRRacing.Desktop
             if(volume!=0||shade!=0)R196Settings.WheelShortcut197(radio,volume,shade);
             if(!pedals&&Time.unscaledTime>=hintTime){
                 hintTime=Time.unscaledTime+10;
-                R164Race.Toast("G923    请轻踩油门或刹车激活方向盘");
+                R164Race.Toast("G923    请回正方向盘并松开两只踏板");
             }
         }
         static readonly string[] wipeModes={"自动","关闭","间歇","常速","高速"};

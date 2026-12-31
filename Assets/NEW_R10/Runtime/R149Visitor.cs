@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.XR;
 using XRKeys=UnityEngine.XR.CommonUsages;
 
@@ -193,13 +192,24 @@ namespace VRRacing.Desktop
             hall.Arrival.ReturnToHall();slot=-1;hall.VRSelection(-1);
             shown=-2;Enter(Stage.Browse);
         }
+        // NEW RC1. Only a confirmed seat can commit a scene. A device
+        // disconnect during activation must not request a second handoff.
+        void Depart203(bool keepPose){
+            if(restored||load==null)return;
+            restored=true;
+            R148Drive.Arm(slot);
+            try{
+                if(keepPose)VrCockpitRig.CarrySeatedPose(home,originYaw,hall.Arrival.Door.Facing);
+            }finally{R170Transit.Enter(load);}
+        }
         public bool Step(float dt,ref Vector3 desktopFeet){
+            if(restored&&load!=null)return true;
             bool active=hall.InXR195;
             if(!active){
                 if(live){
                     if(hall.Garage.Active>=0)hall.Garage.End(false);
                     if(load!=null){
-                        R148Drive.Arm(slot);R170Transit.Enter(load);live=false;
+                        Depart203(false);live=false;
                         return true;
                     }
                     desktopFeet=hall.Constrain(Phase==Stage.Browse?Floor:new Vector3(returnPoint.x,0,returnPoint.z));
@@ -279,12 +289,14 @@ namespace VRRacing.Desktop
             }else if(Phase==Stage.ToSeat){
                 cover.Cover(Fade(phaseAge/.24f));
                 if(phaseAge>=.27f){
+                    load=R170Transit.QueueRace203(false);
+                    if(load==null){
+                        Rebase(f,returnPoint,returnAim);ReturnNow();return true;
+                    }
                     Rebase(f,arrival.Door.Seat,arrival.Door.Facing);
                     if(R195Session.Configured)R195Session.Car=slot;
                     hall.Book.Choose(slot);
-                    R170Transit.Board(false);
-                    load=SceneManager.LoadSceneAsync(R147Showroom.Race,LoadSceneMode.Single);
-                    load.allowSceneActivation=false;Enter(Stage.Seated);
+                    Enter(Stage.Seated);
                 }
             }else if(Phase==Stage.Seated){
                 cover.Cover(Mathf.Max(recovery,1-Fade(phaseAge/.37f)));
@@ -293,11 +305,7 @@ namespace VRRacing.Desktop
                 else if(t>3.93f&&shown!=-196){shown=-196;cover.Prompt("正在准备赛道\n"+R195Menu.RouteTitle);}
             }else if(Phase==Stage.Depart){
                 cover.Cover(Fade(phaseAge/.28f));
-                if(phaseAge>=.31f&&!restored){
-                    restored=true;R148Drive.Arm(slot);
-                    VrCockpitRig.CarrySeatedPose(home,originYaw,arrival.Door.Facing);
-                    R170Transit.Enter(load);
-                }
+                if(phaseAge>=.31f)Depart203(true);
             }
             return true;
         }

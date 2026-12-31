@@ -32,7 +32,17 @@ namespace VRRacing.Desktop
         internal static string Chapter(int round)=>Legacy&&round/2==1?"穿越风雨":chapters[round/2];
         internal static string Event(int round)=>(Legacy?legacyStages:stages)[round];
         internal static int Weather(int round)=>(Legacy?legacyClimate:climate)[round];
-        internal static int Difficulty(int round)=>levels[round];
+        // RC1. An absent pace field on a legacy season means the original stepped calendar.
+        internal static int Difficulty(int round)=>sheet?.pace==1?0:sheet?.pace==2?2:levels[round];
+        internal static string PaceName=>sheet?.pace==1?"轻松":sheet?.pace==2?"挑战":"阶梯";
+        internal static bool PaceOpen=>sheet!=null&&!damaged&&!Active&&Done==0&&
+            string.IsNullOrEmpty(R199Resume.Saved?.season)&&!R199Resume.Pending;
+        internal static bool ChangePace(int delta){
+            if(!PaceOpen)return false;
+            var next=sheet.Duplicate();
+            next.pace=(next.pace+3+(delta<0?1:2))%3;
+            return Commit(next);
+        }
         internal static int Contact(int round)=>(Legacy?legacyContact:contact)[round];
         internal static int Award(int place)=>(uint)place<=Dnf?scores[place]:0;
         internal static string Driver(int index)=>index==0?R199Profiles.Name:R198Drivers.Name(index-1);
@@ -41,12 +51,12 @@ namespace VRRacing.Desktop
         // of consecutive podium places followed by optional non-finishers.
         [Serializable] sealed class Sheet
         {
-            public int version,season,done,titles,previousChampion;
+            public int pace,version,season,done,titles,previousChampion;
             public string uid,end;
             public int[] places,cars;
             public float[] seconds;
             public static Sheet Start(int season,int titles,int previous){
-                return new Sheet{version=2,season=season,titles=titles,uid=Guid.NewGuid().ToString("N"),
+                return new Sheet{pace=1,version=2,season=season,titles=titles,uid=Guid.NewGuid().ToString("N"),
                     end="finish",previousChampion=previous,places=new int[Seats*Rounds],
                     cars=new int[Rounds],seconds=new float[Rounds]};
             }
@@ -75,7 +85,7 @@ namespace VRRacing.Desktop
                 return diff!=0?diff:a-b;
             }
             public bool Sane(){
-                if((version!=1&&version!=2)||end!="finish"||!Guid.TryParseExact(uid,"N",out _)||
+                if((uint)pace>2||(version!=1&&version!=2)||end!="finish"||!Guid.TryParseExact(uid,"N",out _)||
                     season<1||season>999999||titles<0||titles>season-1+(done==Rounds?1:0)||
                     (season==1?previousChampion!=-1:(uint)previousChampion>=Seats)||
                     (uint)done>Rounds||places==null||places.Length!=Rounds*Seats||

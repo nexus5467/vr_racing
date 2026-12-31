@@ -1,0 +1,37 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot SeriesLegacy200B testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True legacy unfinished season retains scores weather and ticket
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Campaign car=0 mode=0 vr=False
+JOURNEY check=True Enter Campaign received=Campaign
+R195 PAGE Season car=0 mode=0 vr=False
+JOURNEY check=True Enter Season received=Season
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True saved classic stage three is still a full race
+R195 PAGE Season car=0 mode=0 vr=False
+JOURNEY check=True Escape Season received=Season
+JOURNEY check=True classic season not rewritten by preview
+R195 PAGE Campaign car=0 mode=0 vr=False
+JOURNEY check=True Escape Campaign received=Campaign
+JOURNEY check=True legacy champion and six complete entries
+R195 PAGE Season car=0 mode=0 vr=False
+JOURNEY check=True Enter Season received=Season
+R195 PAGE SeasonCup car=0 mode=0 vr=False
+JOURNEY check=True Enter SeasonCup received=SeasonCup
+R195 PAGE SeasonCup car=0 mode=0 vr=False
+JOURNEY check=True Enter SeasonCup received=SeasonCup
+R195 PAGE SeasonCup car=0 mode=0 vr=False
+JOURNEY check=True Enter SeasonCup received=SeasonCup
+JOURNEY check=True cancel leaves old season identical
+R195 PAGE SeasonCup car=0 mode=0 vr=False
+JOURNEY check=True Enter SeasonCup received=SeasonCup
+R195 PAGE Season car=0 mode=0 vr=False
+JOURNEY check=True Enter Season received=Season
+JOURNEY check=True new season switches to mixed calendar and backs up the old six results
+JOURNEY complete=True assertions=19 failed=0 time=1.66

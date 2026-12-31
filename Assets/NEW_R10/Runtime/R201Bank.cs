@@ -231,13 +231,15 @@ namespace VRRacing.Desktop
                (uint)row.mode>=3||(uint)row.kind>4||(uint)row.car>=Cars||(uint)row.level>2||
                (uint)row.weather>4||row.course==-1&&row.kind!=0)return 0;
             if(row.mode==0&&(row.position<1||row.position>row.field))return 0;
-            if(row.outOfRace)return row.kind==2?450:0;
-            int award=row.course==-1?3200:row.kind==1?(row.laps==2?1000:1400):1600;
+            // NEW RC1. The first cut earns only the participation amount.
+            // Pay for each previous gate survived. No stacked placement bonuses.
+            if(row.outOfRace)return row.kind==2?180+60*Math.Max(0,Math.Min(5,row.field-row.position)):0;
+            int award=row.course==-1?4000:row.kind==1?(row.laps==2?900:1300):1400;
             if(row.mode==0){
                 award+=row.position==1?1000:row.position==2?600:row.position==3?300:0;
                 if(row.kind==3&&row.wonChase)award+=500;
             }
-            if(row.mode==0||row.kind==4)award+=row.level*200;
+            if(row.mode==0||row.kind==4)award+=row.level==2?600:row.level==1?250:0;
             if(row.weather!=0)award+=row.weather==1?150:300;
             return award+(row.career?400:0);
         }

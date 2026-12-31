@@ -54,18 +54,25 @@ namespace VRRacing.Desktop
             if(loading||Seeking||fadeTime<=0)return;
             fadeTime=0;moved=false;overturned=stranded=dropped=0;
             if(cover)cover.Cover(0);
-            if(R195Session.Testing)Debug.Log("R200 pending recovery cancelled at result");
+            if(R195Session.Testing)Debug.Log("R203 pending recovery cancelled");
         }
         public bool Reload(bool toShowroom){
             var finish=R164Finish.Current;
             if(Busy || (finish&&finish.Loading) || R148Drive.Starting)return false;
             string scene=toShowroom?"NEW_R147_Showroom":R147Showroom.Race;
             int slot=roster&&roster.CurrentCar?roster.CurrentIndex:R195Session.Car;
+            // Returning to the hall must still work when the car failed to spawn.
+            if(toShowroom&&(uint)slot>=R147Showroom.Names.Length)slot=0;
             if(!Application.CanStreamedLevelBeLoaded(scene)||(uint)slot>=R147Showroom.Names.Length){
                 Notice("无法加载，请返回展厅重试");
                 return false;
             }
-            var op=SceneManager.LoadSceneAsync(scene,LoadSceneMode.Single);
+            AsyncOperation op;
+            try{op=SceneManager.LoadSceneAsync(scene,LoadSceneMode.Single);}
+            catch(System.Exception e){
+                Debug.LogWarning("R203 reload "+e.GetType().Name);
+                Notice("场景加载失败，请重试");return false;
+            }
             if(op==null){Notice("场景加载失败");return false;}
             loading=true;
             R195Session.Recovered=false;
@@ -361,7 +368,16 @@ namespace VRRacing.Desktop
             Debug.Log($"R195 RECOVER reason={cause} stage={stage} s={R164Course.PlayerMetres:F2} pos={p} resets={Resets}");
         }
         void LateUpdate(){
-            if(loading||(!R195Session.Enabled&&!R196Practice.Active))return;
+            if(loading)return;
+            // NEW RC1. A menu, lost vehicle or interrupted race can stop
+            // simulation midway through a reset. Drop only our own shade.
+            if(fadeTime>0&&(!driver||!body||R195Session.Blocked||Time.timeScale<=0||
+               (!R195Session.Enabled&&!R196Practice.Active)||R199Resume.Pending||
+               (R196Practice.Active&&!R196Practice.Ready))){
+                EndRun200();
+                return;
+            }
+            if(!R195Session.Enabled&&!R196Practice.Active)return;
             if(Seeking){UpdateSeek();return;}
             Bind();
             if(R199Resume.Pending){Continue199();return;}
@@ -376,7 +392,7 @@ namespace VRRacing.Desktop
             }
             if(!driver||!body||R195Session.Blocked||Time.timeScale<=0)return;
             if(fadeTime>0){
-                fadeTime+=Mathf.Min(Time.deltaTime,.055f);
+                fadeTime+=Mathf.Min(Time.unscaledDeltaTime,.055f);
                 Shade(Mathf.Min(fadeTime/.125f,(.56f-fadeTime)/.29f));
                 if(!moved&&fadeTime>=.16f){moved=true;Return();}
                 if(fadeTime>=.56f){fadeTime=0;Shade(0);}

@@ -123,10 +123,13 @@ namespace VRRacing
             throttleRaw = throttleControl.ReadValue();
             brakeRaw = brakeControl.ReadValue();
 
-            // The HID device reports 0 on every axis until it sends its first state event. Real
-            // pedals essentially never sit at exactly 0 on both axes at once (rest is +1), so
-            // requiring both to be non-zero is the activation signal.
-            if (!active && Mathf.Abs(throttleRaw) > 0.001f && Mathf.Abs(brakeRaw) > 0.001f)
+            // RC1. Never inherit an open throttle, lock or brake from a hot plug.
+            var profile = Desktop.R198Devices.Saved;
+            bool signal = Mathf.Abs(throttleRaw) > .001f && Mathf.Abs(brakeRaw) > .001f;
+            if (!active && signal && (!mapped197 ||
+                (Mathf.Abs(Calibrated ? profile.Steer(steerRaw) : steerRaw) < .18f &&
+                 (Calibrated ? profile.Gas(throttleRaw) : ToPedal(throttleRaw, pedalRestValue)) <= .08f &&
+                 (Calibrated ? profile.Brake(brakeRaw) : ToPedal(brakeRaw, pedalRestValue)) <= .08f)))
             {
                 active = true;
                 Debug.Log($"[G923DriverInput] activated: throttle={throttleRaw:0.000}, " +
@@ -137,7 +140,6 @@ namespace VRRacing
             if (!active || Desktop.R195Session.Consumes || Time.timeScale <= 0f)
                 return default;
 
-            var profile = Desktop.R198Devices.Saved;
             float steerTravel = Calibrated ? profile.Steer(steerRaw) : steerRaw;
             if (invertSteer)
                 steerTravel = -steerTravel;
@@ -169,11 +171,14 @@ namespace VRRacing
         void OnDisable()
         {
             InputSystem.onDeviceChange -= OnDeviceChange;
+            ClearBinding();
         }
 
         void OnDeviceChange(InputDevice device, InputDeviceChange change)
         {
-            if (wheel != null && !wheel.added)
+            if (wheel != null && (!wheel.added || wheel == device && (change == InputDeviceChange.Disabled ||
+                change == InputDeviceChange.Disconnected || change == InputDeviceChange.Removed ||
+                change == InputDeviceChange.SoftReset || change == InputDeviceChange.HardReset)))
                 ClearBinding();
 
             deviceScanDirty = true;
@@ -182,6 +187,7 @@ namespace VRRacing
 
         void ClearBinding()
         {
+            steerRaw = throttleRaw = brakeRaw = steerInput = throttleInput = brakeInput = 0f;
             mapped197 = false;
             wheel = null;
             steerControl = null;

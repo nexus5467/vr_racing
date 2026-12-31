@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace VRRacing.Desktop
 {
@@ -119,6 +118,7 @@ namespace VRRacing.Desktop
         public bool Drive195(int index){
             if(!Eye||!Visitor||!Book||Loading||Garage.Active>=0||
                (uint)index>=(uint)Book.cars.Length||Visitor.Phase!=R149Visitor.Stage.Browse)return false;
+            if(!Application.CanStreamedLevelBeLoaded(Race))return false;
             if(InXR195){
                 // Use exactly the same fade, door and confirmation sequence
                 // as on foot. No vehicle is committed until the driver sits.
@@ -133,6 +133,7 @@ namespace VRRacing.Desktop
             menu195=false;guard195=Time.frameCount;
             signs.DesktopVisible(true);walkLens195=true;
             Board(index);
+            if(!Loading)Menu195(true,index);
             return Loading;
         }
         void Start(){
@@ -206,7 +207,9 @@ namespace VRRacing.Desktop
         }
         void Update(){
             if(!Eye)return;
-            float dt=Mathf.Min(.055f,menu195?Time.unscaledDeltaTime:Time.deltaTime);
+            // NEW RC1. The boarding gate cannot depend on a paused race clock.
+            float dt=Mathf.Min(.055f,menu195||Loading||Visitor.Phase!=R149Visitor.Stage.Browse?
+                Time.unscaledDeltaTime:Time.deltaTime);
             var key=Keyboard.current;
             var pad=Gamepad.current;
             var mouse=Mouse.current;
@@ -282,14 +285,13 @@ namespace VRRacing.Desktop
         }
         void Board(int id,bool skip=false){
             if(Loading)return;
+            loading=R170Transit.QueueRace203(skip);
+            if(loading==null)return;
             Selected=id;
             if(R195Session.Configured)R195Session.Car=id;
             Book.Choose(id);
             quick=skip;
             if(!quick)Arrival.Begin(id,false);
-            R170Transit.Board(quick);
-            loading=SceneManager.LoadSceneAsync(Race,LoadSceneMode.Single);
-            loading.allowSceneActivation=false;
             signs.Board(id,0,0);
             Debug.Log($"R147 boarding {id} {Book.cars[id].prefab}");
         }

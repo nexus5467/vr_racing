@@ -499,7 +499,10 @@ namespace VRRacing.Desktop
                 }
             }
             float wet=R170Weather.Wet;
-            float scale=(S.Difficulty==0?.905f:S.Difficulty==2?1.071f:1)*(1-.112f*wet);
+            // NEW RC1. The circuit already has a braking envelope. Allow a
+            // small margin for its repeated bends. No player-position multiplier.
+            float tier=S.Difficulty==0?.910f:S.Difficulty==2?1.040f:.992f;
+            float scale=(tier-(R200Event.Circuit?.011f:0))*(1-.112f*wet);
             for(int i=0;i<state.rivals.Length;i++){
                 Pilot a=state.rivals[i];
                 if(a.finish>=0||a.outPlace!=0)continue;
@@ -510,9 +513,12 @@ namespace VRRacing.Desktop
                 // Brake before the two descending speed zones.
                 if(!R200Event.Circuit&&x<1180)desired=Mathf.Min(desired,Mathf.Sqrt(900+2*grip*(1180-x)));
                 if(!R200Event.Circuit&&x<1500)desired=Mathf.Min(desired,Mathf.Sqrt(400+2*grip*(1500-x)));
-                float ability=(style==2?.009f:style==1?.004f:-.015f)+.007f*(i%3-1);
+                // Rotate the small setup advantage across events instead of
+                // giving one driver the fastest car across the whole calendar.
+                int setup=(3*i+2*R200Event.Kind+1)%7-3;
+                float ability=(style==2?.005f:style==1?.002f:-.009f)+.008f*setup;
                 float pace=.031f*Mathf.Sin(x*.0067f+i*2.09f)+.011f*Mathf.Sin(x*.015f-i);
-                desired*=scale*(1.014f+ability+pace);
+                desired*=scale*(1+ability+pace);
                 if(!R200Event.Circuit){
                     if(style==2&&x>1450&&x<2900)desired+=.23f;
                     if(style==1&&x>=3800)desired+=.8f;

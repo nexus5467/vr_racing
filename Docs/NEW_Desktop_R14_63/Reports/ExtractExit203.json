@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "showroom12": true,
+  "mainMenu": true,
+  "vulkanRT": true,
+  "elapsedToReadyMs": 6244,
+  "errors": 0,
+  "forcedClose": false,
+  "exitCode": 0,
+  "gpuMode": "D3D11 1280x720 desktop"
+}

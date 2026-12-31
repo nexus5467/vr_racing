@@ -35,7 +35,10 @@ namespace VRRacing.Desktop
                     (station<R198Desert.StartAt||station>=R198Desert.FinishAt)||
                     task< -1||task>=R196Career.TaskCount||chain<0||points<0||clean<0||passes<0||passed<0||
                     splits==null||splits.Length!=7||lane< -1||lane>1||
-                    string.IsNullOrEmpty(history)||history.Length>72||Path.GetFileName(history)!=history||
+                    string.IsNullOrEmpty(history)||history.Length!=57||history[19]!='_'||
+                    !long.TryParse(history.Substring(0,19),System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture,out long ts)||ts<=0||ts>DateTime.MaxValue.Ticks||
+                    !Guid.TryParseExact(history.Substring(20,32),"N",out _)||
                     !history.EndsWith(".json",StringComparison.Ordinal))return false;
                 if(!R200Event.Valid(kind,laps,field,course,elapsed,station,marks,level,false))return false;
                 float total=0;
@@ -72,6 +75,7 @@ namespace VRRacing.Desktop
             string f=FilePath;
             if(f==null||!File.Exists(f))return;
             try{
+                R199Profiles.Guard(f);
                 if(new FileInfo(f).Length>131072)throw new IOException();
                 var x=JsonUtility.FromJson<Save>(File.ReadAllText(f));
                 if(x!=null&&x.consumed)return;
@@ -86,13 +90,18 @@ namespace VRRacing.Desktop
             try{
                 string f=FilePath;
                 if(f==null)return false;
+                // NEW RC1. A consumed ticket must never fall back to a previous
+                // checkpoint. Only replace its single live file after verification.
+                R199Profiles.Guard(f);
                 Directory.CreateDirectory(Path.GetDirectoryName(f));
-                string temp=f+".tmp";
-                string text=JsonUtility.ToJson(x);
-                File.WriteAllText(temp,text,new UTF8Encoding(false));
-                if(File.ReadAllText(temp)!=text)return false;
-                if(File.Exists(f))File.Replace(temp,f,null);else File.Move(temp,f);
-                return true;
+                string temp=f+"."+Guid.NewGuid().ToString("N")+".tmp";
+                try{
+                    string text=JsonUtility.ToJson(x);
+                    File.WriteAllText(temp,text,new UTF8Encoding(false));
+                    if(new FileInfo(temp).Length>131072||File.ReadAllText(temp)!=text)return false;
+                    if(File.Exists(f))File.Replace(temp,f,null);else File.Move(temp,f);
+                    return true;
+                }finally{if(File.Exists(temp))File.Delete(temp);}
             }catch(Exception e){Debug.LogWarning("R199 checkpoint "+e.GetType().Name);return false;}
         }
         public static bool CanStop(R164Race race){

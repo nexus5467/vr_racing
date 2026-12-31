@@ -1,0 +1,51 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot SetupWheel203B testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Setup
+R195 PAGE Setup car=0 mode=0 vr=False
+JOURNEY check=True first boot device selection
+JOURNEY check=True choose wheel and comfort
+R195 PAGE Calibration car=0 mode=0 vr=False
+JOURNEY check=True Enter Calibration received=Calibration
+JOURNEY check=True unplugged centre rejected
+JOURNEY device198 added=True enabled=False focused=False product=Virtual G923 QA display=Virtual G923 QA layout=VirtualG923Device198
+R197 G923 attached, hat=True steering=True firstButton=trigger
+JOURNEY device198 ready=True found=True trigger=trigger hat=hat
+JOURNEY check=True wheel attached
+JOURNEY check=True HID axes activated
+JOURNEY check=True D-pad angle 540
+JOURNEY check=True centred and released
+JOURNEY check=True range collection active
+JOURNEY check=True left lock, gas travel and held button
+JOURNEY check=True partial scan rejected
+JOURNEY check=True right lock and brake travel
+JOURNEY check=True full scan accepted
+R195 menu ready mode=0 car=0 vr=False page=Setup
+R195 PAGE Setup car=0 mode=0 vr=False
+JOURNEY check=True Enter Setup received=Setup
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True Enter Home received=Home
+JOURNEY check=True calibration and comfort saved
+JOURNEY check=True pedals scale independently
+JOURNEY check=True wheel activated
+JOURNEY check=True disconnect falls back to keys
+R197 G923 attached, hat=True steering=True firstButton=trigger
+JOURNEY check=True held throttle and lock ignored after reconnect
+JOURNEY check=True neutral restores calibrated wheel
+JOURNEY check=True disabled releases pedals
+R195 PAGE Options car=0 mode=0 vr=False
+JOURNEY check=True Enter Options received=Options
+R195 menu ready mode=0 car=0 vr=False page=Setup
+R195 PAGE Setup car=0 mode=0 vr=False
+JOURNEY check=True Enter Setup received=Setup
+R195 PAGE Calibration car=0 mode=0 vr=False
+JOURNEY check=True Enter Calibration received=Calibration
+R195 menu ready mode=0 car=0 vr=False page=Setup
+R195 PAGE Setup car=0 mode=0 vr=False
+JOURNEY check=True Escape Setup received=Setup
+JOURNEY check=True cancel calibration preserves source draft
+R195 PAGE Options car=0 mode=0 vr=False
+JOURNEY check=True Escape Options received=Options
+JOURNEY check=True discard setup restores live source
+JOURNEY complete=True assertions=29 failed=0 time=2.52

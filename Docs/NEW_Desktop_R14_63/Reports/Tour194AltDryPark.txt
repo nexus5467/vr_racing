@@ -1,0 +1,128 @@
+R192 DISPLAY start=2.0861 seconds=2.4701
+R168 SURFACE slot=9 panels=8 verifiedOrAdjusted=112 clones=8
+R176 Coach slot=9 gallery=False faces=5676 anchorMM=0.071
+R177 panel PG86_Body gallery=False moved=23 normals=188 anchors=333/333
+R177 panel PG86_Hood_2 gallery=False moved=4 normals=52 anchors=60/60
+R177 COACH slot=9 gallery=False panels=2 moved=27 normals=240 cabin=2384
+R176 Hide 512x512 linear shared
+R178 cabin id=13 controls=30 wheel=15472
+R179 instruments cabin=13 face=VRRacing/R11/Heritage linkage=H-gate maxRPM=7000 nextRPM=6500
+R181 overlap matched=31 inactive=31 checked=216
+R181 shops atlas=1024 rows=14,8,10,7,6,10,9,4 signs=68 parcels=26 addedTriangles=1312
+R179 kerbs=786 drains=33 grips=68 addedTriangles=2720
+R177 City canopy=216 blades=68 uprights=702 faces=39160
+R164 grid owned by full-course race or solo mode
+STAGE City t=0 kmh=0.1 real=0.14
+R160 BENCH name=Tour194AltDryPark tier=1 target=1 dimensions=640x360 backend=Direct3D11 gpu=NVIDIA GeForce RTX 4060 Laptop GPU cpu=12th Gen Intel(R) Core(TM) i7-12650H vram=7956MiB xr=False camera=True vsync=0 timings=True
+R165 START ticks=1 signal=0 held=True t=0.05 elapsed=0.000 cars=7
+R165 START ticks=19 signal=3 held=True t=0.95 elapsed=0.000 cars=7
+R165 START ticks=39 signal=2 held=True t=1.95 elapsed=0.000 cars=7
+R165 START ticks=59 signal=1 held=True t=2.95 elapsed=0.000 cars=7
+R165 START ticks=79 signal=4 held=False t=3.95 elapsed=0.000 cars=7
+R165 START ticks=97 signal=0 held=False t=4.85 elapsed=0.900 cars=7
+R174 TIER drive tick=115 slot=9 k=1 body=2707 wheels=30624 draw=0 cabin=True near=3 mid=4 far=0 limit=3 swaps=5 ai=132788
+R174 TIER drive tick=330 slot=9 k=1 body=2707 wheels=30624 draw=0 cabin=True near=3 mid=4 far=0 limit=3 swaps=11 ai=148236
+R175 DISC tick=330 slot=9 texture=True wear=0.117005,0.117494,0.113446,0.114679
+R174 TIER drive tick=1008 slot=9 k=1 body=2707 wheels=30624 draw=0 cabin=True near=3 mid=4 far=0 limit=3 swaps=33 ai=146664
+R164 PORTAL tick=1751 prev=1218.91 now=1235.999 valid=True
+R185 GATE tick=1751 speed=12.000 direction=12.000 protection=False
+STAGE Spiral t=1751 kmh=43.2 real=3.08
+STAGE Stone t=5141 kmh=121.8 real=8.40
+R174 TIER drive tick=6444 slot=9 k=1 body=2707 wheels=30624 draw=0 cabin=True near=1 mid=5 far=1 limit=3 swaps=66 ai=77370
+STAGE Exit t=6821 kmh=108.1 real=10.89
+STAGE Bridge t=7447 kmh=153.1 real=11.88
+STAGE Ocean t=8529 kmh=173.6 real=13.61
+R174 TIER drive tick=8710 slot=9 k=1 body=2707 wheels=30624 draw=0 cabin=True near=3 mid=3 far=0 limit=3 swaps=74 ai=103435
+R175 DISC tick=8710 slot=9 texture=True wear=0.273021,0.273371,0.238117,0.238726
+R164 PORTAL tick=10993 prev=18064.76 now=18186 valid=True
+STAGE Finale t=10993 kmh=138.9 real=17.70
+R174 TIER drive tick=12345 slot=9 k=1 body=2707 wheels=30624 draw=0 cabin=True near=0 mid=1 far=5 limit=3 swaps=94 ai=38653
+R161 CROSS lane=0 local=(526.97, 125.97, 3060.21) support=True flat=False kmh=145.87
+R164 DOCK initial speed=145.97 active=True position=8
+R183 AI entries=88 exits=88 drivers=127 stages=7 peak=19.767 puffs=316
+R194 VISIT retire=259 kept=0 peak=4 missed=0
+R194 CREATURE escortCount=3 leadCount=1 escortM=14392.94 leadM=17398.38 escortLook=0.9879 escortEye=0.9865 escortLung=0.9878 escortTail=2.362 leadLook=0.9867 leadEye=0.9865 leadLung=0.9863 leadTail=2.353
+R194 LOAD mirrorMoved=0 wakeReuse=0 cruise=0 stagger=0 gaps=0 spare=0
+R194 TACTIC traps=0 paired=0 breaks=0 returns=2 wins=2 missed=1 missedWins=1 syncWait=0 exitReads=1 unwind=1 relay=0
+R190 PURSUIT starts=3 drives=3 linked=2 impacts=0 stops=0 lost=3 gained=2 missedChase=0 holds=0 lift=0
+R188 CRAFT alongside=6 timeouts=1 missed=1 returns=0 exit=66.681 push=0.000
+R185 RACE gates=7 last=11.00 challenges=6 passes=3 defense=4 chase=5
+R167 ROAD slot=9 mass=1200 contacts=0 rear=0.0000 slip=0.0000 yaw=0.0000 counter=0.000 recovery=-1.0000 saves=0 first=-1 trial=0.000 steer=0.0000 width=4.085 wide=0 settled=-1.0000
+R167 TOW drafts=31 pulls=5 passes=3 brake=5 abort=28 block=5 clear=2 peak=2.440
+R167 DAMAGE dents=0 bumpers=0 lenses=0 player=0 peak=0.00 live=0 lights=0
+R168 CLOSE parallel=27 seconds=621.372 repeats=0 blocked=0 yields=9 swept=9
+R169 TYRE slot=9 startT=46.86 startD=31.97 maxT=138.77 maxD=136.26 slip=0.996 grip=0.8920 fade=1.0000 glow=0.0172 stops=0
+R169 FX marks=666 smoke=55 cuts=74 sound=0.2263 longest=1.9009 voices=2 draw=2 air=7 broken=0
+R171 SUMMARY peak=0.0000 pulse=0.7375 releases=139 skims=0 clicks=82 rev=0
+R170 DATA slot=9 mode=0 checks=0 yields=0 sprays=0 ai=0 wipes=0 long=1.0000 water=0.000 drainage=0.0000 practice=False
+R164 RESULT Tour194AltDryPark stageMask=127 gates=14 launches=1 finished=True elapsed=643.388 slot=9 level=1 P=8 gap=12.165 pass=10 loss=14 chimes=23 best=True splits=7 practice=False valid=True cross=1 park=True hud=True isolated=True locked=True crossings=2
+R164 SPLIT 0 time=83.5649 drawn=1662/1655/1708
+R164 SPLIT 1 time=169.5262 drawn=3390/3390/3390
+R164 SPLIT 2 time=83.9919 drawn=1680/1680/1680
+R164 SPLIT 3 time=31.2893 drawn=626/626/626
+R164 SPLIT 4 time=54.1229 drawn=1082/1082/1082
+R164 SPLIT 5 time=123.1653 drawn=2443/2438/2438
+R164 SPLIT 6 time=97.7271 drawn=2575/2575/2575
+R164 DOCK time=31.05 stable=0.000000 P=8/8 parked=True gap=0.79 side=0.00 AI=True/True/True
+R163 PILOTS Tour194AltDryPark models=0/1/5 banks=5 pass=2 attack=8 defence=9 error=1 corrected=1 yield=21 contacts=0 pushes=0 guard=False upload=32MB stream=True pool=2048 full=964980980 actual=640796916 nonstreamed=321303660 pending=0
+R162 TRIP Tour194AltDryPark frames=13567 lanes=7 merge=7 finish=7 minRival=2.61 minPlayer=1.70 both=0.000 takeoffs=1 touchdown=1 position=8 split=12.165 travel=85.0 district=69546
+R161 TRIP lane=0 selected=True armedKph=0.00 launch=0 land=0 inAir=0.000 impact=0.000 sound=0/0 rescue=0 chimes=1
+R166 HIT mode=1 attack=8 blocks=8 sides=0 rears=0 rubs=0 carhits=0 slides=0 recoveries=0 slip=0.000 pushes=0 peak=0.0000 sparks=0 smoke=0 sounds=0 scuffs=0 live=0 player=0 events=0 draws=0 banks=5 yaw=0.000 yields=0
+R165 DATA draws=0 mirrors=0 field=8 active=7 parked=True end=8 red=3 green=1 finish=1 duration=3.000 creep=0.0000 close=51 blocks=8 rubs=0 lift=199 sides=0 contact=0 pushes=0 peak=0.000 activeCar=-1 loc=0.0 bays=7 light=1.00 safe=False
+R165 TABLE place=1 id=3 slot=1 time=631.2226 delta=0.0000
+R165 TABLE place=2 id=2 slot=5 time=639.8474 delta=8.6248
+R165 TABLE place=3 id=1 slot=1 time=640.1403 delta=8.9177
+R165 TABLE place=4 id=6 slot=10 time=640.2218 delta=8.9992
+R165 TABLE place=5 id=4 slot=5 time=640.6632 delta=9.4406
+R165 TABLE place=6 id=0 slot=0 time=641.2845 delta=10.0619
+R165 TABLE place=7 id=5 slot=9 time=641.5056 delta=10.2830
+R165 TABLE place=8 id=-1 slot=9 time=643.3875 delta=12.1649
+ROUND BENCH done=True stage=6 m=4504 cross=0.00 dy=0.01 chimes=1 ticks=13568 wall=21.36
+R178 ROAD first=143 last=6757 baseline=512 target=352 runs=3 city=1404 mountain=3288 forest=1614 peakPopulation=9331 peakPending=2 stops=1 external=0 restored=512
+R176 STREAM first=9072 last=10956 baseline=512 target=192 population=1787 reason=1 restored=512 runs=2 endA=9168 beginB=9270 endB=10956 beginC=0 peakPopulation=1928 peakPending=8 queueStops=1 sizeStops=0
+R177 REEF handled=392 enabled=16 deferred=374 reached=319 checks=560 seeks=1 hidden=200829 unresolved=0
+R161 EVENT bridge.request f=1 real=6.626523 ms=0.155 count=0
+R161 EVENT bridge.ready f=3 real=6.750369 ms=124.000 count=0
+R161 EVENT ocean.request f=3 real=6.752448 ms=0.023 count=1
+R161 EVENT bridge.lods f=37 real=6.851978 ms=103.626 count=612
+R161 EVENT bridge.core f=37 real=6.853738 ms=0.001 count=8
+R161 EVENT bridge.primed f=53 real=6.900112 ms=0.001 count=7
+R161 EVENT bridge.detailFinished f=53 real=6.900154 ms=152.800 count=8141
+R161 EVENT bridge.prepared f=58 real=6.917636 ms=32.799 count=10
+R161 EVENT ocean.ready f=124 real=7.240076 ms=487.651 count=0
+R161 EVENT ocean.restore f=124 real=7.240165 ms=0.002 count=2
+R161 EVENT ocean.roots f=124 real=7.241860 ms=1.349 count=5
+R161 EVENT ocean.companion f=125 real=7.251514 ms=1.990 count=0
+R161 EVENT ocean.voices f=126 real=7.272519 ms=18.347 count=0
+R161 EVENT ocean.skins f=127 real=7.279314 ms=4.464 count=0
+R161 EVENT ocean.exitIndex f=132 real=7.289207 ms=0.001 count=946
+R161 EVENT ocean.detailFinished f=145 real=7.315119 ms=78.905 count=10037
+R161 EVENT ridge.ready f=1752 real=9.646903 ms=0.001 count=48
+R161 EVENT bridge.prefilter f=7420 real=18.396930 ms=0.002 count=5982
+R161 EVENT bridge.swap f=7420 real=18.397515 ms=0.586 count=6720
+R161 EVENT ocean.plan f=8700 real=20.468637 ms=0.031 count=392
+R161 EVENT ocean.escortOwned f=8700 real=20.468639 ms=0.001 count=1
+R161 EVENT ocean.planSlices f=8700 real=20.468640 ms=0.001 count=28
+R161 EVENT ocean.planPeakUs f=8700 real=20.468642 ms=0.001 count=692
+R161 EVENT ocean.lampIndex f=8743 real=20.533894 ms=0.044 count=2
+R161 EVENT ocean.waveGate f=8886 real=20.741109 ms=0.002 count=0
+R161 EVENT ocean.waveStart f=8886 real=20.742350 ms=0.001 count=392
+R161 EVENT ocean.waveRoot f=8886 real=20.742390 ms=0.022 count=0
+R161 EVENT ocean.waveYield f=8886 real=20.742433 ms=1.326 count=392
+R161 EVENT ocean.waveLate f=8886 real=20.742527 ms=1.419 count=0
+R161 EVENT ocean.sharedKey f=8899 real=20.782141 ms=0.002 count=1
+R161 EVENT ocean.waterline f=8899 real=20.782259 ms=0.001 count=0
+R161 EVENT ocean.keepSky f=8911 real=20.819879 ms=0.002 count=1
+R161 EVENT ocean.cut f=8920 real=20.846860 ms=0.567 count=946
+R161 EVENT ocean.children f=8943 real=20.913682 ms=0.001 count=392
+R161 EVENT ocean.early f=8943 real=20.913684 ms=0.001 count=1
+R161 EVENT ocean.rootPeakUs f=8943 real=20.913685 ms=0.001 count=444
+R161 EVENT ocean.waveFrames f=8943 real=20.913686 ms=0.001 count=52
+R161 EVENT ocean.peakMicroseconds f=8943 real=20.913688 ms=0.001 count=999
+R161 EVENT ocean.fullDepth f=8957 real=20.939455 ms=0.003 count=1
+R161 EVENT finale.prepared f=10994 real=24.261465 ms=0.098 count=10
+R161 EVENT finale.prechecked f=10994 real=24.262185 ms=0.001 count=936
+R161 EVENT finale.switch f=10994 real=24.262699 ms=1.332 count=625
+R161 EVENT finale.fork f=10994 real=24.263504 ms=0.059 count=0
+R161 EVENT finale.bridgeQueue f=11678 real=25.378439 ms=0.001 count=946
+R161 EVENT finale.bridgeReady f=11698 real=25.428567 ms=0.001 count=0

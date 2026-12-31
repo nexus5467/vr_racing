@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "installedPlayer": null,
+  "fixture": true,
+  "packageSHA256": "22A9DA73A79F94157427A7AB3BD02B4EF3F65C3337329A955627AFB52F02AAAC",
+  "upgradeFixture": "F62EEBD434E3DF8B1A77C23B004F3CFABCE639C9E6D44F3B76411131FB8F6FB3",
+  "payloadFiles": 4,
+  "payloadHashesMatchedTwice": true,
+  "chinesePathWithSpace": true,
+  "shortcuts": "Isolated desktop and Start menu targets verified, then removed",
+  "perUserWindowsUninstallEntry": true,
+  "registrationRemoved": true,
+  "preservedSyntheticFiles": 4,
+  "modifiedPackageFilePreserved": true,
+  "foreignFolderUntouched": true,
+  "exitCodes": {
+    "reject-unknown": 7,
+    "install": 0,
+    "repair": 0,
+    "upgrade": 0,
+    "reject-modified": 7,
+    "uninstall": 0
+  },
+  "clearedFakeFiles": 10,
+  "clearedBytes": 5692718
+}

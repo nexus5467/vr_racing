@@ -18,7 +18,7 @@ namespace VRRacing.Desktop
         internal static int Finishes,Wins,Longest,LastCar,LastMode,LastPosition,LastPoints;
         internal static float LastSeconds;
         internal static string TestDirectory;
-        static bool loaded;
+        static bool loaded,damaged203;
         static int regularMode;
         internal static int Regular199=>R196Practice.Active?regularMode:Mode;
         internal static void BeginPractice(int stage){
@@ -43,13 +43,14 @@ namespace VRRacing.Desktop
             Testing=Application.isBatchMode||Array.IndexOf(args,"-r160probe")>=0;
             Enabled=!Testing||Array.IndexOf(args,"-journey195")>=0;
             TestDirectory=null;LastClose=-1;
-            Configured=Blocked=Recovered=Guided=Failed=Restored=loaded=false;
+            Configured=Blocked=Recovered=Guided=Failed=Restored=loaded=damaged203=false;
             Field=8;Difficulty=Contact=1;Mode=Weather=Car=0;
             Finishes=Wins=Longest=LastCar=LastMode=LastPosition=LastPoints=0;LastSeconds=0;
         }
         static string Folder=>R199Profiles.Root;
         static bool Read(string file){
             try{
+                R199Profiles.Guard(file);
                 if(!File.Exists(file)||new FileInfo(file).Length>16384)return false;
                 var a=JsonUtility.FromJson<Data>(File.ReadAllText(file,Encoding.UTF8));
                 if(a==null||a.version!=1||a.end!="finish"||(uint)a.mode>=4||(uint)a.car>=12||
@@ -64,7 +65,7 @@ namespace VRRacing.Desktop
             }catch(Exception){return false;}
         }
         internal static void SwitchSlot199(){
-            loaded=Guided=Recovered=Failed=Restored=false;
+            loaded=Guided=Recovered=Failed=Restored=damaged203=false;
             Mode=Car=regularMode=Finishes=Wins=Longest=LastCar=LastMode=LastPosition=LastPoints=0;
             LastSeconds=0;EndPractice();Load();Configured=true;Blocked=true;
         }
@@ -77,7 +78,7 @@ namespace VRRacing.Desktop
             string f=Path.Combine(Folder,"career-v1.json");
             if(Read(f))return;
             Restored=Read(f+".bak");
-            Failed=!Restored&&(File.Exists(f)||File.Exists(f+".bak"));
+            Failed=damaged203=!Restored&&(File.Exists(f)||File.Exists(f+".bak"));
         }
         public static void Save(){
             if(!loaded||!Enabled||string.IsNullOrEmpty(Folder))return;
@@ -85,12 +86,21 @@ namespace VRRacing.Desktop
                 var a=new Data{version=1,end="finish",mode=R196Practice.Active?regularMode:Mode,car=Car,field=Field,level=Difficulty,contact=Contact,
                     weather=Weather,guided=Guided,finishes=Finishes,wins=Wins,longest=Longest,lastCar=LastCar,
                     lastMode=LastMode,lastPosition=LastPosition,lastSeconds=LastSeconds,lastPoints=LastPoints};
-                Directory.CreateDirectory(Folder);
-                string f=Path.Combine(Folder,"career-v1.json"),tmp=f+".tmp";
-                File.WriteAllText(tmp,JsonUtility.ToJson(a),new UTF8Encoding(false));
-                if(File.Exists(f))File.Replace(tmp,f,Restored?null:f+".bak");
-                else File.Move(tmp,f);
-                if(!File.Exists(f+".bak"))File.Copy(f,f+".bak");
+                string f=Path.Combine(Folder,"career-v1.json");
+                bool repairPair=damaged203;
+                if(damaged203){
+                    // NEW RC1. If both copies were bad, keep their original
+                    // bytes outside the save rotation before writing defaults.
+                    var suffix=".invalid-"+Guid.NewGuid().ToString("N");
+                    foreach(string source in new[]{f,f+".bak"}){
+                        R199Profiles.Guard(source);
+                        if(!File.Exists(source))continue;
+                        if(new FileInfo(source).Length>8388608)throw new IOException("oversize career");
+                        File.Copy(source,source+suffix);
+                    }
+                    damaged203=false;
+                }
+                R199Profiles.Atomic(f,JsonUtility.ToJson(a),Restored,repairPair);
                 Failed=Restored=false;
             }catch(Exception e){Failed=true;Debug.LogWarning("R195 career save "+e.GetType().Name);}
         }
