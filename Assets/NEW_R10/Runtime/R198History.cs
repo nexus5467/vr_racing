@@ -23,6 +23,10 @@ namespace VRRacing.Desktop
             public int car,weather,mode,field,level,contact,course;
             public bool career,favourite,archived,recovered,best;
             public Outcome outcome;
+            public int kind,laps;
+            public float[] marks;
+            public bool outOfTime,outOfRace,wonChase;
+            public string Label200=>R200Event.Result(kind,outOfTime,outOfRace,wonChase);
             public int position,stage,passes,passed,points,chain;
             public float seconds,station,previous;
             public float[] parts;
@@ -31,22 +35,23 @@ namespace VRRacing.Desktop
             internal bool Valid(){
                 if(version!=1||end!="race"||utc<DateTime.MinValue.Ticks+1||utc>DateTime.MaxValue.Ticks||
                    !Guid.TryParseExact(id,"N",out _)||(uint)car>=12||(uint)weather>=5||(uint)mode>=4||
-                   (field!=4&&field!=6&&field!=8)||(uint)level>2||(uint)contact>2||course< -2||course>6||
+                   (field!=4&&field!=6&&field!=8&&!(kind==4&&field==1))||(uint)level>2||(uint)contact>2||course< -2||course>6||
                    (uint)outcome>(uint)Outcome.Suspended||(uint)stage>6||(uint)position>8||passes<0||passed<0||
                    points<0||chain<0||!(seconds>=0&&seconds<10000000)||!(station>=0&&station<=25000)||
                    !(previous>=-1&&previous<float.PositiveInfinity)||parts==null||parts.Length!=7)return false;
+                if(!R200Event.Valid(kind,laps,field,course,seconds,station,marks,level,true))return false;
                 foreach(float t in parts)if(!(t>=-1&&t<=seconds+.05f))return false;
                 return true;
             }
             internal string Filename=>utc.ToString("D19",CultureInfo.InvariantCulture)+"_"+id+".json";
-            public string Title=>course==-2?(mode==0?"绯红沙海 · 竞速":mode==1?"绯红沙海 · 计时":"绯红沙海"):course>=0?R164Race.StageName(course)+"练习":R195Event.ModeName(mode);
+            public string Title=>kind!=0?R200Event.Name(kind)+(kind==1?" · "+laps+" 圈":""):course==-2?(mode==0?"绯红沙海 · 竞速":mode==1?"绯红沙海 · 计时":"绯红沙海"):course>=0?R164Race.StageName(course)+"练习":R195Event.ModeName(mode);
             public string Status {
                 get {
                     switch(outcome){
                         case Outcome.Suspended:return "已保存进度";
                         case Outcome.Leave:return "中途退出";
                         case Outcome.Retry:return "重新开始";
-                        case Outcome.Finish:return "正式完赛";
+                        case Outcome.Finish:return kind>0?Label200:"正式完赛";
                         case Outcome.Practice:return "练习完成";
                         case Outcome.Roam:return "漫游完成";
                         default:return "意外中断";
@@ -160,6 +165,11 @@ namespace VRRacing.Desktop
             current.seconds=race.Elapsed;
             current.station=Mathf.Clamp(race.Progress,0,25000);
             current.best=race.NewBest;
+            if(current.kind>0){
+                if(current.marks==null||current.marks.Length!=R200Event.Checks)current.marks=R200Event.Snapshot();
+                current.outOfTime=R200Event.Expired;
+                current.outOfRace=R199SandRace.PlayerOut;current.wonChase=R199SandRace.ChaseWon;
+            }
             current.recovered|=S.Recovered||(current.course==-1&&race.EventMode!=3&&race.Practising);
             for(int i=0;i<7;i++)current.parts[i]=race.Split(i);
         }
@@ -175,7 +185,8 @@ namespace VRRacing.Desktop
             current=new Entry{
                 version=1,utc=DateTime.UtcNow.Ticks,id=Guid.NewGuid().ToString("N"),end="race",
                 car=race.Slot,weather=R170Weather.Mode,mode=R198Desert.Active?(R199SandRace.Racing?0:1):race.EventMode,
-                field=R199SandRace.Racing?R199SandRace.Cars:race.EventMode==0?R164Race.FieldSize:S.Field,level=R164Race.Difficulty,contact=R164Race.ContactLevel,
+                kind=R200Event.Kind,laps=R200Event.Laps,
+                field=R200Event.Timed?1:R199SandRace.Racing?R199SandRace.Cars:race.EventMode==0?R164Race.FieldSize:S.Field,level=R164Race.Difficulty,contact=R164Race.ContactLevel,
                 course=R198Desert.Active?-2:P.Active?P.Stage:-1,
                 career=R198Campaign.Active,previous=race.PreviousBest,parts=new float[7]
             };

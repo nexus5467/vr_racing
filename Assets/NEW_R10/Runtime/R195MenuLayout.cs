@@ -164,7 +164,7 @@ namespace VRRacing.Desktop
             T(hall?"港湾车展":P.Active?"分段练习":R195Event.ModeName(S.Mode),337,35,180,42,20,Pale);
             string a=S.Failed||J.Failed||R199Profiles.Failed?"存档未写入":S.Restored?"已从备份恢复":S.Finishes+" 次完赛";
             Q(1170,32,365,50,Void,0,Plate);
-            T(a+"     /     "+(xr?"VR":"PC")+"    14.59",1150,34,361,44,18,S.Failed?Sand:Pale,true,R);
+            T(a+"     /     "+(xr?"VR":"PC")+"    14.60",1150,34,361,44,18,S.Failed?Sand:Pale,true,R);
             Q(68,94,1464,1,Line);
         }
         void KeysRow(){
@@ -173,7 +173,7 @@ namespace VRRacing.Desktop
                 "方向键  选择 / 调整       Enter  确认       Esc  返回       鼠标  点击";
             if(W.Connected)help="G923    十字键选择 / 调整     "+W.Value(0)+" 确认     "+W.Value(1)+" 返回     "+W.Value(2)+" 菜单";
             T(help,69,837,1040,42,19,Pale);
-            T(notice??(hall?"HARBOR   /   01":"VR RACING   /   "+(R198Desert.Active?"绯红沙海":R164Race.StageName(race.Stage))),
+            T(notice??(hall?"HARBOR   /   01":"VR RACING   /   "+(R198Desert.Active?R200Event.Title:R164Race.StageName(race.Stage))),
                 955,837,574,42,notice!=null?21:17,notice!=null?Sand:Mint,true,R);
         }
         void Head(string eyebrow,string title,int w=800){
@@ -201,7 +201,7 @@ namespace VRRacing.Desktop
             T("VR RACING",63,150,640,114,95,Chalk,true,TextAnchor.MiddleLeft,true,true);
             T("城市起跑     /     七段赛道     /     浮岛终点",76,256,622,47,22,Pale);
             ButtonAt("开始比赛",ActionId.Start,76,325,496,66,"全程");
-            ButtonAt("赛道选择",ActionId.Routes,76,397,496,60,"练习 · 沙海");
+            ButtonAt("赛道选择",ActionId.Routes,76,397,496,60,"特别赛事");
             ButtonAt("漫游展厅",ActionId.Gallery,76,463,496,60);
             ButtonAt("生涯与挑战",ActionId.Records,76,529,496,60,J.UnlockedCount+" / "+J.BadgeCount+"  成就");
             ButtonAt("设置中心",ActionId.Options,76,595,496,60);
@@ -322,7 +322,7 @@ namespace VRRacing.Desktop
             if(race.Started&&!race.Finished&&!P.Completed)ButtonAt("保存并返回展厅",ActionId.SaveProgress,945,143,575,72);
             ButtonAt("赛道小地图",ActionId.Map,76,582,506,58,R196Map.Visible?"开":"关",true);
             bool jump=S.Mode==3&&!P.Active&&!race.Finished;
-            bool ghost=(S.Mode==1||P.Active)&&!R199SandRace.Racing&&!race.Finished;
+            bool ghost=(S.Mode==1||P.Active)&&!R200Event.Timed&&!R199SandRace.Racing&&!race.Finished;
             if(jump)ButtonAt("快速传送",ActionId.Jump,76,647,506,58);
             if(ghost)ButtonAt("影子赛车",ActionId.Ghost,76,647,506,58,G.Enabled?"显示":"隐藏",true);
             Q(736,279,776,402,Plate);
@@ -330,8 +330,8 @@ namespace VRRacing.Desktop
             ButtonAt("返回展厅",ActionId.Leave,76,jump||ghost?712:647,506,58);
             T(jump?"传送后车辆停稳，再踩油门继续探索。":"复位后本场转为练习，保留已存纪录。",747,700,766,60,21,Sand);
             T(R147Showroom.Names[S.Car],786,314,687,77,45,Chalk,true);
-            T(WeatherNames[S.Weather]+"    /    "+(R199SandRace.Racing?R199SandRace.Cars+" 车沙海竞速":S.Mode==0?S.Field+" 车竞速":"单人路线"),788,407,682,45,24,Pale);
-            T((R198Desert.Active?"绯红沙海":R164Race.StageName(race.Stage))+"     ·     "+(Mathf.Max(0,race.Progress-(R198Desert.Active?R198Desert.StartAt:0))*.001f).ToString("0.00")+" km",788,470,681,59,29,Mint,true);
+            T(WeatherNames[S.Weather]+"    /    "+(R199SandRace.Racing?R199SandRace.Cars+" 车  "+R200Event.Title:S.Mode==0?S.Field+" 车竞速":"单人路线"),788,407,682,45,24,Pale);
+            T((R198Desert.Active?R200Event.Title:R164Race.StageName(race.Stage))+"     ·     "+(Mathf.Max(0,race.Progress-(R198Desert.Active?R198Desert.StartAt:0))*.001f).ToString("0.00")+" km",788,470,681,59,29,Mint,true);
             T(S.Mode==3&&!P.Active?"自由驾驶":TimeText(P.Active?P.Elapsed:race.Elapsed),787,535,651,63,48,Chalk,true);
         }
         void Report(){
@@ -411,6 +411,7 @@ namespace VRRacing.Desktop
                 case Page.Profiles:case Page.DriverName:case Page.BackupConfirm:ProfilesPage199();break;
                 case Page.Suspend:case Page.Continue:case Page.Restoring:case Page.Lost:ResumePanel199();break;
                 case Page.Tracks:Tracks();break;
+                case Page.Events:Events200();break;
                 case Page.Warp:case Page.Transfer:WarpPanel();break;
                 case Page.Times:Comparison();break;
                 case Page.Options:Options();

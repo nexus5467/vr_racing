@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 using S=VRRacing.Desktop.R195Session;
+using Grid=VRRacing.Desktop.R199SandRace;
 
 namespace VRRacing.Desktop
 {
@@ -12,16 +13,27 @@ namespace VRRacing.Desktop
     {
         internal const int Rounds=6,Seats=8,Dnf=9;
         static readonly int[] scores={0,25,18,15,12,10,8,6,4,0};
-        static readonly int[] weather={0,1,2,4,3,0};
+        // NEW R14.60. The format number also identifies the calendar. Keep the
+        // six original full-course events for every v1 slot, including backups.
+        // No season in progress is silently moved to another route or rule.
         static readonly int[] levels={0,0,1,1,2,2};
-        static readonly int[] contact={0,1,1,1,1,2};
-        static readonly string[] chapters={"初出港湾","穿越风雨","巅峰对决"};
-        static readonly string[] stages={"港湾揭幕战","细雨追逐","暴雨突围","霓虹之夜","风云变幻","浮岛决赛"};
-        internal static string Chapter(int round)=>chapters[round/2];
-        internal static string Event(int round)=>stages[round];
-        internal static int Weather(int round)=>weather[round];
+        static readonly int[] climate={0,1,0,0,3,0},legacyClimate={0,1,2,4,3,0};
+        static readonly int[] contact={0,0,0,0,0,2},legacyContact={0,1,1,1,1,2};
+        static readonly int[] routes={-1,0,1,3,2,-1};
+        static readonly string[] chapters={"初出港湾","赤湾竞逐","巅峰对决"};
+        static readonly string[] stages={"港湾揭幕战","沙海穿行","赤湾双圈","沙海追逐","末位淘汰","浮岛决赛"};
+        static readonly string[] legacyStages={"港湾揭幕战","细雨追逐","暴雨突围","霓虹之夜","风云变幻","浮岛决赛"};
+        static readonly string[] types={"沙海竞速","环线两圈","淘汰赛","追逐赛"};
+        internal static bool Legacy=>sheet!=null&&sheet.version==1;
+        internal static int Kind(int round)=>Legacy?-1:routes[round];
+        internal static int Laps(int round)=>Kind(round)==1?2:3;
+        internal static string Rule(int round)=>Kind(round)<0?"七段全程":types[Kind(round)];
+        internal static bool Sand=>Active&&Kind(current)>=0;
+        internal static string Chapter(int round)=>Legacy&&round/2==1?"穿越风雨":chapters[round/2];
+        internal static string Event(int round)=>(Legacy?legacyStages:stages)[round];
+        internal static int Weather(int round)=>(Legacy?legacyClimate:climate)[round];
         internal static int Difficulty(int round)=>levels[round];
-        internal static int Contact(int round)=>contact[round];
+        internal static int Contact(int round)=>(Legacy?legacyContact:contact)[round];
         internal static int Award(int place)=>(uint)place<=Dnf?scores[place]:0;
         internal static string Driver(int index)=>index==0?R199Profiles.Name:R198Drivers.Name(index-1);
 
@@ -34,7 +46,7 @@ namespace VRRacing.Desktop
             public int[] places,cars;
             public float[] seconds;
             public static Sheet Start(int season,int titles,int previous){
-                return new Sheet{version=1,season=season,titles=titles,uid=Guid.NewGuid().ToString("N"),
+                return new Sheet{version=2,season=season,titles=titles,uid=Guid.NewGuid().ToString("N"),
                     end="finish",previousChampion=previous,places=new int[Seats*Rounds],
                     cars=new int[Rounds],seconds=new float[Rounds]};
             }
@@ -63,7 +75,7 @@ namespace VRRacing.Desktop
                 return diff!=0?diff:a-b;
             }
             public bool Sane(){
-                if(version!=1||end!="finish"||!Guid.TryParseExact(uid,"N",out _)||
+                if((version!=1&&version!=2)||end!="finish"||!Guid.TryParseExact(uid,"N",out _)||
                     season<1||season>999999||titles<0||titles>season-1+(done==Rounds?1:0)||
                     (season==1?previousChampion!=-1:(uint)previousChampion>=Seats)||
                     (uint)done>Rounds||places==null||places.Length!=Rounds*Seats||
@@ -105,7 +117,8 @@ namespace VRRacing.Desktop
         internal static bool Failed{get;private set;}
         internal static string Title=>"第 "+(current+1)+" 站    "+Event(current);
         internal static int Round=>current;
-        internal static int Remaining=>Math.Max(0,(int)Math.Ceiling(deadline-Time.time));
+        static float Now=>Sand?Time.unscaledTime:Time.time;
+        internal static int Remaining=>Math.Max(0,(int)Math.Ceiling(deadline-Now));
         internal static string Token=>Active&&!Counted&&!Invalid?ticket:"";
         internal static int Points(int seat)=>sheet.Points(seat);
         internal static int Place(int n,int seat)=>sheet.Place(n,seat);
@@ -172,7 +185,7 @@ namespace VRRacing.Desktop
             }catch(Exception e){Debug.LogWarning("R199 season save "+e.GetType().Name);return false;}
         }
         internal static void Hall(){Detach();Load();}
-        internal static void Cancel(){Detach();R198Campaign.Active=false;queue=false;}
+        internal static void Cancel(){if(Sand)S.EndPractice();Detach();R198Campaign.Active=false;queue=false;}
         internal static void QueueNext(){queue=true;}
         internal static bool TakeNext(){
             bool take=queue;queue=false;return take;
@@ -189,11 +202,21 @@ namespace VRRacing.Desktop
             if(!R198Campaign.Allowed(S.Car))S.Car=0;
             return true;
         }
-        static void Activate(){
+        static void Attach(){
             Detach();current=Done;ticket=NextTicket;
-            S.EndPractice();R198Campaign.Active=true;
-            S.Mode=0;S.Field=Seats;S.Weather=weather[current];
-            S.Difficulty=levels[current];S.Contact=contact[current];
+            R198Campaign.Active=true;
+        }
+        static void Activate(){
+            Attach();S.EndPractice();
+            S.Mode=0;S.Field=Seats;S.Weather=Weather(current);
+            S.Difficulty=Difficulty(current);S.Contact=Contact(current);
+            if(Sand)R198Desert.Select(Seats,Kind(current),Laps(current));
+        }
+        static bool MatchesCourse(int n){
+            int kind=Kind(n);
+            if(kind<0)return S.Mode==0&&!R196Practice.Active&&!R198Desert.Active;
+            return R198Desert.Active&&R196Practice.Active&&R196Practice.Stage==1&&S.Mode==3&&
+                Grid.Cars==Seats&&R200Event.Kind==kind&&(kind!=1||R200Event.Laps==Laps(n));
         }
         // Previewing a saved checkpoint must not activate a season, mutate
         // grid settings or rewind a championship that already progressed.
@@ -202,35 +225,48 @@ namespace VRRacing.Desktop
             return !string.IsNullOrEmpty(token)&&!Complete&&!damaged&&path!=null&&token==NextTicket;
         }
         internal static bool Restore(string token){
-            if(!ValidTicket(token)||S.Mode!=0||S.Field!=Seats||S.Weather!=weather[Done]||
-                S.Difficulty!=levels[Done]||S.Contact!=contact[Done]||
+            if(!ValidTicket(token)||!MatchesCourse(Done)||S.Field!=Seats||S.Weather!=Weather(Done)||
+                S.Difficulty!=Difficulty(Done)||S.Contact!=Contact(Done)||
                 R198Campaign.UnlockLevel(S.Car)>R198Campaign.Level)return false;
-            Activate();return true;
+            // The continuation already restored the grid snapshot. Never call
+            // Select a second time here or it would clear the saved rivals.
+            Attach();return true;
         }
         internal static void Bind(R164Race race){
             if(!Active)return;
             if(Counted||ticket!=NextTicket||owner==race)return;
             owner=race;Invalid=Failed=false;deadline=0;
         }
+        internal static bool Finished(R164Race race)=>race&&(Sand?R196Practice.Completed:race.Finished);
+        internal static int Position(R164Race race)=>Sand?Grid.Rank:race.Position;
+        internal static int Finishers(R164Race race)=>Sand?Grid.Finishers:race.Finishers;
+        internal static int DriverAt(R164Race race,int place)=>Sand?Grid.DriverAt(place):race.StandingDriver(place);
+        internal static bool Cut(int id)=>Sand&&Kind(current)==2&&Grid.Eliminated(id);
+        internal static float TimeAt(R164Race race,int place)=>Sand?Grid.FinishTime(Grid.DriverAt(place)):race.StandingTime(place);
         internal static bool Tick(R164Race race,bool retry=false){
-            if(!race||!Active||race!=owner||!race.Finished||Counted||Invalid||(Failed&&!retry))return false;
-            if(current!=Done||ticket!=NextTicket||!R198Campaign.Active||!R198Campaign.Allowed(race.Slot)||
-                race.EventMode!=0||race.Practising||S.Recovered||race.CompletedStages!=7||
-                R164Race.FieldSize!=Seats||R164Race.Difficulty!=levels[current]||
-                R164Race.ContactLevel!=contact[current]||R170Weather.Mode!=weather[current]){
+            if(!Active||race!=owner||!Finished(race)||Counted||Invalid||(Failed&&!retry))return false;
+            bool legal=Sand?race.EventMode==3&&Grid.Racing&&!R196Practice.Failed:
+                race.EventMode==0&&!race.Practising&&race.CompletedStages==7&&R164Race.FieldSize==Seats;
+            if(!legal||current!=Done||ticket!=NextTicket||!MatchesCourse(current)||!R198Campaign.Active||
+                !R198Campaign.Allowed(race.Slot)||S.Recovered||R164Race.Difficulty!=Difficulty(current)||
+                R164Race.ContactLevel!=Contact(current)||R170Weather.Mode!=Weather(current)){
                 Invalid=true;return true;
             }
-            // Award actual finishes only. A trailing car cannot hold up the player
-            // indefinitely if its vehicle failed to make it to the last island.
-            if(deadline==0)deadline=Time.time+45;
-            if(race.Finishers<Seats&&Time.time<deadline)return false;
+            // The road grid times out late cars after 45 seconds. The sand
+            // simulation advances separately once the player's result is fixed.
+            if(deadline==0)deadline=Now+45;
+            if(Finishers(race)<Seats&&Now<deadline)return false;
+            if(Sand&&Finishers(race)!=Seats){Invalid=true;return true;}
             int[] row=new int[Seats];
             for(int i=1;i<=Seats;i++){
-                int index=race.StandingDriver(i)+1;
+                int id=DriverAt(race,i),index=id+1;
                 if((uint)index>=Seats||row[index]!=0){Invalid=true;return true;}
-                row[index]=race.StandingTime(i)<0?Dnf:i;
+                // An elimination is a classified placing, not a DNF.
+                bool ranked=Cut(id)||TimeAt(race,i)>=0;
+                if(Sand&&!ranked){Invalid=true;return true;}
+                row[index]=ranked?i:Dnf;
             }
-            if(row[0]!=race.Position){Invalid=true;return true;}
+            if(row[0]!=Position(race)){Invalid=true;return true;}
             var candidate=sheet.Duplicate();
             Array.Copy(row,0,candidate.places,current*Seats,Seats);
             candidate.cars[current]=race.Slot;candidate.seconds[current]=race.Elapsed;
@@ -242,7 +278,7 @@ namespace VRRacing.Desktop
             }
             if(!candidate.Sane()){Invalid=true;return true;}
             Counted=Commit(candidate);Failed=!Counted;
-            if(S.Testing)Debug.Log($"R199 SEASON season={Number} round={current+1} rank={row[0]} score={Points(0)} done={Done} saved={Counted} champion={Champion} cups={Titles}");
+            if(S.Testing)Debug.Log($"R199 SEASON season={Number} round={current+1} rank={row[0]} score={Points(0)} done={Done} saved={Counted} champion={Champion} cups={Titles} kind={Kind(current)} calendar={sheet.version}");
             return true;
         }
     }

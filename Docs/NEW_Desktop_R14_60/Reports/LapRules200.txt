@@ -1,0 +1,2 @@
+PASS 63615 checks, 12 continuous synthetic runs with reverse crossings and resets, length=1699.999 m, peak turn per segment=1.370 deg, posted speed=24.80..46.00 m/s, nonadjacent centreline gap >= 120.13 m
+PASS 75 deadline trials, 3 difficulties x 5 gates x (1 ms early, exact, 1 ms late, reversed, stationary), including resume validation

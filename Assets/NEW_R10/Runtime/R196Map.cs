@@ -42,7 +42,7 @@ namespace VRRacing.Desktop
         readonly Color32[] pixels=new Color32[Width*Height];
         Vector2 offset;
         float scale,nextPin,crop;
-        int percent=-1;
+        int percent=-1,lapNumber=-1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetPreference(){Visible=true;}
@@ -58,7 +58,7 @@ namespace VRRacing.Desktop
             if(!race||!shader||!roster||!view){enabled=false;return;}
             ink=new Material(shader);
             font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei UI","Microsoft YaHei","SimHei","Arial"},20);
-            if(font&&font.dynamic)font.RequestCharactersInTexture("0123456789%/城市盘山石林山口大桥海底终章分流浮岛岔路绯红沙海",16);
+            if(font&&font.dynamic)font.RequestCharactersInTexture("0123456789%/城市盘山石林山口大桥海底终章分流浮岛岔路绯红沙海赤湾环线圈",16);
             root=Box("R196 route",transform,Width,Height+Header);
             canvas=root.gameObject.AddComponent<Canvas>();
             canvas.enabled=false;
@@ -205,6 +205,10 @@ namespace VRRacing.Desktop
                 MarkCars(stage,car);
                 int value=Mathf.RoundToInt(100*Mathf.Clamp01((at-start)/Mathf.Max(1,end-start)));
                 if(value!=percent){percent=value;progress.text=value+"%";}
+                if(R198Desert.Active&&R200Event.Circuit){
+                    int lap=R200Event.LapNumber;
+                    if(lapNumber!=lap){lapNumber=lap;title.text="赤湾环线  "+lap+" / "+R200Event.Laps;}
+                }
             }
             if(!Showing)canvas.enabled=true;
         }
@@ -230,7 +234,7 @@ namespace VRRacing.Desktop
             int count=sand?R199SandRace.Cars-1:ai&&race.EventMode==0&&!R196Practice.Active?Mathf.Min(ai.Count,dots.Length):0;
             VisibleRivals=0;
             for(int i=0;i<dots.Length;i++){
-                bool show=i<count&&(sand?R199SandRace.FinishTime(i)<0:ai.Stage(i)==stage&&ai.FinishTime(i)<0);
+                bool show=i<count&&(sand?!R199SandRace.Eliminated(i)&&R199SandRace.FinishTime(i)<0:ai.Stage(i)==stage&&ai.FinishTime(i)<0);
                 if(show){
                     var world=sand?R199SandRace.WorldPosition(i):ai.WorldPosition(i);
                     var xy=Project(world);
@@ -247,6 +251,8 @@ namespace VRRacing.Desktop
             ChartId=chart;
             nextPin=0;percent=-1;
             string name=chart==OceanFork?"海底分流":chart==IslandFork?"浮岛岔路":R164Race.StageName(stage);
+            lapNumber=-1;
+            if(R198Desert.Active&&R200Event.Circuit)end=start+R200Circuit.Lap;
             title.text=R198Desert.Active?"绯红沙海":"0"+(stage+1)+"  /  "+name;
             if(chart==OceanFork){start=Fork-180;end=Join+120;}
             if(chart==IslandFork){start=R161Isles.StartZ-80;end=R161Isles.EndZ+60;}

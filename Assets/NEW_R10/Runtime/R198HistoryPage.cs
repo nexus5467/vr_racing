@@ -100,20 +100,23 @@ namespace VRRacing.Desktop
             T(WeatherNames[e.weather]+"    /    "+(e.mode==0?e.field+" 车    "+R164Race.DifficultyName(e.level)+"    "+R164Race.ContactName(e.contact)+"对抗":"单人驾驶"),
                 108,286,605,50,24,Pale);
             T(TimeText(e.seconds),107,340,610,80,47,Chalk,true);
-            string part=e.course==-2?"绯红沙海":R164Race.StageName(e.stage);
+            string part=e.course==-2?R200Event.Name(e.kind):R164Race.StageName(e.stage);
             string where=e.course==-2?"":e.course>=0?"    /    单段练习":"    /    "+(e.station*.001f).ToString("0.00")+" km";
             T(part+where+(e.position>0?"    /    第 "+e.position+" 名":""),108,427,611,46,23,Mint,true);
             T("超车 "+e.passes+"    漂移 "+e.points+" 分    连段 ×"+e.chain,108,484,604,48,22,Chalk);
             bool valid=e.outcome==H.Outcome.Finish;
-            T(e.course==-2&&valid?"沙海独立成绩    "+TimeText(e.seconds):e.outcome==H.Outcome.Suspended?"在主菜单选择「继续比赛」读取当前续赛档":valid?(e.best?"刷新纪录":"赛前最佳")+"    "+(e.best?RecordText(e.mode==2?e.points:e.seconds,e.mode):RecordText(e.previous,e.mode)):
+            T(e.kind>0&&valid?e.Label200:e.course==-2&&valid?"沙海独立成绩    "+TimeText(e.seconds):e.outcome==H.Outcome.Suspended?"在主菜单选择「继续比赛」读取当前续赛档":valid?(e.best?"刷新纪录":"赛前最佳")+"    "+(e.best?RecordText(e.mode==2?e.points:e.seconds,e.mode):RecordText(e.previous,e.mode)):
                 e.outcome==H.Outcome.Interrupted?"异常中断，显示最后一次检查点":
                 e.recovered?"已复位或转为练习，未更新正式纪录":"本次不计正式成绩",108,555,602,67,21,Sand);
-            T(e.course==-1?"通过赛段    /    用时":"单段用时",795,278,661,42,22,Mint,true);
+            bool detailed=e.kind==1||e.kind==4;
+            T(detailed?(e.kind==1?"每圈用时":"分段用时"):e.course==-1?"通过赛段    /    用时":"单段用时",795,278,661,42,22,Mint,true);
             for(int i=0;i<7;i++){
-                if(e.course!=-1&&i>0)break;
+                if(detailed){
+                    if(i>=(e.kind==1?e.laps:5))break;
+                }else if(e.course!=-1&&i>0)break;
                 int index=e.course>=0?e.course:i;
-                string name=e.course!=-1?part:"0"+(i+1)+"     "+R164Race.StageName(index);
-                float seconds=e.course!=-1?(e.outcome==H.Outcome.Practice||e.outcome==H.Outcome.Finish?e.seconds:-1):e.parts[index];
+                string name=detailed?(e.kind==1?"第 "+(i+1)+" 圈":"分段 0"+(i+1)):e.course!=-1?part:"0"+(i+1)+"     "+R164Race.StageName(index);
+                float seconds=detailed?(e.marks!=null&&i<e.marks.Length?e.marks[i]-(i==0?0:e.marks[i-1]):-1):e.course!=-1?(e.outcome==H.Outcome.Practice||e.outcome==H.Outcome.Finish?e.seconds:-1):e.parts[index];
                 int y=330+i*43;
                 T(name,795,y,351,41,22,Pale);
                 T(TimeText(seconds),1148,y,321,41,23,seconds>0?Chalk:Steel,true,R);
@@ -191,9 +194,9 @@ namespace VRRacing.Desktop
             switch((HistoryButton)key){
                 case HistoryButton.Again:
                     S.EndPractice();R198Campaign.Active=false;R198Desert.Active=false;
-                    S.Car=selection.car;S.Weather=selection.weather;S.Field=selection.field;
+                    S.Car=selection.car;S.Weather=selection.weather;S.Field=selection.field==1?8:selection.field;
                     S.Difficulty=selection.level;S.Contact=selection.contact;
-                    if(selection.course==-2)R198Desert.Select(selection.mode==0?selection.field:1);
+                    if(selection.course==-2)R198Desert.Select(selection.mode==0?selection.field:1,selection.kind,selection.laps);
                     else if(selection.course>=0)S.BeginPractice(selection.course);
                     else S.Mode=selection.mode;
                     S.Recovered=false;S.Configured=true;Switch(Page.Grid);break;

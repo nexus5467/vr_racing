@@ -202,7 +202,10 @@ namespace VRRacing.Desktop
         void OnApplicationPause(bool pause){if(pause&&active==this)Save();}
         void OnApplicationQuit(){if(active==this)Save();}
 
-        bool Valid=>race.ConfiguredRace&&S.Configured&&!S.Recovered&&!race.Practising&&
+        bool SandValid200=>R199Season.Sand&&R199Season.Active&&R198Desert.Active&&R199SandRace.Cars==8&&
+            race.ConfiguredRace&&S.Configured&&!S.Recovered&&race.Slot==firstSlot&&weather==R170Weather.Mode&&
+            campaign&&Campaign.Active&&Campaign.Allowed(firstSlot);
+        bool Valid=>SandValid200||race.ConfiguredRace&&S.Configured&&!S.Recovered&&!race.Practising&&
             !R196Practice.Active&&R164Course.ValidRun&&(uint)race.EventMode<3&&
             race.EventMode==S.Mode&&race.Slot==firstSlot&&weather==R170Weather.Mode&&
             (!campaign||Campaign.Active&&race.EventMode==0&&Campaign.Allowed(firstSlot));
@@ -211,7 +214,7 @@ namespace VRRacing.Desktop
             firstSlot=race.Slot;
             weather=R170Weather.Mode;
             campaign=Campaign.Active;
-            task=Matches(Selected,race.EventMode,weather,R164Race.FieldSize,R164Race.Difficulty)?Selected:-1;
+            task=!R199Season.Sand&&Matches(Selected,race.EventMode,weather,R164Race.FieldSize,R164Race.Difficulty)?Selected:-1;
             if(!R199Resume.Resumed&&profile.cars[firstSlot].Starts<int.MaxValue)profile.cars[firstSlot].Starts++;
         }
         void Sample(){
@@ -304,11 +307,14 @@ namespace VRRacing.Desktop
             if(!active||active.race!=owner||!owner||!owner.Finished||active.settled)return;
             active.Settle();
         }
+        public static void FinishSand200(R164Race owner){
+            if(active&&owner&&active.race==owner&&!active.settled&&R199Season.Sand&&R196Practice.Completed)active.Settle();
+        }
         void Settle(){
             settled=true;
             Progress="";
             if(launched)Sample();
-            if(!launched||invalid||!Valid||race.CompletedStages!=7||
+            if(!launched||invalid||!Valid||race.CompletedStages!=(SandValid200?1:7)||
                 !(race.Elapsed>0&&race.Elapsed<float.PositiveInfinity)){
                 Summary="本次仅统计驾驶使用";
                 Save();
@@ -317,7 +323,8 @@ namespace VRRacing.Desktop
             ref Stats car=ref profile.cars[firstSlot];
             dirty=true;
             if(car.Finishes<car.Starts)car.Finishes++;
-            bool first=race.EventMode==0&&race.Position==1;
+            int place=SandValid200?R199SandRace.Rank:race.Position;
+            bool first=(SandValid200||race.EventMode==0)&&place==1;
             if(first&&car.Wins<car.Finishes)car.Wins++;
             car.BestDrift=Math.Max(car.BestDrift,race.DriftScore);
 
@@ -325,7 +332,7 @@ namespace VRRacing.Desktop
             if(Won&&profile.completed[task]<int.MaxValue)profile.completed[task]++;
             int used=0,prior=profile.unlocked,previous=CampaignXP;
             if(campaign){
-                int reward=Campaign.Points(race.Position,R164Race.Difficulty);
+                int reward=Campaign.Points(place,R164Race.Difficulty);
                 profile.campaignXP=(int)Math.Min(int.MaxValue,(long)previous+reward);
             }
             bool six=true,all=true;
@@ -334,7 +341,7 @@ namespace VRRacing.Desktop
                 all=false;
                 if(i<6)six=false;
             }
-            Unlock(0,true);
+            Unlock(0,!SandValid200);
             Unlock(1,first);
             Unlock(2,race.DriftChain>=2);
             Unlock(3,race.EventMode==1);
@@ -352,7 +359,7 @@ namespace VRRacing.Desktop
             Unlock(14,Campaign.Level==Campaign.MaxLevel);
             Unlock(15,all);
             awarded=profile.unlocked&~prior;
-            Summary=task<0?"正式完赛":TaskName(task)+(Won?"  已完成":"  未达成");
+            Summary=SandValid200?"分站结算":task<0?"正式完赛":TaskName(task)+(Won?"  已完成":"  未达成");
             if(campaign)Summary+="    "+Campaign.Reward(previous);
             for(int i=0;i<BadgeCount;i++)if(JustEarned(i)){
                 if(++NewBadges==1)Summary+="    新成就  "+BadgeName(i);

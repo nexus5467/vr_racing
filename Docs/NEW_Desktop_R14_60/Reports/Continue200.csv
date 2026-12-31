@@ -1,0 +1,5 @@
+case,kind,field,savedMetres,loadedMetres,difference,savedClock,loadedClock,finish
+Keep200B,1,4,3362.82,3362.82,0.0,61.900,61.900,147.412
+KeepDuelCutB,2,4,3711.16,3711.16,0.0,88.700,88.700,169.308
+KeepDuelChaseB,3,4,3711.25,3711.25,0.0,88.700,88.700,169.309
+KeepClockB,4,1,2602.76,2602.76,0.0,36.150,36.150,169.973

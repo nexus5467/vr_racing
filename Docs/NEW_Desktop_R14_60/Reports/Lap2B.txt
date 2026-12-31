@@ -1,0 +1,61 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Lap2B testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True isolated lap QA
+R195 PAGE Tracks car=0 mode=0 vr=False
+JOURNEY check=True Enter Tracks received=Tracks
+R195 PAGE Events car=0 mode=0 vr=False
+JOURNEY check=True Enter Events received=Events
+R195 PAGE Cars car=0 mode=3 vr=False
+JOURNEY check=True Enter Cars received=Cars
+R195 PAGE Grid car=0 mode=3 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True circuit grid size=4 laps=2 kind=1
+R195 PAGE Guide car=0 mode=3 vr=False
+JOURNEY check=True lap first-run tutorial
+R170 ENTER seconds=6.694 resources=6 read=402474772
+R199 SAND cars=4 models=3 restored=False clock=0.000
+R200 CIRCUIT laps=2 length=1700 chunks=8
+R195 PAGE Waiting car=0 mode=3 vr=False
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.022 sinceBoard=7.863
+R196 PRACTICE ready stage=1 start=1240.00 actual=1240.00 end=4640.00
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.784 sinceBoard=8.629
+R148 ignition t=0.917
+R148 ready slot=0 engine=True rpm=700 t=3.944
+JOURNEY check=True circuit grounded on grid Off
+JOURNEY check=True circuit metre range 1240 to 4640
+JOURNEY check=True one physical circuit with eight road meshes
+JOURNEY check=True circuit actual length=1700.000 mismatch=0.0000 angle=0.069
+JOURNEY check=True synthetic reverse trace never projects to a later lap
+JOURNEY ROAD stage=1 at=16 v=0.0 step=0 practice=True
+R200 GATE kind=1 gate=1 m=2940.00 at=50.813 split=50.813
+JOURNEY check=True lap gate 1 at=2941.67 split=50.813
+R195 PAGE Pause car=0 mode=3 vr=False
+JOURNEY check=True Escape Pause received=Pause
+JOURNEY check=True Enter Off received=Off
+R195 RECOVER reason=手动 stage=1 s=3279.57 pos=(7293.92, 147.44, -3373.20) resets=1
+JOURNEY check=True respawn on second lap m=3283.744
+JOURNEY ROAD stage=1 at=2312 v=37.9 step=1500 practice=True
+R200 GATE kind=1 gate=2 m=4640.00 at=100.948 split=50.135
+R199 SAND finish P=4 time=100.948 finishers=4 passes=0
+R196 PRACTICE complete stage=1 actual=4640.10 end=4640.00 seconds=100.948
+R198 HISTORY status=Practice mode=0 course=-2 stage=1 slot=0 seconds=100.948 saved=True
+R195 PAGE Segment car=0 mode=3 vr=False
+JOURNEY check=True circuit finish laps=2 at=4640.10 time=100.948 jump=False invalid=False shots=2
+JOURNEY check=True circuit lap 1 seconds=50.813
+JOURNEY check=True circuit lap 2 seconds=50.135
+JOURNEY check=True split sum matches race clock 100.9477
+JOURNEY check=True lap map, countdown, recovery
+JOURNEY check=True all circuit opponents finished 4
+JOURNEY check=True independent circuit no full-route PB/ghost
+JOURNEY LAP laps=2 length=1700.000 total=100.948 seconds=100.948 rank=4 field=4 resets=1 markers=3 seam=0.0685
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=3 configured=False
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True circuit returned to showroom
+JOURNEY complete=True assertions=25 failed=0 time=17.65

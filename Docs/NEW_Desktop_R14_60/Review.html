@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赤湾赛历 · NEW R14.60</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07121b;color:#eef6f7;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:0 5.2%}nav,footer,section,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:24px 0;border-bottom:1px solid #243542}.logo{font:bold italic 25px Arial;color:white}.logo i{display:inline-block;width:7px;background:#71f8d3;height:20px;box-shadow:11px 0 #71f8d3,22px 0 #71f8d3;transform:skewX(-20deg);margin:0 35px 0 6px}
+a{color:#8cecd8;text-decoration:none;border-bottom:1px solid #30595e}a:hover{color:white}a:focus-visible,button:focus-visible{outline:2px solid #ffbe80;outline-offset:3px}
+header{padding:48px 0 24px;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:28px}h1,h2,p{margin:0}h1{font-size:clamp(38px,5vw,64px);line-height:1.25;letter-spacing:-.04em}
+small{color:#76ebcd;letter-spacing:.15em;font-size:14px;font-weight:600}p,figcaption{color:#afc4ce}section{padding:32px 0 14px;border-top:1px solid #273844}
+h2{font-size:28px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+button{border:1px solid #2d4858;background:#0f2230;color:#cfdae1;padding:10px 19px;cursor:pointer;font:inherit;line-height:1.4;border-radius:4px}
+button:hover{background:#254251}button[aria-pressed=true]{background:#71f8d3;color:#07121b;font-weight:700;border-color:#71f8d3}
+figure{margin:0 0 34px}img{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#13212a;border-radius:7px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:15px 0;font-size:15px}
+#models{display:grid;grid-template-columns:repeat(6,1fr)}#models button{font-size:14px;text-align:left;padding:10px 12px}
+#models span{font-size:12px;opacity:.72;margin-right:8px}
+.band{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 31px}
+.band div{padding:22px;background:#102430;border-top:2px solid #385666}
+.band b{color:#71f8d3;font-size:31px;display:block;margin-bottom:6px}
+.links{display:flex;flex-wrap:wrap;gap:16px}footer{border-top:1px solid #243542;margin-top:35px;padding:24px 0 40px;font-size:14px}
+@media(max-width:760px){header{grid-template-columns:1fr;gap:10px;padding-top:32px}.band,#models{grid-template-columns:1fr 1fr}.band div{padding:15px}.tabs button{font-size:14px;padding:8px 13px}figcaption{flex-wrap:wrap;gap:10px}nav{font-size:14px}.links{gap:10px}}
+
+body{background:radial-gradient(95vw 650px at 90% -5%,#16394a,#07121b)}.kicker{padding-top:8px}
+small{display:block;margin-bottom:8px}h1{margin:4px 0}a{cursor:pointer}.data{padding:24px 0 48px}figure a{border:none}
+.garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:9px;margin-top:16px}
+.garage span{background:#0e2230;border-left:3px solid #34505e;padding:13px 18px;color:#99afbc}
+.garage .on{border-color:#71f8d3;background:#12383c;color:white}.garage small{margin:0 0 7px;letter-spacing:.08em}
+figcaption a{white-space:nowrap}.tabs{margin-top:20px}section h2{margin:0 0 12px}
+.stats{font-weight:600;color:#8cecd8}#lv p{margin-bottom:14px}.strip{background:#102430;border-left:3px solid #ffbd7a;padding:12px 18px;margin:8px 0 36px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:16px}td,th{padding:12px 9px;border-bottom:1px solid #243542}
+td:first-child,th:first-child{text-align:left}th{font-weight:400;color:#afc4ce}button:focus-visible{outline-offset:2px}
+@media(max-width:650px){td,th{font-size:13px;padding:9px 2px}.hide{display:none}.garage{grid-template-columns:1fr 1fr}.garage span{padding:10px}nav{gap:10px}.band b{font-size:26px}section{gap:6px}h1{font-size:35px}}
+
+:root{color-scheme:dark;--warm:#ffc984;--mint:#71f8d3}
+#cup{border-top:1px solid #314452;margin-bottom:2.2rem;background:#0a1924;padding:22px;border-radius:7px}
+#cup .row{padding:0 0 1rem}#cup button{flex:1;min-width:94px}
+#cup tbody tr:first-child td:first-child{color:var(--warm)}#cup .focus{color:var(--mint)}
+#cup tbody td:nth-child(2){text-align:left;font-weight:600}
+#cup .bar{min-width:180px;width:33%}#cup i{display:block;width:var(--pct);height:6px;background:#4b6877;border-radius:3px}
+#cup .focus i{background:var(--mint)}#cup th:nth-child(2){text-align:left}#cup th:last-child{font-weight:bold;color:white}
+#cup b{color:var(--warm)}.label{color:#b0cdd5;letter-spacing:.12em;font:14px 'Segoe UI',sans-serif}
+@media(max-width:660px){#cup{padding:13px}#cup .bar{display:none}#cup .row{gap:6px}#cup button{min-width:30%}}
+
+#pace{background:#0e222f;border-top:2px solid #48b49a;padding:25px;margin-bottom:26px}
+#pace p{padding:10px 0}#pace .tabs button{flex:1}#pace .fill{min-width:150px}
+#pace .fill span{display:block;text-align:left;background:#263d48;height:8px;border-radius:4px}
+#pace .fill i{height:100%;border-radius:4px;display:block;background:#71f8d3}#pace .late{color:#ffc984}
+@media(max-width:660px){#pace{padding:12px}#pace .fill{display:none}#pace .tabs button{padding:9px}}
+</style><main>
+<nav><span class="logo"><i></i>VR RACING</span><span class="links"><a href="#series">新赛季</a><a href="#laps">赤湾环线</a><a href="#duel">淘汰与追击</a><a href="#clock">限时门</a><a href="#return">续赛与 VR</a></span></nav>
+<header><div><small>NEW R14.60　/　新做功能</small><h1>从港湾到赤湾</h1></div><p>到「赛道选择」尝试四项特别赛事，或从「生涯与挑战」开始六站锦标赛。下面的截图和成绩均来自本轮团结引擎自动驾驶测试。</p></header>
+<div class="band"><div><b>6 站</b>混合锦标赛</div><div><b>1.70 km</b>赤湾单圈</div><div><b>42 m</b>追逐起步差距</div><div><b>5 门</b>限时穿越</div></div>
+<section id="series"><div><small>01　/　SERIES</small><h2>六站争夺同一座奖杯</h2><p>固定八位车手，从港湾发车。第二、三、四、五站各用一种规则，最后回到七段全程，在浮岛决胜。</p></div></section>
+<div class="tabs" id="seriesTabs" role="group" aria-label="六站争夺同一座奖杯"></div>
+<figure><a id="seriesBig"><img id="seriesView" alt="六站争夺同一座奖杯"></a><figcaption><span id="seriesNote" aria-live="polite"></span><a id="seriesPic">查看原图 ↗</a></figcaption></figure><div id="cup">
+<div class="row"><h2>逐站重看积分榜</h2><span class="label">自动驾驶测试　/　混合锦标赛</span></div>
+<div id="rounds" class="tabs" role="group" aria-label="选择分站"></div>
+<div class="row"><small id="chapter"></small><span id="headline" aria-live="polite"></span></div>
+<table><thead><tr><th>排名</th><th>车手</th><th>本站</th><th>得分</th><th class="bar"></th><th>总分</th></tr></thead><tbody id="board"></tbody></table>
+<figcaption><span>依次比较总分、各名次获得次数、最近各站排名。未完赛计 0 分。</span><a href="Reports/Season200.csv">查看成绩数据 ↗</a></figcaption></div>
+<section id="laps"><div><small>02　/　LAPS</small><h2>赤湾环线</h2><p>赛道单圈 1.70 公里，按累计里程判断圈次。连续过线时沿同一条道路前进。</p></div></section>
+<div class="tabs" id="lapsTabs" role="group" aria-label="赤湾环线"></div>
+<figure><a id="lapsBig"><img id="lapsView" alt="赤湾环线"></a><figcaption><span id="lapsNote" aria-live="polite"></span><a id="lapsPic">查看原图 ↗</a></figcaption></figure>
+<section id="duel"><div><small>03　/　DUEL</small><h2>生存与追击</h2><p>橙色标记对应淘汰线。追逐赛的目标车提前 42 米发车，途中超越和最终领先分别记录。</p></div></section>
+<div class="tabs" id="duelTabs" role="group" aria-label="生存与追击"></div>
+<figure><a id="duelBig"><img id="duelView" alt="生存与追击"></a><figcaption><span id="duelNote" aria-live="polite"></span><a id="duelPic">查看原图 ↗</a></figcaption></figure>
+<section id="clock"><div><small>04　/　CLOCK</small><h2>限时穿越</h2><p>单人赛道包含四道途中计时门和终点。早到的时间可结转，错过时限则就地结算。</p></div></section>
+<div class="tabs" id="clockTabs" role="group" aria-label="限时穿越"></div>
+<figure><a id="clockBig"><img id="clockView" alt="限时穿越"></a><figcaption><span id="clockNote" aria-live="polite"></span><a id="clockPic">查看原图 ↗</a></figcaption></figure>
+<div id="pace"><h2>换个时限，这趟能跑完吗？</h2>
+<p>使用同一趟 812 干地实跑的五个过门时间，按所选难度换算剩余时间。切换只改变时限，便于比较，未重新驾驶。</p>
+<div id="grades" class="tabs" role="group" aria-label="限时档位"></div>
+<div class="row"><small id="margin" aria-live="polite"></small><a href="Reports/Clock200.csv">查看标准档数据 ↗</a></div>
+<table><thead><tr><th>位置</th><th>到达用时</th><th>累计限时</th><th class="fill"></th><th>剩余</th></tr></thead><tbody id="timeRows"></tbody></table></div>
+<section id="return"><div><small>05　/　RETURN</small><h2>从比赛中途接着跑</h2><p>保存并返回展厅后关闭进程，再用同一车手启动。恢复时先安全停稳，松开油门后再主动给油。</p></div></section>
+<div class="tabs" id="returnTabs" role="group" aria-label="从比赛中途接着跑"></div>
+<figure><a id="returnBig"><img id="returnView" alt="从比赛中途接着跑"></a><figcaption><span id="returnNote" aria-live="polite"></span><a id="returnPic">查看原图 ↗</a></figcaption></figure>
+<p class="strip">测试只使用隔离档案。普通沙海计时的影子保留独立入口。特别赛事不会覆盖旧轨迹。未调整 OpenXR。</p>
+<footer><div class="links"><a href="快速上手.txt">快速上手</a><a href="README.md">报告</a><a href="Reports/Laps200.csv">圈速</a><a href="Reports/Duels200.csv">对抗</a><a href="Reports/Continue200.csv">续赛</a><a href="Reports/City200.csv">帧时间</a></div><b>NEW　/　14.60</b></footer></main>
+<script src="Results.js"></script><script>
+const groups=[["series",[["赛程","Schedule","三章六站。每站结果自动保存，完成后可以换车再战。"],["沙海穿行","Sand","第二站驶入微雨中的绯红沙海，按冲线用时排名。"],["赤湾双圈","Two","第三站在赤湾环线连续驾驶两圈。"],["追击目标","Chase","第四站追赶林澈。完成追击也要继续争夺榜首。"],["末位淘汰","Cut","第五站按出局顺序和决胜冲线顺序排位。"],["积分榜","Board","六站的累计积分榜。下方可以逐站回看。"],["颁奖","Cup","冠军由六站累计积分决定，同分时逐项比较名次。"],["旧档延续","Legacy","旧版已经开始的赛季仍按原赛程进行。"],["下一赛季","Next","旧档开启下一赛季后，切换至混合赛历。"]]],["laps",[["赛事入口","Events","赛道选择 → 特别赛事。旧版绯红沙海入口仍在列表最后。"],["三圈设置","LapGrid","可选两圈或三圈。四车、六车和八车均可参加。"],["第二圈","Lap2","左上角显示当前圈次与到下一道计圈线的距离。"],["第三圈","Lap3","小地图只绘制一圈，旁边的百分比表示整场累计进度。"],["单圈成绩","LapScores","三个单圈分时相加应等于最终成绩，显示值四舍五入。"],["复位验证","Rescue","两圈赛在第二圈主动复位，第一圈分时保留，标记为练习。"]]],["duel",[["淘汰倒数","Warning","按领跑者距离下一道淘汰线的距离预警。末位车辆需要在领跑者过线前完成反超。"],["淘汰名次","CutResult","出局后锁定玩家名次，余车继续决出最终名次。"],["四车对决","LastPair","四车淘汰，两次淘汰后剩余两车冲线决胜。"],["追逐发车","Headstart","林澈从前方出发。左上角可以查看实时距离。"],["超越目标","Pass","赶上目标后还需在终点保持领先。"],["追击成功","Success","四车轻松档的实际追击结果。"],["八车追逐","Duel8","八车挑战档。追击目标与最终排名在结算时分别核对。"]]],["clock",[["五道计时门","Briefing","在赛前设置切换轻松、标准、挑战三档时限。"],["驾驶视角","Clock","倒数结束后计时。暂停时限和比赛时钟一起停止。"],["通过计时门","Credit","经过青色计时门可增加时间。"],["限时通过","Clear","连续通过五个计时点，结算显示各段用时与余量。"],["耗时出局","Timeout","刻意停在首门前，验证到达时限后结算和返回展厅。"],["赛事历史","Details","历史记录保留本次分段。可按原有设置重新挑战。"]]],["return",[["第二圈续赛","LapResume","在第二圈加载存档，第一圈分时依旧有效。"],["第三圈抵达","LapReturn","在原有进度上继续过线，计圈与计时不重置。"],["淘汰进度","CutResume","已淘汰的对手不会重新参赛。"],["追逐进度","ChaseResume","恢复此前的目标进度和对手位置。"],["限时进度","TimeResume","已过第一门，剩余时间与通过记录随档保留。"],["模拟 XR","XR","使用工程现有世界空间菜单测试特别赛事入口。没有连接实体头显。"],["XR 圈数","XRLap","模拟 XR 射线把三圈切换为两圈。"],["XR 时限","XRClock","模拟 XR 调整时限难度。"]]]];
+const $=id=>document.getElementById(id);
+function tabs(id,choices,pick){
+ const panel=$(id);
+ const buttons=choices.map((title,i)=>{
+  const btn=document.createElement("button");btn.type="button";btn.textContent=title;
+  btn.onclick=()=>{buttons.forEach((b,k)=>b.setAttribute("aria-pressed",String(i===k)));pick(i)};
+  panel.append(btn);return btn;
+ });
+ buttons[0].click();
+}
+for(const [id,all] of groups){
+ tabs(id+'Tabs',all.map(x=>x[0]),i=>{
+  const [title,file,note]=all[i],src='Frames/'+file+'.jpg';
+  $(id+'Big').href=$(id+'Pic').href=src;$(id+'View').src=src;$(id+'View').alt=title;$(id+'Note').textContent=note;
+ });
+}
+
+const awards=[0,25,18,15,12,10,8,6,4,0];
+tabs("rounds",cup200.rounds.map(r=>r[1]),n=>{
+ const r=cup200.rounds[n],places=r.slice(3,11),points=r.slice(11,19),order=r.slice(19);
+ const list=$("board");list.replaceChildren();
+ $("chapter").textContent=['初出港湾','赤湾竞逐','巅峰对决'][Math.floor(n/2)]+'　/　第 '+(n+1)+' 站';
+ $("headline").textContent=(n===5?'赛季冠军　':'暂列第一　')+cup200.drivers[order[0]]+'　'+points[order[0]]+' 分';
+ order.forEach((car,ix)=>{
+  const tr=document.createElement('tr');if(car===0)tr.className='focus';
+  const place=places[car];
+  for(const label of [ix+1,cup200.drivers[car],place===9?'未完赛':'P'+place,'+'+awards[place],null,points[car]]){
+   const td=document.createElement('td');
+   if(label===null){td.className="bar";let level=document.createElement('i');level.style.setProperty('--pct',100*points[car]/Math.max(1,points[order[0]])+'%');td.append(level)}
+   else td.textContent=label;
+   tr.append(td);
+  }
+  list.append(tr);
+ });
+});
+$("rounds").lastElementChild.click();
+
+tabs("grades",["轻松","标准","挑战"],id=>{
+ const rows=$("timeRows");rows.replaceChildren();let lowest=Infinity,gate=0;
+ for(const [key,m,t,passed] of cup200.timed){
+  const allowed=Math.round(t*[1.22,1,.94][id]),margin=allowed-passed;
+  if(margin<lowest){lowest=margin;gate=key}
+  const tr=document.createElement("tr");if(margin<0)tr.className="late";
+  for(const label of [(m/1000).toFixed(2)+" km",passed.toFixed(2)+" s",allowed+" s",null,margin.toFixed(2)+" s"]){
+   const td=document.createElement("td");if(label===null){
+    const bar=document.createElement('span'),f=document.createElement('i');td.className="fill";
+    f.style.width=Math.min(100,passed/allowed*100)+"%";if(margin<0)f.style.background="#ffc984";bar.append(f);td.append(bar);
+   }else td.textContent=label;
+   tr.append(td);
+  }
+  rows.append(tr);
+ }
+ $("margin").textContent=(lowest>=0?"五门通过":"超出限时")+"　/　第 "+gate+" 门余量最少，"+lowest.toFixed(2)+" 秒";
+});
+$("grades").children[1].click();
+</script></html>

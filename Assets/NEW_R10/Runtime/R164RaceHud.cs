@@ -250,7 +250,7 @@ namespace VRRacing.Desktop
             int key=race.Stage+8*R170Weather.Mode+(race.Finished?40:0)+(race.Practising?80:0);
             if(titleState!=key){
                 titleState=key;
-                string leg=R198Desert.Active?"绯红沙海":race.Finished?"抵达终点":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
+                string leg=R198Desert.Active?R200Event.Title:race.Finished?"抵达终点":"0"+(race.Stage+1)+" "+R164Race.StageName(race.Stage);
                 title.text=leg+"   ·   "+R170Weather.Name+(race.Practising&&!free?"   ·   练习":"");
             }
             timer.text=free?(race.Progress*.001f).ToString("F2",CultureInfo.InvariantCulture)+" km":
@@ -330,7 +330,7 @@ namespace VRRacing.Desktop
                 untilPart=shownPart>0?Time.unscaledTime+3.2f:0;
             }
             bool split=timed&&shownPart>0&&shownPart<7&&Time.unscaledTime<untilPart;
-            bool trial=show&&!R199SandRace.Racing&&R197Ghost.Enabled&&
+            bool trial=show&&!R200Event.Timed&&!R199SandRace.Racing&&R197Ghost.Enabled&&
                 (timed&&r.EventMode==1||R196Practice.Active&&!R195Session.Recovered);
             bool extra=split||trial;
             if(reference.enabled!=extra)reference.enabled=extra;
@@ -424,6 +424,33 @@ namespace VRRacing.Desktop
                         safety.text=!R197Ghost.Enabled?"影子隐藏    仍记录本段轨迹":
                             R197Ghost.HasGhost?"同步目标    "+Stamp(R197Ghost.BestTime):"完成一段即可生成影子";
                     else safety.text=waiting?"暂停菜单可复位或返回展厅":"";
+                    if(R200Event.Kind>0){
+                        var mode=R200Event.Kind;
+                        if(R200Event.Timed){
+                            rank.text="限时";
+                            timer.text=Stamp(R200Event.Remaining);
+                            distance.text="门 "+Mathf.Min(5,R200Event.Checks+1)+" / 5";
+                        }
+                        if(!waiting&&race.Started){
+                            string raceHint;
+                            if(mode==1){
+                                raceHint="第 "+R200Event.LapNumber+" / "+R200Event.Laps+" 圈    距计圈线 "+Mathf.Max(0,Mathf.RoundToInt(R200Event.Next-race.Progress))+" m";
+                            }else if(mode==2){
+                                raceHint=R199SandRace.Remaining<=2?"决胜冲刺    先冲线获胜":
+                                    "剩 "+R199SandRace.Remaining+" 辆    淘汰倒数 "+Mathf.CeilToInt(Mathf.Max(0,R199SandRace.GateGap))+" m";
+                            }else if(mode==3){
+                                float gap=R199SandRace.TargetGap;
+                                raceHint="目标 "+R198Drivers.Name(R199SandRace.Target)+"    "+(gap>0?"落后 ":"领先 ")+Mathf.Abs(gap).ToString("0.0")+" m";
+                            }else raceHint="距"+(R200Event.Checks==4?"终点":"计时门")+" "+Mathf.Max(0,Mathf.RoundToInt(R200Event.Next-race.Progress))+" m    已用 "+Stamp(race.Elapsed);
+                            bool danger=mode==2&&R199SandRace.Rank==R199SandRace.Remaining;
+                            line.text=message??(danger?"末位    距淘汰线 "+Mathf.CeilToInt(R199SandRace.GateGap)+" m":raceHint);
+                            line.color=message!=null||danger||(mode==4&&R200Event.Remaining<=6)?Gold:White;
+                            choices.text=safety.text="";
+                        }else if(R200Event.Timed){
+                            line.text=race.CountingDown?"保持油门，等待绿灯":"踩油门开始倒计时";
+                            safety.text="逐门增加时间    余量可累积";choices.text="限时穿越    5 座计时门";
+                        }
+                    }
                     bar.sizeDelta=new Vector2(336*Mathf.InverseLerp(R196Practice.StartMetres,R196Practice.EndMetres,R164Course.PlayerMetres),3);
                 }
                 return;

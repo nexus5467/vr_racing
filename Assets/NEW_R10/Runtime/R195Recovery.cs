@@ -48,6 +48,14 @@ namespace VRRacing.Desktop
 
         // Single load recreates the race, car controllers and timing gates.
         // Dispatch the same selection and additive loading path as quick boarding.
+        // NEW R14.60. A timeout or an elimination can settle the race in
+        // the middle of a recovery fade. There will be no more driving ticks.
+        internal void EndRun200(){
+            if(loading||Seeking||fadeTime<=0)return;
+            fadeTime=0;moved=false;overturned=stranded=dropped=0;
+            if(cover)cover.Cover(0);
+            if(R195Session.Testing)Debug.Log("R200 pending recovery cancelled at result");
+        }
         public bool Reload(bool toShowroom){
             var finish=R164Finish.Current;
             if(Busy || (finish&&finish.Loading) || R148Drive.Starting)return false;

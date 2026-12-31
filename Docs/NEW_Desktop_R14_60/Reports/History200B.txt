@@ -1,0 +1,101 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot History200B testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+R195 PAGE Grid car=1 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True history custom car and time trial
+R195 PAGE Guide car=1 mode=1 vr=False
+JOURNEY check=True history first grid guide
+R170 ENTER seconds=8.364 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R197 GHOST grid leg=-1 slot=1 weather=1 best=-1.000 playback=0 backup=False shell=0
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.011 sinceBoard=9.381
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.612 sinceBoard=9.984
+R148 ignition t=0.915
+R148 ready slot=1 engine=True rpm=700 t=3.940
+JOURNEY check=True history observer 0
+JOURNEY check=True history green 0
+R195 PAGE Pause car=1 mode=1 vr=False
+JOURNEY check=True Escape Pause received=Pause
+JOURNEY check=True history interruption checkpoint 0
+R195 PAGE Restart car=1 mode=1 vr=False
+JOURNEY check=True Enter Restart received=Restart
+R170 ENTER seconds=0.000 resources=0 read=0
+R195 RELOAD scene=RaceTest_NewTrack_2500 car=1 mode=1 configured=True
+R198 HISTORY status=Retry mode=1 course=-1 stage=0 slot=1 seconds=1.022 saved=True
+R164 grid owned by full-course race or solo mode
+R197 GHOST grid leg=-1 slot=1 weather=1 best=-1.000 playback=0 backup=False shell=0
+R170 STREAM scene=Bridge_Standalone ignition=False clock=3.940 sinceBoard=0.748
+R170 STREAM scene=Ocean_Tunnel_Track ignition=False clock=3.940 sinceBoard=1.442
+JOURNEY check=True history observer 1
+JOURNEY check=True history green 1
+R195 PAGE Pause car=1 mode=1 vr=False
+JOURNEY check=True Escape Pause received=Pause
+JOURNEY check=True history interruption checkpoint 1
+R195 PAGE Leave car=1 mode=1 vr=False
+JOURNEY check=True Enter Leave received=Leave
+R195 RELOAD scene=NEW_R147_Showroom car=1 mode=1 configured=False
+R198 HISTORY status=Leave mode=1 course=-1 stage=0 slot=1 seconds=1.023 saved=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=1 car=1 vr=False page=Home
+R195 PAGE Home car=1 mode=1 vr=False
+JOURNEY check=True history return and count
+JOURNEY check=True history stored both reasons and settings
+R195 PAGE Career car=1 mode=1 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE History car=1 mode=1 vr=False
+JOURNEY check=True Enter History received=History
+R195 PAGE Detail car=1 mode=1 vr=False
+JOURNEY check=True Enter Detail received=Detail
+JOURNEY check=True Enter Detail received=Detail
+JOURNEY check=True history favourite
+R195 PAGE History car=1 mode=1 vr=False
+JOURNEY check=True Enter History received=History
+JOURNEY check=True history archive
+R195 PAGE Career car=1 mode=1 vr=False
+JOURNEY check=True Escape Career received=Career
+R195 PAGE History car=1 mode=1 vr=False
+JOURNEY check=True Enter History received=History
+R195 PAGE Detail car=1 mode=1 vr=False
+JOURNEY check=True Enter Detail received=Detail
+R195 PAGE History car=1 mode=1 vr=False
+JOURNEY check=True Enter History received=History
+JOURNEY check=True history restore and favourite retained
+R195 PAGE Career car=1 mode=1 vr=False
+JOURNEY check=True Escape Career received=Career
+R195 PAGE History car=1 mode=1 vr=False
+JOURNEY check=True Enter History received=History
+R195 PAGE Records car=1 mode=1 vr=False
+JOURNEY check=True Enter Records received=Records
+R195 PAGE RecordChange car=1 mode=1 vr=False
+JOURNEY check=True Enter RecordChange received=RecordChange
+R195 PAGE Records car=1 mode=1 vr=False
+JOURNEY check=True Enter Records received=Records
+JOURNEY check=True history confirm defaults to cancel
+R195 PAGE RecordChange car=1 mode=1 vr=False
+JOURNEY check=True Enter RecordChange received=RecordChange
+R195 PAGE Records car=1 mode=1 vr=False
+JOURNEY check=True Enter Records received=Records
+JOURNEY check=True history soft reset protects original
+R195 PAGE RecordChange car=1 mode=1 vr=False
+JOURNEY check=True Enter RecordChange received=RecordChange
+R195 PAGE Records car=1 mode=1 vr=False
+JOURNEY check=True Enter Records received=Records
+JOURNEY check=True history PB and split restore
+R195 PAGE History car=1 mode=1 vr=False
+JOURNEY check=True Escape History received=History
+R195 PAGE Career car=1 mode=1 vr=False
+JOURNEY check=True Escape Career received=Career
+R195 PAGE History car=1 mode=1 vr=False
+JOURNEY check=True Enter History received=History
+R195 PAGE Detail car=1 mode=1 vr=False
+JOURNEY check=True Enter Detail received=Detail
+R195 PAGE Grid car=1 mode=1 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True history replay setup
+JOURNEY complete=True assertions=47 failed=0 time=27.78

@@ -17,7 +17,8 @@ namespace VRRacing.Desktop
             public int regular,version=1,car,mode,field,weather,level,contact,stage,course,position,passes,passed,task;
             public int points,chain,clean,lane;
             public float elapsed,station,high;
-            public float[] splits;
+            public float[] splits,marks;
+            public int kind,laps;
             public string history,season,sand;
             public bool career,recovered,alternate,consumed;
             public long utc;
@@ -36,6 +37,7 @@ namespace VRRacing.Desktop
                     splits==null||splits.Length!=7||lane< -1||lane>1||
                     string.IsNullOrEmpty(history)||history.Length>72||Path.GetFileName(history)!=history||
                     !history.EndsWith(".json",StringComparison.Ordinal))return false;
+                if(!R200Event.Valid(kind,laps,field,course,elapsed,station,marks,level,false))return false;
                 float total=0;
                 for(int i=0;i<7;i++){
                     if(course==-1&&i<stage){if(!(splits[i]>=0))return false;total+=splits[i];}
@@ -49,7 +51,7 @@ namespace VRRacing.Desktop
                 }
                 return true;
             }
-            public string Track=>course==-2?"绯红沙海":R164Race.StageName(stage);
+            public string Track=>course==-2?R200Event.Name(kind):R164Race.StageName(stage);
         }
         [Serializable] internal sealed class Pack {public float distance,offset;public int lane;public bool right;}
         static string FilePath=>string.IsNullOrEmpty(R199Profiles.Root)?null:Path.Combine(R199Profiles.Root,"resume199.json");
@@ -110,6 +112,7 @@ namespace VRRacing.Desktop
                 passes=race.Passes,passed=race.Passed,points=race.DriftScore,chain=race.DriftChain,
                 high=race.High199,clean=race.CleanDrifts,task=R196Career.Selected,
                 recovered=S.Recovered||(!P.Active&&race.Practising),season=R199Season.Token,
+                kind=R200Event.Kind,laps=R200Event.Laps,marks=R200Event.Snapshot(),
                 sand=R198Desert.Active?R199SandRace.Snapshot():"",splits=new float[7]
             };
             if(x.mode==0){
@@ -129,7 +132,7 @@ namespace VRRacing.Desktop
             if(x==null||!x.Valid())return false;
             S.EndPractice();S.Car=x.car;S.Field=x.field==1?8:x.field;S.Mode=x.course==-1?x.mode:x.regular;S.Weather=x.weather;S.Contact=x.contact;S.Difficulty=x.level;
             S.Configured=true;S.Recovered=false;
-            if(x.course==-2){R198Desert.Select(x.field);if(!R199SandRace.Restore(x.sand))return false;}
+            if(x.course==-2){R198Desert.Select(x.field,x.kind,x.laps);if(!R199SandRace.Restore(x.sand))return false;}
             else if(x.course>=0)S.BeginPractice(x.course);
             if(!string.IsNullOrEmpty(x.season)&&!R199Season.Restore(x.season))return false;
             R198Campaign.Active=x.career;

@@ -19,8 +19,8 @@ namespace VRRacing.Desktop
     [DefaultExecutionOrder(-1920)]
     public sealed partial class R195Menu:MonoBehaviour
     {
-        enum Page { Off, Home, Cars, Grid, Guide, Career, Pause, Results, Restart, Leave, Exit, Tracks, Options, Display, Tasks, Badges, Stats, Waiting, Segment, Warp, Transfer, Times, Setup, Calibration, History, Detail, Records, RecordChange, Campaign, Library, Lineup, Podium, Profiles, DriverName, BackupConfirm, Season, SeasonTable, SeasonCup, Suspend, Continue, Restoring, Lost }
-        enum ActionId { Start,Gallery,Help,Records,Exit,Select,Car,Next,Go,Prev,Mode,Field,Contact,Level,Weather,Back,Drive,Resume,Restart,Reset,Leave,Yes,No,Show,Report,Routes,Choose,Options,Tab,Edit,Default,Apply,Keep,Undo,Map,Station,Power,Tasks,Pick,Disable,Badges,Stats,Vehicle,Retry,Ghost,Jump,JumpHere,Times,Group,Bind,Device,Assist,Calibrate,Angle,Centre,Pedals,SaveSetup,DoneCal,AutoRange,Devices,History,HistoryStep,HistoryChoice,Campaign,RaceCareer,BadgePage,Library,MusicStep,Lineup,Podium,Opacity,Profiles,ProfileOp,Season,SandField,LoadProgress,SaveProgress,Stow,ReturnRoad,DropProgress }
+        enum Page { Off, Home, Cars, Grid, Guide, Career, Pause, Results, Restart, Leave, Exit, Tracks, Options, Display, Tasks, Badges, Stats, Waiting, Segment, Warp, Transfer, Times, Setup, Calibration, History, Detail, Records, RecordChange, Campaign, Library, Lineup, Podium, Profiles, DriverName, BackupConfirm, Season, SeasonTable, SeasonCup, Suspend, Continue, Restoring, Lost, Events }
+        enum ActionId { Start,Gallery,Help,Records,Exit,Select,Car,Next,Go,Prev,Mode,Field,Contact,Level,Weather,Back,Drive,Resume,Restart,Reset,Leave,Yes,No,Show,Report,Routes,Choose,Options,Tab,Edit,Default,Apply,Keep,Undo,Map,Station,Power,Tasks,Pick,Disable,Badges,Stats,Vehicle,Retry,Ghost,Jump,JumpHere,Times,Group,Bind,Device,Assist,Calibrate,Angle,Centre,Pedals,SaveSetup,DoneCal,AutoRange,Devices,History,HistoryStep,HistoryChoice,Campaign,RaceCareer,BadgePage,Library,MusicStep,Lineup,Podium,Opacity,Profiles,ProfileOp,Season,SandField,LoadProgress,SaveProgress,Stow,ReturnRoad,DropProgress,Events,EnterEvent,LapCount }
         static readonly string[] WeatherNames={"干地","微雨","大雨","动态天气","城市雨夜"};
         static readonly string[] Rule={
             "与对手一起跑完全程，率先冲线。",
@@ -132,7 +132,11 @@ namespace VRRacing.Desktop
                 case Page.History:case Page.Detail:case Page.Records:case Page.RecordChange:HistoryCancel();break;
                 case Page.Campaign:Switch(Page.Career,4);break;
                 case Page.Cars:Save();if(R198Campaign.Active){R198Campaign.Active=false;Switch(Page.Campaign);}
-                    else if(P.Active){int n=R198Desert.Active?8:P.Stage+1;S.EndPractice();Switch(Page.Tracks,n);}else Switch(Page.Home);break;
+                    else if(P.Active){
+                        int kind=R200Event.Kind,n=R198Desert.Active?9:P.Stage+1;
+                        S.EndPractice();if(kind!=0)Switch(Page.Events,kind-1);else Switch(Page.Tracks,n);
+                    }else Switch(Page.Home);break;
+                case Page.Events:S.EndPractice();Switch(Page.Tracks,8);break;
                 case Page.Tracks:S.EndPractice();Switch(Page.Home,1);break;
                 case Page.Display:DisplayDecision(false);break;
                 case Page.Options:W.Cancel();K.Cancel();Switch(hall?Page.Home:Page.Pause,4);break;
@@ -149,6 +153,7 @@ namespace VRRacing.Desktop
         void Change(ActionId what,int delta){
             if(ProfileAction199(what,buttons[focus].value,delta)||SeasonLock199(what)||DeviceAction198(what,delta))return;
             switch(what){
+                case ActionId.LapCount:R200Event.SetLaps(5-R200Event.Laps);break;
                 case ActionId.SandField:R199SandRace.Cycle(delta);break;
                 case ActionId.BadgePage:FlipBadges198();break;
                 case ActionId.HistoryStep:HistoryUse(what,buttons[focus].value,delta);return;
@@ -205,6 +210,8 @@ namespace VRRacing.Desktop
                     Switch(Page.Cars);break;
                 case ActionId.Start:R198Campaign.Active=false;S.EndPractice();Switch(Page.Cars);break;
                 case ActionId.Routes:Switch(Page.Tracks);break;
+                case ActionId.Events:Switch(Page.Events);break;
+                case ActionId.EnterEvent:R198Desert.Select(key==4?1:4,key);Switch(Page.Cars);break;
                 case ActionId.Choose:if(key==0)S.EndPractice();else if(key==8)R198Desert.Select();else S.BeginPractice(key-1);Switch(Page.Cars);break;
                 case ActionId.Retry:Travel(false);break;
                 case ActionId.Jump:quickWarp=false;Switch(Page.Warp);break;
@@ -263,6 +270,14 @@ namespace VRRacing.Desktop
             Fire(a,buttons[index].value);
         }
         void TrackRun(){
+            if(P.Completed&&R199Season.Sand){
+                if(!sent){sent=true;J.FinishSand200(race);S.RecordSand200(race);}
+                bool updated=R199SandRace.Resolve();
+                TickSeason199();
+                if(!resultsShown){resultsShown=true;Switch(Page.Results);}
+                else if(updated&&page==Page.Results)Paint();
+                return;
+            }
             TickSeason199();
             if(R199Resume.Pending){
                 if(R199Resume.Failed){if(page!=Page.Lost)Switch(Page.Lost);return;}

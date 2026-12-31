@@ -45,7 +45,7 @@ namespace VRRacing.Desktop
             for(int i=0;i<count;i++)if(buttons[i].rect.Contains(point))return i;
             return -1;
         }
-        bool PreviewSelection=>page==Page.Warp||page==Page.Tracks||page==Page.Tasks||page==Page.Options;
+        bool PreviewSelection=>page==Page.Events||page==Page.Warp||page==Page.Tracks||page==Page.Tasks||page==Page.Options;
         static readonly string[] Tips={
             "沿店铺前的路标转向，出城前对准传送门。",
             "弯前完成制动，过弯心再逐步加油。",
@@ -55,8 +55,8 @@ namespace VRRacing.Desktop
             "沿发光路标选左或右支路，两条路线都会汇合。",
             "提前选定浮岛路线，飞跃前回正方向，落地再转向。"
         };
-        internal static string RouteTitle=>R198Desert.Active?"独立赛道    /    绯红沙海":P.Active?"分段练习    /    "+R164Race.StageName(P.Stage):"七段全程    /    "+R195Event.ModeName(S.Mode);
-        internal static string Tip=>R198Desert.Active?DesertTip:Tips[P.Active?P.Stage:0];
+        internal static string RouteTitle=>R198Desert.Active?"独立赛道    /    "+R200Event.Title:P.Active?"分段练习    /    "+R164Race.StageName(P.Stage):"七段全程    /    "+R195Event.ModeName(S.Mode);
+        internal static string Tip=>R200Event.Kind>0?EventTips[R200Event.Kind-1]:R198Desert.Active?DesertTip:Tips[P.Active?P.Stage:0];
         static string LengthText(int n)=>((P.EndFor(n)-P.StartFor(n))*.001f).ToString("0.00")+" km";
         void Options(){
             if(tab==4){WheelBindings();return;}
@@ -117,7 +117,7 @@ namespace VRRacing.Desktop
             const int steps=80;
             Vector2 min=Vector2.one*float.MaxValue,max=Vector2.one*float.MinValue;
             for(int i=0;i<=steps;i++){
-                if(n==7){var pt=R198Desert.Preview(i/(float)steps);outline[i]=pt;min=Vector2.Min(min,pt);max=Vector2.Max(max,pt);continue;}
+                if(n>=7){var pt=n==8?R200Circuit.Preview(i/(float)steps):R198Desert.Preview(i/(float)steps);outline[i]=pt;min=Vector2.Min(min,pt);max=Vector2.Max(max,pt);continue;}
                 int offset=4+20*Mathf.RoundToInt(Mathf.Lerp(P.StartFor(n),P.EndFor(n),i/(float)steps)*.5f);
                 var p=new Vector2(System.BitConverter.ToSingle(route,offset),-System.BitConverter.ToSingle(route,offset+8));
                 outline[i]=p;min=Vector2.Min(min,p);max=Vector2.Max(max,p);
@@ -140,12 +140,23 @@ namespace VRRacing.Desktop
         readonly Vector2[] outline=new Vector2[81];
         const string DesertTip="穿过沙丘与峡谷，在遗迹前减速，沿盐湖冲刺。";
         void Tracks(){
-            Head("COURSE    /    07 + 01","赛道选择");
-            ButtonAt("七段全程",ActionId.Choose,76,250,558,54,"22.09 km");
-            for(int i=0;i<7;i++)ButtonAt(R164Race.StageName(i),ActionId.Choose,76,309+59*i,558,54,LengthText(i),false,i+1);
-            ButtonAt("绯红沙海",ActionId.Choose,76,722,558,54,"5.20 km",false,8);
+            Head("COURSE    /    RACE SELECT","赛道选择");
+            ButtonAt("七段全程",ActionId.Choose,76,248,558,49,"22.09 km");
+            for(int i=0;i<7;i++)ButtonAt(R164Race.StageName(i),ActionId.Choose,76,301+53*i,558,49,LengthText(i),false,i+1);
+            ButtonAt("特别赛事",ActionId.Events,76,672,558,49,"四种新赛制");
+            ButtonAt("绯红沙海",ActionId.Choose,76,725,558,49,"5.20 km",false,8);
             int stage=Mathf.Clamp(focus-1,-1,7);
             Q(681,254,834,522,Plate);Q(681,254,834,4,Mint);
+            if(focus==8){
+                T("SPECIAL EVENTS    /    04",725,276,723,45,21,Mint,true);
+                T("赤湾环线与沙海挑战",724,318,731,65,36,Chalk,true);
+                for(int i=0;i<4;i++){
+                    T("0"+(i+1),725,406+76*i,84,65,22,Mint,true);
+                    T(EventNames[i],818,406+76*i,392,65,26,Chalk,true);
+                    T(i==3?"单人计时":"4 / 6 / 8 车",1200,406+76*i,256,65,22,Pale,false,R);
+                }
+                return;
+            }
             T(stage==7?"独立路线    /    竞速与计时":stage<0?"全程    /    四种模式":"分段练习    /    0"+(stage+1),725,276,723,45,21,Mint,true);
             T(stage==7?"绯红沙海    5.20 km":stage<0?"城市出发，驶向浮空岛":R164Race.StageName(stage)+"    "+LengthText(stage),724,318,731,65,36,Chalk,true);
             if(stage>=0){

@@ -33,7 +33,7 @@ namespace VRRacing.Desktop
             return R164Course.Start(section)+offset;
         }
         public static float EndFor(int section){
-            if(R198Desert.Active&&section==1)return R198Desert.FinishAt;
+            if(R198Desert.Active&&section==1)return R200Event.EndAt;
             if((uint)section>=6)return R164Course.Finish;
             float buffer=section==0?22:section==5?50:0;
             return R164Course.End(section)-buffer;

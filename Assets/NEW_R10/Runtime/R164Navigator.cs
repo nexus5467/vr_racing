@@ -119,7 +119,16 @@ namespace VRRacing.Desktop
             recoveryPending=false;
             float min=float.MaxValue,s=PlayerMetres;
             int i=Index(s);
-            if(resetHere){
+            if(R198Desert.Active&&R200Event.Circuit&&sampled&&PlayerStage==1){
+                // NEW R14.60. Identical coordinates exist once per lap. Search
+                // only around the last earned station, including after a recovery:
+                // PlacePractice already seeds the intended lap on a reset/restore.
+                // A jump or off-track shortcut never grants a lap by projection.
+                if(resetHere||!Relocated){
+                    Scan(p,Mathf.Max(starts[1],i-21),Mathf.Min(starts[2]-1,i+22),ref min,ref s);
+                    if(min>24*24||Mathf.Abs(s-PlayerMetres)>38)s=PlayerMetres;
+                }
+            }else if(resetHere){
                 int first=starts[PlayerStage],lastPoint=PlayerStage==6?N-1:starts[PlayerStage+1]-1;
                 Scan(p,first,lastPoint,ref min,ref s);
             }else if(!sampled||Relocated){

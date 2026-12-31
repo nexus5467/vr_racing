@@ -94,6 +94,13 @@ namespace VRRacing.Desktop
                 Failed=Restored=false;
             }catch(Exception e){Failed=true;Debug.LogWarning("R195 career save "+e.GetType().Name);}
         }
+        internal static void RecordSand200(R164Race r){
+            if(!Configured||!r||!R199Season.Sand||!R196Practice.Completed||Recovered||r.CompletedStages!=1)return;
+            int p=R199SandRace.Rank;
+            Finishes++;if(p==1)Wins++;
+            LastCar=Car;LastPosition=p;LastMode=0;
+            LastSeconds=r.Elapsed;LastPoints=0;Save();
+        }
         internal static void Record(R164Race r){
             if(!Configured||!r||!r.Finished||r.Practising||Recovered||Mode==3||r.CompletedStages!=7)return;
             Finishes++;if(Mode==0&&r.Position==1)Wins++;

@@ -35,7 +35,7 @@ namespace VRRacing.Desktop
                 ButtonAt("返回展厅",ActionId.Back,76,700,500,74);return;
             }
             if(!stow&&x==null)return;
-            string road=stow?(R198Desert.Active?"绯红沙海":R164Race.StageName(race.Stage)):x.Track;
+            string road=stow?(R198Desert.Active?R200Event.Title:R164Race.StageName(race.Stage)):x.Track;
             bool desert=stow?R198Desert.Active:x.course==-2;
             bool waiting=page==Page.Restoring;
             Head("CHECKPOINT    /    "+R199Profiles.Name,stow?"保存并离开比赛":waiting?"正在恢复赛道":"继续比赛");

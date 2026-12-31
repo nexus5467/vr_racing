@@ -341,7 +341,7 @@ namespace VRRacing.Desktop
 
         void Awake(){
             Init();
-            R196Practice.ResetRun();
+            R196Practice.ResetRun();R200Event.Begin();
             ConfiguredRace=R195Session.Configured||R196Practice.Active;
             EventMode=R196Practice.Active?3:ConfiguredRace?Mathf.Clamp(R195Session.Mode,0,3):0;
             Practising=R196Practice.Active;
@@ -527,7 +527,7 @@ namespace VRRacing.Desktop
             }
             var control=driver.CarControl;
             if(control!=null&&control.Acceleration>.045f){
-                if(EventMode==3&&!R199SandRace.Racing){Go();return;}
+                if(EventMode==3&&!R199SandRace.Racing&&!R200Event.Timed){Go();return;}
                 remaining=Countdown=3;
                 noticeTime=0;
                 if(gate){gate.Arm(driver);gate.Lock();}
@@ -554,7 +554,7 @@ namespace VRRacing.Desktop
                 }
                 run=new DriftRun{points=d.points,completed=d.clean,best=d.chain,high=Mathf.Max(d.high,Progress)};
                 quiet=1.5f;green=.92f;Notify("已继续比赛",1.8f);
-                if(EventMode!=3||R199SandRace.Racing)cues?.Play(0);
+                if(EventMode!=3||R199SandRace.Racing||R200Event.Timed)cues?.Play(0);
                 return;
             }
             if(gate)gate.Release();
@@ -567,7 +567,7 @@ namespace VRRacing.Desktop
             confirmed=candidate=Position;
             clock=0;
             quiet=.65f;
-            if(R196Practice.Active){if(R199SandRace.Racing){green=.92f;cues?.Play(0);}Notify(R198Desert.Active?(R199SandRace.Racing?"绯红沙海    竞速":"绯红沙海    计时"):StageName(R196Practice.Stage)+"    分段练习",1.3f);return;}
+            if(R196Practice.Active){if(R199SandRace.Racing||R200Event.Timed){green=.92f;cues?.Play(0);}Notify(R198Desert.Active?(R200Event.Kind>0?R200Event.Title:R199SandRace.Racing?"绯红沙海    竞速":"绯红沙海    计时"):StageName(R196Practice.Stage)+"    分段练习",1.3f);return;}
             if(EventMode==3){Notify("自由驾驶    享受旅途",1.3f);return;}
             Notify(Practising?"练习    不写入纪录":"发车",1.3f);
             if(!Practising){green=.92f;cues?.Play(0);}
@@ -679,6 +679,13 @@ namespace VRRacing.Desktop
         }
         // Practice uses the usual input interlock and simulation clock. Do
         // not enter the full-race finish, standings, record or garage flows.
+        void EndLeg200(){
+            if(R195Recovery.Current)R195Recovery.Current.EndRun200();
+            splits[Stage]=Elapsed;CompletedStages=1;
+            cues?.Play(4);
+            if(gate){gate.Arm(driver);gate.Lock();}
+            R196Practice.Complete(Elapsed);
+        }
         void PracticeTick(float dt,bool xr){
             green-=dt;
             Stage=R196Practice.Stage;
@@ -695,20 +702,24 @@ namespace VRRacing.Desktop
                 Elapsed=(float)clock;
                 Progress=R164Course.PlayerMetres;
                 float end=R196Practice.EndMetres;
-                if(!R164Course.Relocated&&lastProgress<end&&Progress>=end){
-                    float fraction=Mathf.InverseLerp(lastProgress,Progress,end);
-                    Elapsed=Mathf.Lerp(previous,Elapsed,fraction);
-                    Progress=end;
-                    splits[Stage]=Elapsed;
-                    CompletedStages=1;
-                    cues?.Play(4);
-                    if(gate){gate.Arm(driver);gate.Lock();}
+                bool cut=R200Event.Advance(previous,Elapsed,lastProgress,Progress,out float at);
+                if(R200Event.Expired){
+                    Progress=Mathf.Lerp(lastProgress,Progress,Mathf.InverseLerp(previous,Elapsed,at));
+                    Elapsed=at;EndLeg200();
+                }else if(!R164Course.Relocated&&lastProgress<end&&Progress>=end&&R200Event.Checks==R200Event.Sections){
+                    Elapsed=Mathf.Lerp(previous,Elapsed,Mathf.InverseLerp(lastProgress,Progress,end));
+                    Progress=end;CompletedStages=1;
                     if(R199SandRace.Racing)R199SandRace.Tick(this,driver,xr);
-                    R196Practice.Complete(Elapsed);
+                    EndLeg200();
+                }else if(cut){
+                    Notify((R200Event.Circuit?"完成第 "+R200Event.Checks+" 圈":"通过计时门 "+R200Event.Checks)+"    "+R164RaceHud.Stamp(R200Event.Split(R200Event.Checks-1)),1.8f);
                 }
                 lastProgress=Progress;
             }
-            if(R199SandRace.Racing&&!R196Practice.Completed)R199SandRace.Tick(this,driver,xr);
+            if(R199SandRace.Racing&&!R196Practice.Completed){
+                R199SandRace.Tick(this,driver,xr);
+                if(Started&&R199SandRace.PlayerOut)EndLeg200();
+            }
             justLaunched=false;
             if(R196Practice.Completed)hud?.Hide();
             else if(hud!=null)hud.Tick(this,driver,xr);

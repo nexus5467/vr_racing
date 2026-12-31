@@ -108,7 +108,7 @@ namespace VRRacing.Desktop
             current=null;loadedSetting=false;opacity=-1;previewPath=null;
         }
         public static void Bind(R164Race owner){
-            if(!owner||!S.Enabled||R199SandRace.Racing)return;
+            if(!owner||!S.Enabled||R199SandRace.Racing||R200Event.Timed)return;
             if(P.Active?owner.EventMode!=3:owner.EventMode!=1)return;
             if(!owner.TryGetComponent<R197Ghost>(out var component))
                 component=owner.gameObject.AddComponent<R197Ghost>();

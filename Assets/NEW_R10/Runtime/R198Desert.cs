@@ -14,7 +14,10 @@ namespace VRRacing.Desktop
         public static string Sector(float m)=>m<1400?"落日沙丘":m<2900?"丹霞峡谷":m<3800?"风蚀遗迹":"暮光盐湖";
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetState(){Active=false;}
-        public static void Select(int cars=1){R195Session.BeginPractice(1);Active=true;R199SandRace.Select(cars);}
+        public static void Select(int cars=1,int kind=0,int laps=3){
+            R195Session.BeginPractice(1);Active=true;
+            R200Event.Select(kind,laps);R199SandRace.Select(cars);
+        }
         static float Heading(float s){
             float a=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1200,1520,s));
             float b=Mathf.SmoothStep(0,1,Mathf.InverseLerp(2650,3070,s));
@@ -43,19 +46,21 @@ namespace VRRacing.Desktop
         static Vector3[] outline;
         internal static void Build(Vector3[] points,float[] limits,float[] slopes){
             if(!Active)return;
-            var path=Path();
-            for(int i=0;i<path.Length;i++){
+            bool circuit=R200Event.Circuit;
+            var path=circuit?R200Circuit.Populate(points,limits,slopes):Path();
+            if(!circuit)for(int i=0;i<path.Length;i++){
                 int k=612+i;
                 points[k]=path[i];slopes[k]=0;limits[k]=Speed(i*2-16);
             }
-            var go=new GameObject("Crimson Dunes • 5.2 km");
+            var go=new GameObject(circuit?"Red Bay • 1.70 km":"Crimson Dunes • 5.2 km");
             var scene=SceneManager.CreateScene("Desert_Crimson_Track");
             SceneManager.MoveGameObjectToScene(go,scene);
             var track=go.AddComponent<R198Desert>();
-            track.Make(path);
+            track.Make(path,circuit);
             R199SandRace.Create(go);
             Physics.SyncTransforms();
-            Debug.Log("R198 DESERT ready length=5200 sectors=4 chunks="+track.meshes.Count);
+            if(circuit)Debug.Log($"R200 CIRCUIT laps={R200Event.Laps} length={R200Circuit.Lap} chunks={track.meshes.Count/2}");
+            else Debug.Log("R198 DESERT ready length=5200 sectors=4 chunks="+track.meshes.Count);
         }
 
         Material road;
@@ -83,6 +88,31 @@ namespace VRRacing.Desktop
             Face(l-f,l-f+u,l+f+u,l+f,top);Face(r-f,r+f,r+f+u,r-f+u,top);
             Face(l-f+u,r-f+u,r+f+u,l+f+u,top);
         }
+        // NEW R14.60. Paint the same crossing plane used for timing, even
+        // when the event spacing is not an integer number of road samples.
+        // Markers share the chunk mesh. No colliders or per-frame draw setup.
+        void EventLine(int i){
+            bool timed=R200Event.Timed;
+            if(!timed&&R200Event.Kind!=2)return;
+            int count=timed?4:R199SandRace.Cars-2;
+            for(int k=0;k<count;k++){
+                float offset=timed?R200Event.Station(k)-StartAt:Length*(k+1)/(count+1);
+                float key=(offset+16)*.5f;
+                if(Mathf.FloorToInt(key)!=i)continue;
+                float u=key-i;
+                Vector3 Along(float x,float h)=>Vector3.Lerp(At(i,x,h),At(i+1,x,h),u);
+                Vector3 f=(path[i+1]-path[i]).normalized;
+                uint tint=timed?0x6affdau:0xff5937u;
+                var l=Along(-9.22f,.036f);var r=Along(9.22f,.036f);
+                Face(l-f*.15f,l+f*.15f,r+f*.15f,r-f*.15f,tint);
+                for(int side=-1;side<=1;side+=2){
+                    Post(i,side*10.46f,.38f,.46f,1.06f,6.7f,0x1c2c40,tint);
+                    Post(i,side*10.46f,.4f,.49f,3.86f,6.32f,tint,0xfffbdb);
+                    Post(i,side*9.31f,1.56f,.45f,6.24f,6.66f,tint,0xfffbdb);
+                    for(int n=0;n<=k;n++)Post(i,side*10.46f,.4f,.49f,1.32f+n*.37f,1.49f+n*.37f,tint,tint);
+                }
+            }
+        }
         void Ridge(int i,int side,int row){
             var s=i*2-16;
             float x=row==0?12:row==1?28:row==2?62:130;
@@ -100,12 +130,67 @@ namespace VRRacing.Desktop
             Face(At(i,x*side,H(i,row)),At(next,x*side,H(next,row)),
                 At(next,end*side,H(next,row+1)),At(i,end*side,H(i,row+1)),col);
         }
-        void Make(Vector3[] p){
+        // Sample the infield lake and outer berms once per eight metres.
+        // Radial expansion keeps the distant rock rim off the opposite straight.
+        void Bay(int i){
+            int j=Mathf.Min(i+4,R200Circuit.Count);
+            Vector3 centre=(path[0]+path[R200Circuit.Count/2])*.5f;
+            centre.y=129;
+            Vector3 Inner(int k){
+                Vector3 edge=Vector3.Lerp(At(k,12,-.12f),centre,.18f);
+                edge.y=centre.y;
+                return edge;
+            }
+            Vector3 Dune(int k,int band){
+                float t=2*Mathf.PI*(k%R200Circuit.Count)/R200Circuit.Count;
+                float n=Mathf.PerlinNoise(4*band+5+3.2f*Mathf.Cos(t),5+3.2f*Mathf.Sin(t));
+                var v=At(k,-12,-.12f);
+                if(band==1)return v-rights[k]*22+Vector3.up*(1+12*n);
+                float distance=band==2?79:band==3?175:360;
+                v+=Vector3.ProjectOnPlane(v-centre,Vector3.up).normalized*distance;
+                v.y+=n*(band==2?33:band==3?62:120);
+                return v;
+            }
+            var a=Inner(i);var b=Inner(j);
+            Face(At(i,12,-.12f),At(j,12,-.12f),b,a,0xdca476);
+            int n=verts.Count;
+            verts.Add(a);verts.Add(b);verts.Add(centre);
+            for(int p=0;p<3;p++)colours.Add(C(0x4da8a7));
+            tris.Add(n);tris.Add(n+1);tris.Add(n+2);
+            var lo=At(i,-12,-.12f);var hi=At(j,-12,-.12f);
+            for(int k=1;k<=4;k++){
+                a=Dune(i,k);b=Dune(j,k);
+                Face(lo,hi,b,a,k==1?0xd58959u:k==2?0xc26844u:k==3?0xb15132u:0x883c2cu);
+                lo=a;hi=b;
+            }
+        }
+        void CircuitLandmarks(int i,System.Random rng){
+            if(i%4==0)Bay(i);
+            if((i>=126&&i<264||i>=500&&i<574)&&i%9==0){
+                float h=rng.Next(15,42),x=-rng.Next(23,33);
+                Post(i,x,6,7,-2,h*.7f,0x8c4133,0xd48e53);
+                Post(i,x,5,6,h*.7f,h*.76f,0xeeae69,0xcd7048);
+                Post(i,x,4,5,h*.76f,h,0xb5563d,0xea9953);
+            }
+            if(i>=330&&i<470&&i%18==0){
+                Post(i,-15,1.4f,2,-1,10,0x7f4834,0xe3a46f);
+                Post(i,-15,2,2.2f,9,10,0xd57d55,0xffd17e);
+            }
+            if(i==0||i==290||i==565){
+                for(int side=-1;side<=1;side+=2)Post(i,11*side,.8f,1,0,10,0x692c24,0xeab16e);
+                Post(i,0,12,1,9,10.6f,0x792e27,0xe3a868);
+                Post(i,0,10,1.04f,9.45f,9.82f,i==0?0x6dffdfu:0xffcf7cu,0xffffff);
+            }
+            if(i<2)for(int x=-10;x<10;x++)Strip(i,x,x+1,.025f,.025f,((x+i)&1)==0?0xfcf7e9u:0x15151du);
+        }
+        void Make(Vector3[] p,bool circuit){
             path=p;rights=new Vector3[p.Length];road=new Material(Resources.Load<Shader>("R198Dunes"));
             for(int i=0;i<p.Length;i++)rights[i]=Vector3.Cross(Vector3.up,p[Mathf.Min(i+1,p.Length-1)]-p[Mathf.Max(i-1,0)]).normalized;
+            if(circuit)rights[0]=rights[R200Circuit.Count]=Vector3.Cross(Vector3.up,p[1]-p[R200Circuit.Count-1]).normalized;
             var rng=new System.Random(198);
-            for(int start=0;start<2700;start+=120){
-                int stop=Mathf.Min(start+120,2700);
+            int segments=circuit?R200Circuit.Count:2700;
+            for(int start=0;start<segments;start+=120){
+                int stop=Mathf.Min(start+120,segments);
                 verts.Clear();tris.Clear();colours.Clear();
                 for(int i=start;i<stop;i++){
                     Strip(i,-10,10,0,0,0x393842);
@@ -119,8 +204,9 @@ namespace VRRacing.Desktop
                         Strip(i,side*9.2f,side*9.38f,.02f,.02f,0xfff3d3);
                         Strip(i,side*9.98f,side*12,1.15f,1.15f,(i/4)%2==0?0xffd896u:0xb65334u);
                         Strip(i,side*12,side*12,1.15f,-.14f,0xac613d);
-                        if(i%4==0)for(int k=0;k<4;k++)Ridge(i,side,k);
+                        if(!circuit&&i%4==0)for(int k=0;k<4;k++)Ridge(i,side,k);
                         if(i%10==0)Post(i,side*10.65f,.12f,.12f,1.15f,1.78f,0xffc26c,0xffeeac);
+                        if(circuit)continue;
                         float m=i*2-16;
                         if(m>1400&&m<=2900&&i%8==0){
                             float h=6+rng.Next(9,34);
@@ -135,6 +221,8 @@ namespace VRRacing.Desktop
                         }
                         if(m>3800&&i%18==0)Post(i,side*13,.23f,.35f,0,3,0x73eaff,0xffdf99);
                     }
+                    if(circuit){CircuitLandmarks(i,rng);continue;}
+                    EventLine(i);
                     if(i==8||i==708||i==1458||i==1908||i==2608||(i>1458&&i<1908&&i%69==0)){
                         Post(i,-11,.8f,1,0,10,0x783c2d,0xd78248);
                         Post(i,11,.8f,1,0,10,0x783c2d,0xd78248);
