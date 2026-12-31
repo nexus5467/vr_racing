@@ -1,0 +1,108 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot FullJump202C testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True mode=0
+R195 PAGE Guide car=0 mode=0 vr=False
+JOURNEY check=True first run guide
+R170 ENTER seconds=6.748 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.022 sinceBoard=7.857
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.731 sinceBoard=8.569
+R148 ignition t=0.918
+R148 ready slot=0 engine=True rpm=700 t=3.943
+JOURNEY check=True grid slot=0 mode=0
+JOURNEY check=True applied field=8 weather=0
+JOURNEY check=True opponents
+JOURNEY check=True atomic profile
+JOURNEY check=True formal warp locked
+JOURNEY ROAD stage=0 at=8 v=0.0 step=0 practice=False
+R202 RECORD field=8 slot=0 course=-1 kind=0 resume=False previous=0 offset=0.000
+JOURNEY check=True city map active
+JOURNEY ROAD stage=0 at=1096 v=11.1 step=1500 practice=False
+JOURNEY ROAD stage=1 at=2246 v=34.3 step=3000 practice=False
+JOURNEY ROAD stage=1 at=4806 v=34.3 step=4500 practice=False
+JOURNEY ROAD stage=2 at=1502 v=30.0 step=6000 practice=False
+JOURNEY ROAD stage=4 at=530 v=48.6 step=7500 practice=False
+JOURNEY ROAD stage=5 at=1288 v=39.2 step=9000 practice=False
+JOURNEY ROAD stage=5 at=4192 v=38.8 step=10500 practice=False
+JOURNEY ROAD stage=6 at=2538 v=40.7 step=12000 practice=False
+R198 HISTORY status=Finish mode=0 course=-1 stage=6 slot=0 seconds=632.352 saved=True
+R202 COMPLETE saved=True frames=12649 field=8 seconds=632.352 marks=16 partial=False
+R202 MARK type=0 at=0.000
+R202 MARK type=1 at=3.850
+R202 MARK type=1 at=46.450
+R202 MARK type=1 at=51.350
+R202 MARK type=1 at=78.700
+R202 MARK type=1 at=166.400
+R202 MARK type=1 at=181.150
+R202 MARK type=1 at=198.100
+R202 MARK type=1 at=219.000
+R202 MARK type=1 at=269.250
+R202 MARK type=1 at=293.950
+R202 MARK type=1 at=307.800
+R202 MARK type=1 at=329.550
+R202 MARK type=4 at=421.050
+R202 MARK type=3 at=625.900
+R202 MARK type=5 at=632.352
+R195 PAGE Results car=0 mode=0 vr=False
+JOURNEY check=True seven finish locked
+JOURNEY check=True start finish cues
+JOURNEY check=True saved finishes=1 practice=False points=0
+JOURNEY check=True car stats 1 22.00043 km 176.6565 kmh
+JOURNEY check=True career and badge 七段远征  已完成    新成就  初次冲线、一路超越
+R195 PAGE Times car=0 mode=0 vr=False
+JOURNEY check=True Enter Times received=Times
+R195 PAGE Results car=0 mode=0 vr=False
+JOURNEY check=True Escape Results received=Results
+JOURNEY check=True right ramp jump
+JOURNEY check=True tape ready field 8
+R202 VIEW open cars=8 stereo=False surfaces=30 wheels=4 dials=1
+R195 PAGE Film car=0 mode=0 vr=False
+R202 WATCH open grid=8 duration=632.352 frames=12649 marks=16 fromHall=False
+JOURNEY check=True Enter Film received=Film
+JOURNEY check=True Space Film received=Film
+JOURNEY check=True pause freezes world and recording
+JOURNEY check=True 5s seek
+JOURNEY DIAL kmh=47.15 rpm=0.490 gear=1 t=5.228
+JOURNEY check=True instruments moving
+JOURNEY check=True switch driver
+JOURNEY check=True all seats wrap
+JOURNEY check=True slow motion plays
+JOURNEY check=True highlight restart
+JOURNEY check=True stage camera 0 actual 0 t=8.999998
+JOURNEY check=True stage camera 1 actual 1 t=92
+JOURNEY check=True stage camera 2 actual 2 t=259
+JOURNEY check=True stage camera 3 actual 3 t=342
+JOURNEY check=True stage camera 4 actual 4 t=373
+JOURNEY check=True stage camera 5 actual 5 t=446
+JOURNEY check=True stage camera 6 actual 6 t=565
+JOURNEY check=True all recorded stages 127
+JOURNEY check=True flight highlight from actual ramp
+JOURNEY check=True clamp end
+JOURNEY check=True play again
+R195 PAGE Results car=0 mode=0 vr=False
+JOURNEY check=True correct return Results
+JOURNEY check=True view released no duplicate results
+JOURNEY CINEMA origin=Results seats=8 stages=127 wallet=8400 records=1
+JOURNEY RESULT mode=0 slot=0 time=632.35 field=8 position=4 valid=True practiced=False best=True points=0
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=0 configured=False
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True returned to menu
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Badges car=0 mode=0 vr=False
+JOURNEY check=True Enter Badges received=Badges
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Escape Career received=Career
+R195 PAGE Stats car=0 mode=0 vr=False
+JOURNEY check=True Enter Stats received=Stats
+JOURNEY complete=True assertions=47 failed=0 time=35.97

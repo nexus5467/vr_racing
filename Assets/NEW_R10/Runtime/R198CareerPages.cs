@@ -58,7 +58,7 @@ namespace VRRacing.Desktop
             for(int tier=1;tier<=League.MaxLevel;tier++){
                 for(int slot=0;slot<J.CarCount;slot++){
                     if(League.UnlockLevel(slot)!=tier)continue;
-                    bool ready=tier<=level;
+                    bool ready=tier<=level||slot==3&&R202Finale.Cleared;
                     int x=76+(n%3)*307,y=262+(n/3)*105;
                     n++;
                     Q(x,y,292,95,ready?Sub:Plate);

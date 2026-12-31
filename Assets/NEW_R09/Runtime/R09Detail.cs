@@ -258,6 +258,12 @@ namespace VRRacing.Desktop
             }
             bool night=audioDirector.Zone==R09Zone.Summit||audioDirector.Zone==R09Zone.Harbour;
             var p=view.ActiveCamera.transform.position;
+            // NEW R14.62. Feed the existing distance table from the replay
+            // lens, independent of the parked car and the tracked headset.
+            if(R202View.Eye){
+                p=R202View.Eye.transform.position;
+                night=!R202Tape.Sand&&R202View.Stage==6;
+            }
             // The finale owns its meshes. Distance pruning here concerns only
             // earlier zones, already hidden or outside the viewing distance.
             // Leave 'last' on the previous road and force a pass when returning.

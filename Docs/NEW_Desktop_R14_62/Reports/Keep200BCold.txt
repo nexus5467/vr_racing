@@ -1,0 +1,46 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot Keep200BCold testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True isolated circuit resume
+JOURNEY check=True circuit ticket on restart 4
+R195 PAGE Continue car=0 mode=0 vr=False
+JOURNEY check=True Enter Continue received=Continue
+R170 ENTER seconds=6.672 resources=6 read=402474772
+R199 SAND cars=4 models=3 restored=True clock=61.900
+R200 CIRCUIT laps=3 length=1700 chunks=8
+R195 PAGE Restoring car=0 mode=3 vr=False
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.011 sinceBoard=7.790
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.781 sinceBoard=8.564
+R148 ignition t=0.942
+R148 ready slot=0 engine=True rpm=700 t=3.949
+R196 PRACTICE ready stage=1 start=1240.00 actual=3362.98 end=6340.00
+JOURNEY check=True staged circuit with correct field 4
+JOURNEY check=True vehicle projection and all saved sand AI states unchanged
+JOURNEY ROAD stage=1 at=2138 v=0.1 step=0 practice=True
+R199 CONTINUE stage=1 at=3362.98 clock=61.900
+JOURNEY check=True resume clock 61.9 previous 61.9
+R202 RECORD field=4 slot=0 course=-2 kind=1 resume=True previous=1239 offset=0.000
+R200 GATE kind=1 gate=2 m=4640.00 at=100.065 split=49.247
+JOURNEY ROAD stage=1 at=4624 v=36.2 step=1500 practice=True
+R200 GATE kind=1 gate=3 m=6340.00 at=147.420 split=47.354
+R201 GRID kind=1 field=4 level=1 protected=False attacks=0 defenses=0 playerHits=0 rivalHits=0 returns=0 peak=0.000
+R199 SAND finish P=4 time=147.420 finishers=4 passes=0
+R196 PRACTICE complete stage=1 actual=6341.38 end=6340.00 seconds=147.420
+R198 HISTORY status=Finish mode=0 course=-2 stage=1 slot=0 seconds=147.420 saved=True
+R202 COMPLETE saved=True frames=2950 field=4 seconds=147.420 marks=3 partial=False
+R202 MARK type=0 at=0.000
+R202 MARK type=8 at=61.900
+R202 MARK type=5 at=147.420
+R195 PAGE Segment car=0 mode=3 vr=False
+JOURNEY check=True one restored history entry, finish 147.4195
+JOURNEY check=True resumed lap countdown, standings and history
+JOURNEY check=True lap restart order 1 / 1 / 137.903
+JOURNEY check=True lap restart order 2 / 0 / 137.9257
+JOURNEY check=True lap restart order 3 / 2 / 140.5227
+JOURNEY check=True lap restart order 4 / -1 / 147.4195
+JOURNEY KEEP laps=3 first=50.818 kept=50.818 saved=61.900 resumedAt=3362.98 total=147.420 place=4
+JOURNEY complete=True assertions=13 failed=0 time=15.92

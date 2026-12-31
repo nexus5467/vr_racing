@@ -607,6 +607,28 @@ namespace VRRacing.Desktop
             if(Chase&&includePlayer&&player-state.rivals[Target].station>1.5f)state.caught=true;
         }
         static Vector3 Asphalt(float m,float lane)=>C.Point(m)+C.Right(m)*lane;
+        // NEW R14.62. Capture the same orientation as Draw even while distance
+        // culling disables the visible shell. No transform writes from recording.
+        internal static bool ReplayPose202(int id,out Vector3 pos,out Quaternion rot,out float station){
+            pos=Vector3.zero;rot=Quaternion.identity;station=Start;
+            if(!current||current.state==null||(uint)id>=current.state.rivals.Length)return false;
+            var a=current.state.rivals[id];
+            if(a.outPlace!=0)return false;
+            station=a.station+(a.finish>=0?(current.state.elapsed-a.finish)*a.speed:0);
+            if(station>=End+125)return false;
+            var shell=current.models[id];
+            if(shell&&shell.gameObject.activeSelf){
+                pos=shell.transform.position;rot=shell.transform.rotation;
+            }else{
+                pos=Asphalt(station,a.lane);
+                var dir=(Asphalt(station+3,a.lane)-Asphalt(station-3,a.lane)).normalized;
+                float yaw=Mathf.Clamp((a.steer+.84f*a.shove)/Mathf.Max(28,a.speed),-.122f,.122f);
+                var forward=dir+C.Right(station)*yaw;
+                if(forward.sqrMagnitude<.001f)return false;
+                rot=Quaternion.LookRotation(forward,Vector3.up);
+            }
+            return true;
+        }
         void Draw(Vector3 eye){
             for(int i=0;i<state.rivals.Length;i++){
                 R163Models model=models[i];

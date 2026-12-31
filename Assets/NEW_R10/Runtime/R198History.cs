@@ -21,6 +21,7 @@ namespace VRRacing.Desktop
             public long utc;
             public string id;
             public int car,weather,mode,field,level,contact,course;
+            public bool finale;
             public bool career,favourite,archived,recovered,best;
             public Outcome outcome;
             public int kind,laps;
@@ -180,7 +181,7 @@ namespace VRRacing.Desktop
                 string file=R199Resume.Data.history,path=Path.Combine(folder,file);
                 current=Read(path,file)??Read(path+".bak",file);
                 if(current!=null){
-                    current.outcome=Outcome.Interrupted;indexed=false;return;
+                    R202Finale.Engaged=current.finale;current.outcome=Outcome.Interrupted;indexed=false;return;
                 }
             }
             current=new Entry{
@@ -189,7 +190,7 @@ namespace VRRacing.Desktop
                 kind=R200Event.Kind,laps=R200Event.Laps,
                 field=R200Event.Timed?1:R199SandRace.Racing?R199SandRace.Cars:race.EventMode==0?R164Race.FieldSize:S.Field,level=R164Race.Difficulty,contact=R164Race.ContactLevel,
                 course=R198Desert.Active?-2:P.Active?P.Stage:-1,
-                career=R198Campaign.Active,previous=race.PreviousBest,parts=new float[7]
+                finale=R202Finale.Engaged,career=R198Campaign.Active,previous=race.PreviousBest,parts=new float[7]
             };
             // Re-index on the next visit rather than retaining an old open-event view.
             indexed=false;
@@ -212,7 +213,7 @@ namespace VRRacing.Desktop
             }
             current.outcome=reason;
             settled=Save(current);
-            if(settled)R201Bank.Settle(current);
+            if(settled){R201Bank.Settle(current);R202Finale.Depart(current);}
             indexed=false;
             if(S.Testing)Debug.Log($"R198 HISTORY status={reason} mode={current.mode} course={current.course} stage={current.stage} slot={current.car} seconds={current.seconds:F3} saved={settled}");
         }

@@ -219,7 +219,7 @@ namespace VRRacing.Desktop
         const int Magic=0x39445352,Limit=8*1024*1024;
         static readonly string[] Groups={"Ghosts","Splits","History"};
         static readonly string[] Profiles={"career-v1.json","progress-v1.json","progress-v2.json",DriverFile,RecordsFile,
-            "resume199.json","season199.json",R201Bank.FileName};
+            "resume199.json","season199.json",R201Bank.FileName,"race202.bin","pending202.bin"};
         static bool Owned(string name){
             if(name.EndsWith(".bak",StringComparison.Ordinal))name=name.Substring(0,name.Length-4);
             if(Array.IndexOf(Profiles,name)>=0)return true;

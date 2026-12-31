@@ -124,6 +124,7 @@ namespace VRRacing.Desktop
             if(!x.Valid()){Issue="当前赛段无法保存，请驶至下一个安全位置";return false;}
             if(!Write(x)){Issue="无法写入续赛档，比赛仍暂停";return false;}
             Saved=x;Stowing=true;Issue="";
+            R202Tape.Suspend(race,x);
             Debug.Log($"R199 SAVED car={x.car} course={x.course} field={x.field} stage={x.stage} at={x.station:F2} clock={x.elapsed:F3}");
             return true;
         }

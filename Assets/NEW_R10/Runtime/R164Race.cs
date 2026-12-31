@@ -511,7 +511,7 @@ namespace VRRacing.Desktop
                     if(!simulate||change)HoldContactLevel(change,Mathf.Min(Time.unscaledDeltaTime,.1f));
                 }
             }
-            if(Started||R148Drive.Starting||!R164Course.Ready||!initialised||AudioListener.pause||R197Warp.Busy)return;
+            if(R202Replay.Pending||R202Replay.Active||Started||R148Drive.Starting||!R164Course.Ready||!initialised||AudioListener.pause||R197Warp.Busy)return;
             if(R199Resume.Pending){
                 if(!R199Resume.ReadyToDrive(driver.CarControl!=null?driver.CarControl.Acceleration:0))return;
             }else if(R196Practice.Active){
@@ -725,6 +725,7 @@ namespace VRRacing.Desktop
             else if(hud!=null)hud.Tick(this,driver,xr);
         }
         void LateUpdate(){
+            if(R202Replay.Active){hud?.Hide();return;}
             if(!roster||!roster.CurrentCar||!R164Course.Ready){hud?.Hide();return;}
             ChooseCar(roster.CurrentCar);
             bool xr=simulate||(view&&view.XrActive);

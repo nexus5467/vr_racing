@@ -164,7 +164,7 @@ namespace VRRacing.Desktop
             T(hall?"港湾车展":R199Season.Active?"锦标赛":R198Desert.Active?R200Event.Title:P.Active?"分段练习":R195Event.ModeName(S.Mode),337,35,180,42,20,Pale);
             string a=S.Failed||J.Failed||R201Bank.Failed||R199Profiles.Failed?"存档未写入":S.Restored?"已从备份恢复":S.Finishes+" 次完赛";
             Q(1170,32,365,50,Void,0,Plate);
-            T(a+"     /     "+(xr?"VR":"PC")+"    14.61",1150,34,361,44,18,S.Failed?Sand:Pale,true,R);
+            T(a+"     /     "+(xr?"VR":"PC")+"    14.62",1150,34,361,44,18,S.Failed?Sand:Pale,true,R);
             Q(68,94,1464,1,Line);
         }
         void KeysRow(){
@@ -207,6 +207,7 @@ namespace VRRacing.Desktop
             ButtonAt("设置中心",ActionId.Options,76,595,496,60);
             ButtonAt("驾驶指南",ActionId.Help,76,661,496,60);
             ButtonAt("退出游戏",ActionId.Exit,76,727,496,60);
+            ButtonAt("赛事回放",ActionId.Cinema,1000,367,519,68,R202Tape.Ready?TimeText(R202Tape.Duration):"观赛室",false,-1);
             ButtonAt("我的车库",ActionId.Garage,1000,288,519,68,Credits201(R201Bank.Balance));
             ButtonAt("车手档案",ActionId.Profiles,1000,130,519,68,R199Profiles.Name);
             if(R199Resume.Saved!=null)ButtonAt("继续比赛",ActionId.LoadProgress,1000,209,519,68,R199Resume.Saved.Track);
@@ -229,7 +230,7 @@ namespace VRRacing.Desktop
             T(R198Campaign.Active?"左右切换自有车辆":W.Connected?"拨片选车    "+W.Value(5)+" 改装":"左右切换车辆",987,773,500,38,18,Pale,false,C);
         }
         void Grid(){
-            Head("02   /   02       "+R147Showroom.Names[S.Car],R199Season.Active?R199Season.Title:"赛前设置");
+            Head("02   /   02       "+R147Showroom.Names[S.Car],R199Season.Active?R199Season.Title:finalGrid202?"冠军决战":"赛前设置");
             ButtonAt(xr?"前往车门":"上车出发",ActionId.Drive,76,709,548,77);
             if(P.Active){PracticeGrid();return;}
             ButtonAt("比赛模式",ActionId.Mode,76,270,548,67,R198Campaign.Active?"生涯竞速":R195Event.ModeName(S.Mode),!R198Campaign.Active);
@@ -314,6 +315,7 @@ namespace VRRacing.Desktop
             ButtonAt("生涯  Lv."+R198Campaign.Level,ActionId.Campaign,1048,716,231,72);
             ButtonAt("返回主菜单",ActionId.Back,1291,716,231,72);
             ButtonAt("我的车库",ActionId.Garage,980,152,541,71,Credits201(R201Bank.Balance));
+            ButtonAt("荣誉室",ActionId.Finale,627,152,332,71,"决战");
         }
         void Pause(){
             Head("PAUSED    /    "+(P.Active?"分段练习":R195Event.ModeName(S.Mode)),"已暂停");
@@ -378,6 +380,7 @@ namespace VRRacing.Desktop
                 ButtonAt("再来一局",ActionId.Restart,816,700,343,78);
                 ButtonAt(hud&&hud.Showing?"回到驾驶位":"展示车辆",ActionId.Show,1186,700,332,78);
                 if(multi)ButtonAt("领奖台",ActionId.Podium,1100,148,423,72);
+                if(R202Finale.FinishedNow)ButtonAt("通关仪式",ActionId.Finale,730,148,350,72,null,false,5);
                 return;
             }
             ButtonAt("返回展厅",ActionId.Leave,76,700,425,78);
@@ -396,7 +399,9 @@ namespace VRRacing.Desktop
         void Paint(){
             boxes=labels=count=worldCount=0;
             bool preview=hall&&(page==Page.Workshop||page==Page.Home||page==Page.Cars||page==Page.Grid);
-            if(preview&&!xr){
+            if(filmScreen202)filmScreen202.gameObject.SetActive(false);
+            if(page==Page.Film){FilmPanel202();}
+            else if(preview&&!xr){
                 Q(-1600,-960,1600,2820,Dark);
                 Q(0,-960,508,2820,new Color32(5,15,25,252),0,new Color32(5,15,25,235));
                 Q(508,-960,490,2820,new Color32(5,15,25,235),0,Void);
@@ -407,8 +412,11 @@ namespace VRRacing.Desktop
                 if(xr)Q(0,0,1600,900,new Color32(5,15,24,241));
                 else Q(-1600,-900,4800,2700,new Color32(5,15,24,223));
             }
-            Rail();
+            if(page!=Page.Film)Rail();
             switch(page){
+                case Page.Honours:case Page.FinalBrief:case Page.Credits:case Page.Goals:case Page.Trophies:Paint202Career();break;
+                case Page.Reel:case Page.Screening:ReelPanel202();break;
+                case Page.Film:break;
                 case Page.Home:Home();break;
                 case Page.Garage:Garage201();break;
                 case Page.Workshop:Workshop201();break;
@@ -443,7 +451,10 @@ namespace VRRacing.Desktop
                 case Page.Results:Report();break;
                 default:Dialog();break;
             }
-            if(page!=Page.Waiting&&page!=Page.Transfer&&page!=Page.Restoring)KeysRow();
+            if((page==Page.Results||page==Page.Segment)&&R202Tape.Ready&&R202Tape.ThisRace&&
+                !medals200&&(!R199Season.Active||R199Season.Counted||R199Season.Invalid))
+                ButtonAt("赛事回放",ActionId.Cinema,604,24,393,61,TimeText(R202Tape.Duration),false,-1);
+            if(page!=Page.Film&&page!=Page.Waiting&&page!=Page.Transfer&&page!=Page.Restoring)KeysRow();
             for(int i=worldCount;i<plates.Count;i++)plates[i].gameObject.SetActive(false);
             for(int i=boxes;i<quads.Count;i++)quads[i].gameObject.SetActive(false);
             for(int i=labels;i<text.Count;i++)text[i].gameObject.SetActive(false);

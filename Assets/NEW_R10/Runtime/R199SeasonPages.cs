@@ -167,6 +167,7 @@ namespace VRRacing.Desktop
             else SeasonButton199("返回展厅",StopSeason,76,451);
             SeasonButton199("积分榜",TableSeason,546,444);
             ButtonAt(hall?"返回赛季":"返回结算",ActionId.Back,1010,711,505,73);
+            ButtonAt("荣誉室",ActionId.Finale,608,19,370,66,"赛季奖励");
         }
         void SandMedalsPage200(){
             Head("ROUND    /    "+Cup.Title,"本站领奖台");

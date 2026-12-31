@@ -25,7 +25,7 @@ namespace VRRacing.Desktop
             Quaternion space=mounted.transform.rotation*Quaternion.Inverse(direction);
             Ray ray=new Ray(mounted.transform.position+space*(hp-eye),space*(hq*Vector3.forward));
             index=Pointed(ray,out point);
-            if(index<0){
+            if(index<0&&!(page==Page.Film&&OnBar202(point))){
                 if(dot)dot.gameObject.SetActive(false);
                 return true;
             }

@@ -13,7 +13,7 @@ namespace VRRacing.Desktop
         Page garageFrom201;
         int return201,part201,level201,bill201,award201;
         static string Credits201(int n)=>n.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)+" CR";
-        static bool Open201(int slot)=>League.UnlockLevel(slot)<=League.Level;
+        static bool Open201(int slot)=>League.UnlockLevel(slot)<=League.Level||slot==3&&R202Finale.Cleared;
         static string Stock201(int n)=>n==0?"原厂":"第 "+n+" 级";
         static bool Locked201=>R199Resume.Saved!=null&&R199Resume.Saved.car==S.Car;
         static string Kit201(int slot){

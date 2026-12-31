@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR Racing · R14.62 观赛室</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px;color-scheme:dark}
+body{background:radial-gradient(ellipse 94% 480px at 80px -80px,#173340,transparent),#08131c;color:#f2f5f6;font:16px/1.65 'Microsoft YaHei UI',sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main{width:min(1180px,92vw);margin:auto;padding-bottom:40px}nav,header,.row,.tabs,.pair,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}nav{min-height:82px;border-bottom:1px solid #294552;gap:15px}a{color:#83edd5;text-decoration:none}a:hover{text-decoration:underline}
+nav i{font:italic 900 23px Arial}nav i:before{content:"///";display:inline-block;letter-spacing:1px;font-size:29px;color:#7af7d8;margin-right:12px}nav a{margin-left:20px;color:#c8dce4;font-size:14px}
+header{padding:45px 0 34px}h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5.1vw,68px);line-height:1.27;letter-spacing:-2px}h2{font-size:clamp(26px,2.6vw,39px);margin-bottom:2px;line-height:1.5}h3{font-size:23px}small,.eyebrow{color:#77eccf;font-size:13px;font-weight:700;letter-spacing:2px}
+p,figcaption{color:#b1c7d1}header p{max-width:485px}section{margin-top:46px;padding-top:36px;border-top:1px solid #28404b}
+figure{margin:0}figure>a{display:block;background:#101f2c;border-radius:9px;overflow:hidden}img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:contain}figcaption{display:flex;justify-content:space-between;gap:15px;padding:13px 0 3px;font-size:15px}figcaption a{flex-shrink:0}
+button,select,input{font:inherit;background:#102632;padding:9px 15px;color:#eef6fb;border:1px solid #315061;border-radius:5px}
+button,select{cursor:pointer}button{font-size:15px}button:hover,select:hover{background:#213f50}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffbb72;outline-offset:2px}
+button[aria-pressed=true]{color:#061a1c;background:#79f0d3;border-color:#79f0d3;font-weight:700}
+.tabs{justify-content:start;gap:8px;margin:16px 0}.tabs button{padding:7px 13px}
+button,input,select{font:inherit;color:inherit;cursor:pointer;accent-color:#79f1d3}
+button,select{padding:8px 16px;background:#102430;border-radius:6px;border:1px solid #345160;font-size:15px}
+button:hover,select:hover{background:#1b3d4b}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbe74;outline-offset:3px}
+button[aria-pressed=true],button.primary{background:#80f2d5;color:#06161a;border-color:#80f2d5;font-weight:700}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:16px}
+.space{border:1px solid #294352;background:#0c1b26;border-radius:10px;padding:19px;min-width:0}
+#radar{width:100%;height:302px;display:block}.tabs{justify-content:flex-start;margin:15px 0;gap:9px}canvas{display:block;width:100%;max-width:100%;touch-action:none}
+#chart{height:78px;cursor:crosshair}.cluster{display:flex;flex-flow:column;justify-content:space-between;gap:13px;border-top:3px solid #80f2d5}
+.cluster b{font-size:39px;font-variant-numeric:tabular-nums;line-height:1.25}
+.cluster label,.note,.row span{font-size:14px;color:#b4c8d2}.cluster label{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.line{border-top:1px solid #28414e;padding-top:12px}.big{color:#77f3d3}.gold{color:#ffb86d}.range{margin:0;width:100%;height:28px}
+.event{display:flex;flex-wrap:wrap;gap:6px;margin-top:15px}.event button{font-size:14px;padding:5px 11px}
+.band{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:22px 0}.band div{padding:20px;background:#112432;color:#aec6d2}.band b{display:block;color:#f0f7f8;font-size:24px}
+#clock{font-size:19px;font-weight:700;font-feature-settings:"tnum"}.speedline{display:flex;align-items:center;gap:9px}
+#under{padding:10px 2px 0;font-size:14px;color:#a2b9c5}
+#links{display:flex;flex-wrap:wrap;gap:14px 28px;margin:18px 0}footer{margin:40px auto;border-top:1px solid #385064;padding-top:20px;color:#9bb3bd;font-size:14px}
+@media(max-width:890px){.wrap{grid-template-columns:1fr}header p{max-width:none}.cluster{display:grid;grid-template-columns:1fr 1fr}.cluster b{font-size:28px}.line{padding-top:6px}.cluster .line:last-child,.cluster label{grid-column:span 2}.band div{padding:11px}.band b{font-size:18px}nav a{margin:0 16px 0 0}nav{padding:14px 0}header{padding:25px 0}.space{padding:13px}}
+@media(max-width:600px){body{font-size:14px}section{margin-top:25px;padding-top:24px}#radar{height:235px}.tabs{gap:6px}button,select{font-size:13px;padding:7px 11px}.event button{font-size:12px}.band{grid-template-columns:1fr}.band b{display:inline-block;margin-right:12px}.band div{padding:8px 12px}figcaption{font-size:13px}#clock{font-size:16px}.cluster label{font-size:13px}.note{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<main>
+<nav><i>VR RACING</i><div><a href="#reel">实跑轨迹</a><a href="#lens">回放镜头</a><a href="#cup">冠军决战</a><a href="#vr">VR</a><a href="#files">资料</a></div></nav>
+<header><div><small>NEW R14.62　/　新做功能</small><h1>冲线之后</h1></div><p>从发车开始跟随任意一名车手，或跳到一次超车、漂移和飞跃。下方使用本轮真实测试存档绘制俯视轨迹。三维画面可在游戏里用五种镜头回看。</p></header>
+<div id="reel">
+<div class="tabs" id="choose"></div>
+<div class="wrap">
+<div class="space">
+ <div class="row"><strong class="big" id="where"></strong><span>俯视轨迹　·　同段车辆</span></div>
+ <canvas id="radar" aria-label="实跑路线和观察对象所在位置"></canvas>
+ <div class="row"><div class="speedline"><button id="play" class="primary">播放</button><select aria-label="倍速" id="rate"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option></select></div><div id="clock"></div></div>
+</div>
+<div class="space cluster">
+ <label>观察对象<select id="who" aria-label="跟随车手"></select></label>
+ <div><small>PLAYER　/　玩家车速</small><div><b class="big" id="speed"></b>　km/h</div></div>
+ <div class="line"><p>挡位　/　转速比</p><strong id="power"></strong></div>
+ <div class="line"><p>当前观察</p><strong id="target"></strong></div>
+ <div class="line"><p>最近的精彩时刻</p><strong id="cue" class="gold"></strong></div>
+</div></div>
+<div class="space" style="margin-top:14px">
+ <div class="row"><span>玩家车速曲线　/　点击或拖动查看</span><span id="samples"></span></div>
+ <canvas id="chart" aria-label="车速曲线与事件时间戳"></canvas>
+ <input class="range" id="scrub" type="range" value="0" min="0" max="1" step=".01" aria-label="回放时间">
+ <div class="event" id="events"></div>
+</div>
+<p id="under">网页按约 4 Hz 抽样，横跨传送门时分段显示。薄荷绿为当前观察对象，琥珀色为玩家。仪表始终显示玩家的车载信号。</p></div>
+<section id="lens"><small>01　/　REPLAY</small><h2>同一场比赛，五个镜头</h2><p>在结算页点「赛事回放」，或重启后从主菜单进入。空格暂停，V 切镜头，Tab 切车，H 收起控制栏。环绕镜头可用鼠标右键和滚轮。</p><div id="shots"></div></section>
+<section id="road"><small>02　/　ROUTE</small><h2>从城市回看到浮岛</h2><p>在固定的游戏时钟下直接跳到各段，检查车辆位置与周围场景是否同步切换。</p><div id="map"></div></section>
+<section id="cup"><small>03　/　FINALE</small><h2>最后一场冠军决战</h2><p>用独立测试档案模拟上一季冠军资格，在游戏内实际跑完八车决战，验证首次夺冠、重启和奖励保留。</p>
+<div class="band"><div><b>赛季总冠军</b>开放冠军决战</div><div><b>七段 · 八车</b>第一名完赛并入库</div><div><b>HYPERCAR</b>首胜纪念车</div></div>
+<div id="honours"></div></section>
+<section id="vr"><small>04　/　XR</small><h2>固定观赛屏</h2><p>菜单射线与单目离屏画面分别验证。模拟 XR 无法替代戴机操作、双眼帧率及实际舒适度测试。</p><div id="stereo"></div></section>
+<section id="files"><small>05　/　QA</small><h2>交付资料</h2><div id="links">
+<a href="快速上手.txt">快速上手</a><a href="README.md">完整报告</a><a href="Reports/Tape202.csv">逐场录制数据</a><a href="Reports/Journey202.csv">功能检查</a><a href="Reports/Race.csv">原赛道回归</a><a href="Reports/City202.csv">桌面帧时间</a><a href="QA/README.md">复核方法</a></div></section>
+<footer><span>VR RACING　 /　 R14.62</span><a href="#">返回顶部 ↑</a></footer>
+</main>
+<script src="Track.js"></script><script src="Gallery.js"></script><script>
+const $=s=>document.getElementById(s);
+const drivers=['玩家','林澈','温岚','顾衡','陈越','程墨','许遥','郁青'];
+const labels=['发车','超车','漂移','飞跃','碰撞','冲线','淘汰','超时','续赛'];
+const places=['城市','盘山','石林','山口','大桥','海底','浮岛'];
+const cars=['812 GTS','V8 Fastback','Electric GT','Hypercar','Pocket Rocket','Rally Hatch','Targa','Track Day','Widebody','PG86','S34','GMS 4×4'];
+let clip,time=0,until=0,watch=0,playing=false,last=0;
+function show(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+(Math.floor(t%60)).toString().padStart(2,'0')+'.'+String(Math.floor(t*10)%10)}
+function tabs(id,names,callback,first=0){
+ let host=document.createElement('div');host.className='tabs';$(id).append(host);
+ names.forEach((s,k)=>{let b=document.createElement('button');b.textContent=s;host.append(b);b.onclick=()=>{
+  for(let m of host.children)m.setAttribute('aria-pressed',String(m===b));callback(k)
+ }});host.children[first].click()
+}
+function album(id){
+ const items=photos202[id],box=document.createElement('figure');
+ box.innerHTML='<a target="_blank" rel="noopener"><img></a><figcaption><span></span><a target="_blank" rel="noopener">原图 ↗</a></figcaption>';
+ tabs(id,items.map(v=>v[1]),i=>{
+  const p=items[i],src='Frames/'+p[0]+'.jpg',im=box.querySelector('img');im.alt=p[1];im.src=src;
+  for(let a of box.querySelectorAll('a'))a.href=src;box.querySelector('span').textContent=p[2]
+ });$(id).append(box)
+}
+function canvas(id){
+ const c=$(id),d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;
+ if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return [g,w,h]
+}
+function draw(){
+ const a=clip.samples;
+ let lo=0,hi=a.length;
+ while(hi-lo>1){let m=(lo+hi)>>1;if(a[m][0]<=time)lo=m;else hi=m}
+ const r=a[lo],b=a[Math.min(lo+1,a.length-1)],u=(time-r[0])/Math.max(.001,b[0]-r[0]);
+ function pos(i){
+  const v=r[4+i],w=b[4+i];
+  if(!v||!w||w[0]!=(v[0]&7)||Math.abs(w[3]-v[3])>60)return v;
+  return v.map((x,j)=>j?x+(w[j]-x)*u:x)
+ }
+ const t=pos(watch),active=t?watch:0,f=t||pos(0),stage=f[0]&7;
+ $('where').textContent=(clip.course==-2?(clip.kind==1?'赤湾环线':'绯红沙海'):places[stage])+'　/　'+drivers[active]+'　'+Math.round(f[3]-(clip.course==-2?1240:0))+' m';
+ $('target').textContent=(t?drivers[watch]:'对手已离场 · 玩家')+' / '+cars[clip.slots[active]];
+ $('speed').textContent=(r[1]+(b[1]-r[1])*u).toFixed(1);
+ $('power').textContent=(r[3]<0?'R':r[3]==0?'N':r[3]+' 挡')+'　/　'+Math.round(r[2])+'%';
+ $('clock').textContent=show(time)+' / '+show(until);$('scrub').value=time;
+ let current=clip.events[0];
+ for(let e of clip.events)if(e[0]<=time)current=e;
+ $('cue').textContent=labels[current[1]]+'　'+show(current[0]);
+ for(let x of $('events').children)x.setAttribute('aria-pressed',String(x.e===current));
+ const [g,w,h]=canvas('radar'),scale=Math.min(w/258,h/192);
+ const x=v=>w*.5+(v[1]-f[1])*scale,y=v=>h*.53-(v[2]-f[2])*scale;
+ g.lineWidth=1;g.strokeStyle='#19313e';g.beginPath();
+ for(let j=w/2%44;j<w;j+=44){g.moveTo(j,0);g.lineTo(j,h)}
+ for(let j=h/2%44;j<h;j+=44){g.moveTo(0,j);g.lineTo(w,j)}
+ g.stroke();
+ g.lineCap='round';g.lineJoin='round';g.beginPath();
+ let previous;
+ for(let m of a){
+  let v=m[4];if(!v||(v[0]&7)!=stage){previous=null;continue}
+  if(!previous||v[0]>=128||Math.hypot(v[1]-previous[1],v[2]-previous[2])>75)g.moveTo(x(v),y(v));else g.lineTo(x(v),y(v));previous=v
+ }
+ g.lineWidth=22*scale;g.strokeStyle='#345668';g.stroke();g.lineWidth=17*scale;g.strokeStyle='#213943';g.stroke();g.setLineDash([5,8]);g.strokeStyle='#90abb4';g.lineWidth=1;g.stroke();g.setLineDash([]);
+ let labelsUsed=[];
+ function car(i){
+  let v=pos(i);if(!v||(v[0]&7)!=stage)return;
+  let px=x(v),py=y(v);
+  if(px<4||px>w-4||py<4||py>h-4)return;
+  let ink=i===active?'#80f3d7':i?'#b4cde4':'#ffbe72';
+  g.beginPath();g.moveTo(px,py);
+  for(let k=lo;k>=0&&k>lo-14;k--){
+   let p=a[k][4+i];if(!p||(p[0]&7)!=stage||Math.abs(p[3]-v[3])>130)break;
+   g.lineTo(x(p),y(p))
+  }
+  g.strokeStyle=ink;g.globalAlpha=i==active?.82:.36;g.lineWidth=i===active?3:2;g.stroke();g.globalAlpha=1;
+  g.beginPath();g.arc(px,py,i===active?7:4,0,Math.PI*2);g.fillStyle=ink;g.fill();g.strokeStyle='#08121b';g.lineWidth=1.5;g.stroke();
+  let west=px>w-98||(px>98&&(i%2===0||i===active));
+  let end=px+(west?-1:1)*(i===active?50:39);
+  let ty=py,found=false;
+  for(let n=0;n<16;n++){
+    ty=py+(n%2?-1:1)*Math.ceil(n/2)*21;
+    if(ty>10&&ty<h-10&&!labelsUsed.some(q=>Math.abs(q[0]-end)<60&&Math.abs(q[1]-ty)<19)){found=true;break}
+  }
+  if(!found)return;
+  labelsUsed.push([end,ty]);g.textAlign=end>px?'left':'right';g.font='bold 13px Microsoft YaHei UI';g.textBaseline='middle';
+  g.strokeStyle=ink;g.globalAlpha=.62;g.beginPath();g.moveTo(px,py);g.lineTo(end,ty);g.lineWidth=1;g.stroke();g.globalAlpha=1;
+  g.lineWidth=4;g.strokeStyle='#0c1b26';g.strokeText(drivers[i],end+(end>px?4:-4),ty);g.fillText(drivers[i],end+(end>px?4:-4),ty)
+ }
+ for(let i=0;i<clip.slots.length;i++)if(active!==i)car(i);car(active);
+ const [c,cw,ch]=canvas('chart');
+ let top=clip.max;
+ c.beginPath();c.moveTo(0,ch);
+ for(let v of a)c.lineTo(v[0]/until*cw,ch-4-(ch-10)*v[1]/top);
+ c.strokeStyle='#6cdec9';c.lineWidth=1.4;c.stroke();c.lineTo(cw,ch);c.fillStyle='#19535466';c.fill();
+ for(let e of clip.events){c.fillStyle='#ffb875';c.fillRect(e[0]/until*(cw-2),1,2,14)}
+ c.fillStyle='#fff';c.fillRect(time/until*(cw-2),0,2,ch)
+}
+function setPlay(state){playing=state;$('play').textContent=playing?'暂停':'播放';last=performance.now()}
+function seek(t){time=Math.max(0,Math.min(t,until));draw()}
+function run(at){
+ if(playing&&at-last>=32){
+  time=Math.min(until,time+Math.min(.15,(at-last)/1000)*parseFloat($('rate').value));last=at;
+  if(time>=until)setPlay(false);draw()
+ }
+ requestAnimationFrame(run)
+}
+$('play').onclick=()=>{if(time>=until)seek(0);setPlay(!playing)};
+$('who').onchange=()=>{watch=Number($('who').value);draw()};
+$('scrub').oninput=e=>seek(Number(e.target.value));
+function pick(e){let a=$('chart').getBoundingClientRect();seek((e.clientX-a.left)*until/a.width)}
+$('chart').onpointerdown=e=>{$('chart').setPointerCapture(e.pointerId);pick(e)};
+$('chart').onpointermove=e=>{if($('chart').hasPointerCapture(e.pointerId))pick(e)};
+function choose(k){
+ clip=tracks202[k];watch=0;setPlay(false);
+ $('who').innerHTML='';clip.slots.forEach((v,i)=>$('who').add(new Option(drivers[i],i)));
+ until=clip.samples.at(-1)[0];$('scrub').max=until;clip.max=Math.max(10,...clip.samples.map(v=>v[1]));
+ $('samples').textContent=clip.slots.length+' 车 · '+clip.events.length+' 个标记';
+ $('events').innerHTML='';
+ for(let e of clip.events){
+  let b=document.createElement('button');b.e=e;b.textContent=labels[e[1]]+' '+show(e[0]);b.onclick=()=>{seek(e[0]);setPlay(false)};$('events').append(b)
+ }
+ seek(Math.min(12,until))
+}
+tabs('choose',tracks202.map(c=>c.name),choose);
+for(let n of ['shots','map','honours','stereo'])album(n);
+addEventListener('resize',draw);requestAnimationFrame(run)
+</script></html>

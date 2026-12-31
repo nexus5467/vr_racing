@@ -1,0 +1,1 @@
+PASS 8064 assertions, 8 synthetic sets, 1/4/6/8 cars, 5 highlight types, v2 speed/RPM/gear, rewind and portal discontinuities, full and partial resume, backup, blocked writes, malformed and oversized inputs, max packet 8356440 bytes

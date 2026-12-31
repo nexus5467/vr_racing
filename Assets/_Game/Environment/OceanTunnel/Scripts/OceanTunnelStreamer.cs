@@ -495,6 +495,15 @@ namespace VRRacing.OceanTunnel
             else _forestFrames++;
         }
 
+        // NEW R14.62. Follow the observer only while inspecting a tape.
+        // Keep the original car and its lamps out of the replay camera.
+        internal void ReplayTarget202(Transform next)
+        {
+            if(player==next)return;
+            if(_hasSnapshot)ExitBiosphereRestore();
+            player=next;
+            if(_proximity&&player)_proximity.Attach(this,player,_underwaterBatches);
+        }
         void LateUpdate()
         {
             if(_roadHeld||VRRacing.Desktop.R164Course.PlayerStage<=2)RoadScan();
@@ -531,15 +540,16 @@ namespace VRRacing.OceanTunnel
             }
 
             // 在车真正俯冲贴近海面（y < 4.5m）时才分帧唤醒深海批次，确保海面上方两侧纯星河海水、零沙滩穿帮
-            if (_loadDone && !_planned && VRRacing.Desktop.R164Course.PlayerStage==5 && alongFromD>280f)
+            int sceneStage=VRRacing.Desktop.R202View.Eye?VRRacing.Desktop.R202View.Stage:VRRacing.Desktop.R164Course.PlayerStage;
+            if (_loadDone && !_planned && sceneStage==5 && alongFromD>280f)
                 PlanWave(false);
             // Gather references on the straight, without changing the state
             // of a single lamp. Capture original settings only at handover.
             if (_loadDone && autoHeadlightsUnderwater && _indexedCar!=player &&
-                VRRacing.Desktop.R164Course.PlayerStage==5 && alongFromD>415f)
+                sceneStage==5 && alongFromD>415f)
                 IndexPlayerLamps();
             double waveGate=0;
-            if (_loadDone && !_staggerStarted && VRRacing.Desktop.R164Course.PlayerStage != 6 && alongFromD > 640f && player.position.y < 4.5f)
+            if (_loadDone && !_staggerStarted && sceneStage != 6 && alongFromD > 640f && player.position.y < 4.5f)
             {
                 waveGate=DiveTrace.Now;
                 var wave=_reservedWave;

@@ -1,0 +1,164 @@
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28a0)
+JOURNEY boot SeriesPair200B testing=True enabled=True
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True initial menu
+JOURNEY check=True season isolated test profile
+R195 PAGE Career car=0 mode=0 vr=False
+JOURNEY check=True Enter Career received=Career
+R195 PAGE Campaign car=0 mode=0 vr=False
+JOURNEY check=True Enter Campaign received=Campaign
+R195 PAGE Season car=0 mode=0 vr=False
+JOURNEY check=True Enter Season received=Season
+JOURNEY check=True season menu load 0
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True season ticket
+R195 PAGE Season car=0 mode=0 vr=False
+JOURNEY check=True Escape Season received=Season
+JOURNEY check=True abandoned car selection can return to ordinary races
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Enter Cars received=Cars
+JOURNEY check=True same round on pregrid retry
+JOURNEY check=True correct route and rules station 1
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True season grid locks 0
+R195 PAGE Cars car=0 mode=0 vr=False
+JOURNEY check=True Escape Cars received=Cars
+R195 PAGE Grid car=0 mode=0 vr=False
+JOURNEY check=True Enter Grid received=Grid
+R195 PAGE Guide car=0 mode=0 vr=False
+JOURNEY check=True season guide
+R170 ENTER seconds=6.769 resources=6 read=402474772
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.011 sinceBoard=8.023
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.823 sinceBoard=8.838
+R148 ignition t=0.915
+R148 ready slot=0 engine=True rpm=700 t=3.949
+JOURNEY check=True championship launch 1
+JOURNEY ROAD stage=0 at=8 v=0.0 step=0 practice=False
+R202 RECORD field=8 slot=0 course=-1 kind=0 resume=False previous=0 offset=0.000
+JOURNEY ROAD stage=0 at=1096 v=11.1 step=1500 practice=False
+JOURNEY ROAD stage=1 at=2246 v=34.3 step=3000 practice=False
+JOURNEY ROAD stage=1 at=4808 v=34.3 step=4500 practice=False
+JOURNEY ROAD stage=2 at=1504 v=30.0 step=6000 practice=False
+JOURNEY ROAD stage=4 at=532 v=48.6 step=7500 practice=False
+JOURNEY ROAD stage=5 at=1290 v=39.2 step=9000 practice=False
+JOURNEY ROAD stage=5 at=4194 v=38.8 step=10500 practice=False
+JOURNEY ROAD stage=6 at=2540 v=40.7 step=12000 practice=False
+R198 HISTORY status=Finish mode=0 course=-1 stage=6 slot=0 seconds=632.153 saved=True
+R202 COMPLETE saved=True frames=12645 field=8 seconds=632.153 marks=12 partial=False
+R202 MARK type=0 at=0.000
+R202 MARK type=1 at=3.800
+R202 MARK type=1 at=24.650
+R202 MARK type=1 at=42.700
+R202 MARK type=1 at=46.150
+R202 MARK type=1 at=52.950
+R202 MARK type=1 at=78.700
+R202 MARK type=1 at=525.800
+R202 MARK type=1 at=533.900
+R202 MARK type=1 at=544.100
+R202 MARK type=1 at=553.500
+R202 MARK type=5 at=632.153
+R199 SEASON season=1 round=1 rank=1 score=25 done=1 saved=True champion=-1 cups=0 kind=-1 calendar=2
+R195 PAGE Results car=0 mode=0 vr=False
+JOURNEY check=True season official result 0 done=1 invalid=False
+JOURNEY check=True season awards 0
+JOURNEY BANK round=1 race=4600 level=2000 chapter=0 season=0 wallet=11600
+JOURNEY check=True no duplicate settlement
+JOURNEY check=True one award for round 0
+JOURNEY check=True station 1 seat 0 total 25
+JOURNEY check=True station 1 seat 2 total 18
+JOURNEY check=True station 1 seat 1 total 15
+JOURNEY check=True station 1 seat 4 total 12
+JOURNEY check=True station 1 seat 6 total 10
+JOURNEY check=True station 1 seat 3 total 8
+JOURNEY check=True station 1 seat 5 total 6
+JOURNEY check=True station 1 seat 7 total 4
+JOURNEY check=True season order 0
+JOURNEY check=True title 1 winner -1
+R195 PAGE SeasonTable car=0 mode=0 vr=False
+JOURNEY check=True Enter SeasonTable received=SeasonTable
+R195 PAGE Results car=0 mode=0 vr=False
+JOURNEY check=True Escape Results received=Results
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=0 configured=False
+R147 showroom ready exhibits=12
+R195 PAGE Cars car=0 mode=3 vr=False
+JOURNEY check=True direct next round 1 actual=Cars
+JOURNEY check=True V8 available to buy but not owned in this round
+JOURNEY check=True correct route and rules station 2
+R195 PAGE Grid car=0 mode=3 vr=False
+JOURNEY check=True Enter Grid received=Grid
+JOURNEY check=True season grid locks 1
+R195 PAGE Cars car=0 mode=3 vr=False
+JOURNEY check=True Escape Cars received=Cars
+R195 PAGE Grid car=0 mode=3 vr=False
+JOURNEY check=True Enter Grid received=Grid
+R170 ENTER seconds=6.691 resources=6 read=402474772
+R199 SAND cars=8 models=7 restored=False clock=0.000
+R198 DESERT ready length=5200 sectors=4 chunks=46
+R195 PAGE Waiting car=0 mode=3 vr=False
+R164 grid owned by full-course race or solo mode
+R170 STREAM scene=Bridge_Standalone ignition=True clock=0.022 sinceBoard=7.521
+R196 PRACTICE ready stage=1 start=1240.00 actual=1240.00 end=6440.00
+R170 STREAM scene=Ocean_Tunnel_Track ignition=True clock=0.664 sinceBoard=8.166
+R148 ignition t=0.917
+R148 ready slot=0 engine=True rpm=700 t=3.940
+JOURNEY check=True championship launch 2
+JOURNEY ROAD stage=1 at=16 v=0.0 step=0 practice=True
+R202 RECORD field=8 slot=0 course=-2 kind=0 resume=False previous=0 offset=0.000
+JOURNEY ROAD stage=1 at=2128 v=20.2 step=1500 practice=True
+JOURNEY ROAD stage=1 at=4012 v=52.6 step=3000 practice=True
+R201 GRID kind=0 field=8 level=0 protected=True attacks=3 defenses=0 playerHits=0 rivalHits=0 returns=0 peak=0.000
+R199 SAND finish P=1 time=168.089 finishers=1 passes=4
+R196 PRACTICE complete stage=1 actual=6440.58 end=6440.00 seconds=168.089
+R198 HISTORY status=Finish mode=0 course=-2 stage=1 slot=0 seconds=168.089 saved=True
+R202 COMPLETE saved=True frames=3363 field=8 seconds=168.089 marks=4 partial=False
+R202 MARK type=0 at=0.000
+R202 MARK type=1 at=8.500
+R202 MARK type=1 at=12.100
+R202 MARK type=5 at=168.089
+R195 PAGE Results car=0 mode=3 vr=False
+R199 SEASON season=1 round=2 rank=1 score=50 done=2 saved=True champion=-1 cups=0 kind=0 calendar=2
+JOURNEY check=True season official result 1 done=2 invalid=False
+JOURNEY check=True season awards 1
+JOURNEY BANK round=2 race=3150 level=3000 chapter=2000 season=0 wallet=19750
+JOURNEY check=True no duplicate settlement
+JOURNEY check=True one award for round 1
+JOURNEY check=True station 2 seat 0 total 50
+JOURNEY check=True station 2 seat 6 total 28
+JOURNEY check=True station 2 seat 1 total 30
+JOURNEY check=True station 2 seat 5 total 18
+JOURNEY check=True station 2 seat 2 total 28
+JOURNEY check=True station 2 seat 3 total 16
+JOURNEY check=True station 2 seat 4 total 18
+JOURNEY check=True station 2 seat 7 total 8
+JOURNEY check=True season order 1
+JOURNEY check=True title 2 winner -1
+R195 PAGE Results car=0 mode=3 vr=False
+JOURNEY check=True Enter Results received=Results
+R195 PAGE Results car=0 mode=3 vr=False
+JOURNEY check=True Enter Results received=Results
+R195 PAGE SeasonTable car=0 mode=3 vr=False
+JOURNEY check=True Enter SeasonTable received=SeasonTable
+R195 PAGE Results car=0 mode=3 vr=False
+JOURNEY check=True Escape Results received=Results
+R195 RELOAD scene=NEW_R147_Showroom car=0 mode=3 configured=False
+R147 showroom ready exhibits=12
+R195 menu ready mode=0 car=0 vr=False page=Home
+R195 PAGE Home car=0 mode=0 vr=False
+JOURNEY check=True chapter state retained after return
+JOURNEY check=True expired season ticket not reusable
+JOURNEY check=True saved season, fallback file and race history
+R195 PAGE Garage car=0 mode=0 vr=False
+JOURNEY check=True Enter Garage received=Garage
+R195 PAGE Workshop car=1 mode=0 vr=False
+JOURNEY check=True Enter Workshop received=Workshop
+R195 PAGE Invoice car=1 mode=0 vr=False
+JOURNEY check=True Enter Invoice received=Invoice
+R195 PAGE Workshop car=1 mode=0 vr=False
+JOURNEY check=True Enter Workshop received=Workshop
+JOURNEY check=True buy V8 with prizes
+JOURNEY complete=True assertions=69 failed=0 time=53.58

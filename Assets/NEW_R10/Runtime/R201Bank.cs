@@ -12,7 +12,7 @@ namespace VRRacing.Desktop
 {
     // NEW R14.61. Each profile owns its purse, garage, paid tiers and race receipts.
     // Rendering and vehicle physics only read the committed, in-memory snapshot.
-    internal static class R201Bank
+    internal static partial class R201Bank
     {
         const int Starter=5000, Cars=12, Parts=3, Tiers=3;
         const int MaxBalance=1000000000;
@@ -22,6 +22,10 @@ namespace VRRacing.Desktop
         [Serializable] sealed class Account
         {
             public int version,owned,gifts,balance,earned,paidLevel,chapters,seasons;
+            // NEW R14.62. Default zero fields migrate existing wallets without changing any receipts.
+            public bool champion;
+            public int honours,streak,bestStreak,stampDay,stamps,medal,winner;
+            public float bestFinal;
             public string end;
             public int[] tiers,fit;
             public string[] paid;
@@ -37,6 +41,10 @@ namespace VRRacing.Desktop
                    paidLevel<1||paidLevel>Career.MaxLevel||(uint)chapters>2999997||(uint)seasons>999999||
                    seasons>chapters/3||tiers==null||fit==null||tiers.Length!=Cars*Parts||
                    fit.Length!=tiers.Length||paid==null||paid.Length>100000)return false;
+                if((uint)honours>=1<<Cars||(uint)bestStreak>100000||(uint)streak>bestStreak||
+                   (uint)stampDay>3652058||(uint)stamps>stampDay||(uint)medal>3||
+                   (uint)winner>=Cars||!(bestFinal>=0&&bestFinal<float.PositiveInfinity)||
+                   (medal>0&&(!champion||bestFinal<=0||(owned&(1<<3))==0)))return false;
                 long expected=Starter+(long)earned;
                 for(int slot=0;slot<Cars;slot++){
                     bool has=(owned&(1<<slot))!=0;
@@ -91,8 +99,10 @@ namespace VRRacing.Desktop
         public static int SeasonReward(int rank)=>rank<1||rank>8?0:rank==1?10000:rank<=3?6000:3000;
         public static void Begin(){
             RaceBonus=LevelBonus=ChapterBonus=SeasonBonus=0;
+            R202Finale.FinishedNow=false;
         }
         internal static void Reset(){
+            R202Finale.Engaged=false;
             account=pending=null;file=null;Failed=restored=false;Notice="";Begin();
         }
         static Account Read(string path){
@@ -144,10 +154,11 @@ namespace VRRacing.Desktop
             return false;
         }
         public static void Load(){
+            R202Finale.Engaged=false;
             var root=Driver.Root;
             if(string.IsNullOrEmpty(root)){Reset();Fault("车手档案不可用");return;}
             string path=Path.Combine(root,FileName);
-            if(path==file&&account!=null){Flush();return;}
+            if(path==file&&account!=null){if(Flush())RememberTitle202();return;}
             Reset();file=path;
             account=Read(file);
             if(account==null){account=Read(file+".bak");restored=account!=null;}
@@ -170,6 +181,7 @@ namespace VRRacing.Desktop
                 if(!Cup.Damaged)Milestones();
                 if(restored&&pending==null)Write(account);
             }
+            RememberTitle202();
         }
         static bool Ready(){
             if(account==null)return Error("车库不可用，请恢复车手备份");
@@ -235,13 +247,18 @@ namespace VRRacing.Desktop
             var state=pending??account;
             int prize=RaceReward(row);
             if(state==null||prize<=0||!Guid.TryParseExact(row.id,"N",out _)||
-               row.career&&(!Owned(row.car)||Career.Level<Career.UnlockLevel(row.car))||
+               row.career&&(!Owned(row.car)||(Career.Level<Career.UnlockLevel(row.car)&&!(row.car==3&&state.medal>0)))||
                Array.IndexOf(state.paid,row.id)>=0)return;
             if(state.paid.Length>=100000){Fault("车手记录已满");return;}
             var next=state.Duplicate();
             Array.Resize(ref next.paid,next.paid.Length+1);
             next.paid[next.paid.Length-1]=row.id;
+            bool improved=Classify202(next,row);
             Credit(next,prize,0,0,0);
+            if(improved&&account==next){
+                R202Finale.FinishedNow=true;
+                ProtectMedal202();
+            }
         }
         public static void LevelUp(){
             var state=pending??account;
@@ -253,7 +270,7 @@ namespace VRRacing.Desktop
             Credit(next,0,amount,0,0);
         }
         public static void Series(){
-            if(Cup.Counted&&!Cup.Failed&&!Cup.Invalid)Milestones();
+            if(Cup.Counted&&!Cup.Failed&&!Cup.Invalid){Milestones();RememberTitle202();}
         }
         static void Milestones(){
             var state=pending??account;
